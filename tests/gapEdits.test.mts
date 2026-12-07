@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { applyEditText, editFieldGroups, fieldText, handFields, shownName, shownRow, tidyEdit, withGapEdits, withoutHandStated } from '../src/shared/gapEdits'
+import { applyEditText, editFieldGroups, fieldText, handFields, shownName, shownRow, specialWords, tidyEdit, withGapEdits, withTypedSpecial, withoutHandStated } from '../src/shared/gapEdits'
 import type { GapRow } from '../src/shared/gaps'
 
 const row = (domain: GapRow['domain'], name: string, extra: Partial<GapRow> = {}): GapRow =>
@@ -159,4 +159,13 @@ test('the details list what the player typed, and Still needed drops a field typ
   )
   assert.deepEqual(withoutHandStated(r, ['location (/loc beside a hail or /con)', 'factions (a kill of your own)']), ['factions (a kill of your own)'])
   assert.deepEqual(withoutHandStated(row('mob', 'x'), ['level (/con)']), ['level (/con)'])
+})
+
+test('Special: words typed but not committed with Enter are kept on leaving the box, split on commas (review of 0.1.66)', () => {
+  assert.deepEqual(specialWords(' See Invis, ,Summon '), ['See Invis', 'Summon'])
+  assert.equal(withTypedSpecial('', 'See Invis, Summon'), 'See Invis, Summon')
+  assert.equal(withTypedSpecial('Enrage', 'Summon'), 'Enrage, Summon')
+  // a word already there is left once
+  assert.equal(withTypedSpecial('Enrage, Summon', 'summon, Rampage'), 'Enrage, Summon, Rampage')
+  assert.equal(withTypedSpecial('Enrage', '  '), 'Enrage')
 })

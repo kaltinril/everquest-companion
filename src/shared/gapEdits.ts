@@ -91,6 +91,27 @@ export const NPC_CLASSES: readonly string[] = [
   'Quest NPC'
 ]
 
+/** The comma list a Special value is, as its words. */
+export function specialWords(v: string): string[] {
+  return v
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s !== '')
+}
+
+/** A Special value with the words still typed in its box (not committed with Enter) added, any already there left
+ *  once: leaving the box keeps what was typed (review of 0.1.66: Save dropped it). */
+export function withTypedSpecial(value: string, typed: string): string {
+  const words = specialWords(value)
+  const have = new Set(words.map((w) => w.toLowerCase()))
+  for (const w of specialWords(typed)) {
+    if (have.has(w.toLowerCase())) continue
+    have.add(w.toLowerCase())
+    words.push(w)
+  }
+  return words.join(', ')
+}
+
 /** The `|special` words the wiki's NPC pages use most (measured on the page cache 2026-12-06), first spelling kept. */
 export const NPC_SPECIALS: readonly string[] = [
   'None',

@@ -6,7 +6,7 @@ import { type JSX, type ReactNode, useState } from 'react'
 import { Autocomplete, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import { TagChip } from '../../lib/TagChip'
 import EditIcon from '@mui/icons-material/Edit'
-import { editFieldGroups, editable, handEdited, handFields, resetEdit, type EditField, type GapEdit } from '@shared/gapEdits'
+import { editFieldGroups, editable, handEdited, handFields, resetEdit, specialWords, withTypedSpecial, type EditField, type GapEdit } from '@shared/gapEdits'
 import type { GapRow } from '@shared/gaps'
 import { Tooltip } from '../../lib/Tooltip'
 import { saveGapEdit } from './gapEditsStore'
@@ -21,17 +21,12 @@ interface ActionProps {
   testId: string
 }
 
-/** The comma list a Special value is, and back. */
-const specialList = (v: string): string[] =>
-  v
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s !== '')
-
 /** One page field: free text, or a list of the wiki's spellings to pick from (anything typed still counts). */
 function EditFieldInput({ field, value, onChange }: { field: EditField; value: string; onChange: (v: string) => void }): JSX.Element {
   const testId = `gaps-edit-field-${field.key}`
   const helperText = field.hint
+  // the Special box's typed text: kept on leaving the box (Save, Tab), not only on Enter, split on its commas
+  const [typed, setTyped] = useState('')
   if (field.pick === 'special') {
     return (
       <Autocomplete
@@ -39,8 +34,15 @@ function EditFieldInput({ field, value, onChange }: { field: EditField; value: s
         freeSolo
         size="small"
         options={pickOptions(field.pick)}
-        value={specialList(value)}
+        value={specialWords(value)}
         onChange={(_e, next) => onChange(next.join(', '))}
+        inputValue={typed}
+        onInputChange={(_e, v) => setTyped(v)}
+        onBlur={() => {
+          if (specialWords(typed).length === 0) return
+          onChange(withTypedSpecial(value, typed))
+          setTyped('')
+        }}
         renderInput={(p) => <TextField {...p} label={field.label} helperText={helperText} slotProps={{ ...p.slotProps, htmlInput: { ...p.slotProps.htmlInput, 'data-testid': testId } }} />}
       />
     )
