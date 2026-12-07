@@ -1,5 +1,5 @@
 // spellRankLevel.ts — A SPELL'S UPGRADES LOWER THE LEVEL IT NEEDS: the Rulers of Kunark rule
-// (2026-12-08 patch notes, "Spells and Abilities"), switched on by date from `KUNARK_LAUNCH`.
+// (2026-12-08 patch notes, "Spells and Abilities"), behind the Kunark flag (`statCaps.kunarkLiveAt`).
 //
 // The notes: "Spell upgrades lower the required level by 1 for every 2 ranks (rank 10 is 5 levels
 // lower). Applies to casting, memorizing, spell sets, loadouts, combat abilities and disciplines. The
@@ -11,11 +11,11 @@
 // +4), so floor(rank / 2) is the drop: ranks 0 and 1 nothing, 10 and 11 five. Unknown is rank 0, so a
 // spell the log never showed upgraded keeps its stated level.
 //
-// BEFORE `KUNARK_LAUNCH` NOTHING CHANGES (owner ruling 2026-12-01): a build shipped before Dec 8
-// reads every level as it always did and changes over by itself at local midnight. THE FLAG IS ONE
-// FUNCTION, `spellRankLevelRuleOn`, gated by `KUNARK_LAUNCH` alone (owner, 2026-12-07: "eventually in
-// a future release we'll remove the flag and it will just be the way"). Removing it is one line: make
-// that function return true (or delete it and its callers' checks). Nothing else here knows the date.
+// BEFORE LAUNCH NOTHING CHANGES (owner ruling 2026-12-01): a build shipped before Dec 8 reads every
+// level as it always did and changes over by itself at local midnight. THE ONLY BRANCH ON THE FLAG IS
+// IN `spellRankLevelDrop` (owner, 2026-12-07: "eventually in a future release we'll remove the flag and
+// it will just be the way"): removing it is that one line. `rankedUnlocks` also reads the flag, as a
+// memo key only, so its cache turns over at launch midnight; it goes with the flag too.
 //
 // ONE PLACE FOR THE CATALOG: `rankLoweredUnlocks` lowers the unlock dataset's (class, level) pairs
 // once, so every "can I cast it at my level" reader (Leveling, Best spells, Spellbook, Spell sets,
@@ -25,29 +25,24 @@
 //
 // Pure, relative imports: the renderer and the node test runner load it.
 
-import { KUNARK_LAUNCH } from './planner/statCaps'
+import { kunarkLiveAt } from './planner/statCaps'
 import type { LevelUnlockData, UnlockSkill, UnlockSpell } from './levelUnlocks'
 import { normalizeObservedRanks, observedRankRow, type ObservedSpellRanksSnap } from './spellRanks'
 
 /** The highest spell rank the rule reads (+11 from Rulers of Kunark); a higher number is a bad read. */
 const MAX_RULE_RANK = 11
 
-/** Is the rule in force on `now`? From `KUNARK_LAUNCH` (local midnight) on. THE ONE FLAG (header). */
-export function spellRankLevelRuleOn(now: Date): boolean {
-  // pre-Kunark, remove with the flag: before launch no rank lowers a level.
-  return now.getTime() >= KUNARK_LAUNCH.getTime()
-}
-
 /** How many levels `rank` takes off on `now`: floor(rank / 2) from launch, 0 before or for a bad rank. */
 export function spellRankLevelDrop(rank: number, now: Date): number {
-  if (!spellRankLevelRuleOn(now) || !Number.isFinite(rank)) return 0
+  if (!kunarkLiveAt(now)) return 0 // pre-Kunark, remove with the flag
+  if (!Number.isFinite(rank)) return 0
   const r = Math.max(0, Math.min(MAX_RULE_RANK, Math.trunc(rank)))
   return Math.floor(r / 2)
 }
 
 /**
  * The level a spell (or discipline) stated at `baseLevel` needs at `rank` on `now`:
- * max(1, baseLevel - floor(rank / 2)) from `KUNARK_LAUNCH`, `baseLevel` before it.
+ * max(1, baseLevel - floor(rank / 2)) once Kunark is live (`kunarkLiveAt`), `baseLevel` before it.
  */
 export function effectiveSpellLevel(baseLevel: number, rank: number, now: Date): number {
   const drop = spellRankLevelDrop(rank, now)
@@ -169,7 +164,7 @@ let memo: { raw: LevelUnlockData; ranks: ObservedSpellRanksSnap | null; on: bool
  * midnight), so every reader shares one object.
  */
 export function rankedUnlocks(raw: LevelUnlockData, ranks: ObservedSpellRanksSnap | null, now: Date): LevelUnlockData {
-  const on = spellRankLevelRuleOn(now)
+  const on = kunarkLiveAt(now) // the memo's key only; goes with the flag
   if (memo?.raw !== raw || memo.ranks !== ranks || memo.on !== on) {
     const own = ranks === null ? null : normalizeObservedRanks(ranks)
     memo = { raw, ranks, on, data: own === null ? raw : rankLoweredUnlocks(raw, (name) => ownRankOf(own, name), now) }
