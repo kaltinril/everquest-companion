@@ -2,10 +2,12 @@
 // trio's run, found from its recorded level-ups or started by hand. Its switches live in the
 // Guide's own settings (`GuidePrefs.journey`, `timeMode`, `runStarts`: sanitized, one key), and a
 // hand start is kept per character, server and exact trio (`journeyKey`), never as a global date.
+// Below level 10 the run is on the character's two classes; once the tertiary arrives the trio's run
+// continues it, and a hand start made under the pair's key still applies (`runStartKeys`).
 
 import { useMemo } from 'react'
 import type { CharacterSnap, LevelingSnap } from '@shared/types'
-import { currentTrioKey, guideJourney, journeyKey, type GuideJourney } from '@shared/guideJourney'
+import { guideJourney, journeyKey, manualRunStart, runStartKeys, type GuideJourney } from '@shared/guideJourney'
 import type { GuidePrefs, JourneyTime } from '@shared/levelingGuide'
 import { useModule } from '../../../lib/useModule'
 import { useComboSnap } from '../../profiles/ClassComboData'
@@ -26,9 +28,9 @@ export function useGuideJourney(prefs: GuidePrefs, set: (patch: Partial<GuidePre
   const character = useModule<CharacterSnap>('character')?.character
   const combo = useComboSnap()
   const levels = (useModule<LevelingSnap>('leveling') ?? EMPTY_LEVELING).levels
-  const trio = currentTrioKey(combo)
-  const identity = character && trio !== null ? journeyKey(character.name, character.server, trio) : ''
-  const manual = identity === '' ? null : (prefs.runStarts[identity] ?? null)
+  const keys = character ? runStartKeys(combo).map((classes) => journeyKey(character.name, character.server, classes)) : []
+  const identity = keys[0] ?? ''
+  const manual = manualRunStart(prefs.runStarts, keys)
   // the clock is read when the run's inputs change, not per render: a run only moves on new log lines
   const run = useMemo(
     () => (identity === '' ? null : guideJourney({ combo, levels, manualStart: manual, now: Date.now() })),
