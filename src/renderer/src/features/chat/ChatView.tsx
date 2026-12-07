@@ -9,14 +9,13 @@
 // The rows are the engine's `chat` module (chat.rs), read at most once a second while the tab is open
 // (`useHeldModule`): a busy General channel moves the module every few seconds. Chat never leaves the machine.
 
-import { useDeferredValue, useEffect, useMemo, useState, type JSX } from 'react'
+import { useDeferredValue, useMemo, useState, type JSX } from 'react'
 import { Box, Button, FormControlLabel, Stack, Switch, Typography } from '@mui/material'
 import ForumIcon from '@mui/icons-material/Forum'
 import { CHAT_MODULE, chatKeyCounts, chatSearchText, filterChat, isMine, type ChatRow, type ChatSnap } from '@shared/chat'
 import { filterMentions, isNameKind, mentionCounts, readMentionKinds, youPattern, type MentionKind } from '@shared/chatMentions'
 import type { CharacterSnap } from '@shared/types'
 import { withoutNoise } from '@shared/chatNoise'
-import { keptSource } from '@shared/chatArchive'
 import { dockRoom } from '@shared/dockPanel'
 import { sortByColumn, TABLE_SORT_KEYS } from '@shared/tableSort'
 import { useHeldModule, useModule } from '../../lib/useModule'
@@ -93,13 +92,7 @@ export default function ChatView(): JSX.Element {
   const deferredQ = normalizeQuery(useDeferredValue(query))
 
   const live = snap?.rows ?? NO_ROWS
-  const { list, loaded, rows: all, reading, failed } = useChatSource(source, live)
-  // a restored pick this character's list cannot show (another character's archive, or the archive switch off)
-  // goes back to the current log once the list is in, rather than an empty table with no picker to leave it
-  const kept = loaded ? keptSource(source, list) : source
-  useEffect(() => {
-    if (kept !== source) setSource(kept)
-  }, [kept, source, setSource])
+  const { list, rows: all, reading, failed } = useChatSource(source, live, setSource)
   const quiet = useMemo(() => withoutNoise(all, rules), [all, rules])
   const texts = useMemo(() => quiet.rows.map(chatSearchText), [quiet])
   const counts = useMemo(() => chatKeyCounts(quiet.rows), [quiet])

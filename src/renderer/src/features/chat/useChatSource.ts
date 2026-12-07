@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { ChatRow } from '@shared/chat'
-import { renumber, sourceArchives, type ChatArchive, type ChatArchiveList } from '@shared/chatArchive'
+import { keptSource, renumber, sourceArchives, type ChatArchive, type ChatArchiveList } from '@shared/chatArchive'
 
 /** Every archive read this session, by id (raw ids; `renumber` makes them unique when they are joined). */
 const read = new Map<string, ChatRow[]>()
@@ -14,8 +14,6 @@ const NO_LIST: ChatArchiveList = { on: false, archives: [] }
 
 export interface ChatSourceState {
   list: ChatArchiveList
-  /** main has answered the archive list (until then `list` is the empty placeholder) */
-  loaded: boolean
   rows: ChatRow[]
   /** the labels of the archives still being read */
   reading: string[]
@@ -34,7 +32,8 @@ function joined(list: readonly ChatArchive[], ids: readonly string[]): ChatRow[]
   return out
 }
 
-export function useChatSource(source: string, live: readonly ChatRow[]): ChatSourceState {
+/** `onSource` takes the fallback when the picked source is one this character's list cannot show. */
+export function useChatSource(source: string, live: readonly ChatRow[], onSource: (next: string) => void): ChatSourceState {
   const [list, setList] = useState<ChatArchiveList>(NO_LIST)
   const [loaded, setLoaded] = useState(false)
   // moves when an archive's rows land, so the join is built again
@@ -53,6 +52,13 @@ export function useChatSource(source: string, live: readonly ChatRow[]): ChatSou
       alive = false
     }
   }, [])
+
+  // a restored pick this character's list cannot show (another character's archive, or the archive switch off) goes
+  // back to the current log once the list is in, rather than an empty table with no picker to leave it
+  useEffect(() => {
+    const kept = loaded ? keptSource(source, list) : source
+    if (kept !== source) onSource(kept)
+  }, [loaded, source, list, onSource])
 
   const ids = useMemo(() => sourceArchives(source, list.archives), [source, list])
 
@@ -88,5 +94,5 @@ export function useChatSource(source: string, live: readonly ChatRow[]): ChatSou
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `tick` is the signal that `read` (outside React) gained rows
   const archived = useMemo(() => joined(list.archives, ids), [list, ids, tick])
   const rows = useMemo(() => (source === 'live' ? [...live] : source === 'all' ? [...archived, ...live] : archived), [source, live, archived])
-  return { list, loaded, rows, reading, failed }
+  return { list, rows, reading, failed }
 }
