@@ -3,6 +3,7 @@
 
 import type { ClassAbbr } from './classCombo'
 import { sourceItemKey } from './itemSources'
+import { isAcquisition } from './lootDisposition'
 import type { Tier, TierBoard, TierChip } from './planner/tierChips'
 import { MANA_STAT } from './planner/tierWeights'
 import type { LootEvent } from './types'
@@ -58,11 +59,12 @@ export function groupLooted(g: ZoneLootGroup, counts: ReadonlyMap<string, number
   return g.items.reduce((s, d) => s + (counts.get(d.key) ?? 0), 0)
 }
 
-/** How many times the player looted each item, by item key, from their own loot log. */
+/** How many times the player looted each item, by item key, from their own loot log. A destroy
+ *  rides the loot lane but was never looted, so it is not counted (lootDisposition.ts). */
 export function lootCounts(loot: readonly LootEvent[]): Map<string, number> {
   const out = new Map<string, number>()
   for (const e of loot) {
-    if (e.disposition === 'currency') continue
+    if (e.disposition === 'currency' || !isAcquisition(e)) continue
     const k = sourceItemKey(e.item)
     out.set(k, (out.get(k) ?? 0) + (e.count ?? 1))
   }
