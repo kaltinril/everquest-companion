@@ -85,7 +85,7 @@ test('AO1: a copy the log shows leaving (sold, destroyed, handed in) does not st
   assert.equal(flattenStorageSnapshots(c)['red dragon scales'], undefined)
 })
 
-test('AO1: an export with Hoard rows clears the guess; without a rule nothing is kept', () => {
+test('AO1: an export with Hoard rows clears the guess; without a rule nothing new is guessed', () => {
   const a = mergeStorageSnapshots(undefined, parseInventoryDump(BAGS_A), 1000)
   const b = mergeStorageSnapshots(a, parseInventoryDump(FIELD_B), 5000, { outflow: none, eligible: quest })
   const withHoard = [HEAD, row('General 2', 'Bat Wing', 1), row('Hoard 1', 'Red Dragon Scales', 3)].join('\n')
@@ -93,4 +93,18 @@ test('AO1: an export with Hoard rows clears the guess; without a rule nothing is
   assert.equal(c.movedUnseen, undefined)
   assert.equal(flattenStorageSnapshots(c)['red dragon scales'], 3) // from the hoard now, not twice
   assert.equal(mergeStorageSnapshots(a, parseInventoryDump(FIELD_B), 5000).movedUnseen, undefined)
+})
+
+test('AO1: the same export read again with no usable log window keeps the probably-moved copies (review of 0.1.66)', () => {
+  const a = mergeStorageSnapshots(undefined, parseInventoryDump(BAGS_A), 1000)
+  const b = mergeStorageSnapshots(a, parseInventoryDump(FIELD_B), 5000, { outflow: none, eligible: quest })
+  // the launch or the reload button reads FIELD_B again; the log is unreadable or >32 MB past the export: no rule
+  const again = mergeStorageSnapshots(b, parseInventoryDump(FIELD_B), 5000)
+  assert.deepEqual(again.movedUnseen, b.movedUnseen)
+  assert.equal(flattenStorageSnapshots(again)['red dragon scales'], 3)
+  // a later export with no rule, where 2 of them are back in the bags: those 2 leave the guess, not counted twice
+  const back = [HEAD, row('General 1', 'Red Dragon Scales', 2), row('General 2', 'Bat Wing', 1), row('Bank1', 'Ivory Sky Diamond')].join('\n')
+  const later = mergeStorageSnapshots(b, parseInventoryDump(back), 9000)
+  assert.deepEqual(later.movedUnseen, { at: 1000, counts: { 'red dragon scales': 1 } })
+  assert.equal(flattenStorageSnapshots(later)['red dragon scales'], 3)
 })

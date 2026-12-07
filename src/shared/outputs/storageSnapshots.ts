@@ -125,16 +125,32 @@ function movedAfter(prev: StorageSnapshots, newCounts: Partial<Record<HeldStorag
   return { at: prev.movedUnseen?.at ?? prev.carried?.at ?? 0, counts: moved }
 }
 
+/** The `movedUnseen` copies after a dump with no Hoard or Depot rows and NO rule: the log was unreadable, or so much
+ *  was written since the previous dump that its window cannot be read (the same export re-read at launch or by the
+ *  reload button is the common case; review of 0.1.66). Nothing new is guessed, but a guess already made stays, less
+ *  any copies that came back into view in the storages both dumps saw. */
+function movedKept(prev: StorageSnapshots, newCounts: Partial<Record<HeldStorage, HeldCounts>>, seen: readonly HeldStorage[]): StorageSnapshot | undefined {
+  const kept = prev.movedUnseen
+  if (kept === undefined) return undefined
+  const { before, after } = comparedCounts(prev, newCounts, seen)
+  const moved: HeldCounts = {}
+  for (const [k, n] of Object.entries(kept.counts)) {
+    const left = n - Math.max(0, (after[k] ?? 0) - (before[k] ?? 0))
+    if (left > 0) moved[k] = left
+  }
+  return Object.keys(moved).length === 0 ? undefined : { at: kept.at, counts: moved }
+}
+
 /** The stored snapshots after a new dump: the storages it saw replaced, the rest kept as they were. `rule` feeds the
- *  probably-moved rule (AO1); without it no copy is kept. */
+ *  probably-moved rule (AO1); without it no new copy is guessed, and an earlier guess is carried forward. */
 export function mergeStorageSnapshots(prev: StorageSnapshots | undefined, dump: InventoryDump, at: number, rule?: MovedRule): StorageSnapshots {
   const { counts, seen } = countsByStorage(dump)
   const next: StorageSnapshots = { ...(prev ?? {}) }
   for (const s of seen) next[s] = { at, counts: counts[s] ?? {} }
   delete next.movedUnseen
   // a dump with Hoard or Depot rows shows where everything is: no guess left to keep
-  if (rule !== undefined && prev?.carried !== undefined && !seen.includes('hoard') && !seen.includes('personalDepot')) {
-    const moved = movedAfter(prev, counts, seen, rule)
+  if (prev?.carried !== undefined && !seen.includes('hoard') && !seen.includes('personalDepot')) {
+    const moved = rule !== undefined ? movedAfter(prev, counts, seen, rule) : movedKept(prev, counts, seen)
     if (moved !== undefined) next.movedUnseen = moved
   }
   return next
