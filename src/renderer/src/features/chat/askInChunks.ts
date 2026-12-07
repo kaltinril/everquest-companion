@@ -9,15 +9,18 @@
 /** Texts per call to main's text matchers (main's TEXT_ASK_MAX and SPAN_ASK_MAX). */
 export const TEXT_ASK_CHUNK = 200
 
+export interface ChunkedAsk<T> {
+  /** texts per call (main's cap) */
+  cap: number
+  ask: (chunk: string[]) => Promise<readonly T[]>
+  /** what a failed call answers for each text of its chunk */
+  fallback: T
+  remember: (text: string, answer: T) => void
+}
+
 /** Asks `texts` of main `cap` at a time and hands each answered text to `remember`. Never rejects; resolves to
  *  how many texts were remembered (0 means nothing changed, so the caller need not repaint). */
-export async function askInChunks<T>(
-  texts: readonly string[],
-  cap: number,
-  ask: (chunk: string[]) => Promise<readonly T[]>,
-  fallback: T,
-  remember: (text: string, answer: T) => void
-): Promise<number> {
+export async function askInChunks<T>(texts: readonly string[], { cap, ask, fallback, remember }: ChunkedAsk<T>): Promise<number> {
   let remembered = 0
   const step = Math.max(1, Math.floor(cap))
   for (let at = 0; at < texts.length; at += step) {

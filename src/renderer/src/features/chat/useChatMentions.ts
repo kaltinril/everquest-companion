@@ -126,7 +126,7 @@ function flushSpans(): void {
     return
   }
   // in main's chunks (SPAN_ASK_MAX); a text main did not answer is not cached, so a later paint asks again
-  void askInChunks(texts, TEXT_ASK_CHUNK, ask, NONE, rememberSpans)
+  void askInChunks(texts, { cap: TEXT_ASK_CHUNK, ask, fallback: NONE, remember: rememberSpans })
     .catch(() => 0)
     .then((remembered) => {
       for (const t of texts) spanWaiting.delete(t)

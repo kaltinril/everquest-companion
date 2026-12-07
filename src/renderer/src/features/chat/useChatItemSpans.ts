@@ -41,7 +41,7 @@ function flush(): void {
     return
   }
   // in main's chunks; a text main did not answer is left unremembered, so a later paint asks for it again
-  void askInChunks(texts, TEXT_ASK_CHUNK, ask, NONE, remember)
+  void askInChunks(texts, { cap: TEXT_ASK_CHUNK, ask, fallback: NONE, remember })
     .catch(() => 0)
     .then((remembered) => {
       for (const t of texts) waiting.delete(t)
