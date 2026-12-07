@@ -35,6 +35,8 @@ export interface SpeedTier {
   basis: string
   /** shown in the collapsed "more" row */
   more?: true
+  /** a store text's "roughly", not a reading: the card prefixes its time with "~" */
+  approx?: true
 }
 
 /**
@@ -62,7 +64,9 @@ export const SPEED_TIERS: readonly SpeedTier[] = [
   { key: 'bihli', label: "Bih'Li", ups: 47, basis: `Spirit of Bih'Li (+55%, 59% at rank 5): Velocity 47. ${READ}`, more: true },
   { key: 'mount1', label: 'Mount L1', ups: null, basis: 'Very slow mount (rope bridle or small drum): the wiki gives no Velocity for it yet. Read the Stats window while riding one and it can be added.' },
   { key: 'mount2', label: 'Mount L2', ups: null, basis: 'Slow mount (leather bridle or plain drum): the wiki gives no Velocity for it yet.', more: true },
-  { key: 'mount3', label: 'Mount L3', ups: null, basis: 'Moderate mount (silken bridle, large drum or the Bristly Boar): the wiki gives no Velocity for it yet.', more: true },
+  // owner 2026-12-07 (AN1): the Bristly Boar (a Moderate mount) says its default run speed is "roughly equivalent to
+  // Spirit of the Wolf" (its Marketplace text, the wiki cache's Bristly Boar Reins page), so Moderate is about SoW's 46.
+  { key: 'mount3', label: 'Mount L3', ups: 46, approx: true, basis: "About Spirit of Wolf (Velocity ~46), from the Bristly Boar's store text: its default run speed is 'roughly equivalent to Spirit of the Wolf' (a Moderate mount: silken bridle, large drum or the Bristly Boar). Not read in game.", more: true },
   { key: 'mount4', label: 'Mount L4', ups: 64, basis: 'Fast mount (chain bridle or giant drum): Velocity 64 (eqlwiki Mounts page), and 64.2 a second timed with /loc across South Karana, Dec 6, 2026.' },
   { key: 'soc', label: 'SoC', ups: 64, basis: `Spirit of Cheetah (+115%, short duration): Velocity 64. ${READ}` },
   { key: 'selo', label: "Selo's", ups: null, basis: "Selo's: no Velocity has been read with it yet. Read the Stats window with it on and it can be added.", more: true }
