@@ -195,6 +195,12 @@ export function withWindowUpdate(kept: readonly KeptWindowUpdate[], next: KeptWi
   return [next, ...kept.filter((k) => k.name.toLowerCase() !== key)].slice(0, keep)
 }
 
+/** Does the list hold an update for this item (any case)? */
+export function hasWindowUpdate(kept: readonly KeptWindowUpdate[], name: string): boolean {
+  const key = name.toLowerCase()
+  return kept.some((k) => k.name.toLowerCase() === key)
+}
+
 /** The list without this item (a capture that now agrees with the page, or one the player removed). */
 export function withoutWindowUpdate(kept: readonly KeptWindowUpdate[], name: string): KeptWindowUpdate[] {
   const key = name.toLowerCase()

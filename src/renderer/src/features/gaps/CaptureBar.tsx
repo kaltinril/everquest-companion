@@ -28,7 +28,7 @@ import { Tooltip } from '../../lib/Tooltip'
 import { useModule } from '../../lib/useModule'
 import { itemRowNamesNow, itemShotNow, keepPartPicture, setCapturedRead, setItemRowNames, setItemShot } from './itemShotsStore'
 import { addCapturedItem } from './capturedItemsStore'
-import { addWindowUpdate, removeWindowUpdate } from './windowUpdatesStore'
+import { addWindowUpdate, hasWindowUpdateNow, removeWindowUpdate } from './windowUpdatesStore'
 
 const HOW_TIP = "The macro, or an overlay's 📷, reads the item window open in game."
 /** How long a check (or a no-window mark) stays before the bar is idle again. */
@@ -56,7 +56,11 @@ function file(c: Captured, rows: readonly string[]): Filed {
   const match = captureRow(c.reply.read.name, rows, c.reply.known)
   // No row by that name: main is asked whether the wiki has a page for it (`withNewRows`).
   if (match === undefined) return kind !== 'icon' && c.reply.read.name !== undefined ? { unplaced: c } : undefined
-  return fileOn(c, c.reply, kind, match)
+  const row = fileOn(c, c.reply, kind, match)
+  // An "Update page" row is a row like any other once it exists, so its recapture lands here, not in fileKnown: the
+  // diff with the page is taken again too, or Compare kept the first capture's for good (review of 0.1.66).
+  if (kind === 'window' && match.exact && hasWindowUpdateNow(row)) void compareWithPage(row, c.reply)
+  return row
 }
 
 /** One capture onto its row: an exact name kept at once, a near match waiting on the row. */
@@ -105,18 +109,27 @@ async function fileKnown(c: Captured, unknown: ReadonlySet<string>): Promise<str
   const known = knownWindow(c, unknown)
   if (known === undefined) return undefined
   const { reply, name } = known
+  if ((await compareWithPage(name, reply)) !== true) return undefined
+  setItemShot(name, keptAfter(itemShotNow(name), reply, 'window'))
+  void keepPartPicture(partPicture('window'), name, c.png)
+  setCapturedRead(name, { reply, kind: 'window', ...(c.png === undefined ? {} : { png: c.png }) })
+  return name
+}
+
+/**
+ * A window capture against the item's wiki page (itemWindowDiff.ts): the item's "Update page" row kept with the new
+ * diff when they differ, dropped when they agree. True when they differ; undefined when the page has no stats.
+ */
+async function compareWithPage(name: string, reply: NonNullable<Captured['reply']>): Promise<boolean | undefined> {
   const wiki = await window.eq.lookupItem(name).catch(() => null)
   if (wiki === null || (wiki.statsBlock === undefined && wiki.stats === undefined)) return undefined
   const update = windowUpdateOf(name, wiki, reply.read, windowIcon(reply.icons, ICON_FIT_MAX))
   if (update === undefined) {
     removeWindowUpdate(name)
-    return undefined
+    return false
   }
   addWindowUpdate(name, update)
-  setItemShot(name, keptAfter(itemShotNow(name), reply, 'window'))
-  void keepPartPicture(partPicture('window'), name, c.png)
-  setCapturedRead(name, { reply, kind: 'window', ...(c.png === undefined ? {} : { png: c.png }) })
-  return name
+  return true
 }
 
 /** A captured item with no row, onto a row of its own when the wiki has no page for it. */

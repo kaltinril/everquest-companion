@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { readItemShot, type ShotReaders } from '../src/main/shot/readItemShot.ts'
 import { stopOcr } from '../src/main/shot/ocr.ts'
 import { readPng } from './shotPng.mts'
-import { itemWindowDiff, keptWindowUpdatesOf, windowDiffLine, windowIcon, windowUpdateOf, withWindowUpdate, withoutWindowUpdate, type WikiItemSide } from '../src/shared/itemWindowDiff.ts'
+import { hasWindowUpdate, itemWindowDiff, keptWindowUpdatesOf, windowDiffLine, windowIcon, windowUpdateOf, withWindowUpdate, withoutWindowUpdate, type WikiItemSide } from '../src/shared/itemWindowDiff.ts'
 import { windowUpdateRows } from '../src/shared/gapWindowUpdates.ts'
 import { gapJob } from '../src/shared/gapJob.ts'
 import { fieldAction } from '../src/shared/gapFieldActions.ts'
@@ -92,6 +92,9 @@ test('the kept updates become Update page rows, one per item no other row names'
   const again = withWindowUpdate(kept, { name: 'unjeweled dragon head hilt', at: '2026-12-06T20:00:00Z', update }, 10)
   assert.equal(again.length, 1)
   assert.deepEqual(withoutWindowUpdate(again, 'Unjeweled Dragon Head Hilt'), [])
+  // the capture path asks whether a matched row is an Update page row, to take its diff again (review of 0.1.66)
+  assert.equal(hasWindowUpdate(again, 'Unjeweled Dragon Head Hilt'), true)
+  assert.equal(hasWindowUpdate(again, 'Bone Chips'), false)
 })
 
 test('kept updates read back from storage drop anything malformed', () => {

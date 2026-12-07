@@ -3,7 +3,7 @@
 // (capturedItemsStore.ts), so the row survives a restart; Done hides it as any other row.
 
 import { useSyncExternalStore } from 'react'
-import { keptWindowUpdatesOf, withoutWindowUpdate, withWindowUpdate, type KeptWindowUpdate, type WindowUpdate } from '@shared/itemWindowDiff'
+import { hasWindowUpdate, keptWindowUpdatesOf, withoutWindowUpdate, withWindowUpdate, type KeptWindowUpdate, type WindowUpdate } from '@shared/itemWindowDiff'
 
 export const WINDOW_UPDATES_KEY = 'eq.gaps.windowUpdates'
 /** The newest this many are kept. */
@@ -63,6 +63,11 @@ export function removeWindowUpdate(name: string): void {
   const items = load()
   const next = withoutWindowUpdate(items, name)
   if (next.length !== items.length) save(next)
+}
+
+/** Is this item an "Update page" row now (outside a render: the capture path asks). */
+export function hasWindowUpdateNow(name: string): boolean {
+  return hasWindowUpdate(load(), name)
 }
 
 export function useWindowUpdates(): readonly KeptWindowUpdate[] {
