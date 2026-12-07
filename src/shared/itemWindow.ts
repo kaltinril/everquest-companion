@@ -12,7 +12,8 @@
 // way, and OCR drops colons, joins columns and puts junk at line ends. A number is never guessed;
 // the one repair is Weight's decimal, which the game always prints and OCR loses (3 windows of 3).
 
-import { delevel, tierBarFraction } from './itemDelevel'
+import { delevel, tierBarFraction, WINDOW_FIX_NOTE } from './itemDelevel'
+import { kunarkLiveNow } from './eraScope'
 import { effectText, petIllusionLine, petIllusionOf } from './itemEffects'
 import { bestLoreLine, withSplitCapital } from './itemLore'
 import { isTabRow, tabRowAt } from './itemTabRow'
@@ -40,6 +41,8 @@ export interface ItemWindowRead {
   tier?: number
   /** `statsblock` taken back to +0 by the upgrade rule, when it inverts exactly (itemDelevel.ts). */
   baseStatsblock?: string
+  /** A `+N` window read since the Kunark patch fixed upgraded stats showing one point low (`WINDOW_FIX_NOTE`). */
+  windowFixed?: true
   /** Lines with a label this reader does not place, to show the player. */
   unread: string[]
   /** What the reader corrected or doubts, in words, to show the player. */
@@ -572,7 +575,10 @@ function tierParts(tier: number | undefined, statsblock: string, raw: readonly s
     ? ' "Use the +0 stats" takes every number back by the upgrade rules, each checked by scaling it up again.'
     : ` "Use the +0 stats" takes back all but ${back.inexact.join(', ')}, left as ? for you to fill.`
   const head = `This window is +${String(tier)}: its numbers are the upgraded item's, not the page's.${why}`
-  return { tier, ...(back.block === undefined ? {} : { baseStatsblock: back.block }), checks: [head, ...(bar.note === undefined ? [] : [bar.note]), ...back.notes] }
+  // Kunark flag: from launch the game's window shows the fixed numbers (before it, nothing to say; remove with the flag)
+  const fixed = kunarkLiveNow()
+  const notes = [head, ...(fixed ? [WINDOW_FIX_NOTE] : []), ...(bar.note === undefined ? [] : [bar.note]), ...back.notes]
+  return { tier, ...(back.block === undefined ? {} : { baseStatsblock: back.block }), ...(fixed ? { windowFixed: true as const } : {}), checks: notes }
 }
 
 /** The flag line (the last line of flag words above Class, never the tab row), Class and Race, with their notes. */

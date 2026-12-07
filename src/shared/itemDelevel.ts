@@ -35,6 +35,17 @@ export interface Delevel {
 
 type Rule = (base: number, s: ItemUpgradeState) => number
 
+/**
+ * The Rulers of Kunark patch (2026-12-08 notes, Item Display window): "Fixed ... upgraded stats showing one
+ * point low". The rules here were read off those windows (itemUpgrade.ts THE ROUNDING: Bloodsoaked
+ * Gauntlets +1 Mana 104 from 95, Pyrosilk Robe +5 INT 19 from 13), so a window read since launch may show
+ * a number one above what they give, and a base worked back from it may be one too high. The new rounding
+ * is not stated, so the rules are not changed: the player is told, and the page compare does not call a
+ * one-point difference a fault (itemWindowDiff.ts). Re-measure from real +N windows, then retire this.
+ */
+export const WINDOW_FIX_NOTE =
+  'The Dec 8 patch fixed upgraded stats the game window showed one point low. The +0 rules were read off the old windows, so a number worked back from this window may be one too high: check it against the item at +0.'
+
 /** The forward rule of each kind of number (itemUpgrade.ts `upgradeStatClass`); a kind without one is copied. */
 const RULES: Partial<Record<ReturnType<typeof upgradeStatClass>, Rule>> = {
   primary: scalePrimary,

@@ -96,17 +96,32 @@ function listDiff(field: string, wiki: readonly string[] | undefined, game: read
 
 const statValue = (v: string): string => v.replace(/^\+/, '').trim().toUpperCase()
 
+/**
+ * A worked-back number exactly one above the page's, from a `+N` window read since the Kunark patch
+ * (`ItemWindowRead.windowFixed`, itemDelevel.ts `WINDOW_FIX_NOTE`): the +0 rules may be one point off there,
+ * so it is not called a difference. Any other gap still is.
+ */
+function oneHighAfterFix(oneHighOk: boolean, wiki: string | undefined, game: string): boolean {
+  if (!oneHighOk || wiki === undefined) return false
+  const w = Number(statValue(wiki))
+  const g = Number(statValue(game))
+  return Number.isInteger(w) && Number.isInteger(g) && g - w === 1
+}
+
 /** Each stat and save the window shows, against the page's (a stat the window does not show is not compared). */
-function statDiffs(wiki: ItemStatBlock, game: ItemStatBlock): WindowDiff[] {
+function statDiffs(wiki: ItemStatBlock, game: ItemStatBlock, oneHighOk: boolean): WindowDiff[] {
   const page = new Map([...wiki.stats, ...wiki.saves].map((s) => [s.key.toUpperCase(), s.value]))
   const out: WindowDiff[] = []
   for (const s of [...game.stats, ...game.saves]) {
     const w = page.get(s.key.toUpperCase())
+    if (oneHighAfterFix(oneHighOk, w, s.value)) continue
     if (w === undefined || statValue(w) !== statValue(s.value)) out.push({ field: s.key, wiki: w ?? NONE, game: s.value })
   }
   for (const key of ['ac', 'dmg', 'atkDelay'] as const) {
     const g = game[key]
-    if (g !== undefined && wiki[key] !== g) out.push({ field: key === 'atkDelay' ? 'delay' : key.toUpperCase(), wiki: wiki[key] === undefined ? NONE : String(wiki[key]), game: String(g) })
+    const w = wiki[key]
+    if (g === undefined || w === g || (key !== 'atkDelay' && oneHighAfterFix(oneHighOk, w === undefined ? undefined : String(w), String(g)))) continue
+    out.push({ field: key === 'atkDelay' ? 'delay' : key.toUpperCase(), wiki: w === undefined ? NONE : String(w), game: String(g) })
   }
   return out
 }
@@ -135,7 +150,7 @@ export function itemWindowDiff(wikiSide: WikiItemSide, read: ItemWindowRead, ico
     weightDiff(wiki.weight, game.weight),
     listDiff('class', wiki.classes, game.classes),
     listDiff('race', wiki.races, game.races),
-    ...(base === undefined ? [] : statDiffs(wiki, base)),
+    ...(base === undefined ? [] : statDiffs(wiki, base, tiered && read.windowFixed === true)),
     base === undefined ? undefined : effectDiff(wiki, base)
   ].filter((d): d is WindowDiff => d !== undefined)
   if (icon?.trusted === true && icon.id !== wikiSide.iconId) diffs.push({ field: 'icon', wiki: wikiSide.iconId === undefined ? NONE : String(wikiSide.iconId), game: String(icon.id) })
