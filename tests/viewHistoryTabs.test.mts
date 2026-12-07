@@ -79,6 +79,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   bosses: ['byLoadout', 'defeatedOnly', 'query', 'showHidden'],
   timers: ['query', 'scope'],
   bazaar: ['controls', 'pick', 'sort'],
+  chat: ['hidden', 'mine', 'q', 'quick', 'source', 'who'],
   gaps: ['folded', 'open'],
   aa: ['maxLevel', 'open', 'query', 'scope', 'summarySort', 'tab'],
   buffs: ['conflictsOpen', 'query'],
