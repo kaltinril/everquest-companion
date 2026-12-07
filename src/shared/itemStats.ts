@@ -512,8 +512,9 @@ export const EFFECT_LABEL: Record<ItemEffectKind, string> = {
  */
 export const ITEM_MERGE_MAX_TIER = 10
 
-/** What the tier row says where merge exp cannot buy the next tier (sources.md does not name the item). */
-export const RAID_ITEM_TIER_TEXT = 'needs the Kunark raid item'
+/** What the tier row says where merge exp cannot buy the next tier. The 2026-12-08 notes: "Completing Kunark
+ *  raids provides the ingredient needed to cross the +11 threshold" (the ingredient's name is not stated). */
+export const RAID_ITEM_TIER_TEXT = 'needs the Kunark raid ingredient'
 
 /** Exp needed to go from `tier` to `tier + 1` (the "x / y" denominator). null from +10: no exp buys it. */
 export function expToNextTier(tier: number): number | null {
@@ -567,10 +568,10 @@ export interface ExaltationSlotType {
 }
 
 /**
- * The exaltation socket types, in unlock order (wiki: "Exaltations"). The last row is Kunark's: sources.md
- * states only that +11 "opens a new slot on item (heroic stats etc.)"; its in-game name and what it
- * takes are unknown until launch (kunark-readiness plan item 9), so it is named by its tier. No item is
- * +11 before 2026-12-08 (`normalizeUpgradeState` clamps to the date's cap).
+ * The exaltation socket types, in unlock order (wiki: "Exaltations"). The last row is Kunark's: the 2026-12-08
+ * patch notes say "+11 gear gives upgraded stats and creates an amplification exaltation that adds heroic
+ * stats" (plans/2026-12-08-patch-check.md; the heroic stats' sizes are not stated). No item is +11 before
+ * 2026-12-08 (`normalizeUpgradeState` clamps to the date's cap), so the row needs no flag of its own.
  */
 export const EXALTATION_SLOT_TYPES: ExaltationSlotType[] = [
   { type: 'Ornamentation', unlocksAt: 0, what: 'Appearance copied from another item (visible gear only)' },
@@ -578,7 +579,7 @@ export const EXALTATION_SLOT_TYPES: ExaltationSlotType[] = [
   { type: 'Click', unlocksAt: 2, what: 'A Click Effect moved from another item' },
   { type: 'Worn', unlocksAt: 3, what: 'A passive Worn Effect moved from another item' },
   { type: 'Proc', unlocksAt: 4, what: 'A Proc Effect moved from another item' },
-  { type: '+11 slot', unlocksAt: 11, what: 'Opened at +11 by the Kunark raid item: heroic stats and more (details after launch)' }
+  { type: 'Amplification', unlocksAt: 11, what: 'Created at +11 (the Kunark raid ingredient): adds heroic stats' }
 ]
 
 /** Which socket types an item of this level has unlocked. */

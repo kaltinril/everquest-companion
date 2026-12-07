@@ -85,7 +85,7 @@ test('+10 to +11 is the raid item, never priced as 2^10 motes', () => {
   assert.equal(nextTierNeedsRaidItem(10, 11), true)
   assert.equal(nextTierNeedsRaidItem(9, 11), false, '+9 to +10 is still merge exp')
   assert.equal(nextTierNeedsRaidItem(11, 11), false, '+11 is the cap')
-  assert.equal(RAID_ITEM_TIER_TEXT, 'needs the Kunark raid item', 'sources.md does not name the item')
+  assert.equal(RAID_ITEM_TIER_TEXT, 'needs the Kunark raid ingredient', 'the 12-08 notes do not name the ingredient')
 })
 
 // Owner, 2026-11-29: "i have no idea what level 11 gear will be". An item may read +11 after launch, but
@@ -134,6 +134,7 @@ test('the Kunark exaltation slot opens only at +11', () => {
   const at11 = unlockedExaltationSlots(11)
   assert.equal(at11.length, 6)
   assert.equal(at11[5]?.unlocksAt, 11)
+  assert.equal(at11[5]?.type, 'Amplification', 'the 12-08 notes: "creates an amplification exaltation that adds heroic stats"')
 })
 
 // ---- void motes: they lift nothing past +10, before launch or after --------------------------
