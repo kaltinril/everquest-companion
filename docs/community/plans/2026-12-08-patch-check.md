@@ -1,0 +1,251 @@
+# The 2026-12-08 game patch (Rulers of Kunark launch): what it changes in the app
+
+Opened 2026-12-07, the day before launch, from the patch notes page (dated 2026-12-07). The notes are
+stored as a close paraphrase, not word for word, in
+[2026-11-28-kunark/2026-12-08-patch-notes.md](2026-11-28-kunark/2026-12-08-patch-notes.md) (linked from
+[sources.md](2026-11-28-kunark/sources.md)). Page text is third-party data. Status at the bottom.
+
+How this list was made: every bullet of the notes, checked against the code with a grep or a read on
+branch `kunark-patch-1208` (off `main_community` at 26f3f033f). File:line references are from that read.
+
+The rules it follows (readiness plan, owner ruling 2026-12-01, and the owner's word of 2026-12-07,
+relayed: "Implement the obvious changes into this feature flag that is behind the release date of
+kunark, eventually in a future release we'll remove the flag and it will just be the way"):
+
+- A change whose effect on the app is clear from the notes is built behind the Kunark flag:
+  `kunarkLiveAt(at)` (`src/shared/planner/statCaps.ts:48`, on `KUNARK_LAUNCH`, `statCaps.ts:40`) or
+  `kunarkLiveNow()` (`src/shared/eraScope.ts`, the app's clock; unit tests stand on `TEST_DAY`). Never
+  a second date constant. One call site per rule; the pre-launch branch is small and commented
+  "remove with the flag".
+- No guessed log-line formats, no invented numbers. What needs a line or data only the live game shows
+  waits for the owner's logs on Dec 8 (Q5 of the readiness plan: "yes ill be doing all that when it
+  goes live").
+
+Actions: **BUILT** behind the flag (with commit), **WAIT FOR LOGS** on Dec 8 (what to look for),
+**OWNER QUESTION**, **NO APP CHANGE** (why), **OTHER BRANCH**.
+
+## Launch hour
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Rulers of Kunark goes live 12/8 at 11am PT (the first stated launch hour). | `KUNARK_LAUNCH` is local midnight, Dec 8 (`statCaps.ts:40`); the engine switches by the log line's own date, `KUNARK_LAUNCH_DAY` (`engine/crates/fold/src/modules/gaps_players.rs:33`). From local midnight until 11am PT the app already reads level cap 55, +11, the Kunark era auto-tick, the Auction House note, and the rules below. | **OWNER QUESTION** (Q2). |
+
+## 1. Aliases (near the top: the biggest open design)
+
+One character, several names, switched at Character Select. EverQuest names a log file after the name
+you log in with (`<EQ>/Logs/eqlog_<Name>_<server>.txt`, `parseLogName`,
+`src/main/log/characterLogs.ts:64`), so an alias almost certainly writes its OWN log file. That is a
+guess about the client (no alias log exists yet), and it is the first thing to check on Dec 8.
+
+What breaks if it does, because the app's character IS the log file's name and server:
+
+- **Identity.** `characterId(c)` is `name_server` lower-cased (`src/main/log/config.ts:303`,
+  `characterStem`, `src/shared/characterFileName.ts:14`). Per-character state is keyed by it: the
+  progress store ("progress keyed by character id (name_server)", `src/main/storeShape.ts:50`;
+  `activeCharId`, `src/main/session.ts:96`), raid week clears (`useWeekClears.ts:69`), exaltation
+  prefs, faction Ignore marks, the log archive's segments and auto-archive (`autoArchive.ts:49`).
+  Logging in as an alias makes the app follow the newest log (`resolveActiveCharacter`) to what it
+  sees as a brand-new character: no level history, AAs, spells, quests, factions, kills, loot.
+- **Progress.** The notes say aliases share items, bank and "other progress". The app would split one
+  character's history across two or more names: Leveling, AA, Spellbook, Quests, Plane of Sky,
+  reincarnation, factions and Gaps each show only the slice played under the current name.
+- **Storage.** `/outputfile inventory` writes `<Name>_<server>-Inventory.txt`
+  (`src/main/inventory/parseInventory.ts:30`). An export under the other name is "another's fallback"
+  (`src/shared/gapHeld.ts:93`), though the items are the same. `UI_<character>_<server>_LO1.ini`
+  (`src/shared/gameMapIni.ts:4`): the notes say UI layouts are shared, so the file name per alias is
+  unknown.
+- **Gaps characters / multi-character views.** Gaps "All characters" joins each character's saved
+  state (`src/shared/gapsAllCharacters.ts`). Summing per-alias logs is right for counts (each line was
+  written once), but the list would show one character as several. `gapPlayers.ts:9` already keeps
+  every logged-in name out of the player rows, so an alias played on this PC is never a "player".
+- **"One character per server" assumptions.** Collections (`src/shared/collections/held.ts:8`), the
+  Pets tab (`src/renderer/src/features/pets/PetsTab.tsx:3`) and faction Ignore marks
+  (`src/renderer/src/features/factions/dontCareStore.ts:7`) rest on it. EQL still allows one character
+  per server; it is now one character with several names, and each of those views would read one
+  name's slice.
+- **What stays per alias** (notes): surname, guild, logout location, last loadout; a new alias copies
+  the current loadout and location, with no guild. Switching alias drops the character from any
+  expedition or shared task, so a crawl or raid instance the tracker shows "inside" ends on a switch.
+
+Proposed design (not built; Q1):
+
+1. An alias group per server: `{ server, primary, names[] }` in settings. Every per-character key
+   (`characterId`) maps through it to the primary's id, so progress, archives, held items and marks
+   are one character's. Each alias's log is still read as its own file (logs are never combined: the
+   Gaps all-characters ruling), and the per-character views join them by time, the way the archive
+   joins segments.
+2. Detection: since EQL allows one character per server, two logs on one server both written since
+   launch are very likely one character's aliases. Offer the link ("Xyz looks like an alias of
+   Primitive on freeport: link them?") rather than doing it silently: a character deleted and made
+   again, or renamed, looks the same. Preferences > Characters lists the groups and can undo a link.
+3. Exports: any `<alias>_<server>-Inventory.txt` counts as the character's own (newest wins); the same
+   for achievements and factions exports.
+4. Shown name: the alias in play, with the character's primary name beside it ("Xyz (Primitive)").
+5. Per-alias facts the app keeps (guild, loadout labels) stay keyed by the alias name.
+
+| Game change (each bullet of section 1) | App | Action |
+| --- | --- | --- |
+| A character can have several names, switched at Character Select. | Identity is the log's name and server (above). | **OWNER QUESTION** (Q1); **WAIT FOR LOGS**: does an alias write `eqlog_<Alias>_<server>.txt`, and under which name are `/outputfile` exports and `UI_*.ini` written? |
+| Alias Slots shared per account and server; none to start, 1 in Deluxe, up to 6 bought. | Nothing models slots. | **NO APP CHANGE** (a purchase count, no app use). |
+| "Create Alias"; names follow character rules, unique on the server. | `parseLogName` already takes any legal name. | **NO APP CHANGE**. |
+| Own surname, guild, logout location, last loadout; a new alias copies loadout and location, no guild. | Loadout labels and guild-by-name readers are per log already. | Part of Q1 (what stays per alias). |
+| Aliases share items, bank, other progress, UI layouts, hot buttons, loot filters. | Split across names today (above). | Part of Q1. |
+| Pick the alias before entering the world (preview shows name, level, class, look). | None. | **NO APP CHANGE**. |
+| Switching alias removes the character from any expedition or shared task. | Crawl tracker's live run, raid lockout reads. | Part of Q1; **WAIT FOR LOGS**: the expedition/task lines printed on a switch. |
+
+## 2. Collections
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Two Collection Books (Classic, Rulers of Kunark), unlocked account-wide; sold in the Marketplace; Premium has Kunark, Deluxe both. | Catalogue from the client files (`src/shared/collections/catalogue.ts`), both books. | **NO APP CHANGE**. |
+| Completing a page, chapter or book grants an achievement and a chat message; earlier completions grant them on the next zone entry. | Chapters carry an achievement id (`catalogue.ts:35`); the export reader is generic (`src/shared/outputs/achievements.ts`). Page achievements would give per-page completion. | **WAIT FOR LOGS**: `/outputfile achievements` after a page completion (page and book rows, their names) and the chat line on completing one. Then plan 2026-12-02-collections.md. |
+| Ornamentation Tokens from meta books; "(Reusable Ornamentation)" label; right-click loose ornamentation back into a token. | Ornamentation tokens appear only as names in loot readers (`acquireEvents.ts`, `itemLookupParse.ts`). | **WAIT FOR LOGS**: how a reusable ornament prints in loot and in `/outputfile inventory`. |
+| Find Item searches Collections (a new Collections location). | `/outputfile inventory` storages (`carryAll.ts:85`, `storageSnapshots.ts`). | **WAIT FOR LOGS**: does the inventory export gain a Collections location? If so, "In collection" per item (Collections Q4 answer) comes from it, and the "probably moved to your Dragon's Hoard or Depot" note (`storageSnapshots.ts:48`) can name it. |
+| Item loot filters beat Auto-collections; Auto-collections merges into an existing copy first. | Loot lines (readiness item 21, auto-collect). | **WAIT FOR LOGS**: one auto-collected loot line (already on the launch-day list). |
+
+## 3. Reincarnation
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Reincarnation grants a Race Completionist achievement; those who qualify get it at login. | Achievements export read generically; no race-completion tracker. | **WAIT FOR LOGS**: the row's name and components in `/outputfile achievements` (may give races done for the Leveling reincarnation panel). |
+| Race and class unlock achievement icons updated (Modern UI). | None. | **NO APP CHANGE**. |
+
+## 4. Artes, Stances and Invocations
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Artes can replace a Stance and Invocation; unlocked by a quest that starts with a forbidden scribe in Cabilis. | Readiness item 18 (activation lines, `classes.json`). Quest data comes from the wiki. | **WAIT FOR LOGS** (Arte activation line, already listed) and the post-launch wiki delta for the quest. |
+
+## 5. Auction House
+
+The app shows no commission, duration, slot count or listing rule: the only Auction House text is the
+Bazaar tab's launch note (`src/shared/bazaarAuctionHouse.ts:13`, already behind `KUNARK_LAUNCH`), and
+no code reads or advises listing items. So none of these facts has a place that would be wrong.
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Auction tab on auction merchants; list for a price with no limit or 3, 7 or 14 days; change or cancel; search by item or seller. | Bazaar tab reads trade chat only (`engine/crates/fold/src/modules/bazaar.rs`). | **NO APP CHANGE**; the Bazaar rework waits on AH lines (readiness item 20, owner Q3). |
+| Purchases, cancelled and expired listings go to parcels from "Auction House"; a Delivery Voucher skips the parcel. | `Expedient Delivery Voucher` is a currency row (`src/shared/currencyWindow.ts:53`). | **WAIT FOR LOGS**: parcel and voucher lines (already listed). |
+| 5% commission per sale; sale messages reach the lister even when another character on the account listed it. | Nothing computes it. The client's sale line is known (`client-files.md`). | **NO APP CHANGE**; **WAIT FOR LOGS**: the logged sale line (the commission is in it). |
+| Listing slots sold in the Marketplace, up to 200 per account. | None (the edition table's 50 / 75 / 100 is in the readiness re-read only). | **NO APP CHANGE**. |
+| No Drop, No Trade, temporary and No Storage items cannot be listed. | No listing advice anywhere; watchlist items come from trade chat. | **NO APP CHANGE**. |
+| Listings returned after 30 days with no login on the account. | None. | **NO APP CHANGE**. |
+
+## 6. +11 Gear and Spells
+
+| Game change | App | Action |
+| --- | --- | --- |
+| +11 Spells, Disciplines and Gear available. | Gear: `maxItemTier` already +11 from launch. Spells: `SPELL_MAX_RANK = 10` (`src/shared/spellScale.ts:90`) and the I..X numeral readers (readiness item 19). | Gear: nothing new. Spells: **WAIT FOR LOGS**: how a rank 11 spell prints (XI or `+11`); the readers are formats, not guessed. |
+| +11 gear gives upgraded stats and creates an amplification exaltation that adds heroic stats. | The +11 exaltation row was "+11 slot ... heroic stats and more (details after launch)". | **BUILT** d5c38cf50: the row is `Amplification`, "Created at +11 (the Kunark raid ingredient): adds heroic stats" (`src/shared/itemStats.ts:582`). No flag of its own: only a +11 item shows it, and +11 exists only from launch. +11 stat sizes still **WAIT FOR LOGS** (a +11 item window). |
+| Completing Kunark raids gives the ingredient to cross +11. | `RAID_ITEM_TIER_TEXT`. | **BUILT** d5c38cf50: "needs the Kunark raid ingredient". The ingredient's name **WAIT FOR LOGS**. |
+| Rank 11 spells and disciplines: the usual rank-up gains plus a further mana or endurance cost cut. | The Upgrades tab values ranks to X only. | **WAIT FOR LOGS** (rank 11 spell window; the cut is not sized). |
+
+## 7. Zones and World
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Each zone sets its own Dungeon Crawl completion percentage; the tracker's title tooltip shows it. | The app hard-codes no percentage: it learns each zone's needed kill count from finished runs (`src/shared/crawlKills.ts:63`, `crawlNeed`). | **NO APP CHANGE** for the learning; **WAIT FOR LOGS**: the first finished run of each crawl after launch; a zone whose count moves joins `CRAWLS_RECOUNTED_AT_KUNARK` (below). Q4. |
+| Plane of Hate's crawl completes at a lower percentage of required kills. | The measured Plane of Hate counts (153 to 181) would keep winning the "most often" vote for many runs. | **BUILT** 443dece58: `CRAWLS_RECOUNTED_AT_KUNARK` (`crawlKills.ts:104`, Plane of Hate, every tier). From launch a Plane of Hate run's need rests only on runs finished since launch ("The Dec 8 patch lowered the kills this crawl needs: the first run finished since sets the count."); before launch, and past rows from before it, read as they did. The new count is not stated, so it is learned, not set. |
+| Locked doors keep collision when the model is missing or altered. | None. | **NO APP CHANGE**. |
+| Fixed an out-of-era spawn in Lesser Faydark. | Mob era flags come from the wiki data. | **NO APP CHANGE**; the post-launch wiki delta. |
+| Origin and return-to-start effects no longer skip some starting cities. | None (bind points not modelled). | **NO APP CHANGE**. |
+
+## 8. Quests and NPCs
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Quest items can be handed to charmed NPCs that have a quest for them. | Hand-ins are read from the give line by NPC name (engine `gaps_threads_*`); nothing refuses a charmed NPC. | **WAIT FOR LOGS**: one hand-in to a charmed NPC, to check the give line names the NPC as usual and the pet sockets reader does not take it for a pet item. |
+| Fixed script-added quest items sometimes missing from the corpse. | Drop rates from earlier logs may read low for such items. | **NO APP CHANGE** (rates follow the logs). |
+| NPC-summoned pets no longer call or answer for help, and no longer give faction hits in certain cases. | Faction kill lists come from wiki mob pages (`src/shared/factionKills.ts`); the Gaps tab's kill-faction pairs come from the log (`gapKillFactionSamples.ts`); the crawl tracker already never counts NPC pets (`crawl_kills_rules.rs is_npc_pet`). | **NO APP CHANGE**: "certain cases" is not stated. **WAIT FOR LOGS**: kill an NPC pet whose master has a faction; if no faction line prints, Gaps pairs for pets learned before launch describe the old game. |
+
+## 9. Items
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Attuned items can no longer go in the personal tradeskill depot; items already there stay. | The app never advises storage. It reads the depot (`carryAll.ts:114`), uses "stored in the depot" as proof of a tradeskill item (`gapForage.ts:22`, still true) and says "probably moved to your Dragon's Hoard or Depot" (`storageSnapshots.ts:48`), which still holds with the Hoard. No attunement is modelled anywhere (grep: no "attune" in `src/` or the engine). | **NO APP CHANGE**. |
+
+## 10. Pets
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Pet summons check the pet limit when the spell lands, not at cast start; a pet that dies or is dismissed mid-cast no longer blocks the new one. | The engine retires pets on a new claim past `KUNARK_SUMMONED_PET_CAP` = 3 (`engine/crates/fold/src/combat/petcap.rs:26`), never on a cast start, and reads no limit line. | **NO APP CHANGE**; the limit line's numbers are already on item 17's checklist. |
+| Quick Buff buffs all active pets and group members' pets. | Quick Buff bursts: `QUICK_BUFF_BURST_MS` = 5 s (`procdetect.rs:45`), the buff timers' anchor (`modules/buffs.rs:597`); one summoned-pet buff slot (readiness item 17, not built). | **WAIT FOR LOGS**: a Quick Buff with 2 or 3 pets and a grouped pet class: do all landings fall inside 5 s, and which pet does each landing name. |
+| Pet window: taller, buff rows, timer/counter/limited-use options. | None (UI). | **NO APP CHANGE**. |
+
+## 11. Spells and Abilities
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Spell upgrades lower the required level by 1 per 2 ranks (rank 10 is 5 lower), for casting, memorizing, sets, loadouts, combat abilities, disciplines; class line "SHD(55) (50)" in green, and the Level: line. | Spell unlock levels, Loadout, Best spells. | **OTHER BRANCH**: built on `kunark-spell-level`. |
+| A lower rank no longer overwrites a higher rank of the same spell on a target. Spell-blocked messages show each spell's rank. | No app rule assumes a lower rank overwrites: the stacking solver compares spell ids and caster levels, never ranks (`src/shared/spellStack.ts:317`); buff timers follow the landing lines. The blocked line regex (`engine/crates/fold/src/modules/buff_conflicts.rs:83`) captures names with any rank, and the conflict map drops a pair of one spell with itself after folding ranks (`src/shared/buffConflictsSeen.ts:73`). | **NO APP CHANGE**. **WAIT FOR LOGS**: one blocked line with ranks: if the rank prints as a roman numeral it folds; another shape (`(Rank 5)`) needs `parseSpellRank` taught it. |
+| Recourse spells use the rank of the spell that triggered them. | Recourse grants are the catalog's (`src/shared/levelUnlocks.ts:211`); ranks are not applied to them. | **NO APP CHANGE** (no rank scaling of recourse exists to be wrong). |
+| Spellblade: pet, warder and swarm-pet spells cannot proc; with one in gem 1 no proc fires; fixed two procs summoning two pets. | Procs are inferred from cast-less landings (`procdetect.rs:4`); nothing predicts Spellblade procs. | **NO APP CHANGE** (the log stops showing them). |
+| Only spells cast from gems can Twincast; procs, clickies and the like cannot. | No twincast counting or attribution anywhere (grep: only AA table text). | **NO APP CHANGE**. |
+| Berserker Blood Rune on finishing blows, deadly strikes, double and triple bow-shot crits. | `'Blood Rune'` effect words (`src/shared/aaEffectTable.ts:114`, "Crit damage as a shield") stay right. | **NO APP CHANGE**. |
+| Regrowth and Cantata of Replenishment share the endurance slot of their base spells. | Stacking reads the player's own `spells_us.txt` slots and the seen-conflict map. | **NO APP CHANGE**; **WAIT FOR LOGS**: after the patch, check both rows' slots in the client file (the 2026-12-01 check's method) and that the Loadout tab stops pairing each with its base spell. |
+| Fixed Frenzied Strength and similar regen/degen ticks growing when extended by focus or AA. | Tick amounts come from the log. | **NO APP CHANGE**. |
+
+## 12. Combat
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Thrash, Rampage and Destructive Force skip targets out of sight, removing "You can't hit them from here". | Nothing parses that message (grep over `src/`, the engine and the message overlay baseline: none). | **NO APP CHANGE**. |
+
+## 13. User Interface
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Floating Text Anchors (8 anchors, filters, `/fctanchors`). | None (screen text, not the log). | **NO APP CHANGE**. |
+| Combat Text options split; Hidden Text menu; pet resists and DoT ticks under Done by Your Pet; text fades. | None. | **NO APP CHANGE**. |
+| Target ring uses consider colors. | None. | **NO APP CHANGE**. |
+| Item Display previews the post-merge name, stats and effects with a mote or matching item in the merge slot. | The Gaps window capture reads name, tier and stats (`src/shared/itemWindow.ts`). A capture taken with something in the merge slot may show the next tier's name and numbers. | **WAIT FOR LOGS**: capture a window with a mote in the merge slot and see how the preview is marked, so the reader can refuse it. |
+| Item Display: fixed bane damage hidden. | The window reader's number pairs take a `Bane` key (`itemDelevel.ts` PAIR). | **WAIT FOR LOGS**: one bane-damage item window, to check the line reads. |
+| Item Display: fixed upgraded stats showing one point low. | The +0 rules were read off those windows: "Bloodsoaked Gauntlets +1 at 0/2 read Mana and End 104 from a base of 95 ... Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20" (`src/shared/itemUpgrade.ts:41`, `scalePrimary` `:232`, floor). After launch a +N window can read one higher, and a base worked back from it one too high, which the Gaps "Update page" compare (`src/shared/itemWindowDiff.ts`) would call a page fault. | **BUILT** 5dfd59fa1: from launch a +N window read carries `WINDOW_FIX_NOTE` beside its +0 offer (`itemDelevel.ts:46`, `itemWindow.ts:579`), and the compare does not call a worked-back number exactly one above the page's a difference (`itemWindowDiff.ts:104`). The rules are unchanged (the new rounding is not stated). **WAIT FOR LOGS**: the same two items' windows again, plus one whose exact value ends below .5 (base 12 at +1 is 13.2: 13 is rounding, 14 is a ceiling), then fix the rule. Q3. |
+| Item search for Backstab includes Backstab Damage weapons. | None (game search). | **NO APP CHANGE**. |
+| Buff right-click menus: Show Buff Timer / Counters / Limit Uses. | None. | **NO APP CHANGE**. |
+| AA tooltips and hotkeys fixed after gains, resets, levels, class change, granted abilities. | None (UI). | **NO APP CHANGE**. |
+| Chat window renames. | None. | **NO APP CHANGE**. |
+| Alt + right-click a slider to type a value. | None. | **NO APP CHANGE**. |
+| Task steps and descriptions can include item links. | Task lines feed the quest journal and quest evidence. | **WAIT FOR LOGS**: a task update line that names an item, to check no link markup reaches the log text. |
+| Raid Request window closes on entering or resuming a raid. | None. | **NO APP CHANGE**. |
+
+## 14. Bug Fixes and Performance
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Client stability; UI and crowd rendering. | None. | **NO APP CHANGE**. |
+| Alt, Ctrl, Shift sticking while dragging a window. | None. | **NO APP CHANGE**. |
+| Focus issues when alt-tabbing. | None. | **NO APP CHANGE**. |
+| A joke line about Dark Elf models. | None. | **NO APP CHANGE**. |
+
+## Owner questions
+
+- **Q1. Aliases.** When one character plays under several names (likely one log file per name), should
+  the app treat them as one character (shared progress, storage, quests, factions, Gaps; guild and
+  loadout labels kept per name), as in the design above? If so: link them automatically when two logs
+  on one server are both written after launch (EQL allows one character per server), offer the link
+  for the player to confirm, or only by hand in Preferences? Which name should the app show?
+- **Q2. Launch hour.** The notes give 11am PT (19:00 UTC) on Dec 8; the Kunark flag flips at local
+  midnight on Dec 8. Keep midnight, or move `KUNARK_LAUNCH` to 11:00 PT? (Moving it changes the level
+  cap, +11, the era auto-tick, the Auction House note and every rule here at once; the engine's
+  log-line date switch would also need the hour.)
+- **Q3. Item stat rounding.** The patch says the item window showed upgraded stats one point low. The
+  app's +N stat rule was fitted to those windows, so it is probably one low on some stats (primary
+  stats over 10, weapon damage) for the gear table, BiS and compare too. Once a few post-launch +N
+  windows are read, should the corrected rule apply to every date (the server likely always had the
+  higher number) or only from launch?
+- **Q4. Dungeon crawl counts.** Only Plane of Hate is learned again from launch (the one crawl the notes
+  say changed). The notes also say each zone now sets its own percentage. Keep the other crawls' learned
+  counts until a post-launch run shows a different one, or relearn every crawl from launch ("? (learning)"
+  everywhere until each is run once)?
+- **Q5. One-point tolerance in the page compare (rules 19).** From launch, a +N window whose worked-back
+  number is exactly one above the wiki page's is not flagged as an "Update page" difference (to avoid
+  wrong wiki edits from the old rounding). That narrows the 2026-12-06 AH1 compare row for +N windows
+  until the rule is re-measured. Keep it?
+
+## Status
+
+- 2026-12-07: opened. Built on branch `kunark-patch-1208` (not merged): 443dece58 (the flag helpers and
+  the Plane of Hate crawl), 5dfd59fa1 (item window fix note and compare), d5c38cf50 (+11 Amplification
+  row and raid ingredient words). The spell level rule is on `kunark-spell-level`. Nothing seen on
+  screen; everything above that says WAIT FOR LOGS is on the readiness plan's launch-day list.

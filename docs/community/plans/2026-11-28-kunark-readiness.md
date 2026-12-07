@@ -5,7 +5,10 @@ Status (2026-12-01): P0 items 1-4 and P1 items 6, 7, 9 and 10 are MERGED on `mai
 `shared/expansions.ts`, `statCaps.maxItemTier`); none seen on screen. Item 8 (the token zone list),
 item 20's launch notice and the penalty-by-level rule (item 14's FAQ fact) built on branch
 `kunark-known` (2026-12-01, merged 2026-12-01). What is left waits on launch day: "Launch day (Dec 8)" below.
-The owner's answers to Q1-Q7 are under "Questions for the owner". Asked by the owner on 2026-11-28:
+The 2026-12-08 patch notes (read 2026-12-07) are checked bullet by bullet in
+[2026-12-08-patch-check.md](2026-12-08-patch-check.md), with what was built behind the Kunark flag and
+five new owner questions (Aliases, the 11am PT launch hour, item stat rounding, crawl counts, the
+compare tolerance). The owner's answers to Q1-Q7 are under "Questions for the owner". Asked by the owner on 2026-11-28:
 what to fix, add, remove, enhance or change because of the game changes since October and the
 Kunark expansion.
 
@@ -466,9 +469,14 @@ Left on purpose (owner ruling 2026-12-01): each needs a line or data only the li
   `pets-several-summoned`): up to 3 summoned pets per owner from launch day. Check it against the
   first multi-pet log with item 17's launch-day checklist; how numbered pets print still waits.
 - Artes (item 18): the activation line; the wiki's Arte list for `classes.json`.
-- +11 (item 9 Left, item 19): a +11 item window (stats, the slot's name, the raid item's name) and a
-  +11 spell link (XI or `+11`?).
+- +11 (item 9 Left, item 19): a +11 item window (stats, the raid ingredient's name) and a +11 spell
+  link (XI or `+11`?). ANSWERED by the 12-08 notes: the +11 slot is an "amplification exaltation" that
+  adds heroic stats (row renamed `Amplification`, branch `kunark-patch-1208`); the +11 step takes an
+  ingredient from Kunark raids; rank 11 spells also cut mana or endurance cost (not sized).
 - Auction House (item 20): sale, purchase, parcel and Delivery Voucher lines; then the Bazaar rework.
+  The 12-08 notes state the rules (5% commission, no limit or 3/7/14 days, up to 200 slots per
+  account, No Drop / No Trade / temporary / No Storage cannot be listed); the app shows none of them,
+  so nothing to change before the lines are seen.
 - Collections (items 16, 21): how the game exposes them; one auto-collected loot line.
 - Zones (item 22): short names of Tomar's Terrorfields, the merged Cabilis / Vekin Palace, Veksar,
   Chardok B, from the zone lines and the map files; then the era banner tokens (`TAG_ERA`) and
@@ -485,6 +493,21 @@ Left on purpose (owner ruling 2026-12-01): each needs a line or data only the li
   raid boss dies there and that the tail is not a Dungeon Crawl's, and add their map stems with the
   measurement (MEASURED.md "Places of a zone"). Owner, 2026-12-04, asked about checking the Kunark
   raid zone names on Dec 8: "we'll need to do some investigative analysis when it comes out yes".
+- New from the 12-08 notes (details and what to look for in
+  [2026-12-08-patch-check.md](2026-12-08-patch-check.md)):
+  - Aliases: does an alias write its own `eqlog_<Alias>_<server>.txt`, and under which name are the
+    `/outputfile` exports and `UI_*.ini` written? Owner question Q1 there (merge aliases into one
+    character).
+  - Item windows: the "upgraded stats one point low" fix. Capture Bloodsoaked Gauntlets +1 (0/2) and
+    Pyrosilk Robe +5 (0/32) again, plus one base whose exact value ends below .5, to fix the +N rounding
+    (`itemUpgrade.ts`); a window with a mote in the merge slot (the new preview); one bane-damage item.
+  - Plane of Hate crawl: its first finished run sets the new count (built: learned again from launch);
+    note any other crawl whose finishing count moves (each zone now sets its own percentage).
+  - A spell-blocked line with ranks (does the rank fold?), a Quick Buff with several pets and a grouped
+    pet class, a hand-in to a charmed NPC, an NPC pet kill (faction line or not), a task line naming an
+    item, `/outputfile achievements` after a Collections page (page achievements) and after a
+    reincarnation (Race Completionist), and whether `/outputfile inventory` gains a Collections location.
+  - Regrowth and Cantata of Replenishment: their endurance slot in the patched `spells_us.txt`.
 - A broad investigation pass after launch is expected, not item by item (owner, 2026-12-04:
   "probably LOTS of stuff needs to be figured out"): plan a session for it over the first Kunark logs
   and the post-launch wiki delta, against this list and P3.
