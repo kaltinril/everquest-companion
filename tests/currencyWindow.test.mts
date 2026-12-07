@@ -66,6 +66,14 @@ test('a read updates only the rows it saw, and an older read never overwrites a 
   assert.deepEqual(parseCurrencyReads(JSON.stringify({ a: { count: 1, at: T }, b: { count: -1, at: T }, c: 'x' })), { a: { count: 1, at: T } })
 })
 
+test('a read taken before the character was known goes over its stored reads, the newer row winning (review of 0.1.66)', async () => {
+  const { joinCurrencyReads } = await import('../src/renderer/src/features/loot/currencyReads')
+  const stored = { 'wind rune azia': { count: 7, at: T }, 'mote of lesser potential': { count: 5, at: T + 2 * H } }
+  const early = { 'wind rune azia': { count: 9, at: T + H }, 'mote of lesser potential': { count: 1, at: T + H } }
+  assert.deepEqual(joinCurrencyReads(stored, early), { 'wind rune azia': { count: 9, at: T + H }, 'mote of lesser potential': { count: 5, at: T + 2 * H } })
+  assert.deepEqual(joinCurrencyReads({}, early), early)
+})
+
 test('void motes at the boundaries: one given at the reset instant is this week; one given at the export instant is in it', () => {
   const atReset = row({ exported: { 'void-touched potential': 0 }, exportAt: T - H, voidGiven: [T] }, VOID_MOTE)
   assert.match(atReset?.note ?? '', /This week: 1 of 3/)

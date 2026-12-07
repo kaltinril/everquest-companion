@@ -52,6 +52,14 @@ export function mergeCurrencyRead(prev: CurrencyReads, seen: Readonly<Record<str
   return next
 }
 
+/** Reads taken before the character was known, put over that character's stored reads (row by row, the newer read
+ *  wins), so a capture on a cold start is not left in the no-character bucket (review of 0.1.66). */
+export function joinCurrencyReads(stored: CurrencyReads, early: CurrencyReads): CurrencyReads {
+  let out = stored
+  for (const [k, r] of Object.entries(early)) out = mergeCurrencyRead(out, { [k]: r.count }, r.at)
+  return out
+}
+
 /** What the Currencies section's paste line says about the last picture (loot/useCurrencyPaste.ts). */
 export type PasteState = { kind: 'idle' } | { kind: 'busy' } | { kind: 'done'; rows: number } | { kind: 'none' } | { kind: 'failed'; text: string }
 
