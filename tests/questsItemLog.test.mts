@@ -32,7 +32,7 @@ test('the short lines the Event log and the Status section show', () => {
   assert.equal(questItemWarning(loot(), need(2, 4))?.short, 'Keep: Bat Wing, 2 of 4')
   assert.equal(questItemWarning({ kind: 'offered', item: 'Bat Wing', merchant: 'Olva' }, need(2, 4))?.short, 'Needed: Bat Wing offered to a merchant')
   assert.equal(questItemWarning({ kind: 'sold', item: 'Bat Wing', count: 1 }, need(1, 4))?.short, 'Sold: Bat Wing, now 1 of 4')
-  assert.equal(questItemWarning({ kind: 'autosold', item: 'Bat Wing', count: 1 }, need(1, 4))?.short, 'Sold on loot: Bat Wing, now 1 of 4')
+  assert.equal(questItemWarning({ kind: 'autosold', item: 'Bat Wing', count: 1 }, need(1, 4))?.short, 'Auto-sold: Bat Wing (Bat Wing Soup). Take it off auto-sell.')
   assert.equal(questItemWarning({ kind: 'destroyed', item: 'Bat Wing', count: 1 }, need(1, 4))?.short, 'Destroyed: Bat Wing, now 1 of 4')
   assert.equal(questItemWarning(loot(), need(2, 4))?.quest, 'Bat Wing Soup')
 })
