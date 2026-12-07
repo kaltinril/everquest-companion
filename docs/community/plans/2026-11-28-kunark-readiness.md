@@ -296,6 +296,9 @@ the same until launch and changes over by itself.
     (`src/shared/zones.ts`); `zoneTravel.ts zoneInEra` refuses it from that date. Left: Tomar's
     Terrorfields has no zone row yet (item 22: short name from the log or the map files).
 11. **Release before Dec 8** so players have the switches (owner's word only, RULES 10).
+- **Spell upgrades lower the level a spell needs** (2026-12-08 patch notes, section 11: 1 level per
+  2 ranks, +10 is 5 earlier). BUILT on branch `kunark-spell-level` (2026-12-07), not merged, not seen
+  on screen: `shared/spellRankLevel.ts` behind `kunarkLiveAt`; requirements/spell-upgrades.md, same date.
 
 ## P2: new features worth adding (owner picks; Q2-Q4)
 
