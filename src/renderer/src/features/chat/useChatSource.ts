@@ -55,7 +55,12 @@ export function useChatSource(source: string, live: readonly ChatRow[]): ChatSou
     let alive = true
     const label = (id: string): string => list.archives.find((a) => a.id === id)?.label ?? id
     const missing = ids.filter((id) => !read.has(id))
-    if (missing.length === 0) return
+    if (missing.length === 0) {
+      // a switch away mid-read: the read still lands in `read`, but its status line belongs to the old pick
+      setReading((r) => (r.length === 0 ? r : []))
+      setFailed((f) => (f.length === 0 ? f : []))
+      return
+    }
     setReading(missing.map(label))
     setFailed([])
     void Promise.all(
