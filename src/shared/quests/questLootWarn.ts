@@ -5,7 +5,7 @@
 //
 //   keep   an item was looted (the loot module's new row): "Keep: Bat Wing, 2 of 4 for X"
 //   offer  a merchant named a price for it (the offer line, before the sale): marked red
-//   lost   it was sold, sold on loot, or destroyed: "You sold a Bat Wing you need for X (now 1 of 4)"
+//   lost   it was sold, auto-sold on loot ("Auto-sold: X (quest). Take it off auto-sell."), or destroyed: "You sold a Bat Wing you need for X (now 1 of 4)"
 //
 // Each moment is a line in the Event log and the Quests overlay's Status section (owner, 2026-12-02:
 // "a message in the Event log"; shared/quests/questItemLog.ts) and its alert, silent unless the player
@@ -135,13 +135,13 @@ export function questNames(quests: readonly string[]): string {
   return quests.length === 1 ? first : `${first} and ${String(quests.length - 1)} more`
 }
 
-const LOST_VERB: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'sold', autosold: 'sold on loot', destroyed: 'destroyed' }
-const LOST_WORD: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'Sold', autosold: 'Sold on loot', destroyed: 'Destroyed' }
+const LOST_VERB: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'sold', autosold: 'auto-sold', destroyed: 'destroyed' }
+const LOST_WORD: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'Sold', autosold: 'Auto-sold', destroyed: 'Destroyed' }
 
 /** The words that tell the plan's warning from the epic list's. */
 const WORDS = {
   plan: { keep: 'Keep', offer: 'Needed', lost: LOST_WORD, tail: '' },
-  epic: { keep: 'Keep (epic)', offer: 'Epic item', lost: { sold: 'Sold (epic)', autosold: 'Sold on loot (epic)', destroyed: 'Destroyed (epic)' }, tail: ' (epic keep list)' }
+  epic: { keep: 'Keep (epic)', offer: 'Epic item', lost: { sold: 'Sold (epic)', autosold: 'Auto-sold (epic)', destroyed: 'Destroyed (epic)' }, tail: ' (epic keep list)' }
 } as const
 
 /**
@@ -154,6 +154,27 @@ function keepWarning(x: { keep: string; need: QuestItemNeed; quest: string; base
   const short = `${x.keep}: ${x.need.item}, ${String(x.need.have)} of ${String(x.need.need)}${since}`
   const tail = x.sinceExport ? `: type ${INVENTORY_EXPORT_COMMAND} to count it from your inventory` : ''
   return { signal: 'questItemKeep', text: `${short} for ${x.quest}${tail}`, short, quest: x.quest, captures: x.base, ...x.page }
+}
+
+/** The loss line: sold, auto-sold on loot (with its fix), or destroyed, while the plan is still short. */
+function lostWarning(
+  ev: { kind: 'sold' | 'autosold' | 'destroyed'; item: string; count: number },
+  need: QuestItemNeed,
+  x: { w: (typeof WORDS)[keyof typeof WORDS]; quest: string; base: Record<string, string>; page: { page?: string } }
+): QuestItemWarning | null {
+  const { w, quest, base, page } = x
+  if (need.have >= need.need) return null
+  const verb = LOST_VERB[ev.kind]
+  // An auto-sell on loot (the game's "You looted X ... and sold it for free", how Malkil lost three Hearts of Frost)
+  // names the fix: the item is on the player's auto-sell list (owner 2026-12-07, AS1: "lets get this all done").
+  if (ev.kind === 'autosold') {
+    const fix = 'Take it off auto-sell.'
+    const short = `${w.lost.autosold}: ${need.item} (${quest}). ${fix}`
+    const text = `You auto-sold ${ev.count > 1 ? String(ev.count) : 'a'} ${need.item} on loot, needed for ${quest} (now ${String(need.have)} of ${String(need.need)}). ${fix}`
+    return { signal: 'questItemLost', text, short, quest, captures: { ...base, verb, count: String(ev.count) }, ...page }
+  }
+  const short = `${w.lost[ev.kind]}: ${need.item}, now ${String(need.have)} of ${String(need.need)}`
+  return { signal: 'questItemLost', text: `You ${verb} ${ev.count > 1 ? String(ev.count) : 'a'} ${need.item} you need for ${quest} (now ${String(need.have)} of ${String(need.need)})`, short, quest, captures: { ...base, verb, count: String(ev.count) }, ...page }
 }
 
 /**
@@ -177,10 +198,7 @@ export function questItemWarning(ev: QuestItemEvent, need: QuestItemNeed | undef
     if (need.have > need.need) return null
     return { signal: 'questItemOffer', text: `${need.item} is needed for ${quest} (you have ${String(need.have)} of ${String(need.need)})`, short: `${w.offer}: ${need.item} offered to a merchant`, quest, captures: { ...base, merchant: ev.merchant }, ...page }
   }
-  if (need.have >= need.need) return null
-  const verb = LOST_VERB[ev.kind]
-  const short = `${w.lost[ev.kind]}: ${need.item}, now ${String(need.have)} of ${String(need.need)}`
-  return { signal: 'questItemLost', text: `You ${verb} ${ev.count > 1 ? String(ev.count) : 'a'} ${need.item} you need for ${quest} (now ${String(need.have)} of ${String(need.need)})`, short, quest, captures: { ...base, verb, count: String(ev.count) }, ...page }
+  return lostWarning(ev, need, { w, quest, base, page })
 }
 
 // ---- new rows since the last look -------------------------------------------------------------
