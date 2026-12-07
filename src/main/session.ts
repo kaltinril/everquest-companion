@@ -38,6 +38,7 @@ import { serveCharacterList } from './dataServer/serveLogs'
 import { pushAppKnowledge, pushLogDir } from './dataServer/definePush'
 import { baseName } from '../shared/outputs/baseline'
 import { loadInventory } from './inventory/parseInventory'
+import { movedRuleFor } from './inventory/logOutflow'
 import { loadAchievements, loadFactions, watchOutputKind, type OutputKindWatch } from './outputs'
 import { sendWorldRebuilt } from './worldRebuilt'
 import {
@@ -568,7 +569,7 @@ function loadInventoryNow(ref: CharacterRef, why: 'startup' | 'watch'): void {
   if (who?.logPath !== ref.logPath) return
   // field exports: the storages this dump leaves out keep the newest dump that saw them (owner, 2026-12-06)
   // …and a storage no export has shown since is filled from the archived exports (owner 2026-12-06; exportKeep.ts)
-  const res = loadInventory(who.name, who.server, inventoryWrittenAt, { prev: storagesBeforeRead(activeCharId()) })
+  const res = loadInventory(who.name, who.server, inventoryWrittenAt, { prev: storagesBeforeRead(activeCharId()), movedRule: (from, to) => movedRuleFor(who.logPath, from, to) })
   if (!res) return
   setInventory(activeCharId(), res.counts, res.source, res.storages)
   // A dump is the ONLY evidence that a cast-less firing was a click you made (JOS-438). The set

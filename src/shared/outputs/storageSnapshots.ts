@@ -15,6 +15,15 @@
 // What this cannot see: an item moved from a carried-over storage into the bags between the two dumps is in both until
 // the next full export (the older bank snapshot still holds it). That reads high, never low, which is the side the
 // owner asked to err on.
+//
+// PROBABLY MOVED (AO1, owner 2026-12-07: "do what you think"; the case: 3 Red Dragon Scales in the bags in one export,
+// moved into the Dragon's Hoard, gone from the next export, which had no Hoard rows, so the app read 0). When a new dump
+// has NO Hoard and NO Depot rows, an item whose count fell in the storages both dumps saw (bags and worn, plus the bank
+// and shared bank when the new dump has them), by more than the log's outflows between the two dumps explain (sold,
+// destroyed, handed in, traded: `outflow`), keeps the unexplained copies in `movedUnseen`, marked "probably moved to
+// your Dragon's Hoard or Depot". The next dump that has Hoard or Depot rows clears it. Held counts include it.
+// Only for `eligible` items (the caller passes quest items): a tradeskill combine eats its materials and prints no line
+// naming them, so for ordinary materials a fall in count is most often a combine, not a move.
 
 import { heldCountsFromDump, type InventoryDump, type InventoryEntry } from './inventory'
 import type { HeldCounts } from '../types'
@@ -29,7 +38,25 @@ export interface StorageSnapshot {
   counts: HeldCounts
 }
 
-export type StorageSnapshots = Partial<Record<HeldStorage, StorageSnapshot>>
+export type StorageSnapshots = Partial<Record<HeldStorage, StorageSnapshot>> & {
+  /** copies that left the storages a dump saw with no log line saying where, while that dump had no Hoard or Depot rows:
+   *  probably moved into one of them (AO1). `at` is when they were last seen. */
+  movedUnseen?: StorageSnapshot
+}
+
+/** What a screen says about `movedUnseen` copies. */
+export const MOVED_UNSEEN_NOTE = "probably moved to your Dragon's Hoard or Depot (not in this export)"
+
+/** How many copies of an item (raw lowercased name, the held-count key) the log shows leaving between two dumps. */
+export type OutflowSince = (key: string) => number
+
+/** The probably-moved rule's inputs (AO1). Without them nothing is kept. */
+export interface MovedRule {
+  /** the log's sold, destroyed, handed-in and traded copies between the previous dump and this one */
+  outflow: OutflowSince
+  /** the items the rule applies to (quest items): a combine's eaten materials print no line */
+  eligible: (key: string) => boolean
+}
 
 /** Reading order, and the words a screen uses for each. */
 export const HELD_STORAGES: readonly HeldStorage[] = ['carried', 'bank', 'sharedBank', 'personalDepot', 'hoard']
@@ -68,11 +95,48 @@ export function countsByStorage(dump: InventoryDump): { counts: Partial<Record<H
   return { counts, seen: HELD_STORAGES.filter((s) => rows[s] !== undefined) }
 }
 
-/** The stored snapshots after a new dump: the storages it saw replaced, the rest kept as they were. */
-export function mergeStorageSnapshots(prev: StorageSnapshots | undefined, dump: InventoryDump, at: number): StorageSnapshots {
+/** The storages a fall in count is judged over: bags and worn always, the banks when the new dump has them. */
+const COMPARED: readonly HeldStorage[] = ['carried', 'bank', 'sharedBank']
+
+function sumOver(src: Partial<Record<HeldStorage, HeldCounts | undefined>>, storages: readonly HeldStorage[]): HeldCounts {
+  const out: HeldCounts = {}
+  for (const st of storages) for (const [k, n] of Object.entries(src[st] ?? {})) out[k] = (out[k] ?? 0) + n
+  return out
+}
+
+/** Each item's count over the storages both dumps saw: before (the previous dump) and after (this one). */
+function comparedCounts(prev: StorageSnapshots, newCounts: Partial<Record<HeldStorage, HeldCounts>>, seen: readonly HeldStorage[]): { before: HeldCounts; after: HeldCounts } {
+  const compared = COMPARED.filter((st) => seen.includes(st) && prev[st] !== undefined)
+  return { before: sumOver(Object.fromEntries(compared.map((st) => [st, prev[st]?.counts])), compared), after: sumOver(newCounts, compared) }
+}
+
+/** The `movedUnseen` copies after a dump with no Hoard or Depot rows (AO1); undefined when there are none. */
+function movedAfter(prev: StorageSnapshots, newCounts: Partial<Record<HeldStorage, HeldCounts>>, seen: readonly HeldStorage[], rule: MovedRule): StorageSnapshot | undefined {
+  const { before, after } = comparedCounts(prev, newCounts, seen)
+  const kept = prev.movedUnseen?.counts ?? {}
+  const moved: HeldCounts = {}
+  const at = (c: HeldCounts, k: string): number => c[k] ?? 0
+  for (const k of new Set([...Object.keys(before), ...Object.keys(kept)])) {
+    // a negative fall: copies came back into view
+    const n = rule.eligible(k) ? at(kept, k) + at(before, k) - at(after, k) - rule.outflow(k) : 0
+    if (n > 0) moved[k] = n
+  }
+  if (Object.keys(moved).length === 0) return undefined
+  return { at: prev.movedUnseen?.at ?? prev.carried?.at ?? 0, counts: moved }
+}
+
+/** The stored snapshots after a new dump: the storages it saw replaced, the rest kept as they were. `rule` feeds the
+ *  probably-moved rule (AO1); without it no copy is kept. */
+export function mergeStorageSnapshots(prev: StorageSnapshots | undefined, dump: InventoryDump, at: number, rule?: MovedRule): StorageSnapshots {
   const { counts, seen } = countsByStorage(dump)
   const next: StorageSnapshots = { ...(prev ?? {}) }
   for (const s of seen) next[s] = { at, counts: counts[s] ?? {} }
+  delete next.movedUnseen
+  // a dump with Hoard or Depot rows shows where everything is: no guess left to keep
+  if (rule !== undefined && prev?.carried !== undefined && !seen.includes('hoard') && !seen.includes('personalDepot')) {
+    const moved = movedAfter(prev, counts, seen, rule)
+    if (moved !== undefined) next.movedUnseen = moved
+  }
   return next
 }
 
@@ -84,6 +148,7 @@ export function flattenStorageSnapshots(s: StorageSnapshots): HeldCounts {
     if (snap === undefined) continue
     for (const [k, n] of Object.entries(snap.counts)) out[k] = (out[k] ?? 0) + n
   }
+  for (const [k, n] of Object.entries(s.movedUnseen?.counts ?? {})) out[k] = (out[k] ?? 0) + n
   return out
 }
 

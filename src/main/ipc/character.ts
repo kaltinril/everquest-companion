@@ -11,6 +11,7 @@ import { listCharacters, parseLogName, resolveEqDir } from '../log/config'
 // the character list. `listCharacters()` is the arm that answers when it cannot — see serveLogs.ts.
 import { serveCharacterList } from '../dataServer/serveLogs'
 import { loadInventory } from '../inventory/parseInventory'
+import { movedRuleFor } from '../inventory/logOutflow'
 import { storagesBeforeRead } from '../logArchive/exportKeepNow'
 import { pushAppKnowledge } from '../dataServer/definePush'
 import {
@@ -126,7 +127,7 @@ export function registerCharacterIpc(): void {
   ipcMain.handle(IPC.getProgress, () => getProgress(activeCharId()))
   ipcMain.handle(IPC.reloadInventory, () => {
     const active = getActiveCharacter()
-    const res = loadInventory(active?.name, active?.server, inventoryWrittenAt, { prev: storagesBeforeRead(activeCharId()) })
+    const res = loadInventory(active?.name, active?.server, inventoryWrittenAt, { prev: storagesBeforeRead(activeCharId()), movedRule: (from, to) => movedRuleFor(active?.logPath, from, to) })
     if (!res) return { ok: false as const, error: 'No *-Inventory.txt found in the EQ folder.' }
     setInventory(activeCharId(), res.counts, res.source, res.storages)
     // …and the same news for the buff engine's proc gate, exactly as `loadInventoryNow` sends it.

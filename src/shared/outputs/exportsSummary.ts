@@ -8,7 +8,7 @@
 // old. Its menu says which storages a field export left out ("Bank last seen 2 days ago").
 
 import { namesLine } from './heldExport'
-import { HELD_STORAGE_LABEL, carriedStorages, type HeldStorage, type StorageSnapshots } from './storageSnapshots'
+import { HELD_STORAGE_LABEL, MOVED_UNSEEN_NOTE, carriedStorages, type HeldStorage, type StorageSnapshots } from './storageSnapshots'
 
 /** The kinds the Exports menu lists: the ones the app reads (guild and raid are registered but not read yet). */
 export function readExportKinds<T extends { supported: boolean }>(statuses: readonly T[]): T[] {
@@ -78,5 +78,8 @@ function storageLines(s: StorageSnapshots | undefined, at: number | undefined, a
     if (was !== undefined) out.push(`${HELD_STORAGE_LABEL[st]} last seen ${age(was)}`)
     else if (s[st] === undefined) out.push(`${HELD_STORAGE_LABEL[st]}: not in an export yet (open it first)`)
   }
+  // quest items gone from the bags with no log line saying where (AO1): still counted, and named here
+  const moved = Object.keys(s.movedUnseen?.counts ?? {})
+  if (moved.length > 0) out.push(`Still counted, ${MOVED_UNSEEN_NOTE}: ${moved.slice(0, 3).join(', ')}${moved.length > 3 ? ` and ${String(moved.length - 3)} more` : ''}`)
   return out
 }

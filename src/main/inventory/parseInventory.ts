@@ -21,7 +21,7 @@
 // one derived projection of it.
 
 import { findOutputFile, inventoryHeldCounts, loadInventoryDump } from '../outputs'
-import { flattenStorageSnapshots, mergeStorageSnapshots, type StorageSnapshots } from '../../shared/outputs/storageSnapshots'
+import { flattenStorageSnapshots, mergeStorageSnapshots, type MovedRule, type StorageSnapshots } from '../../shared/outputs/storageSnapshots'
 import { resolveInventoryBaseline, storagesCoveredBy } from '../../shared/outputs/baseline'
 import type { InventorySource } from '../../shared/outputs/baseline'
 import type { HeldCounts } from '../../shared/types'
@@ -85,7 +85,7 @@ export function loadInventory(
   characterName?: string,
   server?: string,
   writtenAt: (file: string) => number | null = () => null,
-  opts: { now?: () => number; prev?: StorageSnapshots } = {}
+  opts: { now?: () => number; prev?: StorageSnapshots; movedRule?: (from: number, to: number) => MovedRule | undefined } = {}
 ): InventoryLoadResult | null {
   const now = opts.now ?? Date.now
   const prev = opts.prev
@@ -109,7 +109,12 @@ export function loadInventory(
   // FIELD EXPORTS (owner, 2026-12-06: "if someone does outputfile inventory without their bank open, we should not
   // penalize them and REMOVE items from their possession that are in their bank"): the storages this dump has rows for
   // replace the stored ones, every other storage keeps the newest dump that saw it.
-  const storages = mergeStorageSnapshots(prev, loaded.dump, source.generatedAt ?? source.readAt ?? now())
+  const at = source.generatedAt ?? source.readAt ?? now()
+  // …and quest items gone from the bags with no log line saying where, while this dump has no Hoard or Depot rows, stay
+  // as "probably moved" (AO1, owner 2026-12-07; storageSnapshots.ts)
+  const from = prev?.carried?.at
+  const rule = from !== undefined && opts.movedRule ? opts.movedRule(from, at) : undefined
+  const storages = mergeStorageSnapshots(prev, loaded.dump, at, rule)
   return {
     path: loaded.path,
     counts: flattenStorageSnapshots(storages),
