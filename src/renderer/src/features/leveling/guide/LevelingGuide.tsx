@@ -43,7 +43,8 @@ import { useGuideJourney } from './useGuideJourney'
 import GuideJourneyControls from './GuideJourneyControls'
 import { guideShowsOwnLog } from '@shared/guideJourney'
 import GuideJourneyTime from './GuideJourneyTime'
-import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn, journeyBands, toggleGuideColumn } from '@shared/guideJourneyTime'
+import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn, journeyBands, guideColumnAfterClick } from '@shared/guideJourneyTime'
+import { useRowFlash } from './useRowFlash'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -109,9 +110,19 @@ function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, w
   const runTime = useMemo(() => (bands !== undefined && col !== null ? guideJourneyTime(bands, col, pick) : undefined), [bands, col, pick])
   const onSelect = useCallback(
     (next: string) => {
-      set({ col: toggleGuideColumn(col, next) })
+      set({ col: guideColumnAfterClick(col, next, 'head') })
     },
     [col, set]
+  )
+  // a cell keeps its range open and lights its zone in the range's list for 5 seconds, as the
+  // heatmap lights its row (owner, 2026-12-07)
+  const { flashed: litZone, flash: flashZone } = useRowFlash()
+  const onPickCell = useCallback(
+    (next: string, zone: string) => {
+      set({ col: guideColumnAfterClick(col, next, 'cell') })
+      flashZone(zone)
+    },
+    [col, set, flashZone]
   )
   const zoneWishes = useCallback((zone: string) => wishesFor(zone, wishes), [wishes])
   // the live list, not the deferred one: two quick hides must both stick
@@ -155,12 +166,13 @@ function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, w
         pick={pick}
         sel={col}
         onSelect={onSelect}
+        onPickCell={onPickCell}
         merged={merge}
         alternates={alternates}
         wishesFor={zoneWishes}
         onHide={onHide}
       />
-      {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} runTime={runTime} timeLabel={timeLabel} />}
+      {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} runTime={runTime} timeLabel={timeLabel} lit={litZone} />}
       {runTime !== undefined && col !== null && <GuideJourneyTime timeLabel={timeLabel} time={runTime} col={col} pick={pick} />}
     </Paper>
   )

@@ -20,7 +20,7 @@ test('run time is visible in the grid, including a zone with no ranked rate, and
   ], motes: [], dc: [] }
   const table = buildGuide(data, { view: 'levels', pick: 'A', by: 10, kept: false, minHours: 0, minLevels: 0, minDrops: 0, bestOnly: false, alternates: false, rateMode: 'all' })
   const render = (enabled: boolean, timeLabel: 'active' | 'real' = 'active'): string => renderToStaticMarkup(createElement(GuideHeatmap, {
-    timeLabel, table, view: 'levels', pick: 'A', sel: '1-10', onSelect: () => undefined,
+    timeLabel, table, view: 'levels', pick: 'A', sel: '1-10', onSelect: () => undefined, onPickCell: () => undefined,
     merged: false, wishesFor: (zone) => zone === 'Unfinished' ? [{ item: 'Wanted item', mob: 'Wanted mob' }] : [], onHide: () => undefined, alternates: false,
     runHours: enabled ? guideJourneyHours(journeyBands(data, 10), 'A') : undefined
   }))

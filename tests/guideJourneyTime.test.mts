@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { guideJourneyHours, guideJourneyTotals, guideJourneyTime, guideJourneyTimeColumn, journeyBands, toggleGuideColumn } from '../src/shared/guideJourneyTime.ts'
+import { guideJourneyHours, guideJourneyTotals, guideJourneyTime, guideJourneyTimeColumn, journeyBands, toggleGuideColumn, guideColumnAfterClick } from '../src/shared/guideJourneyTime.ts'
 import { atCapColumn, buildGuide, pickColumn, guideLevelCap, type GuideData } from '../src/shared/levelingGuide.ts'
 
 const data: GuideData = {
@@ -99,6 +99,22 @@ test('clicking the selected band deselects in both guides, and a later click sel
   assert.equal(pickColumn(table, selected), '1-10')
   assert.equal(guideJourneyTimeColumn(journeyBands(data, 10), table.columns, selected), '1-10')
   assert.equal(toggleGuideColumn('1-10', '10-20'), '10-20')
+})
+
+test('a range head toggles its range; a cell picks its range and never closes it', () => {
+  const table = buildGuide(data, { view: 'levels', pick: 'A', by: 10, kept: false })
+  // the head: the open range closes, a closed or other range opens
+  assert.equal(guideColumnAfterClick('1-10', '1-10', 'head'), '')
+  assert.equal(guideColumnAfterClick('', '1-10', 'head'), '1-10')
+  assert.equal(guideColumnAfterClick('1-10', '10-20', 'head'), '10-20')
+  // the cell: the open range stays open, a closed range opens, another range moves the pick
+  const kept = guideColumnAfterClick('1-10', '1-10', 'cell')
+  assert.equal(kept, '1-10')
+  assert.equal(pickColumn(table, kept), '1-10')
+  assert.equal(guideJourneyTimeColumn(journeyBands(data, 10), table.columns, kept), '1-10')
+  assert.equal(guideColumnAfterClick('', '1-10', 'cell'), '1-10')
+  assert.equal(guideColumnAfterClick(null, '1-10', 'cell'), '1-10')
+  assert.equal(guideColumnAfterClick('1-10', '10-20', 'cell'), '10-20')
 })
 
 test('band totals sum all included zones using the selected mode and raw durations', () => {

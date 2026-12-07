@@ -1,12 +1,14 @@
 // leveling/guide/GuideHeatmap.tsx — zones down the side, level ranges across, each range's winner
 // filled solid with a star and a glow, and the zones that win any range named in gold (owner,
-// 2026-11-28: the winner must stand out "more drastic"). A click on a range's head or a cell picks
-// the range the ranked list below shows. With "Show 2nd and 3rd best" on, each range's runners-up
-// get a silver 2 or bronze 3 (owner, 2026-11-29). A click on a cell or a zone name also lights the
-// whole row for 5 seconds (owner, 2026-11-29: "so i can easily see easier which zone maps to that
-// level 50?"; `useRowFlash`). Under Either every filled cell carries an S or G badge, the side its
-// number is (solo and group are never pooled, owner 2026-11-29); the hover gives both sides, and
-// under Best visit or Typical what the number rests on (the visit's date, or the visits averaged).
+// 2026-11-28: the winner must stand out "more drastic"). A click on a range's head picks the range
+// the ranked list below shows, and a second click on it closes the list; a click on a cell picks its
+// range and never closes it, and lights the cell's zone in the list (owner, 2026-12-07). With
+// "Show 2nd and 3rd best" on, each range's runners-up get a silver 2 or bronze 3 (owner, 2026-11-29).
+// A click on a cell or a zone name also lights the whole row for 5 seconds (owner, 2026-11-29: "so i
+// can easily see easier which zone maps to that level 50?"; `useRowFlash`). Under Either every
+// filled cell carries an S or G badge, the side its number is (solo and group are never pooled,
+// owner 2026-11-29); the hover gives both sides, and under Best visit or Typical what the number
+// rests on (the visit's date, or the visits averaged).
 //
 // SPEED (owner, 2026-11-29: "VERY SLOW to change between level, gold, and motes like 700ms to
 // 1200ms slow"): "Group levels by 1" is ~50 columns by every zone, 600 to 900 cells. Each was a MUI
@@ -52,7 +54,10 @@ interface HeatProps {
   /** the Solo / Group / All pick: the shading's hue, every view */
   pick: GuidePick
   sel: string | null
+  /** a range head's click: toggles the range */
   onSelect: (col: string) => void
+  /** a cell's click (or Enter / Space): picks its range, never closes it, and names the cell's zone */
+  onPickCell: (col: string, zone: string) => void
   /** versions merged: no difficulty tags */
   merged: boolean
   wishesFor: (zone: string) => readonly WishDrop[]
@@ -300,19 +305,19 @@ interface RowProps {
   wishes: readonly WishDrop[]
   /** this row is lit (`useRowFlash`) */
   lit: boolean
-  onSelect: (col: string) => void
+  onPickCell: (col: string, zone: string) => void
   onHide: (zone: string) => void
   onFlash: (zone: string) => void
 }
 
 /** One zone's row; memoized, so lighting a row redraws only it and the row it left. */
-const HeatRow = memo(function HeatRow({ row, columns, timeLabel, view, pick, merged, wishes, lit, onSelect, onHide, onFlash }: RowProps): JSX.Element {
+const HeatRow = memo(function HeatRow({ row, columns, timeLabel, view, pick, merged, wishes, lit, onPickCell, onHide, onFlash }: RowProps): JSX.Element {
   const { zone } = row
   const flashRow = (): void => {
     onFlash(zone)
   }
   const pickCol = (col: string): void => {
-    onSelect(col)
+    onPickCell(col, zone)
     onFlash(zone)
   }
   const lastAt = columns.length - 1
@@ -339,7 +344,7 @@ interface HeadProps {
   onSort: (col: string) => void
 }
 
-/** The range heads; a click picks the range the ranked list below shows and sorts its zones. */
+/** The range heads; a click picks the range the ranked list below shows and sorts its zones, a second click closes it. */
 const HeatHead = memo(function HeatHead({ columns, sel, onSelect, sort, onSort, totals }: HeadProps): JSX.Element {
   const arrow = (col: string): JSX.Element => (
     <TableSortLabel active={sort?.key === col} direction={sort?.key === col ? sort.dir : heatNatural(col)} onClick={() => onSort(col)} data-testid={col === ZONE_COL ? 'guide-sort-zone' : 'guide-sort-col'} sx={{ ml: 0.25 }}>
@@ -377,7 +382,7 @@ const HeatHead = memo(function HeatHead({ columns, sel, onSelect, sort, onSort, 
 const NO_WISHES: readonly WishDrop[] = []
 
 function GuideHeatmap(props: HeatProps): JSX.Element {
-  const { table, sel, onSelect, wishesFor } = props
+  const { table, sel, onSelect, onPickCell, wishesFor } = props
   const { flashed, flash } = useRowFlash()
   const totals = useMemo(() => props.runHours === undefined ? undefined : guideJourneyTotals(props.runHours), [props.runHours])
   const [sort, setSort] = useSortPref<ColumnSort<string> | null>(TABLE_SORT_KEYS.guideHeatmap, sanitizeHeatSort)
@@ -404,7 +409,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
                 merged={props.merged}
                 wishes={wishes.get(row.zone) ?? NO_WISHES}
                 lit={flashed === row.zone}
-                onSelect={onSelect}
+                onPickCell={onPickCell}
                 onHide={props.onHide}
                 onFlash={flash}
               />
@@ -419,7 +424,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
         badge: the side the number is (gold = solo, blue = group, as in the switch); under Either each cell shows its better
         side, never solo and group mixed, and the hover gives both. Rate picks the visits behind each number: your best
         visit, a typical one, or every visit pooled. A zone ranks once it passes the
-        minimums above. Click a zone name or a cell to light its row for 5 seconds.{props.alternates && ' With "Show 2nd and 3rd best" on, a silver 2 and a bronze 3 mark the next fastest zones in each range.'}
+        minimums above. Click a range to open its zones below, and again to close them. Click a zone name or a cell to light its row for 5 seconds; a cell also opens its range and lights its zone there.{props.alternates && ' With "Show 2nd and 3rd best" on, a silver 2 and a bronze 3 mark the next fastest zones in each range.'}
       </Typography>
     </Stack>
   )

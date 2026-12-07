@@ -86,3 +86,12 @@ export function guideJourneyTimeColumn(bands: JourneyBands, columns: readonly st
 export function toggleGuideColumn(current: string | null, clicked: string): string {
   return current === clicked ? '' : clicked
 }
+
+/**
+ * The range a heatmap click leaves picked. A range head toggles (a second click closes the range's
+ * details); a cell only ever picks its range, never closes it (owner, 2026-12-07: "fix it so the
+ * CELL doesn't close the details on click").
+ */
+export function guideColumnAfterClick(current: string | null, clicked: string, from: 'head' | 'cell'): string {
+  return from === 'head' ? toggleGuideColumn(current, clicked) : clicked
+}
