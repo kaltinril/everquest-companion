@@ -130,14 +130,15 @@ export function PublishDialog({ title, mode, draft, onPublished, onClose }: { ti
   useEffect(() => {
     draftRef.current = draft
   })
-  // An answer that lands after Close is dropped.
+  // An answer that lands after Close is dropped. Setup sets it back to true: StrictMode (the dev
+  // app) runs setup, cleanup, setup on the same ref, and a cleanup-only effect left it false.
   const open = useRef(true)
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    open.current = true
+    return () => {
       open.current = false
-    },
-    []
-  )
+    }
+  }, [])
   const go = useCallback((s: Step) => {
     if (open.current) setStep(s)
   }, [])
