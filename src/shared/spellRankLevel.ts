@@ -12,7 +12,10 @@
 // spell the log never showed upgraded keeps its stated level.
 //
 // BEFORE `KUNARK_LAUNCH` NOTHING CHANGES (owner ruling 2026-12-01): a build shipped before Dec 8
-// reads every level as it always did and changes over by itself at local midnight.
+// reads every level as it always did and changes over by itself at local midnight. THE FLAG IS ONE
+// FUNCTION, `spellRankLevelRuleOn`, gated by `KUNARK_LAUNCH` alone (owner, 2026-12-07: "eventually in
+// a future release we'll remove the flag and it will just be the way"). Removing it is one line: make
+// that function return true (or delete it and its callers' checks). Nothing else here knows the date.
 //
 // ONE PLACE FOR THE CATALOG: `rankLoweredUnlocks` lowers the unlock dataset's (class, level) pairs
 // once, so every "can I cast it at my level" reader (Leveling, Best spells, Spellbook, Spell sets,
@@ -23,14 +26,15 @@
 // Pure, relative imports: the renderer and the node test runner load it.
 
 import { KUNARK_LAUNCH } from './planner/statCaps'
-import type { LevelUnlockData, SpellClassLevel, UnlockSkill, UnlockSpell } from './levelUnlocks'
+import type { LevelUnlockData, UnlockSkill, UnlockSpell } from './levelUnlocks'
 import { normalizeObservedRanks, observedRankRow, type ObservedSpellRanksSnap } from './spellRanks'
 
 /** The highest spell rank the rule reads (+11 from Rulers of Kunark); a higher number is a bad read. */
 const MAX_RULE_RANK = 11
 
-/** Is the rule in force on `now`? From `KUNARK_LAUNCH` (local midnight) on. */
+/** Is the rule in force on `now`? From `KUNARK_LAUNCH` (local midnight) on. THE ONE FLAG (header). */
 export function spellRankLevelRuleOn(now: Date): boolean {
+  // pre-Kunark, remove with the flag: before launch no rank lowers a level.
   return now.getTime() >= KUNARK_LAUNCH.getTime()
 }
 
@@ -63,22 +67,65 @@ export function spellLevelWords(p: { level: number; baseLevel?: number }): strin
   return p.baseLevel !== undefined && p.baseLevel !== p.level ? `${String(p.baseLevel)} (${String(p.level)})` : String(p.level)
 }
 
+/**
+ * A spell's level as a row prints it: `gainedAt` the lowest STATED level (what a ladder orders by and
+ * a worn focus's `Limit Max Level` tests), `loweredAt` the lowest level the player needs when a rank
+ * lowered it below that. Absent `loweredAt` is the ordinary row.
+ */
+export interface GainLevels {
+  gainedAt: number
+  loweredAt?: number
+}
+
+/** `GainLevels` over some (class, level) pairs; `{ gainedAt: 0 }` for none. */
+export function lowestGain(pairs: readonly { level: number; baseLevel?: number }[]): GainLevels {
+  if (pairs.length === 0) return { gainedAt: 0 }
+  const gainedAt = Math.min(...pairs.map((p) => baseLevelOf(p)))
+  const lowest = Math.min(...pairs.map((p) => p.level))
+  return lowest < gainedAt ? { gainedAt, loweredAt: lowest } : { gainedAt }
+}
+
+/** A `GainLevels` as a pair (`level` needed, `baseLevel` stated when lowered), for `spellLevelWords`. */
+export function gainPair(g: GainLevels): { level: number; baseLevel?: number } {
+  return g.loweredAt === undefined ? { level: g.gainedAt } : { level: g.loweredAt, baseLevel: g.gainedAt }
+}
+
+/** A row's stated level and the level a rank lowered it to, as text: `55 (50)`, or `55`. */
+export function gainWords(gainedAt: number, loweredAt: number | undefined): string {
+  return spellLevelWords(gainPair(loweredAt === undefined ? { gainedAt } : { gainedAt, loweredAt }))
+}
+
 /** The player's own rank for a name, from the observed-rank map (already normalized); 0 when unknown. */
 export function ownRankOf(ranks: ObservedSpellRanksSnap | null | undefined, name: string): number {
   return observedRankRow(ranks, name)?.rank ?? 0
 }
 
-function lowerPairs(at: readonly SpellClassLevel[], rank: number, now: Date): SpellClassLevel[] | null {
+interface ClassLevelPair {
+  level: number
+  baseLevel?: number
+}
+
+/** Pairs lowered by `rank`, every other field kept; null when none moved. */
+function lowerPairs<P extends ClassLevelPair>(at: readonly P[], rank: number, now: Date): P[] | null {
   let moved = false
-  const out = at.map((p): SpellClassLevel => {
+  const out = at.map((p): P => {
     const base = baseLevelOf(p)
     const level = effectiveSpellLevel(base, rank, now)
     if (level === p.level) return p
     moved = true
-    if (level === base) return { cls: p.cls, level }
-    return { cls: p.cls, level, baseLevel: base }
+    const { baseLevel: _stated, ...rest } = p
+    return (level === base ? { ...rest, level } : { ...rest, level, baseLevel: base }) as unknown as P
   })
   return moved ? out : null
+}
+
+/**
+ * One spell's (class, level) pairs lowered by the player's `rank` on `now`, for a reader that holds
+ * one spell rather than the dataset (the spell page and hover card, whose detail main builds). The
+ * same array when nothing moves.
+ */
+export function rankLoweredPairs<P extends ClassLevelPair>(at: readonly P[], rank: number, now: Date): readonly P[] {
+  return lowerPairs(at, rank, now) ?? at
 }
 
 /** A discipline row lowered by its rank; skills, innates and AAs are not upgraded spells. */
@@ -95,7 +142,6 @@ function lowerSkill(s: UnlockSkill, rank: number, now: Date): UnlockSkill {
  * (before launch, or no upgraded spell), and an unmoved row is the same object, so memos keep keys.
  */
 export function rankLoweredUnlocks(data: LevelUnlockData, rankOf: (name: string) => number, now: Date): LevelUnlockData {
-  if (!spellRankLevelRuleOn(now)) return data
   let moved = false
   const spells = data.spells.map((s): UnlockSpell => {
     const rank = rankOf(s.name)
@@ -119,7 +165,8 @@ let memo: { raw: LevelUnlockData; ranks: ObservedSpellRanksSnap | null; on: bool
 
 /**
  * `rankLoweredUnlocks` over the observed-rank module's snapshot (raw, as the module serves it), kept
- * until the dataset, the snapshot or the rule's state moves, so every reader shares one object.
+ * until the dataset, the snapshot or the flag's state moves (so the memo turns over at launch
+ * midnight), so every reader shares one object.
  */
 export function rankedUnlocks(raw: LevelUnlockData, ranks: ObservedSpellRanksSnap | null, now: Date): LevelUnlockData {
   const on = spellRankLevelRuleOn(now)

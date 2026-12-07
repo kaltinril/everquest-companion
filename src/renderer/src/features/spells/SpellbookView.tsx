@@ -76,6 +76,7 @@ import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 // `SpellClassFilter` for why the Upgrades tab shares this key (owner, 2026-10-20).
 import { useSpellClasses } from './SpellClassFilter'
 import { SpellTooltip } from '../../lib/SpellCard'
+import { ClassLevelText } from '../../lib/SpellLevelText'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import SpellbookToolbar from './SpellbookToolbar'
 import SpellIcon from './SpellIcon'
@@ -224,7 +225,7 @@ const SpellRow = memo(function SpellRow({ row }: { row: SpellbookRow }): JSX.Ele
           noWrap
           title={classesText(row.at, row.at.length)}
         >
-          {classesText(row.shownAt)}
+          <ClassesCell at={row.shownAt} />
         </Typography>
       </TableCell>
       <TableCell>
@@ -442,3 +443,20 @@ export default function SpellbookView(): JSX.Element {
 }
 
 export { UNSTATED }
+
+/** `classesText`, with a level a rank lowered drawn the game's way (`SpellLevelText`). */
+function ClassesCell({ at, max = 3 }: { at: SpellbookRow['at']; max?: number }): JSX.Element {
+  if (!at.some((p) => p.baseLevel !== undefined)) return <>{classesText(at, max)}</>
+  const rest = at.length - max
+  return (
+    <>
+      {at.slice(0, max).map((p, i) => (
+        <span key={p.cls}>
+          {i > 0 ? ' / ' : ''}
+          <ClassLevelText pair={p} />
+        </span>
+      ))}
+      {rest > 0 ? ` +${String(rest)}` : ''}
+    </>
+  )
+}

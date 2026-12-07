@@ -74,6 +74,7 @@ import { partyCandidates, type PartyMember } from './spellParty'
 import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide } from './spellSetBuffSide'
 import { SPELL_SET_GEMS, spellSetRows, type SpellSetFiles } from './spellSetsFile'
 import { forwardLadder } from './spellRungs'
+import { gainWords } from './spellRankLevel'
 import type { StackSpellView } from './spellStack'
 import type { SeenConflicts } from './buffConflictsSeen'
 import type { ObservedSpellRanksSnap } from './spellRanks'
@@ -148,6 +149,8 @@ export interface SuggestedGem {
   iconId?: number
   /** The lowest level a class you play gains it at. */
   level: number
+  /** From Rulers of Kunark: the level the player's rank lowered the stated level to (`spellRankLevel.ts`). */
+  loweredAt?: number
   /** The shipped ladder's name for its line; absent for a one-off. */
   line?: string
   classes: readonly ClassAbbr[]
@@ -351,6 +354,7 @@ function pickCasts(
     name: p.name,
     ...(p.iconId === undefined ? {} : { iconId: p.iconId }),
     level: p.gainedAt,
+    ...(p.loweredAt === undefined ? {} : { loweredAt: p.loweredAt }),
     ...lineOf(p.name, ctx),
     classes: p.classes,
     ...(p.rank > 0 ? { rank: p.rank } : {}),
@@ -454,7 +458,7 @@ export function suggestedSetText(set: SuggestedSet, classes: readonly ClassAbbr[
   const head = `Suggested ${set.label.toLowerCase()} set, ${classes.join(' / ')} level ${String(level)}`
   const lines = set.gems.map(
     (g, i) =>
-      `${String(i + 1)}. ${gemLabel(g, showRanks)} (L${String(g.level)})${g.line === undefined ? '' : ` - ${g.line}`}` +
+      `${String(i + 1)}. ${gemLabel(g, showRanks)} (L${gainWords(g.level, g.loweredAt)})${g.line === undefined ? '' : ` - ${g.line}`}` +
       (g.seen === false ? ' (not seen in your spellbook)' : '')
   )
   return [head, ...lines].join('\n')

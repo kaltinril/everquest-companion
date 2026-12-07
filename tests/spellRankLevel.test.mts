@@ -13,6 +13,9 @@ import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import type { ObservedSpellRanksSnap } from '../src/shared/spellRanks'
 import {
   effectiveSpellLevel,
+  gainPair,
+  lowestGain,
+  rankLoweredPairs,
   rankLoweredUnlocks,
   rankedUnlocks,
   spellLevelWords,
@@ -21,6 +24,7 @@ import {
 } from '../src/shared/spellRankLevel'
 import { supersededKeys } from '../src/shared/spellRungs'
 import { ownedBy } from '../src/shared/bestSpells'
+import { PET_FAMILIES, ownTierNeeds, petTierAt } from '../src/shared/pets/petFacts'
 
 const BEFORE = new Date(KUNARK_LAUNCH.getTime() - 1)
 const LAUNCH = new Date(KUNARK_LAUNCH.getTime())
@@ -136,7 +140,9 @@ test('a lowered spell is new, and owned, at the lowered level', () => {
     ['Shiftless Deeds']
   )
   assert.equal(unlocksAtLevel(DATA, { resolved: ['ENC'], candidates: [], ambiguous: false }, 39).spells.length, 0)
-  assert.deepEqual(ownedBy(out.spells[0], new Set(['ENC']), 40), { classes: ['ENC'], gainedAt: 39 })
+  // Owned from 39; the row still states 44 (a worn focus's Limit Max Level reads the spell's own level).
+  assert.deepEqual(ownedBy(out.spells[0], new Set(['ENC']), 40), { classes: ['ENC'], gainedAt: 44, loweredAt: 39 })
+  assert.deepEqual(ownedBy(DATA.spells[0], new Set(['ENC']), 44), { classes: ['ENC'], gainedAt: 44 })
   assert.equal(ownedBy(DATA.spells[0], new Set(['ENC']), 40), null)
 })
 
@@ -161,4 +167,31 @@ test('rung order reads the stated level: a +10 lower rung does not outrank the r
   // Before launch B is not castable at 49, so A stands.
   const before = rankLoweredUnlocks({ spells: line, skills: {} }, (n) => (n === 'Rung B' ? 10 : 0), BEFORE).spells
   assert.equal(supersededKeys(before, ['ENC'], 49).size, 0)
+})
+
+test('a row prints the stated level and, once lowered, the level the player needs', () => {
+  assert.deepEqual(lowestGain([{ level: 50, baseLevel: 55 }, { level: 52 }]), { gainedAt: 52, loweredAt: 50 })
+  assert.deepEqual(lowestGain([{ level: 30 }, { level: 24 }]), { gainedAt: 24 })
+  assert.deepEqual(lowestGain([]), { gainedAt: 0 })
+  assert.equal(spellLevelWords(gainPair({ gainedAt: 55, loweredAt: 50 })), '55 (50)')
+  assert.equal(spellLevelWords(gainPair({ gainedAt: 24 })), '24')
+})
+
+test('one spell read on its own (the spell page, the hover card) lowers the same way and keeps its fields', () => {
+  const pairs = [{ cls: 'SHD', level: 55, yours: true }]
+  assert.deepEqual(rankLoweredPairs(pairs, 10, AFTER), [{ cls: 'SHD', level: 50, yours: true, baseLevel: 55 }])
+  assert.equal(rankLoweredPairs(pairs, 10, BEFORE), pairs)
+  assert.equal(rankLoweredPairs(pairs, 1, AFTER), pairs)
+})
+
+test('a pet summon your rank lowered is the tier your level casts, from launch only', () => {
+  const family = PET_FAMILIES.find((f) => f.tiers.length > 1)
+  assert.ok(family !== undefined)
+  const [first, second] = family.tiers
+  // One level under the second tier: the first tier, unless a +10 of the second brings it in reach.
+  const level = second.at - 1
+  const rankOf = (spell: string): number | undefined => (spell === second.spell ? 10 : undefined)
+  assert.equal(petTierAt(family, level), first)
+  assert.equal(petTierAt(family, level, ownTierNeeds(rankOf, BEFORE)), first)
+  assert.equal(petTierAt(family, level, ownTierNeeds(rankOf, AFTER)), second)
 })

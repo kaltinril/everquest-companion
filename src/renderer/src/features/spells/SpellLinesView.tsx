@@ -28,6 +28,7 @@ import type { ClassAbbr } from '@shared/classCombo'
 import { spellLineReference, type LineRefPick } from '@shared/spellLineRef'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { SpellTooltip } from '../../lib/SpellCard'
+import { ClassLevelText, GainLevelText } from '../../lib/SpellLevelText'
 import LoadoutClasses, { useLoadoutClasses } from './LoadoutClasses'
 import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
@@ -55,14 +56,14 @@ function LineRow({ p, casters }: { p: LineRefPick; casters: number }): JSX.Eleme
           {p.name}
         </Typography>
       </SpellTooltip>
-      <Chip size="small" variant="outlined" label={`L${String(p.gainedAt)}`} sx={TINY_CHIP} />
+      <Chip size="small" variant="outlined" label={<>L<GainLevelText gain={p} /></>} sx={TINY_CHIP} />
       {casters > 1 && <Chip size="small" variant="outlined" label={p.classes.join(' / ')} sx={TINY_CHIP} />}
       <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="spell-lines-line">
         {p.line ?? 'not part of a line'}
       </Typography>
       {p.next !== undefined && (
         <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="spell-lines-next">
-          next: {p.next.name} at {p.next.cls} {String(p.next.level)}
+          next: {p.next.name} at <ClassLevelText pair={p.next} />
         </Typography>
       )}
     </Stack>

@@ -25,6 +25,7 @@
 
 import { CLASS_ABBRS, resolvedClasses, type ClassAbbr, type ComboInterval } from './classCombo'
 import { comboAt } from './comboIndex'
+import { spellLevelWords } from './spellRankLevel'
 import type { ResistAxis } from './resistTypes'
 import type { ClientHpFacts, SpellMetrics } from './spellMetrics'
 import type { SpellStatGrant } from './spellStats'
@@ -481,7 +482,7 @@ export function ownershipPhrase(row: UnlockRow, resolved: ReadonlySet<string>): 
   const earlier = row.earlier ?? []
   if (earlier.length > 0) {
     const uncertain = earlier.every((e) => !resolved.has(e.cls))
-    const parts = earlier.map((e) => `${e.cls} ${String(e.level)}`)
+    const parts = earlier.map((e) => `${e.cls} ${spellLevelWords(e)}`)
     return `${uncertain ? '~' : ''}already yours (${parts.join(', ')})`
   }
   if (row.levels !== undefined || row.classes.length < 2) return null

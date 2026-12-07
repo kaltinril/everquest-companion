@@ -41,6 +41,7 @@ import {
   type SuggestedSet
 } from '@shared/spellSetSuggest'
 import { SpellTooltip } from '../../lib/SpellCard'
+import { GainLevelText } from '../../lib/SpellLevelText'
 import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
 import { setLinesUndead } from './spellLinesPicks'
@@ -74,7 +75,7 @@ function GemRow({ g, n, paint }: { g: SuggestedGem; n: number; paint?: (caster: 
           {g.name}
         </Typography>
       </SpellTooltip>
-      <Chip size="small" variant="outlined" label={`L${String(g.level)}`} sx={TINY_CHIP} />
+      <Chip size="small" variant="outlined" label={<>L<GainLevelText gain={{ gainedAt: g.level, ...(g.loweredAt === undefined ? {} : { loweredAt: g.loweredAt }) }} /></>} sx={TINY_CHIP} />
       {g.seen === false && (
         <Chip
           size="small"

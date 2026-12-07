@@ -9,6 +9,7 @@
 import type { ClassAbbr } from '../classCombo'
 import type { PetSpellCast } from '../characterTypes'
 import { spellRank, stripRankTail } from '../spellKey'
+import { effectiveSpellLevel } from '../spellRankLevel'
 
 /** One pet spell tier: the guide's row. `dw` is the dual wield measure in percent, null when unknown. */
 export interface PetTier {
@@ -210,11 +211,18 @@ export function petFamily(id: string): PetFamily | undefined {
 }
 
 /** The newest tier a character of `level` can cast, or the first tier when the level is unknown or too low. */
-export function petTierAt(family: PetFamily, level: number | null): PetTier {
+export function petTierAt(family: PetFamily, level: number | null, needs: (t: PetTier) => number = (t) => t.at): PetTier {
   if (level === null) return family.tiers[family.tiers.length - 1]
   let best = family.tiers[0]
-  for (const t of family.tiers) if (t.at <= level && t.at >= best.at) best = t
+  // `needs` is the level the player needs for a tier's spell (from Rulers of Kunark a rank lowers it,
+  // `spellRankLevel.ts`); the newest is still the highest stated `at`.
+  for (const t of family.tiers) if (needs(t) <= level && t.at >= best.at) best = t
   return best
+}
+
+/** A tier's `needs` for `petTierAt`: its spell's stated level lowered by your observed rank of it. */
+export function ownTierNeeds(rankOf: (spell: string) => number | undefined, now: Date): (t: PetTier) => number {
+  return (t) => effectiveSpellLevel(t.at, rankOf(t.spell) ?? 0, now)
 }
 
 /** A pet summon read back from its cast line: the family, the tier, the rank number the line printed (0 for none) and when. */
