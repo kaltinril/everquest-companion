@@ -28,6 +28,140 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.66",
+    "date": "2026-12-07",
+    "title": "a Currencies tab, a Chat tab, counts that keep up between exports, faster faction work",
+    "groups": [
+      {
+        "heading": "Currencies (Loot > Currencies)",
+        "items": [
+          {
+            "text": "Every currency and token in one list, with its icon, hover and item page. Wind Runes count from your log; motes and fragments are spent on upgrades without a log line, so they show Unknown until you paste a screenshot of your Currencies window (Paste screenshot button, Ctrl+V, or the overlay camera). A read updates only the rows it saw."
+          },
+          {
+            "text": "Total acquired: every one your log shows you looting or being given, all time."
+          },
+          {
+            "text": "Void-Touched Potential: \"This week: N of 3\"."
+          },
+          {
+            "text": "Reincarnation tokens: pills on Overview, and a warning when a crawl or void task is wasted because you already hold the token."
+          }
+        ]
+      },
+      {
+        "heading": "Inventory exports",
+        "items": [
+          {
+            "text": "Counts keep up between exports: your last /outputfile inventory plus what the log shows arriving (loot, gifts, parcels, purchases, crafts) less what it shows leaving. Such counts say \"since export\"."
+          },
+          {
+            "text": "Field exports are fine: the Dragon's Hoard and Tradeskill Depot keep their contents from the last export that had them open, and every log archive saves a copy of your exports."
+          },
+          {
+            "text": "Quest items missing from an export that left out the Hoard or Depot, with no sale or hand-in in the log, stay counted as probably moved there."
+          },
+          {
+            "text": "An Exports button in the title bar: every /outputfile command with a copy button and its age, and a dot when your inventory export is out of date (it can be turned off)."
+          }
+        ]
+      },
+      {
+        "heading": "Chat (beta)",
+        "items": [
+          {
+            "text": "Every chat message from your log and archives, searchable, in your in-game colours."
+          },
+          {
+            "text": "Channel chips you can include or leave out, Hide mine, quick filters (mentions an item, NPC, zone, you, a location, WTS/WTB, LFG/LFM), noise and profanity filters, item names as links."
+          },
+          {
+            "text": "A docked tells panel showing the channels you pick."
+          }
+        ]
+      },
+      {
+        "heading": "Quests and factions",
+        "items": [
+          {
+            "text": "Item steps show where to get the item: zone on every node, ground-spawn locations from the item page, \"Sold by\" and \"Dropped by\" lists in the side panel, and \"Looted N times\" (or \"Never looted\") from your whole log."
+          },
+          {
+            "text": "Faction \"way up\" lists rank by faction per minute, so an easy loop beats a drop grind, with a line saying why (for example Series C Black Boxes over Minotaur Horns)."
+          },
+          {
+            "text": "A needed quest item auto-sold on loot raises a red warning: \"Auto-sold: X. Take it off auto-sell.\" The Keep note is orange now, losses red."
+          },
+          {
+            "text": "Clicking an item in a merchant's list raises the KEEP row when the wiki lacks it."
+          },
+          {
+            "text": "Hover any held count to see where the items are: Bags, Bank, Depot, Hoard."
+          }
+        ]
+      },
+      {
+        "heading": "Leveling, loot and maps",
+        "items": [
+          {
+            "text": "Leveling Guide: \"Current trio & journey\" (from alathon, PR #25): time per zone and level band for the trio you're levelling, Start run, Active and Real time, and a 10-level grouping."
+          },
+          {
+            "text": "Typical gold and mote rates count every visit of active play, empty ones as 0."
+          },
+          {
+            "text": "Item windows show drop chance per mob (drops against kills); a mote or fragment counts only kills at its own difficulty."
+          },
+          {
+            "text": "Maps: each zone's size, and how long it takes to cross at run, SoW, mounts and SoC."
+          }
+        ]
+      },
+      {
+        "heading": "Wiki Gaps",
+        "items": [
+          {
+            "text": "Mob rows take race, class and the other page fields the log never shows."
+          },
+          {
+            "text": "A screenshot of an item the wiki already has is compared with its page: Copy as before, plus a <> Compare view of what differs."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Faster: loot pickups and saves do less work; only the played character's archives are read."
+          },
+          {
+            "text": "Sound packs: unpacking is capped and odd file names are refused."
+          },
+          {
+            "text": "Plainer words on Pets, Loot, Tradeskills, Spells and AA screens."
+          },
+          {
+            "text": "Fixes: trades closed by a bank window, two quest runs in one trade, emote lines read as mob names, the Wind Rune count."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Motes and fragments are only known from a screenshot of your Currencies window."
+          },
+          {
+            "text": "Mount speeds below the fast tier are not known yet."
+          },
+          {
+            "text": "The bard's Denon's Desperate Dirge Echo prints nothing when it lands, so it can't be tracked yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.65",
     "date": "2026-12-06",
     "title": "faster and lighter, a new logo, quests that track every drop, the right reincarnation penalty",
