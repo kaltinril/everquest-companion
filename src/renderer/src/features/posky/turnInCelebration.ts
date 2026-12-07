@@ -46,7 +46,11 @@ export function countTurnIns(turnIns: readonly TurnInEvent[], quests: PoskyQuest
     for (const q of candidates) {
       if (!q.itemKeys.every((k) => offered.has(k))) continue
       const at = (out[q.key] ??= [])
-      for (let n = runsOf(q, offered); n > 0; n--) at.push(t.ts)
+      // each run its own instant, 1 ms apart: the ledger keeps instants deduped (shared/questTurnIns.ts, so a log
+      // re-read never counts a trade twice), and two runs at one instant collapsed to one everywhere but the dump
+      // window (review of 0.1.66). The offsets are the same on every read, so the dedupe still holds.
+      const runs = runsOf(q, offered)
+      for (let n = 0; n < runs; n++) at.push(t.ts + n)
     }
   }
   return out

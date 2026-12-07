@@ -25,6 +25,7 @@ import {
 import { questKey } from '../src/renderer/src/features/posky/keys'
 import poskyRaw from '../src/renderer/src/data/eqlegends/posky.json' with { type: 'json' }
 import type { PoskyQuest, TurnInEvent } from '../src/shared/types'
+import { resolveTurnIns } from '../src/shared/questTurnIns'
 
 const quests = (poskyRaw as { quests: PoskyQuest[] }).quests
 const monkFists = quests.find((q) => q.name === 'Monk Test of Fists')!
@@ -229,7 +230,14 @@ const synthetic: PoskyQuest = {
 
 test('a trade handing over twice what one run needs counts two runs', () => {
   const t: TurnInEvent = { ts: 10, npc: 'Bone Collector', items: ['Bone Chips'], given: [{ item: 'Bone Chips', count: 8 }] }
-  assert.deepEqual(countTurnIns([t], [synthetic]), { [questKey(synthetic)]: [10, 10] })
+  // one instant per run, 1 ms apart, so the deduping ledger (resolveTurnIns) keeps both (review of 0.1.66)
+  const counted = countTurnIns([t], [synthetic])
+  assert.deepEqual(counted, { [questKey(synthetic)]: [10, 11] })
+  const resolved = resolveTurnIns(null, counted)
+  assert.equal(resolved.all[questKey(synthetic)], 2)
+  // a re-read of the same trade against the stored ledger still counts two, not four
+  const stored = { questTurnIns: resolved.instants, completedQuests: [], rejectedTurnIns: {} }
+  assert.equal(resolveTurnIns(stored, countTurnIns([t], [synthetic])).all[questKey(synthetic)], 2)
 })
 
 test('separate offer lines add up: 4 + 4 single offers are two runs, 4 + 3 is one', () => {
