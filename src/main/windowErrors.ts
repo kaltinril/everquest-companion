@@ -38,6 +38,7 @@
 import { app } from 'electron'
 import { join } from 'path'
 import { consoleForward } from './consoleForward'
+import { devRendererUrl } from './devRendererUrl'
 import { logError, logWarn } from './errorLog'
 import { DID_FAIL_LOAD_ERROR_NAME, didFailLoadMessage, numericOr, renderGoneReport } from './windowGone'
 
@@ -127,7 +128,7 @@ export function captureMainWindowErrors(wc: Electron.WebContents, window: Window
         // gone, and this guard is the whole reason the delay is safe.
         const live = window()
         if (!live || live.isDestroyed()) return
-        const url = process.env.ELECTRON_RENDERER_URL
+        const url = devRendererUrl()
         if (url) void live.loadURL(url)
         else void live.loadFile(join(__dirname, '../renderer/index.html'))
       }, 300)

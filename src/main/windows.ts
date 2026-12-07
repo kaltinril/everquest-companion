@@ -28,6 +28,7 @@ import { IPC } from '../shared/ipc'
 // The mouse's Back button (JOS-201). Its own module, and never installed per-overlay — the
 // scope argument (window-scoped, focused-only, no forward, no global hook) lives in its header.
 import { installBackButton } from './appBack'
+import { devRendererUrl } from './devRendererUrl'
 import { E2E } from './e2e'
 import { logError, logInfo } from './errorLog'
 import { OVERLAY_MIN_SIZE, OVERLAY_TITLE, isStripKind, opaqueStripRests, overlayDefaultSize, overlayMinHeight } from './overlayLayout'
@@ -286,7 +287,7 @@ export function WEB_PREFERENCES(preload: string): Electron.WebPreferences {
  */
 export function hardenWebContents(wc: Electron.WebContents): void {
   const origins = {
-    devServerUrl: process.env.ELECTRON_RENDERER_URL,
+    devServerUrl: devRendererUrl(),
     rendererDir: join(__dirname, '../renderer')
   }
 
@@ -518,7 +519,7 @@ export function createMainWindow(): void {
   // `web-contents-created` catch-all (hardenWebContents) — never per window, so a window
   // added later can't miss it.
 
-  const rendererUrl = process.env.ELECTRON_RENDERER_URL
+  const rendererUrl = devRendererUrl()
   if (rendererUrl) {
     void mainWindow.loadURL(rendererUrl)
   } else {
@@ -927,7 +928,7 @@ export function createOverlayWindow(kind: OverlayKind): void {
     sendToMain(IPC.onOverlayState, { kind, open: false })
   })
 
-  const rendererUrl = process.env.ELECTRON_RENDERER_URL
+  const rendererUrl = devRendererUrl()
   if (rendererUrl) {
     void w.loadURL(`${rendererUrl}/overlay.html?kind=${kind}`)
   } else {
@@ -1230,7 +1231,7 @@ export function createCursorRingWindow(bounds: ScreenRect): void {
     cursorRingWindow = null
   })
 
-  const rendererUrl = process.env.ELECTRON_RENDERER_URL
+  const rendererUrl = devRendererUrl()
   if (rendererUrl) {
     void w.loadURL(`${rendererUrl}/cursor.html`)
   } else {
