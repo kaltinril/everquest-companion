@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { ChatRow } from '../src/shared/chat'
-import { CHAT_CACHE_V, archiveList, readChatCache, renumber, sourceArchives, stampMs } from '../src/shared/chatArchive'
+import { CHAT_CACHE_V, archiveList, keptSource, readChatCache, renumber, sourceArchives, stampMs } from '../src/shared/chatArchive'
 
 const seg = (id: string, firstStamp: string, lastStamp: string): { id: string; log: { firstStamp: string; lastStamp: string } } => ({ id, log: { firstStamp, lastStamp } })
 
@@ -48,4 +48,16 @@ test('a source names the archives to read: one, all of them, or none for the cur
   assert.deepEqual(sourceArchives('archive:a', list), ['a'])
   assert.deepEqual(sourceArchives('archive:gone', list), [])
   assert.deepEqual(sourceArchives('all', list), ['b', 'a'])
+})
+
+test('a restored pick this character cannot show falls back to the current log (review of 0.1.66)', () => {
+  const list = { on: true, archives: archiveList([seg('a', '2026-08-12 19:02:18', '2026-10-06 18:09:54')]) }
+  assert.equal(keptSource('archive:a', list), 'archive:a')
+  assert.equal(keptSource('all', list), 'all')
+  assert.equal(keptSource('live', list), 'live')
+  // another character's archive, remembered by the view
+  assert.equal(keptSource('archive:other', list), 'live')
+  // the archive switch off, or no archive: no picker is drawn, so nothing but the current log can be left
+  assert.equal(keptSource('archive:a', { on: false, archives: [] }), 'live')
+  assert.equal(keptSource('all', { on: true, archives: [] }), 'live')
 })

@@ -14,6 +14,8 @@ const NO_LIST: ChatArchiveList = { on: false, archives: [] }
 
 export interface ChatSourceState {
   list: ChatArchiveList
+  /** main has answered the archive list (until then `list` is the empty placeholder) */
+  loaded: boolean
   rows: ChatRow[]
   /** the labels of the archives still being read */
   reading: string[]
@@ -34,6 +36,7 @@ function joined(list: readonly ChatArchive[], ids: readonly string[]): ChatRow[]
 
 export function useChatSource(source: string, live: readonly ChatRow[]): ChatSourceState {
   const [list, setList] = useState<ChatArchiveList>(NO_LIST)
+  const [loaded, setLoaded] = useState(false)
   // moves when an archive's rows land, so the join is built again
   const [tick, setTick] = useState(0)
   const [reading, setReading] = useState<string[]>([])
@@ -42,7 +45,9 @@ export function useChatSource(source: string, live: readonly ChatRow[]): ChatSou
   useEffect(() => {
     let alive = true
     void window.eq.chatArchives().then((l) => {
-      if (alive) setList(l)
+      if (!alive) return
+      setList(l)
+      setLoaded(true)
     })
     return () => {
       alive = false
@@ -83,5 +88,5 @@ export function useChatSource(source: string, live: readonly ChatRow[]): ChatSou
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `tick` is the signal that `read` (outside React) gained rows
   const archived = useMemo(() => joined(list.archives, ids), [list, ids, tick])
   const rows = useMemo(() => (source === 'live' ? [...live] : source === 'all' ? [...archived, ...live] : archived), [source, live, archived])
-  return { list, rows, reading, failed }
+  return { list, loaded, rows, reading, failed }
 }

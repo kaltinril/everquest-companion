@@ -81,3 +81,16 @@ export function sourceArchives(source: string, list: readonly ChatArchive[]): st
   }
   return []
 }
+
+/**
+ * The source to show once the character's archive list has loaded. The picked source is remembered per view, not per
+ * character, so a restored `archive:<id>` can name another character's archive; and with the archive switch off (or
+ * no archive) the picker is not drawn at all. Either way the pick falls back to the current log rather than an empty
+ * table with no picker to leave it (review of 0.1.66).
+ */
+export function keptSource(source: string, list: ChatArchiveList): string {
+  if (source === 'live') return source
+  if (!list.on || list.archives.length === 0) return 'live'
+  if (source.startsWith('archive:') && sourceArchives(source, list.archives).length === 0) return 'live'
+  return source
+}
