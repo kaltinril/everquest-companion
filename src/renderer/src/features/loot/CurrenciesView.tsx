@@ -26,6 +26,7 @@ import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
+import { WhereTip } from '../inventory/WhereTip'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { useFilterState } from '../../lib/useViewHistory'
 import { useLockoutWeek } from '../bosses/useLockoutWeek'
@@ -114,7 +115,14 @@ function CurrencyLine({ r, onOpen }: { r: CurrencyRow; onOpen: (item: string) =>
         </Stack>
       </TableCell>
       <TableCell align="right" data-testid="currency-count">
-        {r.count === null ? <Hinted text="Unknown" hint={hint} /> : r.count.toLocaleString('en-US')}
+        {r.count === null ? (
+          <Hinted text="Unknown" hint={hint} />
+        ) : (
+          // a token the export holds: where its copies are (owner, 2026-12-07: "can we say on hover where they are please?")
+          <WhereTip name={r.item}>
+            <span>{r.count.toLocaleString('en-US')}</span>
+          </WhereTip>
+        )}
       </TableCell>
       <TableCell align="right" data-testid="currency-acquired">
         {r.acquired === null ? <Hinted text="-" hint={ACQUIRED_UNKNOWN_HINT} /> : r.acquired.toLocaleString('en-US')}

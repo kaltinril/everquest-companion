@@ -10,6 +10,7 @@
 import type { ConsiderFaction } from '../considerFaction'
 import type { QuestReadRow } from '../questReads'
 import type { NpcTalkRow } from '../npcTalk'
+import type { WhereIndex } from '../outputs/heldWhere'
 
 /** A position as the wiki writes it, in the game's `/loc` order (y, x). */
 export interface QuestLoc {
@@ -389,6 +390,8 @@ export interface QuestInventoryExport {
   only?: boolean
   /** the export's own count per `itemCountKey` item key (bags, and the bank when it saw it) */
   counts: Record<string, number>
+  /** where the copies are, per storage, by `questCountKey` (owner 2026-12-07: "can we say on hover where they are") */
+  where?: WhereIndex
 }
 
 export const EMPTY_QUEST_EVIDENCE: QuestEvidence = { held: {}, handIns: [], looted: {}, standings: {} }
