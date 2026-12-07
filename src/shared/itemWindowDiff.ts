@@ -117,6 +117,12 @@ function statDiffs(wiki: ItemStatBlock, game: ItemStatBlock, oneHighOk: boolean)
     if (oneHighAfterFix(oneHighOk, w, s.value)) continue
     if (w === undefined || statValue(w) !== statValue(s.value)) out.push({ field: s.key, wiki: w ?? NONE, game: s.value })
   }
+  return [...out, ...numberDiffs(wiki, game, oneHighOk)]
+}
+
+/** AC, DMG and the delay, against the page's (a delay is never upgraded, so it gets no tolerance). */
+function numberDiffs(wiki: ItemStatBlock, game: ItemStatBlock, oneHighOk: boolean): WindowDiff[] {
+  const out: WindowDiff[] = []
   for (const key of ['ac', 'dmg', 'atkDelay'] as const) {
     const g = game[key]
     const w = wiki[key]
