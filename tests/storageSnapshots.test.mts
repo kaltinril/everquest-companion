@@ -57,3 +57,40 @@ test('the same file read again changes nothing', () => {
   assert.deepEqual(mergeStorageSnapshots(once, parseInventoryDump(FULL), 1000), once)
   assert.deepEqual(carriedStorages(once, 1000), [])
 })
+
+// PROBABLY MOVED (AO1, owner 2026-12-07: "do what you think"): the owner's 3 Red Dragon Scales went from the bags into
+// the Dragon's Hoard; the next export had no Hoard rows and no log line said they left.
+const BAGS_A = [HEAD, row('General 1', 'Red Dragon Scales', 3), row('General 2', 'Bat Wing', 2), row('Bank1', 'Ivory Sky Diamond')].join('\n')
+const FIELD_B = [HEAD, row('General 2', 'Bat Wing', 1), row('Bank1', 'Ivory Sky Diamond')].join('\n')
+const quest = (k: string): boolean => k === 'red dragon scales'
+const none = (): number => 0
+
+test('AO1: quest items gone with no log line, while the export has no Hoard or Depot rows, stay as probably moved', () => {
+  const a = mergeStorageSnapshots(undefined, parseInventoryDump(BAGS_A), 1000)
+  const b = mergeStorageSnapshots(a, parseInventoryDump(FIELD_B), 5000, { outflow: none, eligible: quest })
+  assert.deepEqual(b.movedUnseen, { at: 1000, counts: { 'red dragon scales': 3 } })
+  assert.equal(flattenStorageSnapshots(b)['red dragon scales'], 3)
+  // a non-quest item that fell (a combine eats materials silently) is not kept
+  assert.equal(flattenStorageSnapshots(b)['bat wing'], 1)
+})
+
+test('AO1: a copy the log shows leaving (sold, destroyed, handed in) does not stay', () => {
+  const a = mergeStorageSnapshots(undefined, parseInventoryDump(BAGS_A), 1000)
+  const sold = (k: string): number => (k === 'red dragon scales' ? 1 : 0)
+  const b = mergeStorageSnapshots(a, parseInventoryDump(FIELD_B), 5000, { outflow: sold, eligible: quest })
+  assert.deepEqual(b.movedUnseen?.counts, { 'red dragon scales': 2 })
+  const allGone = (k: string): number => (k === 'red dragon scales' ? 3 : 0)
+  const c = mergeStorageSnapshots(a, parseInventoryDump(FIELD_B), 5000, { outflow: allGone, eligible: quest })
+  assert.equal(c.movedUnseen, undefined)
+  assert.equal(flattenStorageSnapshots(c)['red dragon scales'], undefined)
+})
+
+test('AO1: an export with Hoard rows clears the guess; without a rule nothing is kept', () => {
+  const a = mergeStorageSnapshots(undefined, parseInventoryDump(BAGS_A), 1000)
+  const b = mergeStorageSnapshots(a, parseInventoryDump(FIELD_B), 5000, { outflow: none, eligible: quest })
+  const withHoard = [HEAD, row('General 2', 'Bat Wing', 1), row('Hoard 1', 'Red Dragon Scales', 3)].join('\n')
+  const c = mergeStorageSnapshots(b, parseInventoryDump(withHoard), 9000, { outflow: none, eligible: quest })
+  assert.equal(c.movedUnseen, undefined)
+  assert.equal(flattenStorageSnapshots(c)['red dragon scales'], 3) // from the hoard now, not twice
+  assert.equal(mergeStorageSnapshots(a, parseInventoryDump(FIELD_B), 5000).movedUnseen, undefined)
+})

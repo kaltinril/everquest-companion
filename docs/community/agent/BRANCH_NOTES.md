@@ -2414,6 +2414,13 @@ Laws
   storage the live state holds, even empty, is never replaced (a newer export always wins). The files are named
   `<segment id>.<what>`, so whatever removes an archive by id takes them along; the app has no archive delete today.
   Tests: archiveExports (unit), chat-archive e2e (an export with a `Hoard 1` row staged, both files checked).
+- PROBABLY MOVED (AO1, owner 2026-12-07: "do what you think"). `mergeStorageSnapshots(prev, dump, at, rule)`: when the new
+  dump has no `Hoard N` and no `Personal-DepotN` rows, a quest item (`rule.eligible`, items.json `quest`/`questUses`)
+  whose count fell over the storages both dumps saw (carried; bank and shared bank when the new dump has them) by more
+  than `rule.outflow` (the live log's `You successfully destroyed N X.`, `You offered N X to Y.`, `You receive ... for the
+  X(s).` between the two dumps; main/inventory/logOutflow.ts, the last 32 MB) keeps the rest in `movedUnseen`, counted in
+  `flattenStorageSnapshots` and named in the Exports menu. A dump with Hoard or Depot rows clears it. No rule when the
+  log tail does not reach back to the previous dump. Ordinary materials are left out: a combine eats them silently.
 - THE EXPORTS BUTTON (owner 2026-12-06: "Not on EVERY tab, but i mean, maybe a button to some sort of 'extraction
   commands' up top?"). components/ExportsMenu.tsx, beside Overlay in the title bar: each `/outputfile` kind the app reads
   (`supported`), its file's age and a copy button; the inventory row adds the windows to open, what arrived since, and
