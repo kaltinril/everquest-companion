@@ -12,7 +12,7 @@ import type { LootEvent } from '../src/shared/types'
 const NOV12 = Date.UTC(2026, 10, 12, 20, 0, 0)
 const DAY = 86_400_000
 
-test('lootedFrom sums every loot line, stacks and sold or destroyed ones too, and keeps the newest row', () => {
+test('lootedFrom sums every loot line, stacks and sold ones too, and keeps the newest row', () => {
   const loot: LootEvent[] = [
     { ts: NOV12 - 2 * DAY, item: 'Heart of Frost', source: 'a goblin wizard', zone: 'Permafrost Keep' },
     { ts: NOV12, item: 'Heart of Frost', source: 'a goblin wizard', zone: 'Permafrost Keep', disposition: 'sold' },
@@ -23,6 +23,16 @@ test('lootedFrom sums every loot line, stacks and sold or destroyed ones too, an
   const looted = lootedFrom(loot, questCountKey)
   assert.deepEqual(looted[questCountKey('Heart of Frost')], { ts: NOV12, count: 3, source: 'a goblin wizard', zone: 'Permafrost Keep' })
   assert.equal(looted[questCountKey('Bone Chips')]?.count, 8)
+})
+
+test('lootedFrom skips destroy rows: not a loot, and never the newest row (review of 0.1.66)', () => {
+  const loot: LootEvent[] = [
+    { ts: NOV12 - DAY, item: 'Bone Chips', count: 6, source: 'a skeleton', zone: 'Befallen' },
+    // `You successfully destroyed 6 Bone Chips.`: the loot lane's destroy row, no source
+    { ts: NOV12, item: 'Bone Chips', count: 6, disposition: 'destroyed' }
+  ]
+  assert.deepEqual(lootedFrom(loot, questCountKey)[questCountKey('Bone Chips')], { ts: NOV12 - DAY, count: 6, source: 'a skeleton', zone: 'Befallen' })
+  assert.equal(lootedFrom([{ ts: NOV12, item: 'Rusty Dagger', disposition: 'destroyed' }], questCountKey)[questCountKey('Rusty Dagger')], undefined)
 })
 
 test('the line: "Looted 3 times · last <date> (<zone>)", once for one, nothing for none', () => {

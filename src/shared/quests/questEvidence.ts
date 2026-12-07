@@ -16,6 +16,7 @@
 import type { LootEvent, TurnInEvent } from '../types'
 import type { ConsiderFaction } from '../considerFaction'
 import { mobKey } from '../mobKey'
+import { isAcquisition } from '../lootDisposition'
 import { factionNameKey } from '../outputs/factions'
 import type { QuestCon, QuestCorpseEvidence, QuestEvidence, QuestHandInEvidence, QuestInventoryExport, QuestKillEvidence, QuestLootEvidence } from './types'
 
@@ -87,10 +88,13 @@ export function handInsFrom(turnIns: readonly TurnInEvent[], itemCountKey: ItemK
 }
 
 /** The newest loot of each item, by counting key, and how many the log ever shows looted (stacks counted: the side
- *  panel's "Looted 3 times", questEverAcquired.ts, owner 2026-12-06). Sold and destroyed lines still prove it was looted. */
+ *  panel's "Looted 3 times", questEverAcquired.ts, owner 2026-12-06). A sold line still proves it was looted; a destroy
+ *  row (`You successfully destroyed N X.`) is the item leaving the bags, not a loot, so it is skipped (lootDisposition.ts,
+ *  answer 2; review of 0.1.66). */
 export function lootedFrom(loot: readonly LootEvent[], itemCountKey: ItemKey): Record<string, QuestLootEvidence> {
   const out: Record<string, QuestLootEvidence> = {}
   for (const e of loot) {
+    if (!isAcquisition(e)) continue
     const k = itemCountKey(e.item)
     const prev = out[k]
     const count = (prev?.count ?? 0) + Math.max(1, e.count ?? 1)
