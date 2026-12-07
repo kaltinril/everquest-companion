@@ -756,7 +756,7 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   is only a Velocity read in game, or "-". Mounts (eqlwiki "Mounts" page and the bridle/drum item pages, 2026-12-06):
   four speeds by material, horses rope / leather / silken / chain, Drogmor drums small / plain / large / giant, named
   Very Slow, Slow, Moderate, Fast; only Fast states a Velocity (64, the same as SoC); the three slower pages read
-  "Velocity: Unknown"; Bristly Boar Reins (Marketplace) is Moderate. No Velocity read yet for walking or Selo's. The
+  "Velocity: Unknown"; Bristly Boar Reins (Marketplace) is Moderate, and its store text says its default run speed is "roughly equivalent to Spirit of the Wolf", so the card shows Mount L3 (Moderate) as ~46, marked approximate (owner AN1, 2026-12-07; the wiki cache, not a reading). No Velocity read yet for walking or Selo's. The
   spell file's movement percentages (spells_us.txt SPA 3: Spirit of Wolf +55% from level 50, Selo's +65%, Spirit of
   Cheetah +115%) match the buff windows, but they are the percentage, not the speed. Mount spells state no speed at all
   (Summon Horse is one summon slot).

@@ -341,7 +341,7 @@ async function stepZoneSize(page: Page): Promise<void> {
   check('…and no "You, measured" line without a measured /loc pair', (await countOf(page, '[data-testid="maps-zone-size-mine"]')) === 0, text)
   await page.click('[data-testid="maps-zone-size-more"]')
   const more = (await textOf(page, card)).replace(/\s+/g, ' ').trim()
-  check(`"more" opens JBoots, Bih'Li, Mount L2 and L3, and Selo's`, /JBoots \d+:\d\d/.test(more) && /Bih'Li \d+:\d\d/.test(more) && /Mount L2 -/.test(more) && /Mount L3 -/.test(more) && /Selo's -/.test(more), more)
+  check(`"more" opens JBoots, Bih'Li, Mount L2, Mount L3 (~), and Selo's`, /JBoots \d+:\d\d/.test(more) && /Bih'Li \d+:\d\d/.test(more) && /Mount L2 -/.test(more) && /Mount L3 ~\d+:\d\d/.test(more) && /Selo's -/.test(more), more)
 }
 
 /** 4. THE HEADER STATES THE ZONE, AND NAMES WHERE EACH LAYER CAME FROM. */

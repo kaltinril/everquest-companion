@@ -34,7 +34,7 @@ test("the tiers are the owner's Velocity readings (units a second), never a perc
   assert.equal(RUN_UPS, 39)
   assert.deepEqual(
     Object.fromEntries(SPEED_TIERS.filter((t) => t.ups !== null).map((t) => [t.key, t.ups])),
-    { run: 39, jboots: 41, sow: 46, bihli: 47, mount4: 64, soc: 64 }
+    { run: 39, jboots: 41, sow: 46, bihli: 47, mount3: 46, mount4: 64, soc: 64 }
   )
   assert.notEqual(tier('soc').ups, RUN_UPS * 2.15, 'velocity does not grow linearly with the buff (39 x 2.15 = 84)')
   assert.ok(Math.abs(tier('mount4').ups! - 64.2) < 0.5, 'the fast mount agrees with the 64.2 timed across South Karana')
@@ -45,7 +45,7 @@ test("the tiers are the owner's Velocity readings (units a second), never a perc
 })
 
 test('a tier no data answers has no speed, and says why; every tier has a basis', () => {
-  for (const key of ['walk', 'mount1', 'mount2', 'mount3', 'selo']) {
+  for (const key of ['walk', 'mount1', 'mount2', 'selo']) {
     assert.equal(tier(key).ups, null, key)
     assert.ok(tier(key).basis.length > 20, key)
   }
@@ -70,4 +70,12 @@ test('kept speeds read back, malformed parts dropped (an old hand-marked walk is
   assert.deepEqual(readKeptSpeeds('not json'), {})
   assert.deepEqual(readKeptSpeeds(null), {})
   assert.notEqual(keptSpeedsKey('Drywrought'), keptSpeedsKey('Malkil'))
+})
+
+test('Mount L3 (Moderate) is about SoW, from the Bristly Boar store text, and marked approximate', () => {
+  assert.equal(tier('mount3').ups, 46)
+  assert.equal(tier('mount3').approx, true)
+  assert.match(tier('mount3').basis, /roughly equivalent to Spirit of the Wolf/)
+  assert.equal(tier('mount1').ups, null)
+  assert.equal(tier('mount2').ups, null)
 })

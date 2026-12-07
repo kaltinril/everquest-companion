@@ -18,7 +18,7 @@ function Tier({ tier, long }: { tier: SpeedTier; long: number }): JSX.Element {
   return (
     <Tooltip title={tier.basis}>
       <span data-testid={`maps-zone-size-${tier.key}`}>
-        {tier.label} {t ?? '-'}
+        {tier.label} {t === null ? '-' : `${tier.approx ? '~' : ''}${t}`}
       </span>
     </Tooltip>
   )
