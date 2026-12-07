@@ -71,7 +71,7 @@ async function pointerAway(p: Page): Promise<void> {
 
 async function stepBeta(page: Page): Promise<void> {
   await page.waitForSelector(nav('quests'), { timeout: 60_000 })
-  for (const [id, name] of [['quests', 'Quests'], ['collections', 'Collections']] as const) {
+  for (const [id, name] of [['quests', 'Quests'], ['collections', 'Collections'], ['chat', 'Chat']] as const) {
     const mark = await page.$eval(nav(`${id}-beta`), (el) => (el as HTMLElement).innerText).catch(() => '')
     check(`the ${name} row carries "(beta)"`, mark === '(beta)', mark)
     check(`…and is named "${name}, beta"`, (await attr(page, nav(id), 'aria-label')) === `${name}, beta`)
@@ -84,7 +84,8 @@ async function stepBeta(page: Page): Promise<void> {
     check(`…on one line: the row is as tall as the Maps row`, one < 0.5, String(one))
   }
   // Quests, Collections and Pets (2026-12-04, appViews.ts BETA_VIEWS) carry the mark; pets-tab.e2e checks Pets' own.
-  check('Gear and Spells stay unmarked', (await countOf(page, '[data-testid$="-beta"]')) === 3)
+  // Quests, Collections, Pets and Chat carry the mark; Gear and Spells do not
+  check('Gear and Spells stay unmarked', (await countOf(page, '[data-testid$="-beta"]')) === 4)
   check('the menu is a nav landmark', (await countOf(page, 'nav[aria-label="Main menu"]')) === 1)
   check('the collapse button says what it does', (await attr(page, TOGGLE, 'aria-label')) === 'Collapse menu to icons' && (await attr(page, TOGGLE, 'aria-expanded')) === 'true')
   await shoot(page, '1-expanded-beta')
@@ -340,7 +341,12 @@ async function checkPinnedEye(page: Page, want: number): Promise<void> {
 
 async function stepEyeSizes(page: Page): Promise<void> {
   const seen = new Set<boolean | null>()
+  // The smallest menu must fit without scrolling: the window grows for that one measurement, so a new
+  // tab row (Chat, 2026-12-06) cannot turn the non-scrolling case into a scrolling one.
+  const win = APP === null ? null : await APP.browserWindow(page)
+  const before = win === null ? null : await win.evaluate((w) => { const s = w.getContentSize(); w.setContentSize(s[0] ?? 1280, 1400); return s })
   seen.add(await checkEyeAt(page, 12, 24))
+  if (win !== null && before !== null) await win.evaluate((w, s) => { w.setContentSize(s[0] ?? 1280, s[1] ?? 800) }, before)
   await hoverAt(page, nav('mobs'), 0.5, 0.5)
   await shoot(page, '10-eye-12px-not-scrolling')
   seen.add(await checkEyeAt(page, 16, 24))
