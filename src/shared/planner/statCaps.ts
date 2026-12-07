@@ -39,6 +39,16 @@ export function countedAmount(total: number, cap: StatCap | undefined): number {
 /** Rulers of Kunark opens on this LOCAL date (month is 0-based): the level cap goes from 50 to 55. */
 export const KUNARK_LAUNCH = new Date(2026, 11, 8)
 
+/**
+ * THE KUNARK FLAG: is Rulers of Kunark live at `at` (a date or epoch ms)? The one gate the 2026-12-08 patch's
+ * rules read (plans/2026-12-08-patch-check.md), so a build shipped before launch behaves as it always did
+ * and changes over by itself. Owner, 2026-12-07: "eventually in a future release we'll remove the flag and
+ * it will just be the way": each rule calls this once, and its pre-Kunark branch is marked to go with it.
+ */
+export function kunarkLiveAt(at: Date | number): boolean {
+  return (typeof at === 'number' ? at : at.getTime()) >= KUNARK_LAUNCH.getTime()
+}
+
 /** The highest level a character can be on `now` (owner, 2026-11-25: *"Characters should be level 50 at most"*). */
 export function maxCharacterLevel(now: Date = new Date()): number {
   return now.getTime() >= KUNARK_LAUNCH.getTime() ? 55 : 50

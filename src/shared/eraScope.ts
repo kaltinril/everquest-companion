@@ -24,7 +24,7 @@ import {
   type ExpansionPrefs
 } from './expansions'
 import type { Era } from './planner/era'
-import { maxCharacterLevel, maxItemTier } from './planner/statCaps'
+import { kunarkLiveAt, maxCharacterLevel, maxItemTier } from './planner/statCaps'
 
 /**
  * THE DAY THE UNIT TESTS STAND ON unless they set one. Under node's test runner (it sets
@@ -117,6 +117,15 @@ export function levelCapNow(): number {
  */
 export function itemMaxTierNow(): number {
   return maxItemTier(clock())
+}
+
+/**
+ * THE KUNARK FLAG TODAY (`statCaps.kunarkLiveAt` on the app's clock; tests stand on `TEST_DAY`, before
+ * launch). The server's date, never the Expansions boxes: the 2026-12-08 patch changes the game for
+ * everyone on the day.
+ */
+export function kunarkLiveNow(): boolean {
+  return kunarkLiveAt(clock())
 }
 
 /** Is this release (ladder step or side content) in play today for this player? */

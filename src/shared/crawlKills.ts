@@ -11,6 +11,7 @@
 //
 // Pure, relative imports; tests/crawlKills.test.mts.
 
+import { kunarkLiveAt } from './planner/statCaps'
 import { sortByColumn, type ColumnSort } from './tableSort'
 import { zoneBaseName } from './zones'
 
@@ -89,24 +90,48 @@ export interface CrawlNeed {
   runs: number
   min: number | null
   max: number | null
+  /** The Kunark patch recounted this crawl and the need rests only on runs since launch. */
+  recounted?: true
+}
+
+/**
+ * Crawls whose needed count the Rulers of Kunark patch changed (zones as `crawlPlace` names them, every
+ * tier). The 2026-12-08 notes: "Plane of Hate's Dungeon Crawl completes at a lower percentage of required
+ * creature kills" (plans/2026-12-08-patch-check.md). The new count is not stated, so it is learned again:
+ * from launch a run there rests only on runs finished from launch on, never the older measured ones.
+ * Each zone now sets its own percentage; any other zone whose count is seen to move joins this list.
+ */
+export const CRAWLS_RECOUNTED_AT_KUNARK: ReadonlySet<string> = new Set(['The Plane of Hate'])
+
+/** Does a run at `at` in `zone` count only runs finished on its own side of launch? */
+function recountedAt(zone: string, at: number | undefined): 'before' | 'after' | null {
+  if (at === undefined || !CRAWLS_RECOUNTED_AT_KUNARK.has(crawlPlace(zone).zone)) return null
+  return kunarkLiveAt(at) ? 'after' : 'before'
 }
 
 /** The completion counts known for one zone line: the measured ones and the player's own later. */
-function countsFor(zone: string, runs: readonly CrawlRun[]): Map<number, number> {
-  const measured = MEASURED_CRAWLS[zone]
+function countsFor(zone: string, runs: readonly CrawlRun[], at: number | undefined): Map<number, number> {
+  const side = recountedAt(zone, at)
+  // pre-Kunark measured counts: dropped after launch in a recounted crawl (remove with the flag)
+  const measured = side === 'after' ? undefined : MEASURED_CRAWLS[zone]
   const counts = new Map<number, number>()
   for (const [count, n] of Object.entries(measured ?? {})) counts.set(Number(count), n)
   for (const r of runs) {
     if (r.zone !== zone || r.doneTs === undefined) continue
     if (measured && r.doneTs < MEASURED_CRAWLS_THROUGH_MS) continue
+    if (side !== null && (side === 'after') !== kunarkLiveAt(r.doneTs)) continue
     counts.set(r.count, (counts.get(r.count) ?? 0) + 1)
   }
   return counts
 }
 
-/** What a crawl in `zone` (a zone line) needs, from the measured runs and `runs` (completed). */
-export function crawlNeed(zone: string, runs: readonly CrawlRun[]): CrawlNeed {
-  const counts = countsFor(zone, runs)
+/**
+ * What a crawl in `zone` (a zone line) needs, from the measured runs and `runs` (completed). `at` is the
+ * run's own time (its start, or its finish for a past run): in a crawl the Kunark patch recounted it
+ * picks the runs of its own side of launch. Without it every run counts, as before.
+ */
+export function crawlNeed(zone: string, runs: readonly CrawlRun[], at?: number): CrawlNeed {
+  const counts = countsFor(zone, runs, at)
   let required: number | null = null
   let best = 0
   let total = 0
@@ -122,7 +147,8 @@ export function crawlNeed(zone: string, runs: readonly CrawlRun[]): CrawlNeed {
     required,
     runs: total,
     min: keys.length ? Math.min(...keys) : null,
-    max: keys.length ? Math.max(...keys) : null
+    max: keys.length ? Math.max(...keys) : null,
+    ...(recountedAt(zone, at) === 'after' ? { recounted: true as const } : {})
   }
 }
 
@@ -185,11 +211,14 @@ export function crawlBreakdownLines(run: CrawlRun): [string, string] {
 
 /** The hover's last line: what the needed count rests on. */
 export function crawlNeedNote(need: CrawlNeed): string {
-  if (need.required === null) return 'No finished crawl here yet: the first one sets the count.'
-  const runs = `${String(need.runs)} finished run${need.runs === 1 ? '' : 's'}`
+  if (need.required === null) return need.recounted ? CRAWL_RECOUNTED_NOTE : 'No finished crawl here yet: the first one sets the count.'
+  const runs = `${String(need.runs)} finished run${need.runs === 1 ? '' : 's'}${need.recounted ? ' since the Dec 8 patch' : ''}`
   if (need.min === need.max) return `Needs ${String(need.required)}: ${runs}.`
   return `Needs ${String(need.required)}: most often, over ${runs} (${String(need.min)} to ${String(need.max)} seen).`
 }
+
+/** A recounted crawl (`CRAWLS_RECOUNTED_AT_KUNARK`) with no run finished since launch. */
+export const CRAWL_RECOUNTED_NOTE = 'The Dec 8 patch lowered the kills this crawl needs: the first run finished since sets the count.'
 
 /** What the overlay and the Overview line say about the newest run. */
 export interface CrawlStatus {
@@ -212,7 +241,7 @@ export interface CrawlStatus {
 export function crawlStatus(snap: CrawlKillsSnap): CrawlStatus | null {
   const live = snap.live
   if (!live) return null
-  const need = crawlNeed(live.zone, snap.runs)
+  const need = crawlNeed(live.zone, snap.runs, live.startTs)
   const done = live.doneTs !== undefined
   const fraction = crawlFraction(live.count, need)
   const took = live.doneTs === undefined ? null : crawlDuration(live.doneTs - live.startTs)
@@ -249,7 +278,8 @@ export function crawlRunRows(runs: readonly CrawlRun[]): CrawlRunRow[] {
   const rows: CrawlRunRow[] = []
   for (const r of runs) {
     if (r.doneTs === undefined) continue
-    if (!needs.has(r.zone)) needs.set(r.zone, crawlNeed(r.zone, runs).required)
+    const side = `${r.zone}|${String(kunarkLiveAt(r.doneTs))}`
+    if (!needs.has(side)) needs.set(side, crawlNeed(r.zone, runs, r.doneTs).required)
     const p = crawlPlace(r.zone)
     rows.push({
       key: `${r.zone}|${String(r.doneTs)}`,
@@ -257,7 +287,7 @@ export function crawlRunRows(runs: readonly CrawlRun[]): CrawlRunRow[] {
       tier: p.group ? `${p.tier}, group` : p.tier,
       instance: r.instance ?? null,
       kills: r.count,
-      needed: needs.get(r.zone) ?? null,
+      needed: needs.get(side) ?? null,
       durationMs: r.doneTs - r.startTs,
       doneTs: r.doneTs
     })
