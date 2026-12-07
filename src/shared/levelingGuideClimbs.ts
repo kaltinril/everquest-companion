@@ -17,6 +17,7 @@ import { reincarnationClimbs, reincarnations, type ClimbStatus } from './reincar
 import { climbRankAt, memberCounts, penaltyBook, penaltyLevelsText, penaltyText, reincarnationMultiplier, type PenaltyLoadout, type PenaltyMember } from './reincarnationPenalty'
 import { AA_EFFECT_DEFS } from './aaEffectTable'
 import { maxCharacterLevel } from './planner/statCaps'
+import { TOKEN_JOIN_MS } from './levelingGuideToken'
 
 const namesAfter = (prefix: string): string[] =>
   Object.keys(AA_EFFECT_DEFS)
@@ -184,8 +185,6 @@ export function nextClimbMultiplier(next: NextClimb, so: Reincarnated): (level: 
 
 // ---- the player's crawls ----------------------------------------------------------------------
 
-/** How a token task line sits against a completion: within this of it, in either order. */
-const TOKEN_JOIN_MS = 2_000
 
 export interface PlayerCrawls {
   rows: CrawlRow[]

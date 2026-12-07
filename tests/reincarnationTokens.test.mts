@@ -92,6 +92,14 @@ test('a crawl task part-way: progress counts the updates since the last token, a
   assert.equal(s.crawl.progress, 2)
 })
 
+test('the game prints two updated lines per crawl, in one second: progress counts crawls, not lines (review of 0.1.66)', () => {
+  const t0 = WEEK + H
+  const c1 = t0 + H
+  const c2 = t0 + 2 * H
+  const s = status({ tokenTs: [GIVEN, t0, c1, c1, c2, c2 + 1_000], tokenStep: ['given', 'assigned', 'updated', 'updated', 'updated', 'updated'], crawlTs: [c1, c2], exported: {}, exportAt: EXPORT - 4 * D })
+  assert.equal(s.crawl.progress, 2)
+})
+
 test('the Currencies rows get the token notes, the void mote keeps its week line (layout C)', () => {
   const s = status(owner)
   const rows = withTokenNotes(currencyRows({ screen: {}, runes: {}, exported, exportAt: EXPORT, voidGiven, weekStart: WEEK }, itemCountKey), s)

@@ -9,6 +9,11 @@ import { KUNARK_LAUNCH } from './planner/statCaps'
 
 // ---- Dungeon Crawl reincarnation token ------------------------------------------------------------
 
+/** How a token task line sits against a crawl's completion: within this of it, in either order. The game prints the
+ *  task's `has been updated` line twice per crawl, in the same second (owner's log, 2026-11-19), so this window is
+ *  also what makes those two lines one crawl. */
+export const TOKEN_JOIN_MS = 2_000
+
 /**
  * The zones whose Dungeon Crawls count toward a Dungeon Crawler's Reincarnation Token until Rulers of
  * Kunark (Dec 8, 2026). The 5 crawls are 5 DIFFERENT zones (owner ruling 2026-11-28, MEASURED.md "XP

@@ -21,7 +21,7 @@
 
 import { currencyRowFor, VOID_MOTE, type CurrencyInputs, type CurrencyRow } from './currencyWindow'
 import { VOID_MOTES_PER_WEEK } from './planner/voidMotes'
-import { TOKEN_CRAWLS } from './levelingGuideToken'
+import { TOKEN_CRAWLS, TOKEN_JOIN_MS } from './levelingGuideToken'
 
 export const VOID_TOKEN = 'Void-Touched Reincarnation Token'
 export const CRAWL_TOKEN = 'Dungeon Crawlers Reincarnation Token'
@@ -98,6 +98,20 @@ function crawlTokenHeld(x: TokenInputs, key: Key): boolean | null {
   return exported === null ? null : exported > 0
 }
 
+/** The crawls the token task counted, from its `updated` lines kept by `keep`. The game prints that line TWICE per crawl,
+ *  in the same second (the owner's log, every crawl of 2026-11-19), so lines within the join window of the last one
+ *  counted are the same crawl (playerCrawls joins a completion to its updates the same way; review of 0.1.66). */
+function crawlsUpdated(x: TokenInputs, keep: (i: number) => boolean): number {
+  const ts = x.tokenTs.filter((_t, i) => x.tokenStep[i] === 'updated' && keep(i)).sort((a, b) => a - b)
+  let n = 0
+  let last = -Infinity
+  for (const t of ts) {
+    if (t - last > TOKEN_JOIN_MS) n++
+    last = t
+  }
+  return n
+}
+
 function crawlStatus(x: TokenInputs, key: Key): CrawlStatus {
   const tokenHeld = crawlTokenHeld(x, key)
   let given: number | undefined
@@ -110,7 +124,7 @@ function crawlStatus(x: TokenInputs, key: Key): CrawlStatus {
   const wastedFrom = Math.max(x.weekStart, given ?? -Infinity)
   return {
     week,
-    progress: tokenHeld === true ? 0 : Math.min(TOKEN_CRAWLS, count('updated')),
+    progress: tokenHeld === true ? 0 : Math.min(TOKEN_CRAWLS, crawlsUpdated(x, after)),
     need: TOKEN_CRAWLS,
     tokenHeld,
     ...(tokenHeld === true && given !== undefined ? { heldSince: given } : {}),
