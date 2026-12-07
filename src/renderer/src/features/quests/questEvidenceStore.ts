@@ -37,6 +37,7 @@ import { kept, type Kept } from '../../lib/kept'
 import { factionTier } from '../factions/factionTiers'
 import type { FactionRowVm } from '../factions/useFactionRows'
 import { heldItemsOf, itemOverridesOf, turnInLedgerOf } from '../posky/progressFolds'
+import { heldWhereIndex } from '../../../../shared/outputs/heldWhere'
 
 /** Everything the evidence is built from: the window's shared snapshots, as the hooks hand them out. */
 export interface QuestEvidenceInputs {
@@ -146,7 +147,12 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
   const held = kept(SLOT.held, [inventoryRows, readsDump, handIns, countSource, dumpAt, sales], () =>
     heldFromRows(inventoryRows, readsDump, { handIns, itemKey: itemCountKey, fold: questCountKey, counted: countSource === 'handins', sales, ...(dumpAt === undefined ? {} : { dumpAt }) })
   )
-  const inventory = kept(SLOT.inventory, [inventoryRows, inventoryInfo, readsDump], () => inventoryExportFrom(inventoryRows, inventoryInfo, readsDump, questCountKey))
+  const storages = progress?.inventoryStorages
+  const inventory = kept(SLOT.inventory, [inventoryRows, inventoryInfo, readsDump, storages], () => {
+    const inv = inventoryExportFrom(inventoryRows, inventoryInfo, readsDump, questCountKey)
+    // where the copies are, per storage (owner 2026-12-07: "can we say on hover where they are please?")
+    return inv === undefined || storages === undefined ? inv : { ...inv, where: heldWhereIndex(storages, questCountKey) }
+  })
   const standings = questStandingsOf(x.factionRows)
   const standingPoints = questPointsOf(x.factionRows)
   const cons = questConsOf(x.cons)

@@ -24,6 +24,7 @@ import { formatDate, formatDateTime } from '../../lib/formatDate'
 import { Tooltip } from '../../lib/Tooltip'
 import { useFacts } from './benchFacts'
 import { MerchantLink, MerchantMapLink, ZoneLink } from './tradeskillLinks'
+import { WhereTip } from '../inventory/WhereTip'
 
 const CHIP_SX = { height: 16, fontSize: 10, mr: 0.5 } as const
 
@@ -143,14 +144,17 @@ export function Have({ ingredient, line }: { ingredient: BookIngredient; line?: 
   const enough = have.count >= needQty(ingredient)
   return (
     <Box sx={{ textAlign: 'right' }}>
-      <Typography
-        variant="body2"
-        align="right"
-        sx={{ color: enough ? 'success.main' : 'text.secondary', lineHeight: line === undefined ? undefined : `${String(line)}px` }}
-        data-testid="tradeskill-material-have"
-      >
-        {have.count}
-      </Typography>
+      {/* where the copies are (owner, 2026-12-07: "can we say on hover where they are please?") */}
+      <WhereTip name={ingredient.name}>
+        <Typography
+          variant="body2"
+          align="right"
+          sx={{ color: enough ? 'success.main' : 'text.secondary', lineHeight: line === undefined ? undefined : `${String(line)}px` }}
+          data-testid="tradeskill-material-have"
+        >
+          {have.count}
+        </Typography>
+      </WhereTip>
       {have.source === 'depot' && have.ts !== null && (
         <Tooltip title={depotTip(formatDateTime(have.ts), held.dumpedAt === null ? '' : formatDate(held.dumpedAt))}>
           <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', lineHeight: 1.1 }} data-testid="tradeskill-material-have-log">

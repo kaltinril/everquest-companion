@@ -2421,6 +2421,14 @@ Laws
   X(s).` between the two dumps; main/inventory/logOutflow.ts, the last 32 MB) keeps the rest in `movedUnseen`, counted in
   `flattenStorageSnapshots` and named in the Exports menu. A dump with Hoard or Depot rows clears it. No rule when the
   log tail does not reach back to the previous dump. Ordinary materials are left out: a combine eats them silently.
+- WHERE THE COPIES ARE (owner 2026-12-07: "can we say on hover where they are please?", about 385 Fresh Fish in the
+  Tradeskill Depot). One builder, `shared/outputs/heldWhere.ts`: `heldWhereIndex(storages, fold)` over the per-storage
+  state (`ProgressState.inventoryStorages`, the probably-moved bucket too), `heldWhereLine` gives "Where: Tradeskill
+  Depot 385 · Bank 2 · Bags and worn 1" (by count; an older export's storage says "(from the <time> export)"; "since your
+  export +N" from the reconcile row's `sinceExport`). The Quests tab folds it by `questCountKey` onto
+  `QuestInventoryExport.where` (questEvidenceStore) and `questHeldWords` appends it to the held caption; every other
+  screen uses `inventory/useHeldWhere` (one index per storages identity, `itemCountKey`) or the `inventory/WhereTip`
+  wrapper (no hover, no hand cursor, when the exports hold none). Never a second fold of the dump.
 - THE EXPORTS BUTTON (owner 2026-12-06: "Not on EVERY tab, but i mean, maybe a button to some sort of 'extraction
   commands' up top?"). components/ExportsMenu.tsx, beside Overlay in the title bar: each `/outputfile` kind the app reads
   (`supported`), its file's age and a copy button; the inventory row adds the windows to open, what arrived since, and

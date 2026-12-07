@@ -11,6 +11,8 @@ import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { ItemIcon } from '../../lib/ItemIcon'
 import type { InventoryRow } from '../inventory/reconcile'
 import { isQuestItem } from './lootItemData'
+import { useHeldWhere } from '../inventory/useHeldWhere'
+import { withWhere } from '@shared/outputs/heldWhere'
 import { KnowledgeBadge } from './KnowledgeBadge'
 import type { GroupRow } from './lootGrouping'
 
@@ -86,10 +88,13 @@ function estimateOf(g: { invOnly?: boolean; owned?: number }, inv: InventoryRow 
   return { n: inv?.net ?? 0, since: inv?.sinceExport ?? 0 }
 }
 
-const InventoryEstimate = memo(function InventoryEstimate({ n, since = 0 }: { n: number; since?: number }): JSX.Element {
+const InventoryEstimate = memo(function InventoryEstimate({ name, n, since = 0 }: { name: string; n: number; since?: number }): JSX.Element {
+  const where = useHeldWhere()
   if (n <= 0) return <Box component="span" sx={{ color: 'text.disabled' }}>-</Box>
   // part of it arrived after the inventory export: counted from the log until the next one (owner, 2026-12-06)
-  const title = since > 0 ? `${String(since)} of these since your inventory export: counted from your log until you type /outputfile inventory` : undefined
+  const sinceWords = since > 0 ? `${String(since)} of these since your inventory export: counted from your log until you type /outputfile inventory` : undefined
+  // and where the copies are (owner, 2026-12-07: "can we say on hover where they are please?")
+  const title = withWhere(sinceWords, where(name))
   return (
     <TagChip
       variant="outlined"
@@ -160,7 +165,7 @@ export const GroupedRow = memo(function GroupedRow({
         {g.invOnly ? '-' : g.count}
       </TableCell>
       <TableCell align="right">
-        <InventoryEstimate {...estimateOf(g, inv)} />
+        <InventoryEstimate name={g.item} {...estimateOf(g, inv)} />
       </TableCell>
       <TableCell sx={{ color: 'text.secondary' }}>{g.topSource ?? '-'}</TableCell>
       <TableCell align="right" sx={{ color: 'text.secondary' }}>
