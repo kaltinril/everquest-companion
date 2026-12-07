@@ -38,6 +38,7 @@ import { E2E } from './e2e'
 import { app, BrowserWindow, protocol, session } from 'electron'
 import { IPC } from '../shared/ipc'
 import { errorLogPath, flushErrorLogSync, logError, logInfo } from './errorLog'
+import { flushKnowledgeCaches } from './knowledgeCache'
 import { registerAppSchemes } from './appSchemes'
 import { applyGraphicsCompatibilityFlags, applyGraphicsSafeMode } from './graphics'
 import { installImageCacheProtocol } from './imageCache'
@@ -455,6 +456,9 @@ app.on('before-quit', () => {
   // it does not block, and the escalation to `kill` rides an unref'd timer.
   teardownStep('main:stopEngine', stopEngineSupervisor)
   flushStoreForQuit()
+  // The item and mob wiki caches' pending debounced save (knowledgeCache.ts): a timer the quit
+  // would otherwise drop, and with it the lookups of the last second and a half.
+  teardownStep('main:flushKnowledgeCaches', flushKnowledgeCaches)
   logTopmostSavings()
   // The session's wiki requests, so a dev run says how often it hit the wiki (owner, 2026-10-23).
   const wikiUse = wikiUsageSummary()
