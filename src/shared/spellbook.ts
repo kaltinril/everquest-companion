@@ -43,11 +43,12 @@
 // what was asked for.
 
 import { CLASS_ABBRS, type ClassAbbr } from './classCombo'
-import type { UnlockSpell } from './levelUnlocks'
+import type { SpellClassLevel, UnlockSpell } from './levelUnlocks'
 // The Leveling tab's own reader, so a magnitude at a tier here is the number that tab prints for
 // the same spell at the same rank - see `tierMagnitudes`.
 import { spellMetricsForLevel } from './bestSpells'
 import { supersededKeys } from './spellRungs'
+import { baseLevelOf } from './spellRankLevel'
 import { levelCapNow } from './eraScope'
 import { SPELL_MAX_RANK, clampSpellRank } from './spellScale'
 import { compareStatKeys, spellStatText, type SpellStatGrant } from './spellStats'
@@ -94,7 +95,7 @@ export interface SpellbookRow {
   /** What this row supersedes, by name, deduped - the other half of that answer. */
   replaces?: string[]
   /** Every class that gains it, with the level, in the order main sorted them. */
-  at: readonly { cls: ClassAbbr; level: number }[]
+  at: readonly SpellClassLevel[]
   /**
    * THE CLASSES THE READER ASKED ABOUT - `at` narrowed to the query's class filter.
    *
@@ -106,7 +107,7 @@ export interface SpellbookRow {
    * unfiltered corpus still reports every class that gains the spell - which is what makes the
    * Spellbook a corpus browser rather than a loadout.
    */
-  shownAt: readonly { cls: ClassAbbr; level: number }[]
+  shownAt: readonly SpellClassLevel[]
   /** The lowest level any class gains it at - what the row sorts and filters by. */
   level: number
   category: UpgradeCategory
@@ -247,9 +248,15 @@ function tierBase(s: UnlockSpell): SpellTierBase {
   }
 }
 
-/** The lowest level any class gains this spell at - the row's own level. */
+/** The lowest level any class gains this spell at - the row's own level, the one it sorts and filters
+ *  by (lowered by the player's rank from Rulers of Kunark, `spellRankLevel.ts`). */
 function gainLevel(s: UnlockSpell): number {
   return s.at.length === 0 ? 0 : Math.min(...s.at.map((p) => p.level))
+}
+
+/** The lowest STATED level: the level main read `metrics` at, so a figure re-read here matches it. */
+function statedGainLevel(s: UnlockSpell): number {
+  return s.at.length === 0 ? 0 : Math.min(...s.at.map((p) => baseLevelOf(p)))
 }
 
 /**
@@ -287,7 +294,7 @@ function tierMagnitudes(
   const rate = magnitudeRates(base)
   const scaled =
     reading.tier > 0 && (rate.damage !== null || rate.heal !== null)
-      ? spellMetricsForLevel(s, gainLevel(s), { tier: reading.tier })
+      ? spellMetricsForLevel(s, statedGainLevel(s), { tier: reading.tier })
       : undefined
   const damage = rate.damage === null ? base.damage : (scaled?.damage ?? reading.damage)
   const heal = rate.heal === null ? base.heal : (scaled?.heal ?? reading.heal)

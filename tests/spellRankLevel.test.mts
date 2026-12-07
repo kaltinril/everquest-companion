@@ -1,0 +1,164 @@
+// A SPELL'S UPGRADES LOWER THE LEVEL IT NEEDS (src/shared/spellRankLevel.ts), from Rulers of Kunark.
+//
+// THE CLAIM UNDER TEST: from `KUNARK_LAUNCH` (local midnight 2026-12-08) a spell or discipline stated
+// at level L needs max(1, L - floor(rank / 2)) for a player holding it at `rank`; before that day it
+// needs L whatever the rank. The unlock dataset is lowered once, keeping the stated level beside the
+// lowered one, and is the same object when nothing moves. Rung order reads the stated level.
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import type { LevelUnlockData, UnlockSpell } from '../src/shared/levelUnlocks'
+import { unlocksAtLevel } from '../src/shared/levelUnlocks'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
+import type { ObservedSpellRanksSnap } from '../src/shared/spellRanks'
+import {
+  effectiveSpellLevel,
+  rankLoweredUnlocks,
+  rankedUnlocks,
+  spellLevelWords,
+  spellRankLevelDrop,
+  withBaseLevels
+} from '../src/shared/spellRankLevel'
+import { supersededKeys } from '../src/shared/spellRungs'
+import { ownedBy } from '../src/shared/bestSpells'
+
+const BEFORE = new Date(KUNARK_LAUNCH.getTime() - 1)
+const LAUNCH = new Date(KUNARK_LAUNCH.getTime())
+const AFTER = new Date(2026, 11, 20)
+
+test('before launch the rank changes nothing, at every rank', () => {
+  for (const rank of [0, 1, 2, 9, 10, 11]) {
+    assert.equal(effectiveSpellLevel(55, rank, BEFORE), 55, `rank ${String(rank)}`)
+    assert.equal(spellRankLevelDrop(rank, BEFORE), 0)
+  }
+})
+
+test('from launch every 2 ranks take one level off: 0 and 1 nothing, 10 and 11 five', () => {
+  const want: [number, number][] = [
+    [0, 55],
+    [1, 55],
+    [2, 54],
+    [9, 51],
+    [10, 50],
+    [11, 50]
+  ]
+  for (const [rank, level] of want) {
+    assert.equal(effectiveSpellLevel(55, rank, LAUNCH), level, `rank ${String(rank)} at launch midnight`)
+    assert.equal(effectiveSpellLevel(55, rank, AFTER), level, `rank ${String(rank)} after launch`)
+  }
+})
+
+test('the level never goes below 1', () => {
+  assert.equal(effectiveSpellLevel(3, 10, AFTER), 1)
+  assert.equal(effectiveSpellLevel(1, 2, AFTER), 1)
+  assert.equal(effectiveSpellLevel(5, 11, AFTER), 1)
+  assert.equal(effectiveSpellLevel(6, 10, AFTER), 1)
+  assert.equal(effectiveSpellLevel(7, 10, AFTER), 2)
+})
+
+test('a bad rank reads as no upgrade, and a rank past +11 takes no more than +11 does', () => {
+  assert.equal(effectiveSpellLevel(40, Number.NaN, AFTER), 40)
+  assert.equal(effectiveSpellLevel(40, -4, AFTER), 40)
+  assert.equal(effectiveSpellLevel(40, 30, AFTER), 35)
+})
+
+test('a lowered level prints as the game prints it, the stated level first', () => {
+  assert.equal(spellLevelWords({ level: 50, baseLevel: 55 }), '55 (50)')
+  assert.equal(spellLevelWords({ level: 55 }), '55')
+})
+
+function spell(name: string, at: { cls: string; level: number }[], extra: Partial<UnlockSpell> = {}): UnlockSpell {
+  return { name, at, ...extra } as UnlockSpell
+}
+
+const DATA: LevelUnlockData = {
+  spells: [
+    spell('Shiftless Deeds', [{ cls: 'ENC', level: 44 }, { cls: 'BRD', level: 50 }]),
+    spell('Tashania', [{ cls: 'ENC', level: 41 }]),
+    spell('Clarity', [{ cls: 'ENC', level: 29 }])
+  ],
+  skills: {
+    MNK: [
+      { name: 'Stonestance Discipline', level: 51, kind: 'disc' },
+      { name: 'Kick', level: 1, kind: 'skill' }
+    ]
+  }
+}
+
+const RANKS: Record<string, number> = { 'Shiftless Deeds': 10, Clarity: 1, 'Stonestance Discipline': 4, Kick: 10 }
+const rankOf = (name: string): number => RANKS[name] ?? 0
+
+test('before launch the dataset is handed back untouched', () => {
+  assert.equal(rankLoweredUnlocks(DATA, rankOf, BEFORE), DATA)
+})
+
+test('from launch an upgraded spell is lowered for every class and keeps its stated level', () => {
+  const out = rankLoweredUnlocks(DATA, rankOf, AFTER)
+  assert.notEqual(out, DATA)
+  assert.deepEqual(out.spells[0].at, [
+    { cls: 'ENC', level: 39, baseLevel: 44 },
+    { cls: 'BRD', level: 45, baseLevel: 50 }
+  ])
+  // Unknown rank (Tashania) and rank 1 (Clarity) are the same rows.
+  assert.equal(out.spells[1], DATA.spells[1])
+  assert.equal(out.spells[2], DATA.spells[2])
+})
+
+test('a discipline is lowered by its rank; a plain skill is not an upgraded spell', () => {
+  const out = rankLoweredUnlocks(DATA, rankOf, AFTER)
+  assert.deepEqual(out.skills.MNK?.[0], { name: 'Stonestance Discipline', level: 49, kind: 'disc', baseLevel: 51 })
+  assert.equal(out.skills.MNK?.[1], DATA.skills.MNK?.[1])
+})
+
+test('no upgraded spell means the same dataset, even after launch', () => {
+  assert.equal(rankLoweredUnlocks(DATA, () => 0, AFTER), DATA)
+})
+
+test('the observed-rank snapshot is read by the spell, rank suffix or not, and kept per input', () => {
+  const ranks: ObservedSpellRanksSnap = {
+    'shiftless deeds': { key: 'shiftless deeds', name: 'Shiftless Deeds', rank: 9, merges: 1, firstAt: 0, lastAt: 0 }
+  }
+  const out = rankedUnlocks(DATA, ranks, AFTER)
+  assert.deepEqual(
+    out.spells[0].at.map((p) => p.level),
+    [40, 46]
+  )
+  assert.equal(rankedUnlocks(DATA, ranks, AFTER), out, 'the same object while nothing moves')
+  assert.equal(rankedUnlocks(DATA, ranks, BEFORE), DATA)
+  assert.equal(rankedUnlocks(DATA, null, AFTER), DATA)
+})
+
+test('a lowered spell is new, and owned, at the lowered level', () => {
+  const out = rankLoweredUnlocks(DATA, rankOf, AFTER)
+  const at39 = unlocksAtLevel(out, { resolved: ['ENC'], candidates: [], ambiguous: false }, 39)
+  assert.deepEqual(
+    at39.spells.map((r) => r.name),
+    ['Shiftless Deeds']
+  )
+  assert.equal(unlocksAtLevel(DATA, { resolved: ['ENC'], candidates: [], ambiguous: false }, 39).spells.length, 0)
+  assert.deepEqual(ownedBy(out.spells[0], new Set(['ENC']), 40), { classes: ['ENC'], gainedAt: 39 })
+  assert.equal(ownedBy(DATA.spells[0], new Set(['ENC']), 40), null)
+})
+
+test('a group-mate reads the stated levels: the log shows your ranks, not theirs', () => {
+  const out = rankLoweredUnlocks(DATA, rankOf, AFTER)
+  const back = withBaseLevels(out.spells)
+  assert.deepEqual(back[0].at, DATA.spells[0].at)
+  assert.equal(back[1], out.spells[1])
+  assert.equal(withBaseLevels(DATA.spells), DATA.spells)
+})
+
+test('rung order reads the stated level: a +10 lower rung does not outrank the rung above it', () => {
+  const line = [
+    spell('Rung A', [{ cls: 'ENC', level: 49 }], { line: 'Test line' }),
+    spell('Rung B', [{ cls: 'ENC', level: 52 }], { line: 'Test line' })
+  ]
+  // Rung B at +10 needs 47: castable at 49 and the top rung, so A is behind it, not the other way.
+  const lowered = rankLoweredUnlocks({ spells: line, skills: {} }, (n) => (n === 'Rung B' ? 10 : 0), AFTER).spells
+  const keys = supersededKeys(lowered, ['ENC'], 49)
+  assert.ok(keys.has('Rung A|ENC'))
+  assert.ok(!keys.has('Rung B|ENC'))
+  // Before launch B is not castable at 49, so A stands.
+  const before = rankLoweredUnlocks({ spells: line, skills: {} }, (n) => (n === 'Rung B' ? 10 : 0), BEFORE).spells
+  assert.equal(supersededKeys(before, ['ENC'], 49).size, 0)
+})
