@@ -11,6 +11,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react'
 import type { MentionSpan } from '@shared/chatMentions'
+import { askInChunks, TEXT_ASK_CHUNK } from './askInChunks'
 
 /** Texts per ask: main's cap (main/chatMentions.ts MENTION_ASK_MAX). */
 const CHUNK = 2000
@@ -124,12 +125,12 @@ function flushSpans(): void {
     for (const t of texts) spanWaiting.delete(t)
     return
   }
-  void ask(texts)
-    .then((lists) => texts.forEach((t, i) => rememberSpans(t, lists[i] ?? NONE)))
-    .catch(() => texts.forEach((t) => rememberSpans(t, NONE)))
-    .finally(() => {
+  // in main's chunks (SPAN_ASK_MAX); a text main did not answer is not cached, so a later paint asks again
+  void askInChunks(texts, TEXT_ASK_CHUNK, ask, NONE, rememberSpans)
+    .catch(() => 0)
+    .then((remembered) => {
       for (const t of texts) spanWaiting.delete(t)
-      notify()
+      if (remembered > 0) notify()
     })
 }
 

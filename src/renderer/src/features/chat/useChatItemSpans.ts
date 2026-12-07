@@ -2,13 +2,14 @@
 //
 // Owner, 2026-12-06 (T1): "attempt to link all, but only do it for actively shown text, no reason to create a huge
 // memory hog, can we somehow dynamically make the links shown". The table already mounts only its visible rows
-// (useWindowedRows), so a message asks here only when its row is on screen. The asks of one paint go to main in
-// ONE call (main holds the item names: shared/itemTextMatch.ts, src/main/itemLookup.ts `itemSpansInTexts`), and
-// the answers sit in a small cache keyed by the message text, capped, oldest dropped: scrolling back is free, and
-// the history is never matched as a whole.
+// (useWindowedRows), so a message asks here only when its row is on screen. The asks of one paint go to main
+// together, in chunks of main's cap (askInChunks.ts; main holds the item names: shared/itemTextMatch.ts,
+// src/main/itemLookup.ts `itemSpansInTexts`), and the answers sit in a small cache keyed by the message text,
+// capped, oldest dropped: scrolling back is free, and the history is never matched as a whole.
 
 import { useSyncExternalStore } from 'react'
 import type { ItemSpan } from '@shared/itemTextMatch'
+import { askInChunks, TEXT_ASK_CHUNK } from './askInChunks'
 
 /** Messages kept answered; a screen is ~40 rows, so this is many screens of scrolling back. */
 const CACHE_MAX = 2000
@@ -39,15 +40,12 @@ function flush(): void {
     for (const t of texts) waiting.delete(t)
     return
   }
-  void ask(texts)
-    .then((lists) => {
-      texts.forEach((t, i) => remember(t, lists[i] ?? NONE))
-    })
-    .catch(() => {
-      for (const t of texts) remember(t, NONE)
-    })
-    .finally(() => {
+  // in main's chunks; a text main did not answer is left unremembered, so a later paint asks for it again
+  void askInChunks(texts, TEXT_ASK_CHUNK, ask, NONE, remember)
+    .catch(() => 0)
+    .then((remembered) => {
       for (const t of texts) waiting.delete(t)
+      if (remembered === 0) return
       version++
       for (const l of listeners) l()
     })
