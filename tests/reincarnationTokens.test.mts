@@ -100,6 +100,17 @@ test('the game prints two updated lines per crawl, in one second: progress count
   assert.equal(s.crawl.progress, 2)
 })
 
+test('the crawl that earns the token is not wasted: it completes in the same second as the given line (review of 0.1.66)', () => {
+  const earned = WEEK + 2 * D
+  const fifth = { tokenTs: [WEEK + H, earned], tokenStep: ['assigned', 'given'], crawlTs: [WEEK + D, earned], exported: {}, exportAt: WEEK }
+  const s = status(fifth)
+  assert.equal(s.crawl.tokenHeld, true)
+  assert.equal(s.crawl.wastedWeek, 0)
+  assert.equal(tokenRowNote(CRAWL_TOKEN, s), 'Held: crawls give no progress')
+  // a crawl after it, still holding the token, is wasted
+  assert.equal(status({ ...fifth, crawlTs: [...fifth.crawlTs, earned + H] }).crawl.wastedWeek, 1)
+})
+
 test('the Currencies rows get the token notes, the void mote keeps its week line (layout C)', () => {
   const s = status(owner)
   const rows = withTokenNotes(currencyRows({ screen: {}, runes: {}, exported, exportAt: EXPORT, voidGiven, weekStart: WEEK }, itemCountKey), s)

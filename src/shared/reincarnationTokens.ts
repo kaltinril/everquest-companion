@@ -121,7 +121,9 @@ function crawlStatus(x: TokenInputs, key: Key): CrawlStatus {
   const after = (i: number): boolean => given === undefined || x.tokenTs[i] > given
   const count = (step: string): number => x.tokenStep.reduce((n, s, i) => (s === step && after(i) ? n + 1 : n), 0)
   const week = x.crawlTs.filter((t) => t >= x.weekStart).length
-  const wastedFrom = Math.max(x.weekStart, given ?? -Infinity)
+  // the crawl that earned the token completes in the same second as its `given` line: it paid, so it is not wasted
+  // (review of 0.1.66); a later crawl is, and none lands within the join window of the token
+  const wasted = (t: number): boolean => t >= x.weekStart && (given === undefined || t > given + TOKEN_JOIN_MS)
   return {
     week,
     progress: tokenHeld === true ? 0 : Math.min(TOKEN_CRAWLS, crawlsUpdated(x, after)),
@@ -129,7 +131,7 @@ function crawlStatus(x: TokenInputs, key: Key): CrawlStatus {
     tokenHeld,
     ...(tokenHeld === true && given !== undefined ? { heldSince: given } : {}),
     refusals: count('held'),
-    wastedWeek: tokenHeld === true ? x.crawlTs.filter((t) => t >= wastedFrom).length : 0
+    wastedWeek: tokenHeld === true ? x.crawlTs.filter(wasted).length : 0
   }
 }
 
