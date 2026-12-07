@@ -32,3 +32,14 @@ test('a changed part is the new one; the first read is taken as it is', () => {
   const first = read({})
   assert.equal(sharePrefParts(null, first), first)
 })
+
+test('runStarts keeps the newest 50 by start time, so a 51st hand-started run is kept (review of 0.1.66)', () => {
+  const starts: Record<string, number> = {}
+  for (let i = 0; i < 50; i++) starts[`old_${String(i)}:trio`] = 1_000 + i
+  starts['new_server:trio'] = 9_000
+  const got = read({ runStarts: starts }).runStarts
+  assert.equal(Object.keys(got).length, 50)
+  assert.equal(got['new_server:trio'], 9_000)
+  assert.equal(got['old_0:trio'], undefined)
+  assert.equal(got['old_49:trio'], 1_049)
+})

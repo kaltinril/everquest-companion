@@ -59,12 +59,17 @@ function readNext(v: unknown): NextClimb {
   return { race: str(o.race), classes: [str(c[0]), str(c[1]), str(c[2])] }
 }
 
+/** Hand-started runs kept: the newest by start time, so a new run is never the one cut (review of 0.1.66). */
+const RUN_STARTS_MAX = 50
+
 function readStarts(v: unknown): Record<string, number> {
   const out: Record<string, number> = {}
   if (v === null || typeof v !== 'object') return out
-  for (const [k, ts] of Object.entries(v as Record<string, unknown>).slice(0, 50)) {
-    if (typeof ts === 'number' && Number.isFinite(ts) && ts > 0) out[k.slice(0, 120)] = ts
-  }
+  const valid = Object.entries(v as Record<string, unknown>).filter(
+    (e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]) && e[1] > 0
+  )
+  // oldest first into `out`, so the newest wins a key two long names cut to the same 120 characters
+  for (const [k, ts] of valid.sort((a, b) => b[1] - a[1]).slice(0, RUN_STARTS_MAX).reverse()) out[k.slice(0, 120)] = ts
   return out
 }
 
