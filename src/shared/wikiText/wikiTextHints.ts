@@ -172,8 +172,10 @@ export function lineHint(runs: readonly WikiRun[], indent: boolean): { runs: Wik
 
 // ---- faction lines -------------------------------------------------------------------------------
 
+/** "Your faction standing with X has been adjusted by N.", and as pages also write it: "standings", or no
+ *  "standing" at all ("Your faction with Legion of Cabilis gets better.", Blood Ink), "gotten", "gets". */
 const FACTION_LINE =
-  /^Your faction standing with (.+?) (?:has been adjusted by ([+-]?\d+)|(?:has |could not possibly )?(?:gotten|got|get any) (better|worse))/i
+  /^Your faction (?:standings? )?with (.+?) (?:has been adjusted by ([+-]?\d+)|(?:has |could not possibly )?(?:gotten|got|gets|get any) (better|worse))/i
 
 /** One faction line, or undefined. */
 export function factionLine(runs: readonly WikiRun[]): WikiFaction | undefined {

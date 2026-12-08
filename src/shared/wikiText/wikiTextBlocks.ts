@@ -242,10 +242,22 @@ function closedAt(lines: readonly string[], at: number): boolean {
 
 /** The checkbox list state while the page is read: the open list (the heading level it opened under, as an
  *  unclosed one ends at the next heading of that level or higher, as its section does; whether the page closes
- *  it) and the level of the last heading. */
+ *  it; whether it has marked a list yet) and the level of the last heading. An unclosed list that has marked no
+ *  list when its section ends runs on to the page's end, as the wiki draws it (Totemic Armor Quests opens
+ *  it at the end of its lead, Necromancer Skullcap Quests over a paragraph). */
 interface CheckState {
-  open?: { level: number; closed: boolean }
+  open?: { level: number; closed: boolean; lists: boolean }
   headLevel: number
+}
+
+/** A heading while a checkbox list is open: an unclosed one ends with its section, or, holding no list yet,
+ *  runs on to the page's end. */
+function checkAtHeading(st: CheckState, level: number): void {
+  const open = st.open
+  if (open === undefined || open.closed || level > open.level) return
+  if (open.lists) delete st.open
+  // as the wiki draws a box it is never told to close: to the page's end
+  else open.level = 0
 }
 
 /** The blocks read since `from` marked `check` while a checkbox list is open; a heading may end an unclosed one. */
@@ -254,8 +266,11 @@ function markChecks(out: WikiBlock[], from: number, st: CheckState): void {
     const b = out[n]
     if (b?.k === 'h') {
       st.headLevel = b.level
-      if (st.open !== undefined && !st.open.closed && b.level <= st.open.level) delete st.open
-    } else if (st.open !== undefined && (b?.k === 'list' || b?.k === 'p')) out[n] = { ...b, check: true }
+      checkAtHeading(st, b.level)
+    } else if (st.open !== undefined && (b?.k === 'list' || b?.k === 'p')) {
+      out[n] = { ...b, check: true }
+      if (b.k === 'list') st.open.lists = true
+    }
   }
 }
 
@@ -268,7 +283,7 @@ export function wikiTextBlocks(text: string, opts: WikiTextOptions = {}): WikiBl
   let i = 0
   while (i < lines.length) {
     const t = (lines[i] ?? '').trim()
-    if (t === CHECK_OPEN) st.open = { level: st.headLevel, closed: closedAt(lines, i) }
+    if (t === CHECK_OPEN) st.open = { level: st.headLevel, closed: closedAt(lines, i), lists: false }
     else if (t === CHECK_CLOSE) delete st.open
     if (t === CHECK_OPEN || t === CHECK_CLOSE) {
       i++
