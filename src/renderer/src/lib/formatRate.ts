@@ -136,13 +136,3 @@ export function formatPpm(n: number): string {
 export function formatCpm(n: number): string {
   return `${formatSmall(n)} cpm`
 }
-
-/**
- * Procs per 100 logged swing attempts: '3.52/100'. The only MECHANICALLY correct figure for a
- * chance-on-hit proc — it has none of active time's ambiguity — so it sits beside the ppm
- * headline rather than replacing it. The caller appends the word 'swings' where there is room;
- * the number's own spelling is this one everywhere.
- */
-export function formatPer100(n: number): string {
-  return `${formatSmall(n)}/100`
-}

@@ -78,17 +78,6 @@ export type OwnRow =
   | { kind: 'skill'; total: number; pct: number; skill: SkillRow }
   | { kind: 'pet'; total: number; pct: number; pet: PetRow }
 
-export interface OwnBreakdown {
-  /** your source row, or null when this segment has none (a segment with no outgoing damage). */
-  self: SourceView | null
-  /** the pet sources nested into `rows` — empty when the preference is off, or petless. */
-  pets: SourceView[]
-  /** your skill lanes + one row per nested pet, ranked by damage desc. */
-  rows: OwnRow[]
-  /** self + nested pets. Equals `SegmentView.outTotal` for the combined case (see the header). */
-  total: number
-}
-
 /** Your own source row. Keyed on `kind`, never on the aggregate's 'you' key — the id is the
  *  engine's business and the kind is the model's. */
 export function selfSource(entities: SourceView[]): SourceView | null {
@@ -247,22 +236,6 @@ export function nestedRows(source: SourceView | null, pets: SourceView[]): OwnRo
     const pct = (r.total / max) * 100
     return r.kind === 'skill' ? { ...r, pct, skill: { ...r.skill, pct } } : { ...r, pct }
   })
-}
-
-/**
- * YOUR breakdown for a whole segment: your skill lanes with every pet nested in. `combine` off
- * ⇒ pets are left out entirely (they stay separate source rows at level 1, exactly as today).
- */
-export function ownBreakdown(entities: SourceView[], combine: boolean): OwnBreakdown {
-  const self = selfSource(entities)
-  const pets = combine ? petSources(entities) : []
-  return {
-    self,
-    pets,
-    rows: nestedRows(self, pets),
-    // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives SourceView. Becomes a view descriptor when the source lands.
-    total: (self?.total ?? 0) + pets.reduce((n, p) => n + p.total, 0)
-  }
 }
 
 /**

@@ -130,7 +130,7 @@ const SURFACE: Record<
 
 /**
  * Hydrate one whole-snapshot module and ride its deltas. Both modules here ship their ENTIRE
- * state on every flush (`BuffsDelta = BuffsSnap`, `BuffTimersDelta = BuffTimersSnap`), so
+ * state on every flush (`BuffsDelta = BuffsSnap`, and a buff-timers delta is its whole snap), so
  * applying a delta is a replace and there is nothing to accumulate.
  *
  * A `log:character` rebuild resets a module and its seq restarts low, so a delta whose seq went

@@ -161,7 +161,7 @@ export function conCardSuppressed(closedAt: number | undefined, now: number): bo
  * two lines are the same shape on the same rung. A faction rung is about STANDING, not species, so
  * nothing the con line prints answers this.
  *
- * What does answer it is the pair `CasterIndex.judge` (main/resist/world.ts) already uses, and this
+ * What does answer it is the pair the resist fold's caster index judges by, and this
  * is deliberately the same two tests in the same order: EQ gives PLAYERS one capitalized word with
  * no space and gives MOBS an article plus a noun phrase (`shared/playerShape.ts` carries the
  * measurement), and the committed catalog knows the proper-named NPCs that shape would otherwise

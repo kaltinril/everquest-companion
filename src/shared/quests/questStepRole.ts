@@ -222,11 +222,6 @@ export function questLineRole(text: string): QuestLineSplit {
   return action === '' || advice === '' ? { role: 'action', action: line } : { role: 'action', action, advice }
 }
 
-/** A step's stated role. `story` is prepared for the reader (QUEST_REVIEW.md "Story lines"): the review's schema
- *  shares `QuestStep.role` and takes only action / advice until READER.md states it, so it is accepted here, at
- *  the app's read, and nowhere in the data's type yet. */
-export type QuestStatedRole = NonNullable<QuestStep['role']>
-
 /** The role a step's line takes: its own stated `role` first (an AI reading), else the rules above. */
 export function questStepLineRole(s: Pick<QuestStep, 'text' | 'role'>): QuestLineSplit {
   if (s.role === 'story') return { role: 'advice', advice: adviceWords(s.text), story: true }

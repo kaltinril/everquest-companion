@@ -595,11 +595,6 @@ export const PAYOFF_MARKS: readonly { key: keyof UpgradePayoff; glyph: string; t
   { key: 'resist', glyph: 'R', title: 'it is harder to resist' }
 ]
 
-/** Is there anything at all worth saying about upgrading this row? */
-export function anyPayoff(p: UpgradePayoff): boolean {
-  return !p.nothing
-}
-
 /**
  * The rate this category's magnitudes move at, as a whole percent, or null where they do not move.
  *

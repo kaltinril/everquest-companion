@@ -386,22 +386,3 @@ export const SUBJECT_PLACEHOLDER_CORRECTIONS: readonly SpellCorrection[] = SUBJE
     evidence: d.evidence ?? defaultEvidence(d)
   })
 )
-
-/**
- * The sentences this sweep deliberately does NOT correct, and the reason, as data rather than prose
- * so the suite can pin it (`tests/spellCorrectionsSubjects.test.mts`).
- *
- * They have real owner-log evidence and would otherwise have earned an entry. They are already
- * claimed by `classifySpellEmote`, and `classifyDbBuff` runs ABOVE it in the cascade — so a
- * correction here would not ADD a match, it would TAKE one, reclassifying lines that are parsing
- * today. That is a different change with a different burden of proof: a measured whole-log blast
- * radius, and a statement of what the classifier losing the line was doing with it.
- *
- * JOS-174 wrote this list with TWO members. JOS-189 met that burden for one of them — `feels
- * lethargic.`, the beastlord slow, four lines whole-log, all four anchored to a cast of the spell —
- * and it has moved into the table above. THE PRECEDENCE CASE in this file's header carries the
- * measurement, and also why `looks powerful.` is not the same case and stays here.
- */
-export const SUBJECT_DRIFT_REFUSED: readonly { spell: string; suffix: string; claimedBy: string }[] = [
-  { spell: 'Infusion of Spirit', suffix: 'looks powerful.', claimedBy: 'spellEmote' }
-]

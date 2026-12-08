@@ -44,7 +44,7 @@ import { equippedIndex, type EquippedIndex } from './gearCompare'
 // witnesses (mob catalog ∪ the page's own drop list ∪ the era banner). A `GearRow` carries `key`,
 // `wikiSources` and `eraTag`, which is exactly what an `EraSubject` is — so this is a call, never
 // a second copy of the rule.
-import { eraChip, eraHides, eraUnconfirmed, type EraChipInfo } from '../planner/plannerData'
+import { eraHides, eraUnconfirmed } from '../planner/plannerData'
 import { sourceIndex } from '../planner/sourceIndex'
 import { sameClasses } from '../planner/plannerClasses'
 import { gearOwnershipMap, ownershipFor, type GearOwnershipMap } from './gearOwnership'
@@ -392,11 +392,6 @@ export function useOwnedOrLooted(map: GearOwnershipMap | null): { ownedOrLooted:
     }),
     [map]
   )
-}
-
-/** The one chip the era join draws on a gear row, or null when it is in-era and has nothing to say. */
-export function gearEraChip(row: GearRow): EraChipInfo | null {
-  return eraChip(row)
 }
 
 // ---- the global plus-state ------------------------------------------------------------

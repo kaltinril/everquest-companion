@@ -251,7 +251,7 @@ const HAND_DERIVED_CORRECTIONS: readonly SpellCorrection[] = [
   // level-51 song it cannot have does not. Pinned in `tests/largoBinding.test.mts`.
   //
   // The RESIST module used to carry this same correction locally, as a two-name pooling table in
-  // `src/main/resist/songIdentity.ts`. Owner ruling 2026-08-16: an override on wiki data is
+  // its TypeScript fold (deleted). Owner ruling 2026-08-16: an override on wiki data is
   // APP-WIDE or it is nothing, because a module-local one means the buff overlay, the alerts and
   // the timers keep reading a catalog the resist page has already decided is wrong.
   {

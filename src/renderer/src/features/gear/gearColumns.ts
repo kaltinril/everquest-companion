@@ -52,9 +52,7 @@
 import {
   GEAR_PERCENT_STAT_KEYS,
   GEAR_STAT_KEYS,
-  isGearStatKey,
-  type GearRow,
-  type GearStatKey
+  type GearRow
 } from '../../../../shared/planner/gear'
 import type { GearDerivedOpts } from '../../../../shared/planner/gearScale'
 import { skillModsText, skillModsTitle } from '../../../../shared/planner/skillMod'
@@ -481,18 +479,4 @@ export function gearCellText(row: GearRow, key: GearSortKey, opts: GearDerivedOp
 /** The cell's hover: the skill mod with its cap (`Fishing +5% (10 Max)`); nothing for a number. */
 export function gearCellTitle(row: GearRow, key: GearSortKey): string | undefined {
   return key === 'SKILL_MOD' && row.skillMods !== undefined ? skillModsTitle(row.skillMods) : undefined
-}
-
-/**
- * The stat keys a column list draws, for a caller that only needs the vector keys.
- *
- * EVERY DERIVED KEY DROPS OUT, and the compiler is what enforces it: `GearSortKey` carries `RATIO`
- * and `EFF_HP` alongside the vector's own keys, neither of them is a field of `GearStats`, and the
- * return type is `GearStatKey[]` — so a derived key added to the vocabulary without a line here
- * fails to typecheck rather than quietly asking the vector for a field it does not have.
- */
-export function statKeysOf(columns: readonly GearColumn[]): GearStatKey[] {
-  // `isGearStatKey` rather than an enumeration of the derived keys: a derived key added to the
-  // vocabulary drops out here BY CONSTRUCTION instead of by somebody remembering this line.
-  return columns.flatMap((c) => (isGearStatKey(c.key) ? [c.key] : []))
 }

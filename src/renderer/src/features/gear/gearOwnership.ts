@@ -218,7 +218,7 @@ export function ownershipFor(map: GearOwnershipMap, row: Pick<GearRow, 'key'>): 
  * classification the fold already makes is the whole gate, and the six other places are simply
  * not read. The row is joined to the corpus BY KEY (phase 3's seam) to read its stated HASTE, and
  * that number is scaled to the ` +N` the dump printed (`scaleGearStat`, the flat rule — the same
- * floor `gearCompare.equippedState` takes: the tier its name states, no banked fraction). A worn
+ * floor `itemUpgrade.ts upgradeStateForTier` takes: the tier its name states, no banked fraction). A worn
  * item the corpus does not know, or one stating no haste line, contributes nothing (law 1).
  */
 export function equippedHaste(entries: readonly OwnershipEntry[], byKey: ReadonlyMap<string, GearRow>): number {

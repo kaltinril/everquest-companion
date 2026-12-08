@@ -128,11 +128,6 @@ export function isHealOverlayKind(kind: OverlayKind): boolean {
   return kind === 'heal-fight' || kind === 'heal-overall'
 }
 
-/** True for the kinds whose selector lists FIGHTS (the others list zone sessions). */
-export function isFightOverlayKind(kind: OverlayKind): boolean {
-  return kind === 'fight' || kind === 'heal-fight'
-}
-
 // The TIMER kinds' vocabulary (`TimerOverlayKind` / `isTimerOverlayKind` / `timerRowSurface`) is
 // NOT here: it lives in `shared/buffTimers.ts` beside the projection whose rows it routes, so the
 // two windows' one rule sits in one file. This module is at its factoring ceiling anyway — the
@@ -378,16 +373,6 @@ export interface EqConfigResult {
   /** false when the user cancelled the OS folder dialog. */
   ok: boolean
   config: EqConfig
-}
-
-/** A single parsed log line. */
-export interface LogLine {
-  /** epoch millis from the bracketed timestamp */
-  ts: number
-  /** the message text after the timestamp */
-  text: string
-  /** raw line as read from disk */
-  raw: string
 }
 
 /** A loot event detected in the log ("You have looted a X from <mob>'s corpse"). */

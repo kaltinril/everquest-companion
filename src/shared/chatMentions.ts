@@ -22,7 +22,6 @@ export type MentionKind = 'item' | 'npc' | 'zone' | 'you' | 'loc' | 'trade' | 'l
 
 /** The kinds main answers (the name indexes), as bits of one number per message. */
 export type NameKind = 'item' | 'npc' | 'zone'
-export const NAME_KINDS: readonly NameKind[] = ['item', 'npc', 'zone']
 export const NAME_BIT: Record<NameKind, number> = { item: 1, npc: 2, zone: 4 }
 
 export const isNameKind = (k: MentionKind): k is NameKind => k === 'item' || k === 'npc' || k === 'zone'

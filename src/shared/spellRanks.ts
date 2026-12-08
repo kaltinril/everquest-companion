@@ -109,14 +109,6 @@ export function withoutUnprovenCasts(line: string, row: ObservedSpellRankRow): O
   return out
 }
 
-/** Merge a delta's changed rows over a held map. The ONE fold both windows would ever write. */
-export function applyObservedSpellRanks(
-  state: ObservedSpellRanksSnap,
-  delta: ObservedSpellRanksDelta
-): ObservedSpellRanksSnap {
-  return { ...state, ...delta.changed }
-}
-
 /**
  * The row answering for a display name, rank suffix or not, or undefined when nothing has been
  * observed. Undefined means UNKNOWN — never rank 1 (world-model law 1: an absent row is the

@@ -36,7 +36,6 @@ import { estimate, hasAnswer } from '../../shared/resistModel'
 import { spellCanonKey } from '../../shared/spellKey'
 import type { DamageRef } from '../../shared/resistDamage'
 import { resistBenchmark } from '../../shared/resistFormula'
-import { BASELINE_SOURCE_KEY } from '../../shared/resistTypes'
 import type { MobLevelFact } from './world'
 import type { SpellTableState } from './spellTable'
 
@@ -268,6 +267,3 @@ export function mobResistCell(
   const keep = rows.filter((r) => spells[spellCanonKey(r.spellKey)]?.axis === axis)
   return { mobKey: key, axis, estimate: est, rows: keep }
 }
-
-/** What the profile builder needs from the ledger, spelled once. */
-export const BASELINE_KEY = BASELINE_SOURCE_KEY

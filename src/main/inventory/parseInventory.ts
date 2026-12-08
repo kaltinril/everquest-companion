@@ -7,7 +7,7 @@
 // (`src/main/outputs/`) now parses the dump into the deep model, and this file derives the
 // same flat map from it.
 //
-// `parseInventoryText` returns the `HeldCounts` map the old reader returned — the derivation
+// `loadInventory` returns the `HeldCounts` map the old reader returned — the derivation
 // rule is written out on `heldCountsFromDump` (shared/outputs/inventory.ts) and pinned against
 // the real 295-line dump in tests/outputsInventory.test.mts, which replays the OLD algorithm
 // and diffs it key-for-key. The refactor that created this facade changed nothing; JOS-66 then
@@ -20,23 +20,11 @@
 // `loadInventoryDump` from `../outputs` instead. This flat view is not the substrate; it is
 // one derived projection of it.
 
-import { findOutputFile, inventoryHeldCounts, loadInventoryDump } from '../outputs'
+import { loadInventoryDump } from '../outputs'
 import { flattenStorageSnapshots, mergeStorageSnapshots, type MovedRule, type StorageSnapshots } from '../../shared/outputs/storageSnapshots'
 import { resolveInventoryBaseline, storagesCoveredBy } from '../../shared/outputs/baseline'
 import type { InventorySource } from '../../shared/outputs/baseline'
 import type { HeldCounts } from '../../shared/types'
-
-/**
- * EQ's `/outputfile inventory` writes a tab-separated `<Character>_<server>-Inventory.txt`
- * whose first table is `Location \t Name \t ID \t Count \t Slots` (equipped, bag contents,
- * bank, depot, and every item's slots), followed by a `KeyRing` table.
- *
- * Held counts fold the ITEM table only, keyed by the raw lowercased name; `+N` variants are
- * folded onto the counting key downstream by `reconcile`.
- */
-export function parseInventoryText(text: string): HeldCounts {
-  return inventoryHeldCounts(text)
-}
 
 export interface InventoryLoadResult {
   path: string
@@ -48,11 +36,6 @@ export interface InventoryLoadResult {
   loadedAt: string
   /** Exactly what gets persisted as `ProgressState.inventorySource` — path, mtime, baseline. */
   source: InventorySource
-}
-
-/** Find the newest `*-Inventory.txt` for the given character (or any). */
-export function findInventoryFile(characterName?: string, server?: string): string | null {
-  return findOutputFile('inventory', characterName, server)
 }
 
 /**

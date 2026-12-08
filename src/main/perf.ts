@@ -504,11 +504,6 @@ function emitSample(): void {
   sendToMain(IPC.onPerfSample, sample)
 }
 
-/** Is the HUD's machinery running right now? (The gating tests' seam — and the IPC's guard.) */
-export function perfSamplerRunning(): boolean {
-  return sampleTimer !== null
-}
-
 /**
  * Start sampling. Idempotent. The DECISION to call this belongs to the caller (the composition
  * root at launch, the IPC handler on a toggle) because the pref lives in the store and this

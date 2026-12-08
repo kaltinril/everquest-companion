@@ -220,30 +220,6 @@ export function sanitizeCapture(raw: unknown): string | null {
 }
 
 /**
- * Turn a `RegExpExecArray['groups']` object into the bounded, sanitized map a firing may carry.
- *
- * The ONE place raw regex output becomes a `FiredAlert.captures`, so every producer gets the same
- * bounds whether it matched a raw line or a `where` field. Returns undefined when nothing
- * survived — an absent key is the honest JSON encoding of "this pattern named nothing", and it
- * keeps the delta byte-identical for the overwhelming majority of alerts, which capture nothing.
- */
-export function harvestCaptures(
-  groups: Record<string, string | undefined> | undefined
-): Record<string, string> | undefined {
-  if (!groups) return undefined
-  const out: Record<string, string> = {}
-  let n = 0
-  for (const name of Object.keys(groups)) {
-    if (n >= MAX_CAPTURE_GROUPS) break
-    const value = sanitizeCapture(groups[name])
-    if (value === null) continue
-    out[name] = value
-    n += 1
-  }
-  return n > 0 ? out : undefined
-}
-
-/**
  * Substitute `{token}`s in `template` from `captures` — control 5, and the whole template
  * language.
  *
@@ -258,8 +234,8 @@ export function harvestCaptures(
  * function replacer's return value is inserted verbatim. A captured name is text, never a
  * directive.
  *
- * VALUES ARE RE-SANITIZED HERE. They arrive already sanitized when they came through
- * `harvestCaptures`, and this function still runs `sanitizeCapture` on each one, because this is
+ * VALUES ARE RE-SANITIZED HERE. They arrive already sanitized when the engine
+ * harvested them (`alerts_captures.rs harvest_captures`), and this function still runs `sanitizeCapture` on each one, because this is
  * the last code between a captured value and a speech engine — and it is reachable from the
  * editor preview, from a unit test, and from any future caller that assembled a firing itself.
  * A safety property that depends on the caller having been careful is not a safety property.

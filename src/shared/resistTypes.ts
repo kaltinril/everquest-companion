@@ -173,8 +173,8 @@ export interface ResistRow {
   /**
    * Casts the game refused because the creature is IMMUNE to the spell's effect (`Your target is
    * immune to root spells.`, `This NPC cannot be charmed.`), not because it rolled a resist. Counted
-   * on the row the resist would have used and never read by the estimate (owner, 2026-10-28; see
-   * `shared/resistImmunity.ts`). Absent means none, and every row from before then has none.
+   * on the row the resist would have used and never read by the estimate (owner, 2026-10-28; the
+   * engine's `is_immunity_sentence`). Absent means none, and every row from before then has none.
    */
   immune?: number
   /** damage value -> count. Keys are the decimal number as written. */
@@ -539,9 +539,8 @@ export interface ResistEstimate extends ResistFit {
   /**
    * Observations dropped because no level was known for both sides of `levelMod`. Mostly ANOTHER
    * PLAYER'S casts, whose level nothing in this app's inputs states — by design, and not
-   * recoverable (main/resist/fold.ts's header argues it). It is NOT where a mob the catalog knows
-   * under another spelling belongs: that was JOS-422, and the fold resolves the alias now
-   * (main/resist/world.ts `catalogLevelOf`).
+   * recoverable. It is NOT where a mob the catalog knows under another spelling belongs: that was
+   * JOS-422, and the engine's fold resolves the alias now.
    */
   droppedNoLevel: number
   /** Observations held out because their spell's landings are not observable (resistModel.ts). */
@@ -672,7 +671,7 @@ export interface MobResistProfile {
   /**
    * The spells (canonical keys, sorted) the game said this creature is IMMUNE to, from rows with
    * `immune` counts. A separate fact from every axis above: an immunity never reaches the estimate
-   * (owner, 2026-10-28; `shared/resistImmunity.ts`).
+   * (owner, 2026-10-28; the engine's `is_immunity_sentence`).
    */
   immuneTo: string[]
 }
