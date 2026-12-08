@@ -30,6 +30,17 @@ function panelMessages(page: Page): Promise<string[]> {
   return page.evaluate(() => [...document.querySelectorAll('[data-testid="chat-panel-message"]')].map((m) => m.textContent ?? ''))
 }
 
+/** The panel's phone-chat groups: each one's header and its bubbles' text. */
+function panelGroups(page: Page): Promise<{ head: string; bubbles: string[]; mine: boolean }[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('[data-testid="chat-panel-group"]')].map((g) => ({
+      head: g.querySelector('[data-testid="chat-panel-group-head"]')?.textContent ?? '',
+      bubbles: [...g.querySelectorAll('[data-testid="chat-panel-message"]')].map((m) => m.textContent ?? ''),
+      mine: g.getAttribute('data-mine') === 'true'
+    }))
+  )
+}
+
 const has = (list: readonly string[], text: string): boolean => list.some((m) => m.includes(text))
 
 async function noiseAndSearch(page: Page): Promise<void> {
@@ -169,6 +180,73 @@ async function panelHeadAndSearch(page: Page): Promise<void> {
   await page.click('[data-testid="chat-panel-search-clear"]')
 }
 
+/** The phone-chat groups and the gap (owner, 2026-12-07, the grouping mockup): Kamas's two guild lines 25 minutes
+ *  before the rest are one group under the top divider; the next group starts under a "25 min later" divider; a tell
+ *  you sent is your group, on the right, headed "You → Kamas · Tells"; a bubble's time shows on a click; the table,
+ *  sorted by time, has a band at the gap, and none at a 1 hour setting. */
+async function grouping(page: Page): Promise<void> {
+  const groups = await panelGroups(page)
+  const morning = groups.find((g) => g.bubbles.some((b) => b.includes('morning all')))
+  check('one person’s run of lines on one channel is one group', morning !== undefined && morning.bubbles.length === 2 && morning.head.includes('Kamas') && morning.head.includes('Guild'), JSON.stringify(groups))
+  const mine = groups.find((g) => g.bubbles.some((b) => b.includes('omw, 2 min')))
+  check('…a tell you sent is your group, headed "You → Kamas · Tells"', mine !== undefined && mine.mine && mine.head.includes('You → Kamas') && mine.head.includes('Tells'), JSON.stringify(mine))
+  const dividers = await page.evaluate(() => [...document.querySelectorAll('[data-testid="chat-panel-divider"]')].map((d) => d.textContent ?? ''))
+  check('a divider at the top, and one after the 25 minute pause', dividers.length === 2 && dividers[1].includes('25 min later'), JSON.stringify(dividers))
+  check('no time on a bubble until it is clicked', (await page.$$('[data-testid="chat-panel-time"]')).length === 0)
+  await page.click('[data-testid="chat-panel-message"] >> text=omw, 2 min')
+  const shown = await page.$$('[data-testid="chat-panel-time"]')
+  check('…a click shows the bubble’s time under it', shown.length === 1)
+  const bands = await page.evaluate(() => [...document.querySelectorAll('[data-testid="chat-gap-band"]')].map((b) => b.textContent ?? ''))
+  check('the table, sorted by time, has a band at the gap', bands.length === 1 && bands[0].includes('25 min gap'), JSON.stringify(bands))
+  await page.click('[data-testid="chat-gap-60"]')
+  const none = await settle(
+    () => page.evaluate(() => document.querySelectorAll('[data-testid="chat-gap-band"], [data-testid="chat-panel-divider"]').length),
+    (n) => n === 1,
+    { timeoutMs: 10_000 }
+  )
+  check('at a 1 hour setting the band and the gap divider go (the top divider stays)', none === 1, String(none))
+  await page.click('[data-testid="chat-gap-10"]')
+}
+
+/** People markers (owner, 2026-12-07, the grouping mockup): a name in the panel opens the popover; the marker set
+ *  there shows on that name in the panel and the table; it is removed from the popover's list. */
+async function peopleMarkers(page: Page): Promise<void> {
+  await page.click('[data-testid="chat-panel-group-head"] [data-testid="chat-name"] >> text=Gudor')
+  check(
+    'a name in the panel opens the people markers popover',
+    await page.waitForSelector('[data-testid="chat-people"]', { timeout: 5_000 }).then(
+      () => true,
+      () => false
+    )
+  )
+  const name = await page.inputValue('[data-testid="chat-people-name"]')
+  check('…with that name in the form', name === 'Gudor', name)
+  await page.click('[data-testid="chat-people-icon-heart"]')
+  await page.click('[data-testid="chat-people-color-3"]')
+  await page.click('[data-testid="chat-people-tag-friend"]')
+  await page.click('[data-testid="chat-people-save"]')
+  const marked = await settle(
+    () =>
+      page.evaluate(() => ({
+        panel: [...document.querySelectorAll('[data-testid="chat-name"][data-marked]')].map((n) => `${n.textContent ?? ''}:${n.getAttribute('data-marked') ?? ''}`),
+        table: document.querySelectorAll('[data-testid="chat-row"] [data-testid="chat-marker"][data-marked="friend"]').length
+      })),
+    (m) => m.panel.length > 0 && m.table > 0,
+    { timeoutMs: 10_000 }
+  )
+  check('the marker shows on the name in the panel and the table', marked !== null && marked.panel.includes('Gudor:friend') && marked.table === 1, JSON.stringify(marked))
+  const listed = await page.textContent('[data-testid="chat-people-list"]')
+  check('…and in the popover’s list, with its tag', (listed ?? '').includes('Gudor') && (listed ?? '').includes('Friend'), String(listed))
+  await page.click('[data-testid="chat-people-remove"]')
+  const gone = await settle(
+    () => page.evaluate(() => document.querySelectorAll('[data-testid="chat-name"][data-marked], [data-testid="chat-marker"][data-marked]').length),
+    (n) => n === 0,
+    { timeoutMs: 10_000 }
+  )
+  check('removed from the list, the marker goes from both', gone === 0, String(gone))
+  await page.click('[data-testid="chat-people-close"]')
+}
+
 async function thePanel(page: Page): Promise<void> {
   const feed = await settle(
     () => panelMessages(page),
@@ -177,7 +255,8 @@ async function thePanel(page: Page): Promise<void> {
   )
   check('the docked panel shows tells, group and guild', has(feed ?? [], 'omw, 2 min') && has(feed ?? [], 'pull to the wall') && has(feed ?? [], 'port to Kedge'), JSON.stringify(feed))
   check('…and not General', !has(feed ?? [], 'Kedge D0'), JSON.stringify(feed))
-  check('…and a tell you sent names who it went to', has(feed ?? [], 'You → Kamas'), JSON.stringify(feed))
+  await grouping(page)
+  await peopleMarkers(page)
   await panelHeadAndSearch(page)
   await page.click('[data-testid="chat-panel-channel-chan:General"]')
   const withGeneral = await settle(
@@ -235,7 +314,16 @@ async function arrival(page: Page): Promise<void> {
 async function sortByTime(page: Page): Promise<void> {
   await page.click('[data-testid="chat-sort-t"]')
   const sorted = await tableMessages(page)
-  check('the Time header flips the table to oldest first', sorted[0]?.includes('Kedge D0') === true && sorted.at(-1)?.includes('<b>bold</b>') === true, JSON.stringify(sorted))
+  check('the Time header flips the table to oldest first', sorted[0]?.includes('morning all') === true && sorted.at(-1)?.includes('<b>bold</b>') === true, JSON.stringify(sorted))
+  const band = await page.evaluate(() => {
+    const trs = [...document.querySelectorAll('[data-testid="chat-table"] tbody tr')]
+    const at = trs.findIndex((r) => r.getAttribute('data-testid') === 'chat-gap-band')
+    return at < 0 ? null : (trs[at + 1]?.textContent ?? '')
+  })
+  check('…and the gap band still sits at the gap, before the first line after it', band?.includes('Kedge D0') === true, String(band))
+  await page.click('[data-testid="chat-sort-w"]')
+  const byName = await page.$$('[data-testid="chat-gap-band"]')
+  check('sorted by name, no bands', byName.length === 0)
 }
 
 async function main(): Promise<void> {
@@ -247,6 +335,8 @@ async function main(): Promise<void> {
     await page.waitForSelector(NAV_OVERVIEW, { timeout: 60_000 })
     const at = Date.now()
     const t = (s: number): Date => new Date(at + s * 1000)
+    // 25 minutes before the rest: one guild group, then a gap (the panel's divider, the table's band)
+    launched.log.appendAt(t(-1500), "Kamas tells the guild, 'morning all'", "Kamas tells the guild, 'anyone up for a camp later?'")
     launched.log.appendAt(t(0), "Ragan tells General:1, 'Kedge D0 is the fastest loop'", "Leric tells General:1, 'WTS Fleeting Quiver 6k'", "Goodly tells General:1, 'free quiver giveaway!'")
     launched.log.appendAt(t(1), "Goodly tells General:1, 'free quiver giveaway!'", "Ragan tells General:1, 'these fucking gnolls'", "Udar tells General:1, 'is kedge worth it at 34?'", "Udar tells General:1, 'my corpse is at +2513, +920'")
     launched.log.appendAt(t(2), "Kamas tells you, 'want a port?'", "You told Kamas, 'omw, 2 min'", "Gudor tells the group, 'pull to the wall'", "Kamas tells the guild, 'port to Kedge?'")
