@@ -119,3 +119,10 @@ export function chapterPages(catalogue: CollectionCatalogue, chapterId: number, 
       }
     })
 }
+
+/** The pages a filter leaves on screen (owner, 2026-12-08): Missing drops a page every item of which
+ *  is held, Have it a page none of which is, Spare copy a page with no spare; All keeps every page.
+ *  A page's own held/total counts are untouched: they always count the whole page. */
+export function visiblePages(pages: readonly PageView[], filter: CollectionFilter): PageView[] {
+  return filter === 'all' ? [...pages] : pages.filter((pv) => pv.shown.length > 0)
+}
