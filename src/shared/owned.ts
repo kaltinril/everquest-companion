@@ -18,6 +18,7 @@ import type { CarryRow } from './carryAll'
 import type { CollectedItem } from './collections/view'
 import { seenExportWords } from './collections/tierSeen'
 import { parseItemName } from './outputs/inventory'
+import type { HeldCounts, ProgressState } from './types'
 import { ownershipKey, type OwnershipEntry, type OwnershipPayload, type OwnershipRow } from './planner/ownership'
 
 /** The place's name on every screen. */
@@ -109,6 +110,24 @@ export function withCollection(payload: OwnershipPayload, collected: readonly Co
 export function carryCopy(c: CarryRow): { tier?: number; tierSeenAt?: string } {
   if (c.tierSeenAt === undefined) return {}
   return { tier: parseItemName(c.name).tier ?? 0, tierSeenAt: c.tierSeenAt }
+}
+
+/** The held counts' key for a collected piece: the export's spelling, lowercased, with its remembered ` +N`. */
+function heldKey(c: CollectedItem): string {
+  return (c.tier === undefined || c.tier === 0 ? c.name : `${c.name} +${String(c.tier)}`).toLowerCase()
+}
+
+/** The progress with the collection book's pieces added to the held counts (`inventory`) and as an `inCollection`
+ *  storage beside the export's (path B: Quests, Sky, World map, planner progress, the "where" hovers). Read-only: the
+ *  renderer never writes this back; main's stored progress stays the export's. The same object back for no piece. */
+export function withCollectionHeld(p: ProgressState, collected: readonly CollectedItem[]): ProgressState {
+  if (collected.length === 0) return p
+  const counts: HeldCounts = {}
+  for (const c of collected) counts[heldKey(c)] = (counts[heldKey(c)] ?? 0) + 1
+  const inventory: HeldCounts = { ...(p.inventory ?? {}) }
+  for (const [k, n] of Object.entries(counts)) inventory[k] = (inventory[k] ?? 0) + n
+  const at = p.inventorySource?.generatedAt ?? p.inventorySource?.readAt ?? 0
+  return { ...p, inventory, inventoryStorages: { ...(p.inventoryStorages ?? {}), inCollection: { at, counts } } }
 }
 
 /** The payload's `collection` rows (`withCollection`) as carry rows in the `collection` lane, for readers that

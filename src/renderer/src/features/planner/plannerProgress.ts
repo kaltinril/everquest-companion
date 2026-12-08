@@ -29,7 +29,7 @@ import { observedTierOf, useItemTiers } from '../../lib/ObservedItemWindow'
 import { itemCountKey } from '../../lib/itemName'
 import { useLootHistory } from '../loot/useLootHistory'
 import { computeHeldCounts } from '../posky/heldCounts'
-import { useHeldProgress } from '../posky/progressStore'
+import { useOwnedProgress } from '../posky/ownedProgress'
 
 /**
  * How far a planned donor has got. Ordered by how much it settles: `ready` ends the question,
@@ -98,7 +98,7 @@ export function foldInventory(inventory: Readonly<Record<string, number>>): Reco
 export function usePlannerProgress(): PlannerProgressApi {
   // The two inputs alone (efficiency review 2026-12-03): the whole `useProgress` here ran the Sky
   // reconcile and every Sky quest's fold on each loot push for a dump and a ledger it already shares.
-  const [progress] = useHeldProgress()
+  const [progress] = useOwnedProgress()
   const lootHistory = useLootHistory()
   const tiers = useItemTiers()
 

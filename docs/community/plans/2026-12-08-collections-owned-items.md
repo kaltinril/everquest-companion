@@ -5,8 +5,8 @@ is in the renderer, not main: `collectedItems` (view.ts, with the +N remembered 
 export that named the piece, `collections/tierSeen.ts`, Q6 ruled) -> `withCollection`
 (`shared/owned.ts`) inside `useGearOwnership`; `collectionCarryRows` for Pets; one wording helper
 `ownedNote`. Gear, BiS, Plan, Pets, Gaps (screenshot line) and Collections say "In collection" / "take
-it out of the collection window". `tests/ownedSeam.test.mts` guards it. Left: S3 (path B held counts:
-Quests, Sky incl. rewardInferredQuests, World map, Loot hovers, planner progress), `gapsCharacters`
+it out of the collection window". `tests/ownedSeam.test.mts` guards it. S3 built in the renderer
+(`useOwnedProgress`; the +N from main's snapshots, `tiersSeen`). Left: Factions turn-ins, `gapsCharacters`
 and Skills (skipped by the coordinator, on the guard's lists with reasons), S6 (Q3 ruled: leave it).
 Q1, Q2, Q4 (ruled "sure"), Q5 (the achievement stays) as before.
 

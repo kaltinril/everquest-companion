@@ -85,7 +85,7 @@ test('+10 to +11 is the raid item, never priced as 2^10 motes', () => {
   assert.equal(nextTierNeedsRaidItem(10, 11), true)
   assert.equal(nextTierNeedsRaidItem(9, 11), false, '+9 to +10 is still merge exp')
   assert.equal(nextTierNeedsRaidItem(11, 11), false, '+11 is the cap')
-  assert.equal(RAID_ITEM_TIER_TEXT, 'needs the Kunark raid ingredient', 'no item name until a loot line names it (eqstr 15534 is a generic message)')
+  assert.equal(RAID_ITEM_TIER_TEXT, 'needs a Void Fragment of the Beyond (Kunark raids)', 'the owner holds one and crossed +11 with it (2026-12-08)')
 })
 
 // Owner, 2026-11-29: "i have no idea what level 11 gear will be". An item may read +11 after launch, but

@@ -33,7 +33,7 @@ import type { QuestEvidence } from '../../../../shared/quests/types'
 import { useHeldModule, useModule } from '../../lib/useModule'
 import { CRAFTING_MODULE, type CraftingSnap } from '@shared/crafting'
 import { useFactionData } from '../factions/useFactionRows'
-import { useHeldProgress } from '../posky/progressStore'
+import { useOwnedProgress } from '../posky/ownedProgress'
 import { useCountSource } from '../posky/useCountSource'
 import { questEvidenceOf } from './questEvidenceStore'
 import { useQuestSales } from './useQuestSales'
@@ -46,7 +46,7 @@ const KILLS_HOLD_MS = 15_000
 /** The evidence as it stands now; empty-shaped (never null) while the modules load. */
 export function useQuestEvidence(): QuestEvidence {
   const loot = useModule<LootSnap>('loot') ?? NO_LOOT
-  const [progress] = useHeldProgress()
+  const [progress] = useOwnedProgress()
   const countSource = useCountSource()
   const turnIns = useModule<TurnInSnap>('turnins')
   const factions = useFactionData()

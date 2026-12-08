@@ -11,6 +11,7 @@ import type { TierSeen } from './tierSeen'
 import { loggedAchievements, type AchievementLogRow } from '../achievementLog'
 import type { AchievementBook } from '../outputs/achievementBook'
 import { achievementKey } from '../outputs/slayer'
+import { ownershipKey } from '../planner/ownership'
 
 export type CollectionFilter = 'all' | 'miss' | 'have' | 'spare'
 
@@ -169,7 +170,7 @@ export function collectedItems(catalogue: CollectionCatalogue, held: Held, pageD
     if (pageDone.get(i.pageId) !== true || seen.has(i.itemId)) continue
     if ((held.get(i.itemId)?.length ?? 0) > 0) continue
     seen.add(i.itemId)
-    const was = tiers[String(i.itemId)]
+    const was = tiers[ownershipKey(i.name)]
     out.push({ itemId: i.itemId, name: i.name, pageId: i.pageId, pageTitle: title.get(i.pageId) ?? '', ...(was === undefined ? {} : { tier: was.tier, tierSeenAt: was.at }) })
   }
   return out

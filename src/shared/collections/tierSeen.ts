@@ -3,39 +3,27 @@
 // ruling for the owner, 2026-12-08, plan Q6: "use the +N from the newest older inventory export that still
 // named the piece; if none did, show it as unknown. Say in the hover which export it came from").
 //
-// Older exports are not kept (the game rewrites one file), so the app remembers, per export file, each catalogue
-// item's highest +N in every export it reads, with that export's time. Pure: the renderer keeps the record.
+// The game rewrites one export file, so the history is the app's own: the per-storage snapshots main keeps in
+// userData (`ProgressState.inventoryStorages`, shared/outputs/storageSnapshots.ts): every storage's newest export,
+// the "probably moved" copies, and `tiersSeen`, the items no storage names any more with the +N and time of the
+// newest snapshot that named them. One store per app profile, whatever page origin the renderer runs on.
 
-import type { CollectionCatalogue } from './catalogue'
-import { heldByItemFromEntries } from './held'
-import type { OwnershipEntry } from '../planner/ownership'
+import { namedTiers, type StorageSnapshots } from '../outputs/storageSnapshots'
 
-/** One remembered piece: the highest +N the export stated (0 for a name with none), and the export's own time. */
+/** One remembered piece: the highest +N the export stated (0 for a name with none), and the export's own time (ISO). */
 export interface TierSeenEntry {
   tier: number
   at: string
 }
 
-/** itemId (as a string key) -> what the newest export naming it said. */
+/** item key (`ownershipKey` / `itemTierKey`) -> what the newest export naming it said. */
 export type TierSeen = Readonly<Record<string, TierSeenEntry>>
 
-/** `prev` with every catalogue item this export (`entries`, written `at`) names, at its highest +N. The same
- *  object back when nothing moved, so a caller can skip the write. An older export never overwrites a newer. */
-export function noteTiersSeen(prev: TierSeen, catalogue: CollectionCatalogue, entries: readonly OwnershipEntry[], at: string): TierSeen {
-  const atMs = Date.parse(at)
-  if (!Number.isFinite(atMs)) return prev
-  let next: Record<string, TierSeenEntry> | null = null
-  for (const [id, copies] of heldByItemFromEntries(catalogue, entries)) {
-    const fromDump = copies.filter((c) => c.place !== 'collection')
-    if (fromDump.length === 0) continue
-    const tier = Math.max(...fromDump.map((c) => c.tier ?? 0))
-    const key = String(id)
-    const had = prev[key]
-    if (had !== undefined && (Date.parse(had.at) > atMs || (had.at === at && had.tier === tier))) continue
-    next ??= { ...prev }
-    next[key] = { tier, at }
-  }
-  return next ?? prev
+/** The +N of every item the stored snapshots name or remember, by item key. */
+export function tiersFromStorages(storages: StorageSnapshots | undefined): TierSeen {
+  const out: Record<string, TierSeenEntry> = {}
+  for (const [key, seen] of namedTiers(storages)) out[key] = { tier: seen.tier, at: new Date(seen.at).toISOString() }
+  return out
 }
 
 /** The export a remembered +N came from, in words for a hover: "your inventory export of 2026-12-08 10:33". */
@@ -44,10 +32,4 @@ export function seenExportWords(at: string): string {
   if (Number.isNaN(d.getTime())) return 'an older inventory export'
   const two = (n: number): string => String(n).padStart(2, '0')
   return `your inventory export of ${String(d.getFullYear())}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`
-}
-
-/** The record's key for an export: its file name, lowercased; null for no export. */
-export function seenFileKey(path: string | null): string | null {
-  const file = (path ?? '').split(/[\\/]/).pop()?.toLowerCase() ?? ''
-  return file === '' ? null : file
 }

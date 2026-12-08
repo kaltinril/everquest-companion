@@ -27,6 +27,7 @@ import { skillModSearchText } from '@shared/planner/skillMod'
 import { NO_OWNERSHIP, type OwnershipPayload } from '@shared/planner/ownership'
 import { withCollection } from '@shared/owned'
 import { useCollectedItems } from '../collections/useCollected'
+import type { CollectedItem } from '@shared/collections/view'
 import { isKept } from '@shared/lootDisposition'
 import { useLootHistory } from '../loot/useLootHistory'
 import { useComboSnap } from '../profiles/ClassComboData'
@@ -229,6 +230,8 @@ export interface GearOwnershipState {
   payload: OwnershipPayload
   /** when THIS WINDOW last read the payload (epoch ms), or null before the first read settles */
   readAt: number | null
+  /** the pieces in the collection book (shared/owned.ts), for readers of held counts (`useOwnedProgress`) */
+  collected: readonly CollectedItem[]
 }
 
 /** The last payload this window read, for its character, so a remount paints with it instead of re-rendering on the read. */
@@ -321,7 +324,7 @@ export function useGearOwnership(): GearOwnershipState {
     return gearOwnershipMap(owned.entries, lootedNames)
   })
 
-  return { map, payload: owned, readAt }
+  return { map, payload: owned, readAt, collected }
 }
 
 // ---- the comparison join (JOS-338) ------------------------------------------------------
