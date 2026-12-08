@@ -310,6 +310,23 @@ against the app's saved parse of 2026-12-03). Read before the 06:00 PT downtime:
 | A second client update, `spells_us.txt` 2026-12-08 08:00 (snapshot `2026-12-08_0800`, diffed against `2026-12-08_0307`: the first patch caught by the backups): one change, Word of Redemption (1523) heal 7500 -> 2500. | Heal figures from the file. | **NO APP CHANGE**; wiki page (owner's list). |
 | Rank XI rows in the client (`Fire XI`, `Fire XII`) are old level-254 NPC spells: EQ Legends' spell ranks have no rows of their own. | The rank XI model (`spellUpgrade.ts`, `COST_CUT_MAX_TIER`, `maxSpellRank`) is in 0.1.67. | Cannot be checked against the file; the first rank XI cast in a log is the check (launch-day list). |
 
+## Exports and /alt list after the patch (2026-12-08)
+
+Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ), and his `/alt list` and
+`/pet inventory check` in the live log at 10:05 and 10:33, run through the app's own readers (branch
+`exports-1208-check`).
+
+| Finding | App | Action |
+| --- | --- | --- |
+| Formats unchanged: inventory 3,137 of 3,137 lines read (2 headers, 2,972 item rows, 163 keyring; `Hoard N` 150, `Personal-DepotN` 210), achievements 2,369 rows of 2,369 (34 categories), factions 225 of 225, spellbook 845 of 845 (SHD book 903 of 903). | All four readers. | **NO APP CHANGE**. |
+| The inventory export has no Collections location and no "(Reusable Ornamentation)" name (the character has collected nothing yet). | `storageSnapshots.ts`. | Still **WAIT FOR LOGS** after an item is collected. |
+| A `Rulers of Kunark` achievement family (General, Progression, Exploration, Raids, Hunter, Collections; 96 achievements). Collections rows come as chapter (`Collections: Class Epic Weapons`), page (`Collections: Anthemion Armor`, `Collections: Bard Epic`) and book (`Collections: EverQuest`, `Collections: Rulers of Kunark`). All 5 catalogue chapters join the dump. | The tab reads families from the file; Collections joins chapters only. | **NO APP CHANGE**; page and book rows could give per-page completion (plan 2026-12-02-collections.md). |
+| `Deity Unlock - Luclin`: an 18th deity in the block. | `planner/deity.ts DEITIES` (closed table from the block). | **BUILT**: Luclin added. |
+| Kunark achievements name `The Ruins of Sebilis` (Traveler, Hunter, Conqueror). | Zone join of achievement names (`bookRows.namedZone`). | **BUILT**: alias `Ruins of Sebilis` on `sebilis`. Cabilis (two zones), Tomar's Terrorfields, Veksar and Chardok: The Halls of Betrayal have no zone row (new rows need map stems). |
+| `/alt list`: maxed AAs gained ranks (Innate Eminence 10 -> 12 points, Combat Fury 5 -> 7%, Natural Durability 12 -> 13.25%, Finishing Blow 300% at 55 -> 400% at 56, 26 rows); a maxed row prints its top rank and the new one. The new block's text fits no rank of the table and its cost can fit a low one: Natural Durability read 2 (was 4), Double Riposte 1 (was 3). | `aaList.aaRowListRank`. | **BUILT**: two blocks are neighbour ranks; a pair further apart takes the block its text read. The new ranks themselves come with the AA wiki data. |
+| `/alt list`: 12 new rows (Rabid Bear, Planar Power, Innate Enlightenment, Radiant Cure, Virulent Paralysis, Living Shield, Technique of Master Wu, Strikethrough, Energetic Attunement, Distant Strike, Reincarnation: Class Completionist, Reincarnation: Race Completionist; `Reincarnation: Completionist` gone) and two empty placeholders (`Race Reincarnation: Drakkin`, `Race Reincarnation: Race 18`). | AA table (wiki). | **NO APP CHANGE**; the AA wiki data. |
+| `/pet inventory check` at 10:05: the same five rows as Dec 7, same shape. | Engine `pet_gear.rs`. | **NO APP CHANGE**. |
+
 ## Status
 
 - 2026-12-07: opened. Built on branch `kunark-patch-1208` (not merged): 443dece58 (the flag helpers and

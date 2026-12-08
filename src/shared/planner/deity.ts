@@ -52,6 +52,8 @@ export const DEITIES: readonly string[] = [
   'EROLLISI MARR',
   'INNORUUK',
   'KARANA',
+  // In the block since the Kunark patch (Drywrought's dump of 2026-12-08: `Deity Unlock - Luclin`).
+  'LUCLIN',
   'MITHANIEL MARR',
   'PREXUS',
   'QUELLIOUS',
