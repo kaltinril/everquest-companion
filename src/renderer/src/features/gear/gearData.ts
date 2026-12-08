@@ -25,6 +25,8 @@ import type { ItemUpgradeState } from '@shared/itemUpgrade'
 import { GEAR_INDEX_VERSION, type GearBuildStats, type GearRow } from '@shared/planner/gear'
 import { skillModSearchText } from '@shared/planner/skillMod'
 import { NO_OWNERSHIP, type OwnershipPayload } from '@shared/planner/ownership'
+import { withCollection } from '@shared/owned'
+import { useCollectedItems } from '../collections/useCollected'
 import { isKept } from '@shared/lootDisposition'
 import { useLootHistory } from '../loot/useLootHistory'
 import { useComboSnap } from '../profiles/ClassComboData'
@@ -222,7 +224,8 @@ export function useEraHidden(): EraGates {
 export interface GearOwnershipState {
   /** the join, or `null` when this character has never written a dump AND has looted nothing */
   map: GearOwnershipMap | null
-  /** the dump's provenance — the path/mtime the payload arrived with, for the freshness line */
+  /** the dump's provenance — the path/mtime the payload arrived with, for the freshness line — and its rows,
+   *  plus one `collection` row per piece in the collection book (shared/owned.ts) */
   payload: OwnershipPayload
   /** when THIS WINDOW last read the payload (epoch ms), or null before the first read settles */
   readAt: number | null
@@ -235,6 +238,8 @@ const LOOTED_NAMES: Kept<string[]> = { last: null }
 /** The same names in the same order (first-loot order, so a grown ledger of known names keeps it). */
 const sameNames = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((n, i) => n === b[i])
 const OWNERSHIP_MAP: Kept<GearOwnershipMap | null> = { last: null }
+/** The export's payload with the collection book's pieces added (shared/owned.ts), kept across instances by content. */
+const WITH_COLLECTION: Kept<OwnershipPayload> = { last: null }
 
 /** The same dump (path and mtime) as the held one: keep the held object, so nothing downstream moves. */
 const sameDump = (a: OwnershipPayload, b: OwnershipPayload): boolean => a.path === b.path && a.loadedAt === b.loadedAt
@@ -304,12 +309,19 @@ export function useGearOwnership(): GearOwnershipState {
     return prevNames !== null && sameNames(prevNames.value, next) ? prevNames.value : next
   })
 
-  const map = kept(OWNERSHIP_MAP, [payload.entries, lootedNames, characterEpoch()], () => {
-    if (payload.entries.length === 0 && lootedNames.length === 0) return null
-    return gearOwnershipMap(payload.entries, lootedNames)
+  // A piece on a completed collection page is owned though the export never names it (owner, 2026-12-08:
+  // collected items "can be take out and put back in at will"): every reader of this hook sees it as a
+  // `collection` row (shared/owned.ts). Keyed by the pieces' ids, so every instance shares one payload.
+  const collected = useCollectedItems(payload.entries)
+  const collectedKey = collected.map((c) => c.itemId).join(',')
+  const owned = kept(WITH_COLLECTION, [payload, collectedKey, characterEpoch()], () => withCollection(payload, collected))
+
+  const map = kept(OWNERSHIP_MAP, [owned.entries, lootedNames, characterEpoch()], () => {
+    if (owned.entries.length === 0 && lootedNames.length === 0) return null
+    return gearOwnershipMap(owned.entries, lootedNames)
   })
 
-  return { map, payload, readAt }
+  return { map, payload: owned, readAt }
 }
 
 // ---- the comparison join (JOS-338) ------------------------------------------------------

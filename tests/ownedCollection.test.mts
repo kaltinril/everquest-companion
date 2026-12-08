@@ -1,0 +1,84 @@
+// Items in the collection still count as owned (plans/2026-12-08-collections-owned-items.md, S2/S4).
+// The owner, 2026-12-08: collected items "can be take out and put back in at will", so a piece on a
+// completed collection page is owned; recommendations should say "you have this item, we know because of
+// the achievement, go ahead and use it on you or your pet". The export never names a piece in the book, so
+// `collectedItems` finds them, `withCollection` adds them to the one ownership payload every screen reads,
+// and `collectionCarryRows` hands them to Pets as an "In collection" lane.
+// Run: `node --import tsx --test tests/ownedCollection.test.mts`.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import itemsJson from '../src/main/data/items.json'
+import type { ItemDbFile } from '../src/main/itemsDb'
+import { buildGearIndex } from '../src/main/planner/gearIndex'
+import { parseCollectionCatalogue, type CollectionFiles } from '../src/shared/collections/catalogue'
+import { heldByItem } from '../src/shared/collections/held'
+import { collectedItems } from '../src/shared/collections/view'
+import { NO_OWNERSHIP, ownershipIndexFrom, type OwnershipPayload, type OwnershipRow } from '../src/shared/planner/ownership'
+import { collectionCarryRows, IN_COLLECTION, ownedNote, TAKE_OUT_OF_COLLECTION, withCollection } from '../src/shared/owned'
+import { collectedNotOnPet, gearByKey, storageCandidates } from '../src/shared/pets/petPlan'
+import { gearOwnershipMap, ownedCellText } from '../src/renderer/src/features/gear/gearOwnership'
+import { heldIndex } from '../src/shared/gapHeld'
+
+// One page (Swiftwind, done) of two pieces, and one page (Rings, not done).
+const FILES: CollectionFiles = {
+  books: '#ID^TITLE^ACHIEVEMENT_ID^FEATURE_ID^\n1^Book^^9001^\n',
+  chapters: '#ID^BOOK_ID^TITLE^ART_INDEX^ACHIEVEMENT_ID^\n1^1^Chapter^1^^\n',
+  pages: '#ID^CHAPTER_ID^TITLE^ART_INDEX^ACHIEVEMENT_ID^\n1^1^Swiftwind^0^20001101^\n2^1^Rings^0^^\n',
+  items: [
+    '#SLOT_ID^ITEM_ID^SOURCE_GEOMETRY_ID^ITEM_NAME^SLOT_MASK^',
+    '0^5001^0^Monsoon, Sword of the Swiftwind^8192^',
+    '1^5002^0^Bloodstar Pendant^32^',
+    '2^5003^0^Gold Ring^32768^',
+    ''
+  ].join('\n'),
+  itemPages: '#ID^COLLECTION_ITEM_SLOT_ID^COLLECTION_PAGE_ID^LAYOUT_INDEX^ACHIEVEMENT_ID^\n20^0^1^0^^\n21^1^1^1^^\n22^2^2^0^^\n',
+  achievements: '#ID^NAME^\n20001101^Collections: Swiftwind^x^\n'
+}
+const cat = parseCollectionCatalogue(FILES)
+const DONE = new Map([[1, true]])
+
+function row(over: Partial<OwnershipRow> & { name: string; itemId: number }): OwnershipRow {
+  return { key: over.name.toLowerCase(), rawName: over.name, place: 'inventory', location: 'General 1', count: 1, section: 'Item', exaltation: false, containment: 'top', line: 1, ...over }
+}
+const payloadOf = (rows: OwnershipRow[]): OwnershipPayload => ({ path: 'x-Inventory.txt', loadedAt: '2026-12-08T10:00:00Z', entries: rows.map((r) => [r.key, [r]] as const), uncounted: [] })
+
+test('a done page\'s pieces the export names nowhere are collected; a piece taken back out is not', () => {
+  assert.deepEqual(collectedItems(cat, new Map(), DONE).map((c) => [c.itemId, c.pageTitle]), [[5001, 'Swiftwind'], [5002, 'Swiftwind']])
+  const out = heldByItem(cat, [row({ name: 'Bloodstar Pendant', itemId: 5002, place: 'bank' })])
+  assert.deepEqual(collectedItems(cat, out, DONE).map((c) => c.itemId), [5001], 'the pendant shows in the bank: taken out')
+  assert.deepEqual(collectedItems(cat, new Map(), new Map()), [], 'no done page, nothing collected')
+})
+
+test('withCollection adds one "In collection" row per piece to the payload every screen reads', () => {
+  const base = payloadOf([row({ name: 'Bloodstar Pendant', itemId: 5002, place: 'bank' })])
+  const collected = collectedItems(cat, heldByItem(cat, base.entries.flatMap(([, r]) => r)), DONE)
+  const owned = withCollection(base, collected)
+  const index = ownershipIndexFrom(owned.entries)
+  const monsoon = index.get('monsoon, sword of the swiftwind') ?? []
+  assert.equal(monsoon.length, 1)
+  assert.deepEqual([monsoon[0].place, monsoon[0].location, monsoon[0].itemId, monsoon[0].tier], ['collection', 'Collection: Swiftwind', 5001, undefined])
+  assert.equal(withCollection(base, []), base, 'nothing to add: the same object')
+  assert.equal(withCollection(NO_OWNERSHIP, collected).entries.length, 1, 'no export at all: the book still counts')
+  // The Gear tab's Owned cell, and the Gaps held index (the screenshot list counts it: owner, 2026-12-08, "sure").
+  assert.equal(ownedCellText(gearOwnershipMap(owned.entries, []).get('monsoon, sword of the swiftwind')!), IN_COLLECTION)
+  const held = heldIndex(owned, {}).get('monsoon, sword of the swiftwind')
+  assert.deepEqual(held?.[0].parts.map((p) => p.label), ['in collection'])
+})
+
+test('THE OWNER CASE: Pets "Best gear from your storage" offers a collected piece From "In collection", with the take-out step', () => {
+  const byKey = gearByKey(buildGearIndex(itemsJson as unknown as ItemDbFile).rows)
+  const owned = withCollection(NO_OWNERSHIP, collectedItems(cat, new Map(), DONE))
+  const rows = collectionCarryRows(owned.entries)
+  assert.deepEqual(rows.map((r) => [r.lane, r.line]), [['collection', -1], ['collection', -2]])
+  const monsoon = storageCandidates(rows, byKey).find((c) => c.label.startsWith('Monsoon'))
+  assert.ok(monsoon, 'offered')
+  assert.equal(monsoon.where, IN_COLLECTION)
+  assert.equal(monsoon.note?.action, TAKE_OUT_OF_COLLECTION)
+  assert.match(monsoon.note?.why ?? '', /achievement/)
+  assert.equal(storageCandidates([{ name: 'Bloodstar Pendant +8', searchKey: '', location: 'General 12-Slot21', count: 1, lane: 'bags', line: 2 }], byKey)[0].note, undefined, 'an export copy carries no note')
+  // A piece the pet wears is not in the export either: the pet's check wins over the book.
+  const onPet = collectedNotOnPet(rows, { ts: 1, items: [{ slot: 'Primary', name: 'Monsoon, Sword of the Swiftwind +10' }] })
+  assert.deepEqual(onPet.map((r) => r.name), ['Bloodstar Pendant'])
+  assert.equal(ownedNote('bank'), null)
+})

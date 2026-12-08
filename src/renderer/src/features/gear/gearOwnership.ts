@@ -48,6 +48,7 @@
 import type { GearRow } from '../../../../shared/planner/gear'
 import { scaleGearStat } from '../../../../shared/planner/gearScale'
 import { upgradeStateForTier } from '../../../../shared/itemUpgrade'
+import { IN_COLLECTION } from '../../../../shared/owned'
 import {
   ownershipForLootName,
   ownershipIndexFrom,
@@ -107,6 +108,7 @@ const PLACE_ORDER: readonly OwnershipPlace[] = [
   'bank',
   'sharedBank',
   'personalDepot',
+  'collection',
   'keyring',
   'unknown'
 ]
@@ -118,6 +120,7 @@ const PLACE_LABEL: Record<OwnershipPlace, string> = {
   bank: 'Bank',
   sharedBank: 'Shared bank',
   personalDepot: 'Depot',
+  collection: IN_COLLECTION,
   keyring: 'Keyring',
   unknown: 'Unfiled'
 }

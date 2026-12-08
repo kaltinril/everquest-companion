@@ -119,6 +119,8 @@ export type OwnershipPlace =
   | 'personalDepot'
   | 'keyring'
   | 'unknown'
+  /** a piece on a completed collection page that the export names nowhere (shared/owned.ts); never folded from a dump */
+  | 'collection'
 
 /** How a row hangs off the row above it — see "BAG CONTENTS vs EXALTATION SOCKETS". */
 export type OwnershipContainment = 'top' | 'bag' | 'socket'

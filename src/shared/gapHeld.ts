@@ -104,11 +104,13 @@ const PLACE_WORD: Record<OwnershipPlace, string> = {
   sharedBank: 'shared bank',
   personalDepot: 'depot',
   keyring: 'keyring',
-  unknown: 'unfiled'
+  unknown: 'unfiled',
+  // a piece in the collection book (shared/owned.ts): held, for the screenshot list too (owner, 2026-12-08: "sure")
+  collection: 'in collection'
 }
 const PLACE_ORDER = Object.keys(PLACE_WORD) as OwnershipPlace[]
 /** Where a destroyed copy most likely came from: the bags, then the rest in reading order. */
-const DESTROY_ORDER: OwnershipPlace[] = ['inventory', ...PLACE_ORDER.filter((p) => p !== 'inventory')]
+const DESTROY_ORDER: OwnershipPlace[] = ['inventory', ...PLACE_ORDER.filter((p) => p !== 'inventory' && p !== 'collection')]
 
 type Counts = Map<OwnershipPlace, number>
 
@@ -213,7 +215,8 @@ const SIDE_OF: Record<OwnershipPlace, Exclude<HeldWhere, 'any'> | null> = {
   bank: 'bank',
   sharedBank: 'bank',
   personalDepot: 'bank',
-  unknown: null
+  unknown: null,
+  collection: null
 }
 
 /** Does this holder have a copy in `where`? */

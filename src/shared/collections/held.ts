@@ -61,6 +61,8 @@ export function heldPlaceOf(row: OwnershipRow): HeldPlace {
       return 'depot'
     case 'keyring':
       return 'keyring'
+    case 'collection':
+      return 'collection'
     default:
       return /^Hoard\b/i.test(row.basePlace?.raw ?? row.location) ? 'hoard' : 'other'
   }
