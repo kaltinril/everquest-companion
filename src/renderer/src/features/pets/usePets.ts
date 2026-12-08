@@ -76,8 +76,11 @@ export interface PetsData {
 /** The kept check for one character: `eq.pets.gear.<server>.<name>`. */
 const gearKey = (c: CharacterSnap['character']): string => (c ? `eq.pets.gear.${c.server}.${c.name}` : 'eq.pets.gear.none')
 
-/** The newest check: the stored one or the log's, and the log's is written down when newer. */
-function useKeptGear(who: CharacterSnap | null): PetGearRead | null {
+/**
+ * The newest check: the stored one or the log's, and the log's is written down when newer. Also the Exports menu's
+ * `/pet inventory check` age (components/ExportsMenu.tsx).
+ */
+export function useKeptPetGear(who: CharacterSnap | null): PetGearRead | null {
   const [raw, setRaw] = useRawPref(gearKey(who?.character ?? null))
   const stored = useMemo(() => sanitizePetGear(parse(raw)), [raw])
   const live = who?.petGear
@@ -170,7 +173,7 @@ function useWorn(rows: PetWornRow[], petLevel: number | null, who: CharacterSnap
 
 export function usePets(): PetsData {
   const who = useModule<CharacterSnap>('character')
-  const gear = useKeptGear(who)
+  const gear = useKeptPetGear(who)
   const sockets = usePetSockets(who)
   const pets = useOwnPets(gear?.ts)
   const combo = useComboSnap()
