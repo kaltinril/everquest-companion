@@ -52,7 +52,7 @@ import {
   type SavedLog
 } from '../shared/gapsAllCharacters'
 import { HEAD_BYTES, logStampKey, type Segment } from '../shared/logArchive/segment'
-import { characterId } from './log/config'
+import { aliasNamesOf, characterId } from './log/config'
 import { getActiveCharacter } from './session'
 import { setBeforeSwitch } from './switchController'
 import { engineRequest, engineServeReadiness } from './dataServer/engineClientHost'
@@ -209,7 +209,7 @@ const pagesNow = pagesToday((name) => itemDb().get(itemKey(name)) ?? null)
 function ownInventory(c: CharacterGaps): OwnershipPayload | null {
   try {
     const payload = ownershipPayload(loadInventoryDump(c.name, c.server))
-    return isOwnExport(payload.path, c.name, c.server) ? payload : null
+    return isOwnExport(payload.path, aliasNamesOf(c), c.server) ? payload : null
   } catch {
     return null
   }

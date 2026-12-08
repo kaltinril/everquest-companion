@@ -326,6 +326,14 @@ export interface CharacterRef {
   logPath: string
   /** log file mtime (ms) — used as "last played" */
   lastPlayed?: number
+  /**
+   * The alias group's primary name, when this name is one of several of one character (Rulers of
+   * Kunark: one character per server; shared/characterAliases.ts). Per-character state and the
+   * game's settings files are the primary's. Absent: the name is its own primary.
+   */
+  primary?: string
+  /** Every name of that character, the primary included. Absent: the name alone. */
+  aliases?: string[]
 }
 
 /**

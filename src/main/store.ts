@@ -204,6 +204,11 @@ function storedProgress(): Readonly<Record<string, ProgressState>> {
   return store.peek('byCharacter') ?? {}
 }
 
+/** The character ids progress is stored under (alias groups prefer a name the app already keeps). */
+export function storedCharacterIds(): string[] {
+  return Object.keys(storedProgress())
+}
+
 /** One character's progress, a copy the caller may change (only this character's record is cloned, not every one). */
 export function getProgress(charId: string): ProgressState {
   const p = storedProgress()[charId]

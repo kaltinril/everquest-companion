@@ -42,6 +42,8 @@ import { useKeptPetGear } from '../features/pets/usePets'
 import { useWhoLast } from '../features/overview/FriendsOnline'
 import { useComboIntervals } from '../features/profiles/ClassComboData'
 import { parkBuiltInsAsk } from '../features/macros/builtInsAsk'
+import { primaryName } from '@shared/characterAliases'
+import { useAliasAware } from '../lib/activeAliases'
 
 const NO_LOOT: LootSnap = []
 
@@ -141,7 +143,8 @@ const BUTTONS_TIP = `Opens the Macros tab on this character's newest loadout wit
  * and opens it there. The tab's own placing and Review and send do the rest; nothing is written from here.
  */
 function AddButtons({ onOpenMacros, onDone }: { onOpenMacros: () => void; onDone: () => void }): JSX.Element {
-  const who = useModule<CharacterSnap>('character')?.character ?? null
+  // The buttons go into the character file, which the game keeps under the ORIGINAL name: the primary's.
+  const who = useAliasAware(useModule<CharacterSnap>('character')?.character ?? null)
   return (
     <Box sx={{ px: 2, pt: 1 }}>
       <Tooltip title={BUTTONS_TIP}>
@@ -150,7 +153,7 @@ function AddButtons({ onOpenMacros, onDone }: { onOpenMacros: () => void; onDone
           variant="outlined"
           data-testid="exports-add-buttons"
           onClick={() => {
-            parkBuiltInsAsk({ character: who?.name ?? null, server: who?.server ?? null })
+            parkBuiltInsAsk({ character: who === null ? null : primaryName(who), server: who?.server ?? null })
             onDone()
             onOpenMacros()
           }}

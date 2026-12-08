@@ -3633,6 +3633,33 @@ Traps
   choice is stored, off means quiet). Values: `tests/questsEpicKeep.test.mts`.
 - Backlog (owner, not until then): an Epics root tab (plan F5.6).
 
+## Character aliases: a character is a SERVER, not a name (2026-12-08, branch `aliases-1208`; plans/2026-12-08-patch-check.md section 1)
+
+- Owner, 2026-12-08 (Rulers of Kunark aliases): "all characters on the same server should share the
+  same items etc, and we just need to stitch the logs togther". EQL allows one character per server,
+  so every name on one server is one character.
+- TRAP: never key anything per character on the log's own name. `characterId` (log/config.ts) maps
+  every name of a group to the PRIMARY's `name_server`; a renderer key uses `characterKey` /
+  `primaryName` (shared/characterAliases.ts), and a key built from the engine's `character`
+  snapshot (which names only the log's own name) goes through `useAliasAware`
+  (renderer/lib/activeAliases.ts). `${c.name}_${c.server}` in new code is the bug.
+- Measured on launch day: an alias writes its OWN log (`eqlog_<Alias>_<server>.txt`, no rename line)
+  and its own `/outputfile` exports (`<Alias>_<server>-*.txt`); the game's settings files stay under
+  the ORIGINAL name (`<Name>_<server>_LO*.ini`, `UI_<Name>_<server>_LO1.ini`,
+  `userdata/LF_<Name>_<server>.ini`). So exports: any name of the group, newest wins
+  (`preferredOutputFileOf`, `outputs/ownership.ts`, `isOwnExport` with a name list); ini files: the
+  primary's name (loot filters, UI ini/game map, spell set and macro file picks).
+- The group: names by server; `<Account>_characters.ini` (`CharacterN=<Name>,<server>`) splits a
+  listed server by account, and a name no account lists there (a deleted character's log: Malkil on
+  the owner's oggok) stands alone. The primary: the name with the game's settings files, then stored
+  progress, then seen first, then by name. Never by listing order. Same name on another server is
+  another character (Kaltinril,freeport vs Kaltinril,oggok): match name AND server.
+- Open (slice B, not built): the engine still folds ONE log, so an alias in play sees its own log
+  plus the group's ARCHIVED segments (they carry the primary's id), not the other names' live logs.
+  Gaps "All characters" saves one file per character id, so the last-attached name's live slice
+  replaces the other's there until slice B (no double count). The quiet-switch card still asks
+  "another character?" when the other name of the same character starts writing.
+
 ## Game files: one name helper, one reader (2026-12-04, owner on PR #21)
 
 - Owner: "we should have a shared function for identifying filenames for characters on servers

@@ -49,6 +49,7 @@ import type { GroupRow } from './lootGrouping'
 import { LOOT_RATE_TITLE, lootRateText } from './lootRateText'
 import { DEFAULT_LOOT_SORT, isLootSortKey, naturalDir, nextLootSort, type LootSort, type LootSortKey } from './lootSort'
 import { useLootServed } from './useLootHistory'
+import { useAliasAware } from '../../lib/activeAliases'
 
 // The grouped table's order survives restarts, the way the Quests tab's does (useQuestList's
 // `eq.questSort`). An unknown stored key falls back to the default rather than sorting by nothing;
@@ -84,7 +85,7 @@ const GROUP_BY_ITEM_KEY = 'eq.loot.groupByItem.byCharacter'
 
 /** Group by item for the attached character: on until that character turns it off. */
 export function useGroupByItem(): [boolean, (on: boolean) => void] {
-  const me = characterFlagId(useModule<CharacterSnap>('character')?.character)
+  const me = characterFlagId(useAliasAware(useModule<CharacterSnap>('character')?.character))
   const [text, setText] = useRawPref(GROUP_BY_ITEM_KEY)
   const flags = useMemo(() => readCharacterFlags(text), [text])
   const set = useCallback((on: boolean) => setText(JSON.stringify(withCharacterFlag(flags, me, on))), [flags, me, setText])

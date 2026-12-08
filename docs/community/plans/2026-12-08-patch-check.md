@@ -74,7 +74,79 @@ What breaks if it does, because the app's character IS the log file's name and s
   the current loadout and location, with no guild. Switching alias drops the character from any
   expedition or shared task, so a crawl or raid instance the tracker shows "inside" ends on a switch.
 
-Proposed design (not built; Q1):
+**Status 2026-12-08: Q1 answered** (owner: "well crap, we need to add in alias's to the app, all
+characters on the same server should share the same items etc, and we just need to stitch the logs
+togther it appears...."). **Slice A BUILT** on `aliases-1208`; **slice B PLANNED** (below).
+
+Launch-day facts (owner's install, read only): the alias wrote its own log
+(`eqlog_Kaltinril_oggok.txt`, first line 11:15:52; `eqlog_Drywrought_oggok.txt` stops at 11:15:21,
+no rename line in either) and its own export (`Kaltinril_oggok-Inventory.txt`); the game's settings
+files stayed under the original name (`UI_Drywrought_oggok_LO1.ini` written 11:19,
+`userdata/LF_Drywrought_oggok.ini` 11:15, no `*Kaltinril_oggok*.ini`); `Kaltinril_characters.ini`
+lists `Drywrought,oggok` and `Kaltinril,oggok` (and `Kaltinril,freeport`, another character).
+
+As built (slice A, identity), `shared/characterAliases.ts` + `main/log/characterAliases.ts`:
+
+- **Groups, automatic, no prompt** (the owner's ruling replaces design point 2's offer): every name
+  seen on a server (logs, archives, exports, settings files) is one character. When an
+  `<Account>_characters.ini` lists the server, the group is that account's names there; a name no
+  account file lists on it stands alone (the owner's `Malkil_oggok`: a 100-byte log and an old
+  export, on no account). Re-read at every attach and at most every 10 s otherwise.
+- **Primary**: the name with the game's settings files (`<Name>_<server>_LO*.ini`, `UI_`, `LF_`),
+  which the game keeps under the original name; then a name the store already keeps progress for;
+  then seen first (log creation, archive first day); then by name. Not persisted in settings: the
+  evidence is on disk and in the store, so no schema change. Existing users keep their keys (a lone
+  name is its own primary; a grouped one's original name has the settings files and the stored key).
+- **Keys**: `characterId` (log/config.ts) is the primary's `name_server` for every name of the group:
+  progress store, `activeCharId`, the archive's segments and auto-archive, Gaps saves, faction marks,
+  exaltation locks, raid week clears, currency reads, Loot's group-by flag, the leveling guide's run
+  start. Main stamps `primary` and `aliases` on every CharacterRef it hands out (`withAliases`); the
+  renderer keys the engine's `character` snapshot through `useAliasAware`.
+- **Exports**: a dump under any name of the group is the character's own, newest wins
+  (`preferredOutputFileOf`, `main/outputs/ownership.ts`, `isOwnExport` with a name list).
+- **Settings files**: loot filters, the UI ini (game map), the spell set workbench and the Macros
+  "Add as in-game buttons" pick the primary's file.
+- **Shown name**: the title bar's picker shows `Kaltinril (Drywrought) · oggok`; both logs stay rows.
+- Interim gaps until slice B: the engine folds the attached name's log plus the group's archived
+  segments (they carry the primary's id), not the other names' live logs; Gaps "All characters"
+  keeps one saved file per character id, so the last-attached name's live slice stands for the
+  character there (never counted twice); the quiet-switch card still asks "another character?" when
+  the other name starts writing. The store's `kaltinril_oggok` entry from launch day is left unread
+  (it held today's export, which is read again under the primary).
+
+Slice B plan (stitch the logs; not built). Recommended: the engine folds every log of the group,
+merged by line stamp, and tails the newest-written one.
+
+1. Protocol: `SessionAttachParams.priorLogs?: string[]` (the group's other logs; absent = today) and
+   `character?: { name, server }` (the primary, for the resist/overlay bucket key the engine now
+   derives from the file name). `protocol/schema/messages.schema.json`, `npm run gen:protocol`,
+   `protocol/fixtures/*.json`, `engine/crates/engined/tests/harness/mod.rs`.
+2. Engine `engined/src/ingest.rs`: `Attach` gains `prior: Vec<PathBuf>`; `run`'s scan becomes a
+   k-way merge of every file's lines by stamp (ties: file order; an unstamped line keeps its file's
+   last stamp), `seq` assigned at the merge's output, `size`/progress summed. The parser's
+   `character` follows each line's file (`character_of` per file; self rules read "the name in
+   play"). After the scan only `attach.log` is tailed (`TailCore::at(live size)`). The foldsink's
+   checkpoint/cache key (`foldsink.rs` `"logPath"`, ruling 18) must name every folded file.
+3. App attach: `dataServer/attachTurn.ts sendAttach` / `engineClientHost.ts` add `priorLogs` from
+   `aliasNamesOf(active)` x `charactersIn(eqLogsDir())`.
+4. Live follow: `switchNudge.ts` / `log/quietSwitch.ts`: when the newest-written log is another name
+   of the attached group, re-attach silently (same character), no card.
+5. Archive: `history.ts attached()` and `shared/logArchive/eligible.ts` `LiveLog` take every folded
+   log (a segment is held when ANY folded log begins with it; the first stamp is the earliest).
+   `capture.ts` captures [0, offset) of ONE log from the running engine, which would now hold the
+   priors' lines too: with priors folded, the archive step must fold the moved log alone in a second
+   engine (`refold.ts`, as Refresh does) instead of capturing. This is the riskiest part.
+6. Gaps saves (`gapsCharacters.ts logIdentity`) name every folded log.
+7. Tests: the merge order (interleaved sessions: Drywrought to 11:15:21, Kaltinril 11:15:52-11:19,
+   Drywrought again from 11:23), a lone log unchanged byte for byte (parity), the eligibility rule
+   with two live logs.
+
+Alternative considered: fold each other name's live log in a second engine into an in-memory
+pseudo-segment merged by `history.ts`. Smaller, no protocol change, but it only works with Summarize
+and archive log on (the merge is switch-gated), and eligibility rule 3 has to be waived for
+interleaved alias logs. Not recommended.
+
+Proposed design (Q1, before the owner's answer; points 2 and 5 superseded above):
 
 1. An alias group per server: `{ server, primary, names[] }` in settings. Every per-character key
    (`characterId`) maps through it to the primary's id, so progress, archives, held items and marks
@@ -92,11 +164,11 @@ Proposed design (not built; Q1):
 
 | Game change (each bullet of section 1) | App | Action |
 | --- | --- | --- |
-| A character can have several names, switched at Character Select. | Identity is the log's name and server (above). | **OWNER QUESTION** (Q1); **WAIT FOR LOGS**: does an alias write `eqlog_<Alias>_<server>.txt`, and under which name are `/outputfile` exports and `UI_*.ini` written? |
+| A character can have several names, switched at Character Select. | Identity is the log's name and server (above). | Q1 answered 2026-12-08; logs seen (own log and exports per alias, ini files under the original). **BUILT** slice A (identity, `aliases-1208`); slice B (stitch the logs) **PLANNED** above. |
 | Alias Slots shared per account and server; none to start, 1 in Deluxe, up to 6 bought. | Nothing models slots. | **NO APP CHANGE** (a purchase count, no app use). |
 | "Create Alias"; names follow character rules, unique on the server. | `parseLogName` already takes any legal name. | **NO APP CHANGE**. |
 | Own surname, guild, logout location, last loadout; a new alias copies loadout and location, no guild. | Loadout labels and guild-by-name readers are per log already. | Part of Q1 (what stays per alias). |
-| Aliases share items, bank, other progress, UI layouts, hot buttons, loot filters. | Split across names today (above). | Part of Q1. |
+| Aliases share items, bank, other progress, UI layouts, hot buttons, loot filters. | Split across names today (above). | **BUILT** for items, progress, marks (slice A); UI layouts and loot filters read under the original name. |
 | Pick the alias before entering the world (preview shows name, level, class, look). | None. | **NO APP CHANGE**. |
 | Switching alias removes the character from any expedition or shared task. | Crawl tracker's live run, raid lockout reads. | Part of Q1; **WAIT FOR LOGS**: the expedition/task lines printed on a switch. |
 
@@ -239,6 +311,9 @@ no code reads or advises listing items. So none of these facts has a place that 
   **Answered (owner, 2026-12-07):** "Yes but we don't know how that will show up in the games filenames
   and logs". Aliases will be treated as one character; the design (linking, the name shown) waits for the
   launch-day logs and file names (on the readiness plan's launch-day list).
+  **Answered (owner, 2026-12-08):** "all characters on the same server should share the same items etc,
+  and we just need to stitch the logs togther". Linked automatically by server, no prompt; slice A
+  built (section 1, "As built").
 - **Q2. Launch hour.** The notes give 11am PT (19:00 UTC) on Dec 8; the Kunark flag flips at local
   midnight on Dec 8. Keep midnight, or move `KUNARK_LAUNCH` to 11:00 PT? (Moving it changes the level
   cap, +11, the era auto-tick, the Auction House note and every rule here at once; the engine's
