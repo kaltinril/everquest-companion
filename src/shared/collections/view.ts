@@ -104,8 +104,8 @@ export function chapterDoneOf(
 
 /**
  * pageId -> done (2026-12-08, Rulers of Kunark: the owner, "we'll have to count the achievements when they
- * don't have the items then"). The game takes a page's pieces out of your bags and bank when the page
- * completes, so the inventory dump stops showing them; the page's own achievement says they are in the book.
+ * don't have the items then"). The player moves a page's pieces into the Collections window from bags, bank,
+ * hoard and equipment (nothing goes in by itself), so the inventory dump stops showing them; the page's own achievement says they are in the book.
  * Done when the achievements dump marks the page's achievement `C`, or the log completed it (the
  * `achievementLog` ledger files `You have completed the collection page <title>.` as `Collections: <title>`).
  * The achievement's name comes from the client's `AchievementsClient.txt` (an epic page `Bard` is
