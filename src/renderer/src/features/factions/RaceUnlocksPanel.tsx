@@ -19,7 +19,7 @@
 // has Collapse all / Expand all beside the counts.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Box, Button, IconButton, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material'
+import { Box, IconButton, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import type { RaceUnlockClaim } from '@shared/outputs/achievements'
@@ -29,7 +29,7 @@ import { useRawPref } from '../combat/useCombatPrefs'
 import { allFolded, bestWay, foldAllRaces, foldedRaces, raceCards, toggleFoldedRace, type RaceCard, type RaceNeed } from './factionBestWays'
 import type { FactionRowVm } from './useFactionRows'
 
-/** Where hiding the cards is remembered (a promise to every install: never rename). */
+/** Where folding the cards away (the header's arrow) is remembered (a promise to every install: never rename). */
 export const RACE_CARDS_KEY = 'eq.factions.raceCards'
 /** Where the races folded to their title row are remembered, a JSON list of names (never rename). */
 export const RACE_FOLDED_KEY = 'eq.factions.raceCardsFolded'
@@ -257,15 +257,33 @@ export default function RaceUnlocksPanel({
   const cards = useMemo(() => (races === undefined ? null : raceCards(races, rows)), [races, rows])
   const [rawHide, setRawHide] = useRawPref(RACE_CARDS_KEY)
   const shown = rawHide !== 'off'
+  const toggleShown = (): void => setRawHide(shown ? 'off' : null)
   const [rawFolded, setRawFolded] = useRawPref(RACE_FOLDED_KEY)
   const folded = useMemo(() => foldedRaces(rawFolded), [rawFolded])
   if (cards === null || (cards.open.length === 0 && cards.toEarn.length === 0)) return null
   return (
     <Paper variant="outlined" sx={{ px: 1.5, py: 1, mb: 1 }} data-testid="factions-races">
-      <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'baseline', flexWrap: 'wrap', mb: shown ? 1 : 0 }}>
-        <Typography variant="h6" component="h2" sx={{ fontSize: 17, fontWeight: 700 }}>
-          Race unlocks
-        </Typography>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: shown ? 1 : 0 }}>
+        {/* the fold at the LEFT, an arrow, and the title folds too (owner, 2026-12-07: "move the HIDE over to the
+            LEFT somewhere maybe a simple arrow toggle?") */}
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', cursor: 'pointer', userSelect: 'none' }} onClick={toggleShown} data-testid="factions-races-title">
+          <IconButton
+            size="small"
+            data-testid="factions-races-toggle"
+            aria-expanded={shown}
+            aria-label={shown ? 'Collapse race unlocks' : 'Expand race unlocks'}
+            onClick={(e) => {
+              e.stopPropagation()
+              toggleShown()
+            }}
+            sx={{ p: 0, ml: -0.5 }}
+          >
+            {shown ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
+          </IconButton>
+          <Typography variant="h6" component="h2" sx={{ fontSize: 17, fontWeight: 700 }}>
+            Race unlocks
+          </Typography>
+        </Stack>
         <Typography variant="body2" data-testid="factions-races-summary">
           <Box component="span" sx={{ color: 'success.main' }}>{cards.open.length} open</Box>
           <Box component="span" sx={{ color: 'text.secondary' }}> · </Box>
@@ -280,16 +298,6 @@ export default function RaceUnlocksPanel({
             Each race needs every listed faction at max. Closest first; click a card for the best ways, its title to fold it.
           </Typography>
         )}
-        <Button
-          size="small"
-          variant="text"
-          data-testid="factions-races-toggle"
-          aria-expanded={shown}
-          onClick={() => setRawHide(shown ? 'off' : null)}
-          sx={{ textTransform: 'none', py: 0, minWidth: 0, color: 'text.secondary' }}
-        >
-          {shown ? 'Hide' : 'Show'}
-        </Button>
       </Stack>
       {shown && (
         <>
