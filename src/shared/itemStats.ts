@@ -518,8 +518,10 @@ export const ITEM_MERGE_MAX_TIER = 10
  *  15535 ", the item needs to be further upgraded before it can be combined with this powerful mote." (read
  *  2026-12-08, the Kunark client). That is a generic message, not an item name: item names come from the server.
  *  The item: "Void Fragment of the Beyond" (No Trade, No Storage, No Destroy), the owner's own item window,
- *  2026-12-08, and his Thornstinger crossed to +11 (Amplification Exaltation) with it. General chat says 2 a week
- *  (unverified). docs/community/plans/2026-12-08-patch-check.md. */
+ *  2026-12-08; a real +11 window (Thornstinger, Amplification Exaltation) exists in game, though not his. That
+ *  the Fragment is what crosses +11 is the owner's call on the wording ("sure", 2026-12-08); the rest (2 a week,
+ *  2 void motes first, or 2 normal voids instead) is chat, information only (WORKFLOW owner rulings).
+ *  docs/community/plans/2026-12-08-patch-check.md. */
 export const RAID_ITEM_TIER_TEXT = 'needs a Void Fragment of the Beyond (Kunark raids)'
 
 /** Exp needed to go from `tier` to `tier + 1` (the "x / y" denominator). null from +10: no exp buys it. */
