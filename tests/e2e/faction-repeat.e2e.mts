@@ -10,7 +10,7 @@
  * Dismal Rage Kindly need, naming Xelha with "~100 to Kindly"; and a click there opens Xelha's quest page. Which
  * pages repeat, the ranking and the count are unit-tested (tests/questRepeat.test.mts, factionRepeatRank.test.mts).
  *
- * THE FACTION PLANNER (Malkil's idea, owner 2026-12-07), wiring only: the opened row's "Ways to max" list names Xelha;
+ * THE FACTION PLANNER (Malkil's idea, owner 2026-12-07), wiring only: the opened row's "Best ways" tab names Xelha;
  * a click on it opens the planner page over the list (crumbs, the turn-in card with a count, the Quests tab's own
  * quest page for Xelha below it), and its Back returns to the list with Dismal Rage still open. Its two pickers say
  * "Raise Dismal Rage by Assist the Great Xelha", and a mob picked from the second one (owner, 2026-12-07: "change the
@@ -112,11 +112,13 @@ const WAY_XELHA = `[data-testid="factions-ways"] [data-testid="factions-way"][da
 
 /** The Ways list names Xelha; its name opens the planner; Back returns to the list with the row still open. */
 async function stepPlanner(page: Page, rowId: string): Promise<void> {
-  // Dismal Rage has kills with fewer repeats than Xelha's 400: the best 10 may not reach it, so show them all
+  // the Best ways tab (the switch's first; owner 2026-12-07); Dismal Rage has kills with fewer repeats than Xelha's 400:
+  // the best 10 may not reach it, so show them all
+  await page.click('[data-testid="factions-raise-best"]', { timeout: 30_000 })
   await page.waitForSelector('[data-testid="factions-ways-table"]', { timeout: 30_000 })
   if ((await page.$('[data-testid="factions-ways-all"]')) !== null) await page.click('[data-testid="factions-ways-all"]')
   const listed = await settle(() => page.evaluate((sel) => document.querySelector(sel) !== null, WAY_XELHA), (x) => x, { timeoutMs: 30_000 })
-  if (!check("the opened row's Ways to max list names Assist the Great Xelha", listed)) return
+  if (!check("the opened row's Best ways list names Assist the Great Xelha", listed)) return
   await page.click(`${WAY_XELHA} [role="button"]`)
   const planner = await settle(
     () =>

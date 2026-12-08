@@ -192,6 +192,8 @@ async function openRowWithReward(page: Page): Promise<string | null> {
   for (const id of ids) {
     await page.click(`[data-testid="${id}"]`)
     if (!(await appears(page, `[data-testid="${id}"][data-open="true"]`, 5_000))) continue
+    // the quest list is under All or Quests (the switch opens on Best ways since 2026-12-07)
+    if ((await page.$('[data-testid="factions-work"]')) === null) await clickFirst(page, '[data-testid="factions-raise-all"]')
     const found = await settle(() => countOf(page, '[data-testid="factions-work"] [data-testid="factions-item-name"]'), (n) => n > 0, { timeoutMs: 8_000 })
     if (found > 0) return id
     await page.click(`[data-testid="${id}"]`)
