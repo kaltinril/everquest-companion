@@ -220,6 +220,10 @@ fn cluster_deps(inputs: &SinkInputs<'_>, launch_ms: i64) -> fold::ClusterDeps {
 /// `log`: a fold that cannot say whose log it is cannot file its counts under a character. A real
 /// attach cannot reach it — `ingest::run` already refuses a nameless log.
 fn source_key(inputs: &SinkInputs<'_>) -> String {
+    // One character folded from several logs (aliases) files under the key the app named.
+    if let Some(key) = inputs.key {
+        return key.to_owned();
+    }
     let Some(name) = inputs.character else {
         return "log".to_owned();
     };

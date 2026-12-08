@@ -84,7 +84,7 @@ import { DEFINE_OPS, setAppKnowledgePusher, setLogDirPusher, type DefineOp } fro
 // WHERE THE CHARACTER LOGS LIVE (JOS-498, decision sheet 1a). THE APP NAMES THE DIRECTORY, so this
 // file reads the app's own resolver and states it to the engine — the store stays persistence truth
 // and the engine never reads a settings file (boundary verdict 3).
-import { eqLogsDir } from '../log/config'
+import { attachGroupOf, eqLogsDir } from '../log/config'
 import { connectToEngine } from './socketChannel'
 // THE DELTA ARM (JOS-493). It owns the serve flag's second half and the fan-out; this file supplies
 // the only thing it cannot get for itself — the engine's own `moduleChanged` frames, and the two
@@ -500,6 +500,11 @@ async function attachAndProbe(mine: number): Promise<void> {
     stateDir: () => attachStateDir({ serving: true, userData: () => app.getPath('userData'), note: debug }),
     // READ FRESH AT THE ATTACH (JOS-536): the offset is a function of the date.
     clock: () => hostClockHint(new Date(), resolvedTimeZone),
+    // The character's other names' logs, read fresh too (a new alias's log joins at its first attach).
+    group: () => {
+      const c = getActiveCharacter()
+      return c?.logPath === target ? attachGroupOf(c) : {}
+    },
     // An archive sealed before this attach is not in the fold it starts (eligible.ts rule 4).
     attaching: () => liveHistory.engineAttaching(),
     // A HISTORICAL FOLD HAS JUST STARTED (JOS-503): only for an attach the engine accepted.

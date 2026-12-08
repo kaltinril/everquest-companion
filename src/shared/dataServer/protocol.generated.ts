@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:3e0aeca0e64a762d2e4d28a2d364ab14c217ab346cb873e24030d79a79a307d7
+// schema-digest: sha256:f610710e41930e5061c9ca6b510161d961ee1041c8100ad02eb15c06730c7dcb
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -232,6 +232,14 @@ export interface SessionAttachParams {
    */
   stateDir?: string
   clock?: ClockHint
+  /**
+   * THE CHARACTER'S OTHER LOGS (Rulers of Kunark aliases: one character per server, several names, each name writing its own `eqlog_<Name>_<server>.txt`). Absolute paths of the other names' logs. The scan folds them and `logPath` as ONE history, every file's lines merged by their stamps (a line without a stamp stays behind its file's last stamped line; equal stamps keep the file last read from first), each file read as its own file and never written. Only `logPath` is tailed after the scan, and every offset the engine reports (the mark, the checkpoint) is `logPath`'s own. ABSENT OR EMPTY MEANS ONE LOG, byte for byte the fold this attach always made.
+   */
+  priorLogs?: string[]
+  /**
+   * The key this character's resist-ledger and message-overlay buckets are filed under (`<primary>_<server>`, lower-cased, the app's `characterId`). Given with `priorLogs` so one character folded from several logs files ONE bucket, under the name its earlier attaches already used. ABSENT MEANS THE LOG'S OWN `<name>_<server>`, as always.
+   */
+  characterKey?: string
 }
 /**
  * THE HOST'S OWN ANSWER TO 'WHAT ZONE IS THIS MACHINE ON', pushed in because the engine's platform probe can fail silently and a log stamp is a zone-less local wall clock. On Windows the probe is a WinRT call Wine does not implement, so it errors and the engine falls back to UTC — every stamp then parses hours away from the wall clock the game wrote it with, and everything the 1 s heartbeat ages (fights, buffs, timers) is skewed by that whole number of hours. ABSENT MEANS THE ENGINE RESOLVES ALONE, which is what the parity runner and every test say. The two fields are two different kinds of evidence and the engine ranks them: a NAME carries DST rules a fixed offset cannot, and an OFFSET is a measurement of the same ICU clock that stamped the log — so when both are present and they disagree at the current instant, the offset wins and the name is discarded.

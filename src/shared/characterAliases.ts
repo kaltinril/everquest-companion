@@ -147,6 +147,17 @@ export function characterKey(c: AliasAware): string {
   return `${primaryName(c)}_${c.server}`.toLowerCase()
 }
 
+/**
+ * The character's OTHER logs among the listed ones: same server, a name of its group, not its own
+ * log. What an attach hands the engine as `priorLogs`, so one character's names fold as one history.
+ */
+export function priorLogsOf(c: AliasAware & { logPath: string }, listed: readonly { name: string; server: string; logPath: string }[]): string[] {
+  const names = new Set(groupNames(c).map(fold))
+  return listed
+    .filter((l) => fold(l.server) === fold(c.server) && names.has(fold(l.name)) && fold(l.logPath) !== fold(c.logPath))
+    .map((l) => l.logPath)
+}
+
 /** The name to show: the name in play, with the primary beside it when they differ ("Xyz (Primitive)"). */
 export function shownCharacterName(c: AliasAware): string {
   const primary = primaryName(c)

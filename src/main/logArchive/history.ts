@@ -60,8 +60,9 @@ export interface HistoryDeps {
   on: () => boolean
   /** The folder segments live in. */
   dir: () => string
-  /** The attached character's id (`characterId`) and live log, or null. */
-  attached: () => { character: string; logPath: string } | null
+  /** The attached character's id (`characterId`) and live log, or null; `priorLogs` are its other
+   *  names' logs the engine folds with it (aliases), which the eligibility rule reads too. */
+  attached: () => { character: string; logPath: string; priorLogs?: readonly string[] } | null
   /** Up to `n` bytes from the start of `path`, or null when it cannot be read. */
   readHead: (path: string, n: number) => Buffer | null
   note: (line: string) => void
@@ -222,35 +223,33 @@ export function createHistoryMerge(deps: HistoryDeps): HistoryMerge {
     folds.clear()
   }
 
-  function build(character: string, logPath: string): Context {
+  function build(character: string, logPath: string, priorLogs: readonly string[], key: string): Context {
     const listing = listSegments(deps.dir(), character)
-    const head = deps.readHead(logPath, HEAD_BYTES)
-    // AN UNREADABLE LIVE LOG DECIDES NOTHING. Without its head there is no proof the engine's
-    // memory does not already hold a segment's lines, so nothing is shown this launch.
-    if (head === null) {
-      deps.note('log archive: the live log could not be read; archived history is not shown')
-      return { key: `${character}|${logPath}`, shown: [], held: [], skipped: listing.skipped }
+    const heads = [logPath, ...priorLogs].map((path) => deps.readHead(path, HEAD_BYTES))
+    // AN UNREADABLE LOG DECIDES NOTHING. Without its head there is no proof the engine's memory
+    // does not already hold a segment's lines, so nothing is shown this launch. That holds for every
+    // log the engine folds: the live one and, for a character with several names, the others.
+    if (heads.some((head) => head === null)) {
+      deps.note('log archive: a log the engine reads could not be read; archived history is not shown')
+      return { key, shown: [], held: [], skipped: listing.skipped }
     }
-    const { shown, held } = eligibleSegments({
-      segments: listing.segments,
-      character,
-      live: {
-        headSha256: (n) => (head.length < n ? null : sha256(head.subarray(0, n))),
-        firstStamp: firstStamp(head)
-      },
-      sealedThisAttach
-    })
+    const [live, ...also] = (heads as Buffer[]).map((head) => ({
+      headSha256: (n: number) => (head.length < n ? null : sha256(head.subarray(0, n))),
+      firstStamp: firstStamp(head)
+    }))
+    const { shown, held } = eligibleSegments({ segments: listing.segments, character, live, alsoFolded: also, sealedThisAttach })
     for (const s of listing.skipped) deps.note(`log archive: skipped ${s.file}: ${s.reason}`)
     for (const h of held) deps.note(`log archive: holding back ${h.id}: ${h.reason}`)
-    return { key: `${character}|${logPath}`, shown, held, skipped: listing.skipped }
+    return { key, shown, held, skipped: listing.skipped }
   }
 
   function context(): Context | null {
     const a = deps.attached()
     if (a === null) return null
-    const key = `${a.character}|${a.logPath}`
+    const priorLogs = a.priorLogs ?? []
+    const key = [a.character, a.logPath, ...priorLogs].join('|')
     if (ctx?.key !== key) {
-      ctx = build(a.character, a.logPath)
+      ctx = build(a.character, a.logPath, priorLogs, key)
       forgetMerges()
     }
     return ctx

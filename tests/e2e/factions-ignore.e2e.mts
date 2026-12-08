@@ -56,7 +56,7 @@ const RAISE_VIEW_KEY = 'eq.factions.raiseTab'
 
 /** The committed faction dump, staged as `name`'s. */
 function stageFactionDump(log: FixtureLog, name: string): void {
-  const at = join(log.installDir, `${name}_freeport-WAR-Factions.txt`)
+  const at = join(log.installDir, `${name}_${log.serverOf(name)}-WAR-Factions.txt`)
   copyFileSync(join(import.meta.dirname, '..', 'fixtures', 'Drywrought_oggok-WAR-Factions.txt'), at)
   const now = new Date()
   utimesSync(at, now, now)

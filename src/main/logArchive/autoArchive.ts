@@ -19,7 +19,7 @@ import { getActiveCharacter } from '../session'
 import { logArchiveOn } from '../storeLogArchive'
 import type { LogArchiveReply } from '../../shared/logArchive/panel'
 import { AUTO_ARCHIVE_BYTES, autoArchiveDue } from '../../shared/logArchive/preflight'
-import { attachedLogPutBack, learnEngineModules, refreshLackingHistories, rotateAutomatically } from './actions'
+import { attachedFoldsSeveralLogs, attachedLogPutBack, learnEngineModules, refreshLackingHistories, rotateAutomatically } from './actions'
 import { liveTooLarge } from './liveTooLarge'
 
 const WAIT_FOR_ENGINE_MS = 30_000
@@ -48,7 +48,11 @@ export async function autoArchiveCheck(): Promise<LogArchiveReply | null> {
   // A log already refused as too large is not captured again: that read costs up to a minute.
   const tooLarge = c !== null && (await liveTooLarge.check({ character: characterId(c), logPath: c.logPath }))
   if (on && tooLarge) logInfo('[everquest-companion] log archive (automatic): this log was refused as too large, so it is left alone')
-  if (running || !autoArchiveDue({ on, liveBytes: bytes, putBack, tooLarge })) return null
+  // One character with several names: the engine folds all their logs as one, so no capture of it
+  // is one log's (actions.ts `attachedFoldsSeveralLogs`). Said once per check, and nothing is moved.
+  const merged = on && bytes >= AUTO_ARCHIVE_BYTES && attachedFoldsSeveralLogs()
+  if (merged) logInfo('[everquest-companion] log archive (automatic): this character has several names and the app reads all their logs as one history, so the automatic archive is off for it (a merged capture is never written as the archive of one log)')
+  if (running || merged || !autoArchiveDue({ on, liveBytes: bytes, putBack, tooLarge })) return null
   running = true
   try {
     const r = await rotateAutomatically()

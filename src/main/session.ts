@@ -62,7 +62,7 @@ import { setFactions } from './storeFactions'
 // "Another character's log is active — switch?" (JOS-432). Three touch points in this file and
 // nothing else: stamp every tailed line, follow the character we just attached, let go on the way
 // out. The decision (and the reason it cannot nag) is src/main/log/quietSwitch.ts.
-import { stopWatchingForQuietSwitch, watchForQuietSwitch } from './switchNudge'
+import { setAliasFollow, stopWatchingForQuietSwitch, watchForQuietSwitch } from './switchNudge'
 // The achievements dump's Slayer counters: their own read and their own store write.
 import { loadSlayer } from './outputs/slayer'
 import { setSlayer } from './storeSlayer'
@@ -464,6 +464,17 @@ export async function tailCharacter(picked: CharacterRef): Promise<boolean> {
   })
   return true
 }
+
+// ANOTHER NAME OF THE SAME CHARACTER IS IN PLAY (Rulers of Kunark aliases): follow it with an
+// ordinary switch, no card (switchNudge.ts, log/aliasFollow.ts). The engine folds every log of the
+// character either way (`priorLogs`); the switch moves which one is tailed live and remembered.
+setAliasFollow((logPath) => {
+  const next = parseLogName(logPath)
+  if (next === null) return
+  tailCharacter(next).catch((err: unknown) => {
+    logError('main:aliasFollow', err)
+  })
+})
 
 /** The synchronous half of the attach: remember the log, start the quiet clock, read and follow
  *  the three dumps. Runs inside `batchStore`, so its store writes reach the file once. */
