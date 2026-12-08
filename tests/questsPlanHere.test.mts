@@ -97,3 +97,21 @@ test('the chip is remembered: off by default, read back from the stored prefs', 
   assert.equal(readQuestViewPrefs(JSON.stringify({ thisZone: true })).thisZone, true)
   assert.equal(readQuestViewPrefs(JSON.stringify({ thisZone: 'yes' })).thisZone, false)
 })
+
+test('a single quest page: the same filter over one quest\'s graph, and its empty state says "this quest"', async () => {
+  const { buildQuestGraph } = await import('../src/shared/quests/questGraph')
+  const { input, zimel, npcs: fixtureNpcs } = await import('./questsGraphFixtures.mts')
+  const g = buildQuestGraph(input([zimel]))
+  const zoneOf = (key: string): string | undefined => {
+    const n = g.byKey.get(key)
+    return n === undefined ? undefined : questStepZone(n, fixtureNpcs)
+  }
+  const r = questPlanHere(g, 'Highpass Hold', fixtureNpcs)
+  assert.ok(r.shown > 0 && r.shown < g.nodes.length, 'some of Zimel\'s steps are in Highpass Hold, not all')
+  for (const n of r.graph.nodes) assert.ok(questZoneHere(zoneOf(n.key) ?? '', 'Highpass Hold'), n.key)
+  for (const k of r.graph.roots) assert.deepEqual(r.graph.byKey.get(k)?.parents, [], 'every kept step the list can reach')
+  assert.equal(questTree(r.graph).length, r.graph.roots.length)
+  assert.equal(questPlanHere(g, 'The Overthere', fixtureNpcs).shown, 0)
+  assert.equal(questPlanHereEmpty('The Overthere', undefined, false), 'Nothing to do in The Overthere for this quest.')
+  assert.equal(questPlanHereEmpty('The Overthere', 'Highpass Hold', true), 'Nothing to do in The Overthere for your plan. Nearest: Highpass Hold.')
+})
