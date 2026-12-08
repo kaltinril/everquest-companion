@@ -5,8 +5,7 @@
 // Here, not in the renderer: order, filter and the "next" mark are domain logic
 // (eqc/no-domain-munging), and tests/tradeskillBook.test.mts runs them on the committed data.
 
-import { sourceItemKey, type ItemSource } from './itemSources'
-import { mobOutOfEra } from './mobEra'
+import { itemSourceOutOfEra, sourceItemKey, type ItemSource } from './itemSources'
 import { eraVerdict, type EraDerivation } from './planner/era'
 import { ownedCount, ownershipRowsFor, type OwnershipIndex } from './planner/ownership'
 import type { SkillRow } from './skills'
@@ -396,7 +395,7 @@ export interface MaterialDrops {
 
 /** The data build's verdict on the mob (the player's log over it), or every stated zone a later expansion. */
 function sourceOutOfEra(source: ItemSource): boolean {
-  if (mobOutOfEra({ name: source.mob, page: source.mobPage, outOfEra: source.outOfEra })) return true
+  if (itemSourceOutOfEra(source)) return true
   return eraVerdict(source.zones) === 'out-of-era'
 }
 

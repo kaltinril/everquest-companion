@@ -61,9 +61,9 @@ function fromTable<T>(kind: QuestItemSourceKind | undefined, t: { quests: T; wor
 
 // ---- items: pack -------------------------------------------------------------------------------
 
-/** `[kind, from, zone, level, loc, detail, outOfEra, witness]`. */
+/** `[kind, from, zone, level, loc, detail, outOfEra, witness, eraTag]`. */
 function packRow(r: QuestItemSourceRow, t: ItemTables): Cell[] {
-  return trimmed([SOURCE.id(r.kind), fromTable(r.kind, t).id(r.from), t.zones.id(r.zone), t.words.id(r.level), packLoc(r.loc), t.words.id(r.detail), r.outOfEra ? 1 : 0, WITNESS.id(r.witness)])
+  return trimmed([SOURCE.id(r.kind), fromTable(r.kind, t).id(r.from), t.zones.id(r.zone), t.words.id(r.level), packLoc(r.loc), t.words.id(r.detail), r.outOfEra ? 1 : 0, WITNESS.id(r.witness), t.words.id(r.eraTag)])
 }
 
 /** `[tradeskill, container, trivial, ingredients]`. */
@@ -104,7 +104,8 @@ function unpackRow(c: Cell, n: ItemNames): QuestItemSourceRow {
     ['loc', unpackLoc(r[4])],
     ['detail', nameOf(n.words, r[5])],
     ['outOfEra', r[6] === 1 ? true : undefined],
-    ['witness', WITNESS.word(r[7])]
+    ['witness', WITNESS.word(r[7])],
+    ['eraTag', nameOf(n.words, r[8])]
   ])
 }
 

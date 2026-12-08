@@ -12,6 +12,7 @@ import { zoneEntryFor } from '../zones'
 import { questConfirmedDrops } from './questDropWitness'
 import type { QuestGraphNode, QuestNodeHow } from './questGraphTypes'
 import type { QuestItemInfo, QuestItemSourceKind, QuestItemSourceRow, QuestNpcIndex } from './types'
+import { questRankRows, questRowOutOfEra } from './questSourceEra'
 
 export interface ZonePick {
   zone: string
@@ -41,7 +42,7 @@ function ownZone(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
 }
 
 function rowsOf(info: QuestItemInfo, kind: QuestItemSourceKind): QuestItemSourceRow[] {
-  return info.sources.filter((s) => s.kind === kind && !s.outOfEra)
+  return questRankRows(info.sources.filter((s) => s.kind === kind && !questRowOutOfEra(s)))
 }
 
 /** Every row of the kind is listed (the capped rows are the whole story). */

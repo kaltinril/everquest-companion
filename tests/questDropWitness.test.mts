@@ -79,7 +79,8 @@ test('one rule: the confirmed in-era dropper first, a confirmed out-of-era one o
   assert.equal(itemZone(info, new Set())?.from, 'sure but old')
   const inEra: QuestItemInfo = { sources: [row('page only', 'itemPage'), row('sure', 'both'), row('sure but old', 'both', true)] }
   assert.deepEqual(questConfirmedDrops(inEra)?.map((r) => r.from), ['sure'])
-  assert.deepEqual(questListedDrops(inEra).map((r) => r.from), ['page only', 'sure'])
+  // the confirmed dropper before the one-sided one, whatever order the rows came in (re-ranked at today's era)
+  assert.deepEqual(questListedDrops(inEra).map((r) => r.from), ['sure', 'page only'])
   assert.equal(itemZone(inEra, new Set())?.from, 'sure')
   // the confirmed dropper is in one zone, a one-sided one elsewhere: the step still names the confirmed one
   assert.equal(itemZone({ sources: [row('sure', 'both'), row('far', 'itemPage')] }, new Set())?.from, 'sure')

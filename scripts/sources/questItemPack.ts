@@ -30,6 +30,7 @@ import type { ItemCraftRecipe, QuestEntry } from '../../src/shared/types'
 import type { MobEntry } from '../../src/shared/mobTypes'
 import { buildSourceIndex, sourceItemKey, witnessedItemSources } from '../../src/shared/itemSources'
 import { QUEST_ITEM_SOURCE_ORDER } from '../../src/shared/quests/types'
+import { questRankRows } from '../../src/shared/quests/questSourceEra'
 import type { QuestDetailIndex, QuestItemIndex, QuestItemInfo, QuestItemRecipe, QuestItemSourceKind, QuestItemSourceRow, QuestLoc, QuestStep } from '../../src/shared/quests/types'
 import { fromTuple } from './questItemWhere'
 import type { ItemWhereFile, SoldByRow } from './questItemWhere'
@@ -202,13 +203,15 @@ function droppedRows(l: Lookups, name: string, rec: ItemRecord | undefined): Row
   const keys = [...new Set([name, rec?.page, rec?.name, ...(rec?.otherNames ?? [])].flatMap((n) => (n ? [sourceItemKey(n)] : [])))]
   const catalog = keys.flatMap((k) => l.drops.get(k) ?? []).filter((s, i, all) => all.findIndex((o) => o.mob === s.mob && o.mobPage === s.mobPage) === i)
   const merged = witnessedItemSources(catalog, rec?.dropsFrom)
-  const rows = merged.map((s) => row({ kind: 'dropped', from: s.mobPage ?? s.mob, zone: s.zones[0], level: s.levelText, outOfEra: s.outOfEra, witness: s.witness }))
+  const rows = merged.map((s) => row({ kind: 'dropped', from: s.mobPage ?? s.mob, zone: s.zones[0], level: s.levelText, outOfEra: s.outOfEra, eraTag: s.eraTag, witness: s.witness }))
   // In-era mobs first; within each, the droppers both witnesses name (owner, 2026-12-08: a Rhino Hoof "from a thorny
-  // succulent", which only the item page says), then the catalog's own order.
-  const both = (r: QuestItemSourceRow): boolean => r.witness === 'both'
-  const ranked = (era: Rows): Rows => [...era.filter(both), ...era.filter((r) => !both(r))]
-  return [...ranked(rows.filter((r) => !r.outOfEra)), ...ranked(rows.filter((r) => r.outOfEra))]
+  // succulent", which only the item page says), then the catalog's own order. The build era's flag: readers re-rank at
+  // today's era with the same function (questSourceEra.ts).
+  return questRankRows(rows, buildFlag)
 }
+
+/** The data build's own verdict, raw: the pack never reads the clock (the readers lift it, questSourceEra.ts). */
+const buildFlag = (r: QuestItemSourceRow): boolean => r.outOfEra === true
 
 function vendorRow(l: Lookups, v: SoldByRow): QuestItemSourceRow {
   const mob = l.mobByKey.get(titleKey(v.vendor))
@@ -218,7 +221,8 @@ function vendorRow(l: Lookups, v: SoldByRow): QuestItemSourceRow {
     zone: v.zone ?? mob?.zones?.[0],
     loc: v.loc ?? locOfMob(mob),
     detail: v.area,
-    outOfEra: mob?.outOfEra
+    outOfEra: mob?.outOfEra,
+    eraTag: mob?.outOfEra === true ? mob.eraTag : undefined
   })
 }
 
@@ -234,7 +238,7 @@ function purchasedRows(l: Lookups, name: string, rec: ItemRecord | undefined): R
     seen.add(key)
     rows.push(vendorRow(l, v))
   }
-  return [...rows.filter((r) => !r.outOfEra), ...rows.filter((r) => r.outOfEra)]
+  return questRankRows(rows, buildFlag)
 }
 
 function craftedRows(rec: ItemRecord | undefined): Rows {

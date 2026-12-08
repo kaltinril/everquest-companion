@@ -40,6 +40,7 @@
 // catalog folds, the tests hand in synthetic ones.
 
 import type { GearRow } from './gear'
+import { itemSourceOutOfEra, type ItemSource } from '../itemSources'
 import { maxCharacterLevel } from './statCaps'
 import { statedLevel } from './zoneLevels'
 
@@ -75,15 +76,12 @@ export interface LevelLookups {
 export type ObtainableRow = Pick<GearRow, 'key' | 'dropLevels' | 'dropZones' | 'playerCrafted'>
 
 /** A mob-catalog drop witness, as `itemSources.ItemSource` carries it. */
-export interface CatalogDrop {
-  levelText?: string
-  zones: readonly string[]
-  outOfEra?: true
-}
+export type CatalogDrop = Pick<ItemSource, 'mob' | 'mobPage' | 'levelText' | 'outOfEra' | 'eraTag'> & { zones: readonly string[] }
 
-/** A required item's mob-catalog witnesses as drop columns (out-of-era mobs left out under `eraOnly`); undefined when none. */
+/** A required item's mob-catalog witnesses as drop columns (out-of-era mobs left out under `eraOnly`: the build's flag
+ *  with its banner re-read, `itemSourceOutOfEra`); undefined when none. */
 export function catalogDrops(sources: readonly CatalogDrop[], eraOnly: boolean): ObtainableDrops | undefined {
-  const kept = sources.filter((s) => !eraOnly || s.outOfEra !== true)
+  const kept = sources.filter((s) => !eraOnly || !itemSourceOutOfEra(s))
   if (kept.length === 0) return undefined
   return { dropLevels: kept.map((s) => s.levelText ?? ''), dropZones: [...new Set(kept.flatMap((s) => s.zones))] }
 }
