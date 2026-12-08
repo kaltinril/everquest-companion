@@ -6,7 +6,8 @@
 
 import type { JSX, ReactNode } from 'react'
 import { Box, ButtonBase, Link, Typography, type SxProps, type Theme } from '@mui/material'
-import type { QuestItemInfo } from '@shared/quests/types'
+import type { QuestItemInfo, QuestItemSourceRow } from '@shared/quests/types'
+import { questWitnessNote, questWitnessTitle } from '@shared/quests/questDropWitness'
 import { questItemCardName, questItemShownName } from '@shared/quests/questItemCard'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/quests/questItemTags'
@@ -206,6 +207,18 @@ function ItemButton({ name, count, info, fromThisQuest = false, onOpen, hide }: 
 }
 
 /** A name that opens something (an NPC, a zone, a quest); plain text when there is nothing to open. */
+/** " · listed only on the item page": a dropper only one wiki page names (questDropWitness.ts), its tooltip saying what
+ *  disagrees. Nothing for a confirmed or an unchallenged row. */
+export function WitnessNote({ row }: { row: Pick<QuestItemSourceRow, 'witness'> }): JSX.Element | null {
+  const note = questWitnessNote(row)
+  if (note === undefined) return null
+  return (
+    <Box component="span" data-testid="quest-source-witness" title={questWitnessTitle(row)} sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
+      {` · ${note}`}
+    </Box>
+  )
+}
+
 export function NameLink({ text, onOpen }: { text: string; onOpen?: () => void }): JSX.Element {
   if (onOpen === undefined) return <>{text}</>
   return <CellLink text={text} onOpen={onOpen} />

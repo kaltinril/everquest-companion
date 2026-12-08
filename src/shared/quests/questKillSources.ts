@@ -10,6 +10,7 @@
 // `QUEST_SOURCES_MAX`, then "+N more sources" on the item's card, which lists them all (no second list).
 
 import type { QuestGraphNode } from './questGraphTypes'
+import { questListedDrops, questOneSided, questWitnessNote } from './questDropWitness'
 import { zoneDisplay } from './questZone'
 import type { QuestItemIndex, QuestItemInfo, QuestItemSourceRow, QuestLoc, QuestNpcIndex } from './types'
 
@@ -24,6 +25,8 @@ export interface QuestDropSource {
   loc?: QuestLoc
   /** the step's NPC, or a mob its line names */
   named: boolean
+  /** a dropper only one wiki page names (questDropWitness.ts): listed, marked, after the confirmed ones */
+  witness?: QuestItemSourceRow['witness']
 }
 
 export interface QuestKillSources {
@@ -42,14 +45,16 @@ export function levelMid(text: string | undefined): number {
   return m[2] === undefined ? Number(m[1]) : (Number(m[1]) + Number(m[2])) / 2
 }
 
-/** The order the other droppers fill the list in: the step's zone first, then the closest level, then by name. */
+/** The order the other droppers fill the list in: one-sided droppers last (questDropWitness.ts), the step's zone first,
+ *  then the closest level, then by name. */
 function nearest(zone: string | undefined, level: number): (a: QuestDropSource, b: QuestDropSource) => number {
   const away = (s: QuestDropSource): number => {
     const d = Math.abs(levelMid(s.level) - level)
     return Number.isNaN(d) ? Infinity : d
   }
   const here = (s: QuestDropSource): number => (zone !== undefined && s.zone === zone ? 0 : 1)
-  return (a, b) => here(a) - here(b) || away(a) - away(b) || a.name.localeCompare(b.name)
+  const doubt = (s: QuestDropSource): number => (questOneSided(s) ? 1 : 0)
+  return (a, b) => doubt(a) - doubt(b) || here(a) - here(b) || away(a) - away(b) || a.name.localeCompare(b.name)
 }
 
 type KillNode = Pick<QuestGraphNode, 'kind' | 'item' | 'yields' | 'npc' | 'zone' | 'text'>
@@ -66,6 +71,7 @@ function rowSources(n: KillNode, rows: readonly QuestItemSourceRow[]): QuestDrop
       ...(zone === undefined ? {} : { zone }),
       ...(r.level === undefined ? {} : { level: r.level }),
       ...(r.loc === undefined ? {} : { loc: r.loc }),
+      ...(questOneSided(r) ? { witness: r.witness } : {}),
       named: lower(name) === npc || said.includes(lower(name))
     }
   })
@@ -88,7 +94,7 @@ function ordered(n: KillNode, all: readonly QuestDropSource[], own: readonly Que
 export function questKillSources(n: KillNode, items: QuestItemIndex, npcs: QuestNpcIndex): QuestKillSources | undefined {
   const info = n.kind === 'kill' && n.item !== undefined && (n.yields?.length ?? 0) <= 1 ? items[n.item] : undefined
   if (info === undefined) return undefined
-  const rows = info.sources.filter((s) => s.kind === 'dropped' && s.from !== undefined && !s.outOfEra)
+  const rows = questListedDrops(info).filter((s) => s.from !== undefined)
   const all = rowSources(n, rows)
   const own = n.npc !== undefined && !all.some((s) => lower(s.name) === lower(n.npc ?? '')) ? [stepNpc(n.npc, n.zone, npcs)] : []
   const total = Math.max(info.counts?.dropped ?? 0, rows.length) + own.length
@@ -112,9 +118,10 @@ export function questSourcesRest(s: QuestKillSources): number {
   return Math.max(0, s.total - s.shown.length)
 }
 
-/** One dropper as the hover and the panel say it: "A Magician (Najena, L17-19)". */
+/** One dropper as the hover and the panel say it: "A Magician (Najena, L17-19)", "a thorny succulent (The Overthere,
+ *  listed only on the item page)". */
 export function questSourceWords(s: QuestDropSource): string {
-  const where = [s.zone, s.level === undefined ? undefined : 'L' + s.level].filter((x) => x !== undefined && x !== '')
+  const where = [s.zone, s.level === undefined ? undefined : 'L' + s.level, questWitnessNote(s)].filter((x) => x !== undefined && x !== '')
   return where.length === 0 ? s.name : `${s.name} (${where.join(', ')})`
 }
 
@@ -144,7 +151,7 @@ export function questGetSources(n: GetNode, items: QuestItemIndex): { title: 'So
   const info = n.kind === 'item' && n.item !== undefined ? items[n.item] : undefined
   const kind = info === undefined ? undefined : getKind(n, info)
   if (info === undefined || kind === undefined) return undefined
-  const rows = info.sources.filter((s) => s.kind === kind && s.from !== undefined && !s.outOfEra)
+  const rows = (kind === 'dropped' ? questListedDrops(info) : info.sources.filter((s) => s.kind === kind && !s.outOfEra)).filter((s) => s.from !== undefined)
   if (rows.length === 0) return undefined
   const shown = ownFirst(n, rowSources({ kind: 'kill', ...(n.from === undefined ? {} : { npc: n.from }) }, rows)).slice(0, QUEST_SOURCES_MAX)
   return { title: kind === 'purchased' ? 'Sold by' : 'Dropped by', sources: { shown, total: Math.max(info.counts?.[kind] ?? 0, rows.length) } }

@@ -9,6 +9,7 @@
 // one resolves.
 
 import { zoneEntryFor } from '../zones'
+import { questConfirmedDrops } from './questDropWitness'
 import type { QuestGraphNode, QuestNodeHow } from './questGraphTypes'
 import type { QuestItemInfo, QuestItemSourceKind, QuestItemSourceRow, QuestNpcIndex } from './types'
 
@@ -48,6 +49,14 @@ const complete = (info: QuestItemInfo, kind: QuestItemSourceKind, rows: QuestIte
   (info.counts?.[kind] ?? rows.length) <= rows.length
 
 function singleZone(info: QuestItemInfo, kind: QuestItemSourceKind): ZonePick | undefined {
+  if (kind === 'dropped') {
+    // A confirmed dropper (both witnesses name it) is the step's; a one-sided one never is while one exists (questDropWitness.ts).
+    const sure = questConfirmedDrops(info)
+    const zones = new Set(sure?.map((r) => zoneDisplay(r.zone)))
+    const zone = zoneDisplay(sure?.[0]?.zone)
+    const whole = complete(info, kind, info.sources.filter((r) => r.kind === kind))
+    if (sure !== undefined) return zone && zones.size === 1 && whole ? { zone, how: 'Loot', from: sure[0].from } : undefined
+  }
   const rows = rowsOf(info, kind)
   const zones = new Set(rows.map((r) => zoneDisplay(r.zone)))
   const zone = zoneDisplay(rows[0]?.zone)

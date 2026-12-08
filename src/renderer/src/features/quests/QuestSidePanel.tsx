@@ -36,7 +36,7 @@ import { useTravelEra } from '../maps/useMapData'
 import { useQuestStepView } from './questStepContext'
 import { questNpcPin } from './questNpcPin'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
-import { ItemTag, NameLink, QuestViewOnWiki } from './questUi'
+import { ItemTag, NameLink, QuestViewOnWiki, WitnessNote } from './questUi'
 import { DockModeButtons, DockPanel } from '../../lib/DockPanel'
 import { setQuestDock, useQuestViewPrefs } from './questViewPrefs'
 import type { QuestDockKind } from '@shared/quests/questViewPrefs'
@@ -116,6 +116,7 @@ function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: Ques
         </>
       )}
       <SourceExtra row={row} />
+      <WitnessNote row={row} />
       {row.outOfEra === true && <Box component="span" sx={dim}> · out of era</Box>}
     </Box>
   )

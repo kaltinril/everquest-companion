@@ -14,7 +14,7 @@ import { CopyLoc } from '../../components/CopyLoc'
 import type { QuestTabData } from './questData'
 import { QuestItemCardOn } from './QuestItemText'
 import type { QuestLinks } from './questPlaces'
-import { NameLink, QuestWikiLink } from './questUi'
+import { NameLink, QuestWikiLink, WitnessNote } from './questUi'
 
 const dim = { color: 'text.secondary' }
 
@@ -65,6 +65,7 @@ export function QuestDropSources({ n, sources, data, links }: { n: QuestGraphNod
               </>
             )}
             {s.level !== undefined && <Box component="span" sx={dim}>{` · L${s.level}`}</Box>}
+            <WitnessNote row={s} />
             {s.name === n.npc ? <NpcLoc npc={s.name} zone={zone} data={data} /> : s.loc !== undefined && <RowLoc name={s.name} zone={zone} at={s.loc} />}
           </Box>
         )

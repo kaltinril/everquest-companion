@@ -11,6 +11,7 @@ import type { ConsiderFaction } from '../considerFaction'
 import type { QuestReadRow } from '../questReads'
 import type { NpcTalkRow } from '../npcTalk'
 import type { WhereIndex } from '../outputs/heldWhere'
+import type { DropWitness } from '../itemSources'
 
 /** A position as the wiki writes it, in the game's `/loc` order (y, x). */
 export interface QuestLoc {
@@ -214,6 +215,11 @@ export interface QuestItemSourceRow {
   detail?: string
   /** the row is out of the current data era (`MobEntry.outOfEra`) */
   outOfEra?: true
+  /** a drop row's witnesses (shared/itemSources.ts `DropWitness`): `both` (the item page names the mob AND the
+   *  mob page's loot lists the item: a confirmed dropper), or one side only. Absent: the item page names no
+   *  dropper at all, so nothing disagrees (owner, 2026-12-08: "WHY DOES IT SAY A RHINO HOOF DROPS FROM A
+   *  SUCCULENT?") */
+  witness?: DropWitness
 }
 
 export interface QuestItemRecipe {
