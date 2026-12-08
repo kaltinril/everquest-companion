@@ -1,10 +1,12 @@
 // THE ITEM WINDOW FIX OF THE RULERS OF KUNARK PATCH (2026-12-08 notes, Item Display window: "Fixed ...
 // upgraded stats showing one point low"; plans/2026-12-08-patch-check.md, Q3). The +N rule for a primary
-// stat over ten (itemUpgrade.ts `scalePrimary`) was read off the old windows as a floor; from KUNARK_LAUNCH
-// it rounds (owner, 2026-12-07: "not incorrect data today"), and a +N window is worked back with the
-// rounded rule. The other reading (a ceiling; DMG and Backstab rounding) is named beside the +0 offer, and
-// the page compare forgives exactly the one-point gaps it explains. Before launch nothing changes. Unit
-// tests stand on TEST_DAY (2026-11-28) unless they set a day.
+// stat over ten (itemUpgrade.ts `scalePrimary`) was read off the old windows as a floor on a straight line;
+// from KUNARK_LAUNCH it is the floor on the merge curve, log2(totalProgression), read off the owner's
+// post-launch windows (itemUpgrade.test.mts, "AFTER THE KUNARK PATCH"), so a whole tier reads as before and
+// a partial tier can read higher (owner, 2026-12-07: "not incorrect data today"). A +N window is worked back
+// with the same rule. DMG and Backstab are not re-measured: their other reading (rounding) is named beside
+// the +0 offer, and the page compare forgives exactly the one-point gaps it explains. Before launch nothing
+// changes. Unit tests stand on TEST_DAY (2026-11-28) unless they set a day.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -40,7 +42,7 @@ const GAUNTLETS = parseStatsBlock(['Slot: HANDS<br>', 'AC: 17<br>', 'HP: +130 MA
 const ROBE = parseStatsBlock(['Slot: CHEST<br>', 'AC: 13<br>', 'STA: +14 INT: +13 DEX: +9 CHA: +12<br>', 'SV FIRE: +10 SV MAGIC: +10<br>', 'Size: SMALL WT: 2.0<br>'].join('\n'))
 const THELVORN = parseStatsBlock(['Slot: PRIMARY<br>', 'Skill: 1H Slashing  Atk Delay: 26<br>', 'DMG: 20<br>', 'WIS: +15<br>', 'Size: MEDIUM WT: 3.0<br>'].join('\n'))
 
-/** Every measured number at its window's state: [label, the window (floor), from launch (rounded)]. */
+/** Every measured number at its window's state (the old windows; whole tiers, and Thelvorn at 2 3/4). */
 function measured(): [string, string | number | undefined, string | number | undefined][] {
   const g = scaleStatBlock(GAUNTLETS, at(1, 0))
   const r = scaleStatBlock(ROBE, at(5, 0))
@@ -72,10 +74,10 @@ test('before launch every measured window reads as it did (the floor), up to the
   assert.deepEqual(on(DEC_8_MIDNIGHT, () => measured().map(([, v]) => v)), want, 'local midnight Dec 8')
 })
 
-test('from launch a stat over ten rounds: each window that showed one point low gains it, the exact ones stay', () => {
-  // floor -> round: 18.7 -> 19, 104.5 -> 105, 19.5 -> 20; 19.125 stays 19; whole numbers, +1-a-tier stats,
-  // DMG (its own rule), weight and delay do not move.
-  const want = [19, '+143', '+105', '+105', '3.2', 20, '+21', '+20', '+14', '+18', '+15', '1.1', '+19', 25, '2.3', 26]
+test('from launch the old windows read the same: a whole tier still floors, and Thelvorn WIS on the curve is 19.2', () => {
+  // 18.7 stays 18, 104.5 stays 104, 19.5 stays 19 (Seahorse Scale Cloak's 45.5 reads 45 after the patch);
+  // Thelvorn WIS 15 at 2 3/4 is 15 + 1.5 * log2(7) = 19.2, 19 as before.
+  const want = [18, '+143', '+104', '+104', '3.2', 19, '+21', '+19', '+14', '+18', '+15', '1.1', '+19', 25, '2.3', 26]
   assert.deepEqual(on(LAUNCH, () => measured().map(([, v]) => v)), want, '14:00 UTC Dec 8')
   assert.deepEqual(on(DEC_9, () => measured().map(([, v]) => v)), want, 'Dec 9')
 })
@@ -94,16 +96,18 @@ test('nothing but a primary stat over ten moves at launch: small stats, penaltie
   }
 })
 
-test('before launch the rule over ten is the floor at every state; from launch the rounding, never more than one apart', () => {
+test('the rule over ten is a floor at every state: the straight line before launch, the merge curve from launch', () => {
   for (let full = 0; full <= 10; full++) {
     for (let fraction = 0; fraction < (full === 0 || full === 10 ? 1 : 2 ** full); fraction++) {
       const s = at(full, fraction)
-      const e = full + fraction / 2 ** full
+      const line = full + fraction / 2 ** full
+      const curve = Math.log2(2 ** full + fraction)
       for (let b = 11; b <= 300; b += 1) {
-        const exact = b + (b * e) / 10
-        assert.equal(on(DEC_7_LATE, () => scalePrimary(b, s)), Math.floor(exact), `${b} at ${full}/${fraction} before`)
-        const after = on(DEC_9, () => scalePrimary(b, s))
-        assert.ok(after - Math.floor(exact) === (exact - Math.floor(exact) >= 0.5 ? 1 : 0), `${b} at ${full}/${fraction} after`)
+        const before = on(DEC_7_LATE, () => scalePrimary(b, s))
+        assert.equal(before, Math.floor(b + (b * line) / 10), `${b} at ${full}/${fraction} before`)
+        // a whole tier does not move: log2(2^full) is the tier
+        assert.equal(on(DEC_9, () => scalePrimary(b, s)), Math.floor(b + (b * (fraction === 0 ? full : curve)) / 10), `${b} at ${full}/${fraction} after`)
+        assert.ok(on(DEC_9, () => scalePrimary(b, s)) >= before, `${b} at ${full}/${fraction}: the fix only raises`)
       }
     }
   }
@@ -126,13 +130,14 @@ test('from launch the round trip holds: every base over ten at every state scale
   })
 })
 
-test('the measured windows as the fixed game should show them work back to their pages from launch', () => {
+test("the owner's post-launch windows work back to their pages from launch", () => {
   on(DEC_9, () => {
-    const g = delevel('AC: 19<br>\nHP: +143 MANA: +105 END: +105<br>\nSV VOID: +1<br>\nWT: 3.2<br>', 1, 0)
-    assert.equal(g.block, 'AC: 17<br>\nHP: +130 MANA: +95 END: +95<br>\nWT: 3.5<br>')
-    assert.deepEqual(g.oneLower, [], 'every one of them is .5 or more, or whole: a ceiling reads the same')
-    const r = delevel('AC: 20<br>\nSTA: +21 INT: +20 DEX: +14 CHA: +18<br>', 5, 0)
-    assert.equal(r.block, 'AC: 13<br>\nSTA: +14 INT: +13 DEX: +9 CHA: +12<br>')
+    // Bloodsoaked Gauntlets +8 at 79/256 and Seahorse Scale Cloak +3 at 0/8 (itemUpgrade.test.mts).
+    const g = delevel('AC: 31<br>\nHP: +239 MANA: +174 END: +174<br>\nSV VOID: +8<br>', 8, 79)
+    assert.equal(g.block, 'AC: 17<br>\nHP: +130 MANA: +95 END: +95<br>')
+    assert.deepEqual(g.oneLower, [], 'a primary stat has no other reading now')
+    const c = delevel('AC: 11<br>\nDEX: +9<br>\nSV COLD: +45<br>\nSV VOID: +3<br>', 3, 0)
+    assert.equal(c.block, 'AC: 8<br>\nDEX: +6<br>\nSV COLD: +35<br>')
     assert.equal(delevel('WIS: +19<br>\nDMG: 25<br>', 2, 3).block, 'WIS: +15<br>\nDMG: 20<br>')
   })
   // Before launch the old windows' numbers still work back (unchanged).
@@ -141,10 +146,9 @@ test('the measured windows as the fixed game should show them work back to their
 
 test('the other reading names the numbers it would take one lower, and only those', () => {
   on(DEC_9, () => {
-    // 12 at +1 is 13.2: rounding 13, a ceiling 14. A window 14 works back to 13; the ceiling says 12.
-    assert.equal(otherReading('STR', 12, at(1)), 14)
-    assert.deepEqual(delevel('STR: +14<br>', 1, 0).oneLower, ['STR'])
-    // 15 at +2 is 18 exactly: every reading agrees, so a window 19 is 16 at +0 and nothing else.
+    // A primary stat is settled (the post-launch windows): no other reading, nothing named.
+    assert.equal(otherReading('STR', 12, at(1)), undefined)
+    assert.deepEqual(delevel('STR: +14<br>', 1, 0).oneLower, [])
     assert.deepEqual(delevel('STR: +19<br>', 2, 0).oneLower, [])
     // DMG 20 at 2 3/4 is 25.5: the floor 25, rounding 26. A window 26 works back to 21; rounding says 20.
     assert.equal(otherReading('DMG', 20, at(2, 3)), 26)
@@ -166,13 +170,13 @@ test('a +N window read before launch is as it was: no fix note, no one-lower lis
   })
 })
 
-test('a +N window read from launch is worked back with the rounded rule, and names what the other reading lowers', () => {
+test('a whole-tier +N window read from launch works back as before, and names no stat over ten', () => {
   on(DEC_9, () => {
     const r = readItemWindow(GAUNTLETS_WINDOW)
-    // STA 17 at +1: 15 (16.5 rounds to 17); the floor would have said 16. STR 14: 13, or 12 by a ceiling.
-    assert.ok(r.baseStatsblock?.includes('STR: +13  STA: +15<br>'), r.baseStatsblock)
-    assert.deepEqual(r.oneLower, ['STR'])
-    assert.equal(r.checks?.[1], windowFixNote(['STR']))
+    // STA 17 at +1: 16 (17.6 floors to 17); STR 14: 13. A whole tier floors before and after the patch.
+    assert.ok(r.baseStatsblock?.includes('STR: +13  STA: +16<br>'), r.baseStatsblock)
+    assert.equal(r.oneLower, undefined)
+    assert.ok(!(r.checks ?? []).some((c) => c === windowFixNote(['STR'])))
     const plain = readItemWindow(['Test Gauntlets', 'Magic', 'Class: ALL', 'Race: ALL', 'Strength: 12'])
     assert.equal(plain.oneLower, undefined, 'a +0 window is not touched')
   })
