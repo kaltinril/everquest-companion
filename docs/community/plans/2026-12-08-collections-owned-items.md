@@ -1,9 +1,13 @@
 # Collections: items in the collection still count as owned (2026-12-08)
 
-Status (2026-12-08): plan written; S0 built (the "move it in" hint and the key ring place, branch
-`collections-owned-1208`). The page-done state is on `main_community`. S1 built (branch
-`collections-show-completed`). Requirements: `requirements/collections.md`
-(goals 1, 2) and `requirements/owned-items.md` (goals 3, 4).
+Status (2026-12-08): plan written; S0 built (the "move it in" hint and the key ring place). The
+page-done state is on `main_community`. S1 built (Show completed). S2 built in the renderer, not main:
+`collectedItems` (view.ts) -> `withCollection` (`shared/owned.ts`) inside `useGearOwnership`, so every
+reader of that hook gets `collection` rows; `useCollections` reads the same payload; one wording helper
+`ownedNote`. S4 built for Pets (`collectionCarryRows` lane, From "In collection", Do "Take it out of the
+collection window"). Plan's equip advisory says it too. Left: BiS / Gear take-out words, Gaps
+screenshot wording, S3 (path B), `gapsCharacters` (other characters, main), S5 guard test, S6. Main was
+not changed (the aliases branch reworks how main finds the export).
 
 ## Owner decisions (2026-12-08, Rulers of Kunark patch; relayed by the coordinator chat)
 
