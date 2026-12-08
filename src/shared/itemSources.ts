@@ -24,6 +24,7 @@
 import type { ItemDropSource } from './types'
 import type { MobEntry } from './mobTypes'
 import { itemBaseName } from './itemStats'
+import { mobOutOfEra } from './mobEra'
 
 /** One place an item is known to come from. Exactly what the mob page stated, nothing more. */
 export interface ItemSource {
@@ -35,8 +36,17 @@ export interface ItemSource {
   levelText?: string
   /** home zone(s) from the page; `[]` when it stated none ("Various" is a real value, not a gap) */
   zones: string[]
-  /** the catalog row's data-build era verdict (`MobEntry.outOfEra`), copied when it is set */
+  /** the catalog row's data-build era verdict (`MobEntry.outOfEra`), copied when it is set. The BUILD era's mark:
+   *  read it through `itemSourceOutOfEra`, never raw, or Kunark droppers stay out after Dec 8 */
   outOfEra?: true
+  /** the catalog row's banner (`MobEntry.eraTag`), copied with the flag so the runtime lift can re-read it */
+  eraTag?: string
+}
+
+/** Is this source's mob content the server runs today: `mobEra.mobOutOfEra` over the copied flag and banner (the
+ *  player's log over both; the lift never flags an unflagged row). */
+export function itemSourceOutOfEra(s: Pick<ItemSource, 'mob' | 'mobPage' | 'outOfEra' | 'eraTag'>): boolean {
+  return mobOutOfEra({ name: s.mob, page: s.mobPage, outOfEra: s.outOfEra, eraTag: s.eraTag })
 }
 
 export type SourceIndex = ReadonlyMap<string, ItemSource[]>
@@ -67,7 +77,10 @@ export function buildSourceIndex(mobs: readonly MobEntry[]): Map<string, ItemSou
     const source: ItemSource = { mob: mob.name, zones: mob.zones ?? [] }
     if (mob.page) source.mobPage = mob.page
     if (mob.level) source.levelText = mob.level
-    if (mob.outOfEra === true) source.outOfEra = true
+    if (mob.outOfEra === true) {
+      source.outOfEra = true
+      if (mob.eraTag !== undefined) source.eraTag = mob.eraTag
+    }
     for (const drop of mob.drops) {
       const key = sourceItemKey(drop)
       if (key === '') continue

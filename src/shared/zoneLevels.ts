@@ -46,7 +46,7 @@ export interface ZoneLevelBand {
 }
 
 /** The mob counts on a Maps surface: the era switch is off, or the mob is in era. */
-export function mobCountsInEra(mob: Pick<MobEntry, 'outOfEra' | 'name' | 'page'>, eraOnly: boolean): boolean {
+export function mobCountsInEra(mob: Pick<MobEntry, 'outOfEra' | 'name' | 'page' | 'eraTag'>, eraOnly: boolean): boolean {
   return !eraOnly || !mobOutOfEra(mob)
 }
 

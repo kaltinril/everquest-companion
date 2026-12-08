@@ -36,6 +36,7 @@ import { questGivers } from './questPageView'
 import { questSameNpc, questSpawnSays } from './questSpawn'
 import { zoneDisplay } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
+import { questRowOutOfEra } from './questSourceEra'
 
 /** Which of the six sources gave the spot (see the header). */
 export type QuestWayFrom = 'step' | 'giver' | 'npc' | 'spawner' | 'source' | 'log'
@@ -123,7 +124,7 @@ function itemWay(n: QuestGraphNode, zone: string | undefined, d: QuestWayData): 
   const byNpc = from === undefined ? undefined : npcWay(from, zone, n, d)
   if (byNpc !== undefined) return byNpc
   const rows = (n.item === undefined ? undefined : d.items[n.item])?.sources ?? []
-  const stated = rows.filter((r) => r.outOfEra !== true && r.loc !== undefined && (zone === undefined || r.zone === undefined || zoneDisplay(r.zone) === zoneDisplay(zone)))
+  const stated = rows.filter((r) => !questRowOutOfEra(r) && r.loc !== undefined && (zone === undefined || r.zone === undefined || zoneDisplay(r.zone) === zoneDisplay(zone)))
   const row = from !== undefined ? stated.find((r) => r.from === from) : stated.length === 1 ? stated[0] : undefined
   return row === undefined ? undefined : wayOf(row.from ?? n.item, row.loc, 'source')
 }

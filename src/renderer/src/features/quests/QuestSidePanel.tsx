@@ -21,6 +21,7 @@ import { type JSX, type ReactNode, type RefObject, useEffect, useRef } from 'rea
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { formatQuestLoc, questItemSourceGroups, questLocNumbers, type QuestSourceGroup } from '@shared/quests/questPageView'
+import { questRowOutOfEra } from '@shared/quests/questSourceEra'
 import { CopyLoc } from '../../components/CopyLoc'
 import { questItemTags } from '@shared/quests/questItemTags'
 import { questItemShownName } from '@shared/quests/questItemCard'
@@ -106,8 +107,9 @@ function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: Ques
   let name: ReactNode = from ?? '?'
   if (from !== undefined && kind === 'questReward') name = <QuestName page={from} p={p} />
   else if (from !== undefined && (kind === 'dropped' || kind === 'purchased')) name = <NameLink text={from} onOpen={() => p.links.onOpenNpc(from)} />
+  const out = questRowOutOfEra(row)
   return (
-    <Box component="li" sx={{ opacity: row.outOfEra === true ? 0.6 : 1 }}>
+    <Box component="li" sx={{ opacity: out ? 0.6 : 1 }}>
       {name}
       {row.zone !== undefined && (
         <>
@@ -117,7 +119,7 @@ function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: Ques
       )}
       <SourceExtra row={row} />
       <WitnessNote row={row} />
-      {row.outOfEra === true && <Box component="span" sx={dim}> · out of era</Box>}
+      {out && <Box component="span" sx={dim}> · out of era</Box>}
     </Box>
   )
 }

@@ -13,6 +13,7 @@ import type { QuestGraphNode } from './questGraphTypes'
 import { questListedDrops, questOneSided, questWitnessNote } from './questDropWitness'
 import { zoneDisplay } from './questZone'
 import type { QuestItemIndex, QuestItemInfo, QuestItemSourceRow, QuestLoc, QuestNpcIndex } from './types'
+import { questRowOutOfEra } from './questSourceEra'
 
 /** Most droppers a side panel or a hover lists. */
 export const QUEST_SOURCES_MAX = 5
@@ -151,7 +152,7 @@ export function questGetSources(n: GetNode, items: QuestItemIndex): { title: 'So
   const info = n.kind === 'item' && n.item !== undefined ? items[n.item] : undefined
   const kind = info === undefined ? undefined : getKind(n, info)
   if (info === undefined || kind === undefined) return undefined
-  const rows = (kind === 'dropped' ? questListedDrops(info) : info.sources.filter((s) => s.kind === kind && !s.outOfEra)).filter((s) => s.from !== undefined)
+  const rows = (kind === 'dropped' ? questListedDrops(info) : info.sources.filter((s) => s.kind === kind && !questRowOutOfEra(s))).filter((s) => s.from !== undefined)
   if (rows.length === 0) return undefined
   const shown = ownFirst(n, rowSources({ kind: 'kill', ...(n.from === undefined ? {} : { npc: n.from }) }, rows)).slice(0, QUEST_SOURCES_MAX)
   return { title: kind === 'purchased' ? 'Sold by' : 'Dropped by', sources: { shown, total: Math.max(info.counts?.[kind] ?? 0, rows.length) } }

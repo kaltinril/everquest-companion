@@ -14,6 +14,7 @@
 import { zoneEntryFor } from '../zones'
 import type { QuestEntry } from '../types'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex, QuestStep } from './types'
+import { questRowOutOfEra } from './questSourceEra'
 
 const identities = new Map<string, string>()
 
@@ -56,7 +57,7 @@ function npcZones(name: string | undefined, npcs: QuestNpcIndex): string[] {
 
 function itemZones(name: string, items: QuestItemIndex): Set<string> {
   const out = new Set<string>()
-  for (const s of items[name]?.sources ?? []) if (s.outOfEra !== true && s.zone !== undefined) out.add(zoneIdentity(s.zone))
+  for (const s of items[name]?.sources ?? []) if (!questRowOutOfEra(s) && s.zone !== undefined) out.add(zoneIdentity(s.zone))
   out.delete('')
   return out
 }

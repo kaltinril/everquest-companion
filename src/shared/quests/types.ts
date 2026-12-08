@@ -213,8 +213,11 @@ export interface QuestItemSourceRow {
   loc?: QuestLoc
   /** price, drop note, trivial: short, as stated */
   detail?: string
-  /** the row is out of the current data era (`MobEntry.outOfEra`) */
+  /** the DATA BUILD's era verdict on the row's mob (`MobEntry.outOfEra`, at `DATA_BUILD_ERA`): read it through
+   *  questSourceEra.ts `questRowOutOfEra`, never raw, or Kunark droppers stay out after Dec 8 */
   outOfEra?: true
+  /** the mob's banner (`MobEntry.eraTag`), carried with the flag so the runtime lift can re-read it */
+  eraTag?: string
   /** a drop row's witnesses (shared/itemSources.ts `DropWitness`): `both` (the item page names the mob AND the
    *  mob page's loot lists the item: a confirmed dropper), or one side only. Absent: the item page names no
    *  dropper at all, so nothing disagrees (owner, 2026-12-08: "WHY DOES IT SAY A RHINO HOOF DROPS FROM A

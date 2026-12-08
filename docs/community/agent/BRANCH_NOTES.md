@@ -19,6 +19,13 @@ where one exists.
 - Scripts never read the clock or a preference: the data build bakes mob `outOfEra` against
   `DATA_BUILD_ERA` ('classic'); `mobOutOfEra` lifts a flagged row at runtime when its own banner no
   longer overrules `currentEra()` (never flags an unflagged row).
+- A row COPIED off a mob carries the mob's banner beside the build flag and is read through the same
+  predicate, never raw (2026-12-08, launch day: Rhino Hoof's A Kunark rhino read out after launch):
+  `itemSources.ts itemSourceOutOfEra` (drop sources, merchant rows, `catalogDrops`),
+  `quests/questSourceEra.ts questRowOutOfEra` (questItems.json rows: `eraTag` packed at tuple slot 8),
+  `soleDroppers` over `mobOutOfEra`. The pack keeps its build-era order; a reader that lists rows
+  re-ranks with `questRankRows` (the builder passes the raw flag). A cache over any of these keys on
+  `eraVersion()` (`gearSupply.ts`, `zoneLootPack.ts`). The pack's per-kind cap (`MAX_ROWS`) cuts at the build era: a Kunark dropper behind 5 classic ones is not in the pack.
 - Unit tests stand on `TEST_DAY` (2026-11-28) under node's test runner, so they read classic. A
   test about the flip calls `setEraClock(() => day)` and restores with `setEraClock(null)`; one that
   sets prefs restores `setExpansionPrefs({ excluded: [] })`. e2e and the app read the real clock.

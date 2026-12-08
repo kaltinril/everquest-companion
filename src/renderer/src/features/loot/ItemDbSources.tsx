@@ -107,8 +107,10 @@ function SourceRow({
   // The mob era predicate reads a row's NAME (and page) to ask the player's own log first, and the
   // row redraws when that log meets more (lib/useMetInLog).
   useMetVersion()
-  // A row the mob table has no flag for is still out of era when every zone it lives in is.
-  const mob = { name: source.mob, page: source.mobPage, ...(source.outOfEra === true || eraVerdict(source.zones) === 'out-of-era' ? { outOfEra: true as const } : {}) }
+  // A row the mob table has no flag for is still out of era when every zone it lives in is. A flagged row carries its
+  // banner, so the runtime lift (`mobOutOfEra`) reads it in once its expansion opens; a zone verdict carries none.
+  const flagged = source.outOfEra === true ? { outOfEra: true as const, eraTag: source.eraTag } : {}
+  const mob = { name: source.mob, page: source.mobPage, ...(eraVerdict(source.zones) === 'out-of-era' ? { outOfEra: true as const } : flagged) }
   return (
     <Box data-testid="loot-db-source" sx={{ py: 0.25 }}>
       <Typography variant="caption" sx={{ display: 'block' }}>

@@ -55,6 +55,7 @@ export function zoneLootPack(zoneRaw: string): ZoneLootPack {
   if (at !== packsAt) {
     packs.clear()
     packsAt = at
+    SOURCES = null // its sole droppers are an era answer too (gearSupply.ts committedSoleDroppers)
   }
   const hit = packs.get(zoneRaw)
   if (hit) return hit

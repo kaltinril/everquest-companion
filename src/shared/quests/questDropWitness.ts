@@ -12,6 +12,7 @@
 // does not. The rhino is the headline, the succulent reads "listed only on the item page".
 
 import type { QuestItemInfo, QuestItemSourceRow } from './types'
+import { questRankRows, questRowOutOfEra } from './questSourceEra'
 
 const confirmed = (r: QuestItemSourceRow): boolean => r.witness === 'both'
 
@@ -26,7 +27,7 @@ export const questOneSided = (r: Pick<QuestItemSourceRow, 'witness'>): boolean =
 export function questConfirmedDrops(info: QuestItemInfo | undefined): QuestItemSourceRow[] | undefined {
   const rows = (info?.sources ?? []).filter((r) => r.kind === 'dropped' && confirmed(r))
   if (rows.length === 0) return undefined
-  const inEra = rows.filter((r) => !r.outOfEra)
+  const inEra = rows.filter((r) => !questRowOutOfEra(r))
   return inEra.length > 0 ? inEra : rows
 }
 
@@ -35,9 +36,11 @@ export function questConfirmedDrops(info: QuestItemInfo | undefined): QuestItemS
  * confirmed (so the dropper the headline names is in its own list).
  */
 export function questListedDrops(info: QuestItemInfo): QuestItemSourceRow[] {
-  const inEra = info.sources.filter((r) => r.kind === 'dropped' && !r.outOfEra)
+  const drops = info.sources.filter((r) => r.kind === 'dropped')
+  // Ranked at today's era: a dropper the build flagged and the launch lifted moves up beside the in-era ones.
+  const inEra = questRankRows(drops.filter((r) => !questRowOutOfEra(r)))
   if (inEra.some(confirmed)) return inEra
-  const extra = info.sources.filter((r) => r.kind === 'dropped' && r.outOfEra === true && confirmed(r))
+  const extra = drops.filter((r) => questRowOutOfEra(r) && confirmed(r))
   return [...extra, ...inEra]
 }
 
