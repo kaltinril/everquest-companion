@@ -28,6 +28,119 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.67",
+    "date": "2026-12-07",
+    "title": "ready for Kunark, a Faction Planner, a friendlier Factions tab, macro buttons you drag in",
+    "intro": "Kunark launch (switches on by itself when the downtime starts, Dec 8 6:00 AM PT)",
+    "groups": [
+      {
+        "items": [
+          {
+            "text": "Spell upgrades lower a spell's level by 1 for every 2 ranks, shown the game's way: \"55 (50)\"."
+          },
+          {
+            "text": "Spell upgrades: \"Reach higher spells sooner\" lists the higher spells and disciplines a rank would make usable now. Rank 11 is shown, needing the new Kunark raid ingredient."
+          },
+          {
+            "text": "Item stats over ten round the new way from launch; item windows allow the game's one-point difference."
+          },
+          {
+            "text": "The Plane of Hate crawl count is learned again from launch."
+          }
+        ]
+      },
+      {
+        "heading": "Factions",
+        "items": [
+          {
+            "text": "A remade Factions tab: race unlock cards you can fold to one line, both exports as chips, Best ways first, and quick wins."
+          },
+          {
+            "text": "Best ways ranks a merchant-bought turn-in first and avoids ways that cost factions you care about. Where the wiki names the best way, that one leads."
+          },
+          {
+            "text": "Faction Planner: pick a faction and a quest or mob to see the turn-ins to max, your current standing, and a small map of where the mob or NPC stands. A Plan icon on each race unlock line opens it."
+          },
+          {
+            "text": "Quest steps that raise a faction show your current standing beside it."
+          }
+        ]
+      },
+      {
+        "heading": "Quests",
+        "items": [
+          {
+            "text": "The Wiki guide panel is formatted: NPC speech as quotes, faction lines as coloured chips, locs you click to copy as /waypoint, warnings stand out, sections fold, and links open the quest, mob, zone or item card. Checklist lines tick off as you do the steps."
+          },
+          {
+            "text": "Steps can nest up to 10 levels deep; reward steps depend on the step that earns them (Mage epic: Token of Mastery)."
+          }
+        ]
+      },
+      {
+        "heading": "Macros and exports",
+        "items": [
+          {
+            "text": "Macros > Characters: drag buttons from a library beside the grid, or search on an empty button. Hotbars sit in a folding section under the grid."
+          },
+          {
+            "text": "Two built-in export macros (\"Export Inv\", \"Pet & AA\"), added as in-game buttons from the Exports menu, which also lists /alt list and /pet inventory."
+          }
+        ]
+      },
+      {
+        "heading": "Chat",
+        "items": [
+          {
+            "text": "Chat groups messages like a phone chat app, with a wider band at long gaps (10 min, 30 min or 1 hour, your pick), and a colour or icon you can give to people."
+          }
+        ]
+      },
+      {
+        "heading": "Tradeskills",
+        "items": [
+          {
+            "text": "A Buy at column: the best merchant on one line, every merchant on hover."
+          },
+          {
+            "text": "Your success rate overall and over the last 5 combines."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Wiki sign-in: Sign out, and Delete stored credentials."
+          },
+          {
+            "text": "Race unlocks and achievements count as complete when the export or the log says so."
+          },
+          {
+            "text": "Guide heatmap: a cell click keeps the range open and lights its zone."
+          },
+          {
+            "text": "Many smaller fixes: chat sources, token crawl counts, Looted N times, inventory carry-over, a sound-pack path check, cache saves at quit."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Kunark quest and epic requirements may change at launch; the wiki is updated as players find them, and the app follows with the next release."
+          },
+          {
+            "text": "Motes and fragments are only known from a screenshot of your Currencies window."
+          },
+          {
+            "text": "Mount speeds below the fast tier are not known yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.66",
     "date": "2026-12-07",
     "title": "a Currencies tab, a Chat tab, counts that keep up between exports, faster faction work",
