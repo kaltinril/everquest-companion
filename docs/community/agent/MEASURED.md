@@ -774,6 +774,14 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   named `Empty` with ID 0; a bag is its own row (`General 5	Spacious Rucksack`) and its contents are `General 5-SlotN`
   rows; an item's exaltations and ornament are `-SlotN` children of the worn slot. Never in it: currency, coin, the
   pet's gear.
+- **Exports after the Kunark patch (2026-12-08, Drywrought 10:05 WAR and 10:33 SHD/DRU/WIZ).** No column or layout
+  change in any of the four. The spellbook and factions files carry only the FIRST class of the loadout in the name
+  (`-SHD-` for SHD/DRU/WIZ); the SHD book gives DRU and WIZ spells their level (Ring of Feerrott 22), so it is the
+  three-class book. The achievements dump follows the loadout too: `General: Class` (epics) and `General: Skills`
+  name the current classes. The Dragon's Hoard prints as `Hoard N` rows inside the `Location` table (Drywrought's
+  own now, 150 top-level). `/alt list` after the patch: a maxed AA prints its top rank and a new rank above it.
+  `Class Reincarnation: <class>` rows (#26000 to #26044) print Thrash's text as their Description, since at least
+  2026-12-06: a game copy error, never data.
 - **No earlier inventory export survives (2026-12-06, the owner's install and both app data folders searched at 22:20).**
   The owner said he had exported with the Dragon's Hoard open before; no `Hoard N` row for Drywrought exists in any file
   on disk (only `Malkil_oggok-Inventory.txt` has them), and no older copy of `Drywrought_oggok-Inventory.txt` exists:

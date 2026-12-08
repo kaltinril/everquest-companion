@@ -436,7 +436,9 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'lakeofillomen', name: 'Lake of Ill Omen', era: 'kunark' },
   { short: 'nurga', name: 'Mines of Nurga', era: 'kunark' },
   { short: 'overthere', name: 'The Overthere', era: 'kunark' }, // in default set
-  { short: 'sebilis', name: 'Old Sebilis', era: 'kunark' },
+  // The game's own name, in its achievements (`The Ruins of Sebilis Traveler`, `Hunter of The Ruins of Sebilis`,
+  // `Conqueror of The Ruins of Sebilis`; Drywrought's dump of 2026-12-08).
+  { short: 'sebilis', name: 'Old Sebilis', aliases: ['Ruins of Sebilis'], era: 'kunark' },
   { short: 'skyfire', name: 'Skyfire Mountains', era: 'kunark' },
   { short: 'swampofnohope', name: 'The Swamp of No Hope', era: 'kunark' }, // in default set
   { short: 'timorous', name: 'Timorous Deep', era: 'kunark' }, // in default set

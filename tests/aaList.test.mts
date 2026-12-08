@@ -71,6 +71,26 @@ test('a block reads its rank off the text, and off the cost when the text cannot
   assert.equal(aaRowListRank(bane, [b(10)]), 4)
 })
 
+test('KUNARK NEW RANKS: a maxed row printing its top rank and a rank the table lacks keeps its top rank (owner, 2026-12-08 10:05)', () => {
+  const blk = (name: string, id: number, description: string, cost: number): AaListBlock => ({ id, name, description, cost })
+  const nd = AA_ROWS.find((r) => r.name === 'Natural Durability')
+  const dr = AA_ROWS.find((r) => r.name === 'Double Riposte')
+  const bp = AA_ROWS.find((r) => r.name === 'Burst of Power')
+  assert.ok(nd !== undefined && dr !== undefined && bp !== undefined)
+  // The game's own lines; the new rank's cost fits a low rank of the table (2, 1), its text none.
+  const ndNew = blk('Natural Durability', 315, 'This passive ability increases your maximum base health (derived from your stamina) by 13.25%.', 4)
+  const ndTop = blk('Natural Durability', 315, 'This passive ability increases your maximum base health (derived from your stamina) by 12%.', 2)
+  assert.equal(aaBlockRank(nd, ndNew), 2, 'read alone, the cost names rank 2')
+  assert.equal(aaRowListRank(nd, [ndNew, ndTop]), 4)
+  const drTop = blk('Double Riposte', 104, 'This passive ability grants you a 15% chance to perform a double riposte.', 9)
+  const drNew = blk('Double Riposte', 104, 'This passive ability grants you a 20% chance to perform a double riposte.', 3)
+  assert.equal(aaRowListRank(dr, [drTop, drNew]), 3)
+  // Both read as one rank (the new rank still states 15%): that rank, as before.
+  const bpTop = blk('Burst of Power', 189, 'This passive ability increases your flurry chance (up to two extra attacks after a primary slot triple attack) by 15%.', 9)
+  const bpNew = blk('Burst of Power', 189, 'This passive ability increases your double attack chance by 3% and your flurry chance (up to two extra attacks after a primary slot triple attack) by 15%.', 11)
+  assert.equal(aaRowListRank(bp, [bpTop, bpNew]), 3)
+})
+
 test("OWNER'S MAXED LIST: Combat Fury 4/4 from the list; Quick Buff and Improved Bash can't be told", () => {
   const ranked = ranks({ list: OWNER })
   assert.deepEqual([row(ranked, 'Combat Fury').rank, row(ranked, 'Combat Fury').source], [4, 'list'])
