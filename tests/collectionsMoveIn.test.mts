@@ -28,13 +28,13 @@ test('a key ring row is held On key ring, with its category, not "Held"', () => 
 
 test('each storage place names itself and says to move the piece into the collection window', () => {
   const one = (c: HeldCopy): string | null => moveInHint([c])
-  assert.equal(one({ place: 'hoard', count: 1 }), "In your Dragon's Hoard: move it into the collection window")
-  assert.equal(one({ place: 'keyring', count: 1, keyRing: 'Equipment' }), 'On your Equipment key ring: move it into the collection window')
-  assert.equal(one({ place: 'keyring', count: 1 }), 'On your key ring: move it into the collection window')
-  assert.equal(one({ place: 'bank', count: 1 }), 'In your bank: move it into the collection window')
-  assert.equal(one({ place: 'sharedBank', count: 1 }), 'In your shared bank: move it into the collection window')
-  assert.equal(one({ place: 'bag', count: 1 }), 'In your bags: move it into the collection window')
-  assert.equal(one({ place: 'depot', count: 1 }), 'In your tradeskill depot: take it out, then move it into the collection window')
+  assert.equal(one({ place: 'hoard', count: 1 }), "In your Dragon's Hoard: Add All From Inventory skips it, so drag it into the collection window")
+  assert.equal(one({ place: 'keyring', count: 1, keyRing: 'Equipment' }), 'On your Equipment key ring: Add All From Inventory skips it, so drag it into the collection window')
+  assert.equal(one({ place: 'keyring', count: 1 }), 'On your key ring: Add All From Inventory skips it, so drag it into the collection window')
+  assert.equal(one({ place: 'bank', count: 1 }), 'In your bank: Add All From Inventory picks it up')
+  assert.equal(one({ place: 'sharedBank', count: 1 }), 'In your shared bank: Add All From Inventory skips it, so drag it into the collection window')
+  assert.equal(one({ place: 'bag', count: 1 }), 'In your bags: Add All From Inventory picks it up')
+  assert.equal(one({ place: 'depot', count: 1 }), 'In your tradeskill depot: take it out to your bags, then Add All From Inventory')
 })
 
 test('no hint for a missing piece, a worn-only piece, or an unknown place; a worn piece with a spare in storage points at the spare', () => {
@@ -43,5 +43,5 @@ test('no hint for a missing piece, a worn-only piece, or an unknown place; a wor
   assert.equal(moveInHint([{ place: 'worn', count: 1 }]), null, 'a piece you wear is not told to come off')
   assert.equal(moveInHint([{ place: 'other', count: 1 }]), null)
   const held = heldByItem(cat, [row({ itemId: 8, place: 'bank', location: 'Bank3' }), row({ itemId: 8, place: 'equipped', location: 'Head' })])
-  assert.equal(moveInHint(held.get(8)), 'In your bank: move it into the collection window')
+  assert.equal(moveInHint(held.get(8)), 'In your bank: Add All From Inventory picks it up')
 })
