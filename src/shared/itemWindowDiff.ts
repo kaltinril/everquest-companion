@@ -100,7 +100,7 @@ const statValue = (v: string): string => v.replace(/^\+/, '').trim().toUpperCase
 /**
  * A worked-back number exactly one above the page's, from a `+N` window read since the Kunark patch, that the
  * window fix's other reading would take back to the page's own (`ItemWindowRead.oneLower`, itemDelevel.ts
- * `windowFixNote`): which rounding the fixed window uses is not settled, so it is not called a difference.
+ * `windowFixNote`): how the fixed window rounds DMG and Backstab is not settled, so it is not called a difference.
  * Any other gap still is, and so is every number the other reading does not move.
  */
 function oneHighAfterFix(oneLower: ReadonlySet<string>, key: string, wiki: string | undefined, game: string): boolean {

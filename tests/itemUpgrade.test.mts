@@ -23,6 +23,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { damageRatio, parseStatsBlock, type ItemStatBlock } from '../src/shared/itemStats'
+import { setEraClock } from '../src/shared/eraScope'
 import {
   effectiveLevel,
   excelRound,
@@ -442,4 +443,83 @@ test('BLOODSTAR PENDANT +8 AT 43/256: EVERY NUMBER ON THE WINDOW', () => {
   assert.deepEqual(['STR', 'INT', 'WIS', 'CHA'].map((k) => statOf(s, k)), ['+17', '+17', '+17', '+17'])
   assert.deepEqual(['SV MAGIC', 'SV FIRE', 'SV COLD', 'SV DISEASE', 'SV POISON', 'SV VOID'].map((k) => statOf(s, k)), ['+13', '+13', '+13', '+13', '+13', '+8'])
   assert.equal(s.weight, '0.1')
+})
+
+// ---- read off the game AFTER THE KUNARK PATCH, 2026-12-08: the owner's four item windows ---------
+// The patch fixed "upgraded stats showing one point low" (plans/2026-12-08-patch-check.md Q3). The base
+// blocks are the committed pages' statsBlock, verbatim (items.json). What the windows settle: a whole tier
+// still FLOORS (Seahorse SV Cold 45.5 reads 45; rounding and a ceiling say 46), and between tiers a stat over
+// ten takes the MERGE CURVE, log2(totalProgression) (Bloodsoaked +8 at 79/256: HP 239 and AC 31 together,
+// which no rounding of the straight line gives). Before launch the straight line stays.
+
+const AFTER_PATCH = new Date('2026-12-09T12:00:00Z')
+function afterPatch<T>(fn: () => T): T {
+  setEraClock(() => new Date(AFTER_PATCH.getTime()))
+  try {
+    return fn()
+  } finally {
+    setEraClock(null)
+  }
+}
+
+const BLOODSOAKED = parseStatsBlock('Lore Equipped, No Trade\n\nSlot: HANDS\n\nAC: 17\n\nHP: +130 Mana: +95 END: +95\n\nSize: SMALL WT: 3.5\n\nClass: WAR PAL SHD BER\n\nRace: ALL')
+const SEAHORSE = parseStatsBlock('MAGIC ITEM LORE ITEM\n\nSlot: BACK\n\nAC: 8\n\nDEX: +6\n\nSV COLD: +35\n\nWT: 3.5 Size: LARGE\n\nClass: WAR PAL RNG SHD MNK BRD ROG\n\nRace: ALL')
+const BLOODS_UNITY = parseStatsBlock(
+  'Lore Equipped, No Trade\n\nSlot: PRIMARY\n\nSkill: 1H Slashing Atk Delay: 20\n\nDMG: 11\n\nDmg Bon: 10\n\n' +
+    'STR: +15 STA: +15 AGI: +15 DEX: +15 WIS: +15 INT: +15 CHA: +15\n\n' +
+    'SV MAGIC: +15 SV FIRE: +15 SV COLD: +15 SV DISEASE: +15 SV POISON: +15 SV VOID: +25\n\nSize: MEDIUM WT: 5.0\n\nClass: WAR PAL RNG SHD ROG\n\nRace: ALL'
+)
+const TORRID = parseStatsBlock(
+  'Lore Equipped, No Trade, Quest, QuestReward\n\nSlot: PRIMARY\n\nSkill: 2H Slashing ATK Delay: 44\n\nDMG: 33 DMG Bonus: 20\n\n\n\n' +
+    'STR: +16 INT: +5 WIS: +5 DEX: +5 CHA: -30 HP: +30 MANA: +30\n\n' +
+    'SV Fire: +5 SV Disease: +5 SV Cold: +5 SV Magic: +5 SV Poison: +5\n\n' +
+    "Effect: [[Oathbreaker's Curse]] (Combat Req Level 45)\n\nEffect: [[Unrighteous Bash (Worn)]]\n\n\n\nSize: LARGE WT: 0.1\n\n\n\nClass: PAL, SHD\n\nRace: ALL"
+)
+
+test('BLOODSOAKED GAUNTLETS +8 AT 79/256 AFTER THE PATCH: A STAT OVER TEN TAKES THE MERGE CURVE BETWEEN TIERS, FLOORED', () => {
+  // AC 31, HP 239, Mana 174, End 174, SV Void 8, Weight 0.9.
+  const s = afterPatch(() => scaleStatBlock(BLOODSOAKED, at(8, 79)))
+  assert.equal(s.ac, 31)
+  assert.deepEqual(['HP', 'MANA', 'END', 'SV VOID'].map((k) => statOf(s, k)), ['+239', '+174', '+174', '+8'])
+  assert.equal(s.weight, '0.9')
+  // Before the patch the straight line (effective 8.309) read HP 238, Mana and End 173: the "one point low".
+  const old = scaleStatBlock(BLOODSOAKED, at(8, 79))
+  assert.equal(old.ac, 31)
+  assert.deepEqual(['HP', 'MANA', 'END'].map((k) => statOf(old, k)), ['+238', '+173', '+173'])
+})
+
+test('SEAHORSE SCALE CLOAK +3 AT 0/8 AFTER THE PATCH: A WHOLE TIER STILL FLOORS (35 -> 45.5 READS 45)', () => {
+  // AC 11, Dexterity 9, SV Cold 45, SV Void 3, Weight 2.6.
+  for (const s of [afterPatch(() => scaleStatBlock(SEAHORSE, at(3))), scaleStatBlock(SEAHORSE, at(3))]) {
+    assert.equal(s.ac, 11)
+    assert.deepEqual(['DEX', 'SV COLD', 'SV VOID'].map((k) => statOf(s, k)), ['+9', '+45', '+3'])
+    assert.equal(s.weight, '2.6')
+  }
+})
+
+test("BLOOD'S UNITY +10 AFTER THE PATCH: DMG, DMG BON, RATIO, ACCURACY AND EVERY 15 AS THE RULES GIVE THEM", () => {
+  // Accuracy +25%, Base Dmg 22, Delay 20, Dmg Bon 10, Ratio 1.1, every attribute and save 30, Weight 0.5.
+  // NOT ASSERTED: the window's SV Void 40. The page states SV VOID +25, which the rule takes to 50; no
+  // rounding gives 40 (plans/2026-12-08-patch-check.md Q3: a window of this item at another tier settles it).
+  const s = afterPatch(() => scaleStatBlock(BLOODS_UNITY, at(10)))
+  assert.equal(s.dmg, 22)
+  assert.equal(s.dmgBonus, 10)
+  assert.equal(s.atkDelay, 20)
+  assert.equal(damageRatio(s.dmg!, s.atkDelay!), 1.1)
+  assert.deepEqual(s.stats.find((st) => st.key === 'Accuracy'), { key: 'Accuracy', value: '+25%' })
+  for (const k of ['STR', 'STA', 'INT', 'WIS', 'AGI', 'DEX', 'CHA', 'SV MAGIC', 'SV FIRE', 'SV COLD', 'SV DISEASE', 'SV POISON']) assert.equal(statOf(s, k), '+30', k)
+  assert.equal(s.weight, '0.5')
+})
+
+test('TORRID CORRUPTOR (+0, A QUEST REWARD): THE PAGE MATCHES THE WINDOW BUT FOR DMG BON', () => {
+  // HP 30, Mana 30, Base Dmg 33, Delay 44, Ratio 0.75, STR 16, INT/WIS/DEX 5, CHA -30, five saves 5, Weight 0.1.
+  // The window reads Dmg Bon 30 where the page states 20: a page fact, not upgrade math, left to the wiki.
+  const s = afterPatch(() => scaleStatBlock(TORRID, at(0)))
+  assert.equal(s.dmg, 33)
+  assert.equal(s.atkDelay, 44)
+  assert.equal(damageRatio(s.dmg!, s.atkDelay!), 0.75)
+  assert.deepEqual(['HP', 'MANA', 'STR', 'INT', 'WIS', 'DEX', 'CHA'].map((k) => statOf(s, k)), ['+30', '+30', '+16', '+5', '+5', '+5', '-30'])
+  assert.deepEqual(['SV MAGIC', 'SV FIRE', 'SV COLD', 'SV DISEASE', 'SV POISON'].map((k) => statOf(s, k)), ['+5', '+5', '+5', '+5', '+5'])
+  assert.equal(s.weight, '0.1')
+  assert.equal(s.dmgBonus, 20)
 })
