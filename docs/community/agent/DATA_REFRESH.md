@@ -231,6 +231,9 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
   appear), and replace a record's moved fields only where the OLD parse reproduces the stored ones.
   Then `npm run build:quest-pack` (items.json is its input) and `npm run gen:data-weight`, and cite
   `data-diff.mts` in the data commit.
+  Done again 2026-12-07 for an ingredient's source after a parenthetical (`[[Platemail Helm]] (Med) -
+  Bought`, itemCraftParse.ts): 19,369 cached page copies re-parsed, 7 differ, all in `craftedBy`; all 7
+  records reproduced by the old parse, each gains one ingredient's `sources` and nothing else.
 
 ## The quest pack (since 2026-12-02)
 
