@@ -12,11 +12,9 @@
 // WHO SURVIVES AND STILL NEEDS THEM (measured, not assumed — this is why the file exists):
 //
 //   spellCanonKey — data/clientSpellHp.ts, data/rainSpells.ts, data/spellClasses.ts,
-//                   data/spellEffectClass.ts, itemClickies.ts, resist/castState.ts,
-//                   resist/fold.ts, resist/songFold.ts, resist/songIdentity.ts,
-//                   resist/spellsUsParse.ts, resist/world.ts
-//   idKey         — ipc/roster.ts, resist/fold.ts, resist/world.ts
-//   spellRank     — resist/fold.ts
+//                   data/spellEffectClass.ts, itemClickies.ts, resist/spellsUsParse.ts
+//   idKey         — ipc/roster.ts
+//   spellRank     — shared/pets/petFacts.ts
 //   parseEqTimestamp — shared/factionLedger.ts
 //
 // The resist tree is the reason this is not a one-line move: `src/main/resist/` is NOT doomed (only
