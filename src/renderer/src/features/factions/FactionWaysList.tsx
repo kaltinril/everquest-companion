@@ -5,10 +5,11 @@
 // after the quest filters (factionQuests.ts) and the kills after the kill filters (shared/factionKills.ts), so this
 // list and the Quests / Kills sections below it never disagree about what raises the faction.
 //
-// A FOLD, open by default, remembered for the tab like the switch below it (`WAYS_OPEN_KEY`).
+// THE "BEST WAYS" TAB of the opened row's switch, and its default (owner, 2026-12-07: "ways to max was confusing me
+// because it was above the ALL | QUEST | KILL"); until then it was a fold above the switch.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { factionKillRows } from '@shared/factionKills'
 import { factionWays, repeatsWords, waySortValue, type FactionWay, type WayColumn } from '@shared/factionWays'
 import { sortByColumn, TABLE_SORT_KEYS, type SortDir } from '@shared/tableSort'
@@ -17,14 +18,10 @@ import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import type { PlannerTarget } from '@shared/factionPlanner'
 import { TagChip } from '../../lib/TagChip'
 import { CellLink } from '../../lib/CellLink'
-import { useRawPref } from '../combat/useCombatPrefs'
 import { HitList } from './FactionReceipt'
 import { ShowAllButton, type WorkPanelLinks } from './FactionWorkPanel'
 import type { FactionWork } from './factionQuests'
 import { killsOf, type RaiseContext } from './useFactionKills'
-
-/** Where the fold's state is remembered (a promise to every install: never rename). */
-export const WAYS_OPEN_KEY = 'eq.factions.waysOpen'
 
 /** How many ways the list shows before "Show all N". */
 export const WAYS_CAP = 10
@@ -93,39 +90,25 @@ function WayRow({ way, faction, links, onPlan }: { way: FactionWay; faction: str
   )
 }
 
-/** The fold: "Ways to max (N)", then the list, fewest repeats first. Nothing when the faction is at max. */
+/** The list, fewest repeats first. Nothing when the faction is at max. */
 export default function FactionWaysList(p: WaysListProps): JSX.Element | null {
   const listed = useFactionWays(p)
   const state = useColumnSort(TABLE_SORT_KEYS.factionWays, WAY_SORT)
   const ways = useMemo(() => sortByColumn(listed, state.sort, waySortValue, (w) => w.name), [listed, state.sort])
-  const [rawOpen, setRawOpen] = useRawPref(WAYS_OPEN_KEY)
-  const open = rawOpen !== 'off'
   const [all, setAll] = useState(false)
   if (p.toMax <= 0) return null
   return (
     <Box data-testid="factions-ways" sx={{ pb: 0.5 }}>
-      <Button
-        size="small"
-        variant="text"
-        data-testid="factions-ways-toggle"
-        aria-expanded={open}
-        onClick={(e) => {
-          e.stopPropagation()
-          setRawOpen(open ? 'off' : null)
-        }}
-        sx={{ textTransform: 'none', px: 0, minWidth: 0, color: 'text.secondary', fontWeight: 600 }}
-      >
-        {`${open ? '▾' : '▸'} Ways to max (${String(ways.length)})${p.raise.index === null ? ' · reading the mob pages…' : ''}`}
-      </Button>
-      {open && ways.length === 0 && (
+      {ways.length === 0 && (
         <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>
-          No quest or mob on record raises it with these filters.
+          {p.raise.index === null ? 'Loading the mobs…' : 'No quest or mob raises it with these filters.'}
         </Typography>
       )}
-      {open && ways.length > 0 && (
+      {ways.length > 0 && (
         <>
-          <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>
-            Fewest repeats first (until a header is clicked), from your standing to max ({p.toMax.toLocaleString('en-US')} points). Click one to plan it.
+          <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }} data-testid="factions-ways-caption">
+            {p.toMax.toLocaleString('en-US')} points to max. Fewest repeats first; click a name to plan it.
+            {p.raise.index === null ? ' Loading the mobs…' : ''}
           </Typography>
           <Table size="small" sx={{ width: 'auto', minWidth: '70%' }} data-testid="factions-ways-table">
             <TableHead>

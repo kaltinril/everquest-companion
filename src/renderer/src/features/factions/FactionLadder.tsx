@@ -1,11 +1,11 @@
 // factions/FactionLadder.tsx — the /con ladder as a strip: every rung in its colour, equal widths,
-// and (on a row) a marker where the standing sits. The legend above the table names each rung's
-// range, so a chip reading `amiable` has a meaning on screen (owner ask, 2026-10-12).
+// and (on a row) a marker where the standing sits. The legend above the table names each rung, its
+// range on the hover, so a chip reading `amiable` has a meaning on screen (owner ask, 2026-10-12).
 
 import { type JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import { CONSIDER_FACTION_COLOR, CONSIDER_FACTION_LABEL } from '@shared/considerFaction'
-import { QUEST_FACTION_NOTE } from '@shared/quests/questFactionCon'
+import { GameCommand } from '../../lib/GameCommand'
 import { TIER_BANDS, factionTier, ladderPosition, nextTier, type TierBand } from './factionTiers'
 
 const range = (b: TierBand): string => `${String(b.floor)} to ${String(b.ceiling)}`
@@ -44,31 +44,27 @@ export function LadderBar({ standing, title }: { standing: number; title: string
   )
 }
 
-/** The legend: every rung, its name and its range. The floors are the classic-EQ thresholds
- *  (factionTiers.ts), which no Legends dump states, and the caption says so. */
+/** The legend: every rung by name in its colour, its range on the hover (owner, 2026-12-07: a clean legend, no
+ *  developer captions). The floors are the classic-EQ thresholds (factionTiers.ts). One plain line under it says
+ *  why /con still matters: the game's rung adds race, class, deity and illusion to the raw points (owner, 2026-12-04). */
 export function LadderLegend(): JSX.Element {
   return (
     <Box data-testid="factions-ladder-legend" sx={{ pb: 1 }}>
       <Box sx={{ display: 'flex', gap: '2px' }}>
         {TIER_BANDS.map((b) => (
-          <Box key={b.faction} sx={{ flex: 1, minWidth: 0, textAlign: 'center' }}>
-            <Box sx={{ height: 6, borderRadius: 1, bgcolor: CONSIDER_FACTION_COLOR[b.faction] }} />
-            <Typography variant="caption" noWrap sx={{ display: 'block', color: CONSIDER_FACTION_COLOR[b.faction], lineHeight: 1.4 }}>
+          <Box
+            key={b.faction}
+            title={`${CONSIDER_FACTION_LABEL[b.faction]}: ${range(b)}`}
+            sx={{ flex: 1, minWidth: 0, textAlign: 'center', borderRadius: 0.5, bgcolor: CONSIDER_FACTION_COLOR[b.faction], cursor: 'help' }}
+          >
+            <Typography variant="caption" noWrap sx={{ display: 'block', color: 'common.black', fontWeight: 600, lineHeight: 1.6, px: 0.5 }}>
               {CONSIDER_FACTION_LABEL[b.faction]}
-            </Typography>
-            <Typography variant="caption" noWrap sx={{ color: 'text.secondary', display: 'block', fontSize: 10, lineHeight: 1.2 }}>
-              {range(b)}
             </Typography>
           </Box>
         ))}
       </Box>
-      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: 10, pt: 0.25 }}>
-        Rungs as /con names them, hostile to friendly, drawn equal width. The ranges are the classic
-        EverQuest thresholds; the faction file states the number, never the rung.
-      </Typography>
-      {/* owner, 2026-12-04: the file's points are raw; the game's rung adds race, class, deity, illusion */}
-      <Typography variant="caption" data-testid="factions-con-note" sx={{ color: 'warning.main', display: 'block', fontSize: 11, pt: 0.25 }}>
-        ⓘ Each rung below is an estimate from raw points. {QUEST_FACTION_NOTE}
+      <Typography variant="caption" data-testid="factions-con-note" sx={{ color: 'text.secondary', display: 'block', pt: 0.5 }}>
+        Your race, class, deity and illusions change how NPCs see you. <GameCommand cmd="/con" /> before a hand-in.
       </Typography>
     </Box>
   )

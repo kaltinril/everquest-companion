@@ -17,9 +17,8 @@ import { useGearIndex } from '../gear/gearData'
 // THE LOUD WISHLIST JOIN: a faction whose quests reward something you have DECIDED you want is
 // the most valuable row on the table, and it says so before anyone expands anything.
 import { useWishlist } from '../wishlist/useWishlist'
-// Value imports used only under `typeof` — the controller returns exactly the prop bundles these
-// components take, so their signatures are the one source of the shapes.
-import { FilterBar, WorkFilterControls } from './FactionControls'
+// The controller returns exactly the prop bundles these components take, so their types are the one source of the shapes.
+import type { FilterBarProps, WorkFilterProps } from './FactionControls'
 import type { WorkLinks } from './FactionRow'
 import {
   DEFAULT_SORT,
@@ -81,7 +80,7 @@ function useRowFilterState(): {
   query: string
   rowFilters: RowFilters
   onQuery: (q: string) => void
-  toggles: Parameters<typeof FilterBar>[0]['toggles']
+  toggles: FilterBarProps['toggles']
   reveal: (name: string) => void
   recentMinutes: number
 } {
@@ -225,8 +224,8 @@ export interface FactionsController {
   readAt: number | null
   raceUnlocks: ReturnType<typeof useFactionData>['raceUnlocks']
   reveal: (name: string) => void
-  work: Parameters<typeof WorkFilterControls>[0]
-  bar: Parameters<typeof FilterBar>[0]
+  work: WorkFilterProps
+  bar: FilterBarProps
   head: { sort: RowSort; onSort: (key: SortKey) => void }
   rows: FactionRowVm[]
   derivedById: ReadonlyMap<number, RowDerived>
@@ -239,6 +238,8 @@ export interface FactionsController {
   killCounts: ReadonlyMap<number, number> | null
   expanded: ReadonlySet<number>
   toggleRow: (id: number) => void
+  /** find a faction's row and open it (a Quick win's click): the race chip's reveal, then the row expanded */
+  openRow: (id: number, name: string) => void
   /** the Faction Planner on screen (FactionPlannerPage.tsx), or null for the list; rides the history entry */
   planner: PlannerTarget | null
   openPlanner: (t: PlannerTarget) => void
@@ -264,6 +265,29 @@ function usePlanner(): { planner: PlannerTarget | null; onPlan: (t: PlannerTarge
   return { planner, onPlan: setPlanner, closePlanner }
 }
 
+/** The open rows: a SET, not a single id: comparing two factions' work side by side is the ordinary reading
+ *  posture, and an accordion that closes one panel to open another forbids it. `openRow` finds a row (the race
+ *  chip's reveal) and opens it (a Quick win's click). */
+function useExpandedRows(reveal: (name: string) => void): {
+  expanded: ReadonlySet<number>
+  toggleRow: (id: number) => void
+  openRow: (id: number, name: string) => void
+  onCollapseAll: () => void
+} {
+  const [expanded, setExpanded] = useHistoryState<ReadonlySet<number>>('factions', 'expanded', () => new Set())
+  const toggleRow = useCallback((id: number) => {
+    setExpanded((cur) => toggledSet(cur, id))
+  }, [setExpanded])
+  const openRow = useCallback((id: number, name: string) => {
+    reveal(name)
+    setExpanded((cur) => (cur.has(id) ? cur : toggledSet(cur, id)))
+  }, [reveal, setExpanded])
+  const onCollapseAll = useCallback(() => {
+    setExpanded(new Set())
+  }, [setExpanded])
+  return { expanded, toggleRow, openRow, onCollapseAll }
+}
+
 export function useFactionsController(props: FactionsViewProps): FactionsController {
   const { onOpenLoot, onOpenMob, onOpenMapZone: onOpenZone } = props
   const { query, rowFilters, onQuery, toggles, reveal, recentMinutes } = useRowFilterState()
@@ -280,16 +304,8 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   const care = useMemo(() => careReader(all ?? [], dontCare.keys), [all, dontCare.keys])
   // Remembered across tab switches and restarts (the shared table-sort store).
   const [sort, setSort] = useSortPref<RowSort>(TABLE_SORT_KEYS.factions, sanitizeFactionSort)
-  // A SET, not a single id: comparing two factions' work side by side is the ordinary reading
-  // posture, and an accordion that closes one panel to open another forbids it.
-  const [expanded, setExpanded] = useHistoryState<ReadonlySet<number>>('factions', 'expanded', () => new Set())
+  const { expanded, toggleRow, openRow, onCollapseAll } = useExpandedRows(reveal)
   const planner = usePlanner()
-  const toggleRow = useCallback((id: number) => {
-    setExpanded((cur) => toggledSet(cur, id))
-  }, [setExpanded])
-  const onCollapseAll = useCallback(() => {
-    setExpanded(new Set())
-  }, [setExpanded])
   // The favorite stars (the Quests tab's stored list): the quest data's page ids are loaded only once a
   // row is opened or Favorites only is on, never for a look at the standings.
   const favorites = useQuestFavorites(useQuestIdDataWhen(favoritesOnly || expanded.size > 0))
@@ -379,6 +395,6 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
     links,
     kills: kills.ctx, killCounts: kills.counts,
     expanded,
-    toggleRow, planner: planner.planner, openPlanner: planner.onPlan, closePlanner: planner.closePlanner
+    toggleRow, openRow, planner: planner.planner, openPlanner: planner.onPlan, closePlanner: planner.closePlanner
   }
 }

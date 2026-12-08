@@ -451,8 +451,8 @@ export default function FactionWorkPanel({ work, held, selfKey, links }: QuestLi
     return (
       <Typography variant="caption" data-testid="factions-no-work" sx={{ color: 'text.secondary', py: 0.5, display: 'block' }}>
         {work === null
-          ? "No quest on record names this faction. The catalog knows what the wiki's quest pages state; unlisted turn-ins still move it in game."
-          : 'No quest on record raises it with these filters.'}
+          ? "No known quest raises this faction. Turn-ins the wiki doesn't list still work in game."
+          : 'No quest raises it with these filters.'}
       </Typography>
     )
   }
@@ -469,7 +469,7 @@ export default function FactionWorkPanel({ work, held, selfKey, links }: QuestLi
       {work.nearby.length > 0 && work.homeZone !== undefined && (
         <Box sx={{ pt: raise.length > 0 ? 1 : 0 }} data-testid="factions-nearby">
           <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-            Also in {work.homeZone} (faction effect unstated on the wiki):
+            Also in {work.homeZone} (the wiki doesn't say if these move it):
           </Typography>
           {favoredFirst(work.nearby, links).map((q) => (
             <QuestLine key={q.name} quest={q} tone="plain" held={held} selfKey={selfKey} links={links} />

@@ -120,7 +120,7 @@ function AroundSwitch({ ctx }: { ctx: RaiseContext }): JSX.Element {
 
 /** Why the list is empty: nothing on record, or the filters took everything. */
 function emptyWords(total: number, ctx: RaiseContext): string {
-  if (total === 0) return 'No in-era mob page says a kill raises it.'
+  if (total === 0) return 'No known kill raises it.'
   if (ctx.filters.around !== null) return ctx.filters.clean ? 'No kill around your level that costs nothing you care about.' : 'No kill around your level.'
   return 'Every kill here costs a faction you care about.'
 }
@@ -141,7 +141,7 @@ export default function FactionKillsSection({ faction, ctx, links }: { faction: 
     })
   const head = { py: 0.25, px: 0.5, fontSize: 12 } as const
   if (ctx.index === null) {
-    return <Typography variant="caption" sx={{ color: 'text.secondary' }}>Reading the mob pages…</Typography>
+    return <Typography variant="caption" sx={{ color: 'text.secondary' }}>Loading the mobs…</Typography>
   }
   return (
     <Box data-testid="factions-kills">

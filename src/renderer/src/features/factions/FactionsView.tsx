@@ -26,12 +26,15 @@
 import { type JSX, useRef } from 'react'
 import { Box, Stack, Table, TableBody, Typography } from '@mui/material'
 import HandshakeIcon from '@mui/icons-material/Handshake'
-import OutputKindLine from '../../components/OutputKindLine'
 import { LogStillReadingNote } from '../../components/LogReadInline'
 import { useWindowedRows, type WindowedRows } from '../../lib/useWindowedRows'
 import { OriginBack } from '../../lib/OriginBack'
 import { useHistoryScroll } from '../../lib/useViewHistory'
-import { FactionTableHead, FilterBar, WorkFilterControls } from './FactionControls'
+import OutputKindChips from '../../components/OutputKindChips'
+import { FactionTableHead, FilterBar } from './FactionControls'
+import FactionQuickWins from './FactionQuickWins'
+import { bestWayLine } from './factionBestWays'
+import { useQuickWins, useWaysById } from './useFactionBestWays'
 import { LadderLegend } from './FactionLadder'
 import FactionRow, { FactionPadRow, ROW_HEIGHT } from './FactionRow'
 import RaceUnlocksPanel from './RaceUnlocksPanel'
@@ -52,9 +55,8 @@ function NoDump(): JSX.Element {
     <Stack spacing={1.5} sx={{ alignItems: 'center', justifyContent: 'center', py: 6, color: 'text.secondary' }}>
       <HandshakeIcon sx={{ fontSize: 44, opacity: 0.6 }} />
       <Typography variant="body2" data-testid="factions-empty" sx={{ maxWidth: 460, textAlign: 'center' }}>
-        Type <GameCommand cmd="/outputfile faction" /> in game and this becomes your real standing with
-        every faction the server tracks - the number the adjustment lines never total up. The app
-        notices the file by itself; re-type the command any time to refresh.
+        Type <GameCommand cmd="/outputfile faction" /> in game to see your real standing with every
+        faction. The app notices the file by itself; type it again any time to refresh.
       </Typography>
     </Stack>
   )
@@ -68,6 +70,8 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
   const win = useWindowedRows({ count: c.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
   const slice = c.expanded.size === 0 ? win : wholeList(win, c.rows.length)
   const planning = c.planner !== null
+  const waysById = useWaysById(c.all, c.baseDerived, c.kills)
+  const wins = useQuickWins(c.all, waysById, c.links.dontCare)
   return (
     <Box
       data-testid="factions-view"
@@ -90,29 +94,26 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
       <Box sx={{ display: planning ? 'none' : 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 }} data-testid="factions-list">
       {/* Only a link in from another tab parks an origin (appRouting `openFactions`); else nothing is drawn. */}
       {props.nav !== undefined && <OriginBack nav={props.nav} testId="factions-back" gapBelow />}
-      <OutputKindLine kind="faction" loadedAt={c.readAt} testId="factions-freshness" />
+      {/* BOTH exports this tab eats, each a copy chip with its own age (owner, 2026-12-07, the remake). */}
+      <OutputKindChips
+        lead="Your data comes from"
+        kinds={[
+          { kind: 'faction', what: 'standings', loadedAt: c.readAt },
+          { kind: 'achievements', what: 'race unlocks' }
+        ]}
+        testId="factions-freshness"
+      />
       {/* While the log is read the standings are the dump's alone: its receipts are still coming
           (owner, 2026-12-05). The tab cannot tell an unread log from a quiet one, so it is told only
           while the read is under way. */}
       <LogStillReadingNote sx={{ mt: 1 }} />
-      {/* THE SECOND EXPORT THIS TAB EATS, taught in place: race unlocks come from the
-          achievements dump, and until one exists the tab SAYS SO where the player is looking —
-          the registry's own never-run line, with the why-clause reworded to this tab's use. It
-          disappears the moment the dump loads; the race panel takes over from there. */}
-      {c.all !== null && c.raceUnlocks === undefined && (
-        <OutputKindLine
-          kind="achievements"
-          why="Type it in game to see race unlocks - which factions each race still needs at maximum."
-          testId="factions-achievements-line"
-        />
-      )}
       {c.all === null ? (
         <NoDump />
       ) : (
         <>
-          <RaceUnlocksPanel races={c.raceUnlocks} rows={c.all} onFind={c.reveal} />
-          <WorkFilterControls {...c.work} />
-          <FilterBar {...c.bar} />
+          <RaceUnlocksPanel races={c.raceUnlocks} rows={c.all} onFind={c.reveal} waysById={waysById} onPlan={c.openPlanner} />
+          <FactionQuickWins wins={wins} onOpen={c.openRow} />
+          <FilterBar {...c.bar} work={c.work} />
           <LadderLegend />
           <Box
             ref={scrollRef}
@@ -133,6 +134,7 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
                     links={c.links}
                     raise={c.kills}
                     killCount={c.killCounts === null ? null : (c.killCounts.get(row.id) ?? 0)}
+                    best={bestWayLine(waysById.get(row.id) ?? [])}
                   />
                 ))}
                 <FactionPadRow height={slice.bottomPad} />
