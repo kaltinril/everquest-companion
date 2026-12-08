@@ -4,8 +4,8 @@ import type { CharacterRef } from '../../shared/types'
 import { characterStem } from '../../shared/characterFileName'
 import { charactersIn, newestCharacterIn, parseLogName } from './characterLogs'
 import { clearEqDiscoveredRoot, getEqDiscoveredRoot, getEqInstallDir, setEqDiscoveredRoot, storedCharacterIds } from '../store'
-import { groupNames, groupOf, withGroup, type AliasAware, type AliasGroup } from '../../shared/characterAliases'
-import { aliasGroupsCached } from './characterAliases'
+import { groupNames, groupOf, priorLogsOf, withGroup, type AliasAware, type AliasGroup } from '../../shared/characterAliases'
+import { ALIAS_TTL_MS, aliasGroupsCached } from './characterAliases'
 import {
   EQ_ROOT,
   NO_DISCOVERY,
@@ -335,6 +335,33 @@ export function characterId(c: { name: string; server: string; primary?: string 
   const primary = c.primary ?? withAliases(c).primary ?? c.name
   return characterStem({ name: primary, server: c.server }).toLowerCase()
 }
+
+/**
+ * What an attach tells the engine about the character's other names (Rulers of Kunark aliases):
+ * their logs, folded with this one as one history (`priorLogs`), and the key its ledgers are filed
+ * under (`characterKey`, the primary's id). Nothing for a character with one name: the attach is
+ * exactly what it always was.
+ */
+export function attachGroupOf(c: CharacterRef | null): AttachGroup {
+  if (c === null) return {}
+  const ref = withAliases(c)
+  // One name (every player before aliases): no folder read at all.
+  if (ref.aliases === undefined) return {}
+  const now = Date.now()
+  if (groupMemo !== null && groupMemo.logPath === ref.logPath && now - groupMemo.at >= 0 && now - groupMemo.at < ALIAS_TTL_MS) return groupMemo.group
+  const priorLogs = priorLogsOf(ref, charactersIn(eqLogsDir()))
+  const group = priorLogs.length === 0 ? { characterKey: characterId(ref) } : { priorLogs, characterKey: characterId(ref) }
+  groupMemo = { logPath: ref.logPath, at: now, group }
+  return group
+}
+
+export interface AttachGroup {
+  priorLogs?: string[]
+  characterKey?: string
+}
+
+/** The last answer of `attachGroupOf`: the archive's merge asks on every read (ALIAS_TTL_MS). */
+let groupMemo: { logPath: string; at: number; group: AttachGroup } | null = null
 
 /** All detected character logs, most-recently-played first, each with its alias group. */
 export function listCharacters(): CharacterRef[] {

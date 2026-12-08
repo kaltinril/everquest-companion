@@ -10,11 +10,11 @@ import { app } from 'electron'
 import { existsSync, readdirSync, statfsSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { engineRequest, engineServeReadiness } from '../dataServer/engineClientHost'
-import { characterId } from '../log/config'
+import { attachGroupOf, characterId } from '../log/config'
 import { getActiveCharacter } from '../session'
 import { getLogArchivePrefs, logArchiveOn, setLogArchivePrefs } from '../storeLogArchive'
 import { HELD_TEXT, type DumpAdvice, type LogArchiveReply, type LogArchiveStatus, type SegmentRow } from '../../shared/logArchive/panel'
-import { autoArchiveFailure, driveOf, rotateBlockers } from '../../shared/logArchive/preflight'
+import { MERGED_LOGS_NOT_ARCHIVED, autoArchiveFailure, driveOf, rotateBlockers } from '../../shared/logArchive/preflight'
 import type { Segment } from '../../shared/logArchive/segment'
 import { CAPTURED_MODULES } from '../../shared/logArchive/modules'
 import { archiveName, backupLog, sweepTemp } from './backup'
@@ -80,8 +80,18 @@ async function liveRespawnHistory(modules: Parameters<NonNullable<CaptureDeps['r
   })
 }
 
+/**
+ * The attached character folds several logs as one (Rulers of Kunark aliases, `priorLogs`): the
+ * running engine's state is not this one log's, so nothing is captured from it (owner's safe route,
+ * 2026-12-08: never a merged capture written as one log's segment).
+ */
+export function attachedFoldsSeveralLogs(): boolean {
+  return (attachGroupOf(getActiveCharacter()).priorLogs?.length ?? 0) > 0
+}
+
 const captureDeps: CaptureDeps = {
   on: () => logArchiveOn(),
+  refused: () => (attachedFoldsSeveralLogs() ? MERGED_LOGS_NOT_ARCHIVED : null),
   attached,
   health: async () => engineRequest('session.health', {}),
   // `snapshot` and `fights`: a read that fails REJECTS (fork #9, captureReads.ts, where it is tested).
@@ -293,7 +303,8 @@ function fillOn(base: LogArchiveStatus, dir: string, a: { character: string; log
     // One archive per run, per character (engineBuckets.ts): another character's log is a fresh fold.
     archivedThisRun: a !== null && wasMovedThisRun(a.character),
     putBackUnfinished: base.newestSealedId !== null && putBackLeftovers(dir).some((f) => f.startsWith(`${base.newestSealedId}.`)),
-    tooLarge: liveTooLarge.known(a)
+    tooLarge: liveTooLarge.known(a),
+    mergedLogs: attachedFoldsSeveralLogs()
   })
   return base
 }

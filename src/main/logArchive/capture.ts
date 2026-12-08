@@ -40,6 +40,9 @@ export interface Attached {
 
 export interface CaptureDeps {
   on: () => boolean
+  /** Why this character cannot be captured although the switch is on (several logs folded as one:
+   *  `MERGED_LOGS_NOT_ARCHIVED`), or null. Absent: nothing stops it. */
+  refused?: () => string | null
   attached: () => Attached | null
   health: () => Promise<EngineHealth>
   /** One module's served snapshot, or null when the engine has no such module. */
@@ -141,6 +144,13 @@ function stillAttached(deps: CaptureDeps, expected: Attached | undefined): boole
   return now !== null && now.character === expected.character && samePath(now.logPath, expected.logPath)
 }
 
+/** Why nothing may be captured at all: the switch is off, or the character is refused (`refused`). */
+function refusal(deps: CaptureDeps): CaptureResult | null {
+  if (!deps.on()) return { ok: false, reason: 'Summarize and archive log is off' }
+  const refused = deps.refused?.() ?? null
+  return refused === null ? null : { ok: false, reason: refused.replace(/\.$/, '') }
+}
+
 const CHANGED: CaptureResult = { ok: false, reason: 'the character changed while the archive was getting ready' }
 
 /**
@@ -152,7 +162,8 @@ const CHANGED: CaptureResult = { ok: false, reason: 'the character changed while
  * capture.
  */
 export async function captureSegment(deps: CaptureDeps, expected?: Attached): Promise<CaptureResult> {
-  if (!deps.on()) return { ok: false, reason: 'Summarize and archive log is off' }
+  const no = refusal(deps)
+  if (no !== null) return no
   const a = deps.attached()
   if (a === null) return { ok: false, reason: 'no character is attached' }
   if (!stillAttached(deps, expected)) return CHANGED

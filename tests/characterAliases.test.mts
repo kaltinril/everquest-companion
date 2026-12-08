@@ -14,6 +14,7 @@ import {
   groupOf,
   parseAccountCharacters,
   primaryName,
+  priorLogsOf,
   shownCharacterName,
   withActiveGroup,
   withGroup,
@@ -195,4 +196,17 @@ test("exports: a held-items reader accepts any name of the group, and still refu
   assert.equal(isOwnExport(path, ['Drywrought', 'Kaltinril'], 'oggok'), true)
   assert.equal(isOwnExport('C:/EQ/Malkil_oggok-Inventory.txt', ['Drywrought', 'Kaltinril'], 'oggok'), false)
   assert.equal(isOwnExport('C:/EQ/Kaltinril_freeport-Inventory.txt', ['Drywrought', 'Kaltinril'], 'oggok'), false)
+})
+
+test("priorLogs: the group's other logs on its server, never its own, never another server's", () => {
+  const listed = [
+    { name: 'Drywrought', server: 'oggok', logPath: 'L/eqlog_Drywrought_oggok.txt' },
+    { name: 'Kaltinril', server: 'oggok', logPath: 'L/eqlog_Kaltinril_oggok.txt' },
+    { name: 'Kaltinril', server: 'freeport', logPath: 'L/eqlog_Kaltinril_freeport.txt' },
+    { name: 'Malkil', server: 'oggok', logPath: 'L/eqlog_Malkil_oggok.txt' }
+  ]
+  const kal = { name: 'Kaltinril', server: 'oggok', logPath: 'L/eqlog_Kaltinril_oggok.txt', primary: 'Drywrought', aliases: ['Drywrought', 'Kaltinril'] }
+  assert.deepEqual(priorLogsOf(kal, listed), ['L/eqlog_Drywrought_oggok.txt'])
+  assert.deepEqual(priorLogsOf({ ...kal, name: 'Drywrought', logPath: 'L/EQLOG_Drywrought_oggok.txt' }, listed), ['L/eqlog_Kaltinril_oggok.txt'])
+  assert.deepEqual(priorLogsOf({ name: 'Kaltinril', server: 'freeport', logPath: 'L/eqlog_Kaltinril_freeport.txt' }, listed), [], 'one name: no prior logs')
 })

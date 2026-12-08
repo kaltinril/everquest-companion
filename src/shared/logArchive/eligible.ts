@@ -41,6 +41,12 @@ export interface EligibleInput {
   segments: readonly Segment[]
   character: string
   live: LiveLog
+  /**
+   * The character's other logs the engine folds with the live one (Rulers of Kunark aliases,
+   * `priorLogs`). Rules 2 and 3 hold a segment back against each of them as against the live log:
+   * whatever the engine read is never shown again from an archive.
+   */
+  alsoFolded?: readonly LiveLog[]
   sealedThisAttach: ReadonlySet<string>
 }
 
@@ -54,12 +60,21 @@ function byStart(a: Segment, b: Segment): number {
   return a.log.firstStamp.localeCompare(b.log.firstStamp) || a.log.bytes - b.log.bytes
 }
 
-/** Rules 2 to 4 for one segment, against the live log. */
+/** Rules 2 and 3 for one segment, against one log the engine folds. */
+function foldedReason(s: Segment, live: LiveLog): HeldReason | null {
+  if (live.headSha256(s.log.headBytes) === s.log.headSha256) return 'live-log-contains-it'
+  const first = live.firstStamp
+  if (first !== null && first < s.log.lastStamp) return 'overlaps-live-log'
+  return null
+}
+
+/** Rules 2 to 4 for one segment, against the live log and every other log folded with it. */
 function liveReason(s: Segment, input: EligibleInput): HeldReason | null {
   if (input.sealedThisAttach.has(s.id)) return 'sealed-this-attach'
-  if (input.live.headSha256(s.log.headBytes) === s.log.headSha256) return 'live-log-contains-it'
-  const first = input.live.firstStamp
-  if (first !== null && first < s.log.lastStamp) return 'overlaps-live-log'
+  for (const live of [input.live, ...(input.alsoFolded ?? [])]) {
+    const reason = foldedReason(s, live)
+    if (reason !== null) return reason
+  }
   return null
 }
 
