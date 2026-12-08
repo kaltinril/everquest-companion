@@ -13,6 +13,9 @@
 //   quickWins   the factions closest to their next rung or to max, with a known way: the repeats of the best way
 //               to that mark, fewest first. Untouched factions (standing 0) and Ignored ones are left out: a quick
 //               win is work on a faction the player is already raising.
+//   folded…     which race cards are folded to their title row (owner, 2026-12-07: "make it so i can minimize each
+//               faction to just the title row"): the stored pref is a JSON list of race names, null when none is
+//               folded; a garbled value reads as none folded rather than throwing in a render.
 
 import type { FactionWay } from '../../../../shared/factionWays'
 import { factionNameKey } from '../../../../shared/outputs/factions'
@@ -81,6 +84,46 @@ export function raceCards(races: readonly RaceUnlockClaim[], rows: readonly Stan
   }
   toEarn.sort((a, b) => Number(a.unknown) - Number(b.unknown) || a.pointsLeft - b.pointsLeft || a.race.localeCompare(b.race))
   return { open, toEarn }
+}
+
+/** The races folded to their title row, from the stored pref (a JSON list of names; anything else ⇒ none). */
+export function foldedRaces(raw: string | null): Set<string> {
+  if (raw === null) return new Set()
+  try {
+    const v: unknown = JSON.parse(raw)
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+/** The pref to store for a folded set: names sorted, null when empty (the key is removed). */
+export function foldedRacesPref(folded: ReadonlySet<string>): string | null {
+  return folded.size === 0 ? null : JSON.stringify([...folded].sort((a, b) => a.localeCompare(b)))
+}
+
+/** The pref after one race's card is folded or unfolded. */
+export function toggleFoldedRace(raw: string | null, race: string): string | null {
+  const folded = foldedRaces(raw)
+  if (folded.has(race)) folded.delete(race)
+  else folded.add(race)
+  return foldedRacesPref(folded)
+}
+
+/** "Collapse all" while any card on screen is unfolded, else "Expand all". */
+export function allFolded(raw: string | null, races: readonly string[]): boolean {
+  const folded = foldedRaces(raw)
+  return races.length > 0 && races.every((r) => folded.has(r))
+}
+
+/** The pref after Collapse all (every race on screen folded, others kept) or Expand all (every race on screen unfolded). */
+export function foldAllRaces(raw: string | null, races: readonly string[], fold: boolean): string | null {
+  const folded = foldedRaces(raw)
+  for (const r of races) {
+    if (fold) folded.add(r)
+    else folded.delete(r)
+  }
+  return foldedRacesPref(folded)
 }
 
 /** A way's cost in short words: "400 turn-ins", "300 kills", "once, +25", "+? each". */

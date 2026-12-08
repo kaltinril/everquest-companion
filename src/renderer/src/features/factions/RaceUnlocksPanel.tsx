@@ -7,22 +7,32 @@
 // THE HEADER CARD AT THE TOP (owner, 2026-12-07, the remake: "obviously there"): "Race unlocks: N open · M to earn".
 // The races still to earn are cards, closest first (points left over their required factions, factionBestWays.ts
 // `raceCards`), each faction a progress bar with its points to go; a click on a card shows each missing faction's
-// best way (the opened row's Best ways ranking) with a Plan link into the Faction Planner. The open races collapse
+// best way (a click on its bars; the title row folds it: below) (the opened row's Best ways ranking) with a Plan link into the Faction Planner. The open races collapse
 // into one compact checked row. A race the log completed after the dump is open (the dump's C OR the log's line:
 // useFactionRows, shared/achievementLog.ts). Renders nothing without an achievements dump: the data line above
 // names the command.
+//
+// EACH CARD FOLDS TO ITS TITLE ROW (owner, 2026-12-07: "make it so i can minimize each faction to just the title
+// row"): the title row (race, points left, "needs N of M") toggles the fold, with a chevron button in it; the body
+// (the bars) keeps the click that shows the best ways, so the two never fight. Folded cards keep their grid width,
+// so a row of folded cards is just shorter. Which races are folded is remembered (`RACE_FOLDED_KEY`), and the header
+// has Collapse all / Expand all beside the counts.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Box, Button, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material'
+import { Box, Button, IconButton, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import type { RaceUnlockClaim } from '@shared/outputs/achievements'
 import type { PlannerTarget } from '@shared/factionPlanner'
 import type { FactionWay } from '@shared/factionWays'
 import { useRawPref } from '../combat/useCombatPrefs'
-import { bestWay, raceCards, type RaceCard, type RaceNeed } from './factionBestWays'
+import { allFolded, bestWay, foldAllRaces, foldedRaces, raceCards, toggleFoldedRace, type RaceCard, type RaceNeed } from './factionBestWays'
 import type { FactionRowVm } from './useFactionRows'
 
 /** Where hiding the cards is remembered (a promise to every install: never rename). */
 export const RACE_CARDS_KEY = 'eq.factions.raceCards'
+/** Where the races folded to their title row are remembered, a JSON list of names (never rename). */
+export const RACE_FOLDED_KEY = 'eq.factions.raceCardsFolded'
 
 interface CardLinks {
   /** reveal a required faction's row in the table below */
@@ -103,40 +113,82 @@ function BestLines({ card, links }: { card: RaceCard; links: CardLinks }): JSX.E
   )
 }
 
-/** One race to earn: its name and points left, how many factions it still needs, a bar per faction. */
-function RaceCardBox({ card, first, links }: { card: RaceCard; first: boolean; links: CardLinks }): JSX.Element {
+/** One race to earn: a title row (its name and points left, how many factions it still needs) that folds the card,
+ *  and, unfolded, a bar per faction; a click on the bars shows the best ways. */
+function RaceCardBox({
+  card,
+  first,
+  folded,
+  onFold,
+  links
+}: {
+  card: RaceCard
+  first: boolean
+  folded: boolean
+  onFold: () => void
+  links: CardLinks
+}): JSX.Element {
   const [open, setOpen] = useState(false)
   const toggle = (): void => setOpen((v) => !v)
+  const best = open && !folded
   return (
     <Paper
       variant="outlined"
-      role="button"
-      tabIndex={0}
-      aria-expanded={open}
       data-testid="factions-race-card"
       data-race={card.race}
-      onClick={toggle}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          toggle()
-        }
-      }}
-      sx={{ p: 1.25, cursor: 'pointer', borderColor: open ? 'primary.main' : 'divider', '&:hover': { borderColor: 'primary.main' } }}
+      data-folded={folded ? 'true' : 'false'}
+      sx={{ p: 1.25, borderColor: best ? 'primary.main' : 'divider', '&:hover': { borderColor: 'primary.main' } }}
     >
-      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Typography variant="subtitle2">{card.race}</Typography>
-        <Typography variant="caption" sx={{ color: 'warning.main', fontVariantNumeric: 'tabular-nums' }}>
-          {card.unknown ? 'points left unknown' : `${card.pointsLeft.toLocaleString('en-US')} pts left`}
+      <Box data-testid="factions-race-title" onClick={onFold} sx={{ cursor: 'pointer', userSelect: 'none' }}>
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+          <IconButton
+            size="small"
+            data-testid="factions-race-fold"
+            aria-expanded={!folded}
+            aria-label={`${folded ? 'Expand' : 'Collapse'} ${card.race}`}
+            title={folded ? 'Show the factions' : 'Fold to the title row'}
+            onClick={(e) => {
+              e.stopPropagation()
+              onFold()
+            }}
+            sx={{ p: 0, ml: -0.25 }}
+          >
+            {folded ? <ChevronRightIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+          </IconButton>
+          <Typography variant="subtitle2" sx={{ flexGrow: 1, minWidth: 0 }} noWrap>
+            {card.race}
+          </Typography>
+          <Typography variant="caption" sx={{ color: 'warning.main', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+            {card.unknown ? 'points left unknown' : `${card.pointsLeft.toLocaleString('en-US')} pts left`}
+          </Typography>
+        </Stack>
+        <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: folded ? 0 : 0.75 }}>
+          needs {card.missing} of {card.needs.length} factions{first ? ' · closest' : ''}
         </Typography>
-      </Stack>
-      <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: 0.75 }}>
-        needs {card.missing} of {card.needs.length} factions{first ? ' · closest' : ''}
-      </Typography>
-      {card.needs.map((n) => (
-        <NeedBar key={n.name} need={n} onFind={links.onFind} />
-      ))}
-      {open && <BestLines card={card} links={links} />}
+      </Box>
+      {!folded && (
+        <Box
+          role="button"
+          tabIndex={0}
+          aria-expanded={open}
+          aria-label={`Best ways for ${card.race}`}
+          data-testid="factions-race-body"
+          onClick={toggle}
+          onKeyDown={(e) => {
+            if (e.target !== e.currentTarget) return
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              toggle()
+            }
+          }}
+          sx={{ cursor: 'pointer' }}
+        >
+          {card.needs.map((n) => (
+            <NeedBar key={n.name} need={n} onFind={links.onFind} />
+          ))}
+          {open && <BestLines card={card} links={links} />}
+        </Box>
+      )}
     </Paper>
   )
 }
@@ -158,6 +210,23 @@ function OpenRow({ open }: { open: readonly string[] }): JSX.Element | null {
   )
 }
 
+/** The header's Collapse all / Expand all over the cards on screen. */
+function FoldAllLink({ races, raw, set }: { races: readonly string[]; raw: string | null; set: (v: string | null) => void }): JSX.Element {
+  const all = allFolded(raw, races)
+  return (
+    <Link
+      component="button"
+      variant="caption"
+      underline="hover"
+      data-testid="factions-races-fold-all"
+      onClick={() => set(foldAllRaces(raw, races, !all))}
+      sx={{ color: 'text.secondary' }}
+    >
+      {all ? 'Expand all' : 'Collapse all'}
+    </Link>
+  )
+}
+
 /** The panel. `races` undefined ⇒ no achievements dump on record ⇒ nothing at all. */
 export default function RaceUnlocksPanel({
   races,
@@ -170,6 +239,8 @@ export default function RaceUnlocksPanel({
   const cards = useMemo(() => (races === undefined ? null : raceCards(races, rows)), [races, rows])
   const [rawHide, setRawHide] = useRawPref(RACE_CARDS_KEY)
   const shown = rawHide !== 'off'
+  const [rawFolded, setRawFolded] = useRawPref(RACE_FOLDED_KEY)
+  const folded = useMemo(() => foldedRaces(rawFolded), [rawFolded])
   if (cards === null || (cards.open.length === 0 && cards.toEarn.length === 0)) return null
   return (
     <Paper variant="outlined" sx={{ px: 1.5, py: 1, mb: 1 }} data-testid="factions-races">
@@ -182,10 +253,13 @@ export default function RaceUnlocksPanel({
           <Box component="span" sx={{ color: 'text.secondary' }}> · </Box>
           <Box component="span" sx={{ color: 'warning.main' }}>{cards.toEarn.length} to earn</Box>
         </Typography>
+        {shown && cards.toEarn.length > 0 && (
+          <FoldAllLink races={cards.toEarn.map((c) => c.race)} raw={rawFolded} set={setRawFolded} />
+        )}
         <Box sx={{ flexGrow: 1 }} />
         {shown && cards.toEarn.length > 0 && (
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Each race needs every listed faction at max. Closest first; click a card for the best ways.
+            Each race needs every listed faction at max. Closest first; click a card for the best ways, its title to fold it.
           </Typography>
         )}
         <Button
@@ -203,7 +277,14 @@ export default function RaceUnlocksPanel({
         <>
           <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 1.25, alignItems: 'start' }}>
             {cards.toEarn.map((c, i) => (
-              <RaceCardBox key={c.race} card={c} first={i === 0 && !c.unknown} links={links} />
+              <RaceCardBox
+                key={c.race}
+                card={c}
+                first={i === 0 && !c.unknown}
+                folded={folded.has(c.race)}
+                onFold={() => setRawFolded(toggleFoldedRace(rawFolded, c.race))}
+                links={links}
+              />
             ))}
           </Box>
           <OpenRow open={cards.open} />
