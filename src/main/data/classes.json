@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-03T09:04:51.833Z",
+  "scrapedAt": "2026-12-08T08:19:03.698Z",
   "names": {
     "BER": "Berserker",
     "BRD": "Bard",
@@ -18,155 +18,8 @@
     "WAR": "Warrior",
     "WIZ": "Wizard"
   },
-  "stances": {
-    "balanced": [
-      "BER",
-      "BRD",
-      "BST",
-      "MNK",
-      "PAL",
-      "RNG",
-      "ROG",
-      "SHD",
-      "WAR"
-    ],
-    "berserker": [
-      "BER"
-    ],
-    "channeler": [
-      "CLR",
-      "DRU",
-      "ENC",
-      "MAG",
-      "NEC",
-      "SHM",
-      "WIZ"
-    ],
-    "defensive": [
-      "PAL",
-      "SHD",
-      "WAR"
-    ],
-    "evasive": [
-      "BRD",
-      "BST",
-      "MNK",
-      "RNG",
-      "ROG"
-    ],
-    "mage hunter": [
-      "BER",
-      "PAL",
-      "SHD"
-    ],
-    "offensive": [
-      "BER",
-      "BRD",
-      "BST",
-      "MNK",
-      "PAL",
-      "RNG",
-      "ROG",
-      "SHD",
-      "WAR"
-    ],
-    "ranged": [
-      "BER",
-      "MNK",
-      "RNG",
-      "ROG"
-    ],
-    "striker": [
-      "BER",
-      "MNK",
-      "ROG",
-      "WAR"
-    ]
-  },
-  "invocations": {
-    "arcane mastery": [
-      "ENC",
-      "MAG",
-      "NEC",
-      "SHD",
-      "WIZ"
-    ],
-    "divine": [
-      "BST",
-      "CLR",
-      "DRU",
-      "PAL",
-      "RNG",
-      "SHM"
-    ],
-    "empowering": [
-      "CLR",
-      "DRU",
-      "ENC",
-      "MAG",
-      "NEC",
-      "SHM",
-      "WIZ"
-    ],
-    "inversion": [
-      "BRD",
-      "BST",
-      "CLR",
-      "DRU",
-      "ENC",
-      "MAG",
-      "NEC",
-      "PAL",
-      "RNG",
-      "SHD",
-      "SHM",
-      "WIZ"
-    ],
-    "inviolable": [
-      "BRD",
-      "WIZ"
-    ],
-    "overchannel": [
-      "BRD",
-      "BST",
-      "CLR",
-      "DRU",
-      "ENC",
-      "MAG",
-      "NEC",
-      "PAL",
-      "RNG",
-      "SHD",
-      "SHM",
-      "WIZ"
-    ],
-    "recovery": [
-      "BRD",
-      "BST",
-      "CLR",
-      "DRU",
-      "ENC",
-      "MAG",
-      "NEC",
-      "PAL",
-      "RNG",
-      "SHD",
-      "SHM",
-      "WIZ"
-    ],
-    "spellblade": [
-      "BST",
-      "PAL",
-      "RNG",
-      "SHD"
-    ],
-    "unyielding": [
-      "BER",
-      "MNK",
-      "ROG",
-      "WAR"
-    ]
-  },
+  "stances": {},
+  "invocations": {},
   "skills": {
     "1H Blunt": [
       "BRD",
@@ -4852,12 +4705,30 @@
     "discUnlocks 'BER': the class page states 2 discipline(s) with levels, but the Disciplines page strikes its whole BER table through and states \"only Rogue poison disciplines are on Legends.\" — kept, labeled disputed",
     "discUnlocks 'MNK': the class page states 10 discipline(s) with levels, but the Disciplines page strikes its whole MNK table through and states \"only Rogue poison disciplines are on Legends.\" — kept, labeled disputed",
     "discUnlocks 'RNG': the class page states 1 discipline(s) with levels, but the Disciplines page strikes its whole RNG table through and states \"only Rogue poison disciplines are on Legends.\" — kept, labeled disputed",
+    "invocation 'arcane mastery': only the by-class matrix has it — ignored (prose wins)",
+    "invocation 'divine': only the by-class matrix has it — ignored (prose wins)",
+    "invocation 'empowering': only the by-class matrix has it — ignored (prose wins)",
     "invocation 'empowering': the prose row is headed \"Empower\"; keyed on the client string",
+    "invocation 'inversion': only the by-class matrix has it — ignored (prose wins)",
+    "invocation 'inviolable': only the by-class matrix has it — ignored (prose wins)",
+    "invocation 'overchannel': only the by-class matrix has it — ignored (prose wins)",
     "invocation 'overchannel': the wiki writes \"Over Channel\" (\"Overchannel\" in the Magician table); keyed on the client string",
+    "invocation 'recovery': only the by-class matrix has it — ignored (prose wins)",
+    "invocation 'spellblade': only the by-class matrix has it — ignored (prose wins)",
+    "invocation 'unyielding': only the by-class matrix has it — ignored (prose wins)",
     "skill 'Feign Death': also a Template:Spellpage spell name with a DIFFERENT class set — resolve skill-ups against skills[] and casts against spells.json; never union them",
     "skill 'Frenzy': also a Template:Spellpage spell name with a DIFFERENT class set — resolve skill-ups against skills[] and casts against spells.json; never union them",
     "skill 'Smite': also a Template:Spellpage spell name with a DIFFERENT class set — resolve skill-ups against skills[] and casts against spells.json; never union them",
     "skill 'Specialize <school>': the class pages list one row, \"Specialization\", and transclude the five per-school skills the client actually prints — so 1,251 Specialize skill-ups in the real log resolve to no class",
+    "stance 'balanced': only the by-class matrix has it — ignored (prose wins)",
+    "stance 'berserker': only the by-class matrix has it — ignored (prose wins)",
+    "stance 'channeler': only the by-class matrix has it — ignored (prose wins)",
+    "stance 'defensive': only the by-class matrix has it — ignored (prose wins)",
+    "stance 'evasive': only the by-class matrix has it — ignored (prose wins)",
+    "stance 'mage hunter': only the by-class matrix has it — ignored (prose wins)",
+    "stance 'offensive': only the by-class matrix has it — ignored (prose wins)",
+    "stance 'ranged': only the by-class matrix has it — ignored (prose wins)",
+    "stance 'striker': only the by-class matrix has it — ignored (prose wins)",
     "unlocks ROG: Invocations: a 3-row table names no level+name columns — skipped",
     "unlocks ROG: Stances: a 6-row table names no level+name columns — skipped",
     "unlocks WIZ: Other Quests: a 4-row table names no level+name columns — skipped",

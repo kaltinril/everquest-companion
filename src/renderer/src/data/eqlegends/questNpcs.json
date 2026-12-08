@@ -390,7 +390,7 @@
 "Corrupted seafury cyclops": {"zones":["Ocean of Tears"],"level":"52","class":"Warrior"},
 "Corrupter of Life": {"zones":["Plane of Hate"],"level":"60","loc":{"y":-527,"x":-306},"class":"Wizard","factions":["Inhabitants of Hate"]},
 "Corudoth": {"zones":["Iceclad Ocean"],"level":"5","loc":{"y":-5718,"x":5931},"class":"Warrior"},
-"Corun Finisc": {"zones":["Surefall Glade"],"level":"6","loc":{"y":67,"x":-192},"class":"Druid","factions":["Jaggedpine Treefolk","Protectors of Pine","Surefall Protected Animals","Guards of Qeynos","Unkempt Druids"]},
+"Corun Finisc": {"zones":["Surefall Glade"],"level":"6","loc":{"y":67,"x":-192},"factions":["Jaggedpine Treefolk","Protectors of Pine","Surefall Protected Animals","Guards of Qeynos","Unkempt Druids"]},
 "Councilor Juliash Lockhear": {"zones":["Icewell Keep"],"level":"55","loc":{"y":883,"x":13},"class":"Warrior"},
 "Countess Silveana": {"zones":["The Wakening Land"],"level":"46","loc":{"y":1748,"x":-65},"class":"Druid","factions":["Tunarean Court"]},
 "Crendatha Fe`Dhar": {"zones":["Skyshrine"],"level":"35","loc":{"y":1590,"x":1020},"class":"Warrior","factions":["Claws of Veeshan","Yelinak","Kromzek"]},
