@@ -107,8 +107,16 @@ function discCandidates(data: LevelUnlockData, classes: readonly ClassAbbr[]): C
   return [...byName.values()]
 }
 
+/** What `rankReach` reads for one character: the observed ranks, the level, today's top rank, the clock. */
+interface ReachContext {
+  ranks: ObservedSpellRanksSnap | null
+  charLevel: number
+  topRank: number
+  now: Date
+}
+
 /** One candidate's row, or null when it is not above the level, out of reach, or already reachable. */
-function reachOf(c: Candidate, ranks: ObservedSpellRanksSnap | null, charLevel: number, topRank: number, now: Date): RankReach | null {
+function reachOf(c: Candidate, { ranks, charLevel, topRank, now }: ReachContext): RankReach | null {
   const rank = ownRankOf(ranks, c.name)
   const neededLevel = effectiveSpellLevel(c.statedLevel, rank, now)
   if (neededLevel <= charLevel) return null
@@ -138,19 +146,22 @@ function reachOf(c: Candidate, ranks: ObservedSpellRanksSnap | null, charLevel: 
   }
 }
 
+/** One character's question: the unlock dataset, its observed ranks, its loadout, its level, the clock. */
+export interface RankReachQuery {
+  data: LevelUnlockData
+  /** the observed-rank map, already normalized (`useObservedSpellRanks`) */
+  ranks: ObservedSpellRanksSnap | null
+  classes: readonly ClassAbbr[]
+  charLevel: number | null | undefined
+  now: Date
+}
+
 /**
  * The spells and disciplines above `charLevel` (by at most the levels today's top rank takes off) that
- * the loadout's `classes` cast and a rank within the cap makes usable now, cheapest first. `ranks` is the
- * observed-rank map, already normalized (`useObservedSpellRanks`). Empty before Rulers of Kunark, for no
- * class, or for no level.
+ * the loadout's `classes` cast and a rank within the cap makes usable now, cheapest first. Empty before
+ * Rulers of Kunark, for no class, or for no level.
  */
-export function rankReach(
-  data: LevelUnlockData,
-  ranks: ObservedSpellRanksSnap | null,
-  classes: readonly ClassAbbr[],
-  charLevel: number | null | undefined,
-  now: Date
-): RankReach[] {
+export function rankReach({ data, ranks, classes, charLevel, now }: RankReachQuery): RankReach[] {
   if (charLevel === null || charLevel === undefined || !(charLevel >= 1) || classes.length === 0) return []
   const topRank = maxItemTier(now)
   const window = spellRankLevelDrop(topRank, now)
@@ -165,7 +176,7 @@ export function rankReach(
   for (const c of discCandidates(data, classes)) if (inWindow(c)) candidates.push(c)
   const out: RankReach[] = []
   for (const c of candidates) {
-    const row = reachOf(c, ranks, charLevel, topRank, now)
+    const row = reachOf(c, { ranks, charLevel, topRank, now })
     if (row !== null) out.push(row)
   }
   return out.sort((a, b) => a.castNowMotes - b.castNowMotes || b.statedLevel - a.statedLevel || a.name.localeCompare(b.name))
