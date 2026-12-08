@@ -20,7 +20,7 @@ import type { FactionsData } from '../factions/useFactionRows'
 const small = { fontSize: 13, color: 'text.secondary' }
 
 /** "you hold 79 in the Tradeskill Depot" (one storage) or "you hold 81" with the where line as its hover. */
-function heldOf(item: string, evidence: QuestEvidence): { words: string; title?: string } {
+export function heldOf(item: string, evidence: QuestEvidence): { words: string; title?: string } {
   const key = questCountKey(item)
   const held = evidence.held[key] ?? 0
   if (held <= 0) return { words: `you hold no ${item}` }
@@ -32,7 +32,7 @@ function heldOf(item: string, evidence: QuestEvidence): { words: string; title?:
 }
 
 /** The newest purchase of the item the log saw, matched by the Quests tab's counting key. */
-function boughtOf(item: string, bought: readonly BoughtRow[] | undefined): BoughtRow | undefined {
+export function boughtOf(item: string, bought: readonly BoughtRow[] | undefined): BoughtRow | undefined {
   const key = questCountKey(item)
   return bought?.find((b) => questCountKey(b.item) === key)
 }

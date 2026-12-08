@@ -35,6 +35,7 @@ import { FactionTableHead, FilterBar, WorkFilterControls } from './FactionContro
 import { LadderLegend } from './FactionLadder'
 import FactionRow, { FactionPadRow, ROW_HEIGHT } from './FactionRow'
 import RaceUnlocksPanel from './RaceUnlocksPanel'
+import FactionPlannerPage from './FactionPlannerPage'
 import { NO_DERIVED } from './factionDerive'
 import { useFactionsController, type FactionsViewProps } from './useFactionsController'
 import { GameCommand } from '../../lib/GameCommand'
@@ -66,11 +67,25 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
   useHistoryScroll('factions', 'scroll', scrollRef, c.all !== null)
   const win = useWindowedRows({ count: c.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
   const slice = c.expanded.size === 0 ? win : wholeList(win, c.rows.length)
+  const planning = c.planner !== null
   return (
     <Box
       data-testid="factions-view"
       sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2, minHeight: 0 }}
     >
+      {/* THE FACTION PLANNER over the list (Malkil's idea, owner 2026-12-07): the list stays mounted beneath it,
+          hidden, so Back finds the faction open and the list where it was scrolled. */}
+      {c.planner !== null && (
+        <FactionPlannerPage
+          key={`${c.planner.kind}:${c.planner.page}:${c.planner.faction}`}
+          target={c.planner}
+          rows={c.all}
+          raise={c.kills}
+          doors={{ onOpenLoot: props.onOpenLoot, onOpenMob: props.onOpenMob, onOpenMapZone: props.onOpenMapZone, onOpenMapAt: props.onOpenMapAt, onOpenTradeskills: props.onOpenTradeskills }}
+          onClose={c.closePlanner}
+        />
+      )}
+      <Box sx={{ display: planning ? 'none' : 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 }} data-testid="factions-list">
       {/* Only a link in from another tab parks an origin (appRouting `openFactions`); else nothing is drawn. */}
       {props.nav !== undefined && <OriginBack nav={props.nav} testId="factions-back" gapBelow />}
       <OutputKindLine kind="faction" loadedAt={c.readAt} testId="factions-freshness" />
@@ -133,6 +148,7 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
           </Box>
         </>
       )}
+      </Box>
     </Box>
   )
 }
