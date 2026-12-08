@@ -15,10 +15,10 @@ import type { OwnershipRow } from '../planner/ownership'
 import { ownershipKey } from '../planner/ownership'
 import type { CollectionCatalogue } from './catalogue'
 
-export type HeldPlace = 'worn' | 'bag' | 'bank' | 'sharedBank' | 'depot' | 'hoard' | 'other'
+export type HeldPlace = 'worn' | 'bag' | 'bank' | 'sharedBank' | 'depot' | 'hoard' | 'keyring' | 'other'
 
 /** The order a held item is named by: what you wear first, the farthest storage last. */
-export const HELD_ORDER: readonly HeldPlace[] = ['worn', 'bag', 'bank', 'sharedBank', 'depot', 'hoard', 'other']
+export const HELD_ORDER: readonly HeldPlace[] = ['worn', 'bag', 'bank', 'sharedBank', 'depot', 'hoard', 'keyring', 'other']
 
 export const HELD_LABELS: Readonly<Record<HeldPlace, string>> = {
   worn: 'Wearing',
@@ -27,6 +27,7 @@ export const HELD_LABELS: Readonly<Record<HeldPlace, string>> = {
   sharedBank: 'In shared bank',
   depot: 'In depot',
   hoard: "In Dragon's Hoard",
+  keyring: 'On key ring',
   other: 'Held'
 }
 
@@ -35,6 +36,8 @@ export interface HeldCopy {
   /** the ` +N` the dump stated; absent when none */
   tier?: number
   count: number
+  /** the key ring's category (`Equipment`), for a `keyring` copy only */
+  keyRing?: string
 }
 
 export function heldPlaceOf(row: OwnershipRow): HeldPlace {
@@ -49,6 +52,8 @@ export function heldPlaceOf(row: OwnershipRow): HeldPlace {
       return 'sharedBank'
     case 'personalDepot':
       return 'depot'
+    case 'keyring':
+      return 'keyring'
     default:
       return /^Hoard\b/i.test(row.basePlace?.raw ?? row.location) ? 'hoard' : 'other'
   }
@@ -65,6 +70,7 @@ export function heldByItem(catalogue: CollectionCatalogue, rows: Iterable<Owners
     if (id === undefined) continue
     const copy: HeldCopy = { place: heldPlaceOf(row), count: row.count }
     if (row.tier !== undefined) copy.tier = row.tier
+    if (row.keyRingCategory) copy.keyRing = row.keyRingCategory
     const list = out.get(id)
     if (list) list.push(copy)
     else out.set(id, [copy])
@@ -92,4 +98,48 @@ export function heldLine(copies: readonly HeldCopy[] | undefined): string {
 /** Two or more copies: one can go into the collection while the other stays where it is. */
 export function hasSpare(copies: readonly HeldCopy[] | undefined): boolean {
   return (copies?.reduce((n, c) => n + Math.max(1, c.count), 0) ?? 0) > 1
+}
+
+/** Where a held copy waits, said to the player: "your Dragon's Hoard", "your Equipment key ring". */
+function placeWords(c: HeldCopy): string | null {
+  switch (c.place) {
+    case 'bag':
+      return 'your bags'
+    case 'bank':
+      return 'your bank'
+    case 'sharedBank':
+      return 'your shared bank'
+    case 'hoard':
+      return "your Dragon's Hoard"
+    case 'keyring':
+      return c.keyRing ? `your ${c.keyRing} key ring` : 'your key ring'
+    case 'depot':
+      return 'your tradeskill depot'
+    default:
+      return null
+  }
+}
+
+/**
+ * THE "MOVE IT IN" HINT for a collection item the character holds but the book has not taken
+ * (owner, 2026-12-08, the ask: "In your Dragon Hoard: move it into the collection window", and the
+ * same for the Equipment key ring, bank, shared bank and bags). The game pulls nothing in by itself;
+ * the player moves each piece in. A piece in the book is not in the inventory export, so a copy the
+ * export still names is one the book has not taken (or a spare).
+ *
+ * Walks the copies in `HELD_ORDER`: a worn copy is passed over (a piece you wear is not told to come
+ * off; a spare in storage still gets its hint), the first storage copy names the hint, and any other
+ * place met first ends it with none: an `In collection` copy of a complete page sorts ahead of every
+ * storage place, and a collected piece needs no move. The depot is not one of the places the owner
+ * named, so its hint says to take the piece out first. `null` when there is nothing to say.
+ */
+export function moveInHint(copies: readonly HeldCopy[] | undefined): string | null {
+  for (const c of copies ?? []) {
+    if (c.place === 'worn') continue
+    const where = placeWords(c)
+    if (where === null) return null
+    if (c.place === 'depot') return `In ${where}: take it out, then move it into the collection window`
+    return `${c.place === 'keyring' ? 'On' : 'In'} ${where}: move it into the collection window`
+  }
+  return null
 }
