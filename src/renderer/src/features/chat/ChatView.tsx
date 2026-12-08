@@ -197,7 +197,7 @@ export default function ChatView(): JSX.Element {
           <QuickFilterChips on={quick} onChange={(k) => setQuick(readMentionKinds(k))} counts={mention.counts} unanswered={nameAsked ? mention.unanswered : null} />
         </Stack>
         </Box>
-        <ChatTable rows={shown} sort={sort} q={deferredQ} clean={clean} onWho={setWho} />
+        <ChatTable rows={shown} sort={sort} q={deferredQ} clean={clean} onWho={setWho} gapMinutes={gap} />
         {panel.open && <ChatTellsPanel rows={quiet.rows} keys={counts} prefs={panel} onPrefs={setPanel} clean={clean} gapMinutes={gap} />}
         <ChatNoiseDialog open={noiseOpen} rules={rules} onRules={setRules} onClose={() => setNoiseOpen(false)} />
         {item !== null && <ItemDrillDown item={item} onClose={() => setItem(null)} />}
