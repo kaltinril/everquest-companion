@@ -99,7 +99,7 @@ function TreeItem({ item, p }: { item: QuestTreeItem; p: ListCtx }): JSX.Element
   )
 }
 
-/** Rows indent by their own level (an only child stays level with its parent, at most six steps in). */
+/** Rows indent by their own level (one level under the step they feed, an only child too, at most six steps in). */
 function TreeList({ items, p }: { items: readonly QuestTreeItem[]; p: ListCtx }): JSX.Element {
   return (
     <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
