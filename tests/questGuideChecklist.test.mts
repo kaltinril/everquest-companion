@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url'
 import { loadQuestPack } from '../src/shared/quests/questPackCodec.ts'
 import { buildQuestGraph } from '../src/shared/quests/questGraph.ts'
 import type { QuestGraph } from '../src/shared/quests/questGraphTypes.ts'
-import { QUEST_GUIDE_OPTIONS } from '../src/shared/quests/questGuide.ts'
-import { checklistLines, guideWords, questGuideChecklist, questGuideMatchRate, questGuideTie, questGuideTieDone, type QuestGuideNode } from '../src/shared/quests/questGuideChecklist.ts'
+import { QUEST_GUIDE_OPTIONS, questGuideBlocks } from '../src/shared/quests/questGuide.ts'
+import { checklistLines, guideWords, questGuideCheckRows, questGuideChecklist, questGuideMatchRate, questGuideTie, questGuideTieDone, type QuestGuideNode } from '../src/shared/quests/questGuideChecklist.ts'
 import { wikiTextBlocks } from '../src/shared/wikiText/wikiTextBlocks.ts'
 import { runsText, wikiTextHinted } from '../src/shared/wikiText/wikiTextHints.ts'
 import { wikiTextInline } from '../src/shared/wikiText/wikiTextInline.ts'
@@ -124,4 +124,19 @@ test("a tie is done only when every step it stands for is finished, as the graph
   assert.equal(questGuideTieDone(tie, new Map([['ka', { state: 'done' }], ['kb', { state: 'held' }]])), true)
   assert.equal(questGuideTieDone(tie, new Map([['ka', { state: 'met' }], ['kb', { state: 'ready' }]])), false)
   assert.equal(questGuideTieDone(tie, new Map([['ka', { state: 'done' }]])), false)
+})
+
+test('the Monk epic (owner 2026-12-08, "conform to the formats of the mage one"): its "Short Walkthrough/Checklist" is the checklist, read through its group headings; 24 of its 26 steps tied', () => {
+  const blocks = questGuideBlocks(readFileSync(join(ROOT, 'scripts/sources/cache/quests/page-15741.wikitext'), 'utf8'))
+  const rate = questGuideMatchRate(blocks, graphOf('Monk Epic Quest').nodes)
+  assert.equal(rate.lines, 26)
+  assert.equal(rate.tied, 24)
+  // without the group reading the nine labels and the either/or line would be rows of their own
+  assert.equal(questGuideMatchRate(blocksOf(15741), graphOf('Monk Epic Quest').nodes).lines, 36)
+})
+
+test('every checklist step is a row with a ring, a lead-in ending in ":" is not (The Torrid Corruptor)', () => {
+  const rows = [...questGuideCheckRows(TORRID.blocks)].map((it) => runsText(it.runs))
+  assert.equal(rows.length, checklistLines(TORRID.blocks).length - 1)
+  assert.ok(!rows.includes('Suggested tasks to complete first:'))
 })

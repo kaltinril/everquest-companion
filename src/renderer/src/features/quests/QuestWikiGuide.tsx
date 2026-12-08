@@ -18,6 +18,12 @@
 // the rest are wiki names. Checklist lines tied to the quest's own steps show their done state
 // (questGuideChecklist.ts) and a click shows the step in the graph or the list (questGuideFocus.ts).
 //
+// EVERY CHECKLIST LIKE THE MAGICIAN EPIC'S (owner, 2026-12-08: "the mage epic did a great job ... the other ones
+// like monk sucks, conform to the formats of the mage one"): a checklist written as bold group bullets is read
+// as group headings over its steps (questGuideBlocks, shared/wikiText/wikiTextGroups.ts), a section named
+// "Short Walkthrough/Checklist" or "High-level Checklist" is the checklist too, and every step is a row with a
+// ring, a faint one where the app has no step of its own to tie it to.
+//
 // Built from the shared pieces any tab can use: lib/WikiCredit.tsx and lib/WikiTextView.tsx
 // over shared/wikiText/. This file adds only the Quests tab's own links, chips and checks.
 
@@ -25,13 +31,11 @@ import { type JSX, type ReactNode, useCallback, useEffect, useMemo } from 'react
 import { Box, Typography } from '@mui/material'
 import type { WikiBlock, WikiFaction, WikiItem, WikiRun } from '@shared/wikiText/wikiTextTypes'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
-import { wikiTextBlocks } from '@shared/wikiText/wikiTextBlocks'
-import { wikiTextHinted } from '@shared/wikiText/wikiTextHints'
 import { wikiTextCredit } from '@shared/wikiText/wikiTextCredit'
-import { QUEST_GUIDE_CHANGED, QUEST_GUIDE_OPTIONS } from '@shared/quests/questGuide'
+import { QUEST_GUIDE_CHANGED, isQuestChecklistTitle, questGuideBlocks } from '@shared/quests/questGuide'
 import { keyLookup, questGuideLink, type QuestGuideLookups } from '@shared/quests/questGuideLinks'
 import { questFactionYours, questYoursRowFor } from '@shared/quests/questFactionYours'
-import { questGuideChecklist, questGuideTieDone } from '@shared/quests/questGuideChecklist'
+import { questGuideCheckRows, questGuideChecklist, questGuideTieDone } from '@shared/quests/questGuideChecklist'
 import { CopyLoc } from '../../components/CopyLoc'
 import { formatAge } from '../../lib/formatDate'
 import { WikiCredit } from '../../lib/WikiCredit'
@@ -144,13 +148,16 @@ function tieWords(keys: readonly string[], graph: QuestGraph): string {
  *  in the graph or the list beside the guide (questGuideChecklist.ts, questGuideFocus.ts). */
 function useGuideChecks(blocks: readonly WikiBlock[], graph: QuestGraph | undefined): ((it: WikiItem) => WikiItemMark | undefined) | undefined {
   const ties = useMemo(() => (graph === undefined ? undefined : questGuideChecklist(blocks, graph.nodes)), [blocks, graph])
+  const rows = useMemo(() => questGuideCheckRows(blocks), [blocks])
   // the ring lives while the guide does
   useEffect(() => clearQuestGuideSteps, [])
   return useMemo(() => {
-    if (ties === undefined || graph === undefined || ties.size === 0) return undefined
+    if (rows.size === 0) return undefined
     return (it: WikiItem) => {
-      const tie = ties.get(it)
-      if (tie === undefined) return undefined
+      const tie = ties?.get(it)
+      // every step of the checklist is a row with a ring, as the Magician epic's (owner 2026-12-08); one
+      // the app cannot tie to a step of its own stays a faint ring it never ticks
+      if (tie === undefined || graph === undefined) return rows.has(it) ? UNTIED_MARK : undefined
       const done = questGuideTieDone(tie, graph.byKey)
       const steps = tieWords(tie.keys, graph)
       return {
@@ -159,8 +166,10 @@ function useGuideChecks(blocks: readonly WikiBlock[], graph: QuestGraph | undefi
         onClick: () => showQuestGuideSteps(tie.keys)
       }
     }
-  }, [ties, graph])
+  }, [rows, ties, graph])
 }
+
+const UNTIED_MARK: WikiItemMark = { done: false, faint: true, title: 'The app has no step of yours to match this line to, so it cannot tick it off.' }
 
 function Quiet({ children, testId }: { children: ReactNode; testId: string }): JSX.Element {
   return (
@@ -176,14 +185,14 @@ const NO_STANDINGS: Readonly<Record<string, string>> = {}
 export function QuestWikiGuide({ page, data, links, nodeCtx }: QuestWikiGuideProps): JSX.Element {
   const guide = useQuestGuide(page)
   const text = guide.page?.text
-  const blocks = useMemo(() => (text === undefined ? [] : wikiTextHinted(wikiTextBlocks(text, QUEST_GUIDE_OPTIONS))), [text])
+  const blocks = useMemo(() => (text === undefined ? [] : questGuideBlocks(text)), [text])
   const credit = useMemo(() => wikiTextCredit(page, guide.page?.rev, QUEST_GUIDE_CHANGED), [page, guide.page?.rev])
   const renderLink = useGuideLinks(data, links, page)
   const renderLoc = useGuideLocs(data.byPage.get(page)?.startZone)
   const renderFaction = useGuideFactions(useFactionData(), nodeCtx?.evidence.standings ?? NO_STANDINGS)
-  const hasChecklist = useMemo(() => blocks.some((b) => b.k === 'h' && /^checklist\b/i.test(b.runs.map((r) => r.s).join('').trim())), [blocks])
+  const hasChecklist = useMemo(() => blocks.some((b) => b.k === 'h' && isQuestChecklistTitle(b.runs.map((r) => r.s).join('').trim())), [blocks])
   // Reward and Checklist start open; the walkthrough too when the page has no checklist (it is then the guide)
-  const fold = useCallback((title: string) => /^(reward|checklist)/i.test(title) || !hasChecklist, [hasChecklist])
+  const fold = useCallback((title: string) => /^reward/i.test(title) || isQuestChecklistTitle(title) || !hasChecklist, [hasChecklist])
   const itemMark = useGuideChecks(blocks, nodeCtx?.graph)
   return (
     <Box data-testid="quest-wiki-guide" sx={{ mt: 0.5 }}>
