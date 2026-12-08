@@ -418,6 +418,15 @@ export const UNIVERSAL_RATES = {
 /** The floor the game puts under a re-use timer, in seconds. A tier can never take you below it. */
 export const MIN_REUSE_SECONDS = 1
 
+/**
+ * THE LAST TIER THAT CUTS A SPELL'S MANA (OR A DISCIPLINE'S ENDURANCE) COST. Rank 11 gets every other
+ * rank-up gain - cast time, duration, magnitude, recovery, re-use, resist - but not a further cost cut
+ * (the official 2026-12-08 patch notes, word for word: "Rank 11 spells and disciplines get every normal
+ * rank-up improvement, except for a further mana or endurance cost reduction."). That is how rank 11
+ * works, not a launch-day rule, so no date gate: a tier past this one costs what this one costs.
+ */
+export const COST_CUT_MAX_TIER = 10
+
 // =================================================================================================
 // MOTES
 // =================================================================================================
@@ -612,7 +621,10 @@ function stated(value: number | undefined): number | undefined {
 function costRowsAt(base: SpellTierBase, rates: UpgradeRates, tier: number): Partial<SpellTierReading> {
   const row: Partial<SpellTierReading> = {}
   const mana = stated(base.mana)
-  if (mana !== undefined) row.mana = Math.round(scaled(mana, rates.mana * 100, tier, false))
+  // The cost cut stops at COST_CUT_MAX_TIER; cast, recovery and re-use below keep scaling past it.
+  if (mana !== undefined) {
+    row.mana = Math.round(scaled(mana, rates.mana * 100, Math.min(tier, COST_CUT_MAX_TIER), false))
+  }
   if (base.castSeconds !== undefined) {
     // Two decimals is the DISPLAY; the value stays a number and the surface formats it. Rounded to
     // hundredths here so no caller can print 2.1599999999.
@@ -697,10 +709,15 @@ function magnitudeAt(amount: number, rate: number | null, tier: number): number 
   return amount + Math.floor((amount * Math.round(rate * 100) * tier) / 100)
 }
 
-export function spellTierLadder(base: SpellTierBase): SpellTierReading[] {
+/**
+ * `top` is the last rung drawn: `SPELL_MAX_RANK` for every surface today. A caller (or a test) may ask
+ * for rank 11; that rung reads rank 10's mana (`COST_CUT_MAX_TIER`) and its mote columns read nothing,
+ * since motes do not buy a rung past the cap.
+ */
+export function spellTierLadder(base: SpellTierBase, top: number = SPELL_MAX_RANK): SpellTierReading[] {
   const rates = UPGRADE_RATES[base.category]
   const out: SpellTierReading[] = []
-  for (let tier = 0; tier <= SPELL_MAX_RANK; tier++) {
+  for (let tier = 0; tier <= top; tier++) {
     out.push({
       tier,
       motesForTier: motesToReach(tier),

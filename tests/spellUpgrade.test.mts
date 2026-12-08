@@ -17,6 +17,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  COST_CUT_MAX_TIER,
   CONFIDENCE_LABEL,
   UPGRADE_CATEGORIES,
   UPGRADE_CATEGORY_LABEL,
@@ -247,6 +248,29 @@ test('the ladder is the full 0..10 and its mote columns agree with the curve', (
     assert.equal(row.motesForTier, motesToReach(i))
     assert.equal(row.motesTotal, motesSpentAt(i))
   }
+})
+
+test('rank 11: the mana cut stops at 10, every other figure still moves', () => {
+  // Patch notes 2026-12-08, word for word: "Rank 11 spells and disciplines get every normal rank-up
+  // improvement, except for a further mana or endurance cost reduction."
+  assert.equal(COST_CUT_MAX_TIER, 10)
+  const nuke = spellTierLadder(NUKE, 11)
+  assert.equal(nuke.length, 12)
+  assert.equal(nuke[11].mana, nuke[10].mana)
+  assert.equal(nuke[10].mana, 160) // 200 x (1 - 0.02 x 10): the cut does reach 10
+  assert.ok(nuke[11].castSeconds! < nuke[10].castSeconds!)
+  assert.ok(nuke[11].damage! > nuke[10].damage!)
+  assert.equal(nuke[11].resistAdjust, nuke[10].resistAdjust! - UNIVERSAL_RATES.resistPerTier)
+  const slow = spellTierLadder({ category: 'nuke', mana: 500, recoverySeconds: 10, reuseSeconds: 60 }, 11)
+  assert.equal(slow[11].mana, slow[10].mana)
+  assert.ok(slow[11].recoverySeconds! < slow[10].recoverySeconds!)
+  assert.ok(slow[11].reuseSeconds! < slow[10].reuseSeconds!)
+  const buff = spellTierLadder({ category: 'buff', mana: 100, castSeconds: 4, durationTicks: 1440 }, 11)
+  assert.equal(buff[11].mana, 60)
+  assert.equal(buff[10].mana, 60)
+  assert.ok(buff[11].durationTicks! > buff[10].durationTicks!)
+  // The surfaces still draw 0..10, so nothing on screen changes until spells reach 11.
+  assert.equal(spellTierLadder(NUKE).length, SPELL_MAX_RANK + 1)
 })
 
 test('recovery rounds to the nearest 0.1 with an exact half going DOWN', () => {
