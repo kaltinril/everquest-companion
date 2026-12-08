@@ -477,3 +477,15 @@ test("A MOTE'S UPGRADE NUMBERS ARE KEPT: Item Upgrade, Item Max Tier, Spell Upgr
   // The upgrade bar's own label is still not the item's.
   assert.ok(!readItemWindow(['Test Blade', 'Magic', 'Class: WAR', 'Race: ALL', 'Merge | Tier: 10/10', 'Size: MEDIUM']).statsblock.includes('Tier'))
 })
+
+test('A BANE WEAPON (GREEN JADE BROADSWORD, 2026-12-08): THE BANE LINE IS ITS OWN, THE BRACKETED BANE RATIO IS NOT READ AS THE RATIO', () => {
+  // The patch fixed bane damage hidden: the window prints `Bane Dmg: Shissar 1` and `Ratio: 0.48 (0.52)`.
+  const lines = ['Green Jade Broadsword', 'Lore Equipped, Attunable, Placeable', 'Class: WAR PAL RNG', 'Race: ALL', 'Primary Secondary', 'Merge | Tier: 0 0/1',
+    'Size: MEDIUM Base Dmg: 12', 'Weight: 1.2 Delay: 25', 'Skill: 1H Slashing Dmg Bon: 13', 'Ratio: 0.48 (0.52)', 'Strength: 8 SV Disease: 10', 'Stamina: 8 SV Poison: 10',
+    'Ornamentation: empty', 'Bane Dmg: Shissar 1', 'This item is placeable in yards, guild yards, houses and guild halls.']
+  const r = readItemWindow(lines)
+  assert.deepEqual(r.checks ?? [], [], 'no Ratio complaint')
+  assert.deepEqual(r.unread, [])
+  assert.ok(r.statsblock.includes('DMG: 12<br>\nDmg Bon: 13<br>\nBane DMG: Shissar 1<br>'), r.statsblock)
+  assert.equal(checkRatio(new Map([['DMG', '12'], ['Atk Delay', '25'], ['Ratio', '0.48 (0.52)']])), undefined)
+})

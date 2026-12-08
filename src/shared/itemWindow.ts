@@ -405,12 +405,14 @@ function byAttrOrder(attrs: readonly string[]): string[] {
  * The window's own cross-check: Ratio is DMG over Delay (Windstriker 90 / 60 = 1.5). OCR once read
  * `90` as `920` (Malkil's window, one scale of two). When the three disagree and dropping one digit
  * from DMG makes them agree, that DMG is the window's, and the player is told; otherwise they are
- * only told. Ratio's own decimal is lost like Weight's (`1.5` read `15`).
+ * only told. Ratio's own decimal is lost like Weight's (`1.5` read `15`). A weapon with bane damage prints a
+ * second ratio in brackets, bane included (Green Jade Broadsword, 2026-12-08: `Ratio: 0.48 (0.52)`, 12 and
+ * 12 + 1 over 25); the check reads the first, the weapon's own.
  */
 export function checkRatio(w: Map<string, string>): string | undefined {
   const dmg = w.get('DMG')
   const delay = Number(w.get('Atk Delay'))
-  const ratioText = w.get('Ratio')
+  const ratioText = w.get('Ratio')?.replace(/\s*\(.*$/, '')
   if (dmg === undefined || ratioText === undefined || !(delay > 0)) return undefined
   const ratio = Number(weightValue(ratioText))
   const fits = (d: string): boolean => /^\d+$/.test(d) && Math.abs(Number(d) / delay - ratio) < 0.051
