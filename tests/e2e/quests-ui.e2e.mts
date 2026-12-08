@@ -49,7 +49,7 @@ async function main(): Promise<void> {
       await stepPlanFactionPanel(page)
       await stepMetNeeds(page)
       await stepFullerRedirect(page)
-      // last: it ticks Kunark in the throwaway profile's Expansions
+      // last: it unticks and ticks Kunark in the throwaway profile's Expansions
       await stepKunarkGiveMerge(page)
       if (failures.length) await dumpArtifacts(page, 'quests-ui-FAIL')
     } finally {
