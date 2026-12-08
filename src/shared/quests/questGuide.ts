@@ -15,6 +15,7 @@ import { WIKI_TEXT_CHANGED } from '../wikiText/wikiTextCredit'
 import { wikiTextBlocks } from '../wikiText/wikiTextBlocks'
 import { wikiTextHinted } from '../wikiText/wikiTextHints'
 import { wikiTextGroupLabels } from '../wikiText/wikiTextGroups'
+import { withQuestGuideSteps } from './questGuideSteps'
 
 /** The page's `questTopTable` header is left out: the quest page shows those facts as Start here. */
 export const QUEST_GUIDE_OPTIONS: WikiTextOptions = { skipTable: /questTopTable/i }
@@ -23,10 +24,12 @@ export const QUEST_GUIDE_OPTIONS: WikiTextOptions = { skipTable: /questTopTable/
  *  that ("Short Walkthrough/Checklist" on the Monk epic, "High-level Checklist", "Post-Revamp Checklist"). */
 export const isQuestChecklistTitle = (title: string): boolean => /\bchecklists?\b/i.test(title)
 
-/** A guide's text as the screen draws it: blocks, the page's hints, and the checklist's group labels as
- *  headings (wikiTextGroups.ts; owner 2026-12-08, "conform to the formats of the mage one"). */
+/** A guide's text as the screen draws it: blocks, the page's hints, the step list of a page with no checklist
+ *  read from its shape (questGuideSteps.ts; owner 2026-12-08, "it should be ALL guides"), and the checklist's
+ *  group labels as headings (wikiTextGroups.ts; the same day, "conform to the formats of the mage one"). */
 export function questGuideBlocks(text: string): readonly WikiBlock[] {
-  return wikiTextGroupLabels(wikiTextHinted(wikiTextBlocks(text, QUEST_GUIDE_OPTIONS)), isQuestChecklistTitle)
+  const blocks = withQuestGuideSteps(wikiTextHinted(wikiTextBlocks(text, QUEST_GUIDE_OPTIONS)), isQuestChecklistTitle)
+  return wikiTextGroupLabels(blocks, isQuestChecklistTitle)
 }
 
 /** The credit line's note of what changed, for a quest page. */
