@@ -7,7 +7,7 @@
 import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { searchCollections, type CollectionHit } from '@shared/collections/search'
-import { chapterPages, collectionsSummary, type CollectionFilter, type PageView } from '@shared/collections/view'
+import { chapterPages, collectionsSummary, visiblePages, type CollectionFilter, type PageView } from '@shared/collections/view'
 import OutputKindLine from '../../components/OutputKindLine'
 import { CollectionCase, ItemCell } from './CollectionCase'
 import { ChapterList, Legend, PageList, RewardBox, SearchBox } from './CollectionsParts'
@@ -96,7 +96,7 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
   const s = useTabState()
   const summary = useMemo(() => collectionsSummary(catalogue, d.held, d.chapterDone), [catalogue, d.held, d.chapterDone])
   const chapter = summary.chapters.find((c) => c.chapter.id === s.chapterId) ?? summary.chapters[0]
-  const pages = useMemo(() => (chapter ? chapterPages(catalogue, chapter.chapter.id, d.held, s.filter) : []), [catalogue, chapter, d.held, s.filter])
+  const pages = useMemo(() => (chapter ? visiblePages(chapterPages(catalogue, chapter.chapter.id, d.held, s.filter), s.filter) : []), [catalogue, chapter, d.held, s.filter])
   const hits = useMemo(() => searchCollections(catalogue, s.query), [catalogue, s.query])
   useJump(s.target)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -127,6 +127,11 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
               ))}
             </Box>
             <Legend />
+            {pages.length === 0 && (
+              <Typography variant="body2" data-testid="collections-filter-empty" sx={{ color: 'text.secondary' }}>
+                {s.filter === 'miss' ? 'Every item in this chapter is held.' : 'Nothing in this chapter matches this filter.'}
+              </Typography>
+            )}
             {s.look === 'case' ? (
               <Box sx={gridSx}>{pages.map((pv) => <PageCase key={pv.page.id} pv={pv} prefs={s.prefs} onFold={s.fold} />)}</Box>
             ) : (

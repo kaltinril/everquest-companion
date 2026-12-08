@@ -174,3 +174,18 @@ test('the view counts held per chapter, marks done from the dump, and filters pa
   assert.equal(tin.body.find((b) => b.view.item.name === 'Tin Cap')?.view.shows, false, 'a case dims what the filter leaves out')
   assert.deepEqual(chapterPages(cat, 1, held, 'spare')[0].shown.map((v) => v.item.name), ['Tin Vest'])
 })
+
+test("a filter drops the pages it leaves empty: Missing hides a full page, Have it an empty one (owner, 2026-12-08)", async () => {
+  const { chapterPages, visiblePages } = await import('../src/shared/collections/view.ts')
+  // Jewels (page 2) is full, Tin Armor (page 1) holds one of five, Swords (chapter 2) holds none.
+  const held = heldByItem(cat, [row({ itemId: 1002, place: 'equipped', tier: 10 }), row({ itemId: 1002, place: 'bank', tier: 4 }), ...[2001, 2002, 2003, 2004].map((itemId) => row({ itemId }))])
+  const titles = (chapter: number, f: 'all' | 'miss' | 'have' | 'spare'): string[] => visiblePages(chapterPages(cat, chapter, held, f), f).map((pv) => pv.page.title)
+  assert.deepEqual(titles(1, 'all'), ['Tin Armor', 'Jewels'], 'All shows every page')
+  assert.deepEqual(titles(1, 'miss'), ['Tin Armor'], 'Missing hides the full page')
+  assert.deepEqual(titles(1, 'have'), ['Tin Armor', 'Jewels'])
+  assert.deepEqual(titles(2, 'have'), [], 'Have it hides a page with nothing held')
+  assert.deepEqual(titles(2, 'all'), ['Swords'])
+  assert.deepEqual(titles(1, 'spare'), ['Tin Armor'], 'Spare copy hides a page with no spare')
+  const tin = visiblePages(chapterPages(cat, 1, held, 'miss'), 'miss')[0]
+  assert.deepEqual([tin.held, tin.total, tin.shown.length], [1, 5, 4], 'a page still counts all its items')
+})
