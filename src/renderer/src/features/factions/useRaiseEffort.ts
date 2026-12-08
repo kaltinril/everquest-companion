@@ -8,10 +8,10 @@ import { useModule } from '../../lib/useModule'
 import { useLootHistory } from '../loot/useLootHistory'
 import { useQuestData } from '../quests/questData'
 import type { FactionQuestRef } from './factionQuests'
-import { itemRateKey, itemRates, turnInEffort, wantedItems } from './factionRepeatEffort'
+import { itemRateKey, itemRates, turnInEffort, wantedItems, type BuyOf } from './factionRepeatEffort'
 import type { EffortOf } from './factionRepeatRank'
 
-export function useRaiseEffort(refs: readonly FactionQuestRef[], selfKey: string | undefined): EffortOf | undefined {
+export function useRaiseEffort(refs: readonly FactionQuestRef[], selfKey: string | undefined, buyOf?: BuyOf): EffortOf | undefined {
   const { details } = useQuestData()
   const loot = useLootHistory()
   const kills = useModule<KillsSnap>('kills')
@@ -30,9 +30,9 @@ export function useRaiseEffort(refs: readonly FactionQuestRef[], selfKey: string
     const cache = new Map<FactionQuestRef, ReturnType<EffortOf>>()
     return (ref) => {
       if (cache.has(ref)) return cache.get(ref)
-      const e = turnInEffort(ref, selfKey, stepsOf(ref.page), (item) => rates.get(itemRateKey(item)))
+      const e = turnInEffort(ref, selfKey, stepsOf(ref.page), { rateOf: (item) => rates.get(itemRateKey(item)), ...(buyOf === undefined ? {} : { buyOf }) })
       cache.set(ref, e)
       return e
     }
-  }, [selfKey, stepsOf, rates])
+  }, [selfKey, stepsOf, rates, buyOf])
 }

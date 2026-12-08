@@ -8,8 +8,9 @@
 //               A requirement is done when the achievements export marked it complete or the live standing is at
 //               the cap; a race is open when the export OR the log completed it (useFactionRows'
 //               `withLoggedRaceUnlocks`, already applied to the claims this reads).
-//   bestWay     a faction's best way: the first of the Ways list (shared/factionWays.ts `factionWays`, fewest
-//               repeats to max first), the ranking the opened row's Best ways tab draws, and its cost in words.
+//   bestWay     a faction's best way: the first of the Ways list (shared/factionWays.ts `factionWays`, `byBestWay`:
+//               buyable first, then the least cared-about loss, then fewest repeats to max), the ranking the opened
+//               row's Best ways tab draws, and its cost in words; `bestLineOf` adds its buyable mark and run loss.
 //   quickWins   the factions closest to their next rung or to max, with a known way: the repeats of the best way
 //               to that mark, fewest first. Untouched factions (standing 0) and Ignored ones are left out: a quick
 //               win is work on a faction the player is already raising.
@@ -17,7 +18,7 @@
 //               faction to just the title row"): the stored pref is a JSON list of race names, null when none is
 //               folded; a garbled value reads as none folded rather than throwing in a render.
 
-import type { FactionWay } from '../../../../shared/factionWays'
+import { lossWords, type FactionWay, type WayBuy } from '../../../../shared/factionWays'
 import { factionNameKey } from '../../../../shared/outputs/factions'
 import type { RaceUnlockClaim } from '../../../../shared/outputs/achievements'
 import { CONSIDER_FACTION_LABEL } from '../../../../shared/considerFaction'
@@ -143,8 +144,29 @@ export function bestWay(ways: readonly FactionWay[]): { way: FactionWay; cost: s
 
 /** The collapsed row's line: "Best: Rogue Errands, 400 turn-ins"; null when no way is known. */
 export function bestWayLine(ways: readonly FactionWay[]): string | null {
+  return bestLineOf(ways)?.text ?? null
+}
+
+/** The collapsed row's line with its marks: the text, the buyable turn-in, the run's cared-about loss in words. */
+export interface BestLine {
+  text: string
+  buy?: WayBuy
+  /** "−6,720 on 4 factions" */
+  loss?: string
+  /** the faction's wiki page names this way as its best: the sentence */
+  wiki?: string
+}
+
+export function bestLineOf(ways: readonly FactionWay[]): BestLine | null {
   const best = bestWay(ways)
-  return best === null ? null : `Best: ${best.way.name}, ${best.cost}`
+  if (best === null) return null
+  const { way } = best
+  return {
+    text: `Best: ${way.name}, ${best.cost}`,
+    ...(way.buy === undefined ? {} : { buy: way.buy }),
+    ...(way.loss === undefined ? {} : { loss: lossWords(way.loss) }),
+    ...(way.wikiPick === undefined ? {} : { wiki: way.wikiPick })
+  }
 }
 
 export interface QuickWin {

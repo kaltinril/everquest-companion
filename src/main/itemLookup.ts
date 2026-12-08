@@ -50,7 +50,7 @@ import { heldClickySpells as clickySpells, heldProcSpells as procSpells } from '
 import type { HeldCounts, ItemKnowledge, ItemQuestUse, PoskyData, QuestData } from '../shared/types'
 import { questKey } from '../shared/poskyKey'
 import { markCatalogUses } from '../shared/questCatalogUses'
-import { marksOf, type ItemMarks } from '../shared/itemKnowledge'
+import { boughtIngredientKeys, marksOf, type ItemMarks } from '../shared/itemKnowledge'
 
 export { normalizeItemName, parseItemWikitext }
 // The COMMITTED wiki item database — the PRIMARY source (see the design note above). A file
@@ -215,10 +215,21 @@ function dbKnowledge(key: string, display: string): Omit<ItemKnowledge, 'cached'
 export function itemMarks(names: readonly string[]): Record<string, ItemMarks> {
   const out: Record<string, ItemMarks> = {}
   for (const name of names) {
-    const fromDb = dbKnowledge(cacheKey(name), normalizeItemName(name))
-    if (fromDb) out[name] = marksOf(mergeLocal(fromDb, localKnowledge(name)))
+    const key = cacheKey(name)
+    const fromDb = dbKnowledge(key, normalizeItemName(name))
+    if (!fromDb) continue
+    const marks = marksOf(mergeLocal(fromDb, localKnowledge(name)))
+    out[name] = boughtKeys().has(key) ? { ...marks, bought: true } : marks
   }
   return out
+}
+
+let BOUGHT_KEYS: Set<string> | null = null
+
+/** The items some recipe sources "Bought" (the Factions tab's buyable turn-ins), built on first ask. */
+function boughtKeys(): Set<string> {
+  BOUGHT_KEYS ??= boughtIngredientKeys(Object.values(itemDbRecords()), cacheKey)
+  return BOUGHT_KEYS
 }
 
 /** Whether the committed item database holds `name` (gapsCharacters.ts re-checks saved Gaps rows with it). */

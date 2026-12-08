@@ -13,13 +13,17 @@
 //               Compolten gives the Shiny Card): DIALOGUE_MIN each. Player report, General:1 2026-12-06 22:27-22:36
 //               (Binamar): "I just maxed Gnome earlier today in like 45 minutes ... Do the Clockwork turn in quest
 //               400 times ... you don't have to kill anything": 45 min / 400 turn-ins ≈ 7 s a turn-in.
-//     bought    the same quest has a `buy` step for it: BUY_MIN each.
+//     bought    the same quest has a `buy` step for it, or a merchant sells it (the caller's `BuyOf`: the log's
+//               purchase, an in-era wiki seller, a recipe's "Bought"; factionBuy.ts): BUY_MIN each, and the row
+//               says "buy <item> at <merchant>". A buyable item is never priced by its drop rate (owner,
+//               2026-12-07: "it's incorrectly penalizing it based off bandage DROP rate").
 //     drop      the player's own log: drops of the item over kills of the mobs that dropped it, pooled
 //               (`ItemRateOf`, 10 kills at least); count ÷ chance kills at KILL_MIN a kill.
 //     unknown   anything else: no estimate, and the row keeps its place in the old order.
 // Rank by faction gained per minute (factionRepeatRank.ts `rankRaises`). The numbers are estimates and the row says
 // how they were made ("say 'I am a new warrior' to Manik Compolten for the items · no kills").
 
+import type { WayItemBuy } from '@shared/factionWays'
 import type { QuestStep } from '@shared/quests/types'
 import { factionNameKey } from '../../../../shared/outputs/factions'
 import type { FactionQuestRef } from './factionQuests'
@@ -41,11 +45,18 @@ export interface ItemRate {
   from?: string
 }
 export type ItemRateOf = (item: string) => ItemRate | undefined
+/** Whether a merchant sells an item, and who (factionBuy.ts `itemBuy`); null when nothing says so. */
+export type BuyOf = (item: string) => WayItemBuy | null
+/** Where items come from beyond the quest's own steps: the player's drop chances, and the merchants. */
+export interface ItemLookups {
+  rateOf: ItemRateOf
+  buyOf?: BuyOf
+}
 
 /** Where one item of a turn-in comes from, and what it costs in minutes. */
 export type ItemSource =
   | { kind: 'dialogue'; item: string; npc?: string; say: string; minutes: number }
-  | { kind: 'bought'; item: string; minutes: number }
+  | { kind: 'bought'; item: string; minutes: number; at?: string }
   | { kind: 'drop'; item: string; chance: number; from?: string; minutes: number }
 
 /** A turn-in's effort: what it raises this faction by, and what it costs. */
@@ -92,10 +103,12 @@ function stepSource(item: string, count: number, steps: readonly QuestStep[]): I
 }
 
 /** One item's source and its cost for `count` of it, or undefined when nothing says where it comes from. */
-function sourceOf(item: string, count: number, steps: readonly QuestStep[], rateOf: ItemRateOf): ItemSource | undefined {
+function sourceOf(item: string, count: number, steps: readonly QuestStep[], look: ItemLookups): ItemSource | undefined {
   const own = stepSource(item, count, steps)
   if (own !== undefined) return own
-  const rate = rateOf(item)
+  const buy = look.buyOf?.(item) ?? null
+  if (buy !== null) return { kind: 'bought', item, minutes: BUY_MIN * count, ...(buy.merchant === undefined ? {} : { at: buy.merchant }) }
+  const rate = look.rateOf(item)
   if (rate === undefined || rate.kills < RATE_MIN_KILLS || rate.drops <= 0) return undefined
   const chance = Math.min(1, rate.drops / rate.kills)
   return { kind: 'drop', item, chance, ...(rate.from === undefined ? {} : { from: rate.from }), minutes: (count / chance) * KILL_MIN }
@@ -108,23 +121,28 @@ function turnInNeeds(ref: FactionQuestRef, own: { step: QuestStep } | undefined)
 }
 
 /** Every item's source, or undefined as soon as one cannot be said. */
-function sourcesOf(needs: readonly { item: string; count: number }[], steps: readonly QuestStep[], rateOf: ItemRateOf): ItemSource[] | undefined {
+function sourcesOf(needs: readonly { item: string; count: number }[], steps: readonly QuestStep[], look: ItemLookups): ItemSource[] | undefined {
   const sources: ItemSource[] = []
   for (const n of needs) {
-    const s = sourceOf(n.item, n.count, steps, rateOf)
+    const s = sourceOf(n.item, n.count, steps, look)
     if (s === undefined) return undefined
     sources.push(s)
   }
   return sources
 }
 
-/** The effort of one turn-in of `ref` for the faction `selfKey`, or undefined when an item's source is unknown. */
-export function turnInEffort(ref: FactionQuestRef, selfKey: string, steps: readonly QuestStep[] | undefined, rateOf: ItemRateOf): TurnInEffort | undefined {
+/** The effort of one turn-in of `ref` for the faction `selfKey`, or undefined when an item's source is unknown.
+ *  `lookups`: the drop chances alone, or with the merchants (a buyable item is priced as bought, never by drops). */
+export function turnInEffort(ref: FactionQuestRef, selfKey: string, steps: readonly QuestStep[] | undefined, lookups: ItemRateOf | ItemLookups): TurnInEffort | undefined {
+  return effortOf(ref, selfKey, steps, typeof lookups === 'function' ? { rateOf: lookups } : lookups)
+}
+
+function effortOf(ref: FactionQuestRef, selfKey: string, steps: readonly QuestStep[] | undefined, look: ItemLookups): TurnInEffort | undefined {
   const own = steps === undefined ? undefined : selfStep(steps, selfKey)
   const gain = own?.gain ?? ref.amount
   if (gain === undefined || gain <= 0) return undefined
   const needs = turnInNeeds(ref, own)
-  const sources = needs.length === 0 ? undefined : sourcesOf(needs, steps ?? [], rateOf)
+  const sources = needs.length === 0 ? undefined : sourcesOf(needs, steps ?? [], look)
   if (sources === undefined) return undefined
   const minutes = sources.reduce((sum, s) => sum + s.minutes, 0)
   if (!(minutes > 0)) return undefined
@@ -150,7 +168,7 @@ export function effortHowWords(e: TurnInEffort): string {
   const parts: string[] = []
   for (const s of e.sources) {
     if (s.kind === 'dialogue') parts.push(`say '${s.say}'${s.npc === undefined ? '' : ` to ${s.npc}`} for ${s.item}`)
-    else if (s.kind === 'bought') parts.push(`buy ${s.item}`)
+    else if (s.kind === 'bought') parts.push(`buy ${s.item}${s.at === undefined ? '' : ` at ${s.at}`}`)
     else parts.push(`${s.item} drops ${pct(s.chance)}${s.from === undefined ? '' : ` from ${s.from}`} (your log)`)
   }
   if (e.to !== undefined) parts.push(`hand in to ${e.to}`)

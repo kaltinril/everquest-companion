@@ -24,7 +24,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import type { RaceUnlockClaim } from '@shared/outputs/achievements'
 import type { PlannerTarget } from '@shared/factionPlanner'
-import type { FactionWay } from '@shared/factionWays'
+import { lossWords, type FactionWay } from '@shared/factionWays'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { allFolded, bestWay, foldAllRaces, foldedRaces, raceCards, toggleFoldedRace, type RaceCard, type RaceNeed } from './factionBestWays'
 import type { FactionRowVm } from './useFactionRows'
@@ -90,6 +90,24 @@ function BestLines({ card, links }: { card: RaceCard; links: CardLinks }): JSX.E
                 <Box component="span" sx={{ color: 'text.secondary' }}>
                   {best === null ? 'no known way with these filters' : `${best.way.name}, ${best.cost}`}
                 </Box>
+                {best?.way.wikiPick !== undefined && (
+                  <Box component="span" sx={{ color: 'info.main' }} title={`The wiki: "${best.way.wikiPick}"`}>
+                    {' '}
+                    · wiki pick
+                  </Box>
+                )}
+                {best?.way.buy !== undefined && (
+                  <Box component="span" sx={{ color: 'success.main' }} title={best.way.buy.at === undefined ? undefined : `buy at ${best.way.buy.at}`}>
+                    {' '}
+                    · buyable
+                  </Box>
+                )}
+                {best?.way.loss !== undefined && (
+                  <Box component="span" sx={{ color: 'error.main' }}>
+                    {' '}
+                    · {lossWords(best.way.loss)}
+                  </Box>
+                )}
               </Typography>
               {best !== null && links.onPlan !== undefined && (
                 <Link

@@ -45,7 +45,7 @@ const SECTIONS: Readonly<Record<RaiseWay, { heading: string; body: (p: RaisePane
     heading: 'Quests that raise it',
     body: (p) => (
       <>
-        <FactionWorkPanel work={p.work} held={p.held} selfKey={p.selfKey} links={p.links} />
+        <FactionWorkPanel work={p.work} held={p.held} selfKey={p.selfKey} links={p.links} buyOf={p.raise.buyOf} />
         <FactionCostsFold work={p.work} held={p.held} selfKey={p.selfKey} links={p.links} />
       </>
     )
