@@ -1,5 +1,5 @@
 // quests/QuestStepsParts.tsx — the small pieces around the step graph: the Next / Then tiles, the
-// Graph / List / Group by zone / Hide complete / One step per source toggles, and the "Old steps" fold (the legend is QuestGraphLegend.tsx) (ticks a page edit left
+// Graph / List / Group by zone / Hide complete / One step per source / This zone toggles, and the "Old steps" fold (the legend is QuestGraphLegend.tsx) (ticks a page edit left
 // behind: plan F3.1, never silently dropped).
 
 import { type JSX, memo } from 'react'
@@ -81,6 +81,12 @@ function CombineToggle({ on, onToggle }: { on: boolean; onToggle: (on: boolean) 
   return <Toggle label="One step per source" on={on} onClick={() => onToggle(!on)} title={title} testId="quest-combine-yields" />
 }
 
+/** On: only the plan's steps in the zone your log says you are in (questPlanHere.ts), like the quest overlay's This zone. */
+function HereToggle({ on, onToggle }: { on: boolean; onToggle: (on: boolean) => void }): JSX.Element {
+  const title = on ? 'Showing only the steps in the zone you are in. Click to show every zone' : 'Show only the steps in the zone you are in (read from your log)'
+  return <Toggle label="This zone" on={on} onClick={() => onToggle(!on)} title={title} testId="quest-this-zone" />
+}
+
 export interface QuestModeTogglesProps {
   mode: QuestViewMode
   graphAllowed: boolean
@@ -91,6 +97,8 @@ export interface QuestModeTogglesProps {
   onHideDone: (on: boolean) => void
   /** "One step per source" (owner 2026-12-06), only where a step yields several items (`QuestGraph.combinable`) */
   combine?: { on: boolean; onToggle: (on: boolean) => void }
+  /** "This zone" (owner 2026-12-08), the plan page only: the steps in the character's current zone */
+  here?: { on: boolean; onToggle: (on: boolean) => void }
 }
 
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
@@ -101,6 +109,7 @@ export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
       <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
       <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
       {p.combine !== undefined && <CombineToggle {...p.combine} />}
+      {p.here !== undefined && <HereToggle {...p.here} />}
     </Stack>
   )
 }
