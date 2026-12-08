@@ -43,8 +43,20 @@ import { SortHeadCell } from '../../lib/SortHeadCell'
 
 export const ROW_HEIGHT = 36
 const COLUMNS = 6
-/** Lines of what is already trivial left in view above the line the table opens on. */
+/** Lines of what is already trivial left in view above the line the table opens on, room allowing. */
 const CONTEXT_LINES = 2
+
+/**
+ * How many of the CONTEXT_LINES fit above the anchor with the anchor itself still whole in view.
+ * The scroller is what the panel above leaves of the window: a tall picked recipe (materials with
+ * their merchants) left it 142 px at 1280x860, and two lines over the sticky head pushed the next
+ * recipe half below its bottom edge.
+ */
+function contextLinesThatFit(el: HTMLElement): number {
+  const head = el.querySelector('thead')?.getBoundingClientRect().height ?? 0
+  const room = Math.floor((el.clientHeight - head - ROW_HEIGHT) / ROW_HEIGHT)
+  return Math.max(0, Math.min(CONTEXT_LINES, room))
+}
 
 const CHIP_SX = { height: 18, fontSize: 10 } as const
 const CUT_SX = { overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } as const
@@ -347,7 +359,7 @@ function usePlacement(scrollRef: React.RefObject<HTMLDivElement | null>, p: Reci
     if (el === null || !ready || placed.current === resetKey) return
     const first = placed.current === null
     placed.current = resetKey
-    el.scrollTop = first && restoreTop !== null ? restoreTop : Math.max(0, (anchorLine - CONTEXT_LINES) * ROW_HEIGHT)
+    el.scrollTop = first && restoreTop !== null ? restoreTop : Math.max(0, (anchorLine - contextLinesThatFit(el)) * ROW_HEIGHT)
     // The browser's own scroll event comes a frame later (and far later in a hidden window), and
     // until then the windowed slice is the old position's: a blank table. Said now, the slice
     // is redrawn before the paint.
