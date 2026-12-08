@@ -162,6 +162,8 @@ export interface CarryRow {
   lane: string
   /** 1-based line number in the dump: a stable key, and the first thing to look at when a row surprises */
   line: number
+  /** a `collection` lane row only (shared/owned.ts): the older export its ` +N` is from; absent: +N unknown */
+  tierSeenAt?: string
 }
 
 /** One filter chip: what it is called, and how many rows it holds. */

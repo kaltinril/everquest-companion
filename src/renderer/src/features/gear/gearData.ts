@@ -312,8 +312,8 @@ export function useGearOwnership(): GearOwnershipState {
   // A piece on a completed collection page is owned though the export never names it (owner, 2026-12-08:
   // collected items "can be take out and put back in at will"): every reader of this hook sees it as a
   // `collection` row (shared/owned.ts). Keyed by the pieces' ids, so every instance shares one payload.
-  const collected = useCollectedItems(payload.entries)
-  const collectedKey = collected.map((c) => c.itemId).join(',')
+  const collected = useCollectedItems(payload)
+  const collectedKey = collected.map((c) => `${String(c.itemId)}:${String(c.tier ?? '')}:${c.tierSeenAt ?? ''}`).join(',')
   const owned = kept(WITH_COLLECTION, [payload, collectedKey, characterEpoch()], () => withCollection(payload, collected))
 
   const map = kept(OWNERSHIP_MAP, [owned.entries, lootedNames, characterEpoch()], () => {

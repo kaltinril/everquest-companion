@@ -20,7 +20,7 @@ import type { EquipSlot } from '../planner/types'
 import { parseItemName } from '../outputs/inventory'
 import { upgradeStateForTier } from '../itemUpgrade'
 import type { PetGearRead } from '../characterTypes'
-import { COLLECTION_LANE, IN_COLLECTION, ownedNote, type OwnedNote } from '../owned'
+import { carryCopy, COLLECTION_LANE, IN_COLLECTION, ownedNote, type OwnedNote } from '../owned'
 import { isTwoHand, itemValue, meleeRatio, setValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
 import { procOfCopy, procTooHigh, socketedProcGems, type PetProc } from './petProcs'
 import { copyKey, notedProc, notedSocketsFor, type PetCopySockets, type PetSocketRecord } from './petSockets'
@@ -131,7 +131,7 @@ export function storageCandidates(carry: readonly CarryRow[], byKey: ReadonlyMap
     const row = scaledCopy(c.name, byKey)
     if (row === null) continue
     const proc = procOfCopy(row, gems.get(c.line), byKey)
-    const note = ownedNote(c.lane)
+    const note = ownedNote(c.lane, carryCopy(c))
     out.push({ id: `inv:${String(c.line)}`, label: c.name, row, where: placeText(c), onPet: false, worn: c.lane === 'worn', proc, ...(note === null ? {} : { note }) })
   }
   return out

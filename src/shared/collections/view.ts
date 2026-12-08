@@ -7,6 +7,7 @@ import type { BodySpot, CollectionBook, CollectionCatalogue, CollectionChapter, 
 import { itemsOfPage, placePage } from './catalogue'
 import { hasSpare, heldPlace, type HeldCopy, type HeldPlace } from './held'
 import { chapterAchievementName } from './search'
+import type { TierSeen } from './tierSeen'
 import { loggedAchievements, type AchievementLogRow } from '../achievementLog'
 import type { AchievementBook } from '../outputs/achievementBook'
 import { achievementKey } from '../outputs/slayer'
@@ -43,6 +44,8 @@ export interface ChapterView {
   total: number
   /** from the achievements dump or the log (`chapterDoneOf`); undefined when neither says */
   done: boolean | undefined
+  /** every page of it is complete (every piece in the book, as `PageView.complete`): hidden until Show completed */
+  complete: boolean
 }
 
 export interface BookView {
@@ -146,6 +149,10 @@ export interface CollectedItem {
   name: string
   pageId: number
   pageTitle: string
+  /** the +N the newest older export that named it stated (`tierSeen.ts`); absent when none did: unknown */
+  tier?: number
+  /** that export's own time */
+  tierSeenAt?: string
 }
 
 /** Every piece in the book: each item of a done page that the inventory dump names nowhere. The page's
@@ -154,7 +161,7 @@ export interface CollectedItem {
  *  them in collection"); a piece taken back out prints nothing but shows in the dump again (worn, bags,
  *  bank, hoard, key ring, depot), so a copy in the dump means it is out of the book. One entry per item id.
  *  The one rule `withCollected` (this tab) and shared/owned.ts (every other screen) both read. */
-export function collectedItems(catalogue: CollectionCatalogue, held: Held, pageDone: ReadonlyMap<number, boolean>): CollectedItem[] {
+export function collectedItems(catalogue: CollectionCatalogue, held: Held, pageDone: ReadonlyMap<number, boolean>, tiers: TierSeen = {}): CollectedItem[] {
   const title = new Map(catalogue.pages.map((p) => [p.id, p.title]))
   const seen = new Set<number>()
   const out: CollectedItem[] = []
@@ -162,7 +169,8 @@ export function collectedItems(catalogue: CollectionCatalogue, held: Held, pageD
     if (pageDone.get(i.pageId) !== true || seen.has(i.itemId)) continue
     if ((held.get(i.itemId)?.length ?? 0) > 0) continue
     seen.add(i.itemId)
-    out.push({ itemId: i.itemId, name: i.name, pageId: i.pageId, pageTitle: title.get(i.pageId) ?? '' })
+    const was = tiers[String(i.itemId)]
+    out.push({ itemId: i.itemId, name: i.name, pageId: i.pageId, pageTitle: title.get(i.pageId) ?? '', ...(was === undefined ? {} : { tier: was.tier, tierSeenAt: was.at }) })
   }
   return out
 }
@@ -177,17 +185,19 @@ export function withCollected(catalogue: CollectionCatalogue, held: Held, pageDo
 
 export function collectionsSummary(catalogue: CollectionCatalogue, held: Held, chapterDone: ReadonlyMap<number, boolean>): CollectionsSummary {
   const chapterOfPage = new Map(catalogue.pages.map((p) => [p.id, p.chapterId]))
-  const counts = new Map<number, { held: number; total: number }>()
+  const counts = new Map<number, { held: number; total: number; inBook: number }>()
   let heldAll = 0
   for (const i of catalogue.items) {
     const c = chapterOfPage.get(i.pageId)
     if (c === undefined) continue
-    const n = counts.get(c) ?? { held: 0, total: 0 }
+    const n = counts.get(c) ?? { held: 0, total: 0, inBook: 0 }
     n.total++
-    if (heldPlace(held.get(i.itemId)) !== null) {
+    const place = heldPlace(held.get(i.itemId))
+    if (place !== null) {
       n.held++
       heldAll++
     }
+    if (place === 'collection') n.inBook++
     counts.set(c, n)
   }
   const bookTitle = new Map(catalogue.books.map((b) => [b.id, b.title]))
@@ -196,7 +206,8 @@ export function collectionsSummary(catalogue: CollectionCatalogue, held: Held, c
     bookTitle: bookTitle.get(chapter.bookId) ?? '',
     held: counts.get(chapter.id)?.held ?? 0,
     total: counts.get(chapter.id)?.total ?? 0,
-    done: chapterDone.get(chapter.id)
+    done: chapterDone.get(chapter.id),
+    complete: (counts.get(chapter.id)?.total ?? 0) > 0 && counts.get(chapter.id)?.inBook === counts.get(chapter.id)?.total
   }))
   const books = catalogue.books.map((book) => ({ book, chapters: chapters.filter((c) => c.chapter.bookId === book.id) }))
   return { books, chapters, held: heldAll, total: catalogue.items.length, done: chapters.filter((c) => c.done === true).length }
@@ -238,4 +249,22 @@ export function visiblePages(pages: readonly PageView[], filter: CollectionFilte
 export function hiddenCompleted(pages: readonly PageView[], filter: CollectionFilter, showCompleted: boolean, keepPageId?: number): number {
   if (showCompleted) return 0
   return visiblePages(pages, filter, true).length - visiblePages(pages, filter, false, keepPageId).length
+}
+
+/** The chapter list with complete chapters (`ChapterView.complete`) left out unless `showCompleted` (owner,
+ *  2026-12-08, "hide automatically collections that were completed": the coordinator's ruling extends it to
+ *  a chapter every page of which is complete); `keepChapterId` keeps the chapter a search pick opened. A book
+ *  left with no chapter is dropped. */
+export function visibleBooks(books: readonly BookView[], showCompleted: boolean, keepChapterId?: number | null): BookView[] {
+  if (showCompleted) return [...books]
+  return books
+    .map((b) => ({ book: b.book, chapters: b.chapters.filter((c) => !c.complete || c.chapter.id === keepChapterId) }))
+    .filter((b) => b.chapters.length > 0)
+}
+
+/** The chapter on screen: the picked one if listed, else the first listed, else the first of all (every chapter
+ *  hidden still leaves the pane, and its Show completed button, on screen). */
+export function shownChapter(books: readonly BookView[], all: readonly ChapterView[], chapterId: number | null): ChapterView | undefined {
+  const listed = books.flatMap((b) => b.chapters)
+  return listed.find((c) => c.chapter.id === chapterId) ?? listed[0] ?? all[0]
 }

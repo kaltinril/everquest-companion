@@ -162,6 +162,8 @@ export interface OwnershipRow {
   slot?: EquipSlot | null
   /** the ` +N` the name stated. ABSENT means the name carried none — NOT `+0`. */
   tier?: number
+  /** a `collection` row only: the time of the older export whose `tier` this is (shared/collections/tierSeen.ts) */
+  tierSeenAt?: string
   /** how many copies this row states (a Count of 0 or nonsense is 1; a keyring row is 1) */
   count: number
   /** the section the row was read under (`Location` for the primary item table) */

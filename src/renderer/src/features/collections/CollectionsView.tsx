@@ -8,7 +8,7 @@
 import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { searchCollections, type CollectionHit } from '@shared/collections/search'
-import { chapterPages, collectionsSummary, hiddenCompleted, visiblePages, type CollectionFilter, type PageView } from '@shared/collections/view'
+import { chapterPages, collectionsSummary, hiddenCompleted, shownChapter, visibleBooks, visiblePages, type CollectionFilter, type PageView } from '@shared/collections/view'
 import OutputKindLine from '../../components/OutputKindLine'
 import { CollectionCase, ItemCell } from './CollectionCase'
 import { ChapterList, Legend, PageList, RewardBox, SearchBox } from './CollectionsParts'
@@ -126,7 +126,9 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
   const { catalogue } = d.payload
   const s = useTabState()
   const summary = useMemo(() => collectionsSummary(catalogue, d.held, d.chapterDone), [catalogue, d.held, d.chapterDone])
-  const chapter = summary.chapters.find((c) => c.chapter.id === s.chapterId) ?? summary.chapters[0]
+  // Complete chapters leave the list with Show completed off; the one a search pick or the history opened stays.
+  const books = useMemo(() => visibleBooks(summary.books, s.showCompleted, s.target?.chapterId ?? s.chapterId), [summary.books, s.showCompleted, s.target, s.chapterId])
+  const chapter = shownChapter(books, summary.chapters, s.chapterId)
   const all = useMemo(() => (chapter ? chapterPages(catalogue, chapter.chapter.id, d.held, s.filter) : []), [catalogue, chapter, d.held, s.filter])
   // A search pick keeps its own page on screen even when it is complete and hidden.
   const keep = s.target?.pageId
@@ -148,7 +150,7 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
       {d.ready && d.payload.missing.length > 0 && <NoFiles missing={d.payload.missing} />}
       {chapter && (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '240px minmax(0,1fr)' }, gap: 1.75, alignItems: 'start' }}>
-          <ChapterList books={summary.books} selected={chapter.chapter.id} onSelect={(id) => s.setChapterId(id)} />
+          <ChapterList books={books} selected={chapter.chapter.id} onSelect={(id) => s.setChapterId(id)} />
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, minWidth: 0 }}>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'space-between' }}>
               <Typography variant="h6">{chapter.chapter.title}</Typography>
