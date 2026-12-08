@@ -18,8 +18,9 @@
        window. Ctrl+C stops it.
 
 .PARAMETER NoWatch
-  Run `npm start` instead of `npm run dev`: no restart when files under src/main change.
-  Use it while merging or switching branches in this clone.
+  Run `npm start` instead of `npm run dev`: no restart when files under src/main change. The
+  renderer STILL hot-reloads, against the old main: a merge here can break the open window
+  (docs/community/agent/WORKFLOW.md). To merge while the owner uses the app, launch with -Prod.
 
 .PARAMETER Prod
   Build the app once (`electron-vite build`) and run that build (`electron-vite preview`) instead of
