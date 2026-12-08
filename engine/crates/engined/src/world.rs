@@ -1286,12 +1286,29 @@ impl World {
     /// nothing. Both are parameters rather than a second method, even though almost every caller
     /// here passes nothing, because a convenience wrapper would let a future call site attach
     /// without considering the question.
+    #[cfg(test)]
     pub fn attach(
         &self,
         log_path: &str,
         state_dir: Option<&str>,
         clock: eqlog::ZoneHint,
     ) -> AttachResult {
+        self.attach_character(log_path, state_dir, clock, &[], None)
+    }
+
+    /// [`World::attach`] for one character with several logs (aliases): `prior` are the other
+    /// names' logs, folded with `log_path` as one history (`ingest/stitch.rs`), and `key` is the
+    /// bucket key its ledgers are filed under. Empty and `None` are exactly [`World::attach`].
+    pub fn attach_character(
+        &self,
+        log_path: &str,
+        state_dir: Option<&str>,
+        clock: eqlog::ZoneHint,
+        prior: &[String],
+        key: Option<&str>,
+    ) -> AttachResult {
+        let prior = prior.iter().map(PathBuf::from).collect();
+        let key = key.map(str::to_owned);
         let log = PathBuf::from(log_path);
         let state_dir = state_dir.map(PathBuf::from);
         let generation;
@@ -1343,6 +1360,8 @@ impl World {
                 log,
                 state_dir,
                 clock,
+                prior,
+                key,
             },
         );
 

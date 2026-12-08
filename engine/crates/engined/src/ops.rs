@@ -790,10 +790,12 @@ impl Session {
 fn attached(world: &World, request: protocol::generated::SessionAttachRequest) -> Outcome {
     reply(
         request.id,
-        ReplyResult::AttachResult(world.attach(
+        ReplyResult::AttachResult(world.attach_character(
             &request.params.log_path,
             request.params.state_dir.as_deref(),
             zone_hint(request.params.clock.as_ref()),
+            &request.params.prior_logs,
+            request.params.character_key.as_deref(),
         )),
     )
 }
@@ -1209,6 +1211,8 @@ mod tests {
                     log_path: "C:/nowhere/eqlog_Primitive_freeport.txt".to_owned(),
                     state_dir: None,
                     clock: None,
+                    prior_logs: Vec::new(),
+                    character_key: None,
                 },
             }),
         ));

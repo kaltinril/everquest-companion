@@ -12,7 +12,7 @@
 //! what keeps a replay a pure function of its bytes.
 
 use std::fs::File;
-use std::io::{self, Read};
+use std::io::{self, Read, Seek, SeekFrom};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
@@ -33,6 +33,7 @@ use crate::{clock, spawn::DIAGNOSTIC_PREFIX};
 
 mod kept;
 mod nap;
+mod stitch;
 mod turns;
 use nap::{nap, Quiet};
 use turns::{AskName, Asked, Turn};
@@ -693,6 +694,10 @@ pub struct SinkInputs<'a> {
     /// for every caller but the app, and it means no persistence at all — no read, no write, and
     /// the file-free fold the equivalence oracle records. See [`crate::state`].
     pub state_dir: Option<&'a Path>,
+    /// The key the fold's resist and message-overlay buckets are filed under, when the attach
+    /// named one (`characterKey`: one character folded from several logs files one bucket, under
+    /// its primary name). `None` is the log's own `<name>_<server>`, as always.
+    pub key: Option<&'a str>,
 }
 
 /// Builds the sink one attach folds into. The construction seam — see [`EventSink`].
@@ -723,6 +728,11 @@ pub struct Attach {
     pub state_dir: Option<PathBuf>,
     /// What the host says about its own clock. Empty means the engine resolves alone.
     pub clock: eqlog::ZoneHint,
+    /// The character's other logs (`priorLogs`: one character, several names), folded with `log`
+    /// as one history merged by stamp (`ingest/stitch.rs`). Empty is one log, as always.
+    pub prior: Vec<PathBuf>,
+    /// The bucket key the attach named (`characterKey`), or `None` for the log's own.
+    pub key: Option<String>,
 }
 
 /// The starter a real engine uses: one ingest thread per attach, folding into `sinks`.
@@ -904,14 +914,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
     // parser's own clock rather than a second one built from the same zone, so a fold resolving a
     // local-time anchor cannot drift from the timestamps it will compare against. `attached_at_ms`
     // is read once, now, because now is when this world was constructed.
-    let mut sink = sinks(&SinkInputs {
-        log,
-        character: character.as_deref(),
-        db: Some(&db),
-        clock: parser.clock(),
-        attached_at_ms: wall_clock_ms(),
-        state_dir: attach.state_dir.as_deref(),
-    });
+    let mut sink = build_sink(sinks, attach, character.as_deref(), &db, parser.clock());
 
     // App knowledge, applied before the first byte. A `*.define` pushed before this attach — an
     // ordinary launch, since the app pushes all five on connect and attaches afterwards — is held
@@ -930,22 +933,10 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
         return Ok(Ended::Preempted);
     }
 
-    // The snapshot door opens before the first byte is folded, so `module.snapshot` can be asked
-    // during the scan and answered with a real prefix state. Installed through a `report_*` method
-    // like every other statement an ingest makes, so a turn that has already lost installs nothing.
-    let (asks, answers) = channel::<Ask>();
-    if !world.serve_asks(generation, asks) {
+    // The two doors, the snapshot door and the define door, open before the first byte (`open_doors`).
+    let Some((answers, writes)) = open_doors(world, generation) else {
         return Ok(Ended::Preempted);
-    }
-
-    // …and so does the define door, at the same instant: a preference the user changes while a
-    // 200 MB log is folding must reach the fold that is folding it, not the next one. A second
-    // channel rather than a second arm on the first, because the two carry opposite directions and
-    // share nothing but the boundary they are serviced at.
-    let (write_to, writes) = channel::<Write>();
-    if !world.serve_writes(generation, write_to) {
-        return Ok(Ended::Preempted);
-    }
+    };
 
     // The scan: the whole file, at full speed. The line splitting is `eqlog::tail::TailCore`'s
     // rather than `scan_bytes`'s, and the two are the same law — a tail's line sequence equals the
@@ -958,6 +949,31 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
     let mut buf = vec![0u8; SCAN_READ_BYTES];
     let mut cadence = Cadence::new();
     let scanning = Instant::now();
+    // ONE CHARACTER, SEVERAL LOGS (aliases): the other names' logs and this one are folded as one
+    // history merged by stamp (`ingest/stitch.rs`), and the loop below reads on from where that left
+    // this log. A single-log attach is the loop alone, unchanged.
+    if !attach.prior.is_empty() {
+        let Some(live) = stitch::scan(stitch::Scan {
+            world,
+            generation,
+            log,
+            prior: &attach.prior,
+            live: &parser,
+            db: &db,
+            sink: &mut *sink,
+            ev: &mut ev,
+            seq: &mut seq,
+            cadence: &mut cadence,
+            answers: &answers,
+            writes: &writes,
+            serving: &mut serving,
+        })?
+        else {
+            return Ok(Ended::Preempted);
+        };
+        file.seek(SeekFrom::Start(live.read_offset()))?;
+        core = live;
+    }
     loop {
         let got = file.read(&mut buf)?;
         if got == 0 {
@@ -1103,22 +1119,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
         // an idle poll, which is what keeps an idle session silent. `pct` is the mark over the
         // bytes read, which is 100 exactly when the game is not mid-line.
         if seq != announced && cadence.due() {
-            let live_total = tail.read_offset();
-            let skew_ms = clock::skew_of(sink.report().last_ts, &resolved, &mut skew_said);
-            let advanced = FoldMark {
-                checkpoint: tail.checkpoint_offset(),
-                events: seq,
-                pct: pct_of(tail.checkpoint_offset(), live_total),
-                // The live denominator is the tail's own read offset: the file has no fixed size
-                // once EverQuest is appending to it.
-                total: live_total,
-                last_ts: sink.report().last_ts,
-                skew_ms,
-                // The tail says so, with the same constant it stamps on every event it folds. The
-                // frame is otherwise indistinguishable from the last frame of a scan — `pct` at its
-                // ceiling, the count moving — so a client cannot tell them apart without it.
-                live: LIVE,
-            };
+            let advanced = live_mark(&tail, seq, &*sink, &resolved, &mut skew_said);
             announced = seq;
             if !world.report_progress(generation, advanced) {
                 return Ok(Ended::Preempted);
@@ -1456,6 +1457,73 @@ pub fn wall_clock_ms() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
         .unwrap_or_default()
+}
+
+/// Build this attach's sink (`run`'s argument for when and with what is above its call).
+fn build_sink(
+    sinks: &SinkFactory,
+    attach: &Attach,
+    character: Option<&str>,
+    db: &spelldb::SpellDb,
+    clock: &Clock,
+) -> Box<dyn EventSink> {
+    sinks(&SinkInputs {
+        log: attach.log.as_path(),
+        character,
+        db: Some(db),
+        clock,
+        attached_at_ms: wall_clock_ms(),
+        state_dir: attach.state_dir.as_deref(),
+        key: attach.key.as_deref(),
+    })
+}
+
+/// Open the fold's two doors before its first byte, or `None` when this turn no longer owns the world.
+///
+/// The snapshot door opens before the first byte is folded, so `module.snapshot` can be asked
+/// during the scan and answered with a real prefix state. Installed through a `report_*` method
+/// like every other statement an ingest makes, so a turn that has already lost installs nothing.
+///
+/// …and so does the define door, at the same instant: a preference the user changes while a
+/// 200 MB log is folding must reach the fold that is folding it, not the next one. A second
+/// channel rather than a second arm on the first, because the two carry opposite directions and
+/// share nothing but the boundary they are serviced at.
+fn open_doors(world: &World, generation: u64) -> Option<(Receiver<Ask>, Receiver<Write>)> {
+    let (asks, answers) = channel::<Ask>();
+    if !world.serve_asks(generation, asks) {
+        return None;
+    }
+    let (write_to, writes) = channel::<Write>();
+    if !world.serve_writes(generation, write_to) {
+        return None;
+    }
+    Some((answers, writes))
+}
+
+/// The tail's own progress frame: the tail's checkpoint and read offset, the skew sentinel's reading.
+fn live_mark(
+    tail: &FileTail,
+    events: i64,
+    sink: &dyn EventSink,
+    resolved: &eqlog::ResolvedZone,
+    skew_said: &mut bool,
+) -> FoldMark {
+    let live_total = tail.read_offset();
+    let skew_ms = clock::skew_of(sink.report().last_ts, resolved, skew_said);
+    FoldMark {
+        checkpoint: tail.checkpoint_offset(),
+        events,
+        pct: pct_of(tail.checkpoint_offset(), live_total),
+        // The live denominator is the tail's own read offset: the file has no fixed size
+        // once EverQuest is appending to it.
+        total: live_total,
+        last_ts: sink.report().last_ts,
+        skew_ms,
+        // The tail says so, with the same constant it stamps on every event it folds. The
+        // frame is otherwise indistinguishable from the last frame of a scan — `pct` at its
+        // ceiling, the count moving — so a client cannot tell them apart without it.
+        live: LIVE,
+    }
 }
 
 /// Build the measurement one progress frame carries, from the scan's own coordinates.

@@ -456,6 +456,17 @@
         },
         "clock": {
           "$ref": "#/$defs/ClockHint"
+        },
+        "priorLogs": {
+          "description": "THE CHARACTER'S OTHER LOGS (Rulers of Kunark aliases: one character per server, several names, each name writing its own `eqlog_<Name>_<server>.txt`). Absolute paths of the other names' logs. The scan folds them and `logPath` as ONE history, every file's lines merged by their stamps (a line without a stamp stays behind its file's last stamped line; equal stamps keep the file last read from first), each file read as its own file and never written. Only `logPath` is tailed after the scan, and every offset the engine reports (the mark, the checkpoint) is `logPath`'s own. ABSENT OR EMPTY MEANS ONE LOG, byte for byte the fold this attach always made.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "characterKey": {
+          "description": "The key this character's resist-ledger and message-overlay buckets are filed under (`<primary>_<server>`, lower-cased, the app's `characterId`). Given with `priorLogs` so one character folded from several logs files ONE bucket, under the name its earlier attaches already used. ABSENT MEANS THE LOG'S OWN `<name>_<server>`, as always.",
+          "type": "string"
         }
       },
       "required": [

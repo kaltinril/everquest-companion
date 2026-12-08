@@ -192,6 +192,7 @@ fn law((name, character): (&str, &str), profile: &Path, failures: &mut Vec<Strin
             clock: &clock,
             attached_at_ms: 1_787_181_707_000,
             state_dir: Some(profile),
+            key: None,
         });
         for (family, payload) in defines {
             assert!(

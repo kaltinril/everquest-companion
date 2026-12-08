@@ -471,6 +471,8 @@ pub fn attach_with_state(id: i64, log_path: &str, state_dir: Option<&str>) -> Cl
             log_path: log_path.to_owned(),
             state_dir: state_dir.map(str::to_owned),
             clock: None,
+            prior_logs: Vec::new(),
+            character_key: None,
         },
     )
 }
