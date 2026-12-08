@@ -300,8 +300,12 @@ the same until launch and changes over by itself.
      - Void motes unchanged: they already lift nothing past +10.
 10. **Change: Firiona Vie.** It is gone (Tomar's Terrorfields replaces it). MERGED (branch
     `expansions-era`, 2026-11-28): the zone row stays for old logs and gets `goneFrom: KUNARK_LAUNCH`
-    (`src/shared/zones.ts`); `zoneTravel.ts zoneInEra` refuses it from that date. Left: Tomar's
-    Terrorfields has no zone row yet (item 22: short name from the log or the map files).
+    (`src/shared/zones.ts`); `zoneTravel.ts zoneInEra` refused it from that date. REPLACED 2026-12-08
+    (owner: "sure rename if we know for sure"): Tomar's Terrorfields is the same stem `firiona`
+    (ZoneNames.txt id 84, registered by eqgame.exe as firiona; the default maps' zone lines say
+    `to_Tomar's_Terrorfields`). The row is named Tomar's Terrorfields and routable, no city;
+    `retiredName` keeps Firiona Vie as written in quest data and keeps its wiki mobs out of hunting
+    advice from launch (`zoneAdvice.ts huntable`).
 11. **Release before Dec 8** so players have the switches (owner's word only, RULES 10).
 - **Spell upgrades lower the level a spell needs** (2026-12-08 patch notes, section 11: 1 level per
   2 ranks, +10 is 5 earlier). BUILT on branch `kunark-spell-level` (2026-12-07), not merged, not seen

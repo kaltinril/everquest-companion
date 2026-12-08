@@ -24,7 +24,7 @@
 import type { QuestEntry } from '../../src/shared/types'
 import type { MobEntry } from '../../src/shared/mobTypes'
 import type { QuestDetailIndex, QuestNpcIndex, QuestNpcInfo } from '../../src/shared/quests/types'
-import { zoneEntryFromCatalog, zoneKey } from '../../src/shared/zones'
+import { zoneDisplayName, zoneEntryFromCatalog, zoneKey } from '../../src/shared/zones'
 import { titleKey } from './questPage'
 import { NameIndex, numberKey, spellingKey } from './questResolve'
 
@@ -46,7 +46,7 @@ interface Use {
 }
 
 /** A zone's key, one for every spelling the zone table knows (`Permafrost` and `Permafrost Keep`). */
-const zoneId = (zone: string): string => zoneKey(zoneEntryFromCatalog(zone)?.name ?? zone)
+const zoneId = (zone: string): string => zoneKey(zoneDisplayName(zoneEntryFromCatalog(zone), zone) ?? zone)
 
 function zonesOf(q: QuestEntry, extra?: string): Set<string> {
   return new Set([q.startZone, ...(q.relatedZones ?? []), extra].filter((z): z is string => z !== undefined).map(zoneId))

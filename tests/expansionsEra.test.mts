@@ -32,7 +32,9 @@ import { eraVerdict, layeredVerdict, pageEra, questOutOfEra, zoneLeftOut } from 
 import { mobOutOfEra } from '../src/shared/mobEra'
 import { metVersion, setMet } from '../src/shared/metInLog'
 import { zoneInEra } from '../src/shared/zoneTravel'
-import { zoneEntryFor } from '../src/shared/zones'
+import { zoneDisplayName, zoneEntryFor, zoneRetiredSpelling } from '../src/shared/zones'
+import { rankZones } from '../src/shared/zoneAdvice'
+import { zoneLevelBand } from '../src/shared/zoneLevels'
 import { eraBannerFor } from '../src/shared/wikiPage'
 
 /** The last second before Rulers of Kunark, and its launch instant (2026-12-08 14:00 UTC, 06:00 PST:
@@ -173,14 +175,25 @@ test('Nektropos Castle is side content: unticked, its zones are out; the log and
   })
 })
 
-test('Firiona Vie is not routed through from Kunark launch (gone in EQL)', () => {
-  const fv = zoneEntryFor('Firiona Vie')
-  assert.ok(fv)
+test("Firiona Vie is Tomar's Terrorfields from Kunark launch: the zone is routed, the old name's mobs are no hunt (owner, 2026-12-08)", () => {
+  // ZoneNames.txt id 84 is Tomar's Terrorfields; eqgame.exe registers id 84 as firiona.
+  const tt = zoneEntryFor("Tomar's Terrorfields")
+  assert.ok(tt)
+  assert.equal(tt.short, 'firiona')
+  assert.equal(zoneEntryFor('Firiona Vie'), tt, 'old logs and pages still find the map')
+  assert.equal(zoneDisplayName(tt, 'Firiona Vie'), 'Firiona Vie', 'a Firiona Vie quest step keeps its name')
+  assert.equal(zoneDisplayName(tt, "Tomar's Terrorfields"), "Tomar's Terrorfields")
+  const levels: number[] = []
+  for (let l = 20; l <= 35; l++) for (let i = 0; i < 10; i++) levels.push(l)
+  const band = zoneLevelBand(levels)
+  assert.ok(band)
+  const bands = new Map([['Firiona Vie', band], ["Tomar's Terrorfields", band]])
   on(DEC_9, [], () => {
-    assert.equal(zoneInEra(fv), false)
-    const chardok = zoneEntryFor('Chardok')
-    assert.ok(chardok)
-    assert.equal(zoneInEra(chardok), true)
+    assert.equal(zoneInEra(tt), true)
+    assert.deepEqual(rankZones(bands, 30).map((r) => r.zone), ["Tomar's Terrorfields"])
+  })
+  on(new Date(KUNARK_LAUNCH.getTime() - 60_000), [], () => {
+    assert.equal(zoneRetiredSpelling('Firiona Vie', new Date(KUNARK_LAUNCH.getTime() - 60_000)), false, 'before launch the old name is the zone')
   })
 })
 

@@ -105,12 +105,14 @@ export interface ZoneEntry {
    */
   minLevel?: number
   /**
-   * WHEN THE ZONE STOPPED EXISTING, for a zone EQ Legends took out (the zone is gone from this
-   * instant on). The row stays so old logs still resolve; routing stops going through it
-   * (`zoneTravel.ts zoneInEra`). Firiona Vie: replaced by Tomar's Terrorfields at Kunark's launch
-   * (Kunark readiness plan, item 10).
+   * THE OLD NAME OF A REBUILT ZONE, and when its old content went. EQ Legends rebuilt Firiona Vie
+   * as Tomar's Terrorfields at Kunark's launch on the same stem (zone id 84). The old name is also
+   * in `aliases`, so old logs and wiki pages still find the map; `zoneDisplayName` keeps it as
+   * written, so a Firiona Vie quest or NPC is not relabelled. From `from` on, what is filed under
+   * the old name (the wiki's Firiona Vie mobs and their levels) is not offered as a hunt
+   * (`zoneAdvice.ts huntable`, through `zoneRetiredSpelling`); the zone itself stays routable.
    */
-  goneFrom?: Date
+  retiredName?: { name: string; from: Date }
 }
 
 // ---- the fold ------------------------------------------------------------------------------
@@ -428,15 +430,15 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'droga', name: 'Temple of Droga', era: 'kunark' },
   { short: 'emeraldjungle', name: 'The Emerald Jungle', era: 'kunark' }, // in default set
   { short: 'fieldofbone', name: 'The Field of Bone', era: 'kunark' }, // in default set
-  // Gone in EQL's Kunark (Tomar's Terrorfields replaces it); kept for old logs and the map.
-  // Tomar's Terrorfields is the same stem (zone id 84, above), so its name resolves here too.
+  // Firiona Vie, rebuilt as Tomar's Terrorfields at Kunark's launch on the same stem (zone id 84,
+  // above; the outpost city is gone, so the row is no city). ZoneNames.txt also has an id 503 of
+  // the same name with no stem eqgame.exe registers; a log line names only the zone, so it lands here.
   {
     short: 'firiona',
-    name: 'Firiona Vie',
-    aliases: ["Tomar's Terrorfields"],
-    city: true,
+    name: "Tomar's Terrorfields",
+    aliases: ['Firiona Vie'],
     era: 'kunark',
-    goneFrom: KUNARK_LAUNCH
+    retiredName: { name: 'Firiona Vie', from: KUNARK_LAUNCH }
   }, // in default set
   { short: 'frontiermtns', name: 'Frontier Mountains', era: 'kunark' },
   { short: 'kaesora', name: 'Kaesora', era: 'kunark' },
@@ -641,4 +643,21 @@ export function zoneEntryFromCatalog(name: string | undefined | null): ZoneEntry
 
 export function zoneShortNameFromCatalog(name: string | undefined | null): ZoneShort | null {
   return zoneEntryFromCatalog(name)?.short ?? null
+}
+
+/**
+ * The table's name for a zone spelling `entry` was looked up by: the zone's own name, except that
+ * a rebuilt zone's old name stays as written (a Firiona Vie quest step still says Firiona Vie).
+ * `null` when there is no entry.
+ */
+export function zoneDisplayName(entry: ZoneEntry | null, raw: string): string | null {
+  if (entry === null) return null
+  const old = entry.retiredName
+  return old !== undefined && zoneKey(raw) === zoneKey(old.name) ? old.name : entry.name
+}
+
+/** A catalog spelling filed under a rebuilt zone's old name, at or after the date its old content went. */
+export function zoneRetiredSpelling(raw: string, at: Date): boolean {
+  const old = zoneEntryFromCatalog(raw)?.retiredName
+  return old !== undefined && zoneKey(raw) === zoneKey(old.name) && at.getTime() >= old.from.getTime()
 }
