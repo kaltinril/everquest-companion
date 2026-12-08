@@ -138,6 +138,8 @@ test('aliases on disk: the launch-day install groups Kaltinril with Drywrought o
     'UI_Drywrought_oggok_LO1.ini',
     'Kaltinril_freeport_LO1.ini',
     'Kaltinril_oggok-Inventory.txt',
+    'Drywrought_oggok-WAR-Spellbook.txt',
+    'Drywrought_oggok-WAR-Factions.txt',
     'Malkil_oggok-Inventory.txt',
     'Neon Knights_oggok-20261207-200121.txt',
     'userdata/LF_Drywrought_oggok.ini',
@@ -148,6 +150,7 @@ test('aliases on disk: the launch-day install groups Kaltinril with Drywrought o
   assert.deepEqual(groupOf(groups, 'Kaltinril', 'freeport')?.names, ['Kaltinril'])
   assert.deepEqual(groupOf(groups, 'Malkil', 'oggok')?.names, ['Malkil'])
   assert.equal(groupOf(groups, 'Neon Knights', 'oggok'), null, 'a guild export is no character')
+  assert.equal(groups.some((g) => g.server.toLowerCase().startsWith('oggok-')), false, 'a class export (`-WAR-Spellbook`) names the server oggok, not oggok-WAR')
 })
 
 test('aliases on disk: with no account file, every name on a server is the character', (t) => {

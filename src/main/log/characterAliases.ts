@@ -45,7 +45,9 @@ const ARCHIVE_RE = new RegExp(`^eqlog_${NAME}_${SERVER}_(\\d{4}-\\d{2}-\\d{2})_t
 const LOADOUT_RE = new RegExp(`^${NAME}_${SERVER}_LO\\d+\\.ini$`, 'i')
 const UI_RE = new RegExp(`^UI_${NAME}_${SERVER}(?:_LO\\d+)?\\.ini$`, 'i')
 const LOOT_FILTER_RE = new RegExp(`^LF_${NAME}_${SERVER}\\.ini$`, 'i')
-const EXPORT_RE = new RegExp(`^${NAME}_${SERVER}-.+\\.txt$`, 'i')
+// An export is `<Name>_<server>-<Kind>.txt` or `<Name>_<server>-<CLS>-<Kind>.txt` (`Drywrought_oggok-WAR-Spellbook.txt`):
+// the server ends at the FIRST dash, or the class would be read as part of it (`oggok-WAR`).
+const EXPORT_RE = new RegExp(`^${NAME}_([A-Za-z0-9]+)-.+\\.txt$`, 'i')
 const ACCOUNT_RE = /^(.+)_characters\.ini$/i
 
 export interface AliasFolders {
