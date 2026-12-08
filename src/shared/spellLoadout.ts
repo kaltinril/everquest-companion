@@ -289,7 +289,7 @@ export interface CandidateQuery {
    */
   minDurationMs?: number
   /**
-   * THE RANK EACH SPELL IS READ AT, already resolved to a tier 0..10 (`effectiveSpellRank`).
+   * THE RANK EACH SPELL IS READ AT, already resolved to a tier 0..10 (11 from Rulers of Kunark) (`effectiveSpellRank`).
    * A point stat grows 3% a tier (`statAtRank`). Absent means every spell at its base.
    */
   tierOf?: (name: string) => number

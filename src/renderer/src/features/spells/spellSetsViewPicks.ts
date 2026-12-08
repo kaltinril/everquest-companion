@@ -15,6 +15,7 @@
 // Relative imports and no MUI: node-tested in tests/spellSetsViewPicks.test.mts.
 
 import { useSyncExternalStore } from 'react'
+import { spellMaxRankNow } from '../../../../shared/eraScope'
 import type { SuggestPaneKind } from '../../../../shared/spellSetSuggest'
 import { readKey, writeKey } from './spellSetParty'
 
@@ -29,9 +30,6 @@ const KINDS = ['buff', 'permanent', 'heal', 'damage', 'pet'] as const satisfies 
 /** The workbench palette's sources: a suggested kind, or every spell the classes cast. */
 export const PALETTE_SOURCES = [...KINDS, 'all'] as const
 export type PaletteSource = (typeof PALETTE_SOURCES)[number]
-
-/** Simulate upgrade's top rank (SPELL_MAX_RANK); a stored tier past it reads as 0. */
-const MAX_TIER = 10
 
 export interface SpellSetsViewPicks {
   pane: SpellSetsPane
@@ -69,8 +67,9 @@ function oneOf<T extends string>(list: readonly T[], v: unknown): v is T {
   return typeof v === 'string' && (list as readonly string[]).includes(v)
 }
 
+/** Simulate upgrade's top rank is today's cap (`spellMaxRankNow`); a stored tier past it reads as 0. */
 function isTier(v: unknown): v is number {
-  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_TIER
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= spellMaxRankNow()
 }
 
 function isFile(v: unknown): v is string {

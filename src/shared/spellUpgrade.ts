@@ -187,10 +187,10 @@ import {
   SPELL_DAMAGE_RANK_PERCENT,
   SPELL_DOT_DAMAGE_RANK_PERCENT,
   SPELL_HEAL_RANK_PERCENT,
-  SPELL_MAX_RANK,
   clampSpellRank,
   normalizeSpellRank
 } from './spellScale'
+import { spellMaxRankNow } from './eraScope'
 
 /** The two damage rates and the healing rate, as fractions, read from the file that measured them. */
 const DIRECT_DAMAGE = SPELL_DAMAGE_RANK_PERCENT / 100
@@ -432,6 +432,23 @@ export const COST_CUT_MAX_TIER = 10
 // =================================================================================================
 
 /**
+ * THE LAST RANK MOTES BUY: X, before Rulers of Kunark and after. The cap itself follows the date
+ * (`eraScope.spellMaxRankNow`: X, then XI from 2026-12-08), but the step from X to XI is not bought with
+ * motes: "Completing Kunark raids provides the ingredient that allows you to cross the +11 threshold"
+ * (the 2026-12-08 notes). Gear's twin is `itemStats.ITEM_MERGE_MAX_TIER`.
+ */
+export const SPELL_MOTE_MAX_RANK = 10
+
+/**
+ * Does reaching this rank take the Kunark raid ingredient rather than motes? (XI.) A rung past today's
+ * cap is never drawn, so this asks nothing of the date. The words are gear's
+ * (`itemStats.RAID_ITEM_TIER_TEXT`).
+ */
+export function rankNeedsRaidIngredient(tier: number): boolean {
+  return Math.trunc(tier) > SPELL_MOTE_MAX_RANK
+}
+
+/**
  * Motes to advance FROM tier `t - 1` TO tier `t`: `2^(t-1)`.
  *
  * The doubling is the whole reason this feature is worth building. Tier 1 costs one mote and tier 10
@@ -439,19 +456,23 @@ export const COST_CUT_MAX_TIER = 10
  * "which spell should these motes go into" a real question with a wrong answer, rather than a
  * matter of taste.
  *
- * Zero for a tier at or below 0 and for anything past the cap: there is no such rung to buy.
+ * Zero for a tier at or below 0 and for anything past X (`SPELL_MOTE_MAX_RANK`): no mote buys that
+ * rung (XI takes the Kunark raid ingredient, `rankNeedsRaidIngredient`).
  */
 export function motesToReach(tier: number): number {
   const t = Math.trunc(tier)
-  if (t <= 0 || t > SPELL_MAX_RANK) return 0
+  if (t <= 0 || t > SPELL_MOTE_MAX_RANK) return 0
   return 2 ** (t - 1)
 }
 
-/** Motes spent in total to STAND at tier `t`: `2^t - 1`, the sum of every rung below it. */
+/**
+ * Motes spent in total to STAND at tier `t`: `2^t - 1`, the sum of every rung below it. A rank past X
+ * stands on the same 1,023 motes plus the raid ingredient, which this count does not price.
+ */
 export function motesSpentAt(tier: number): number {
   const t = Math.trunc(tier)
   if (t <= 0) return 0
-  return 2 ** Math.min(t, SPELL_MAX_RANK) - 1
+  return 2 ** Math.min(t, SPELL_MOTE_MAX_RANK) - 1
 }
 
 // =================================================================================================
@@ -551,6 +572,8 @@ export interface SpellTierReading {
   motesForTier: number
   /** Motes spent in total to stand here. */
   motesTotal: number
+  /** XI: the rung takes the Kunark raid ingredient, not motes (`rankNeedsRaidIngredient`). Absent below it. */
+  raidIngredient?: true
   mana?: number
   castSeconds?: number
   recoverySeconds?: number
@@ -710,11 +733,11 @@ function magnitudeAt(amount: number, rate: number | null, tier: number): number 
 }
 
 /**
- * `top` is the last rung drawn: `SPELL_MAX_RANK` for every surface today. A caller (or a test) may ask
- * for rank 11; that rung reads rank 10's mana (`COST_CUT_MAX_TIER`) and its mote columns read nothing,
- * since motes do not buy a rung past the cap.
+ * `top` is the last rung drawn: today's cap (`eraScope.spellMaxRankNow`, X, then XI from Rulers of
+ * Kunark) for every surface. Rung XI reads rank X's mana (`COST_CUT_MAX_TIER`), no mote for the step
+ * (`motesForTier` 0, `motesTotal` X's) and `raidIngredient`: motes do not buy it.
  */
-export function spellTierLadder(base: SpellTierBase, top: number = SPELL_MAX_RANK): SpellTierReading[] {
+export function spellTierLadder(base: SpellTierBase, top: number = spellMaxRankNow()): SpellTierReading[] {
   const rates = UPGRADE_RATES[base.category]
   const out: SpellTierReading[] = []
   for (let tier = 0; tier <= top; tier++) {
@@ -722,6 +745,7 @@ export function spellTierLadder(base: SpellTierBase, top: number = SPELL_MAX_RAN
       tier,
       motesForTier: motesToReach(tier),
       motesTotal: motesSpentAt(tier),
+      ...(rankNeedsRaidIngredient(tier) ? { raidIngredient: true as const } : {}),
       ...costRowsAt(base, rates, tier),
       ...benefitRowsAt(base, rates, tier)
     })
@@ -771,19 +795,19 @@ function magnitudeIsMeasuredStatic(base: SpellTierBase): boolean {
  * numbers get bigger" for those is a promise the model's own arithmetic does not keep, and the
  * Upgrades tab would rank a spell for motes that buy nothing.
  *
- * Asked at `SPELL_MAX_RANK` rather than at the next rung on purpose: the question a payoff mark
- * answers is "is this worth upgrading AT ALL", and a base that moves only at rank VII is still a
+ * Asked at today's top rank (`spellMaxRankNow`) rather than at the next rung on purpose: the question
+ * a payoff mark answers is "is this worth upgrading AT ALL", and a base that moves only at rank VII is still a
  * spell whose numbers get bigger. See the Form of the Bear block above for the case that named it.
  */
 function magnitudeCanMove(value: number | undefined, rate: number | null): boolean {
   if (rate === null || value === undefined || value <= 0) return false
-  return magnitudeAt(value, rate, SPELL_MAX_RANK) > value
+  return magnitudeAt(value, rate, spellMaxRankNow()) > value
 }
 
 /** `magnitudeCanMove` for a DURATION, asked through the rounding the tick ladder actually uses. */
 function durationCanMove(ticks: number | undefined, rate: number | null): boolean {
   if (rate === null || ticks === undefined || ticks <= 0) return false
-  return Math.round(scaled(ticks, rate * 100, SPELL_MAX_RANK, true)) > ticks
+  return Math.round(scaled(ticks, rate * 100, spellMaxRankNow(), true)) > ticks
 }
 
 /**
@@ -901,7 +925,7 @@ export function nextTierReturn(
 ): { tier: number; motes: number; gain: number; perMote: number } | null {
   const here = clampSpellRank(from)
   const next = here + 1
-  if (next > SPELL_MAX_RANK) return null
+  if (next > spellMaxRankNow()) return null
   const a = ladder[here]
   const b = ladder[next]
   if (a === undefined || b === undefined) return null
@@ -911,4 +935,4 @@ export function nextTierReturn(
   return { tier: next, motes, gain, perMote: gain / motes }
 }
 
-export { SPELL_MAX_RANK, normalizeSpellRank }
+export { normalizeSpellRank }

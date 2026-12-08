@@ -74,6 +74,17 @@ export function maxItemTier(now: Date = new Date()): number {
   return kunarkLiveAt(now) ? 11 : 10
 }
 
+/**
+ * The highest spell and discipline rank on `now`: X, then XI from Rulers of Kunark (the 2026-12-08 notes:
+ * "+11 Spells, Disciplines and Gear are now available"). Like gear, motes stop at X
+ * (`spellUpgrade.SPELL_MOTE_MAX_RANK`): "Completing Kunark raids provides the ingredient that allows you
+ * to cross the +11 threshold." Every spell surface reads the cap through `eraScope.spellMaxRankNow`.
+ */
+export function maxSpellRank(now: Date = new Date()): number {
+  if (!kunarkLiveAt(now)) return 10 // pre-Kunark, remove with the flag
+  return 11
+}
+
 /** The total haste cap at a level: level + 25 up to 50, 85 at 51-59, 100 from 60 (agent/MEASURED.md). */
 export function hasteCapAt(level: number): number {
   if (level >= 60) return 100

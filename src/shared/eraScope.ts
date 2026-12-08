@@ -24,7 +24,7 @@ import {
   type ExpansionPrefs
 } from './expansions'
 import type { Era } from './planner/era'
-import { kunarkLiveAt, maxCharacterLevel, maxItemTier } from './planner/statCaps'
+import { kunarkLiveAt, maxCharacterLevel, maxItemTier, maxSpellRank } from './planner/statCaps'
 
 /**
  * THE DAY THE UNIT TESTS STAND ON unless they set one. Under node's test runner (it sets
@@ -117,6 +117,15 @@ export function levelCapNow(): number {
  */
 export function itemMaxTierNow(): number {
   return maxItemTier(clock())
+}
+
+/**
+ * THE SPELL AND DISCIPLINE RANK CAP TODAY: X, then XI from Rulers of Kunark (`statCaps.ts maxSpellRank`).
+ * Read at use, on the app's clock, like `itemMaxTierNow` (tests stand on `TEST_DAY`: X). Motes still stop
+ * at X (`spellUpgrade.SPELL_MOTE_MAX_RANK`); the last rank takes the Kunark raid ingredient.
+ */
+export function spellMaxRankNow(): number {
+  return maxSpellRank(clock())
 }
 
 /**

@@ -41,6 +41,7 @@ import {
   Typography
 } from '@mui/material'
 import type { SpellDetail } from '@shared/spellDetail'
+import { RAID_ITEM_TIER_TEXT } from '@shared/itemStats'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
@@ -113,7 +114,7 @@ function tierValue(r: SpellTierReading, key: TierCol): SortValue {
   if (key === 'reuse') return r.reuseSeconds
   if (key === 'duration') return r.durationTicks !== undefined && r.durationTicks > 0 ? r.durationTicks : null
   if (key === 'payoff') return r.damage ?? r.heal
-  return r.tier === 0 ? null : r.motesTotal
+  return r.tier === 0 || r.raidIngredient === true ? null : r.motesTotal
 }
 
 /** One rung. The row you are observed to hold is marked, the way the line ladder marks yours. */
@@ -149,7 +150,8 @@ function LadderRow({
       <TableCell align="right">{ticksText(reading.durationTicks)}</TableCell>
       <TableCell align="right">{whole(reading.damage ?? reading.heal)}</TableCell>
       <TableCell align="right" data-testid="spell-tier-motes">
-        {reading.tier === 0 ? '-' : whole(reading.motesTotal)}
+        {/* XI (Rulers of Kunark) is not bought with motes: gear's tier row words, no price. */}
+        {reading.tier === 0 ? '-' : reading.raidIngredient === true ? RAID_ITEM_TIER_TEXT : whole(reading.motesTotal)}
       </TableCell>
     </TableRow>
   )

@@ -13,10 +13,10 @@
 // `spellRankLevelDrop` (owner, 2026-12-07: "eventually in a future release we'll remove the flag and it
 // will just be the way"): before launch the window is 0 and this answers empty, with no branch of its own.
 //
-// THE TOP RANK TODAY is `statCaps.maxItemTier` (+10 before launch, +11 after; the patch notes: "+11
-// Spells, Disciplines and Gear are available"), the one tier cap the app has; there is no spell-only cap
-// to read. The rank that casts a spell now is always even (2 x levels above), so at most +10, and +11
-// (which also needs the Kunark raid ingredient) is never the answer.
+// THE TOP RANK TODAY is `statCaps.maxSpellRank` (X before launch, XI after; the patch notes: "+11
+// Spells, Disciplines and Gear are now available"), the spell cap every spell surface reads. The rank that
+// casts a spell now is always even (2 x levels above), so at most +10, and +11 (which takes the Kunark
+// raid ingredient, not motes) is never the answer: it takes no further level off.
 //
 // THE COST IS THE APP'S OWN MOTE CURVE (`spellUpgradePlan.motesBetween`: 2^(t-1) a rung, summed from the
 // rank the log saw). Disciplines take motes like spells (patch notes 2026-11-10, agent/MEASURED.md).
@@ -37,7 +37,7 @@
 
 import type { ClassAbbr } from './classCombo'
 import type { LevelUnlockData, UnlockSpell } from './levelUnlocks'
-import { maxItemTier } from './planner/statCaps'
+import { maxSpellRank } from './planner/statCaps'
 import { observedRankRow, type ObservedSpellRanksSnap } from './spellRanks'
 import { baseLevelOf, effectiveSpellLevel, ownRankOf, spellRankLevelDrop } from './spellRankLevel'
 import { motesBetween } from './spellUpgradePlan'
@@ -163,7 +163,7 @@ export interface RankReachQuery {
  */
 export function rankReach({ data, ranks, classes, charLevel, now }: RankReachQuery): RankReach[] {
   if (charLevel === null || charLevel === undefined || !(charLevel >= 1) || classes.length === 0) return []
-  const topRank = maxItemTier(now)
+  const topRank = maxSpellRank(now)
   const window = spellRankLevelDrop(topRank, now)
   const inWindow = (c: Candidate): boolean => c.statedLevel > charLevel && c.statedLevel - charLevel <= window
   const loadout = new Set(classes)

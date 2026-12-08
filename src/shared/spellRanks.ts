@@ -31,7 +31,7 @@ export interface ObservedSpellRankRow {
   key: string
   /** RAW base display name, tail stripped, as the evidence spelled it ("Shiftless Deeds"). */
   name: string
-  /** HIGHEST rank observed by ANY witness, 1..10. */
+  /** HIGHEST rank observed by ANY witness, 1..10 (11 from Rulers of Kunark). */
   rank: number
   /**
    * Highest rank proven by a MERGE line — the moment of levelling. Absent when this character
