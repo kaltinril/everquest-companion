@@ -53,14 +53,16 @@ export interface WaysListProps {
   onPlan?: (t: PlannerTarget) => void
 }
 
-/** Every way for one faction, from the panel's own inputs. */
+/** Every way for one faction, from the panel's own inputs (the planner's Faction picker reads it for a new pick). */
+export function waysOf(p: Pick<WaysListProps, 'name' | 'toMax' | 'work' | 'raise'>): FactionWay[] {
+  const kills = factionKillRows(killsOf(p.raise.index, p.name), p.raise.care, p.raise.filters)
+  return factionWays({ faction: p.name, toMax: p.toMax, quests: p.work?.raise ?? [], kills })
+}
+
+/** `waysOf`, kept while its inputs hold. */
 export function useFactionWays(p: Pick<WaysListProps, 'name' | 'toMax' | 'work' | 'raise'>): FactionWay[] {
   const { name, toMax, work, raise } = p
-  const rawKills = killsOf(raise.index, name)
-  return useMemo(() => {
-    const kills = factionKillRows(rawKills, raise.care, raise.filters)
-    return factionWays({ faction: name, toMax, quests: work?.raise ?? [], kills })
-  }, [name, toMax, work, rawKills, raise.care, raise.filters])
+  return useMemo(() => waysOf({ name, toMax, work, raise }), [name, toMax, work, raise])
 }
 
 function WayRow({ way, faction, links, onPlan }: { way: FactionWay; faction: string; links: WorkPanelLinks; onPlan?: (t: PlannerTarget) => void }): JSX.Element {

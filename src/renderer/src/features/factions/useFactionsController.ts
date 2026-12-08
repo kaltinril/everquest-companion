@@ -142,7 +142,7 @@ function useTableRows(
   f: { rows: RowFilters; sort: RowSort; work: WorkFilters; marks: ReadonlySet<string> },
   joins: DeriveJoins,
   killCounts: ReadonlyMap<number, number> | null
-): { rows: FactionRowVm[]; derivedById: ReadonlyMap<number, RowDerived> } {
+): { rows: FactionRowVm[]; derivedById: ReadonlyMap<number, RowDerived>; base: ReadonlyMap<number, RowDerived> } {
   const { rows: rowFilters, sort, work: workFilters, marks } = f
   const base = useMemo(() => deriveRows(all, workFilters, joins), [all, workFilters, joins])
   const visible = useMemo(
@@ -165,7 +165,7 @@ function useTableRows(
       return (w?.raise.length ?? 0) > 0 || (w?.nearby.length ?? 0) > 0 || (killsCount?.get(r.id) ?? 0) > 0
     })
   }, [visible, workFilters, derivedById, killCounts])
-  return { rows, derivedById }
+  return { rows, derivedById, base }
 }
 
 /** The bar's tallies of the WHOLE dump — they move with the dump, never with a keystroke. */
@@ -230,6 +230,8 @@ export interface FactionsController {
   head: { sort: RowSort; onSort: (key: SortKey) => void }
   rows: FactionRowVm[]
   derivedById: ReadonlyMap<number, RowDerived>
+  /** every row's work after the work filters, not the search (the planner's pickers: the search narrows the list only) */
+  baseDerived: ReadonlyMap<number, RowDerived>
   links: WorkLinks
   /** the Kills way's state, one object for every row */
   kills: RaiseContext
@@ -239,6 +241,7 @@ export interface FactionsController {
   toggleRow: (id: number) => void
   /** the Faction Planner on screen (FactionPlannerPage.tsx), or null for the list; rides the history entry */
   planner: PlannerTarget | null
+  openPlanner: (t: PlannerTarget) => void
   closePlanner: () => void
 }
 
@@ -334,7 +337,7 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   )
   const tableFilters = useMemo(() => ({ rows: rowFilters, sort, work: workFilters, marks: dontCare.keys }), [rowFilters, sort, workFilters, dontCare.keys])
   const kills = useFactionKills(all, care, cleanOnly)
-  const { rows, derivedById } = useTableRows(all, tableFilters, joins, kills.counts)
+  const { rows, derivedById, base: baseDerived } = useTableRows(all, tableFilters, joins, kills.counts)
   const raceOptions = useRaceOptions(raceUnlocks)
   const tallies = useTallies(all)
   const total = all?.length ?? 0
@@ -372,9 +375,10 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
     head: { sort, onSort },
     rows,
     derivedById,
+    baseDerived,
     links,
     kills: kills.ctx, killCounts: kills.counts,
     expanded,
-    toggleRow, planner: planner.planner, closePlanner: planner.closePlanner
+    toggleRow, planner: planner.planner, openPlanner: planner.onPlan, closePlanner: planner.closePlanner
   }
 }

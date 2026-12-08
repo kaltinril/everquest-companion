@@ -1,11 +1,11 @@
 // factions/FactionPlannerCard.tsx — the Faction Planner's card (Malkil's idea, owner-approved 2026-12-07; the mockup's
-// "Turn-in planner" / "Kill planner"): the faction picker (every faction the turn-in or kill raises, the clicked one
-// first picked), how many (a slider, To max by default, and a To max button), the left box the caller fills (Buy for
-// a quest, Kill for a mob) and "After": every faction it moves and where that many leave it, capped at max and
+// "Turn-in planner" / "Kill planner"): the planned faction (the page's Faction picker, FactionPlannerPick.tsx, which
+// replaced the card's own picker over the factions this one turn-in raised: owner 2026-12-07), how many (a slider,
+// To max by default, and a To max button), the left box the caller fills (Buy for a quest, Kill for a mob) and "After": every faction it moves and where that many leave it, capped at max and
 // floored at -2000. The math is shared/factionPlanner.ts; the standings are the Factions tab's live rows.
 
 import { type JSX, type ReactNode, useState } from 'react'
-import { Box, Button, MenuItem, Slider, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, Slider, Stack, Typography } from '@mui/material'
 import { plannerAfter, plannerAfterWords, plannerPicks, plannerToMax, type PlanAfter, type PlanSide } from '@shared/factionPlanner'
 import { sameFaction } from '@shared/quests/questFactionNames'
 
@@ -26,7 +26,7 @@ export interface PlannerCardProps {
   doing: string
   /** every faction it moves (`plannerSides`) */
   sides: readonly PlanSide[]
-  /** the faction picked first: the one whose Ways line was clicked */
+  /** the planned faction (the page's Faction picker); a turn-in that does not raise it plans its first raise */
   faction: string
   /** the left box for `count` (Buy or Kill) */
   left: (count: number) => ReactNode
@@ -61,53 +61,22 @@ function planLine(side: PlanSide | undefined, doing: string, unit: string): stri
   return `Raise ${side.faction} (${from}) by ${doing}: ${per}`
 }
 
-/** The picker over the factions it raises; one faction reads as text. */
-function FactionPick({ picks, value, onPick }: { picks: readonly PlanSide[]; value: string; onPick: (f: string) => void }): JSX.Element | null {
-  if (picks.length <= 1) return null
-  return (
-    <TextField
-      select
-      size="small"
-      label="Faction"
-      value={value}
-      onChange={(e) => onPick(e.target.value)}
-      slotProps={{ htmlInput: { 'data-testid': 'planner-faction' } }}
-      sx={{ minWidth: 260, mt: 1.5 }}
-    >
-      {picks.map((s) => (
-        <MenuItem key={s.faction} value={s.faction}>
-          {s.faction}
-        </MenuItem>
-      ))}
-    </TextField>
-  )
-}
-
 export default function FactionPlannerCard(p: PlannerCardProps): JSX.Element {
   const picks = plannerPicks(p.sides)
-  const [pick, setPick] = useState(() => picks.find((s) => sameFaction(s.faction, p.faction))?.faction ?? picks[0]?.faction ?? p.faction)
+  const side = picks.find((s) => sameFaction(s.faction, p.faction)) ?? picks[0]
   // null: To max (follows the standing as the log moves it)
   const [count, setCount] = useState<number | null>(null)
-  const side = picks.find((s) => s.faction === pick)
   const toMax = plannerToMax(side)
   const n = Math.max(1, count ?? toMax ?? 1)
   const top = Math.max(1, toMax ?? NO_MAX_RANGE, n)
   return (
-    <Box data-testid="planner-card" data-faction={pick} sx={{ ...BOX, bgcolor: 'background.paper', p: 2 }}>
+    <Box data-testid="planner-card" data-faction={side?.faction ?? p.faction} sx={{ ...BOX, bgcolor: 'background.paper', p: 2 }}>
       <Typography variant="h6" component="h3" sx={{ fontSize: 17 }}>
         {p.title}
       </Typography>
       <Typography sx={small} data-testid="planner-line">
         {planLine(side, p.doing, p.unit)}
       </Typography>
-      <FactionPick
-        picks={picks}
-        value={pick}
-        onPick={(f) => {
-          setPick(f)
-          setCount(null)
-        }}
-      />
       <Typography sx={{ ...small, mt: 1.5 }}>How many {p.unit}s</Typography>
       <Slider size="small" min={1} max={top} value={n} onChange={(_e, v: number | number[]) => setCount(typeof v === 'number' ? v : (v[0] ?? 1))} aria-label={`how many ${p.unit}s`} sx={{ maxWidth: 520 }} data-testid="planner-slider" />
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>

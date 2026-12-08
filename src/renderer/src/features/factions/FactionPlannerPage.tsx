@@ -5,6 +5,9 @@
 // it again), and Back (the button, the crumbs, the mouse's Back, Alt+Left) returns to the list with the faction
 // still open, because the list stays mounted beneath it (FactionsView.tsx).
 //
+// THE TWO PICKERS under the breadcrumb (FactionPlannerPick.tsx, owner 2026-12-07): "Raise [Faction] by [Quest or mob]";
+// a pick replaces the target, and the card and the page below remount on it (the pickers stay, keyed outside).
+//
 // THE CARD on top (FactionPlannerCard.tsx), then THE ACTUAL PAGE below it, never a re-drawing: the Quests tab's quest
 // page (quests/QuestPageHost.tsx: the same QuestPage, progress, held counts and step panel) or the Mobs tab's mob
 // page (mobs/MobPage.tsx).
@@ -33,6 +36,8 @@ import { useRouteGraph } from '../quests/questGraphHooks'
 import { useQuestTabProgress } from '../quests/questProgressSeam'
 import { boughtOf, heldOf } from '../quests/QuestToMaxBox'
 import FactionPlannerCard from './FactionPlannerCard'
+import FactionPlannerPick from './FactionPlannerPick'
+import type { RowDerived } from './factionDerive'
 import { factionWorkIndex, type FactionQuestRef } from './factionQuests'
 import type { FactionRowVm } from './useFactionRows'
 import { killsOf, type RaiseContext } from './useFactionKills'
@@ -50,7 +55,13 @@ export interface PlannerPageProps {
   /** the Factions tab's live rows: every standing the card reads */
   rows: readonly FactionRowVm[] | null
   raise: RaiseContext
+  /** each row's work after the work filters (not the search): the pickers' ways */
+  derived: ReadonlyMap<number, RowDerived>
+  /** each row's kill count after the kill filters; null while the mob catalog loads */
+  killCounts: ReadonlyMap<number, number> | null
   doors: PlannerDoors
+  /** plan another faction or way (the pickers) */
+  onPlan: (t: PlannerTarget) => void
   /** back to the list, the faction still open */
   onClose: () => void
 }
@@ -117,7 +128,9 @@ function perNote(sides: readonly PlanSide[], faction: string, logged: ToMaxInput
   return toMaxPerNote({ per: side.each, perFrom: side.fromLog === true ? 'log' : 'page', ...(logged === undefined ? {} : { loggedAt: logged.ts }) }, questConWhen)
 }
 
-function QuestPlanner({ target, rows, doors }: Omit<PlannerPageProps, 'onClose' | 'raise'>): JSX.Element {
+type BodyProps = Pick<PlannerPageProps, 'target' | 'rows' | 'raise' | 'doors'>
+
+function QuestPlanner({ target, rows, doors }: Omit<BodyProps, 'raise'>): JSX.Element {
   const data = useQuestData()
   const prog = useQuestTabProgress(data)
   const [pageState, setPageState] = useHistoryState<Readonly<Record<string, unknown>>>('factions', 'plannerPage', {})
@@ -173,7 +186,7 @@ function useKills(): ReturnType<typeof killIndex> {
   return useMemo(() => killIndex(snap?.mobs ?? {}), [snap])
 }
 
-function MobPlanner({ target, rows, raise, doors }: Omit<PlannerPageProps, 'onClose'>): JSX.Element {
+function MobPlanner({ target, rows, raise, doors }: BodyProps): JSX.Element {
   const kills = useKills()
   const raw = killsOf(raise.index, target.faction)
   const kill = useMemo(() => factionKillRows(raw, raise.care, { clean: false, around: null }), [raw, raise.care])
@@ -211,6 +224,8 @@ function MobPlanner({ target, rows, raise, doors }: Omit<PlannerPageProps, 'onCl
 
 export default function FactionPlannerPage(p: PlannerPageProps): JSX.Element {
   const { onClose } = p
+  // a new pick starts the card (To max) and the page below afresh
+  const key = `${p.target.kind}:${p.target.page}:${p.target.faction}`
   // the mouse's Back and Alt+Left run the same as the button: back to the list, the faction still open
   useBackTarget(() => {
     onClose()
@@ -219,7 +234,12 @@ export default function FactionPlannerPage(p: PlannerPageProps): JSX.Element {
   return (
     <Box data-testid="planner-page" data-kind={p.target.kind} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', pb: 4 }}>
       <Crumbs target={p.target} onClose={onClose} />
-      {p.target.kind === 'quest' ? <QuestPlanner target={p.target} rows={p.rows} doors={p.doors} /> : <MobPlanner target={p.target} rows={p.rows} raise={p.raise} doors={p.doors} />}
+      <FactionPlannerPick target={p.target} rows={p.rows} derived={p.derived} raise={p.raise} killCounts={p.killCounts} onPlan={p.onPlan} />
+      {p.target.kind === 'quest' ? (
+        <QuestPlanner key={key} target={p.target} rows={p.rows} doors={p.doors} />
+      ) : (
+        <MobPlanner key={key} target={p.target} rows={p.rows} raise={p.raise} doors={p.doors} />
+      )}
     </Box>
   )
 }

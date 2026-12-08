@@ -14,7 +14,7 @@ import { QUEST_FACTION_FLOOR, questYoursRowFor } from './quests/questFactionYour
 import { sameFaction } from './quests/questFactionNames'
 import type { QuestGraphNode } from './quests/questGraphTypes'
 import type { QuestItemNeed } from './quests/types'
-import { repeatsToMax } from './factionWays'
+import { repeatsToMax, repeatsWords, type FactionWay } from './factionWays'
 
 /** What the planner page plans: a quest's turn-in or a mob's kill, for one faction (the one its Ways line was under). */
 export interface PlannerTarget {
@@ -170,4 +170,55 @@ export function plannerItems(gives: readonly QuestItemNeed[], count: number): Qu
 /** The row of a list whose wiki page is `page` (a mob page, a quest page); undefined when none is. */
 export function byPage<T extends { page: string }>(list: readonly T[] | null | undefined, page: string): T | undefined {
   return list?.find((x) => x.page === page)
+}
+
+// THE TWO PICKERS over the card (owner, 2026-12-07: "I should be able to change the faction, quest/mob from the 2 drop
+// downs"; the mockup's "Raise [faction] by [way]"): the Faction picker offers every faction the character can still
+// raise that has a way, the Quest-or-mob picker every way that raises the picked faction, in the Ways list's order.
+
+/** One faction the Faction picker offers, with its count of ways (the row's "Ways (N)" chip). */
+export interface PlannerFactionOption {
+  faction: string
+  ways: number
+}
+
+/** The Faction picker's options: every faction not at max with at least one way, by name. The faction on screen is
+ *  kept even when it no longer qualifies (maxed since, a filter moved), so the picker can still say it. */
+export function plannerFactionOptions(rows: readonly { name: string; toMax: number; ways: number }[], current: string): PlannerFactionOption[] {
+  const opts = rows.filter((r) => r.toMax > 0 && r.ways > 0).map((r) => ({ faction: r.name, ways: r.ways }))
+  if (!opts.some((o) => sameFaction(o.faction, current))) opts.push({ faction: current, ways: 0 })
+  return opts.sort((a, b) => a.faction.localeCompare(b.faction))
+}
+
+/** The way a target plans: the same kind and the same wiki page. */
+export function isPlannedWay(w: { kind: 'quest' | 'mob'; page: string }, t: { kind: 'quest' | 'mob'; page: string }): boolean {
+  return w.kind === t.kind && w.page === t.page
+}
+
+/** A target as a way with no stated change: what the picker says for a way its list lacks. */
+export function bareWay(target: PlannerTarget): FactionWay {
+  return { kind: target.kind, name: target.name, page: target.page, where: '', perWords: '+?', also: [] }
+}
+
+/** The Quest-or-mob picker's options: the faction's ways in the Ways list's order (fewest repeats first), the one on
+ *  screen added last when the list lacks it (a filter moved since it was clicked), as a `bareWay`. */
+export function plannerWayOptions(ways: readonly FactionWay[], target: PlannerTarget): FactionWay[] {
+  return ways.some((w) => isPlannedWay(w, target)) ? [...ways] : [...ways, bareWay(target)]
+}
+
+/** The planner on one way of `faction`. */
+export function plannerTargetOf(faction: string, w: FactionWay): PlannerTarget {
+  return { faction, kind: w.kind, name: w.name, page: w.page }
+}
+
+/** The planner on `faction`'s best way: the first of the Ways list (fewest repeats); undefined when it has none. */
+export function plannerBestTarget(faction: string, ways: readonly FactionWay[]): PlannerTarget | undefined {
+  const best = ways[0]
+  return best === undefined ? undefined : plannerTargetOf(faction, best)
+}
+
+/** A way's option tail: "+5 · 412 to max", "+2 · 1,030 kills to max", "+50 · once", "+? · ?" */
+export function wayOptionWords(w: FactionWay): string {
+  const reps = repeatsWords(w)
+  return `${w.perWords} · ${reps === 'once' || reps === '?' ? reps : `${reps} to max`}`
 }

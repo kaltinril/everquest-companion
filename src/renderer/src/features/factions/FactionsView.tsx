@@ -77,11 +77,13 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
           hidden, so Back finds the faction open and the list where it was scrolled. */}
       {c.planner !== null && (
         <FactionPlannerPage
-          key={`${c.planner.kind}:${c.planner.page}:${c.planner.faction}`}
           target={c.planner}
           rows={c.all}
           raise={c.kills}
+          derived={c.baseDerived}
+          killCounts={c.killCounts}
           doors={{ onOpenLoot: props.onOpenLoot, onOpenMob: props.onOpenMob, onOpenMapZone: props.onOpenMapZone, onOpenMapAt: props.onOpenMapAt, onOpenTradeskills: props.onOpenTradeskills }}
+          onPlan={c.openPlanner}
           onClose={c.closePlanner}
         />
       )}

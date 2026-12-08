@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { factionWays, repeatsToMax, repeatsWords, waySortValue, type WayKillIn, type WayQuestIn } from '../src/shared/factionWays'
 import { sortByColumn } from '../src/shared/tableSort'
-import { graphTurnIn, killPlanFactions, plannerAfter, plannerAfterWords, plannerItems, plannerPicks, plannerSideFor, plannerSides, plannerToMax, refTurnIn } from '../src/shared/factionPlanner'
+import { bareWay, graphTurnIn, isPlannedWay, killPlanFactions, plannerBestTarget, plannerFactionOptions, plannerTargetOf, plannerWayOptions, wayOptionWords, plannerAfter, plannerAfterWords, plannerItems, plannerPicks, plannerSideFor, plannerSides, plannerToMax, refTurnIn } from '../src/shared/factionPlanner'
 import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 
 const BAT: WayQuestIn = {
@@ -155,4 +155,46 @@ test("the quest planner plans the clicked line's step: Xelha's Bone Chips hand-i
   assert.deepEqual(plannerItems(picked?.gives ?? [], 200), [{ item: 'Bone Chips', count: 800 }])
   const line = refTurnIn({ giver: 'Xelha Nevagon', items: ['Bone Chips'], itemCount: 4, hits: [{ name: 'Dismal Rage', up: true, amount: 5 }] })
   assert.deepEqual(line, { npc: 'Xelha Nevagon', gives: [{ item: 'Bone Chips', count: 4 }], factions: [{ faction: 'Dismal Rage', up: true, amount: 5 }] })
+})
+
+test("the planner's Faction picker: every faction not at max with a way, by name; the one on screen kept", () => {
+  const rows = [
+    { name: 'The Dead', toMax: 1965, ways: 3 },
+    { name: 'King Tearis Thex', toMax: 0, ways: 4 },
+    { name: 'Faydarks Champions', toMax: 4, ways: 1 },
+    { name: 'Keepers of the Art', toMax: 2060, ways: 5 },
+    { name: 'Dreadguard Outer', toMax: 900, ways: 0 }
+  ]
+  assert.deepEqual(
+    plannerFactionOptions(rows, 'keepers of the art').map((o) => `${o.faction} ${String(o.ways)}`),
+    ['Faydarks Champions 1', 'Keepers of the Art 5', 'The Dead 3']
+  )
+  // maxed since it was clicked: still said, with no way
+  assert.deepEqual(
+    plannerFactionOptions(rows, 'King Tearis Thex').map((o) => o.faction),
+    ['Faydarks Champions', 'Keepers of the Art', 'King Tearis Thex', 'The Dead']
+  )
+})
+
+test("the planner's Quest-or-mob picker: the Ways list's order, a pick of a faction plans its fewest repeats", () => {
+  const ways = factionWays({ faction: 'Keepers of the Art', toMax: 2060, quests: [BAT, ONCE, TEN, SILENT], kills: [INFILTRATOR] })
+  const target = { faction: 'Keepers of the Art', kind: 'quest' as const, name: 'Bat Wings', page: 'Bat Wings' }
+  assert.deepEqual(plannerWayOptions(ways, target).map((w) => w.name), ways.map((w) => w.name))
+  assert.deepEqual(plannerBestTarget('Keepers of the Art', ways), { faction: 'Keepers of the Art', kind: 'quest', name: 'Three items', page: 'Three items' })
+  assert.equal(plannerBestTarget('Keepers of the Art', []), undefined)
+  assert.deepEqual(plannerTargetOf('Keepers of the Art', ways[2]!), { faction: 'Keepers of the Art', kind: 'mob', name: "a Teir'Dal infiltrator", page: "A Teir'Dal infiltrator" })
+  // a mob and a quest on the same page are two ways
+  assert.equal(isPlannedWay(ways[1]!, target), true)
+  assert.equal(isPlannedWay({ kind: 'mob', page: 'Bat Wings' }, target), false)
+  // a way a filter has since hidden stays on the list, last, with no stated change
+  const gone = { faction: 'Keepers of the Art', kind: 'mob' as const, name: 'a fairy', page: 'A fairy' }
+  const opts = plannerWayOptions(ways, gone)
+  assert.equal(opts.length, ways.length + 1)
+  assert.deepEqual(opts.at(-1), bareWay(gone))
+  assert.equal(wayOptionWords(bareWay(gone)), '+? · ?')
+})
+
+test("a way's option words: the raise and the repeats to max", () => {
+  const ways = factionWays({ faction: 'Keepers of the Art', toMax: 2060, quests: [BAT, ONCE], kills: [INFILTRATOR] })
+  assert.deepEqual(ways.map(wayOptionWords), ['+5 · 412 to max', '+2 · 1,030 kills to max', '+50 · once'])
 })
