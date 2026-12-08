@@ -2735,12 +2735,18 @@ Laws
 - THE LIST VIEW SHOWS EVERY DEPENDENCY (owner 2026-12-07, the Magician Epic: "Token of Mastery comes from Rykas and
   has to be turned in to Jahsohn Aksot. So one of them is dependent on the other, and the tree structure shows that
   dependency"). `questTree` puts every kid one level under the step it feeds, an only child too, capped at
-  `QUEST_TREE_MAX_LEVEL` (6); from 2026-12-02 to 2026-12-07 an only child sat level with its parent, so a chain read
-  as siblings. Before blaming the graph for a "siblings" report, print the node's `kids`: the builder already nests a
+  `QUEST_TREE_MAX_LEVEL` (10 since 2026-12-07, owner: "let it go as deep as 10 levels"; 6 before; the overlay's tree
+  uses the same cap, 1 + it); from 2026-12-02 to 2026-12-07 an only child sat level with its parent, so a chain read
+  as siblings. Indent per level at ten deep: the tab's list 12 px but at most 3% of the list's width
+  (`listIndent`, QuestStepList.tsx: 120 px on a normal window, at most 30% of a phone's row); the overlay 7 px
+  (`QUEST_OVERLAY_INDENT`, 77 px for 11 levels where 7 at 9 px took 63). Before blaming the graph for a "siblings" report, print the node's `kids`: the builder already nests a
   step that receives X under a later step that gives X (`source`, questStepTree.ts; 1,453 of 1,471 such pairs in the
   2026-12-07 pack, the rest mostly a talk wrongly taken as the root because it receives a reward name, e.g. The Bloody
-  Shank, Di'Zok Signet of Service). Measured: 520 of 913 lists moved; 37 trees are deeper than six and their rows
-  past the sixth still sit level (429 rows). Tests: questsGraphView (the Magician case and a pack-wide law).
+  Shank, Di'Zok Signet of Service). Measured: 520 of 913 lists moved; at the cap of six 37 trees were deeper and 429
+  rows sat level; at ten, 11 trees are deeper (Coldain Ring Quests 20, Qeynos Badge Quests 19, Muffin Quests 18, The
+  Spirit of Garzicor 16, Warrior Pike Quests 15, Coin of Tash 14, Ranger Epic 14, Druid Epic 12, Sentry Xyrin,
+  The Restraining Order and Wizard Epic 11) and their rows past the tenth still sit level (144 rows). Tests:
+  questsGraphView (the chain stops at ten, the Magician case and a pack-wide law).
 - Pages the wiki tags {{Delete}} (`QuestDetail.wikiDeleted`, trunk's `questWikiDeleted.ts`): a tag
   WITH a reason is out of the browse list and its count unless "Show not in game (N)" (filter
   `showWikiDeleted`, N = `notInGame`; a remembered view choice that Clear filters leaves alone); a
