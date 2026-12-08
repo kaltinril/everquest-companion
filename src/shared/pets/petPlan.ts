@@ -20,6 +20,7 @@ import type { EquipSlot } from '../planner/types'
 import { parseItemName } from '../outputs/inventory'
 import { upgradeStateForTier } from '../itemUpgrade'
 import type { PetGearRead } from '../characterTypes'
+import { COLLECTION_LANE, IN_COLLECTION, ownedNote, type OwnedNote } from '../owned'
 import { isTwoHand, itemValue, meleeRatio, setValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
 import { procOfCopy, procTooHigh, socketedProcGems, type PetProc } from './petProcs'
 import { copyKey, notedProc, notedSocketsFor, type PetCopySockets, type PetSocketRecord } from './petSockets'
@@ -43,6 +44,8 @@ export interface PetCandidate {
   refused?: boolean
   /** a pet copy's sockets as a bag readout or a note by hand recorded them (petSockets.ts) */
   sockets?: PetCopySockets
+  /** a piece from a place with words of its own (shared/owned.ts `ownedNote`): "In collection", "take it out of the collection window" */
+  note?: OwnedNote
 }
 
 export type PetUse = 'pet' | 'you' | null
@@ -84,6 +87,7 @@ const PLACE_RULES: readonly [RegExp, (m: RegExpExecArray) => string][] = [
 
 /** A dump location in words. A key ring row reads as its ring ("Equipment key ring"). */
 export function placeText(row: Pick<CarryRow, 'location' | 'lane'>): string {
+  if (row.lane === COLLECTION_LANE) return IN_COLLECTION
   if (row.lane === 'keyring') {
     const ring = row.location.split(' / ').pop() ?? ''
     return ring === 'Augmentation' ? 'Exaltations storage' : `${ring} key ring`.trim()
@@ -100,7 +104,7 @@ export function placeText(row: Pick<CarryRow, 'location' | 'lane'>): string {
 const SOCKET_WORDS: Readonly<Record<string, string>> = { '7': 'focus', '8': 'click', '9': 'worn', '10': 'proc' }
 
 /** The lanes that are this character's own storage. */
-const STORAGE_LANES = new Set(['worn', 'bags', 'bank', 'keyring'])
+const STORAGE_LANES = new Set(['worn', 'bags', 'bank', 'keyring', COLLECTION_LANE])
 
 /** The gear index keyed the way a dump name joins it (`itemKey`: base name, lowercased). */
 export function gearByKey(rows: readonly GearRow[]): Map<string, GearRow> {
@@ -127,9 +131,18 @@ export function storageCandidates(carry: readonly CarryRow[], byKey: ReadonlyMap
     const row = scaledCopy(c.name, byKey)
     if (row === null) continue
     const proc = procOfCopy(row, gems.get(c.line), byKey)
-    out.push({ id: `inv:${String(c.line)}`, label: c.name, row, where: placeText(c), onPet: false, worn: c.lane === 'worn', proc })
+    const note = ownedNote(c.lane)
+    out.push({ id: `inv:${String(c.line)}`, label: c.name, row, where: placeText(c), onPet: false, worn: c.lane === 'worn', proc, ...(note === null ? {} : { note }) })
   }
   return out
+}
+
+/** The collection book's pieces (shared/owned.ts `collectionCarryRows`) less any the pet's check shows it
+ *  wearing: a piece on the pet is not in the export either, so the book's rule alone would call it collected. */
+export function collectedNotOnPet(rows: readonly CarryRow[], gear: PetGearRead | null): CarryRow[] {
+  if (gear === null || gear.items.length === 0) return [...rows]
+  const onPet = new Set(gear.items.map((it) => copyKey(it.name).split('|')[0]))
+  return rows.filter((r) => !onPet.has(copyKey(r.name).split('|')[0]))
 }
 
 // ---- the pet's own gear ---------------------------------------------------------------------

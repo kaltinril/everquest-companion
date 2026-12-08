@@ -10,6 +10,7 @@ import type { PetMode } from '@shared/pets/petScore'
 import { placedOfPicks, planValue } from '@shared/pets/petPlan'
 import { planIsCurrent, planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
 import { placeText } from '@shared/pets/petPlan'
+import { actionSentence } from '@shared/owned'
 import { worthWords, type ProcWorthOf } from '@shared/pets/petProcWorth'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
@@ -69,7 +70,14 @@ function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType
               <TableCell>{r.pick.cand.onPet ? <Typography variant="body2" color="text.secondary">On pet</Typography> : <CopyPlace label={r.pick.cand.label} where={r.pick.cand.where} />}</TableCell>
               <TableCell align="right">{Math.round(r.score)}</TableCell>
               <TableCell align="right" sx={{ color: r.vsNow === null ? undefined : r.vsNow >= 0 ? 'success.main' : LOSS }}>{r.vsNow === null ? '' : signed(r.vsNow)}</TableCell>
-              <TableCell sx={{ color: TODO_COLOR[r.todo] }}>{r.todo}</TableCell>
+              <TableCell sx={{ color: TODO_COLOR[r.todo] }}>
+                {r.todo}
+                {r.pick.cand.note && (
+                  <Tooltip title={r.pick.cand.note.why}>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }} data-testid="pets-plan-take-out">{actionSentence(r.pick.cand.note)}</Typography>
+                  </Tooltip>
+                )}
+              </TableCell>
             </TableRow>
           ))}
           {outs.map((w) => (

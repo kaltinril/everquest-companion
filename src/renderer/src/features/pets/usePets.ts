@@ -11,7 +11,8 @@ import { observedRankRow } from '@shared/spellRanks'
 import type { PetFamilyId } from '@shared/pets/petFacts'
 import type { PetMode } from '@shared/pets/petScore'
 import { defaultPetTypes, loadoutClasses, loadoutSince, newerPetGear, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
-import { gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
+import { collectedNotOnPet, gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
+import { collectionCarryRows } from '@shared/owned'
 import { ownedProcGems, refusedProcIds, type OwnedProcGem } from '@shared/pets/petProcs'
 import { withoutPetCopies } from '@shared/pets/petSockets'
 import type { CarryRow } from '@shared/carryAll'
@@ -21,7 +22,7 @@ import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
 import { useComboSnap } from '../profiles/ClassComboData'
 import { useCharacterSheet } from '../character/useCharacterSheet'
-import { useGearIndex } from '../gear/gearData'
+import { useGearIndex, useGearOwnership } from '../gear/gearData'
 import { useAutoReadout, usePetSockets, type PetSocketsApi } from './usePetSockets'
 
 function parse(raw: string | null): unknown {
@@ -147,14 +148,17 @@ function exportTime(sheet: CharacterSheet | null): number | null {
 /**
  * The dump's rows, the pet's own items left out while the newest dump is a socket readout's (petSockets
  * `withoutPetCopies`). The guided bag readout is kept here by itself when the export is one
- * (usePetSockets `useAutoReadout`), read from the export's own rows.
+ * (usePetSockets `useAutoReadout`), read from the export's own rows. Then the collection book's pieces
+ * (owner, 2026-12-08: collected items "can be take out and put back in at will"), from the one ownership
+ * read every screen shares (shared/owned.ts), as an `In collection` lane, less any the pet wears.
  */
 function usePetCarry(sheet: CharacterSheet | null, sockets: PetSocketsApi, gear: PetGearRead | null): readonly CarryRow[] {
   const exportAt = exportTime(sheet)
   const rows = sheet?.carry.rows ?? NO_ROWS
   useAutoReadout(sockets, gear, rows, exportAt)
   const rec = sockets.record
-  return useMemo(() => withoutPetCopies(rows, rec, exportAt, gear), [rows, rec, exportAt, gear])
+  const entries = useGearOwnership().payload.entries
+  return useMemo(() => [...withoutPetCopies(rows, rec, exportAt, gear), ...collectedNotOnPet(collectionCarryRows(entries), gear)], [rows, rec, exportAt, gear, entries])
 }
 
 /** The pet's rows, its weapons marked where the game refused their proc since the check (petProcs `refusedProcIds`). */
