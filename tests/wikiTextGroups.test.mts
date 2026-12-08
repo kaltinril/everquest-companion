@@ -1,0 +1,154 @@
+// A checklist's group labels drawn as headings, as the Magician epic writes them (src/shared/wikiText/
+// wikiTextGroups.ts, through questGuideBlocks; owner, 2026-12-08: "the mage epic did a great job of formatting
+// things for the 'read full wiki guide' but the other ones like monk sucks, conform to the formats of the mage
+// one"). Over the cached pages: the Monk epic (page-15741: bold group bullets, `:*` steps, an "OR perform the
+// following sub-quest" line), the Magician epic (page-15194: already headings, must not change), the Wizard
+// epic (page-15214: every step bold, no groups), The Lost Map (page-15676: bold steps with lines under them),
+// and every class's epic pinned by its checklist's headings and rows.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { QUEST_GUIDE_OPTIONS, isQuestChecklistTitle, questGuideBlocks } from '../src/shared/quests/questGuide.ts'
+import { checklistLines, questGuideCheckRows } from '../src/shared/quests/questGuideChecklist.ts'
+import { wikiTextBlocks } from '../src/shared/wikiText/wikiTextBlocks.ts'
+import { runsText, wikiTextHinted, wikiTextSections } from '../src/shared/wikiText/wikiTextHints.ts'
+import { labelOf, wikiTextGroupLabels } from '../src/shared/wikiText/wikiTextGroups.ts'
+import { wikiTextInline } from '../src/shared/wikiText/wikiTextInline.ts'
+import type { WikiBlock, WikiList } from '../src/shared/wikiText/wikiTextTypes.ts'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const page = (id: number): string => readFileSync(join(ROOT, `scripts/sources/cache/quests/page-${String(id)}.wikitext`), 'utf8')
+const plain = (text: string): WikiBlock[] => wikiTextHinted(wikiTextBlocks(text, QUEST_GUIDE_OPTIONS))
+
+/** The checklist section(s) as lines: "H4 name", "note: words", "- step" (two spaces a level deeper). */
+function outline(blocks: readonly WikiBlock[]): string[] {
+  const out: string[] = []
+  const walk = (l: WikiList, d: number): void => {
+    for (const it of l.items) {
+      if (it.runs.length > 0) out.push(`${'  '.repeat(d)}${l.kind === 'dl' ? ':' : '-'} ${runsText(it.runs).slice(0, 40)}`)
+      for (const s of it.sub) walk(s, d + 1)
+    }
+  }
+  for (const s of wikiTextSections(blocks)) {
+    if (!isQuestChecklistTitle(s.title)) continue
+    out.push(`== ${s.title}`)
+    for (const b of s.blocks) {
+      if (b.k === 'h') out.push(`H${String(b.level)} ${runsText(b.runs)}`)
+      else if (b.k === 'p') out.push(`${b.hint?.kind === 'quote' ? 'note' : 'p'}: ${runsText(b.runs).slice(0, 40)}`)
+      else if (b.k === 'list') walk(b.list, 0)
+    }
+  }
+  return out
+}
+const heads = (lines: readonly string[]): string[] => lines.filter((l) => /^H\d /.test(l))
+
+test('the Monk epic reads like the Magician epic: group headings, its steps one row each, the either/or a note above its group', () => {
+  const lines = outline(questGuideBlocks(page(15741)))
+  assert.deepEqual(heads(lines), [
+    'H4 Robe of the Lost Circle sub-quest',
+    'H4 Robe of the Whistling Fists sub-quest',
+    'H4 First Book',
+    'H4 Fist of Fire',
+    'H4 Fist of Air',
+    'H4 Fist of Earth',
+    'H4 Fist of Water',
+    'H4 Book Conversion (Dealing with Kaiaren)',
+    'H4 Final Turn-in'
+  ])
+  // the section opens with the either/or, then the sub-quest's heading and its eight steps, flat
+  assert.deepEqual(lines.slice(0, 5), [
+    '== Short Walkthrough/Checklist',
+    'note: Kill Brother Zephyl or Brother Qwinn and',
+    'H4 Robe of the Lost Circle sub-quest',
+    '- Obtain Purple Headband via quests.',
+    '- Obtain Red Sash of Order via quests.'
+  ])
+  const firstGroup = lines.slice(3, lines.indexOf('H4 Robe of the Whistling Fists sub-quest'))
+  assert.equal(firstGroup.length, 8)
+  assert.ok(firstGroup.every((l) => l.startsWith('- ')), firstGroup.join('\n'))
+  // the note keeps its words, not its bold
+  const blocks = questGuideBlocks(page(15741))
+  const note = blocks.find((b) => b.k === 'p' && b.hint?.kind === 'quote')
+  assert.ok(note?.k === 'p')
+  assert.equal(runsText(note.runs), 'Kill Brother Zephyl or Brother Qwinn and loot Robe of the Lost Circle OR perform the following sub-quest.')
+  assert.ok(note.runs.every((r) => r.b !== true))
+  // every step is a checklist row, the labels are not
+  const rows = [...questGuideCheckRows(blocks)].map((it) => runsText(it.runs))
+  assert.equal(rows.length, 26)
+  assert.ok(!rows.some((r) => /sub-quest\s*$|^First Book$/.test(r)))
+})
+
+test('the Magician epic, already written with headings, is left exactly as it was (the same blocks)', () => {
+  const before = plain(page(15194))
+  const after = questGuideBlocks(page(15194))
+  assert.deepEqual(after, before)
+  assert.equal(wikiTextGroupLabels(before, isQuestChecklistTitle), before)
+  assert.deepEqual(heads(outline(after)).slice(0, 4), ['H4 The Beginning (Optional)', "H4 Words of Magi'Kot", 'H4 Power of the Elements', 'H4 Words of Mastery'])
+  assert.equal(checklistLines(after).length, 36)
+})
+
+test('bold steps are steps: the Wizard epic (every step bold) and The Lost Map (bold steps with lines under them) get no headings', () => {
+  for (const id of [15214, 15676]) {
+    const before = plain(page(id))
+    const after = questGuideBlocks(page(id))
+    assert.deepEqual(heads(outline(after)), heads(outline(before)), String(id))
+  }
+  // the Wizard epic's "Post-Revamp Checklist" is its checklist now (it was not before)
+  assert.equal(checklistLines(questGuideBlocks(page(15214))).length, 29)
+})
+
+test('every class epic: its checklist section, the group headings and the rows it shows', () => {
+  // [page id, checklist section titles, headings in them, rows]; measured 2026-12-08 on the committed cache
+  const EPICS: [string, number, string, number, number][] = [
+    ['Bard', 15165, 'Checklist', 8, 31],
+    ['Cleric', 15166, 'Checklist', 4, 20],
+    ['Druid', 15164, 'Checklist', 6, 60],
+    ['Enchanter', 15167, 'Checklist', 6, 46],
+    ['Magician', 15194, 'Checklist', 10, 36],
+    ['Monk', 15741, 'Short Walkthrough/Checklist', 9, 26],
+    ['Necromancer', 15171, 'Checklist', 6, 30],
+    ['Paladin', 15195, 'Checklist', 6, 13],
+    ['Ranger', 15200, '', 0, 0],
+    ['Rogue', 15202, 'High-level Checklist', 7, 25],
+    ['Shadow Knight', 56658, 'Checklist', 5, 34],
+    ['Shaman', 15208, 'Checklist', 0, 21],
+    ['Warrior', 15168, 'Checklist', 5, 30],
+    ['Wizard', 15214, 'Post-Revamp Checklist/Pre-Revamp Checklist', 0, 29]
+  ]
+  const got = EPICS.map(([cls, id]): [string, number, string, number, number] => {
+    const blocks = questGuideBlocks(page(id))
+    const lines = outline(blocks)
+    const titles = lines.filter((l) => l.startsWith('== ')).map((l) => l.slice(3))
+    return [cls, id, titles.join('/'), heads(lines).length, checklistLines(blocks).length]
+  })
+  assert.deepEqual(got, EPICS)
+})
+
+test('the three label shapes, a bracketed aside as a note, and what is never a label', () => {
+  const g = (text: string): string[] => outline(questGuideBlocks(`== Checklist ==\n${text}`)).slice(1)
+  // a bold bullet with lines under it (`:*` or `**`)
+  assert.deepEqual(g("* '''First Book'''\n:* Get the book\n:* Hand it in"), ['H4 First Book', '- Get the book', '- Hand it in'])
+  assert.deepEqual(g("* '''The Hilt:'''\n** Get the hilt\n*** from the chest"), ['H4 The Hilt', '- Get the hilt', '  - from the chest'])
+  // a bold leaf followed by plain bullets
+  assert.deepEqual(g("* '''Antonica'''\n* Beza from Everfrost\n* Caza from Lake Rathetear"), ['H4 Antonica', '- Beza from Everfrost', '- Caza from Lake Rathetear'])
+  // a bold paragraph line over a list
+  assert.deepEqual(g("'''Orb of Frozen Water'''\n* Loot the crown"), ['H4 Orb of Frozen Water', '- Loot the crown'])
+  // the bold words with a bracketed aside after them: the aside is a note under the heading
+  assert.deepEqual(g("* '''Acquire a Bowl''' ( '''Warning : be ready''' )\n:* Speak with Telin"), ['H4 Acquire a Bowl', 'note: ( Warning : be ready )', '- Speak with Telin'])
+  // not labels: a bold sentence with lines under it, a bold warning, bold words then more words
+  assert.deepEqual(g("* '''Buy the potion from Dargon.'''\n** Take it to Camin"), ['- Buy the potion from Dargon.', '  - Take it to Camin'])
+  assert.deepEqual(g("* '''MUST BE THE LIVING VERSION'''\n** Kill it"), ['- MUST BE THE LIVING VERSION', '  - Kill it'])
+  assert.deepEqual(g("* '''Obtain''' the [[Pouch]]\n** Kill it"), ['- Obtain the Pouch', '  - Kill it'])
+  // outside a checklist nothing changes
+  const walk = plain("== Walkthrough ==\n* '''First Book'''\n:* Get the book")
+  assert.equal(wikiTextGroupLabels(walk, isQuestChecklistTitle), walk)
+  assert.equal(labelOf(wikiTextInline("'''Obtain [[Stanos' Pouch]]'''"))?.head.map((r) => r.s).join(''), "Obtain Stanos' Pouch")
+})
+
+test('the checklist is found by its name: "Checklist", and the names pages give it beside that', () => {
+  for (const t of ['Checklist', 'Checklists', 'Short Walkthrough/Checklist', 'High-level Checklist', 'Post-Revamp Checklist', 'Full Checklist']) assert.ok(isQuestChecklistTitle(t), t)
+  for (const t of ['Walkthrough', 'Rewards', 'Long Walkthrough with dialogue', 'Checklisted']) assert.ok(!isQuestChecklistTitle(t), t)
+})

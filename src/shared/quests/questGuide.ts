@@ -9,12 +9,25 @@
 // loaded until a guide is opened, then only that page's chunk. The screen turns the text into blocks with
 // `wikiTextBlocks` and the same options.
 
-import type { WikiTextOptions } from '../wikiText/wikiTextTypes'
+import type { WikiBlock, WikiTextOptions } from '../wikiText/wikiTextTypes'
 import { wikiTextSource } from '../wikiText/wikiTextPrepass'
 import { WIKI_TEXT_CHANGED } from '../wikiText/wikiTextCredit'
+import { wikiTextBlocks } from '../wikiText/wikiTextBlocks'
+import { wikiTextHinted } from '../wikiText/wikiTextHints'
+import { wikiTextGroupLabels } from '../wikiText/wikiTextGroups'
 
 /** The page's `questTopTable` header is left out: the quest page shows those facts as Start here. */
 export const QUEST_GUIDE_OPTIONS: WikiTextOptions = { skipTable: /questTopTable/i }
+
+/** A section that is the page's checklist, by its heading: "Checklist", and the names pages give it beside
+ *  that ("Short Walkthrough/Checklist" on the Monk epic, "High-level Checklist", "Post-Revamp Checklist"). */
+export const isQuestChecklistTitle = (title: string): boolean => /\bchecklists?\b/i.test(title)
+
+/** A guide's text as the screen draws it: blocks, the page's hints, and the checklist's group labels as
+ *  headings (wikiTextGroups.ts; owner 2026-12-08, "conform to the formats of the mage one"). */
+export function questGuideBlocks(text: string): readonly WikiBlock[] {
+  return wikiTextGroupLabels(wikiTextHinted(wikiTextBlocks(text, QUEST_GUIDE_OPTIONS)), isQuestChecklistTitle)
+}
 
 /** The credit line's note of what changed, for a quest page. */
 export const QUEST_GUIDE_CHANGED = `${WIKI_TEXT_CHANGED} The quest box at the top of the page is shown above as Start here.`

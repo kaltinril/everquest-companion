@@ -18,7 +18,8 @@
 //     warnings in the warning tone.
 //   * Sections (`fold`): each top heading folds; `fold(title)` says which start open.
 //   * Checklist marks (`itemMark`): a list line the tab tied to its own steps shows a check (done: greyed) in
-//     place of its bullet, and a click on it does what the tab says (the Quests tab: show the step).
+//     place of its bullet, and a click on it does what the tab says (the Quests tab: show the step); a line it
+//     could not tie shows a faint ring (`faint`), so every step of a checklist is a row alike.
 
 import { type JSX, type ReactNode, memo, useState } from 'react'
 import { Box, Divider, Link, Typography } from '@mui/material'
@@ -32,6 +33,8 @@ import { wikiTextLinkSite, wikiTextOpenUrl } from '@shared/wikiText/wikiTextLink
 /** A list line tied to a step of the tab's own: its done state, its hover, what a click does. */
 export interface WikiItemMark {
   done: boolean
+  /** a line the tab could not tie to a step: a faint ring that never ticks */
+  faint?: true
   title: string
   onClick?: () => void
 }
@@ -239,7 +242,7 @@ function MarkIcon({ mark }: { mark: WikiItemMark }): JSX.Element {
         e.preventDefault()
         mark.onClick?.()
       }}
-      sx={{ position: 'absolute', left: -20, top: 3, display: 'inline-flex', cursor: mark.onClick === undefined ? 'default' : 'pointer', color: mark.done ? 'success.main' : 'text.secondary', '&:focus-visible': { outline: '1px solid', outlineColor: 'primary.main', borderRadius: '50%' } }}
+      sx={{ position: 'absolute', left: -20, top: 3, display: 'inline-flex', cursor: mark.onClick === undefined ? 'default' : 'pointer', color: mark.done ? 'success.main' : mark.faint === true ? 'text.disabled' : 'text.secondary', '&:focus-visible': { outline: '1px solid', outlineColor: 'primary.main', borderRadius: '50%' } }}
     >
       <Icon sx={{ fontSize: 15 }} />
     </Box>

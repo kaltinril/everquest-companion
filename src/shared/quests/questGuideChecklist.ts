@@ -25,6 +25,7 @@ import type { WikiBlock, WikiItem, WikiList, WikiRun } from '../wikiText/wikiTex
 import { runsText, wikiTextSections } from '../wikiText/wikiTextHints'
 import type { QuestGraphNode } from './questGraphTypes'
 import { questNodeFinished } from './questLegend'
+import { isQuestChecklistTitle } from './questGuide'
 
 export type QuestGuideTieRule = 'line' | 'faction' | 'kill' | 'give' | 'item'
 
@@ -161,7 +162,7 @@ export function questGuideTie(runs: readonly WikiRun[], ix: QuestGuideIndex): Qu
   return byFaction(ix, words, links) ?? byItems(ix, words, runs)
 }
 
-/** Every line of the page's Checklist section(s), nested lines too, in reading order. */
+/** Every line of the page's Checklist section(s) (`isQuestChecklistTitle`), nested lines too, in reading order. */
 export function checklistLines(blocks: readonly WikiBlock[]): WikiItem[] {
   const out: WikiItem[] = []
   const walk = (l: WikiList): void => {
@@ -171,10 +172,16 @@ export function checklistLines(blocks: readonly WikiBlock[]): WikiItem[] {
     }
   }
   for (const s of wikiTextSections(blocks)) {
-    if (!/^checklist\b/i.test(s.title)) continue
+    if (!isQuestChecklistTitle(s.title)) continue
     for (const b of s.blocks) if (b.k === 'list') walk(b.list)
   }
   return out
+}
+
+/** The Checklist's lines the guide draws as rows with a ring (owner, 2026-12-08: the Magician epic's checklist,
+ *  one checkbox row per step): every line but a lead-in ending in ":" ("Suggested tasks to complete first:"). */
+export function questGuideCheckRows(blocks: readonly WikiBlock[]): Set<WikiItem> {
+  return new Set(checklistLines(blocks).filter((it) => !/:\s*$/.test(runsText(it.runs))))
 }
 
 /** The Checklist's lines tied to the graph's nodes (header comment); an untied line is not in the map. */
