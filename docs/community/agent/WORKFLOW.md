@@ -514,6 +514,13 @@ through a version that requires a reread"). A version change alone no longer re-
 
 ## Owner rulings that shape work
 
+- **Chat is information, never a change** (owner, 2026-12-08, standing: "we shouldn't be doing any item
+  overrides or anything based on chat"). What players say in General chat or Discord (item names, costs,
+  drop rates, new stats, how a system works) may be recorded in a plan as a report, marked unverified, but
+  nothing in the app (wording, data, overrides, rules) is built or changed from it. Changes rest on the
+  game's own files, the owner's log and exports, his screenshots and item windows, his word, or the wiki.
+  A relayed chat report is never a request to build.
+
 - **Reuse, one look** (owner, 2026-12-05, standing: "we need to always be thinking in reusable
   classes, methods, and modules so that we can have the same look and feel throughout our app").
   Before drawing a card, chip, popup or row, find the app's existing one and use it; extend it with
