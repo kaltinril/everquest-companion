@@ -41,12 +41,12 @@ type Rule = (base: number, s: ItemUpgradeState) => number
  * The Rulers of Kunark patch (2026-12-08 notes, Item Display window): "Fixed ... upgraded stats showing one
  * point low". From launch the rules follow the fix (itemUpgrade.ts THE ROUNDING: a stat over ten takes the
  * merge curve between tiers, read off the owner's post-launch windows), so a window read since then is worked
- * back with the corrected rule. DMG and Backstab are not re-measured (owner question Q3): `oneLower` names the
- * numbers whose +0 value is one lower if the fixed window rounds them (itemUpgrade.ts `otherReading`), and the
- * player is told which. Retire once a post-launch window settles them.
+ * back with the corrected rule. DMG takes the same fix; Backstab is not re-measured (owner question Q3):
+ * `oneLower` names a Backstab whose +0 value is one lower if the fixed window takes it on the merge curve too
+ * (itemUpgrade.ts `otherReading`), and the player is told which. Retire once a post-launch window settles it.
  */
 export function windowFixNote(oneLower: readonly string[]): string {
-  return `The Dec 8 patch fixed upgraded stats the game window showed one point low. If the fixed window rounds DMG and Backstab, the +0 value of ${oneLower.join(', ')} is one lower than worked out here: check it against the item at +0.`
+  return `The Dec 8 patch fixed upgraded stats the game window showed one point low. If the fixed window takes Backstab between tiers on the merge curve, as it does other stats, the +0 value of ${oneLower.join(', ')} is one lower than worked out here: check it against the item at +0.`
 }
 
 /** The forward rule of each kind of number (itemUpgrade.ts `upgradeStatClass`); a kind without one is copied. */

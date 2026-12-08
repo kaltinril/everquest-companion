@@ -58,7 +58,12 @@
 //     HP 239 and AC 31. The curve gives 31.3, 239.0, 174.7, and only the floor of it reads all four.
 // At a whole tier log2(totalProgression) is the tier, so the rule there is the floor above, unchanged.
 // Before launch the straight line stays (owner, 2026-12-07: from launch only, "not incorrect data
-// today", on `eraScope.kunarkLiveNow`). DMG and Backstab are not re-measured (`otherReading`).
+// today", on `eraScope.kunarkLiveNow`). WEAPON DMG TAKES THE SAME FIX (`scaleDamage`), read off three
+// more post-launch windows; no rounding fits them all:
+//   Blood's Unity +5 at 13/32, DMG 11 -> 17: the line's floor says 16 (5.95); the curve's floor 17 (6.04).
+//   Mithril Champion Arrows +4 at 8/16, DMG 11 -> 16: the line's floor 15 (4.95); the curve's floor 16 (5.04).
+//   Dagas +6 at 2/64, DMG 11 -> 17: the curve's floor 17 (6.65); rounding, line or curve, says 18.
+// Backstab is not re-measured (`otherReading`).
 //
 // ============================================================================
 // WEIGHT AT A WHOLE TIER IS EXACT (2026-10-28; was a replicated float artifact)
@@ -264,24 +269,28 @@ function mergeCurveLevel(s: ItemUpgradeState): number {
 }
 
 /**
- * THE WINDOW FIX'S OTHER READING for the numbers no post-launch window has settled (plans/2026-12-08-patch-check.md
- * Q3): what `base` would read at `state` if the fixed game window ROUNDS DMG and Backstab where `scaleDamage`
- * and `scaleBackstab` floor. Undefined for a number no reading moves, and for a primary stat, which the
- * owner's post-launch windows settled (`scalePrimary`). Never a stat value: read only to know which
- * worked-back numbers could be one lower (itemDelevel.ts), and retired once a window settles DMG and Backstab.
+ * THE WINDOW FIX'S OTHER READING for Backstab, the one number no post-launch window has settled
+ * (plans/2026-12-08-patch-check.md Q3): what `base` would read at `state` if the fixed game window takes it
+ * between tiers on the merge curve, as it does a primary stat and DMG, where `scaleBackstab` keeps the line.
+ * Undefined for every other key (settled) and for a number no reading moves. Never a stat value: read only
+ * to know which worked-back numbers could be one lower (itemDelevel.ts), and retired once a window settles it.
  */
 export function otherReading(key: string, base: number, state: ItemUpgradeState): number | undefined {
-  const e = effectiveLevel(state)
-  const cls = upgradeStatClass(key)
-  if (base <= 0 || cls === 'primary') return undefined
-  if (cls === 'damage') return base + excelRound((base * e) / 10, 0)
-  return cls === 'backstab' ? base + excelRound((base * e) / 20, 0) : undefined
+  if (base <= 0 || upgradeStatClass(key) !== 'backstab') return undefined
+  const s = statsState(state)
+  return s.fraction === 0 ? undefined : base + Math.floor((base * mergeCurveLevel(s)) / 20)
 }
 
-/** WEAPON DMG: `base + floor(base * effective / 10)` — +10% per level, and it reads the fraction. */
+/**
+ * WEAPON DMG: `base + floor(base * effective / 10)` — +10% per level, and it reads the fraction. From Rulers of
+ * Kunark the fraction is on the merge curve, `log2(totalProgression)` (THE ROUNDING; the same at a whole tier).
+ */
 export function scaleDamage(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
-  return base + Math.floor((base * effectiveLevel(state)) / 10)
+  const s = statsState(state)
+  // pre-Kunark, remove with the flag: the old item window drew the fraction on a straight line
+  const level = kunarkLiveNow() ? mergeCurveLevel(s) : effectiveLevel(s)
+  return base + Math.floor((base * level) / 10)
 }
 
 /** What one tier adds to a range. */

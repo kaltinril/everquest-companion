@@ -233,7 +233,9 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   curve:** `floor(base + base * log2(totalProgression) / 10)` (`scalePrimary`, from launch). Seahorse
   Scale Cloak +3 SV Cold 35 -> 45 (45.5; not rounded); Bloodsoaked Gauntlets +8 at 79/256 AC 31, HP 239,
   Mana/End 174 (the straight line says HP 238, Mana/End 173: the fixed "one point low"). Not measured:
-  DMG and Backstab between tiers (the line's floor is wrong: Blood's Unity +5 at 13/32 DMG 11 -> 17).
+  Weapon DMG the same: `base + floor(base * log2(totalProgression) / 10)` from launch (Dagas +6 at 2/64
+  DMG 11 -> 17, rounding says 18; arrows +4 at 8/16 11 -> 16, the line says 15). Backstab between tiers
+  not measured.
   A stated SV Void is base + tier after the patch (Blood's Unity 30, 35 at +5, 40 at +10; `flat` from
   launch). The window's Dmg Bon is the item's own number (two 1H weapons read 10 and 13), and its Ratio has
   up to three decimals (32/28 reads 1.143).
