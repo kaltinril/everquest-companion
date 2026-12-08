@@ -32,10 +32,10 @@ import { Box, Typography } from '@mui/material'
 import type { WikiBlock, WikiFaction, WikiItem, WikiRun } from '@shared/wikiText/wikiTextTypes'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { wikiTextCredit } from '@shared/wikiText/wikiTextCredit'
-import { QUEST_GUIDE_CHANGED, isQuestChecklistTitle, questGuideBlocks } from '@shared/quests/questGuide'
+import { QUEST_GUIDE_CHANGED, questGuideBlocks } from '@shared/quests/questGuide'
 import { keyLookup, questGuideLink, type QuestGuideLookups } from '@shared/quests/questGuideLinks'
 import { questFactionYours, questYoursRowFor } from '@shared/quests/questFactionYours'
-import { questGuideCheckRows, questGuideChecklist, questGuideTieDone } from '@shared/quests/questGuideChecklist'
+import { checklistSections, questGuideCheckRows, questGuideChecklist, questGuideTieDone } from '@shared/quests/questGuideChecklist'
 import { CopyLoc } from '../../components/CopyLoc'
 import { formatAge } from '../../lib/formatDate'
 import { WikiCredit } from '../../lib/WikiCredit'
@@ -190,9 +190,9 @@ export function QuestWikiGuide({ page, data, links, nodeCtx }: QuestWikiGuidePro
   const renderLink = useGuideLinks(data, links, page)
   const renderLoc = useGuideLocs(data.byPage.get(page)?.startZone)
   const renderFaction = useGuideFactions(useFactionData(), nodeCtx?.evidence.standings ?? NO_STANDINGS)
-  const hasChecklist = useMemo(() => blocks.some((b) => b.k === 'h' && isQuestChecklistTitle(b.runs.map((r) => r.s).join('').trim())), [blocks])
+  const checklists = useMemo(() => checklistSections(blocks), [blocks])
   // Reward and Checklist start open; the walkthrough too when the page has no checklist (it is then the guide)
-  const fold = useCallback((title: string) => /^reward/i.test(title) || isQuestChecklistTitle(title) || !hasChecklist, [hasChecklist])
+  const fold = useCallback((title: string) => /^reward/i.test(title) || checklists.has(title) || checklists.size === 0, [checklists])
   const itemMark = useGuideChecks(blocks, nodeCtx?.graph)
   return (
     <Box data-testid="quest-wiki-guide" sx={{ mt: 0.5 }}>

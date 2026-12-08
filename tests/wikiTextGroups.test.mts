@@ -8,12 +8,13 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { QUEST_GUIDE_OPTIONS, isQuestChecklistTitle, questGuideBlocks } from '../src/shared/quests/questGuide.ts'
-import { checklistLines, questGuideCheckRows } from '../src/shared/quests/questGuideChecklist.ts'
+import { checklistLines, checklistSections, questGuideCheckRows } from '../src/shared/quests/questGuideChecklist.ts'
 import { wikiTextBlocks } from '../src/shared/wikiText/wikiTextBlocks.ts'
+import { wikiTextSource } from '../src/shared/wikiText/wikiTextPrepass.ts'
 import { runsText, wikiTextHinted, wikiTextSections } from '../src/shared/wikiText/wikiTextHints.ts'
 import { labelOf, wikiTextGroupLabels } from '../src/shared/wikiText/wikiTextGroups.ts'
 import { wikiTextInline } from '../src/shared/wikiText/wikiTextInline.ts'
@@ -32,8 +33,9 @@ function outline(blocks: readonly WikiBlock[]): string[] {
       for (const s of it.sub) walk(s, d + 1)
     }
   }
+  const sections = checklistSections(blocks)
   for (const s of wikiTextSections(blocks)) {
-    if (!isQuestChecklistTitle(s.title)) continue
+    if (!sections.has(s.title)) continue
     out.push(`== ${s.title}`)
     for (const b of s.blocks) {
       if (b.k === 'h') out.push(`H${String(b.level)} ${runsText(b.runs)}`)
@@ -111,7 +113,7 @@ test('every class epic: its checklist section, the group headings and the rows i
     ['Monk', 15741, 'Short Walkthrough/Checklist', 9, 26],
     ['Necromancer', 15171, 'Checklist', 6, 30],
     ['Paladin', 15195, 'Checklist', 6, 13],
-    ['Ranger', 15200, '', 0, 0],
+    ['Ranger', 15200, 'Highlights/Making the Hardened Mixture/Making the Runecrested Bowl/Making Swiftwind/Making Refined Mithril Blade/Making Earthcaller', 4, 70],
     ['Rogue', 15202, 'High-level Checklist', 7, 25],
     ['Shadow Knight', 56658, 'Checklist', 5, 34],
     ['Shaman', 15208, 'Checklist', 0, 21],
@@ -152,3 +154,44 @@ test('the checklist is found by its name: "Checklist", and the names pages give 
   for (const t of ['Checklist', 'Checklists', 'Short Walkthrough/Checklist', 'High-level Checklist', 'Post-Revamp Checklist', 'Full Checklist']) assert.ok(isQuestChecklistTitle(t), t)
   for (const t of ['Walkthrough', 'Rewards', 'Long Walkthrough with dialogue', 'Checklisted']) assert.ok(!isQuestChecklistTitle(t), t)
 })
+
+test("the page's own checkbox list is the checklist, whatever its section is called: the Ranger epic (Highlights, the Making sections) and a Summary page", () => {
+  const ranger = questGuideBlocks(page(15200))
+  // the two checkbox lists: under "Highlights", and from the empty "Checklist" heading through the Making sections
+  assert.deepEqual([...checklistSections(ranger)], ['Highlights', 'Making the Hardened Mixture', 'Making the Runecrested Bowl', 'Making Swiftwind', 'Making Refined Mithril Blade', 'Making Earthcaller'])
+  const lines = outline(ranger)
+  assert.deepEqual(heads(lines), ['H4 Acquiring the Shiny Tin Bowl', 'H4 Shiny Tin Bowl + 4x Foraged Items = Hardened Mixture', 'H4 Ancient Pattern + Platinum Speckled Powder + Enchanted Clay = Runecrested Bowl', 'H4 Refined Mithril Blade + Shattered Emerald of Corruption = Earthcaller'])
+  // a lead-in ending in ":" is no row; its lines are
+  const rows = [...questGuideCheckRows(ranger)].map((it) => runsText(it.runs))
+  assert.ok(!rows.includes('Forage:'))
+  assert.ok(rows.includes('Rose of Firiona from Firiona Vie'))
+  // the walkthrough after the list's {{End}} is not the checklist
+  assert.ok(!checklistSections(ranger).has('Short Walkthrough'))
+  // a "= Summary =" page (The Tragic Tale of House Everling, page-72694)
+  const summary = questGuideBlocks(page(72694))
+  assert.deepEqual([...checklistSections(summary)], ['Summary'])
+  assert.equal(questGuideCheckRows(summary).size, 7)
+})
+
+test("the checkbox marks: kept through the first pass (and a second), never drawn, an unclosed list ends with its section", () => {
+  const src = wikiTextSource('== Highlights ==\n{{CheckboxList}}\n* one\n{{End}}\n\n* after', QUEST_GUIDE_OPTIONS)
+  assert.equal(wikiTextSource(src, QUEST_GUIDE_OPTIONS), src)
+  const b = plain(src)
+  assert.deepEqual(b.map((x) => (x.k === 'list' ? `${runsText(x.list.items[0]?.runs ?? [])}${x.check === true ? ' [check]' : ''}` : x.k)), ['h', 'one [check]', 'after'])
+  // unclosed: to the next heading of its level or higher, not past it
+  const open = plain('== A ==\n{{CheckboxList}}\n* one\n=== A.1 ===\n* two\n== B ==\n* three')
+  assert.deepEqual(open.filter((x) => x.k === 'list').map((x) => x.k === 'list' && x.check === true), [true, true, false])
+  // no mark character reaches a run on any cached quest page
+  const files = readdirSync(join(ROOT, 'scripts/sources/cache/quests')).filter((f) => f.endsWith('.wikitext'))
+  const leak = (runs: readonly { s: string }[]): boolean => runs.some((r) => /[]/.test(r.s))
+  for (const f of files) {
+    const blocks = questGuideBlocks(readFileSync(join(ROOT, 'scripts/sources/cache/quests', f), 'utf8'))
+    const bad = blocks.some((x) => (x.k === 'p' || x.k === 'h' ? leak(x.runs) : x.k === 'table' ? x.rows.some((r) => r.some((c) => leak(c.runs))) : x.k === 'list' ? leak(checklistLinesOf(x.list)) : false))
+    assert.ok(!bad, f)
+  }
+})
+
+/** Every run of a list, nested lines too. */
+function checklistLinesOf(l: WikiList): { s: string }[] {
+  return l.items.flatMap((it) => [...it.runs, ...it.sub.flatMap(checklistLinesOf)])
+}
