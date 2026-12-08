@@ -7,7 +7,8 @@
 // THE HEADER CARD AT THE TOP (owner, 2026-12-07, the remake: "obviously there"): "Race unlocks: N open · M to earn".
 // The races still to earn are cards, closest first (points left over their required factions, factionBestWays.ts
 // `raceCards`), each faction a progress bar with its points to go; a click on a card shows each missing faction's
-// best way (a click on its bars; the title row folds it: below) (the opened row's Best ways ranking) with a Plan link into the Faction Planner. The open races collapse
+// best way (a click on its bars; the title row folds it: below) (the opened row's Best ways ranking) with a Plan link into the Faction Planner,
+// and each faction line still to earn has a Plan icon at its right that opens the planner on that best way at once. The open races collapse
 // into one compact checked row. A race the log completed after the dump is open (the dump's C OR the log's line:
 // useFactionRows, shared/achievementLog.ts). Renders nothing without an achievements dump: the data line above
 // names the command.
@@ -19,9 +20,10 @@
 // has Collapse all / Expand all beside the counts.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Box, IconButton, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material'
+import { Box, IconButton, LinearProgress, Link, Paper, Stack, Tooltip, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import RouteIcon from '@mui/icons-material/Route'
 import type { RaceUnlockClaim } from '@shared/outputs/achievements'
 import type { PlannerTarget } from '@shared/factionPlanner'
 import { lossWords, type FactionWay } from '@shared/factionWays'
@@ -41,29 +43,70 @@ interface CardLinks {
   onPlan?: (t: PlannerTarget) => void
 }
 
-/** One required faction: its name (a click finds its row), the standing and points to go, and the bar. */
-function NeedBar({ need, onFind }: { need: RaceNeed; onFind?: (name: string) => void }): JSX.Element {
+/** The Faction Planner's target for a faction's way (the Plan icon and the Plan → link open the same one). */
+function planTarget(faction: string, way: FactionWay): PlannerTarget {
+  return { faction, kind: way.kind, name: way.name, page: way.page }
+}
+
+/** A faction line's Plan icon: the Faction Planner on its best way (the shared ranking), at once. Nothing on a done
+ *  line, for a faction missing from the export, or with no known way. */
+function NeedPlanIcon({ need, links }: { need: RaceNeed; links: CardLinks }): JSX.Element | null {
+  const { onPlan } = links
+  const best = need.done || need.row === undefined || onPlan === undefined ? null : bestWay(links.waysById.get(need.row.id) ?? [])
+  if (best === null || onPlan === undefined) return null
+  return (
+    <Tooltip title={`Plan: ${best.way.name}`} describeChild>
+      <IconButton
+        size="small"
+        color="primary"
+        data-testid="factions-race-need-plan"
+        aria-label={`Plan ${need.name}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onPlan(planTarget(need.name, best.way))
+        }}
+        sx={{ p: 0.125, flexShrink: 0 }}
+      >
+        <RouteIcon sx={{ fontSize: 16 }} />
+      </IconButton>
+    </Tooltip>
+  )
+}
+
+/** One required faction: its name (a click finds its row), the standing and points to go, the Plan icon (not on a
+ *  done line; owner, 2026-12-07: "maybe an icon next to these for that PLAN option?"), and the bar. The line stays
+ *  one row at the card's width: the "to go" text, then the name, shrink with an ellipsis (full text on hover). */
+function NeedBar({ need, links }: { need: RaceNeed; links: CardLinks }): JSX.Element {
   const right = need.done ? 'done' : need.row === undefined ? 'not in your faction export' : `${String(need.row.standing)} · ${need.row.toMax.toLocaleString('en-US')} to go`
+  const fit = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const
   return (
     <Box sx={{ mb: 0.75 }} data-testid="factions-race-need">
-      <Stack direction="row" spacing={0.75} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+      <Stack direction="row" spacing={0.75} sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <Link
           component="button"
           variant="caption"
           underline="hover"
           color={need.done ? 'success.main' : 'inherit'}
+          title={need.name}
           onClick={(e) => {
             e.stopPropagation()
-            onFind?.(need.name)
+            links.onFind?.(need.name)
           }}
-          sx={{ textAlign: 'left' }}
+          sx={{ ...fit, textAlign: 'left', flexShrink: 1 }}
         >
           {need.done ? '✓ ' : ''}
           {need.name}
         </Link>
-        <Typography variant="caption" sx={{ color: need.done ? 'success.main' : 'text.secondary', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-          {right}
-        </Typography>
+        <Stack direction="row" spacing={0.25} sx={{ alignItems: 'center', minWidth: 0, flexShrink: 3 }}>
+          <Typography
+            variant="caption"
+            title={right}
+            sx={{ ...fit, color: need.done ? 'success.main' : 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
+          >
+            {right}
+          </Typography>
+          <NeedPlanIcon need={need} links={links} />
+        </Stack>
       </Stack>
       <LinearProgress
         variant="determinate"
@@ -117,7 +160,7 @@ function BestLines({ card, links }: { card: RaceCard; links: CardLinks }): JSX.E
                   data-testid="factions-race-plan"
                   onClick={(e) => {
                     e.stopPropagation()
-                    links.onPlan?.({ faction: n.name, kind: best.way.kind, name: best.way.name, page: best.way.page })
+                    links.onPlan?.(planTarget(n.name, best.way))
                   }}
                   sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}
                 >
@@ -202,7 +245,7 @@ function RaceCardBox({
           sx={{ cursor: 'pointer' }}
         >
           {card.needs.map((n) => (
-            <NeedBar key={n.name} need={n} onFind={links.onFind} />
+            <NeedBar key={n.name} need={n} links={links} />
           ))}
           {open && <BestLines card={card} links={links} />}
         </Box>
