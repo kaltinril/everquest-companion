@@ -1125,7 +1125,40 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   file; pages 2 to 10 are the player's 108.
 - Colour numbers 0 to 19, top row then bottom row of the edit window; RGB in `EQUI_SocialEditWnd.xml`.
 - A hotbar button stores `E<n>`, a zero-based macro slot, `n = (page - 1) * 12 + (button - 1)`, 0 to
-  119 (five buttons on the owner's bar). No name is stored. Values of 120 and up are something else.
+  119 (five buttons on the owner's bar). No name is stored. Values of 120 and up are AAs (below).
+- **Every kind of hotbar button** (2026-12-07; the owner's seven character files of five characters,
+  read only, against his screenshots of three bars and the `/alt list` blocks in his logs and
+  archives). A line is `PageNButtonM=<code>,<f1>,<16-character token>,<item id or 0>,<label>,<item name>`;
+  `[HotButtons]` is bar 1, `[HotButtonsN]` bar N, any order inside a section. No file read stores
+  which page a bar shows (`UI_*.ini` `[HotButtonWnd*]` holds size, place and tint only), so the
+  Hotbars view picks the page. Decoded (`shared/macros/hotbarEntries.ts`):
+  - `E<n>`, n 0 to 119: the macro slot above. A few carry the macro's name in field 4
+    (`E14,...,language,`), most do not; the view names them from `[Socials]`.
+  - `E<n>`, n 120 and up: the AA whose `/alt list` number (`Ability #<number>:`) is n - 120. Bar 1
+    page 1 buttons 4 to 8 are `E2136 E229 E230 E236 E134`; the screenshot shows Heroic Leap,
+    Rampage, Area Taunt, Dragon Force, Point Blank Fire, which `/alt list` numbers 2016, 109, 110,
+    116, 14. Bar 2's `E167 E124 E451` are 47 Cannibalization, 4 Quick Buff, 331 Origin (the ids
+    the owner fired with `/alt act`, on the screenshot). Bar 3's `E26156 E26120 E26144` are 26036,
+    26000, 26024: Class Reincarnation: Shaman, Warrior, Monk, whose activated ranks are the
+    screenshot's Judgement, Thrash, Perfect Self (the wiki table's hotkey cells). `E6120` is 6000
+    Harm Touch by the same rule (on no screenshot). `/alt list` numbers and the wiki's Ability
+    Activation IDs agree on all 45 ids both have; the game numbers 134 more (toggles such as Point
+    Blank Fire, every Reincarnation AA). The 179 numbers found are `shared/macros/aaNumbers.json`,
+    written by `npx tsx scripts/gen-aa-numbers.mts <logs or .log.gz>` (adds, never drops; run it
+    on a log with a fresh `/alt list` when the game adds AAs).
+  - `J<n>`: a skill by number (the classic EQ numbering), most with the skill's name in field 4:
+    8 Backstab, 9 Bind Wound, 16 Disarm, 25 Feign Death, 27 Forage, 29 Hide, 32 Mend, 42 Sneak,
+    67 Begging, 73 Taunt. `J29` without a label elsewhere is named from those; `J10` never carries
+    one and stays "Skill 10".
+  - `B0`: Melee Attack (label `Melee<BR>Attack` in one file, button 1 on the screenshot).
+  - `P<n>`: a spell id with its name in field 4: `P4931` Skull Bash, `P4928` Tendon Slice, as
+    `spells_us.txt` names those ids.
+  - `M<n>` or `U<n>` with an item id in field 3 and its name in field 5: an item. The same id 177934
+    has no name in one file and "Bristly Boar Reins" in another; the app's item data has no game
+    item ids, so an unnamed item shows "Item <id>". The `M` lines seen are worn gear and the `U`
+    lines a mount's reins, a bridle and an illusion shroud, but what `M` against `U`, `M0` against
+    `M-1`, `A<n>` (field 1) and the token mean is not decoded.
+  - Not decoded, shown as their code: `B1`, `G3`, `G4`, `G12` (never labelled, on no screenshot).
 - The game rewrites the character file within seconds of a macro being saved, while logged in.
 - No ini file names a loadout or its classes. The log prints no line naming a loadout switch: around
   the owner's two switches of 18:39 and 18:41 the only system line was "You are not currently
