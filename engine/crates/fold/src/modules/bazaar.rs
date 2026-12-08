@@ -111,7 +111,7 @@ impl BazaarModule {
         self.live.clear();
     }
 
-    fn fold_line(&mut self, raw: &str, live: bool) -> bool {
+    fn fold_line(&mut self, raw: &str, ts: i64, live: bool) -> bool {
         let Some(ix) = self.index.as_ref() else {
             return false;
         };
@@ -121,8 +121,8 @@ impl BazaarModule {
         let Some(day) = day_of(raw) else {
             return false;
         };
-        // The line's own date sets the tier cap, so a log from before Kunark reads "+115k" as +1 at 15k.
-        let offers = parse_trade(msg, ix, item_tier_cap(&day));
+        // The line's own time sets the tier cap, so a log from before Kunark reads "+115k" as +1 at 15k.
+        let offers = parse_trade(msg, ix, item_tier_cap(ts));
         if day != self.seen_day {
             self.seen.clear();
             self.seen_day = day.clone();
@@ -274,7 +274,7 @@ impl EqModule for BazaarModule {
             self.announce.changed(self.seq);
             return;
         }
-        if ev.kind_of() == Kind::Unknown && self.fold_line(ev.raw(), live) {
+        if ev.kind_of() == Kind::Unknown && self.fold_line(ev.raw(), ev.ts(), live) {
             self.announce.changed(self.seq);
         }
     }

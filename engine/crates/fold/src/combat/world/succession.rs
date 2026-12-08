@@ -2,7 +2,7 @@
 //! `world.rs` at the engine's file-size bar; a child module, so it reads the model's own fields.
 //!
 //! Before Rulers of Kunark a claim retires every other summoned pet (`retire_prior_summoned`). From
-//! launch day (`petcap.rs`, the line's date) it retires only those past `KUNARK_SUMMONED_PET_CAP`,
+//! launch (`petcap.rs`, the line's time) it retires only those past `KUNARK_SUMMONED_PET_CAP`,
 //! seen least lately first (`retire_beyond_cap`).
 
 use super::{PetKind, WorldModel};
@@ -16,7 +16,7 @@ impl WorldModel {
         self.insts[at].acted_ts = ts;
     }
 
-    /// The succession a new claim of `pet` sets off, by the rule the line's date puts in force.
+    /// The succession a new claim of `pet` sets off, by the rule the line's time puts in force.
     pub(super) fn retire_for_claim(&mut self, pet: usize, ts: i64) {
         self.insts[pet].acted_ts = ts;
         if self.several_pets {
@@ -26,7 +26,7 @@ impl WorldModel {
         }
     }
 
-    /// The line now being folded was written on or after Rulers of Kunark's launch day.
+    /// The line now being folded was written on or after Rulers of Kunark's launch instant.
     pub fn set_several_pets(&mut self, several: bool) {
         self.several_pets = several;
     }
@@ -74,7 +74,7 @@ impl WorldModel {
     }
 
     /// The single-pet invariant, for summoned pets (world-model law 4), on every line written
-    /// before Rulers of Kunark's launch day.
+    /// before Rulers of Kunark's launch instant.
     ///
     /// You get one class pet, and re-summoning despawns the one you had — the game prints nothing
     /// when it happens, so the successor's own claim tell is the only evidence that ever arrives.

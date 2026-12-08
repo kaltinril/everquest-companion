@@ -8,7 +8,7 @@
 //! group mate's summon is waiting. Split from `ally.rs` at the engine's file-size bar; the binds stay
 //! there.
 //!
-//! From Rulers of Kunark (`petcap.rs`, the line's date) one owner may hold several summoned pets: a
+//! From Rulers of Kunark (`petcap.rs`, the line's time) one owner may hold several summoned pets: a
 //! group mate's summons wait side by side (up to the cap) rather than the newest replacing the last,
 //! each explains one pet, and a new guess ends only the guesses past the cap, not the earlier one.
 
@@ -38,7 +38,7 @@ pub struct SummonWatch {
     /// a summon was cast is not that summon's pet.
     first_unbound: HashMap<String, i64>,
     /// The line being folded allows several summoned pets per owner (`petcap::several_pets`). Set
-    /// before every line; the line's date, so `reset` leaves it alone.
+    /// before every line; the line's time, so `reset` leaves it alone.
     several_pets: bool,
 }
 
@@ -49,7 +49,7 @@ impl SummonWatch {
         self.first_unbound.clear();
     }
 
-    /// The line now being folded was written on or after Rulers of Kunark's launch day.
+    /// The line now being folded was written on or after Rulers of Kunark's launch instant.
     pub fn set_several_pets(&mut self, several: bool) {
         self.several_pets = several;
     }

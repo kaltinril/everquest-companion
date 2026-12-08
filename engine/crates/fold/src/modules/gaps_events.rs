@@ -102,12 +102,12 @@ impl GapsModule {
         if !is_player_shaped_name(name) {
             return self.mob(Some(name), kind, ev);
         }
-        // A con above any player's level on the line's own day is an NPC outright (gaps_players.rs,
+        // A con above any player's level at the line's own time is an NPC outright (gaps_players.rs,
         // `player_level_cap`: 50, then 55 from Rulers of Kunark).
         if !hail
             && self
                 .who
-                .conned_at(name, ev.int("level"), player_level_cap(ev.raw()))
+                .conned_at(name, ev.int("level"), player_level_cap(ev.ts()))
         {
             self.players.remove(&mob_key(name));
         } else if self.who.is_player(name) {

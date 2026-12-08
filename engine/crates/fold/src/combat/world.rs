@@ -14,7 +14,7 @@
 //!                 spawn a fresh charmed one.
 //!   claim(name)   the summoned half, idempotent FIRST so a pet's repeat tells converge on one
 //!                 entity. Binding a new summoned pet retires the prior one; from Rulers of Kunark
-//!                 (`several_pets`, the line's date) only the ones seen least lately beyond
+//!                 (`several_pets`, the line's time) only the ones seen least lately beyond
 //!                 `KUNARK_SUMMONED_PET_CAP` (`petcap.rs`).
 //!   uncharm(name) clear `charmed` on the same instance — hostile-capable again, not retired.
 //!   death(…)      decide WHICH instance dies; four cases, all biased toward the pet.
@@ -143,9 +143,9 @@ pub struct WorldModel {
     pub retired_ids: Vec<String>,
     /// The last DoT tick on you per caster nameKey, for `is_dead_casters_tick`.
     last_tick: HashMap<String, i64>,
-    /// The line being folded was written on or after Rulers of Kunark's launch day
+    /// The line being folded was written on or after Rulers of Kunark's launch instant
     /// (`petcap::several_pets`), so an owner may hold several summoned pets. Set before every line;
-    /// the line's date, not world state, so `reset` leaves it alone.
+    /// the line's time, not world state, so `reset` leaves it alone.
     several_pets: bool,
 }
 

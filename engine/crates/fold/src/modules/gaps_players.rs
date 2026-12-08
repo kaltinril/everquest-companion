@@ -12,10 +12,10 @@
 //!     withdraws its row.
 //!   * BEYOND THE CAP: a con stating a level above any player's (`(Lvl: 70)` in a level-50 era) is
 //!     an NPC at once, and stays one: no later line makes it a player (owner, 2026-10-19). The cap
-//!     is the one in force on the con line's own date ([`player_level_cap`]): 50, then 55 from
+//!     is the one in force at the con line's own time ([`player_level_cap`]): 50, then 55 from
 //!     Rulers of Kunark, so a player conning 51-55 after launch is not filed an NPC for good.
 
-use super::gaps_details::stamp_of;
+use crate::epoch::kunark_live_at;
 use std::collections::{HashMap, HashSet};
 
 /// The hail and its answer are a few seconds apart.
@@ -26,20 +26,16 @@ const REVISIT_MS: i64 = 10 * 60_000;
 pub const PLAYER_LEVEL_CAP: i64 = 50;
 /// The cap from Rulers of Kunark on (Legends opens Kunark at 55, not the original game's 60).
 pub const KUNARK_PLAYER_LEVEL_CAP: i64 = 55;
-/// The LOCAL day Rulers of Kunark opens, as `stamp_of` prints a line's date: the same day as
-/// `KUNARK_LAUNCH` in `src/shared/planner/statCaps.ts` (2026-12-08, local midnight). Change both
-/// together. The log's stamps are the player's own wall clock, so comparing the stamp's date is
-/// local midnight with no zone to resolve.
-pub const KUNARK_LAUNCH_DAY: &str = "2026-12-08";
-
-/// The player level cap on the day `raw` (a log line, `[Tue Dec 08 00:00:01 2026] ...`) was written:
-/// 50 before `KUNARK_LAUNCH_DAY`, 55 from it. A line with no readable stamp gets the Kunark cap: a
-/// con above the cap is an NPC FOR GOOD, so the doubtful case errs toward "may be a player" (the
-/// hail answer and the revisit still catch an NPC).
-pub fn player_level_cap(raw: &str) -> i64 {
-    match stamp_of(raw) {
-        Some(stamp) if stamp.as_str() < KUNARK_LAUNCH_DAY => PLAYER_LEVEL_CAP,
-        _ => KUNARK_PLAYER_LEVEL_CAP,
+/// The player level cap at `ts` (a log line's epoch ms, read through the PC's zone): 50 before
+/// Rulers of Kunark (`epoch::KUNARK_LAUNCH_MS`, 2026-12-08 14:00 UTC, the launch downtime's start),
+/// 55 from it. A line with no readable stamp (`ts` 0) gets the Kunark cap: a con above the cap is an
+/// NPC FOR GOOD, so the doubtful case errs toward "may be a player" (the hail answer and the revisit
+/// still catch an NPC).
+pub fn player_level_cap(ts: i64) -> i64 {
+    if ts > 0 && !kunark_live_at(ts) {
+        PLAYER_LEVEL_CAP
+    } else {
+        KUNARK_PLAYER_LEVEL_CAP
     }
 }
 
@@ -322,33 +318,58 @@ mod tests {
         assert!(p.candidate("Rognok", Some("Oggok"), 0, false));
     }
 
+    /// A stamp read through `zone`, the way the parser reads a line before the fold sees it.
+    fn at(zone: &str, stamp: &str) -> i64 {
+        eqlog::Clock::new(eqlog::Tz::get(zone).unwrap()).parse_eq_timestamp(stamp)
+    }
+
     #[test]
-    fn the_cap_is_50_before_kunark_and_55_from_its_local_midnight() {
-        let before = "[Mon Dec 07 23:59:59 2026] Kamas regards you as an ally -- (Lvl: 53)";
-        let launch = "[Tue Dec 08 00:00:00 2026] Kamas regards you as an ally -- (Lvl: 53)";
-        let later = "[Fri Jan 15 20:00:00 2027] Kamas regards you as an ally -- (Lvl: 55)";
-        assert_eq!(player_level_cap(before), 50);
-        assert_eq!(player_level_cap("[Sat Nov 28 12:00:00 2026] x"), 50);
-        assert_eq!(player_level_cap(launch), 55);
-        assert_eq!(player_level_cap(later), 55);
-        // No readable stamp: the Kunark cap, so a doubtful line never makes an NPC for good.
+    fn the_cap_is_50_before_kunark_and_55_from_its_launch_instant_in_any_zone() {
+        // 2026-12-08 14:00Z: 06:00 in Los Angeles, 09:00 in New York.
+        for (zone, before, launch) in [
+            (
+                "America/Los_Angeles",
+                "Tue Dec 08 05:59:59 2026",
+                "Tue Dec 08 06:00:00 2026",
+            ),
+            (
+                "America/New_York",
+                "Tue Dec 08 08:59:59 2026",
+                "Tue Dec 08 09:00:00 2026",
+            ),
+        ] {
+            assert_eq!(player_level_cap(at(zone, before)), 50, "{zone} {before}");
+            assert_eq!(player_level_cap(at(zone, launch)), 55, "{zone} {launch}");
+            // Local midnight of Dec 8 is no longer the switch.
+            assert_eq!(
+                player_level_cap(at(zone, "Tue Dec 08 00:00:00 2026")),
+                50,
+                "{zone} midnight"
+            );
+        }
         assert_eq!(
-            player_level_cap("Kamas regards you as an ally"),
-            KUNARK_PLAYER_LEVEL_CAP
+            player_level_cap(at("America/Los_Angeles", "Sat Nov 28 12:00:00 2026")),
+            50
         );
+        assert_eq!(
+            player_level_cap(at("America/Los_Angeles", "Fri Jan 15 20:00:00 2027")),
+            55
+        );
+        // No readable stamp: the Kunark cap, so a doubtful line never makes an NPC for good.
+        assert_eq!(player_level_cap(0), KUNARK_PLAYER_LEVEL_CAP);
     }
 
     #[test]
     fn a_con_at_51_to_55_is_an_npc_before_kunark_and_may_be_a_player_after() {
         let mut p = Players::default();
-        let before = "[Mon Dec 07 22:00:00 2026] Kamas regards you as an ally -- (Lvl: 53)";
+        let before = at("America/Los_Angeles", "Mon Dec 07 22:00:00 2026");
         assert!(
             p.conned_at("Kamas", Some(53), player_level_cap(before)),
             "53 is beyond a level-50 era"
         );
         assert!(p.is_npc("Kamas"));
         let mut p = Players::default();
-        let after = "[Tue Dec 08 09:00:00 2026] Kamas regards you as an ally -- (Lvl: 53)";
+        let after = at("America/Los_Angeles", "Tue Dec 08 09:00:00 2026");
         assert!(
             !p.conned_at("Kamas", Some(53), player_level_cap(after)),
             "53 is a player level from Dec 8"
@@ -363,8 +384,7 @@ mod tests {
         );
         assert!(p.is_player("Kamas"));
         // Above 55 is still an NPC at once after launch.
-        let at = "[Tue Dec 08 09:00:00 2026] Bordag regards you indifferently -- (Lvl: 70)";
-        assert!(p.conned_at("Bordag", Some(70), player_level_cap(at)));
+        assert!(p.conned_at("Bordag", Some(70), player_level_cap(after)));
         assert!(p.conned_at("Rognok", Some(56), KUNARK_PLAYER_LEVEL_CAP));
     }
 }

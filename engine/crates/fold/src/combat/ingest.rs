@@ -43,9 +43,9 @@ use std::borrow::Cow;
 
 /// Fold one canonical event into the state machine.
 pub fn ingest_event(st: &mut EngineState, ev: &Event) {
-    // How many summoned pets an owner may hold follows the line's own date (`petcap.rs`), so a log
+    // How many summoned pets an owner may hold follows the line's own time (`petcap.rs`), so a log
     // written before Rulers of Kunark reads exactly as it always has.
-    let several = petcap::several_pets(ev.raw());
+    let several = petcap::several_pets(ev.ts());
     st.world.set_several_pets(several);
     st.ally.watch.set_several_pets(several);
     // The three deadline models age out on the LOG clock, driven from the event stream and from the
