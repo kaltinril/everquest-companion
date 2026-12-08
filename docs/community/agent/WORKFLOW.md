@@ -763,6 +763,9 @@ through a version that requires a reread"). A version change alone no longer re-
   The World map's new Consumables chip drew nothing for the owner: main (started 21:22, before the merge at
   22:39) still served the old port table, with no potions and no `consumable` flag. Check
   `out/main/index.js`'s time against the merge (or grep it for a new function name) before calling a bug,
+  Again 2026-12-08: an alias merge under `-NoWatch` hung the Quests overlay and crashed the Gaps overlay
+  publisher (new renderer, old main). While other sessions keep merging, the app the owner uses runs
+  with `-Prod`; the start skill and the script's help now say so.
   and ask the owner before restarting the app.
 
 ## Bug hunts that worked

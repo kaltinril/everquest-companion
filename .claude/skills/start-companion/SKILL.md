@@ -33,7 +33,10 @@ and the dev Electron caches, backs up the game client's data files when a patch 
 
 1. **Nothing is mid-merge in this clone.** `npm run dev` is `--watch`: a change under `src/main`
    relaunches Electron, so a merge or checkout here while it runs crashes the app on the owner.
-   Finish merges first, or pass `-NoWatch`.
+   Finish merges first. `-NoWatch` does NOT make merges safe: it stops main relaunching, but the
+   renderer still hot-reloads against the old main (2026-12-08: an alias merge hung the Quests overlay
+   and crashed the Gaps overlay publisher). While others keep merging, launch with `-Prod` (built once,
+   nothing reloads); rebuild and relaunch after the merge the owner wants. WORKFLOW.md has the trap.
 
 2. **Copy the owner's settings down from the installed build, every time** (owner, 2026-11-12:
    "always copy my settings down from prod to the dev"). Prod is `%APPDATA%\everquest-companion-test`
