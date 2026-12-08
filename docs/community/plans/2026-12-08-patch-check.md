@@ -521,3 +521,11 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   "Amplification Exaltation: Thornstinger (Exaltation)" and +1 heroic STR/AGI/DEX. `RAID_ITEM_TIER_TEXT` and the
   Amplification row name it. No loot line for it in his logs (how it was received is unseen); "2 a week" stays
   a chat report.
+- 2026-12-08 12:10, General chat (unverified, two players, one main source): reaching +11 takes 2 void motes (one
+  gives "10.5"); whether the Void Fragment of the Beyond is needed on top, and how it relates to the 3-a-week void
+  cap, is unclear. No app change; the owner's next +11 window or merge line settles it.
+- 2026-12-08: aliases slice B gated. e2e (full suite in its worktree): the alias-caused reds (log-switch-nudge,
+  loot-append, factions-ignore staged a second character on Primitive's server) fixed by staging each other
+  character on its own server (`FixtureLog.serverOf`); 6/6 switch specs green. Red on main_community too, not
+  aliases (the Kunark date is now past for specs written before launch): leveling, spell-card, quests-ui,
+  tradeskills. spell-sets refused because the owner's game was running.
