@@ -139,14 +139,22 @@ function placeWords(c: HeldCopy): string | null {
  * place met first ends it with none: an `In collection` copy of a complete page sorts ahead of every
  * storage place, and a collected piece needs no move. The depot is not one of the places the owner
  * named, so its hint says to take the piece out first. `null` when there is nothing to say.
+ *
+ * THE WINDOW'S "Add All From Inventory" BUTTON takes only from your bags and your bank (owner,
+ * 2026-12-08, with a screenshot of the window: "it will collect from BAGS on you or in bank, but not
+ * equipment or tradeskill or dragon horde"). So a piece in bags or bank says the button picks it up,
+ * and a piece in the Dragon's Hoard, on a key ring or in the shared bank (not named either way, so not
+ * promised) says to drag it in by hand.
  */
 export function moveInHint(copies: readonly HeldCopy[] | undefined): string | null {
   for (const c of copies ?? []) {
     if (c.place === 'worn') continue
     const where = placeWords(c)
     if (where === null) return null
-    if (c.place === 'depot') return `In ${where}: take it out, then move it into the collection window`
-    return `${c.place === 'keyring' ? 'On' : 'In'} ${where}: move it into the collection window`
+    const at = `${c.place === 'keyring' ? 'On' : 'In'} ${where}`
+    if (c.place === 'bag' || c.place === 'bank') return `${at}: Add All From Inventory picks it up`
+    if (c.place === 'depot') return `${at}: take it out to your bags, then Add All From Inventory`
+    return `${at}: Add All From Inventory skips it, so drag it into the collection window`
   }
   return null
 }

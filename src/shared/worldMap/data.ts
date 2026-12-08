@@ -47,7 +47,9 @@ export const BESIDE: Readonly<Record<string, readonly string[]>> = {
   runnyeye: ['misty'], soldunga: ['lavastorm'], unrest: ['cauldron'], chardok: ['burningwood'], charasis: ['overthere'],
   citymist: ['emeraldjungle'], dalnir: ['warslikswood'], droga: ['frontiermtns'], kaesora: ['fieldofbone'], karnor: ['dreadlands'],
   kurn: ['fieldofbone'], nurga: ['frontiermtns'], sebilis: ['trakanon'], skyfire: ['burningwood', 'overthere'], neriakc: ['neriakb'],
-  neriakd: ['neriakc'], veeshan: ['skyfire']
+  neriakd: ['neriakc'], veeshan: ['skyfire'],
+  // From the zone-line labels of the brewall maps (`to_Veksar` / `to_Lake_of_Ill_Omen`, `to_Chardok:_The_Halls_of_Betrayal` / `to_Chardok`).
+  veksar: ['lakeofillomen'], chardokb: ['chardok']
 }
 
 /** A continent outline, drawn by hand to follow the poster's shape; `kunark` land shows once Kunark is in. */
@@ -166,7 +168,7 @@ export const WATER: ReadonlySet<string> = new Set(['oot', 'erudsxing', 'timorous
 export const DUNGEONS: ReadonlySet<string> = new Set([
   'befallen', 'blackburrow', 'guktop', 'gukbottom', 'soldunga', 'soldungb', 'soltemple', 'najena', 'unrest', 'mistmoore', 'crushbone', 'runnyeye',
   'cazicthule', 'qcat', 'hole', 'kedge', 'paw', 'highkeep', 'kaesora', 'sebilis', 'chardok', 'karnor', 'citymist', 'droga', 'nurga', 'dalnir',
-  'charasis', 'kurn', 'veeshan', 'permafrost'
+  'charasis', 'kurn', 'veeshan', 'permafrost', 'veksar', 'chardokb'
 ])
 
 export const PLANES: ReadonlySet<string> = new Set(['airplane', 'fearplane', 'hateplane'])
