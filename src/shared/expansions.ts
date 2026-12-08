@@ -30,7 +30,7 @@ export interface Expansion {
   label: string
   /** How the current era label names it, when shorter than `label` (the base game: "Classic"). */
   shortLabel?: string
-  /** Local midnight of the day it opened, or null when the game has not dated it. */
+  /** When it opened (local midnight of the day, or Kunark's instant, `KUNARK_LAUNCH`), or null when the game has not dated it. */
   released: Date | null
   /** The ladder step this release opens, when it is one (header). */
   era?: Era
@@ -43,7 +43,7 @@ export interface Expansion {
 }
 
 /** EQ Legends' launch, 2026-07-28 (pre-order beta 07-01 to 07-21; massivelyop.com 2026-07-30 and
- *  eqlwiki Patch_Notes). Local midnight, as `KUNARK_LAUNCH` is. */
+ *  eqlwiki Patch_Notes). Local midnight (Kunark alone is an instant, `KUNARK_LAUNCH`). */
 export const EQL_LAUNCH = new Date(2026, 6, 28)
 
 /** The 2026-10-21/22 patch: Lake Nerius, Nektropos Castle, Nektropos Undercrofts. */

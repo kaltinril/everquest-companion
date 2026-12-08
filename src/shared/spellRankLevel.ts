@@ -12,10 +12,10 @@
 // spell the log never showed upgraded keeps its stated level.
 //
 // BEFORE LAUNCH NOTHING CHANGES (owner ruling 2026-12-01): a build shipped before Dec 8 reads every
-// level as it always did and changes over by itself at local midnight. THE ONLY BRANCH ON THE FLAG IS
+// level as it always did and changes over by itself at the launch instant (14:00 UTC, the downtime's start). THE ONLY BRANCH ON THE FLAG IS
 // IN `spellRankLevelDrop` (owner, 2026-12-07: "eventually in a future release we'll remove the flag and
 // it will just be the way"): removing it is that one line. `rankedUnlocks` also reads the flag, as a
-// memo key only, so its cache turns over at launch midnight; it goes with the flag too.
+// memo key only, so its cache turns over at the launch instant; it goes with the flag too.
 //
 // ONE PLACE FOR THE CATALOG: `rankLoweredUnlocks` lowers the unlock dataset's (class, level) pairs
 // once, so every "can I cast it at my level" reader (Leveling, Best spells, Spellbook, Spell sets,
@@ -160,8 +160,8 @@ let memo: { raw: LevelUnlockData; ranks: ObservedSpellRanksSnap | null; on: bool
 
 /**
  * `rankLoweredUnlocks` over the observed-rank module's snapshot (raw, as the module serves it), kept
- * until the dataset, the snapshot or the flag's state moves (so the memo turns over at launch
- * midnight), so every reader shares one object.
+ * until the dataset, the snapshot or the flag's state moves (so the memo turns over at the launch
+ * instant), so every reader shares one object.
  */
 export function rankedUnlocks(raw: LevelUnlockData, ranks: ObservedSpellRanksSnap | null, now: Date): LevelUnlockData {
   const on = kunarkLiveAt(now) // the memo's key only; goes with the flag

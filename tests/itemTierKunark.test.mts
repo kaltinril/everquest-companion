@@ -1,5 +1,5 @@
 // +11 ON ITEMS FROM RULERS OF KUNARK (kunark-readiness plan item 9, 2026-11-29). The item tier cap
-// follows the date: +10, then +11 from 2026-12-08 local midnight (`KUNARK_LAUNCH`). Merge exp (copies,
+// follows the date: +10, then +11 from 2026-12-08 14:00 UTC (`KUNARK_LAUNCH`). Merge exp (copies,
 // motes, void motes) still stops at +10; +10 to +11 takes the weekly Kunark raid item (sources.md,
 // Producer's Letter). Unit tests stand on TEST_DAY (2026-11-28, +10) unless they set a day.
 
@@ -40,7 +40,7 @@ import type { PlannerInventoryHost } from '../src/shared/planner/inventorySlots'
 import { KUNARK_LAUNCH, maxItemTier } from '../src/shared/planner/statCaps'
 import { moteAdvice, moteUnranked } from '../src/shared/planner/voidMotes'
 
-const DEC_7_LATE = new Date(2026, 11, 7, 23, 59, 59)
+const DEC_7_LATE = new Date(KUNARK_LAUNCH.getTime() - 1000) // the last second before launch
 const DEC_9 = new Date(2026, 11, 9, 12, 0, 0)
 
 /** Run `fn` with the app's clock on `day`, then put the default clock back. */
@@ -53,7 +53,7 @@ function on(day: Date, fn: () => void): void {
   }
 }
 
-test('the item tier cap follows the date: +10, then +11 from Kunark local midnight', () => {
+test('the item tier cap follows the date: +10, then +11 from the Kunark launch instant', () => {
   assert.equal(maxItemTier(TEST_DAY), 10)
   assert.equal(maxItemTier(DEC_7_LATE), 10)
   assert.equal(maxItemTier(KUNARK_LAUNCH), 11)

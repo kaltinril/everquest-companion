@@ -76,7 +76,7 @@ function GuideTokenCard({
   hidden: readonly string[]
 }): JSX.Element {
   const isHidden = (zone: string): boolean => isHiddenZone(zone, hidden)
-  // Today's eight, read at render so the card moves over at midnight on Dec 8 (a new array then).
+  // Today's eight, read at render so the card moves over at the launch instant (Dec 8, 14:00 UTC) (a new array then).
   const list = tokenCrawlZones()
   const kunark = list === KUNARK_TOKEN_CRAWL_ZONES
   const { zones: listed, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc, (z) => isHiddenZone(z, hidden), list), [dc, hidden, list])

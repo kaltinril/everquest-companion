@@ -1,6 +1,6 @@
 // A SPELL'S UPGRADES LOWER THE LEVEL IT NEEDS (src/shared/spellRankLevel.ts), from Rulers of Kunark.
 //
-// THE CLAIM UNDER TEST: from `KUNARK_LAUNCH` (local midnight 2026-12-08) a spell or discipline stated
+// THE CLAIM UNDER TEST: from `KUNARK_LAUNCH` (2026-12-08 14:00 UTC, the launch downtime's start) a spell or discipline stated
 // at level L needs max(1, L - floor(rank / 2)) for a player holding it at `rank`; before that day it
 // needs L whatever the rank. The unlock dataset is lowered once, keeping the stated level beside the
 // lowered one, and is the same object when nothing moves. Rung order reads the stated level.
@@ -47,7 +47,7 @@ test('from launch every 2 ranks take one level off: 0 and 1 nothing, 10 and 11 f
     [11, 50]
   ]
   for (const [rank, level] of want) {
-    assert.equal(effectiveSpellLevel(55, rank, LAUNCH), level, `rank ${String(rank)} at launch midnight`)
+    assert.equal(effectiveSpellLevel(55, rank, LAUNCH), level, `rank ${String(rank)} at the launch instant`)
     assert.equal(effectiveSpellLevel(55, rank, AFTER), level, `rank ${String(rank)} after launch`)
   }
 })

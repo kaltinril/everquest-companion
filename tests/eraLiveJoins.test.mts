@@ -1,6 +1,6 @@
 // MAIN'S ERA JOINS FOLLOW A LIVE SCOPE CHANGE (2026-11-29, Kunark readiness plan item 7, "Left"):
 // the spell marks and the gear index's layer 3 used to read `currentEra()` once, at build, so a box
-// in Preferences > Expansions or the Dec 8 midnight flip reached them only on the next app start.
+// in Preferences > Expansions or the Dec 8 launch flip reached them only on the next app start.
 //
 // Spells: main marks the catalog at the fixed build era; `shared/spellEra.ts` lifts a mark whose
 // banner names an expansion that has opened (the `mobOutOfEra` pattern). Gear: layer 3 and the two
@@ -21,7 +21,8 @@ import { eraDerivations, plannerIndex } from '../src/main/planner/indexCurrent'
 import type { SpellEntry } from '../src/shared/types'
 import type { ExpansionId } from '../src/shared/expansions'
 
-const DEC_8 = new Date(2026, 11, 8, 12, 0, 0)
+/** Dec 8, after the launch instant (14:00 UTC) in every zone: 10:00 PST, 13:00 EST, 18:00 UTC. */
+const DEC_8 = new Date(Date.UTC(2026, 11, 8, 18, 0, 0))
 
 /** Run `fn` on `day` with these unticked releases, then put everything back. */
 function on<T>(day: Date, excluded: ExpansionId[], fn: () => T): T {

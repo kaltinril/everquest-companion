@@ -11,6 +11,7 @@ import type { ConBand } from '../src/shared/conBands'
 import type { GearRow } from '../src/shared/planner/gear'
 import { bracketsFrom } from '../src/shared/planner/planHorizon'
 import { levelCapNow, setEraClock } from '../src/shared/eraScope'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import {
   buildProgressionPlan,
   type PlanBracket,
@@ -122,7 +123,7 @@ test('the cap is an input, so the day the server raises it is one number', () =>
   assert.deepEqual(bounds(beyond), ['52-52'])
 })
 
-test('the cap follows the date: 55 from Rulers of Kunark (2026-12-08 local midnight), read per call', () => {
+test('the cap follows the date: 55 from Rulers of Kunark (2026-12-08 14:00 UTC), read per call', () => {
   const at = (day: Date, fn: () => void): void => {
     setEraClock(() => new Date(day.getTime()))
     try {
@@ -131,11 +132,11 @@ test('the cap follows the date: 55 from Rulers of Kunark (2026-12-08 local midni
       setEraClock(null)
     }
   }
-  at(new Date(2026, 11, 7, 23, 59, 59), () => {
+  at(new Date(KUNARK_LAUNCH.getTime() - 1000), () => {
     assert.equal(levelCapNow(), 50)
     assert.deepEqual(bounds(buildProgressionPlan(inputs(), corpora(GHOUL_DROPS))), ['37-42', '43-48', '49-50'])
   })
-  at(new Date(2026, 11, 8), () => {
+  at(KUNARK_LAUNCH, () => {
     assert.equal(levelCapNow(), 55)
     assert.deepEqual(bounds(buildProgressionPlan(inputs(), corpora(GHOUL_DROPS))), ['37-42', '43-48', '49-54', '55-55'])
     const end = bracketsFrom({ level: 1 }).at(-1)

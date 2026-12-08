@@ -5,7 +5,7 @@
 
 import { baseZoneName, type CrawlRow } from './levelingGuide'
 import { eraNow } from './eraScope'
-import { KUNARK_LAUNCH } from './planner/statCaps'
+import { kunarkLiveAt } from './planner/statCaps'
 
 // ---- Dungeon Crawl reincarnation token ------------------------------------------------------------
 
@@ -33,7 +33,7 @@ export const CLASSIC_TOKEN_CRAWL_ZONES: readonly string[] = [
 ]
 
 /**
- * THE LIST FROM RULERS OF KUNARK (`KUNARK_LAUNCH`, 2026-12-08 local midnight): the Kunark FAQ's "5 of
+ * THE LIST FROM RULERS OF KUNARK (`KUNARK_LAUNCH`, 2026-12-08 14:00 UTC, the launch downtime's start): the Kunark FAQ's "5 of
  * 8: Chardok, Karnor's Castle, Sebilis, Charasis, Kaesora, City of Mist, Nurga, Droga"
  * (plans/2026-11-28-kunark/sources.md). The eight are a fact; the SPELLING is the zone table's long
  * name (`zones.ts`: Charasis is `Howling Stones`, Sebilis `Old Sebilis`, Nurga `Mines of Nurga`,
@@ -56,14 +56,14 @@ export const KUNARK_TOKEN_CRAWL_ZONES: readonly string[] = [
 
 /** Is the Kunark list in force on `now`? It follows the server's date, never the Expansions boxes
  *  (the game's task does not change because a player unticked Kunark), as `levelCapNow` does. */
-export const kunarkTokenListAt = (now: Date): boolean => now.getTime() >= KUNARK_LAUNCH.getTime()
+export const kunarkTokenListAt = (now: Date): boolean => kunarkLiveAt(now)
 
 /** The eight token zones on `now`. */
 export const tokenCrawlZonesAt = (now: Date): readonly string[] =>
   kunarkTokenListAt(now) ? KUNARK_TOKEN_CRAWL_ZONES : CLASSIC_TOKEN_CRAWL_ZONES
 
 /** The eight token zones today, on the app's clock (`eraNow`; the unit tests stand on `TEST_DAY`).
- *  Read at use, so a running app moves over at midnight. */
+ *  Read at use, so a running app moves over at the launch instant. */
 export const tokenCrawlZones = (): readonly string[] => tokenCrawlZonesAt(eraNow())
 
 export const TOKEN_CRAWLS = 5

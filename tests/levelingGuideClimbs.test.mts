@@ -15,6 +15,7 @@ import {
   reincarnatedSoFar
 } from '../src/shared/levelingGuideClimbs'
 import { tokenZones } from '../src/shared/levelingGuideToken'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from '../src/shared/types'
 
@@ -155,7 +156,7 @@ test('the detected penalty says what it rests on; reached 50 is the climb first 
 })
 
 test('reached the cap is judged by each ding\'s own day: a 50 ding before Rulers of Kunark, a 55 ding after it (owner, 2026-11-29)', () => {
-  const kunark = new Date(2026, 11, 8).getTime()
+  const kunark = KUNARK_LAUNCH.getTime() // 2026-12-08 14:00 UTC, the launch downtime's start
   const old: LevelEvent = { ts: kunark - 3 * 86_400_000, level: 50 }
   const fifty: LevelEvent = { ts: kunark + 3_600_000, level: 50 }
   const top: LevelEvent = { ts: kunark + 7_200_000, level: 55 }

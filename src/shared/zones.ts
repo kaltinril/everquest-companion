@@ -105,8 +105,8 @@ export interface ZoneEntry {
    */
   minLevel?: number
   /**
-   * THE LAST DAY THE ZONE EXISTED, for a zone EQ Legends took out (local midnight; the zone is gone
-   * from this date on). The row stays so old logs still resolve; routing stops going through it
+   * WHEN THE ZONE STOPPED EXISTING, for a zone EQ Legends took out (the zone is gone from this
+   * instant on). The row stays so old logs still resolve; routing stops going through it
    * (`zoneTravel.ts zoneInEra`). Firiona Vie: replaced by Tomar's Terrorfields at Kunark's launch
    * (Kunark readiness plan, item 10).
    */

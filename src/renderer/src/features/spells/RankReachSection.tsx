@@ -80,7 +80,7 @@ export function RankReachSection({
   classes: readonly ClassAbbr[]
 }): JSX.Element | null {
   const charLevel = useModule<CharacterSnap>('character')?.level?.level ?? null
-  // The Kunark date passing moves `met` (a release date), so the list appears at launch midnight.
+  // The Kunark date passing moves `met` (a release date), so the list appears at the launch instant.
   const met = useMetVersion()
   const rows = useMemo(() => {
     void met

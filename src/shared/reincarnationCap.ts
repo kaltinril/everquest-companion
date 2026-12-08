@@ -14,7 +14,7 @@ export const BASE_STAT_CAP = ATTRIBUTE_HARD_CAP
 /** What a point above a soft cap is worth. */
 export const SOFT_CAP_OVER = 0.2
 
-/** Rulers of Kunark: the level cap goes to 55, local midnight. */
+/** Rulers of Kunark: the level cap goes to 55 (`KUNARK_LAUNCH`, 2026-12-08 14:00 UTC, the downtime's start). */
 export const RULERS_OF_KUNARK = KUNARK_LAUNCH.getTime()
 
 export const HUMAN_AA = 'Race Reincarnation: Human'

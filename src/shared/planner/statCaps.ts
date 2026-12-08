@@ -36,8 +36,19 @@ export function countedAmount(total: number, cap: StatCap | undefined): number {
   return cap.value + (total - cap.value) * cap.over
 }
 
-/** Rulers of Kunark opens on this LOCAL date (month is 0-based): the level cap goes from 50 to 55. */
-export const KUNARK_LAUNCH = new Date(2026, 11, 8)
+/**
+ * Rulers of Kunark opens at THIS INSTANT, the start of the launch downtime: 2026-12-08 06:00 PST, which
+ * is 14:00 UTC (month is 0-based). The level cap goes from 50 to 55. The official notice: "Servers will
+ * come down Tuesday, December 8, 2026 at 6:00 AM PT. Estimated Duration is 5 hours." The owner,
+ * 2026-12-07: "make the flag change from midnight to the START time of the upgrade/outage. so at the
+ * start time of the outage forward we assume kunark settings" (it replaced local midnight). One moment
+ * for every player, whatever the PC's zone: 06:00 in Los Angeles, 09:00 in New York, 14:00 in London,
+ * 01:00 Dec 9 in Sydney. A log line's stamp is local wall clock with no zone; it is compared after it is
+ * read into epoch ms in the PC's own zone (`spellKey.parseEqTimestamp`, the engine's parser clock), so
+ * that compare is the same instant too. The engine's copy: `KUNARK_LAUNCH_MS` in
+ * engine/crates/fold/src/epoch.rs. Change both together.
+ */
+export const KUNARK_LAUNCH = new Date(Date.UTC(2026, 11, 8, 14, 0, 0))
 
 /**
  * THE KUNARK FLAG: is Rulers of Kunark live at `at` (a date or epoch ms)? The one gate the 2026-12-08 patch's
@@ -51,7 +62,7 @@ export function kunarkLiveAt(at: Date | number): boolean {
 
 /** The highest level a character can be on `now` (owner, 2026-11-25: *"Characters should be level 50 at most"*). */
 export function maxCharacterLevel(now: Date = new Date()): number {
-  return now.getTime() >= KUNARK_LAUNCH.getTime() ? 55 : 50
+  return kunarkLiveAt(now) ? 55 : 50
 }
 
 /**
@@ -60,7 +71,7 @@ export function maxCharacterLevel(now: Date = new Date()): number {
  * Producer's Letter: "Item for +10 -> +11 upgrade point available weekly from raid content").
  */
 export function maxItemTier(now: Date = new Date()): number {
-  return now.getTime() >= KUNARK_LAUNCH.getTime() ? 11 : 10
+  return kunarkLiveAt(now) ? 11 : 10
 }
 
 /** The total haste cap at a level: level + 25 up to 50, 85 at 51-59, 100 from 60 (agent/MEASURED.md). */

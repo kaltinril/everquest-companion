@@ -67,7 +67,7 @@ export function useLevelUnlocks(): LevelUnlockData {
   }, [])
   // The era scope moved (a box in Preferences > Expansions, a release date passing): re-read the
   // marks. `liftedUnlocks` hands back the same object until the scope or the dataset moves.
-  // From Rulers of Kunark (a release date, so `met` moves at that midnight too) a spell's upgrades
+  // From Rulers of Kunark (a release time, so `met` moves at that instant too) a spell's upgrades
   // lower its levels: `rankedUnlocks` reads the player's observed ranks, one shared object per
   // (dataset, ranks, rule on) so every reader holds the same rows.
   const met = useMetVersion()

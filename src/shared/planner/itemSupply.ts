@@ -109,7 +109,7 @@ export const SUPPLY = {
   craftedPerHour: 4,
   /**
    * the player level cap: a mob above it is harder by `levelStep` a level. Today's cap, read at each
-   * use (50, then 55 from Rulers of Kunark; `eraScope.levelCapNow`), so a running app moves at midnight.
+   * use (50, then 55 from Rulers of Kunark; `eraScope.levelCapNow`), so a running app moves at the launch instant.
    */
   get levelCap(): number {
     return levelCapNow()

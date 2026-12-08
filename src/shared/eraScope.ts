@@ -101,9 +101,9 @@ export function currentEraLabel(): string {
 }
 
 /**
- * THE LEVEL CAP TODAY: 50, then 55 from Rulers of Kunark (`statCaps.ts KUNARK_LAUNCH`, local midnight).
- * Read at use time, never held in a module constant, so a running app flips at midnight; on the
- * app's clock, so the unit tests stand on `TEST_DAY` (50) unless they set a day. It follows the date,
+ * THE LEVEL CAP TODAY: 50, then 55 from Rulers of Kunark (`statCaps.ts KUNARK_LAUNCH`, Dec 8 14:00
+ * UTC). Read at use time, never held in a module constant, so a running app flips at that instant; on
+ * the app's clock, so the unit tests stand on `TEST_DAY` (50) unless they set a day. It follows the date,
  * not the Expansions boxes: the server's cap does not move because a player unticked Kunark.
  */
 export function levelCapNow(): number {

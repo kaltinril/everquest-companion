@@ -117,7 +117,7 @@ export const ERA_ORDER: readonly Era[] = ['classic', 'kunark', 'velious', 'lucli
 /**
  * What EQ Legends ships for THIS player today: `currentEra()` (`shared/eraScope.ts`). Until
  * 2026-11-28 this was a constant flipped by hand ("WHEN KUNARK LAUNCHES, FLIP THIS ONE LINE"); it
- * now follows the release dates in `shared/expansions.ts` (Kunark from 2026-12-08, local midnight,
+ * now follows the release dates in `shared/expansions.ts` (Kunark from 2026-12-08 14:00 UTC,
  * the same `KUNARK_LAUNCH` the level cap reads) and the player's Preferences > Expansions choices.
  * Everything downstream still compares against one value, so there is still no second opinion.
  * The tests pin the ordering semantics against `eraVerdictAt`, and the date flip against an

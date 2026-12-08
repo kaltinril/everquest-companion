@@ -20,6 +20,7 @@ import {
   autoTickReleased,
   currentEraLabelAt,
   expansionTicked,
+  nextReleaseAfter,
   type ExpansionId
 } from '../src/shared/expansions'
 import { eraDisagreements } from '../src/shared/eraWarnings'
@@ -34,8 +35,10 @@ import { zoneInEra } from '../src/shared/zoneTravel'
 import { zoneEntryFor } from '../src/shared/zones'
 import { eraBannerFor } from '../src/shared/wikiPage'
 
-const DEC_7_LATE = new Date(2026, 11, 7, 23, 59, 59)
-const DEC_8 = new Date(2026, 11, 8, 0, 0, 0)
+/** The last second before Rulers of Kunark, and its launch instant (2026-12-08 14:00 UTC, 06:00 PST:
+ *  the launch downtime's start, owner 2026-12-07). The same instant in every zone the tests run in. */
+const DEC_7_LATE = new Date(Date.UTC(2026, 11, 8, 13, 59, 59))
+const DEC_8 = new Date(Date.UTC(2026, 11, 8, 14, 0, 0))
 const DEC_9 = new Date(2026, 11, 9, 12, 0, 0)
 
 /** Run `fn` on `day` with these unticked releases, then put everything back. */
@@ -62,12 +65,20 @@ test('one registry: Kunark reuses KUNARK_LAUNCH, the base game is EQL launch, Ve
   )
 })
 
-test('the flip is by the date: classic up to Dec 7, Kunark from Dec 8 local midnight', () => {
+test('the flip is at the launch instant: classic up to 13:59:59 UTC Dec 8, Kunark from 14:00 UTC', () => {
   const none = { ticked: [], decided: [] }
   assert.equal(currentEraAt(DEC_7_LATE, none), 'classic')
+  assert.equal(currentEraAt(new Date(2026, 11, 8, 0, 0, 0), none), 'classic', 'local midnight is no longer the switch')
   assert.equal(currentEraAt(DEC_8, none), 'kunark')
   assert.equal(currentEraAt(DEC_9, none), 'kunark')
   assert.equal(currentEraAt(new Date(2030, 0, 1), none), 'kunark', 'Velious never comes in without a date')
+})
+
+test("the auto-tick timer's next release is the launch instant, not a midnight", () => {
+  // main/ipc/expansions.ts wakes at `nextReleaseAfter` (or within the hour) to record Kunark's one tick.
+  assert.equal(nextReleaseAfter(TEST_DAY), KUNARK_LAUNCH.getTime())
+  assert.equal(nextReleaseAfter(DEC_7_LATE), Date.UTC(2026, 11, 8, 14, 0, 0))
+  assert.equal(nextReleaseAfter(DEC_8), Infinity, 'nothing dated after Kunark')
 })
 
 test('an unticked Kunark stays out after its date; the base game cannot be unticked', () => {
@@ -130,7 +141,7 @@ test('ticking or unticking moves metVersion, so every era memo recomputes', () =
   })
 })
 
-test('the clock crossing Dec 8 moves metVersion too (a running app flips at midnight)', () => {
+test('the clock crossing the launch instant moves metVersion too (a running app flips then)', () => {
   let now = DEC_7_LATE
   setEraClock(() => now)
   try {

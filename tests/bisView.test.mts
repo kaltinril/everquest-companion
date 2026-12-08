@@ -11,6 +11,7 @@ import { conversionsFor, deriveChips, type TierModel } from '../src/shared/plann
 import { CAPPED_ATTRIBUTES, defaultBisPrefs, LEGENDS_STAT_CAP, activeSetup, tankResistTargets, withCaps, clampLevel, typedLevel, sanitizeBisPrefs, matchesSaved, sanitizeSaved, withCleared, withLoadedBoard, withPasted, withSavedBoard, withSplit } from '../src/renderer/src/features/gear/bisPrefs'
 import { budgetText, chipHint, chipValueText, compareRows, hasteNote, loadoutTotals, ownedCopies, sourceText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
 import { levelCapNow } from '../src/shared/eraScope'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import { sortValue } from '../src/renderer/src/features/gear/gearFilter'
 import type { GearOwnershipMap } from '../src/renderer/src/features/gear/gearOwnership'
 
@@ -38,13 +39,13 @@ test('stored prefs: anything odd reads as its default; a board must name every c
   assert.equal(sanitizeBisPrefs({ step: 3 }).step, 4)
   assert.equal(clampLevel(Number.NaN), 50)
   assert.equal(defaultBisPrefs().level, 50, 'characters are level 50 at most (owner, 2026-11-25)')
-  assert.equal(clampLevel(60, new Date(2026, 11, 7, 23, 59)), 50, 'a stored 60 comes down to 50 before Kunark')
-  assert.equal(clampLevel(60, new Date(2026, 11, 8)), 55, 'and to 55 from its local launch day')
-  assert.equal(clampLevel(53, new Date(2026, 11, 8)), 53)
+  assert.equal(clampLevel(60, new Date(KUNARK_LAUNCH.getTime() - 1000)), 50, 'a stored 60 comes down to 50 before Kunark')
+  assert.equal(clampLevel(60, KUNARK_LAUNCH), 55, 'and to 55 from its launch instant')
+  assert.equal(clampLevel(53, KUNARK_LAUNCH), 53)
   assert.equal(sanitizeBisPrefs({ level: 60 }).level, levelCapNow(), 'clamped on load')
-  assert.equal(defaultBisPrefs(new Date(2026, 11, 7, 23, 59)).level, 50, 'a new board is at the cap: 50 before Kunark')
-  assert.equal(defaultBisPrefs(new Date(2026, 11, 8)).level, 55, 'and 55 from its local launch day')
-  assert.equal(clampLevel(Number.NaN, new Date(2026, 11, 8)), 55, 'no number reads as the cap that day')
+  assert.equal(defaultBisPrefs(new Date(KUNARK_LAUNCH.getTime() - 1000)).level, 50, 'a new board is at the cap: 50 before Kunark')
+  assert.equal(defaultBisPrefs(KUNARK_LAUNCH).level, 55, 'and 55 from its launch instant')
+  assert.equal(clampLevel(Number.NaN, KUNARK_LAUNCH), 55, 'no number reads as the cap that day')
 })
 
 test('the Level box: emptied to retype, it keeps the stored level instead of putting 1 under the typing (audit 2026-11-27 gear-4)', () => {

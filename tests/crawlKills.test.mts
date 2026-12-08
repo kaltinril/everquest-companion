@@ -21,6 +21,7 @@ import {
   type CrawlRun
 } from '../src/shared/crawlKills'
 import { mergeCrawlKills } from '../src/shared/logArchive/mergeCrawlKills'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 
 const SEB = 'New Sebilis Expedition 4 (Refined)'
 const LATER = MEASURED_CRAWLS_THROUGH_MS + 86_400_000
@@ -126,7 +127,7 @@ test('the archive merge keeps the older runs before the newer, once each, and th
   assert.deepEqual(asCrawlKillsSnap(undefined), { live: null, runs: [] })
 })
 
-// ---- the Rulers of Kunark patch (2026-12-08): Plane of Hate completes at a lower share of its kills --
+// ---- the Rulers of Kunark patch (2026-12-08 14:00 UTC): Plane of Hate completes at a lower share of its kills --
 
 test('Plane of Hate is learned again from launch; before launch it reads as it always did', () => {
   const hate = 'The Plane of Hate 4 (Refined)'
@@ -134,6 +135,10 @@ test('Plane of Hate is learned again from launch; before launch it reads as it a
   const dec9 = new Date(2026, 11, 9, 20, 0).getTime()
   // pre-Kunark (remove with the flag): the measured runs and the old runs set the count
   assert.equal(crawlNeed(hate, [], dec7).required, 155)
+  // the switch is the launch downtime's start, 14:00 UTC, not local midnight
+  assert.equal(crawlNeed(hate, [], KUNARK_LAUNCH.getTime() - 1000).required, 155, 'the last second before launch')
+  assert.equal(crawlNeed(hate, [], new Date(2026, 11, 8, 0, 0).getTime()).required, 155, 'local midnight of Dec 8')
+  assert.equal(crawlNeed(hate, [], KUNARK_LAUNCH.getTime()).required, null, 'from the launch instant')
   assert.equal(crawlNeed(hate, [run(hate, 120, dec9)], dec7).required, 155, 'a run after launch never moves a run before it')
   // from launch: only runs finished since count; none yet is learning, with the patch named
   const fresh = crawlNeed(hate, [run(hate, 181, dec7)], dec9)

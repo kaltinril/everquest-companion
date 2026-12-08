@@ -19,7 +19,7 @@ import { reincarnations } from '../src/shared/reincarnationClimbs'
 import type { AASpendEvent, LevelEvent } from '../src/shared/types'
 
 const BEFORE = new Date(2026, 10, 20, 12).getTime()
-const AFTER = new Date(2026, 11, 8, 0, 0, 1).getTime()
+const AFTER = KUNARK_LAUNCH.getTime() + 1000
 
 test('no reincarnation: the cap is hard at 510', () => {
   assert.deepEqual(reincarnationStatCap({ reincarnationTimes: [], humanRanks: 0, halfElfRanks: 0 }), {

@@ -9,14 +9,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { setEraClock } from '../src/shared/eraScope'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import { parseStatsBlock, type ItemStatBlock } from '../src/shared/itemStats'
 import { otherReading, scaleBackstab, scaleDamage, scalePrimary, scaleStatBlock, scaleWeight, type ItemUpgradeState } from '../src/shared/itemUpgrade'
 import { delevel, windowFixNote } from '../src/shared/itemDelevel'
 import { readItemWindow, type ItemWindowRead } from '../src/shared/itemWindow'
 import { itemWindowDiff, type WikiItemSide } from '../src/shared/itemWindowDiff'
 
-const DEC_7_LATE = new Date(2026, 11, 7, 23, 59, 59)
-const LAUNCH = new Date(2026, 11, 8, 0, 0, 0)
+/** The last second before launch and the launch instant (2026-12-08 14:00 UTC, 06:00 PST). */
+const DEC_7_LATE = new Date(KUNARK_LAUNCH.getTime() - 1000)
+const LAUNCH = KUNARK_LAUNCH
+/** Local midnight of Dec 8: no longer the switch. */
+const DEC_8_MIDNIGHT = new Date(2026, 11, 8, 0, 0, 0)
 const DEC_9 = new Date(2026, 11, 9, 12, 0, 0)
 
 function on<T>(day: Date, fn: () => T): T {
@@ -61,17 +65,18 @@ function measured(): [string, string | number | undefined, string | number | und
   ]
 }
 
-test('before launch every measured window reads as it did (the floor), up to the last second of Dec 7', () => {
+test('before launch every measured window reads as it did (the floor), up to the last second before the launch instant', () => {
   const want = [18, '+143', '+104', '+104', '3.2', 19, '+21', '+19', '+14', '+18', '+15', '1.1', '+19', 25, '2.3', 26]
   assert.deepEqual(measured().map(([, v]) => v), want, 'TEST_DAY')
-  assert.deepEqual(on(DEC_7_LATE, () => measured().map(([, v]) => v)), want, 'Dec 7 23:59:59')
+  assert.deepEqual(on(DEC_7_LATE, () => measured().map(([, v]) => v)), want, '13:59:59 UTC Dec 8')
+  assert.deepEqual(on(DEC_8_MIDNIGHT, () => measured().map(([, v]) => v)), want, 'local midnight Dec 8')
 })
 
 test('from launch a stat over ten rounds: each window that showed one point low gains it, the exact ones stay', () => {
   // floor -> round: 18.7 -> 19, 104.5 -> 105, 19.5 -> 20; 19.125 stays 19; whole numbers, +1-a-tier stats,
   // DMG (its own rule), weight and delay do not move.
   const want = [19, '+143', '+105', '+105', '3.2', 20, '+21', '+20', '+14', '+18', '+15', '1.1', '+19', 25, '2.3', 26]
-  assert.deepEqual(on(LAUNCH, () => measured().map(([, v]) => v)), want, 'Dec 8 00:00')
+  assert.deepEqual(on(LAUNCH, () => measured().map(([, v]) => v)), want, '14:00 UTC Dec 8')
   assert.deepEqual(on(DEC_9, () => measured().map(([, v]) => v)), want, 'Dec 9')
 })
 

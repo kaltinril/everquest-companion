@@ -32,6 +32,7 @@ import { CLASSIC_TOKEN_CRAWL_ZONES, tokenZones } from '../src/shared/levelingGui
 import { sanitizeGuidePrefs } from '../src/shared/levelingGuidePrefs'
 import { bandAlternates } from '../src/shared/levelingGuideAlternates'
 import { setEraClock } from '../src/shared/eraScope'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import devRouteJson from '../src/renderer/src/data/levelingDevRoute.json'
 
 const empty: GuideData = { levels: [], gold: [], motes: [], dc: [] }
@@ -414,7 +415,7 @@ test('the player picks the minimums: time in zone and levels gained', () => {
 test('the cap follows the date (owner, 2026-11-29: "sure we can follow the date"): 50 now, 55 from Rulers of Kunark', () => {
   assert.equal(guideLevelCap(), 50, 'the tests stand on 2026-11-28')
   assert.equal(atCapColumn(), '50')
-  setEraClock(() => new Date(2026, 11, 8, 0, 0, 1))
+  setEraClock(() => new Date(KUNARK_LAUNCH.getTime() + 1000))
   try {
     assert.equal(guideLevelCap(), 55)
     assert.equal(atCapColumn(), '55')

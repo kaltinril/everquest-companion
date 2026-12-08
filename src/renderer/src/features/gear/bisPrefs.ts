@@ -70,7 +70,7 @@ export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
 /**
  * The board as a new player gets it, on `now` (the app's clock). The level is the cap that day: 50,
  * 55 from Rulers of Kunark (owner, 2026-11-25: *"Characters should be level 50 at most"*; Kunark plan
- * item 6). A function, not a constant, so a running app's default moves at midnight.
+ * item 6). A function, not a constant, so a running app's default moves at the launch instant.
  */
 export function defaultBisPrefs(now: Date = eraNow()): BisPrefs {
   return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: maxCharacterLevel(now), era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN }

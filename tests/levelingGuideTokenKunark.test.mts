@@ -1,5 +1,5 @@
 // The Dungeon Crawler's Reincarnation Token zone list follows the date (Kunark plan item 8): the classic
-// eight until Rulers of Kunark (2026-12-08 local midnight), the Kunark FAQ's eight from it, and the
+// eight until Rulers of Kunark (2026-12-08 14:00 UTC, the launch downtime's start), the Kunark FAQ's eight from it, and the
 // card's rules line with it. Both sides of the date.
 
 import { test } from 'node:test'
@@ -13,11 +13,13 @@ import {
   tokenZones
 } from '../src/shared/levelingGuideToken'
 import { setEraClock } from '../src/shared/eraScope'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 
 test('token: the zone list follows the date, the classic eight until Rulers of Kunark, the FAQ eight from it', () => {
-  const eve = new Date(2026, 11, 7, 23, 59, 59)
-  const launch = new Date(2026, 11, 8, 0, 0, 0)
+  const eve = new Date(KUNARK_LAUNCH.getTime() - 1000)
+  const launch = new Date(KUNARK_LAUNCH.getTime())
   assert.equal(tokenCrawlZonesAt(eve), CLASSIC_TOKEN_CRAWL_ZONES)
+  assert.equal(tokenCrawlZonesAt(new Date(2026, 11, 8, 0, 0, 0)), CLASSIC_TOKEN_CRAWL_ZONES, 'local midnight is no longer the switch')
   assert.equal(tokenCrawlZonesAt(launch), KUNARK_TOKEN_CRAWL_ZONES)
   assert.equal(tokenCrawlZonesAt(new Date(2027, 0, 2)), KUNARK_TOKEN_CRAWL_ZONES)
   assert.equal(KUNARK_TOKEN_CRAWL_ZONES.length, 8)
