@@ -71,11 +71,14 @@ export interface WikiCell {
 
 export type WikiBlock =
   | { k: 'h'; level: number; runs: WikiRun[] }
-  | { k: 'p'; runs: WikiRun[]; hint?: WikiLineHint }
-  | { k: 'list'; list: WikiList }
+  | { k: 'p'; runs: WikiRun[]; hint?: WikiLineHint; check?: true }
+  | { k: 'list'; list: WikiList; check?: true }
   | { k: 'table'; rows: WikiCell[][]; caption?: WikiRun[] }
   | { k: 'hr' }
   | { k: 'factions'; rows: WikiFaction[] }
+
+// `check` on a paragraph or a list: it sits inside the page's own checkbox list (`{{CheckboxList}}` ...
+// `{{End}}`, wikiTextPrepass.ts CHECK_OPEN / CHECK_CLOSE), the wiki's mark of a list of steps to tick.
 
 export interface WikiTextOptions {
   /** a table whose opening line (`{| class=...`) matches is left out: a page header the screen already
