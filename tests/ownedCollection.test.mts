@@ -83,17 +83,29 @@ test('THE OWNER CASE: Pets "Best gear from your storage" offers a collected piec
   assert.equal(ownedNote('bank'), null)
 })
 
-test('a collected piece keeps the +N of the newest older export that named it, and says which; none named it: unknown (plan Q6, ruled 2026-12-08)', async () => {
-  const { noteTiersSeen, seenFileKey } = await import('../src/shared/collections/tierSeen.ts')
+test('a collected piece keeps the +N of the newest older export that named it, from the snapshots main keeps in userData, and says which; none named it: unknown (plan Q6, ruled 2026-12-08)', async () => {
+  const { tiersFromStorages } = await import('../src/shared/collections/tierSeen.ts')
   const { carryCopy, collectionCopyLine, tierSentence } = await import('../src/shared/owned.ts')
-  const older = payloadOf([row({ name: 'Monsoon, Sword of the Swiftwind +8', itemId: 5001, place: 'bank', tier: 8 }), row({ name: 'Monsoon, Sword of the Swiftwind +3', itemId: 5001, place: 'inventory', tier: 3 })])
-  const seen = noteTiersSeen({}, cat, older.entries, '2026-12-08T10:00:00Z')
-  assert.deepEqual(seen['5001'], { tier: 8, at: '2026-12-08T10:00:00Z' }, 'the highest copy')
-  assert.equal(noteTiersSeen(seen, cat, older.entries, '2026-12-08T10:00:00Z'), seen, 'nothing moved: the same object')
-  assert.equal(noteTiersSeen(seen, cat, payloadOf([row({ name: 'Monsoon, Sword of the Swiftwind', itemId: 5001 })]).entries, '2026-12-07T10:00:00Z'), seen, 'an older export never overwrites')
+  const { mergeStorageSnapshots } = await import('../src/shared/outputs/storageSnapshots.ts')
+  const { parseInventoryDump } = await import('../src/main/outputs/inventoryParse.ts')
+  const HEAD = 'Location\tName\tID\tCount\tSlots'
+  const line = (loc: string, name: string): string => `${loc}\t${name}\t1\t1\t0`
+  // 10:00, the full export: the sword in the bank at +8 and +3. 11:00: moved into the book, named nowhere.
+  const at10 = Date.parse('2026-12-08T10:00:00Z')
+  const full = mergeStorageSnapshots(undefined, parseInventoryDump([HEAD, line('General 1', 'Bat Wing'), line('Bank1', 'Monsoon, Sword of the Swiftwind +8'), line('Bank2', 'Monsoon, Sword of the Swiftwind +3')].join('\n')), at10)
+  assert.equal(full.tiersSeen, undefined, 'nothing vanished yet')
+  const after = mergeStorageSnapshots(full, parseInventoryDump([HEAD, line('General 1', 'Bat Wing'), line('Bank1', 'Empty')].join('\n')), Date.parse('2026-12-08T11:00:00Z'))
+  assert.deepEqual(after.tiersSeen, { 'monsoon, sword of the swiftwind': { tier: 8, at: at10 } }, 'the highest copy, at the export that last named it')
+  const again = mergeStorageSnapshots(after, parseInventoryDump([HEAD, line('General 1', 'Bat Wing')].join('\n')), Date.parse('2026-12-08T12:00:00Z'))
+  assert.deepEqual(again.tiersSeen, after.tiersSeen, 'kept across later exports')
+  const back = mergeStorageSnapshots(again, parseInventoryDump([HEAD, line('General 1', 'Monsoon, Sword of the Swiftwind +8')].join('\n')), Date.parse('2026-12-08T13:00:00Z'))
+  assert.equal(back.tiersSeen?.['monsoon, sword of the swiftwind'], undefined, 'named again: no memory needed')
+  const seen = tiersFromStorages(again)
+  assert.deepEqual(seen['monsoon, sword of the swiftwind'], { tier: 8, at: '2026-12-08T10:00:00.000Z' })
+  assert.deepEqual(seen['bat wing'], { tier: 0, at: '2026-12-08T12:00:00.000Z' }, 'a name with no +N is +0')
   // The newer export has it in the book: named nowhere, so the memory stands and the piece reads +8.
   const collected = collectedItems(cat, new Map(), DONE, seen)
-  assert.deepEqual([collected[0].tier, collected[0].tierSeenAt, collected[1].tier], [8, '2026-12-08T10:00:00Z', undefined])
+  assert.deepEqual([collected[0].tier, collected[0].tierSeenAt, collected[1].tier], [8, '2026-12-08T10:00:00.000Z', undefined])
   const owned = withCollection(NO_OWNERSHIP, collected)
   const rows = collectionCarryRows(owned.entries)
   assert.equal(rows[0].name, 'Monsoon, Sword of the Swiftwind +8', 'Pets scales it at +8')
@@ -104,8 +116,6 @@ test('a collected piece keeps the +N of the newest older export that named it, a
   assert.equal(ownedCellText(gearOwnershipMap(owned.entries, []).get('monsoon, sword of the swiftwind')!), 'In collection +8')
   assert.match(collectionCopyLine([{ place: 'collection', tier: 8, tierSeenAt: '2026-12-08T10:00:00Z' }]) ?? '', /Its \+8/)
   assert.equal(collectionCopyLine([{ place: 'bank' }]), null)
-  assert.equal(seenFileKey('C:\\EQ\\Kaltinril_oggok-Inventory.txt'), 'kaltinril_oggok-inventory.txt')
-  assert.equal(seenFileKey(null), null)
 })
 
 test('every screen says it the same way: Gear hover, BiS keys, Gaps "take it out to screenshot" (owner, 2026-12-08)', async () => {

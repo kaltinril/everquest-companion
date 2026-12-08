@@ -27,6 +27,7 @@
 
 import { heldCountsFromDump, type InventoryDump, type InventoryEntry } from './inventory'
 import type { HeldCounts } from '../types'
+import { itemTierFromName, itemTierKey } from '../itemStats'
 
 /** A storage a field export may leave out. `carried` (worn, bags, keyrings) is in every dump. */
 export type HeldStorage = 'carried' | 'bank' | 'sharedBank' | 'personalDepot' | 'hoard'
@@ -42,7 +43,20 @@ export type StorageSnapshots = Partial<Record<HeldStorage, StorageSnapshot>> & {
   /** copies that left the storages a dump saw with no log line saying where, while that dump had no Hoard or Depot rows:
    *  probably moved into one of them (AO1). `at` is when they were last seen. */
   movedUnseen?: StorageSnapshot
+  /** items no storage names any more, by `itemTierKey`: the highest ` +N` (0 for none) the newest snapshot that still
+   *  named them stated, and that snapshot's time. A piece moved into the collection book leaves every export, and its +N
+   *  is read from here (shared/collections/tierSeen.ts; plan Q6, ruled 2026-12-08). Capped at TIERS_SEEN_CAP, newest kept. */
+  tiersSeen?: Record<string, TierSeenAt>
 }
+
+/** One remembered +N: the tier and the epoch ms of the snapshot that stated it. */
+export interface TierSeenAt {
+  tier: number
+  at: number
+}
+
+/** How many vanished items `tiersSeen` keeps (newest first): bounded, as sold and destroyed items vanish too. */
+export const TIERS_SEEN_CAP = 3000
 
 /** What a screen says about `movedUnseen` copies. */
 export const MOVED_UNSEEN_NOTE = "probably moved to your Dragon's Hoard or Depot (not in this export)"
@@ -148,12 +162,41 @@ export function mergeStorageSnapshots(prev: StorageSnapshots | undefined, dump: 
   const next: StorageSnapshots = { ...(prev ?? {}) }
   for (const s of seen) next[s] = { at, counts: counts[s] ?? {} }
   delete next.movedUnseen
+  delete next.tiersSeen
   // a dump with Hoard or Depot rows shows where everything is: no guess left to keep
   if (prev?.carried !== undefined && !seen.includes('hoard') && !seen.includes('personalDepot')) {
     const moved = rule !== undefined ? movedAfter(prev, counts, seen, rule) : movedKept(prev, counts, seen)
     if (moved !== undefined) next.movedUnseen = moved
   }
+  const tiers = vanishedTiers(prev, next)
+  if (tiers !== undefined) next.tiersSeen = tiers
   return next
+}
+
+/** Every item key a snapshot set names, with the highest +N and the newest time it was named at. */
+export function namedTiers(s: StorageSnapshots | undefined): Map<string, TierSeenAt> {
+  const out = new Map<string, TierSeenAt>()
+  for (const [key, seen] of Object.entries(s?.tiersSeen ?? {})) out.set(key, seen)
+  const snaps = [...HELD_STORAGES.map((st) => s?.[st]), s?.movedUnseen]
+  for (const snap of snaps) {
+    if (snap === undefined) continue
+    for (const name of Object.keys(snap.counts)) {
+      const key = itemTierKey(name)
+      const tier = itemTierFromName(name) ?? 0
+      const had = out.get(key)
+      if (had === undefined || snap.at > had.at || (snap.at === had.at && tier > had.tier)) out.set(key, { tier, at: snap.at })
+    }
+  }
+  return out
+}
+
+/** What `prev` named (its snapshots and its own `tiersSeen`) that `next`'s snapshots no longer name; undefined for none. */
+function vanishedTiers(prev: StorageSnapshots | undefined, next: StorageSnapshots): Record<string, TierSeenAt> | undefined {
+  if (prev === undefined) return undefined
+  const { tiersSeen: _old, ...snapshots } = next
+  const now = namedTiers(snapshots)
+  const gone = [...namedTiers(prev)].filter(([key]) => !now.has(key)).sort((a, b) => b[1].at - a[1].at).slice(0, TIERS_SEEN_CAP)
+  return gone.length === 0 ? undefined : Object.fromEntries(gone)
 }
 
 /** Every storage's counts summed: the held counts the model reads. */
