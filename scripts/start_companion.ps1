@@ -12,7 +12,9 @@
     5. clears ELECTRON_RUN_AS_NODE (VS Code terminals leak it; Electron then runs as Node);
     6. clears the vite pre-bundle and the dev channel's Electron caches (a stale pre-bundle
        once left title-bar clicks silently dead);
-    7. runs `npm run dev` (with -NoWatch, `npm start`; with -Prod, a production build) in this
+    7. backs up the game client's data files if a patch changed them
+       (scripts/community/client-files-snapshot.mjs; outside the repo; never fails the launch);
+    8. runs `npm run dev` (with -NoWatch, `npm start`; with -Prod, a production build) in this
        window. Ctrl+C stops it.
 
 .PARAMETER NoWatch
@@ -115,6 +117,15 @@ foreach ($dir in @((Join-Path $repo 'node_modules\.vite'), (Join-Path $devData '
   if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
 }
 
-# 7. Launch.
+# 7. A local backup of the client's data files after a game patch (owner, 2026-12-08: "we should
+# always be getting a backup of this locally too"). Outside the repo, skipped when nothing changed;
+# a failure here never stops the launch. docs/community/agent/CLIENT_FILES.md.
+try {
+  & (Join-Path $nodeDir 'node.exe') (Join-Path $repo 'scripts\community\client-files-snapshot.mjs') --quiet
+} catch {
+  Write-Warning "Client file backup skipped: $_"
+}
+
+# 8. Launch.
 if ($Prod) { npm run preview } elseif ($NoWatch) { npm start } else { npm run dev }
 exit $LASTEXITCODE
