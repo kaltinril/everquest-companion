@@ -504,3 +504,8 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   (server side). General chat (11:47, two players, unverified) names the raid drop "Void Fragment of the Beyond",
   2 a week (the 3-a-week Void-Touched Potential limit unchanged). WAIT FOR LOGS: the first loot or merge line naming
   it, then put the name in `RAID_ITEM_TIER_TEXT` and the Amplification row.
+- 2026-12-08 12:11: the +11 ingredient is "Void Fragment of the Beyond": the owner's own item window (No Trade, No
+  Storage, No Destroy, Class ALL, Race ALL, Size TINY, no stats) and his Thornstinger +11 (Augmented) with
+  "Amplification Exaltation: Thornstinger (Exaltation)" and +1 heroic STR/AGI/DEX. `RAID_ITEM_TIER_TEXT` and the
+  Amplification row name it. No loot line for it in his logs (how it was received is unseen); "2 a week" stays
+  a chat report.

@@ -517,9 +517,10 @@ export const ITEM_MERGE_MAX_TIER = 10
  *  message table names it: `eqstr_us.txt` 15534 ", further upgrades require a beyond potential mote." and
  *  15535 ", the item needs to be further upgraded before it can be combined with this powerful mote." (read
  *  2026-12-08, the Kunark client). That is a generic message, not an item name: item names come from the server.
- *  Players in General chat (2026-12-08 11:47, unverified) name the raid drop "Void Fragment of the Beyond",
- *  2 a week. Until a loot line names it, the text names no item (docs/community/plans/2026-12-08-patch-check.md). */
-export const RAID_ITEM_TIER_TEXT = 'needs the Kunark raid ingredient'
+ *  The item: "Void Fragment of the Beyond" (No Trade, No Storage, No Destroy), the owner's own item window,
+ *  2026-12-08, and his Thornstinger crossed to +11 (Amplification Exaltation) with it. General chat says 2 a week
+ *  (unverified). docs/community/plans/2026-12-08-patch-check.md. */
+export const RAID_ITEM_TIER_TEXT = 'needs a Void Fragment of the Beyond (Kunark raids)'
 
 /** Exp needed to go from `tier` to `tier + 1` (the "x / y" denominator). null from +10: no exp buys it. */
 export function expToNextTier(tier: number): number | null {
@@ -584,7 +585,7 @@ export const EXALTATION_SLOT_TYPES: ExaltationSlotType[] = [
   { type: 'Click', unlocksAt: 2, what: 'A Click Effect moved from another item' },
   { type: 'Worn', unlocksAt: 3, what: 'A passive Worn Effect moved from another item' },
   { type: 'Proc', unlocksAt: 4, what: 'A Proc Effect moved from another item' },
-  { type: 'Amplification', unlocksAt: 11, what: 'Created at +11 (the Kunark raid ingredient): adds heroic stats' }
+  { type: 'Amplification', unlocksAt: 11, what: 'Created at +11 (a Void Fragment of the Beyond from Kunark raids): adds heroic stats' }
 ]
 
 /** Which socket types an item of this level has unlocked. */
