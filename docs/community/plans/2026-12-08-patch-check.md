@@ -108,6 +108,7 @@ Proposed design (not built; Q1):
 | Completing a page, chapter or book grants an achievement and a chat message; earlier completions grant them on the next zone entry. | Chapters carry an achievement id (`catalogue.ts:35`); the export reader is generic (`src/shared/outputs/achievements.ts`). Page achievements would give per-page completion. | **WAIT FOR LOGS**: `/outputfile achievements` after a page completion (page and book rows, their names) and the chat line on completing one. Then plan 2026-12-02-collections.md. |
 | Ornamentation Tokens from meta books; "(Reusable Ornamentation)" label; right-click loose ornamentation back into a token. | Ornamentation tokens appear only as names in loot readers (`acquireEvents.ts`, `itemLookupParse.ts`). | **WAIT FOR LOGS**: how a reusable ornament prints in loot and in `/outputfile inventory`. |
 | Find Item searches Collections (a new Collections location). | `/outputfile inventory` storages (`carryAll.ts:85`, `storageSnapshots.ts`). | **WAIT FOR LOGS**: does the inventory export gain a Collections location? If so, "In collection" per item (Collections Q4 answer) comes from it, and the "probably moved to your Dragon's Hoard or Depot" note (`storageSnapshots.ts:48`) can name it. |
+| The completion lines (client text, `eqstr_us.txt` 15870-15872: `You have completed the collection page/chapter/book %1.`). | `achievementLog` files each as `Collections: %1` (`fold/src/modules/achievement_log.rs`); the Collections tab reads a chapter done from the dump's `C` OR that ledger (`shared/collections/view.ts chapterDoneOf`); the Achievements tab marks the same achievement. | **BUILT from the client text, unconfirmed by a log line yet** (branch `eqstr-pet-limit-1208`). Pages and books: owner question C1. |
 | Item loot filters beat Auto-collections; Auto-collections merges into an existing copy first. | Loot lines (readiness item 21, auto-collect). | **WAIT FOR LOGS**: one auto-collected loot line (already on the launch-day list). |
 
 ## 3. Reincarnation
@@ -278,6 +279,17 @@ no code reads or advises listing items. So none of these facts has a place that 
   window names those numbers. Every other gap is a difference again.
 - **Q6. Higher-spell upgrades in the mote ranking.** The Spell upgrades tab now lists, from launch, spells above your level that an upgrade makes usable now, in their own section, cheapest first. The tab's main table ranks the next tier of spells you hold by how much of its own damage or healing it adds per mote; unlocking a spell has no such figure, so it is not mixed into that ranking. Keep it a separate list, or should unlock-now upgrades be ranked against ordinary upgrades (which needs a new scoring rule, for example a fixed bonus for a new spell, or its damage per mote against the spell it would replace)?
 
+- **C1 (2026-12-08, collections): show a page or book as complete on the Collections tab?** The log
+  now files `You have completed the collection page|book <title>.` (and the chapter line, which the tab
+  already reads). The tab draws no done state for a page or a book today, so this is a design choice:
+  where it shows (a tick on the page's case header and in the page list; a line under the book), and
+  how a page is matched, since page titles repeat across chapters (`Bard` is both a Kunark Class Armor
+  page and a Class Epic Weapons page) and an epic page's achievement is `Collections: Bard Epic`, not
+  its title. Options: (a) match by title only where the title is unique, else leave it; (b) a page
+  is done when every item on it is held or the line names it (needs the first logged line to see
+  whether `%1` is the title or the achievement's name); (c) wait for the first logged line, then
+  decide. Default if no answer: (c).
+
 ## Status
 
 - 2026-12-07: opened. Built on branch `kunark-patch-1208` (not merged): 443dece58 (the flag helpers and
@@ -296,3 +308,7 @@ no code reads or advises listing items. So none of these facts has a place that 
   event; the `pets` form's `allowed` (`%2`, printed to you alone) becomes your summoned-pet cap until a
   stance, invocation or Arte line (the Arte lines 15638, 15642-15646 parse as `arteChange`). Group
   mates keep the dated cap of 3 (section 10).
+- 2026-12-08: the collection completion lines BUILT on branch `eqstr-pet-limit-1208` from the client's
+  own text (`eqstr_us.txt` 15870-15872), unconfirmed by a log line yet: each files `Collections: <title>`
+  in the `achievementLog` ledger, and a chapter reads done on the Collections tab from the dump's `C` OR
+  that ledger. Page and book done states wait on owner question C1 (section 2).

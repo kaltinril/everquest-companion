@@ -71,3 +71,14 @@ fn the_owners_completion_lines_file_each_achievement_once() {
     );
     assert_eq!(ts[2] - ts[1], (10 * 60 + 36) * 1000);
 }
+
+/// A collection chapter's completion line (the client's text, `eqstr_us.txt` 15871; no logged line
+/// yet) is a line no parser family claims, and files the chapter's achievement.
+#[test]
+fn a_collection_chapter_line_files_its_achievement() {
+    let (state, kinds) = fold(&[
+        "[Tue Dec 08 11:02:03 2026] You have completed the collection chapter Kunark Class Armor.",
+    ]);
+    assert_eq!(kinds, ["unknown"]);
+    assert_eq!(state[0]["name"], "Collections: Kunark Class Armor");
+}

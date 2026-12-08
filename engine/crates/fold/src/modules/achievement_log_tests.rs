@@ -1,4 +1,4 @@
-use super::{achievement_of, AchievementLogModule};
+use super::{achievement_of, collection_achievement, AchievementLogModule};
 use crate::event::Event;
 use crate::EqModule;
 use serde_json::{json, Value};
@@ -121,5 +121,63 @@ fn a_rebirth_clears_the_ledger() {
     assert_eq!(
         rows(&m),
         json!([{ "ts": 3, "name": "Race Unlock - Gnome" }])
+    );
+}
+
+/// The collection completion lines (`eqstr_us.txt` 15870-15872, the client's text, unconfirmed by a
+/// logged line) file the achievement the client names `Collections: <title>`; a later
+/// `You have completed achievement: Collections: <title>` for the same one adds nothing.
+#[test]
+fn a_collection_completion_files_its_collections_achievement() {
+    for (line, name) in [
+        (
+            "You have completed the collection chapter The Plane of Sky.",
+            "Collections: The Plane of Sky",
+        ),
+        (
+            "You have completed the collection chapter The Planes of Hate and Fear: Iksar.",
+            "Collections: The Planes of Hate and Fear: Iksar",
+        ),
+        (
+            "You have completed the collection page Anthemion Armor.",
+            "Collections: Anthemion Armor",
+        ),
+        (
+            "You have completed the collection book Rulers of Kunark.",
+            "Collections: Rulers of Kunark",
+        ),
+    ] {
+        assert_eq!(
+            collection_achievement(line).as_deref(),
+            Some(name),
+            "{line}"
+        );
+    }
+    for line in [
+        "You have completed the collection chapter .",
+        "You have completed the collection chapter The Plane of Sky",
+        "You have completed the collection shelf The Plane of Sky.",
+        "Soandso has completed the collection chapter The Plane of Sky.",
+    ] {
+        assert_eq!(collection_achievement(line), None, "{line}");
+    }
+    let mut m = AchievementLogModule::new();
+    feed(
+        &mut m,
+        1,
+        1_000,
+        "unknown",
+        "[Tue Dec 08 11:02:03 2026] You have completed the collection chapter The Plane of Sky.",
+    );
+    feed(
+        &mut m,
+        2,
+        2_000,
+        "unknown",
+        "[Tue Dec 08 11:02:03 2026] You have completed achievement: Collections: The Plane of Sky",
+    );
+    assert_eq!(
+        rows(&m),
+        json!([{ "ts": 1_000, "name": "Collections: The Plane of Sky" }])
     );
 }

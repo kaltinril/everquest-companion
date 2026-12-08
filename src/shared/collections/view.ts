@@ -6,6 +6,10 @@
 import type { BodySpot, CollectionBook, CollectionCatalogue, CollectionChapter, CollectionItem, CollectionPage } from './catalogue'
 import { itemsOfPage, placePage } from './catalogue'
 import { hasSpare, heldPlace, type HeldCopy, type HeldPlace } from './held'
+import { chapterAchievementName } from './search'
+import { loggedAchievements, type AchievementLogRow } from '../achievementLog'
+import type { AchievementBook } from '../outputs/achievementBook'
+import { achievementKey } from '../outputs/slayer'
 
 export type CollectionFilter = 'all' | 'miss' | 'have' | 'spare'
 
@@ -35,7 +39,7 @@ export interface ChapterView {
   bookTitle: string
   held: number
   total: number
-  /** from the achievements dump; undefined when it does not list the chapter */
+  /** from the achievements dump or the log (`chapterDoneOf`); undefined when neither says */
   done: boolean | undefined
 }
 
@@ -70,6 +74,30 @@ function shows(filter: CollectionFilter, copies: readonly HeldCopy[] | undefined
 function itemView(item: CollectionItem, held: Held, filter: CollectionFilter): ItemView {
   const copies = held.get(item.itemId)
   return { item, copies, place: heldPlace(copies), topTier: topTier(copies), shows: shows(filter, copies) }
+}
+
+/**
+ * chapterId -> done. The achievements dump's `Collections: <chapter>` row, OR the log's completion of
+ * it (the `achievementLog` ledger: `You have completed achievement: Collections: <chapter>` or the
+ * client's `You have completed the collection chapter <chapter>.`). A completed achievement never
+ * un-completes (shared/achievementLog.ts), so the log only ever turns a chapter done, with or without
+ * a dump. Absent when neither says.
+ */
+export function chapterDoneOf(
+  chapters: readonly CollectionChapter[],
+  book: AchievementBook | null,
+  logged: readonly AchievementLogRow[] | null | undefined
+): Map<number, boolean> {
+  const dumped = new Map<string, boolean>()
+  for (const g of book?.groups ?? []) for (const a of g.achievements) dumped.set(a.name, a.done)
+  const done = loggedAchievements(logged)
+  const out = new Map<number, boolean>()
+  for (const c of chapters) {
+    const name = chapterAchievementName(c.title)
+    const state = done.has(achievementKey(name)) ? true : dumped.get(name)
+    if (state !== undefined) out.set(c.id, state)
+  }
+  return out
 }
 
 export function collectionsSummary(catalogue: CollectionCatalogue, held: Held, chapterDone: ReadonlyMap<number, boolean>): CollectionsSummary {

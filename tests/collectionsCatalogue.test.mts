@@ -174,3 +174,18 @@ test('the view counts held per chapter, marks done from the dump, and filters pa
   assert.equal(tin.body.find((b) => b.view.item.name === 'Tin Cap')?.view.shows, false, 'a case dims what the filter leaves out')
   assert.deepEqual(chapterPages(cat, 1, held, 'spare')[0].shown.map((v) => v.item.name), ['Tin Vest'])
 })
+
+test('a chapter is done when the dump says C or the log completed its achievement, at any time', async () => {
+  const { chapterDoneOf } = await import('../src/shared/collections/view.ts')
+  const book = (done: boolean) => ({
+    groups: [{ category: 'Collections: EverQuest', family: 'Collections', name: 'EverQuest', achievements: [{ name: 'Collections: Armor Chapter', done, components: [] }] }]
+  })
+  // The client's `You have completed the collection chapter Armor Chapter.` files this row (achievement_log.rs).
+  const logged = [{ ts: 1, name: 'Collections: Armor Chapter' }]
+  assert.deepEqual([...chapterDoneOf(cat.chapters, book(false), null)], [[1, false]], 'the dump alone')
+  assert.deepEqual([...chapterDoneOf(cat.chapters, book(false), logged)], [[1, true]], 'the log turns an I done')
+  assert.deepEqual([...chapterDoneOf(cat.chapters, null, logged)], [[1, true]], 'with no dump at all')
+  assert.deepEqual([...chapterDoneOf(cat.chapters, book(true), [])], [[1, true]], 'the log never un-completes')
+  assert.deepEqual([...chapterDoneOf(cat.chapters, null, [{ ts: 1, name: 'collections: weapon chapter.' }])], [[2, true]], 'the name joins as the Achievements tab joins it')
+  assert.deepEqual([...chapterDoneOf(cat.chapters, null, null)], [], 'neither says')
+})

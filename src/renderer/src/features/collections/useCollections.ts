@@ -3,16 +3,20 @@
 //   - where the character in play holds each item, from the Gear tab's ownership read of their
 //     newest `/outputfile inventory` dump, re-asked when main picks up a rewritten dump;
 //   - which chapters are done, from the achievements dump (`Collections: <chapter>`), re-asked by
-//     useAchievementBook when that dump is re-read.
+//     useAchievementBook when that dump is re-read, OR from the log's completion of that achievement
+//     (the `achievementLog` module, which also files the client's `You have completed the collection
+//     chapter <chapter>.`), so a chapter finished after the export reads done (`chapterDoneOf`).
 // The tab is keyed by character (App.tsx), so a character switch remounts it and asks again.
 
 import { useEffect, useMemo, useState } from 'react'
 import type { CollectionsPayload } from '@shared/collections/catalogue'
 import { EMPTY_CATALOGUE } from '@shared/collections/catalogue'
 import { heldByItemFromEntries, type HeldCopy } from '@shared/collections/held'
-import { chapterAchievementName } from '@shared/collections/search'
+import { chapterDoneOf } from '@shared/collections/view'
+import { ACHIEVEMENT_LOG_MODULE, type AchievementLogSnap } from '@shared/achievementLog'
 import type { OwnershipPayload } from '@shared/planner/ownership'
 import { useAchievementBook } from '../achievements/useAchievementBook'
+import { useModule } from '../../lib/useModule'
 
 export interface CollectionsData {
   /** the first catalogue read has settled */
@@ -22,7 +26,7 @@ export interface CollectionsData {
   held: ReadonlyMap<number, readonly HeldCopy[]>
   /** the inventory dump's own time, or null when there is none */
   dumpedAt: number | null
-  /** chapterId -> done (true/false); absent when the achievements dump does not list it */
+  /** chapterId -> done (true/false), the dump OR the log; absent when neither says */
   chapterDone: ReadonlyMap<number, boolean>
   achievementsReadAt: number | null
 }
@@ -80,16 +84,8 @@ export function useCollections(): CollectionsData {
     () => (own && own.path !== null ? heldByItemFromEntries(payload.catalogue, own.entries) : new Map<number, HeldCopy[]>()),
     [own, payload]
   )
-  const chapterDone = useMemo(() => {
-    const byName = new Map<string, boolean>()
-    for (const g of book?.groups ?? []) for (const a of g.achievements) byName.set(a.name, a.done)
-    const out = new Map<number, boolean>()
-    for (const c of payload.catalogue.chapters) {
-      const done = byName.get(chapterAchievementName(c.title))
-      if (done !== undefined) out.set(c.id, done)
-    }
-    return out
-  }, [book, payload])
+  const logged = useModule<AchievementLogSnap>(ACHIEVEMENT_LOG_MODULE)
+  const chapterDone = useMemo(() => chapterDoneOf(payload.catalogue.chapters, book, logged), [book, logged, payload])
   const dumped = own?.loadedAt ? Date.parse(own.loadedAt) : NaN
   return { ready, payload, held, dumpedAt: Number.isFinite(dumped) ? dumped : null, chapterDone, achievementsReadAt: readAt }
 }
