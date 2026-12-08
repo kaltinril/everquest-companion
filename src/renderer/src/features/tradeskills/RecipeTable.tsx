@@ -15,7 +15,7 @@
 //
 // The lines, their order and their marks are shared/tradeskillBook.ts `recipeLadder`.
 
-import { type JSX, memo, useLayoutEffect, useMemo, useRef } from 'react'
+import { type JSX, memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Box, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import {
   materialsText,
@@ -27,6 +27,7 @@ import {
 } from '@shared/tradeskillBook'
 import { canMakeLabel, canMakeTip } from '@shared/tradeskillHeld'
 import { historyWords, recipeHistory, type CraftBook } from '@shared/tradeskillHistory'
+import { anchorScrollTop, reanchorTop, type ScrollerBox, type StandingPlacement } from '@shared/tradeskillPlacement'
 import { COST_TIP, SELLS_TIP, YOU_TIP, costCell, sellsCell, type MoneyBook } from '@shared/tradeskillMoney'
 import { NO_WIKI_MATERIALS_CELL, WIKI_CELL_LINK, wikiRowLink } from '@shared/tradeskillWiki'
 import { Tooltip } from '../../lib/Tooltip'
@@ -43,19 +44,14 @@ import { SortHeadCell } from '../../lib/SortHeadCell'
 
 export const ROW_HEIGHT = 36
 const COLUMNS = 6
-/** Lines of what is already trivial left in view above the line the table opens on, room allowing. */
-const CONTEXT_LINES = 2
 
 /**
- * How many of the CONTEXT_LINES fit above the anchor with the anchor itself still whole in view.
- * The scroller is what the panel above leaves of the window: a tall picked recipe (materials with
- * their merchants) left it 142 px at 1280x860, and two lines over the sticky head pushed the next
- * recipe half below its bottom edge.
+ * The scroller's measures for the placement (shared/tradeskillPlacement.ts). The scroller is what the
+ * panel above leaves of the window: a tall picked recipe (materials with their merchants) left it 142 px
+ * at 1280x860, and two context lines over the sticky head pushed the next recipe below its bottom edge.
  */
-function contextLinesThatFit(el: HTMLElement): number {
-  const head = el.querySelector('thead')?.getBoundingClientRect().height ?? 0
-  const room = Math.floor((el.clientHeight - head - ROW_HEIGHT) / ROW_HEIGHT)
-  return Math.max(0, Math.min(CONTEXT_LINES, room))
+function boxOf(el: HTMLElement): ScrollerBox {
+  return { clientHeight: el.clientHeight, head: el.querySelector('thead')?.getBoundingClientRect().height ?? 0 }
 }
 
 const CHIP_SX = { height: 18, fontSize: 10 } as const
@@ -346,25 +342,48 @@ export interface RecipeTableProps {
   makeable: ReadonlyMap<string, number>
 }
 
+/** Sets the scroller's position and says so at once: the browser's own scroll event comes a frame
+ *  later (and far later in a hidden window), and until then the windowed slice is the old position's,
+ *  a blank table. Said now, the slice is redrawn before the paint. Returns the position it reads. */
+function scrollTo(el: HTMLElement, top: number): number {
+  el.scrollTop = top
+  el.dispatchEvent(new Event('scroll'))
+  return el.scrollTop
+}
+
 /**
  * Places the scroller: on the first ready paint where Back left it, else on the anchor line, and
  * again on the anchor whenever `resetKey` moves. A level that rises while the player crafts moves
- * the marks, never the scroll.
+ * the marks, never the scroll. An anchor placement is made again when the scroller is resized
+ * before the player scrolls it: the panels above can still be growing (tradeskillPlacement.ts).
  */
 function usePlacement(scrollRef: React.RefObject<HTMLDivElement | null>, p: RecipeTableProps): void {
   const placed = useRef<string | null>(null)
+  const standing = useRef<StandingPlacement | null>(null)
   const { anchorLine, resetKey, ready, restoreTop } = p
   useLayoutEffect(() => {
     const el = scrollRef.current
     if (el === null || !ready || placed.current === resetKey) return
     const first = placed.current === null
     placed.current = resetKey
-    el.scrollTop = first && restoreTop !== null ? restoreTop : Math.max(0, (anchorLine - contextLinesThatFit(el)) * ROW_HEIGHT)
-    // The browser's own scroll event comes a frame later (and far later in a hidden window), and
-    // until then the windowed slice is the old position's: a blank table. Said now, the slice
-    // is redrawn before the paint.
-    el.dispatchEvent(new Event('scroll'))
+    if (first && restoreTop !== null) {
+      standing.current = null
+      scrollTo(el, restoreTop)
+      return
+    }
+    standing.current = { line: anchorLine, top: scrollTo(el, anchorScrollTop(anchorLine, boxOf(el), ROW_HEIGHT)) }
   }, [scrollRef, anchorLine, resetKey, ready, restoreTop])
+  useEffect(() => {
+    const el = scrollRef.current
+    if (el === null || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(() => {
+      const top = reanchorTop(standing.current, el.scrollTop, boxOf(el), ROW_HEIGHT)
+      if (top === null) standing.current = null
+      else if (standing.current !== null) standing.current = { ...standing.current, top: scrollTo(el, top) }
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [scrollRef])
 }
 
 export function RecipeTable(p: RecipeTableProps): JSX.Element {
