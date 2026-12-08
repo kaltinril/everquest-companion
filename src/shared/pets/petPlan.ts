@@ -183,6 +183,17 @@ export function wornCandidates(rows: readonly PetWornRow[]): PetCandidate[] {
 
 const PAIRED: ReadonlySet<EquipSlot> = new Set<EquipSlot>(['EAR', 'WRIST', 'FINGER'])
 
+/**
+ * Pets never use the Range or Ammo slot: they do not shoot (Malkil, 2026-12-08: Best gear gave the
+ * pet Bow of the Underfoot +10 for Range on its stats, taking one of its few slots). The plan never
+ * fills either, the storage table and the wishlist leave items that fit only there out, and a bow
+ * the pet holds now is a Take out.
+ */
+const NO_PET_SLOTS: ReadonlySet<EquipSlot> = new Set<EquipSlot>(['RANGE', 'AMMO'])
+
+/** The wear slots a pet can use an item in: its own slots without Range and Ammo. */
+export const petSlots = (row: GearRow): EquipSlot[] => row.slots.filter((s) => !NO_PET_SLOTS.has(s))
+
 function slotFree(slot: EquipSlot, picks: readonly Placed[]): boolean {
   const used = picks.filter((p) => p.slot === slot).length
   if (used >= (PAIRED.has(slot) ? 2 : 1)) return false
@@ -223,6 +234,7 @@ const MIN_SWAP_SHARE = 0.01
 const loreEquipped = (row: GearRow): boolean => row.flags.some((f) => f.toLowerCase() === 'lore equipped')
 
 function canPlace(picks: readonly PetPick[], cand: PetCandidate, slot: EquipSlot): boolean {
+  if (NO_PET_SLOTS.has(slot)) return false
   const placed = placedOfPicks(picks)
   if (!slotFree(slot, placed)) return false
   if (loreEquipped(cand.row) && picks.some((p) => p.cand.row.key === cand.row.key)) return false
@@ -447,7 +459,7 @@ export function filterPetTable(rows: readonly PetTableRow[], slot: EquipSlot | '
     (r) =>
       r.use !== null &&
       (includeWorn || !r.cand.worn) &&
-      (slot === 'ALL' || r.cand.row.slots.includes(slot)) &&
+      (slot === 'ALL' ? petSlots(r.cand.row).length > 0 : petSlots(r.cand.row).includes(slot)) &&
       words.every((w) => r.hay.includes(w))
   )
 }
