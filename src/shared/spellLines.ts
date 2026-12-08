@@ -37,9 +37,9 @@ import { RANK_NUMERALS, RANK_TAIL_RE, rankOfNumeral, spellCanonKey } from './spe
  * The INVERSE of the numeral table — ordinal → the numeral EQ prints (`4` → `IV`).
  *
  * The ladder has ONE definition, `RANK_NUMERALS` in spellKey.ts (2026-11-30: this file kept its own
- * second table until then). Out of range answers the ordinal in digits: no source in this repo
- * states a rank above X, so the honest output for an eleventh is the number itself rather than an
- * invented `XI`.
+ * second table until then). It reaches XI since Rulers of Kunark's rank 11 (2026-12-08). Out of range
+ * answers the ordinal in digits: no source states a rank above XI, so the honest output for a twelfth
+ * is the number itself rather than an invented `XII`.
  */
 export function romanRank(rank: number): string {
   return Number.isInteger(rank) && rank >= 1 && rank <= RANK_NUMERALS.length ? RANK_NUMERALS[rank - 1] : String(rank)
@@ -49,7 +49,7 @@ export function romanRank(rank: number): string {
 export interface SpellRank {
   /** display name exactly as the log/DB spells it ("Mesmerization III", "Clarity"). */
   name: string
-  /** 1..10. A name with NO suffix is rank 1 — "Clarity" precedes "Clarity II". */
+  /** 1..11 (XI from Rulers of Kunark). A name with NO suffix is rank 1 — "Clarity" precedes "Clarity II". */
   rank: number
   /** false when the name carries no roman-numeral suffix (an implicit rank 1). */
   suffixed: boolean
