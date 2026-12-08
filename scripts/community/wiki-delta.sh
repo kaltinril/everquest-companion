@@ -43,7 +43,8 @@ repo=$(git rev-parse --show-toplevel) || die "not in a git checkout"
 cd "$repo"
 [ "$(git rev-parse --git-dir)" = ".git" ] || die "run this from the main clone, not a worktree"
 [ "$(git branch --show-current)" = "main_community" ] || die "main clone must be on main_community"
-[ -z "$(git status --porcelain)" ] || die "main clone is not clean: commit or revert first"
+# A dry run's own ledger line is the one change allowed here: the real run carries it over below.
+[ -z "$(git status --porcelain -- . ':!docs/community/wiki-usage/ledger.jsonl')" ] || die "main clone is not clean: commit or revert first"
 [ -d scripts/sources/cache/items ] && [ -d scripts/sources/cache/mobs ] || die "the item and mob caches are missing from this clone (DATA_REFRESH.md, caches)"
 
 # --- Node 24 ----------------------------------------------------------------------------------
