@@ -120,6 +120,15 @@ test('faction lines: adjusted by a number, or only which way', () => {
   assert.deepEqual(f('Your faction standing with Kerra Isle got worse.'), { faction: 'Kerra Isle', up: false })
   assert.deepEqual(f('Your faction standing with Kerra Isle could not possibly get any better.'), { faction: 'Kerra Isle', up: true })
   assert.equal(f('You can gain Heretics faction by killing Kobolds in The Warrens.'), undefined)
+  // as pages also write it (2026-12-08): no "standing", "standings", "gotten", "gets" (Blood Ink, Azraxs' Legacy)
+  assert.deepEqual(f('Your faction with [[Legion of Cabilis]] gets better.'), { faction: 'Legion of Cabilis', page: 'Legion of Cabilis', up: true })
+  assert.deepEqual(f('Your faction with Kaladim Citizens has gotten worse.'), { faction: 'Kaladim Citizens', up: false })
+  assert.deepEqual(f('Your faction standings with Heretics got better.'), { faction: 'Heretics', up: true })
+  assert.deepEqual(f('Your faction with Storm Guard has been adjusted by 5.'), { faction: 'Storm Guard', delta: 5, up: true })
+  assert.equal(f('Your faction should now be back to where it started.'), undefined)
+  // Blood Ink's walkthrough list of them is a faction block, not lines of steps
+  const blood = hinted(readFileSync(join(ROOT, 'scripts/sources/cache/quests/page-15381.wikitext'), 'utf8'))
+  assert.ok(blood.some((b) => b.k === 'factions' && b.rows.some((r) => r.faction === 'Legion of Cabilis')))
   // a list with any other line in it stays a list
   const mixed = hinted(['* Your faction standing with [[Heretics]] has been adjusted by 100.', '* Then go see Luxio.'].join('\n'))
   assert.equal(mixed[0]?.k, 'list')

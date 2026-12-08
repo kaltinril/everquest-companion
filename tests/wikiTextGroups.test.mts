@@ -195,3 +195,18 @@ test("the checkbox marks: kept through the first pass (and a second), never draw
 function checklistLinesOf(l: WikiList): { s: string }[] {
   return l.items.flatMap((it) => [...it.runs, ...it.sub.flatMap(checklistLinesOf)])
 }
+
+test('an unclosed checkbox list that holds no list when its section ends runs on to the page end, as the wiki draws it (Necromancer Skullcap Quests, Totemic Armor Quests)', () => {
+  // opened over a paragraph in "Necromancer 1st Rank" (page-15188); at the end of the lead (page-15101)
+  const necro = questGuideBlocks(page(15188))
+  assert.ok(checklistSections(necro).has('Necromancer 3rd Rank'))
+  assert.ok(checklistSections(necro).has('Necromancer 8th Rank'))
+  assert.equal(questGuideCheckRows(necro).size, 22)
+  const totem = questGuideBlocks(page(15101))
+  assert.deepEqual([...checklistSections(totem)], ["Vrynn's Quests", "Kyralynn's Quests", 'Quest Drops and Zone Guide'])
+  // one that has marked a list still ends with its section (the unclosed-list rule of before)
+  const ends = plain('== A ==\n{{CheckboxList}}\n* one\n== B ==\n* two')
+  assert.deepEqual(ends.filter((x) => x.k === 'list').map((x) => x.k === 'list' && x.check === true), [true, false])
+  const runs = plain('== A ==\n{{CheckboxList}}\nwords only\n== B ==\n* two\n== C ==\n* three')
+  assert.deepEqual(runs.filter((x) => x.k === 'list').map((x) => x.k === 'list' && x.check === true), [true, true])
+})
