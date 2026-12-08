@@ -23,6 +23,7 @@ import { useGraphMarks } from './questMarksUi'
 import { QuestRowMarks } from './QuestNodeMarks'
 import { zoneBandFor } from './questPlaces'
 import { PlanDotRow } from './QuestStepsParts'
+import { QUEST_GUIDE_FOCUS_SX, useQuestGuideRing } from './questGuideFocus'
 import { bandText } from './questUi'
 
 export interface QuestStepListProps {
@@ -68,8 +69,9 @@ const DIM_ROW = { '& .ql-t': { color: QUEST_DIM_TEXT.title }, '& .ql-s': { color
 function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number | string; children: ReactNode }): JSX.Element {
   const marks = p.marks.get(n.key) ?? NO_MARKS
   const stripe = marks.danger !== undefined ? `3px dashed ${p.m.danger}` : caredHurts(marks).length > 0 ? `3px solid ${p.m.hurts}` : undefined
+  const ring = useQuestGuideRing<HTMLDivElement>(n.key)
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, pl }}>
+    <Box ref={ring.ref} data-guide-focus={ring.rung ? 'true' : undefined} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, pl, ...(ring.rung ? QUEST_GUIDE_FOCUS_SX : {}) }}>
       <Box sx={{ width: QUEST_DONE_BOX, flex: 'none', display: 'flex' }}>
         <QuestDoneCheck node={n} color={p.m.done} />
       </Box>

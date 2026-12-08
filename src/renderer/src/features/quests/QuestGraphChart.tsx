@@ -22,6 +22,7 @@ import { QuestGraphNodeBox } from './QuestGraphNode'
 import { useQuestMarkColors } from './questMarkColors'
 import { useGraphMarks } from './questMarksUi'
 import { useQuestPanelView } from './questPanelContext'
+import { useQuestGuideFocusKey } from './questGuideFocus'
 
 export interface QuestGraphChartProps {
   graph: QuestGraph
@@ -147,7 +148,9 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
   const panel = useQuestPanelView()
   const marks = useGraphMarks(graph)
   const markColors = useQuestMarkColors()
-  useKeepInView(pane, lay, panel.nodeKey, panel.room)
+  // the step a Wiki guide Checklist line rang (questGuideFocus.ts), when no step panel is open
+  const guideKey = useQuestGuideFocusKey()
+  useKeepInView(pane, lay, panel.nodeKey ?? guideKey, panel.room)
   // with the panel open on the right, room so the last column can scroll clear of it (its width as dragged)
   const room = panel.open && panel.room > 0 && lay.width > width - panel.room ? panel.room : 0
   return (

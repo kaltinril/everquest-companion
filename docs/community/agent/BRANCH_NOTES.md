@@ -3092,6 +3092,24 @@ Laws
   `tests/questGuide.test.mts`, e2e `questWikiGuideSteps.mts` (the link, the panel beside the graph, the credit above,
   a quest link and Back, Esc); the shown name and the scroll card: e2e `questShownNameSteps.mts`. Trap: `quests.e2e.mts` with `EQ_E2E_SHOTS` set hit the
   runner's 300 s cap (2026-12-05, other work on the PC); without it the spec took 56 s.
+  FORMATTED, LINKED, TICKED (owner 2026-12-07: "it's just a wall of text, steps aren't checked off and greyed out when
+  they are done, links are not obvious, it's all just white text"; branch `wiki-guide-format`). HINTS are a second pure
+  pass over the blocks, `shared/wikiText/wikiTextHints.ts wikiTextHinted` (the screen calls it; `wikiTextBlocks` and
+  the shipped text are unchanged, so `wikiTextSource` stays idempotent): `say` lines (speaker cut out of the runs),
+  `quote` (an indented line of 60+ characters that is not speech), `game` ("You gain experience", "You receive"),
+  `factions` blocks (a list or paragraph of "Your faction standing with X has been adjusted by N"), `loc` runs (only
+  bracketed "(y, x[, z])" or numbers after "located at" / "loc": never a bare pair), `warn` on bold stretches that warn
+  or shout. `wikiTextSections` cuts at the top heading level for the folds. `lib/WikiTextView.tsx` draws them
+  (`renderLoc`, `renderFaction`, `itemMark`, `fold` props); a link `renderLink` claims wears the link colour, any other
+  is a dotted wiki name with its title on hover. LINKS: `shared/quests/questGuideLinks.ts` (quest, item, NPC: quest
+  NPCs then the mob catalog by page, zone; page then words, case folded). CHECKS: `shared/quests/questGuideChecklist.ts`
+  ties Checklist lines (rules in its header: own line / folded note, kill, give, faction, getting an item) to graph
+  nodes, done = `questNodeFinished`; measured 2026-12-07: Torrid 29/34, Magician Epic 36/36, Fiery 12/17, every quest
+  1269/1754 (72%). A click rings the step (`features/quests/questGuideFocus.ts`, a module store, cleared when the guide
+  unmounts; graph node box and list row wear `QUEST_GUIDE_FOCUS_SX`, the graph's keep-in-view follows it) because
+  opening the step's panel would replace the guide. Folds: Reward and Checklist open, the rest folded when the page has
+  a Checklist. Tests: `wikiTextHints`, `questGuideLinks`, `questGuideChecklist`; e2e `questWikiGuideSteps` (folds, a
+  check's click rings a node, chips).
 
 Traps
 - The quest tab's tests are `tests/quests*.test.mts`; `tests/questSearch.test.mts` and
