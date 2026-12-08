@@ -471,6 +471,17 @@ where one exists.
   unchanged, because the default pack labels the same doors `portal_to_...` (portal, two-way) and the
   union already held them; what changed is the kind (the travel card's "boats and portals" list and the
   World map's dashed links now show them) and the reverse of the `(portal` labels.
+- Minimap (2026-12-07, the Faction Planner card; `maps/MapMiniMap.tsx`, `factions/FactionPlannerMap.tsx`): a fixed
+  whole-zone map built ONLY from the Maps tab's pieces: `useMapData` (same pack prefs; it takes the module's one held
+  load, so the Maps tab may re-ask its zone once), `MapCanvas` fed a `fit` view (the Map pins overlay's trick),
+  `MapPointsLayer` over `labelLayout.connectionPoints` (its `vp` prop is a Pick for this), `floorSlice.mapFloorBands`
+  (the Maps tab's stepper uses the same call, so both count a zone's levels alike) and `project`. Pins are the ones
+  "Show on map" rings: `pinTarget` for a mob, `questNpcPin` for a turn-in NPC, drawn from `mobPins`. No pin, no map
+  file, or no load yet: it renders nothing, and the card's aside column collapses (`:empty`). The pin's level is a
+  GUESS (`floorSlice.pinBand`: a stated z takes `bandOfZ`; else the band with the most drawn segments within 25 units,
+  else the nearest segment's band; `commonBand` over several spawns) and the note under the map says so. Measured on
+  the owner's default pack: Runnyeye 12 bands, the goblin warlord on level 9; Misty Thicket also 12 (terrain), so an
+  outdoor zone gets dots and dimmed terrain too, because the slicer has no outdoor rule.
 
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 

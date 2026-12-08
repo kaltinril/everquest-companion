@@ -55,7 +55,7 @@ import { useModule } from '../../lib/useModule'
 import MapBody, { useSearchJump } from './MapBody'
 import { useZonePane } from './useMapPane'
 import { DEFAULT_LAYERS, type LayerMask } from './mapGeometry'
-import { floorBands } from './floorSlice'
+import { mapFloorBands } from './floorSlice'
 import { useMapViewport } from './useMapViewport'
 import MapToolbar from './MapToolbar'
 import { zoneLabel } from './zoneOptions'
@@ -407,10 +407,7 @@ function MapTab({
   // THE FLOORS. `zLevels` is the raw distinct set (measured: 10,694 values in the default set's
   // crystallos.txt), so it is clustered once per loaded map and stepped through by hand — there
   // is no character z to auto-select with, and pretending otherwise would be law 1's exact sin.
-  const bands = useMemo(
-    () => (data ? floorBands(data.zLevels, data.heightHint ? { hint: data.heightHint } : {}) : []),
-    [data]
-  )
+  const bands = useMemo(() => (data ? mapFloorBands(data) : []), [data])
   const [floor, setFloor] = useState<number | null>(null)
   // A new zone starts on All levels — a floor index means nothing across two different maps. The
   // same holds for a different map pack of the same zone, whose geometry can cluster into fewer

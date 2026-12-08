@@ -36,6 +36,7 @@ import { useRouteGraph } from '../quests/questGraphHooks'
 import { useQuestTabProgress } from '../quests/questProgressSeam'
 import { boughtOf, heldOf } from '../quests/QuestToMaxBox'
 import FactionPlannerCard from './FactionPlannerCard'
+import { PlannerMobMap, PlannerNpcMap } from './FactionPlannerMap'
 import FactionPlannerPick from './FactionPlannerPick'
 import type { RowDerived } from './factionDerive'
 import { factionWorkIndex, type FactionQuestRef } from './factionQuests'
@@ -128,6 +129,11 @@ function perNote(sides: readonly PlanSide[], faction: string, logged: ToMaxInput
   return toMaxPerNote({ per: side.each, perFrom: side.fromLog === true ? 'log' : 'page', ...(logged === undefined ? {} : { loggedAt: logged.ts }) }, questConWhen)
 }
 
+/** The minimap's "Show on map ›" door, when the router handed one over. */
+function mapAt(doors: PlannerDoors): Pick<QuestDoors, 'onOpenMapAt'> {
+  return doors.onOpenMapAt === undefined ? {} : { onOpenMapAt: doors.onOpenMapAt }
+}
+
 type BodyProps = Pick<PlannerPageProps, 'target' | 'rows' | 'raise' | 'doors'>
 
 function QuestPlanner({ target, rows, doors }: Omit<BodyProps, 'raise'>): JSX.Element {
@@ -158,6 +164,7 @@ function QuestPlanner({ target, rows, doors }: Omit<BodyProps, 'raise'>): JSX.El
           faction={target.faction}
           left={(n) => <BuyBox turnIn={turnIn} count={n} evidence={prog.evidence} />}
           note={note}
+          aside={<PlannerNpcMap npc={turnIn.npc} info={turnIn.npc === undefined ? undefined : data.npcs[turnIn.npc]} {...mapAt(doors)} />}
         />
       )}
       <Typography sx={{ ...small, mt: 2.5, mb: 0.5 }}>The quest&apos;s own page, as on the Quests tab</Typography>
@@ -208,6 +215,7 @@ function MobPlanner({ target, rows, raise, doors }: BodyProps): JSX.Element {
           faction={target.faction}
           left={(n) => <KillBox count={n} mob={target.name} killed={killed} />}
           note="Counts the change the mob's wiki page states (a range: its smaller change)."
+          aside={<PlannerMobMap entry={entry} {...mapAt(doors)} />}
         />
       )}
       <Typography sx={{ ...small, mt: 2.5, mb: 0.5 }}>The mob&apos;s own page, as on the Mobs tab</Typography>
