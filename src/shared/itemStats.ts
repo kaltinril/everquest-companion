@@ -513,8 +513,11 @@ export const EFFECT_LABEL: Record<ItemEffectKind, string> = {
 export const ITEM_MERGE_MAX_TIER = 10
 
 /** What the tier row says where merge exp cannot buy the next tier. The 2026-12-08 notes: "Completing Kunark
- *  raids provides the ingredient needed to cross the +11 threshold" (the ingredient's name is not stated). */
-export const RAID_ITEM_TIER_TEXT = 'needs the Kunark raid ingredient'
+ *  raids provides the ingredient needed to cross the +11 threshold" (the notes do not name it). The client's
+ *  message table names it: `eqstr_us.txt` 15534 ", further upgrades require a beyond potential mote." and
+ *  15535 ", the item needs to be further upgraded before it can be combined with this powerful mote." (read
+ *  2026-12-08, the Kunark client; docs/community/plans/2026-12-08-patch-check.md). Unconfirmed by a log line. */
+export const RAID_ITEM_TIER_TEXT = 'needs a Beyond Potential Mote (Kunark raids)'
 
 /** Exp needed to go from `tier` to `tier + 1` (the "x / y" denominator). null from +10: no exp buys it. */
 export function expToNextTier(tier: number): number | null {
@@ -579,7 +582,7 @@ export const EXALTATION_SLOT_TYPES: ExaltationSlotType[] = [
   { type: 'Click', unlocksAt: 2, what: 'A Click Effect moved from another item' },
   { type: 'Worn', unlocksAt: 3, what: 'A passive Worn Effect moved from another item' },
   { type: 'Proc', unlocksAt: 4, what: 'A Proc Effect moved from another item' },
-  { type: 'Amplification', unlocksAt: 11, what: 'Created at +11 (the Kunark raid ingredient): adds heroic stats' }
+  { type: 'Amplification', unlocksAt: 11, what: 'Created at +11 (a Beyond Potential Mote from Kunark raids): adds heroic stats' }
 ]
 
 /** Which socket types an item of this level has unlocked. */
