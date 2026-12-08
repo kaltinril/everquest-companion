@@ -229,6 +229,9 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   Mana and End qualify the synthetic SV Void (Bloodsoaked shows Void 1 with only those). A RANGE bow
   gains Accuracy (Windstriker +10: +25%, its page states none). Weight at a whole tier is exact
   decimal arithmetic (Windstriker +10 reads 0.4 from 4.0; the double artifact said 0.5).
+  From Kunark (2026-12-08) the app ROUNDS a stat over ten instead (`scalePrimary`, behind the flag): the
+  patch fixed windows "showing upgraded stats one point low", which these were. NOT measured yet: a
+  post-launch window settles rounding against a ceiling (plans/2026-12-08-patch-check.md Q3).
 - **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
   Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the

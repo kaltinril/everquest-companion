@@ -499,11 +499,15 @@ Left on purpose (owner ruling 2026-12-01): each needs a line or data only the li
 - New from the 12-08 notes (details and what to look for in
   [2026-12-08-patch-check.md](2026-12-08-patch-check.md)):
   - Aliases: does an alias write its own `eqlog_<Alias>_<server>.txt`, and under which name are the
-    `/outputfile` exports and `UI_*.ini` written? Owner question Q1 there (merge aliases into one
-    character).
-  - Item windows: the "upgraded stats one point low" fix. Capture Bloodsoaked Gauntlets +1 (0/2) and
-    Pyrosilk Robe +5 (0/32) again, plus one base whose exact value ends below .5, to fix the +N rounding
-    (`itemUpgrade.ts`); a window with a mote in the merge slot (the new preview); one bane-damage item.
+    `/outputfile` exports and `UI_*.ini` written? Q1 answered 2026-12-07: aliases are one character
+    ("Yes but we don't know how that will show up in the games filenames and logs"), so the design
+    (linking, the name shown) is made from these launch-day logs and file names.
+  - Item windows: the "upgraded stats one point low" fix. From launch the app rounds a stat over ten
+    (branch `kunark-stat-rounding`, Q3). Capture Bloodsoaked Gauntlets +1 (0/2) and Pyrosilk Robe +5
+    (0/32) again (expected AC 19, Mana/End 105; AC and INT 20), plus one base whose exact value ends below
+    .5 (Bloodsoaked AC at +2 0/4 is 20.4: 20 confirms rounding, 21 means a ceiling) and one weapon's DMG
+    at a .5 (Thelvorn at 2 3/4 is 25.5: 25 keeps DMG's floor, 26 means DMG rounds too); a window with a
+    mote in the merge slot (the new preview); one bane-damage item.
   - Plane of Hate crawl: its first finished run sets the new count (built: learned again from launch);
     note any other crawl whose finishing count moves (each zone now sets its own percentage).
   - A spell-blocked line with ranks (does the rank fold?), a Quick Buff with several pets and a grouped

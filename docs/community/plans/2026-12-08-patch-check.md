@@ -226,23 +226,43 @@ no code reads or advises listing items. So none of these facts has a place that 
   loadout labels kept per name), as in the design above? If so: link them automatically when two logs
   on one server are both written after launch (EQL allows one character per server), offer the link
   for the player to confirm, or only by hand in Preferences? Which name should the app show?
+  **Answered (owner, 2026-12-07):** "Yes but we don't know how that will show up in the games filenames
+  and logs". Aliases will be treated as one character; the design (linking, the name shown) waits for the
+  launch-day logs and file names (on the readiness plan's launch-day list).
 - **Q2. Launch hour.** The notes give 11am PT (19:00 UTC) on Dec 8; the Kunark flag flips at local
   midnight on Dec 8. Keep midnight, or move `KUNARK_LAUNCH` to 11:00 PT? (Moving it changes the level
   cap, +11, the era auto-tick, the Auction House note and every rule here at once; the engine's
   log-line date switch would also need the hour.)
+  **Answered (owner, 2026-12-07):** keep local midnight Dec 8: "flip it at midnight local time, if they
+  have added features for a few hours who cares".
 - **Q3. Item stat rounding.** The patch says the item window showed upgraded stats one point low. The
   app's +N stat rule was fitted to those windows, so it is probably one low on some stats (primary
   stats over 10, weapon damage) for the gear table, BiS and compare too. Once a few post-launch +N
   windows are read, should the corrected rule apply to every date (the server likely always had the
   higher number) or only from launch?
+  **Answered (owner, 2026-12-07):** "I mean it goes into affect when kunark comes out. I'm just trying to
+  make it so users you forget to update still get the correct data post patch date. Make sense? But not
+  incorrect data today". BUILT on branch `kunark-stat-rounding` (not merged): from `KUNARK_LAUNCH` a
+  primary stat over ten rounds where it floored (`itemUpgrade.ts scalePrimary`, the one gate, pre-launch
+  branch "remove with the flag"); every window the floor was read off is one point low or exact under it
+  (Bloodsoaked 104.5 -> 105, AC 18.7 -> 19; Pyrosilk 19.5 -> 20; Thelvorn WIS 19.125 stays 19). A +N
+  window is worked back with the same rule. Still open, for a post-launch window: a ceiling fits the old
+  windows too (Bloodsoaked AC at +2, 17 -> 20.4: 20 is rounding, 21 a ceiling), and DMG and Backstab may
+  have been fixed as well (Thelvorn DMG at 2 3/4, 20 -> 25.5: 25 is the floor kept, 26 rounding).
 - **Q4. Dungeon crawl counts.** Only Plane of Hate is learned again from launch (the one crawl the notes
   say changed). The notes also say each zone now sets its own percentage. Keep the other crawls' learned
   counts until a post-launch run shows a different one, or relearn every crawl from launch ("? (learning)"
   everywhere until each is run once)?
+  **Decided (coordinator, 2026-12-07):** the other crawls keep their learned counts; only Plane of Hate is
+  learned again from launch.
 - **Q5. One-point tolerance in the page compare (rules 19).** From launch, a +N window whose worked-back
   number is exactly one above the wiki page's is not flagged as an "Update page" difference (to avoid
   wrong wiki edits from the old rounding). That narrows the 2026-12-06 AH1 compare row for +N windows
   until the rule is re-measured. Keep it?
+  **Decided (coordinator, 2026-12-07):** kept until re-measured, or changed by the Q3 work. Changed on
+  `kunark-stat-rounding`: with the rule corrected, a one-point gap is forgiven only on a number the other
+  reading (a ceiling over ten; DMG and Backstab rounding) would take back to the page's own, and the
+  window names those numbers. Every other gap is a difference again.
 - **Q6. Higher-spell upgrades in the mote ranking.** The Spell upgrades tab now lists, from launch, spells above your level that an upgrade makes usable now, in their own section, cheapest first. The tab's main table ranks the next tier of spells you hold by how much of its own damage or healing it adds per mote; unlocking a spell has no such figure, so it is not mixed into that ranking. Keep it a separate list, or should unlock-now upgrades be ranked against ordinary upgrades (which needs a new scoring rule, for example a fixed bonus for a new spell, or its damage per mote against the spell it would replace)?
 
 ## Status
