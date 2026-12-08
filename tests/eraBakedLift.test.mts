@@ -25,6 +25,7 @@ import { questConfirmedDrops, questListedDrops } from '../src/shared/quests/ques
 import { questItemSourceGroups } from '../src/shared/quests/questPageView'
 import { questRankRows, questRowOutOfEra } from '../src/shared/quests/questSourceEra'
 import type { ExpansionId } from '../src/shared/expansions'
+import { capPerEra } from '../scripts/sources/questItemPack'
 import type { MobEntry } from '../src/shared/mobTypes'
 import type { QuestItemInfo } from '../src/shared/quests/types'
 
@@ -159,4 +160,26 @@ test('soleDroppers: a Kunark mob that alone drops a piece counts once Kunark is 
     assert.equal(set.has('kunark lord'), true)
     assert.equal(set.has('velious lord'), false)
   })
+})
+
+test('the pack cut is per era: Amber keeps its Kunark dropper behind five classic ones, and it leads after launch', () => {
+  // Before 2026-12-08 the flat cut kept Amber's five classic droppers and dropped A Skulking Brute (Kunark, both
+  // witnesses), ranked last only because the build era is classic.
+  const info = hydrateQuestPack(REAL).items.Amber
+  assert.ok(info)
+  const brute = info.sources.find((r) => r.from === 'A Skulking Brute')
+  assert.deepEqual([brute?.outOfEra, brute?.eraTag, brute?.witness], [true, 'Kunark', 'both'])
+  assert.equal(info.sources.filter((r) => r.kind === 'dropped' && r.outOfEra !== true).length, 5, 'the classic quota is full')
+  assert.ok(brute !== undefined && questRowOutOfEra(brute), 'out on TEST_DAY')
+  launched(() => {
+    assert.ok(!questRowOutOfEra(brute))
+    assert.ok(questListedDrops(info).some((r) => r.from === 'A Skulking Brute'), 'in the Dropped by list')
+    assert.ok(questConfirmedDrops(info)?.some((r) => r.from === 'A Skulking Brute'), 'a headline candidate')
+  })
+})
+
+test('capPerEra: each era (in, each banner) gets its own quota, in the ranked order', () => {
+  const r = (from: string, eraTag?: string) => (eraTag === undefined ? { from } : { from, outOfEra: true as const, eraTag })
+  const rows = [r('c1'), r('c2'), r('c3'), r('k1', 'Kunark'), r('v1', 'Velious'), r('k2', 'Kunark'), r('k3', 'Kunark')]
+  assert.deepEqual(capPerEra(rows, 2).map((x) => x.from), ['c1', 'c2', 'k1', 'v1', 'k2'])
 })

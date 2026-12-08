@@ -5,8 +5,8 @@
  * combine in, and the ingredients of those items' recipes, one level down.
  *
  * The sources, in the contract's fixed order (QUEST_ITEM_SOURCE_ORDER), at most MAX_ROWS rows a
- * kind (REWARD_ROWS for an item that is only a reward); `counts` holds a kind's real total where
- * rows were left out:
+ * kind and era (REWARD_ROWS for an item that is only a reward; `capPerEra`); `counts` holds a kind's
+ * real total where rows were left out:
  *
  *   dropped      the mob catalog's loot lists and the item page's `|dropsfrom`, as one list
  *                (src/shared/itemSources.ts `mergeItemSources`); in-era mobs first
@@ -340,13 +340,30 @@ function claimedRecord(l: Lookups, name: string): { rec?: ItemRecord; loose: str
   return { rec: fix, loose: fix?.page ?? fix?.name ?? claimed }
 }
 
-/** The rows, at most `cap` a kind in the fixed order, and a kind's real total where rows were left out. */
+/**
+ * At most `cap` rows OF EACH ERA, in the ranked order: the in-era rows, and each banner's flagged rows (`eraTag`), get a
+ * `cap` of their own. The build ranks a flagged row last because its era is the BUILD's (classic), so one flat cut
+ * dropped the droppers a later release lifts at runtime (2026-12-08, Kunark launch: a Kunark mob behind five classic
+ * ones was never in the pack). A flagged row with no banner can never lift and shares one quota.
+ */
+export function capPerEra<T extends Pick<QuestItemSourceRow, 'outOfEra' | 'eraTag'>>(rows: readonly T[], cap: number): T[] {
+  const taken = new Map<string, number>()
+  return rows.filter((r) => {
+    const era = r.outOfEra === true ? `out:${r.eraTag ?? ''}` : 'in'
+    const n = taken.get(era) ?? 0
+    taken.set(era, n + 1)
+    return n < cap
+  })
+}
+
+/** The rows, at most `cap` a kind and era in the fixed order (`capPerEra`), and a kind's real total where rows were left out. */
 function sourcesOf(byKind: Record<QuestItemSourceKind, Rows>, cap: number): QuestItemInfo {
   const info: QuestItemInfo = { sources: [] }
   const counts: Partial<Record<QuestItemSourceKind, number>> = {}
   for (const kind of QUEST_ITEM_SOURCE_ORDER) {
-    info.sources.push(...byKind[kind].slice(0, cap))
-    if (byKind[kind].length > cap) counts[kind] = byKind[kind].length
+    const kept = capPerEra(byKind[kind], cap)
+    info.sources.push(...kept)
+    if (byKind[kind].length > kept.length) counts[kind] = byKind[kind].length
   }
   if (Object.keys(counts).length > 0) info.counts = counts
   return info

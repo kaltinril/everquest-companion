@@ -25,7 +25,7 @@ where one exists.
   `quests/questSourceEra.ts questRowOutOfEra` (questItems.json rows: `eraTag` packed at tuple slot 8),
   `soleDroppers` over `mobOutOfEra`. The pack keeps its build-era order; a reader that lists rows
   re-ranks with `questRankRows` (the builder passes the raw flag). A cache over any of these keys on
-  `eraVersion()` (`gearSupply.ts`, `zoneLootPack.ts`). The pack's per-kind cap (`MAX_ROWS`) cuts at the build era: a Kunark dropper behind 5 classic ones is not in the pack.
+  `eraVersion()` (`gearSupply.ts`, `zoneLootPack.ts`). The pack's row cap is per kind AND era (`questItemPack.ts capPerEra`: `MAX_ROWS` in-era rows plus `MAX_ROWS` per banner), so a dropper the build ranks last for its era is still packed (Amber's A Skulking Brute).
 - Unit tests stand on `TEST_DAY` (2026-11-28) under node's test runner, so they read classic. A
   test about the flip calls `setEraClock(() => day)` and restores with `setEraClock(null)`; one that
   sets prefs restores `setExpansionPrefs({ excluded: [] })`. e2e and the app read the real clock.
