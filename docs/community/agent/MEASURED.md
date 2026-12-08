@@ -233,7 +233,10 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   curve:** `floor(base + base * log2(totalProgression) / 10)` (`scalePrimary`, from launch). Seahorse
   Scale Cloak +3 SV Cold 35 -> 45 (45.5; not rounded); Bloodsoaked Gauntlets +8 at 79/256 AC 31, HP 239,
   Mana/End 174 (the straight line says HP 238, Mana/End 173: the fixed "one point low"). Not measured:
-  DMG and Backstab between tiers; a stated SV Void (Blood's Unity +10 reads 40, its page +25).
+  DMG and Backstab between tiers (the line's floor is wrong: Blood's Unity +5 at 13/32 DMG 11 -> 17).
+  A stated SV Void is base + tier after the patch (Blood's Unity 30, 35 at +5, 40 at +10; `flat` from
+  launch). The window's Dmg Bon is the item's own number (two 1H weapons read 10 and 13), and its Ratio has
+  up to three decimals (32/28 reads 1.143).
 - **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
   Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the

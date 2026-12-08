@@ -499,9 +499,9 @@ test('SEAHORSE SCALE CLOAK +3 AT 0/8 AFTER THE PATCH: A WHOLE TIER STILL FLOORS 
 
 test("BLOOD'S UNITY +10 AFTER THE PATCH: DMG, DMG BON, RATIO, ACCURACY AND EVERY 15 AS THE RULES GIVE THEM", () => {
   // Accuracy +25%, Base Dmg 22, Delay 20, Dmg Bon 10, Ratio 1.1, every attribute and save 30, Weight 0.5.
-  // NOT ASSERTED: the window's SV Void 40. The page states SV VOID +25, which the rule takes to 50; no
-  // rounding gives 40 (plans/2026-12-08-patch-check.md Q3: a window of this item at another tier settles it).
+  // SV Void 40: +1 a tier from the game's base 30 (the next test); the page's +25 is a wiki gap and reads 35.
   const s = afterPatch(() => scaleStatBlock(BLOODS_UNITY, at(10)))
+  assert.equal(statOf(s, 'SV VOID'), '+35', "the page's 25, +10: the page is five short of the game's 30")
   assert.equal(s.dmg, 22)
   assert.equal(s.dmgBonus, 10)
   assert.equal(s.atkDelay, 20)
@@ -522,4 +522,54 @@ test('TORRID CORRUPTOR (+0, A QUEST REWARD): THE PAGE MATCHES THE WINDOW BUT FOR
   assert.deepEqual(['SV MAGIC', 'SV FIRE', 'SV COLD', 'SV DISEASE', 'SV POISON'].map((k) => statOf(s, k)), ['+5', '+5', '+5', '+5', '+5'])
   assert.equal(s.weight, '0.1')
   assert.equal(s.dmgBonus, 20)
+})
+
+// ---- the owner's answers, 2026-12-08 (after the patch): Blood's Unity at +0 and +5, Bloodmoon +8 ----------
+// Blood's Unity at +0 reads SV Void 30 (its page says 25: a wiki gap), so its block here carries the game's 30.
+
+const BLOODS_UNITY_GAME = parseStatsBlock(
+  'Lore Equipped, No Trade\n\nSlot: PRIMARY\n\nSkill: 1H Slashing Atk Delay: 20\n\nDMG: 11\n\nDmg Bon: 10\n\n' +
+    'STR: +15 STA: +15 AGI: +15 DEX: +15 WIS: +15 INT: +15 CHA: +15\n\n' +
+    'SV MAGIC: +15 SV FIRE: +15 SV COLD: +15 SV DISEASE: +15 SV POISON: +15 SV VOID: +30\n\nSize: MEDIUM WT: 5.0\n\nClass: WAR PAL RNG SHD ROG\n\nRace: ALL'
+)
+const SEVEN = ['STR', 'STA', 'INT', 'WIS', 'AGI', 'DEX', 'CHA', 'SV MAGIC', 'SV FIRE', 'SV COLD', 'SV DISEASE', 'SV POISON']
+
+test("A STATED SV VOID IS +1 A TIER FROM KUNARK: BLOOD'S UNITY 30 AT +0, 35 AT +5 (13/32), 40 AT +10", () => {
+  assert.equal(afterPatch(() => upgradeStatClass('SV VOID')), 'flat')
+  const voidAt = (s: ItemUpgradeState): string | undefined => afterPatch(() => statOf(scaleStatBlock(BLOODS_UNITY_GAME, s), 'SV VOID'))
+  assert.deepEqual([voidAt(at(0)), voidAt(at(5, 13)), voidAt(at(10))], ['+30', '+35', '+40'])
+  // Before launch it stays a primary stat (no window before the patch measured one): 46 and 60.
+  assert.equal(upgradeStatClass('SV VOID'), 'primary')
+  assert.deepEqual([at(5, 13), at(10)].map((s) => statOf(scaleStatBlock(BLOODS_UNITY_GAME, s), 'SV VOID')), ['+46', '+60'])
+})
+
+test("BLOOD'S UNITY +0 AND +5 AT 13/32 AFTER THE PATCH: EVERY NUMBER BUT +5'S BASE DMG", () => {
+  // +0: Base Dmg 11, Delay 20, Dmg Bon 10, Ratio 0.55, every 15, Void 30, Weight 5.0, no Accuracy line.
+  const zero = afterPatch(() => scaleStatBlock(BLOODS_UNITY_GAME, at(0)))
+  assert.equal(zero.dmg, 11)
+  assert.equal(damageRatio(zero.dmg!, zero.atkDelay!), 0.55)
+  for (const k of SEVEN) assert.equal(statOf(zero, k), '+15', k)
+  assert.equal(zero.stats.some((st) => st.key === 'Accuracy'), false)
+  assert.equal(zero.weight, '5.0')
+  // +5 at 13/32: Accuracy +13.7%, Dmg Bon 10, every 23, Void 35, Weight 2.6.
+  // NOT ASSERTED: Base Dmg 17 (Ratio 0.85). The app's DMG rule, the floor on the straight line, says 16
+  // (11 * 5.406 / 10 = 5.95); the merge curve's floor (6.04) and rounding (6) both say 17, and no window
+  // yet tells those two apart (plans/2026-12-08-patch-check.md Q3).
+  const five = afterPatch(() => scaleStatBlock(BLOODS_UNITY_GAME, at(5, 13)))
+  assert.deepEqual(five.stats.find((st) => st.key === 'Accuracy'), { key: 'Accuracy', value: '+13.7%' })
+  assert.equal(five.dmgBonus, 10)
+  for (const k of SEVEN) assert.equal(statOf(five, k), '+23', k)
+  assert.equal(five.weight, '2.6')
+})
+
+test('BLOODMOON +8 AT 7/256 AFTER THE PATCH: DMG 32, STR 18, ACCURACY 20%, WEIGHT 0.9, NO VOID (ONE TRIGGER STAT)', () => {
+  // Page: DMG 18, Atk Delay 28, STR +10, WT 3.0. The window's Dmg Bon 13 is not on the page (a wiki gap).
+  const bloodmoon = parseStatsBlock('Lore Equipped, No Trade, Placeable\n\nSlot: PRIMARY\n\nSkill: 1H Slashing Atk Delay: 28\n\nDMG: 18\n\nSTR: +10\n\nSize: MEDIUM WT: 3.0\n\nClass: SHD\n\nRace: ALL')
+  const s = afterPatch(() => scaleStatBlock(bloodmoon, at(8, 7)))
+  assert.equal(s.dmg, 32)
+  assert.equal(s.atkDelay, 28)
+  assert.equal(statOf(s, 'STR'), '+18')
+  assert.deepEqual(s.stats.find((st) => st.key === 'Accuracy'), { key: 'Accuracy', value: '+20%' })
+  assert.equal(s.weight, '0.9')
+  assert.equal(statOf(s, 'SV VOID'), undefined)
 })

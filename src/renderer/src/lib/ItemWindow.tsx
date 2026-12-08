@@ -329,6 +329,9 @@ function combatRows(block?: ItemStatBlock): [string, string][] {
   return right
 }
 
+/** The ratio as the game window prints it (2026-12-08 windows): up to three decimals, no trailing zeros (32/28 `1.143`, 17/20 `0.85`, 22/20 `1.1`). */
+const ratioText = (ratio: number): string => String(Number(ratio.toFixed(3)))
+
 /** Stat grid: physical | combat, with the damage ratio (red) closing the combat column. */
 function StatGrid({ block, compact }: { block?: ItemStatBlock; compact?: boolean }): JSX.Element | null {
   const left = physicalRows(block)
@@ -355,7 +358,7 @@ function StatGrid({ block, compact }: { block?: ItemStatBlock; compact?: boolean
           <Row key={l} label={l} value={v} compact={compact} />
         ))}
         {ratio !== undefined && (
-          <Row label="Ratio" value={ratio.toFixed(1)} color={EQ_ITEM_COLORS.ratio} compact={compact} />
+          <Row label="Ratio" value={ratioText(ratio)} color={EQ_ITEM_COLORS.ratio} compact={compact} />
         )}
       </Box>
     </Box>
