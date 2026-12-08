@@ -194,14 +194,14 @@ test("a filter drops the pages it leaves empty: Missing hides a full page, Have 
   const { chapterPages, visiblePages } = await import('../src/shared/collections/view.ts')
   // Jewels (page 2) is full, Tin Armor (page 1) holds one of five, Swords (chapter 2) holds none.
   const held = heldByItem(cat, [row({ itemId: 1002, place: 'equipped', tier: 10 }), row({ itemId: 1002, place: 'bank', tier: 4 }), ...[2001, 2002, 2003, 2004].map((itemId) => row({ itemId }))])
-  const titles = (chapter: number, f: 'all' | 'miss' | 'have' | 'spare'): string[] => visiblePages(chapterPages(cat, chapter, held, f), f).map((pv) => pv.page.title)
+  const titles = (chapter: number, f: 'all' | 'miss' | 'have' | 'spare'): string[] => visiblePages(chapterPages(cat, chapter, held, f), f, false).map((pv) => pv.page.title)
   assert.deepEqual(titles(1, 'all'), ['Tin Armor', 'Jewels'], 'All shows every page')
   assert.deepEqual(titles(1, 'miss'), ['Tin Armor'], 'Missing hides the full page')
   assert.deepEqual(titles(1, 'have'), ['Tin Armor', 'Jewels'])
   assert.deepEqual(titles(2, 'have'), [], 'Have it hides a page with nothing held')
   assert.deepEqual(titles(2, 'all'), ['Swords'])
   assert.deepEqual(titles(1, 'spare'), ['Tin Armor'], 'Spare copy hides a page with no spare')
-  const tin = visiblePages(chapterPages(cat, 1, held, 'miss'), 'miss')[0]
+  const tin = visiblePages(chapterPages(cat, 1, held, 'miss'), 'miss', false)[0]
   assert.deepEqual([tin.held, tin.total, tin.shown.length], [1, 5, 4], 'a page still counts all its items')
 })
 
@@ -241,4 +241,27 @@ test('a page is done from its achievement, in the dump or the log, and its piece
   assert.deepEqual([tin.held, tin.total, tin.complete, tin.shown.length], [5, 5, false, 0], 'every piece held, one of them out of the book')
   const [full] = chapterPages(kunark, 1, withCollected(kunark, new Map(), new Map([[1, true]])), 'all')
   assert.equal(full.complete, true, 'every piece in the book')
+})
+
+test('a complete page is hidden until Show completed, and a search pick keeps its page (owner, 2026-12-08)', async () => {
+  const { chapterPages, visiblePages, hiddenCompleted, withCollected } = await import('../src/shared/collections/view.ts')
+  // Tin Armor (page 1) is done and every piece is in the book; Jewels (page 2) holds one piece in the bank.
+  const done = parseCollectionCatalogue({
+    ...FILES,
+    pages: '#ID^CHAPTER_ID^TITLE^ART_INDEX^ACHIEVEMENT_ID^\n1^1^Tin Armor^0^20001101^\n2^1^Jewels^0^^\n3^2^Swords^5^^\n',
+    achievements: '#ID^NAME^\n20001101^Collections: Tin Armor^x^\n'
+  })
+  const jewel = done.items.find((i) => i.pageId === 2)!
+  const held = withCollected(done, heldByItem(done, [row({ itemId: jewel.itemId, place: 'bank' })]), new Map([[1, true]]))
+  const titles = (f: 'all' | 'miss' | 'have' | 'spare', show: boolean, keep?: number): string[] => visiblePages(chapterPages(done, 1, held, f), f, show, keep).map((pv) => pv.page.title)
+  assert.deepEqual(titles('all', false), ['Jewels'], 'hidden by default')
+  assert.deepEqual(titles('all', true), ['Tin Armor', 'Jewels'], 'Show completed brings it back')
+  assert.deepEqual(titles('have', false), ['Jewels'], 'Have it works on what is visible')
+  assert.deepEqual(titles('have', true), ['Tin Armor', 'Jewels'])
+  assert.deepEqual(titles('miss', true), ['Jewels'], 'Missing never shows a complete page')
+  assert.deepEqual(titles('all', false, 1), ['Tin Armor', 'Jewels'], 'a search pick keeps its page')
+  assert.equal(hiddenCompleted(chapterPages(done, 1, held, 'all'), 'all', false), 1)
+  assert.equal(hiddenCompleted(chapterPages(done, 1, held, 'miss'), 'miss', false), 0, 'the filter would drop it anyway')
+  assert.equal(hiddenCompleted(chapterPages(done, 1, held, 'all'), 'all', true), 0)
+  assert.equal(hiddenCompleted(chapterPages(done, 1, held, 'all'), 'all', false, 1), 0, 'the kept page is not counted hidden')
 })

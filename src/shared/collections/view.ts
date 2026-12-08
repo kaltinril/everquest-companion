@@ -208,7 +208,16 @@ export function chapterPages(catalogue: CollectionCatalogue, chapterId: number, 
 
 /** The pages a filter leaves on screen (owner, 2026-12-08): Missing drops a page every item of which
  *  is held, Have it a page none of which is, Spare copy a page with no spare; All keeps every page.
- *  A page's own held/total counts are untouched: they always count the whole page. */
-export function visiblePages(pages: readonly PageView[], filter: CollectionFilter): PageView[] {
-  return filter === 'all' ? [...pages] : pages.filter((pv) => pv.shown.length > 0)
+ *  A page's own held/total counts are untouched: they always count the whole page.
+ *  A complete page (`pv.complete`, every piece in the book) is hidden unless `showCompleted` (owner,
+ *  2026-12-08: "lets hide automatically collections that were completed as achievements and have a button
+ *  show completed"); `keepPageId` keeps one page a search pick jumps to. */
+export function visiblePages(pages: readonly PageView[], filter: CollectionFilter, showCompleted: boolean, keepPageId?: number): PageView[] {
+  return pages.filter((pv) => (filter === 'all' || pv.shown.length > 0) && (showCompleted || !pv.complete || pv.page.id === keepPageId))
+}
+
+/** How many pages the filter shows that "Show completed" off hides: for the "N completed pages hidden" line. */
+export function hiddenCompleted(pages: readonly PageView[], filter: CollectionFilter, showCompleted: boolean, keepPageId?: number): number {
+  if (showCompleted) return 0
+  return visiblePages(pages, filter, true).length - visiblePages(pages, filter, false, keepPageId).length
 }
