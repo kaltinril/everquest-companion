@@ -82,10 +82,9 @@ test('from launch the old windows read the same: a whole tier still floors, and 
   assert.deepEqual(on(DEC_9, () => measured().map(([, v]) => v)), want, 'Dec 9')
 })
 
-test('nothing but a primary stat over ten moves at launch: small stats, penalties, DMG, Backstab, weight', () => {
+test('nothing but a primary stat over ten and DMG moves at launch: small stats, penalties, Backstab, weight', () => {
   const rules: [string, (b: number, s: ItemUpgradeState) => number | string][] = [
     ['primary <= 10 and penalties', (b, s) => (b <= 10 ? scalePrimary(b, s) : 0)],
-    ['damage', scaleDamage],
     ['backstab', scaleBackstab],
     ['weight', (b, s) => scaleWeight(b / 10, s)]
   ]
@@ -93,6 +92,19 @@ test('nothing but a primary stat over ten moves at launch: small stats, penaltie
   for (const [name, rule] of rules) {
     const table = (): (number | string)[] => states.flatMap((s) => Array.from({ length: 160 }, (_, i) => rule(i - 40, s)))
     assert.deepEqual(on(DEC_9, table), on(DEC_7_LATE, table), name)
+  }
+})
+
+test('DMG is a floor at every state: the straight line before launch, the merge curve from launch (the same at a whole tier)', () => {
+  for (let full = 0; full <= 10; full++) {
+    for (let fraction = 0; fraction < (full === 0 || full === 10 ? 1 : 2 ** full); fraction++) {
+      const s = at(full, fraction)
+      const level = fraction === 0 ? full : Math.log2(2 ** full + fraction)
+      for (let b = 1; b <= 120; b++) {
+        assert.equal(on(DEC_7_LATE, () => scaleDamage(b, s)), b + Math.floor((b * (full + fraction / 2 ** full)) / 10), `${b} at ${full}/${fraction} before`)
+        assert.equal(on(DEC_9, () => scaleDamage(b, s)), b + Math.floor((b * level) / 10), `${b} at ${full}/${fraction} after`)
+      }
+    }
   }
 })
 
@@ -153,9 +165,13 @@ test('the other reading names the numbers it would take one lower, and only thos
     assert.equal(otherReading('STR', 12, at(1)), undefined)
     assert.deepEqual(delevel('STR: +14<br>', 1, 0).oneLower, [])
     assert.deepEqual(delevel('STR: +19<br>', 2, 0).oneLower, [])
-    // DMG 20 at 2 3/4 is 25.5: the floor 25, rounding 26. A window 26 works back to 21; rounding says 20.
-    assert.equal(otherReading('DMG', 20, at(2, 3)), 26)
-    assert.deepEqual(delevel('DMG: 26<br>', 2, 3).oneLower, ['DMG'])
+    // DMG is settled too (Dagas, the arrows, Blood's Unity): nothing named.
+    assert.equal(otherReading('DMG', 20, at(2, 3)), undefined)
+    assert.deepEqual(delevel('DMG: 26<br>', 2, 3).oneLower, [])
+    // Backstab 39 at tier 1 + 1/2 is 41 on the line; on the curve 38 reads 41 too. A whole tier has no other reading.
+    assert.equal(otherReading('BACKSTAB', 38, at(1, 1)), 41)
+    assert.deepEqual(delevel('BACKSTAB: 41<br>', 1, 1).oneLower, ['BACKSTAB'])
+    assert.equal(otherReading('BACKSTAB', 38, at(2)), undefined)
     assert.equal(otherReading('WT', 3, at(2)), undefined, 'weight and delay have no other reading')
     assert.equal(otherReading('STR', 9, at(2)), undefined, 'nor a stat of ten or less (+1 a tier)')
   })

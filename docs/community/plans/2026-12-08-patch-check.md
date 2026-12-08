@@ -283,7 +283,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 | Target ring uses consider colors. | None. | **NO APP CHANGE**. |
 | Item Display previews the post-merge name, stats and effects with a mote or matching item in the merge slot. | The Gaps window capture reads name, tier and stats (`src/shared/itemWindow.ts`). A capture taken with something in the merge slot may show the next tier's name and numbers. | **WAIT FOR LOGS**: capture a window with a mote in the merge slot and see how the preview is marked, so the reader can refuse it. |
 | Item Display: fixed bane damage hidden. | The window reader's number pairs take a `Bane` key (`itemDelevel.ts` PAIR). | **WAIT FOR LOGS**: one bane-damage item window, to check the line reads. |
-| Item Display: fixed upgraded stats showing one point low. | The +0 rules were read off those windows: "Bloodsoaked Gauntlets +1 at 0/2 read Mana and End 104 from a base of 95 ... Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20" (`src/shared/itemUpgrade.ts:41`, `scalePrimary` `:232`, floor). After launch a +N window can read one higher, and a base worked back from it one too high, which the Gaps "Update page" compare (`src/shared/itemWindowDiff.ts`) would call a page fault. | **BUILT** 5dfd59fa1: from launch a +N window read carries `WINDOW_FIX_NOTE` beside its +0 offer (`itemDelevel.ts:46`, `itemWindow.ts:579`), and the compare does not call a worked-back number exactly one above the page's a difference (`itemWindowDiff.ts:104`). The rules are unchanged (the new rounding is not stated). **SETTLED** by the owner's post-launch windows (Q3): a whole tier still floors, and between tiers a stat over ten takes the merge curve, `floor(base + base * log2(totalProgression) / 10)` (`scalePrimary`, from launch); the rounding branch is gone and a primary stat has no other reading. A stated SV VOID is +1 a tier from launch (`upgradeStatClass`, Blood's Unity 30/35/40). Left: DMG and Backstab (floor on the line is wrong at Blood's Unity +5; curve-floor or rounding). |
+| Item Display: fixed upgraded stats showing one point low. | The +0 rules were read off those windows: "Bloodsoaked Gauntlets +1 at 0/2 read Mana and End 104 from a base of 95 ... Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20" (`src/shared/itemUpgrade.ts:41`, `scalePrimary` `:232`, floor). After launch a +N window can read one higher, and a base worked back from it one too high, which the Gaps "Update page" compare (`src/shared/itemWindowDiff.ts`) would call a page fault. | **BUILT** 5dfd59fa1: from launch a +N window read carries `WINDOW_FIX_NOTE` beside its +0 offer (`itemDelevel.ts:46`, `itemWindow.ts:579`), and the compare does not call a worked-back number exactly one above the page's a difference (`itemWindowDiff.ts:104`). The rules are unchanged (the new rounding is not stated). **SETTLED** by the owner's post-launch windows (Q3): a whole tier still floors, and between tiers a stat over ten takes the merge curve, `floor(base + base * log2(totalProgression) / 10)` (`scalePrimary`, from launch); the rounding branch is gone and a primary stat has no other reading. A stated SV VOID is +1 a tier from launch (`upgradeStatClass`, Blood's Unity 30/35/40). Weapon DMG takes the same merge-curve floor from launch (`scaleDamage`; Dagas, the arrows, Blood's Unity). Left: Backstab between tiers. |
 | Item search for Backstab includes Backstab Damage weapons. | None (game search). | **NO APP CHANGE**. |
 | Buff right-click menus: Show Buff Timer / Counters / Limit Uses. | None. | **NO APP CHANGE**. |
 | AA tooltips and hotkeys fixed after gains, resets, levels, class change, granted abilities. | None (UI). | **NO APP CHANGE**. |
@@ -370,6 +370,24 @@ no code reads or advises listing items. So none of these facts has a place that 
     from its page, are wiki gaps.
   - RATIO: the game prints up to three decimals (1.143, 0.85, 0.55); the app's item window printed one
     (1.1, 0.8). Fixed: `ItemWindow.tsx ratioText`.
+  **Owner's third windows (2026-12-08; branch `item-dmg-merge-curve`):** Mithril Champion Arrows +4 at
+  0/16 (DMG 15) and 8/16 (DMG 16), Fire DMG 3, Range 190; Dagas +6 at 2/64 (DMG 17, AC 32, HP 160, STR 9,
+  AGI 8, Void 6, Accuracy 15.1%, Weight 1.2, Ratio 0.81, Dmg Bon 10); Thornstinger +5 at 4/32 (DMG 18,
+  Backstab 15, HP 75, STR/AGI/DEX 10, Void 5, Accuracy 12.9%, Weight 1.1, Ratio 0.947, Dmg Bon 9); Fangol +0
+  (DMG 29, Delay 35, Ratio 0.829, STR 3, STA 10, DEX 10, SV Poison 5, Weight 8.0, Dmg Bon 25).
+  - DMG SETTLED: the floor on the merge curve, like a primary stat. Dagas DMG 11 at 2/64 is 6.65 on the
+    curve (6.63 on the line): 17 is the floor, rounding says 18. The arrows' 11 at 8/16 (line 4.95, curve
+    5.04) and Blood's Unity's 11 at 13/32 (5.95, 6.04) read 16 and 17: the line's floor says 15 and 16.
+    The arrows at 0/16 (4.4 -> 15) is a whole tier, the same either way. From launch `scaleDamage` is
+    `base + floor(base * log2(totalProgression) / 10)`; DMG has no other reading now.
+  - BACKSTAB NOT SETTLED: Thornstinger's 12 (its page states none; a rogue piercer defaults to its DMG,
+    `wikiDefaultBackstab`) at 5 + 4/32 is 3.08 on the line and 3.10 on the curve: 15 either way. The
+    line stays; `otherReading` now names a Backstab the curve's floor would take one lower (was rounding).
+    Settles it: a backstab weapon at a state where the two differ, e.g. Backstab 15 at 5 + 9/32 (18 or 19)
+    or Thornstinger (12) at 6 + 40/64 (line 15, curve 16).
+  - Every small stat (Dagas STR 3 -> 9, AGI 2 -> 8; Thornstinger 5 -> 10), AC, HP, Void, Accuracy, Weight,
+    Range and the unchanged Fire DMG fit. Wiki gaps: Dmg Bon missing from Dagas (10), Thornstinger (9) and
+    Fangol (25).
 - **Q4. Dungeon crawl counts.** Only Plane of Hate is learned again from launch (the one crawl the notes
   say changed). The notes also say each zone now sets its own percentage. Keep the other crawls' learned
   counts until a post-launch run shows a different one, or relearn every crawl from launch ("? (learning)"
