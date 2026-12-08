@@ -42,6 +42,7 @@ import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
 import { QUEST_TICKS_PENDING, useQuestStepView } from './questStepContext'
 import { QuestHereEmpty, QuestHereLine, useQuestPlanHere } from './QuestPlanHere'
+import { questZoneChoice, questZoneChoiceWrite, type QuestZoneChoice } from '@shared/quests/questViewPrefs'
 
 /** "N of M steps done", or, while the log's ticks are still coming, the total and that word. */
 function StepsDone({ done, total }: { done: number; total: number }): JSX.Element {
@@ -145,6 +146,21 @@ function StepsPane({ p, shown, grouped, mode, width, colors, onNode, usedByName,
   )
 }
 
+/** Group by zone and, on the plan page, This zone as one choice (questZoneChoice: both saved on reads as This
+ *  zone); a quest page has Group by zone alone. */
+function useZoneChoice(plan: boolean, zones: boolean, thisZone: boolean, onPageState: (patch: Record<string, unknown>) => void): { grouped: boolean; here: boolean; pair?: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void } } {
+  const value = plan ? questZoneChoice(zones, thisZone) : zones ? 'group' : 'none'
+  const onChange = useCallback(
+    (c: QuestZoneChoice) => {
+      const w = questZoneChoiceWrite(c)
+      onPageState({ zones: w.zones })
+      setQuestViewPrefs({ thisZone: w.thisZone })
+    },
+    [onPageState]
+  )
+  return { grouped: value === 'group', here: value === 'here', ...(plan ? { pair: { value, onChange } } : {}) }
+}
+
 /** "N finished steps hidden · show", at the end of the Graph / List row. */
 function HiddenLine({ hidden }: { hidden: number }): JSX.Element | null {
   if (hidden === 0) return null
@@ -173,7 +189,8 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const usedByName = useCallback((page: string) => data.byPage.get(page)?.name ?? page, [data])
   const usedByReward = useCallback((page: string) => questRewardItem(data.byPage.get(page)), [data])
   const { shown, hidden } = useHideComplete(p.graph, hideDone)
-  const zoned = useQuestPlanHere(shown, p.plan !== undefined && thisZone, data.npcs)
+  const zone = useZoneChoice(p.plan !== undefined, st.zones, thisZone, onPageState)
+  const zoned = useQuestPlanHere(shown, zone.here, data.npcs)
   return (
     <Box component="section" ref={ref} data-testid="quest-steps" sx={{ my: 2 }}>
       <Notes p={p} />
@@ -188,13 +205,13 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
         <QuestModeToggles
           mode={mode}
           graphAllowed={graphAllowed}
-          zones={st.zones}
+          zones={zone.grouped}
           hideDone={hideDone}
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onZones={(on) => onPageState({ zones: on })}
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
           {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
-          {...(p.plan !== undefined ? { here: { on: thisZone, onToggle: (on: boolean) => setQuestViewPrefs({ thisZone: on }) } } : {})}
+          {...(zone.pair === undefined ? {} : { zoneChoice: zone.pair })}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
@@ -212,9 +229,9 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
         <QuestHereLine h={zoned} />
       </Box>
       <QuestHereEmpty h={zoned} hidden={shown.nodes.length === 0} full={p.graph} npcs={data.npcs}>
-        <StepsPane p={p} shown={zoned.graph} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} usedByReward={usedByReward} next={next.links} onExpandNext={next.expand} />
+        <StepsPane p={p} shown={zoned.graph} grouped={zone.grouped} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} usedByReward={usedByReward} next={next.links} onExpandNext={next.expand} />
       </QuestHereEmpty>
-      <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
+      <QuestGraphLegend zones={zone.grouped && mode === 'graph'} colors={colors} />
       <QuestPlanFactions graph={p.graph} quests={p.quests} />
       {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}
     </Box>

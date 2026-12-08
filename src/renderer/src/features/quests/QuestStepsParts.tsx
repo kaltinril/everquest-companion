@@ -1,12 +1,13 @@
 // quests/QuestStepsParts.tsx — the small pieces around the step graph: the Next / Then tiles, the
-// Graph / List / Group by zone / Hide complete / One step per source / This zone toggles, and the "Old steps" fold (the legend is QuestGraphLegend.tsx) (ticks a page edit left
+// [Graph | List] and [Group by zone | This zone] pairs, the Hide complete / One step per source chips, and the "Old steps" fold (the legend is QuestGraphLegend.tsx) (ticks a page edit left
 // behind: plan F3.1, never silently dropped).
 
 import { type JSX, memo } from 'react'
-import { Box, Button, Chip, Stack, Typography } from '@mui/material'
+import { Box, Button, Chip, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import type { QuestNextTile } from '@shared/quests/questNext'
 import { oldStepLabel, planDots, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestDetailIndex } from '@shared/quests/types'
+import type { QuestZoneChoice } from '@shared/quests/questViewPrefs'
 import { questLocNumbers } from '@shared/quests/questPageView'
 import { CopyLoc } from '../../components/CopyLoc'
 import { planColor, type QuestColors } from './questColors'
@@ -81,11 +82,30 @@ function CombineToggle({ on, onToggle }: { on: boolean; onToggle: (on: boolean) 
   return <Toggle label="One step per source" on={on} onClick={() => onToggle(!on)} title={title} testId="quest-combine-yields" />
 }
 
-/** On: only the plan's steps in the zone your log says you are in (questPlanHere.ts), like the quest overlay's This zone. */
-function HereToggle({ on, onToggle }: { on: boolean; onToggle: (on: boolean) => void }): JSX.Element {
-  const title = on ? 'Showing only the steps in the zone you are in. Click to show every zone' : 'Show only the steps in the zone you are in (read from your log)'
-  return <Toggle label="This zone" on={on} onClick={() => onToggle(!on)} title={title} testId="quest-this-zone" />
+/** [Graph | List]: one choice, joined like the app's other two-way switches (MUI's exclusive group; the
+ *  pressed one stays pressed). */
+function ModePair({ mode, onMode }: { mode: QuestViewMode; onMode: (m: QuestViewMode) => void }): JSX.Element {
+  return (
+    <ToggleButtonGroup exclusive size="small" value={mode} onChange={(_e, v: QuestViewMode | null) => v !== null && onMode(v)} aria-label="View" data-testid="quest-mode">
+      <ToggleButton value="graph" title="Show the steps as a chart, first steps on the left" data-testid="quest-mode-graph" sx={PAIR_SX}>Graph</ToggleButton>
+      <ToggleButton value="list" title="Show the steps as an indented list from the reward down" data-testid="quest-mode-list" sx={PAIR_SX}>List</ToggleButton>
+    </ToggleButtonGroup>
+  )
 }
+
+/** [Group by zone | This zone] on the plan page (owner 2026-12-08): one choice; clicking the pressed one turns it off. */
+function ZonePair({ value, onChange }: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void }): JSX.Element {
+  const hereTitle = value === 'here' ? 'Showing only the steps in the zone you are in. Click to show every zone' : 'Show only the steps in the zone you are in (read from your log)'
+  return (
+    <ToggleButtonGroup exclusive size="small" value={value === 'none' ? null : value} onChange={(_e, v: QuestZoneChoice | null) => onChange(v ?? 'none')} aria-label="Zones" data-testid="quest-zone-choice">
+      <ToggleButton value="group" title="Draw a bubble around steps in the same zone" data-testid="quest-zones" sx={PAIR_SX}>Group by zone</ToggleButton>
+      <ToggleButton value="here" title={hereTitle} data-testid="quest-this-zone" sx={PAIR_SX}>This zone</ToggleButton>
+    </ToggleButtonGroup>
+  )
+}
+
+/** The pairs sit in the chip row: chip height, no capitals. */
+const PAIR_SX = { py: 0.25, px: 1.25, fontSize: 13, textTransform: 'none', lineHeight: 1.5 } as const
 
 export interface QuestModeTogglesProps {
   mode: QuestViewMode
@@ -97,19 +117,21 @@ export interface QuestModeTogglesProps {
   onHideDone: (on: boolean) => void
   /** "One step per source" (owner 2026-12-06), only where a step yields several items (`QuestGraph.combinable`) */
   combine?: { on: boolean; onToggle: (on: boolean) => void }
-  /** "This zone" (owner 2026-12-08), the plan page only: the steps in the character's current zone */
-  here?: { on: boolean; onToggle: (on: boolean) => void }
+  /** the plan page's [Group by zone | This zone] (owner 2026-12-08); absent on a quest page, where Group by zone is a chip */
+  zoneChoice?: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void }
 }
 
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
-      {p.graphAllowed && <Toggle label="Graph" on={p.mode === 'graph'} onClick={() => p.onMode('graph')} title="Show the steps as a chart, first steps on the left" testId="quest-mode-graph" />}
-      {p.graphAllowed && <Toggle label="List" on={p.mode === 'list'} onClick={() => p.onMode('list')} title="Show the steps as an indented list from the reward down" testId="quest-mode-list" />}
-      <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
+      {p.graphAllowed && <ModePair mode={p.mode} onMode={p.onMode} />}
+      {p.zoneChoice !== undefined ? (
+        <ZonePair {...p.zoneChoice} />
+      ) : (
+        <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
+      )}
       <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
       {p.combine !== undefined && <CombineToggle {...p.combine} />}
-      {p.here !== undefined && <HereToggle {...p.here} />}
     </Stack>
   )
 }
