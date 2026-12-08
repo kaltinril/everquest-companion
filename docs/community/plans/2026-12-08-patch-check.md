@@ -108,6 +108,7 @@ Proposed design (not built; Q1):
 | Completing a page, chapter or book grants an achievement and a chat message; earlier completions grant them on the next zone entry. | Chapters carry an achievement id (`catalogue.ts:35`); the export reader is generic (`src/shared/outputs/achievements.ts`). Page achievements would give per-page completion. | **WAIT FOR LOGS**: `/outputfile achievements` after a page completion (page and book rows, their names) and the chat line on completing one. Then plan 2026-12-02-collections.md. |
 | Ornamentation Tokens from meta books; "(Reusable Ornamentation)" label; right-click loose ornamentation back into a token. | Ornamentation tokens appear only as names in loot readers (`acquireEvents.ts`, `itemLookupParse.ts`). | **WAIT FOR LOGS**: how a reusable ornament prints in loot and in `/outputfile inventory`. |
 | Find Item searches Collections (a new Collections location). | `/outputfile inventory` storages (`carryAll.ts:85`, `storageSnapshots.ts`). | **WAIT FOR LOGS**: does the inventory export gain a Collections location? If so, "In collection" per item (Collections Q4 answer) comes from it, and the "probably moved to your Dragon's Hoard or Depot" note (`storageSnapshots.ts:48`) can name it. |
+| The completion lines (client text, `eqstr_us.txt` 15870-15872: `You have completed the collection page/chapter/book %1.`). | `achievementLog` files each as `Collections: %1` (`fold/src/modules/achievement_log.rs`); the Collections tab reads a chapter done from the dump's `C` OR that ledger (`shared/collections/view.ts chapterDoneOf`); the Achievements tab marks the same achievement. | **BUILT from the client text, unconfirmed by a log line yet** (branch `eqstr-pet-limit-1208`). Pages and books: owner question C1. |
 | Item loot filters beat Auto-collections; Auto-collections merges into an existing copy first. | Loot lines (readiness item 21, auto-collect). | **WAIT FOR LOGS**: one auto-collected loot line (already on the launch-day list). |
 
 ## 3. Reincarnation
@@ -178,6 +179,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 | Pet summons check the pet limit when the spell lands, not at cast start; a pet that dies or is dismissed mid-cast no longer blocks the new one. | The engine retires pets on a new claim past `KUNARK_SUMMONED_PET_CAP` = 3 (`engine/crates/fold/src/combat/petcap.rs:26`), never on a cast start, and reads no limit line. | **NO APP CHANGE**; the limit line's numbers are already on item 17's checklist. |
 | Quick Buff buffs all active pets and group members' pets. | Quick Buff bursts: `QUICK_BUFF_BURST_MS` = 5 s (`procdetect.rs:45`), the buff timers' anchor (`modules/buffs.rs:597`); one summoned-pet buff slot (readiness item 17, not built). | **WAIT FOR LOGS**: a Quick Buff with 2 or 3 pets and a grouped pet class: do all landings fall inside 5 s, and which pet does each landing name. |
 | Pet window: taller, buff rows, timer/counter/limited-use options. | None (UI). | **NO APP CHANGE**. |
+| The pet limit lines (client text, `eqstr_us.txt` 15785, 15786, 15790-15795) and the Arte lines (15638, 15642-15646). | `petLimit` and `arteChange` events (`eqlog/src/parse/petlimit.rs`, `casts.rs classify_arte`); your own limit line's `%2` is your summoned-pet cap (`fold/src/combat/world/succession.rs`) until a stance, invocation or Arte line; group mates keep the dated 3. | **BUILT from the client text, unconfirmed by a log line yet** (branch `eqstr-pet-limit-1208`). Check the first logged line against `tests/pet_limit_lines.rs`. |
 
 ## 11. Spells and Abilities
 
@@ -209,7 +211,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 | Target ring uses consider colors. | None. | **NO APP CHANGE**. |
 | Item Display previews the post-merge name, stats and effects with a mote or matching item in the merge slot. | The Gaps window capture reads name, tier and stats (`src/shared/itemWindow.ts`). A capture taken with something in the merge slot may show the next tier's name and numbers. | **WAIT FOR LOGS**: capture a window with a mote in the merge slot and see how the preview is marked, so the reader can refuse it. |
 | Item Display: fixed bane damage hidden. | The window reader's number pairs take a `Bane` key (`itemDelevel.ts` PAIR). | **WAIT FOR LOGS**: one bane-damage item window, to check the line reads. |
-| Item Display: fixed upgraded stats showing one point low. | The +0 rules were read off those windows: "Bloodsoaked Gauntlets +1 at 0/2 read Mana and End 104 from a base of 95 ... Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20" (`src/shared/itemUpgrade.ts:41`, `scalePrimary` `:232`, floor). After launch a +N window can read one higher, and a base worked back from it one too high, which the Gaps "Update page" compare (`src/shared/itemWindowDiff.ts`) would call a page fault. | **BUILT** 5dfd59fa1: from launch a +N window read carries `WINDOW_FIX_NOTE` beside its +0 offer (`itemDelevel.ts:46`, `itemWindow.ts:579`), and the compare does not call a worked-back number exactly one above the page's a difference (`itemWindowDiff.ts:104`). The rules are unchanged (the new rounding is not stated). **WAIT FOR LOGS**: the same two items' windows again, plus one whose exact value ends below .5 (base 12 at +1 is 13.2: 13 is rounding, 14 is a ceiling), then fix the rule. Q3. |
+| Item Display: fixed upgraded stats showing one point low. | The +0 rules were read off those windows: "Bloodsoaked Gauntlets +1 at 0/2 read Mana and End 104 from a base of 95 ... Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20" (`src/shared/itemUpgrade.ts:41`, `scalePrimary` `:232`, floor). After launch a +N window can read one higher, and a base worked back from it one too high, which the Gaps "Update page" compare (`src/shared/itemWindowDiff.ts`) would call a page fault. | **BUILT** 5dfd59fa1: from launch a +N window read carries `WINDOW_FIX_NOTE` beside its +0 offer (`itemDelevel.ts:46`, `itemWindow.ts:579`), and the compare does not call a worked-back number exactly one above the page's a difference (`itemWindowDiff.ts:104`). The rules are unchanged (the new rounding is not stated). **SETTLED** by the owner's post-launch windows (Q3): a whole tier still floors, and between tiers a stat over ten takes the merge curve, `floor(base + base * log2(totalProgression) / 10)` (`scalePrimary`, from launch); the rounding branch is gone and a primary stat has no other reading. Left: DMG and Backstab between tiers, and Blood's Unity's SV Void. |
 | Item search for Backstab includes Backstab Damage weapons. | None (game search). | **NO APP CHANGE**. |
 | Buff right-click menus: Show Buff Timer / Counters / Limit Uses. | None. | **NO APP CHANGE**. |
 | AA tooltips and hotkeys fixed after gains, resets, levels, class change, granted abilities. | None (UI). | **NO APP CHANGE**. |
@@ -258,9 +260,21 @@ no code reads or advises listing items. So none of these facts has a place that 
   primary stat over ten rounds where it floored (`itemUpgrade.ts scalePrimary`, the one gate, pre-launch
   branch "remove with the flag"); every window the floor was read off is one point low or exact under it
   (Bloodsoaked 104.5 -> 105, AC 18.7 -> 19; Pyrosilk 19.5 -> 20; Thelvorn WIS 19.125 stays 19). A +N
-  window is worked back with the same rule. Still open, for a post-launch window: a ceiling fits the old
-  windows too (Bloodsoaked AC at +2, 17 -> 20.4: 20 is rounding, 21 a ceiling), and DMG and Backstab may
-  have been fixed as well (Thelvorn DMG at 2 3/4, 20 -> 25.5: 25 is the floor kept, 26 rounding).
+  window is worked back with the same rule.
+  **Settled (owner's windows read after the patch, 2026-12-08; branch `item-window-merge-curve`):** the fix
+  was not rounding. Seahorse Scale Cloak +3 at 0/8 reads SV Cold 45 from 35 (45.5: rounding and a ceiling
+  say 46), so a whole tier still floors. Bloodsoaked Gauntlets +8 at 79/256 reads AC 31, HP 239, Mana and End
+  174 (bases 17, 130, 95): the straight line (effective 8.309) gives 31.1, 238.0, 173.9, which no rounding
+  reads as both HP 239 and AC 31; the merge curve log2(335) = 8.388 gives 31.3, 239.0, 174.7, and its floor
+  reads all four (its rounding says 175, its ceiling 32). From launch `scalePrimary` is
+  `floor(base + base * log2(totalProgression) / 10)`: the same as before at every whole tier, up to a few
+  points higher between tiers. A primary stat has no other reading now (`otherReading`). Blood's Unity +10:
+  DMG 22, Dmg Bon 10, ratio 1.1, Accuracy 25%, every 15 to 30 as the rules give them; its SV Void reads 40
+  where the page's +25 scales to 50 under any rounding. Torrid Corruptor (+0) matches its page but for Dmg
+  Bon (window 30, page 20). Still open: DMG and Backstab between tiers (a weapon window at a state where
+  the line's floor and the curve's differ: DMG 11 at tier 4 + 8/16 reads 15 on the line, 16 on the curve;
+  DMG 20 at 4 + 7/16, 28 or 29; Backstab 15 at 5 + 9/32, 18 or 19), and Blood's Unity's SV Void (a window
+  of it at another tier, or at +0).
 - **Q4. Dungeon crawl counts.** Only Plane of Hate is learned again from launch (the one crawl the notes
   say changed). The notes also say each zone now sets its own percentage. Keep the other crawls' learned
   counts until a post-launch run shows a different one, or relearn every crawl from launch ("? (learning)"
@@ -276,7 +290,19 @@ no code reads or advises listing items. So none of these facts has a place that 
   reading (a ceiling over ten; DMG and Backstab rounding) would take back to the page's own, and the
   window names those numbers. Every other gap is a difference again.
 - **Q6. Higher-spell upgrades in the mote ranking.** The Spell upgrades tab now lists, from launch, spells above your level that an upgrade makes usable now, in their own section, cheapest first. The tab's main table ranks the next tier of spells you hold by how much of its own damage or healing it adds per mote; unlocking a spell has no such figure, so it is not mixed into that ranking. Keep it a separate list, or should unlock-now upgrades be ranked against ordinary upgrades (which needs a new scoring rule, for example a fixed bonus for a new spell, or its damage per mote against the spell it would replace)?
+  **Decided (owner, relayed 2026-12-08: "go with your recommendation"):** keep the separate list; there is no honest shared score.
 
+- **C1 (2026-12-08, collections): show a page or book as complete on the Collections tab?** The log
+  now files `You have completed the collection page|book <title>.` (and the chapter line, which the tab
+  already reads). The tab draws no done state for a page or a book today, so this is a design choice:
+  where it shows (a tick on the page's case header and in the page list; a line under the book), and
+  how a page is matched, since page titles repeat across chapters (`Bard` is both a Kunark Class Armor
+  page and a Class Epic Weapons page) and an epic page's achievement is `Collections: Bard Epic`, not
+  its title. Options: (a) match by title only where the title is unique, else leave it; (b) a page
+  is done when every item on it is held or the line names it (needs the first logged line to see
+  whether `%1` is the title or the achievement's name); (c) wait for the first logged line, then
+  decide. Default if no answer: (c).
+  **Decided (owner, relayed 2026-12-08: "count the achievements when they don't have the items"):** a page is complete when its achievement is (the export's `C` or the log's page line, which prints the title); its pieces read In collection. Built on `eqstr-pet-limit-1208`. Book done state not built.
 ## Client files (2026-12-08)
 
 The patched client files on the owner's install (`spells_us.txt`, `dbstr_us.txt`, `spells_us_str.txt`,
@@ -328,8 +354,35 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
 - 2026-12-07: the +11 spells row BUILT on branch `kunark-spell-rank-11` (not merged): the spell and discipline
   rank cap follows the Kunark flag (X, then XI), XI parses, and X to XI reads "needs the Kunark raid
   ingredient" with no mote price.
+- 2026-12-08: the pet limit lines BUILT on branch `eqstr-pet-limit-1208` from the client's own text
+  (`eqstr_us.txt` 15785, 15786, 15790-15795), unconfirmed by a log line yet: each parses as a `petLimit`
+  event; the `pets` form's `allowed` (`%2`, printed to you alone) becomes your summoned-pet cap until a
+  stance, invocation or Arte line (the Arte lines 15638, 15642-15646 parse as `arteChange`). Group
+  mates keep the dated cap of 3 (section 10).
+- 2026-12-08: the collection completion lines BUILT on branch `eqstr-pet-limit-1208` from the client's
+  own text (`eqstr_us.txt` 15870-15872), unconfirmed by a log line yet: each files `Collections: <title>`
+  in the `achievementLog` ledger, and a chapter reads done on the Collections tab from the dump's `C` OR
+  that ledger. Page and book done states wait on owner question C1 (section 2).
 - 2026-12-08: the patched client files checked (section "Client files (2026-12-08)"): no layout change;
   permanent code 50 buffs and the +11 ingredient name BUILT on branch `patch-1208-client-files`; local
   client-file backups and the diff script started (`docs/community/agent/CLIENT_FILES.md`). Malkil's +11
   reminder (relayed by the owner): the rank XI cap, the cost-cut stop at +10, +11 gear and the
   Amplification row are all in 0.1.67; only log checks remain.
+- 2026-12-08 10:00-10:27 AST, the owner's first Kunark log (2,250 lines), read for the WAIT FOR LOGS rows:
+  - CONFIRMED: `You have completed the collection page <page title>.` (5 lines, 10:11-10:14: Lustrous Russet
+    Armor, Rune Etched Armor, Shiverback-hide Armor, Midnight Clad Armor, Indicolite Armor), the client's
+    15870 text exactly; `%1` is the page TITLE, and each of these pages' achievement is `Collections: <title>`
+    (`CollectionPages.txt` ACHIEVEMENT_ID 20001107/09/11 in `AchievementsClient.txt`), so the achievementLog
+    filing names a real achievement for armor pages. C1 (show a page done) can join by title where the title
+    is unique in the catalogue; class-named epic pages stay the open part.
+  - NEW, not in the client tables (server text): `Added 77 items to your collections.` (10:12:42, between
+    page lines): a count, no item names. Nothing reads it.
+  - Not seen yet: pet limit, Arte, Auction House, blocked-with-rank, rank XI casts, spell-suffixed deaths
+    (2 death lines, both old shape), aliases, `Insufficient` lines.
+- 2026-12-08: C1 answered by the owner (relayed): a page reads complete from its achievement (the export's `C` or the log's page line) and its pieces "In collection", BUILT on `eqstr-pet-limit-1208`; the 10:33 achievements export lists every page achievement (`C Collections: Indicolite Armor`). Epic pages read from the export by their own name (`Collections: Bard Epic`); their log line waits to be seen.
+- 2026-12-08, the owner's answers on collections (relayed): taking an item out of the collection window prints
+  no message ("no no message gets printed"), so a piece taken out keeps reading In collection plus its new
+  place; the inventory export has no Collections location (collected pieces vanish from it, Rune Etched
+  confirmed); pieces are moved in by hand from bags, bank, hoard and equipment. The Loot window has a new
+  auto-collect checkbox (beside Auto-loot, Auto-stack, Auto-depot, Always depot, Auto-show); the owner's is OFF,
+  so no auto-collect line is expected from his log until he turns it on.

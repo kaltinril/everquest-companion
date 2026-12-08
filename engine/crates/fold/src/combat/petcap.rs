@@ -22,7 +22,8 @@ pub const SUMMONED_PET_CAP: usize = 1;
 /// and "Bifurcation Invocation: 2+ pet classes -> two summoned pets"; "Only one Arte active", and an
 /// active Arte "suppresses your stance or invocation", so the stated most is three. The client's
 /// limit line (`You cannot have more pets: you have %1, and the Summoner Arte allows %2.`) carries
-/// the number as a blank. Unseen in a log until launch day.
+/// the number as a blank: once YOUR line states it, `%2` is your cap instead of this guess
+/// (`world/succession.rs`); a group mate's pets keep this one.
 pub const KUNARK_SUMMONED_PET_CAP: usize = 3;
 
 /// The cap the line's date puts in force.

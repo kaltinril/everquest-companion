@@ -15,7 +15,8 @@
 //!   claim(name)   the summoned half, idempotent FIRST so a pet's repeat tells converge on one
 //!                 entity. Binding a new summoned pet retires the prior one; from Rulers of Kunark
 //!                 (`several_pets`, the line's time) only the ones seen least lately beyond
-//!                 `KUNARK_SUMMONED_PET_CAP` (`petcap.rs`).
+//!                 `KUNARK_SUMMONED_PET_CAP` (`petcap.rs`), or beyond the allowance your own
+//!                 limit line last stated (`stated_cap`).
 //!   uncharm(name) clear `charmed` on the same instance — hostile-capable again, not retired.
 //!   death(…)      decide WHICH instance dies; four cases, all biased toward the pet.
 //!   zone(ts)      retire everything except summoned pets, which the real log proves follow you.
@@ -147,6 +148,11 @@ pub struct WorldModel {
     /// (`petcap::several_pets`), so an owner may hold several summoned pets. Set before every line;
     /// the line's time, not world state, so `reset` leaves it alone.
     several_pets: bool,
+    /// The summoned-pet allowance your own limit line last stated (`petLimit`'s `allowed`, printed
+    /// to you alone), until a stance, invocation or Arte line may have changed it
+    /// (`succession.rs`). `None`: the line's date decides (`petcap.rs`).
+    #[serde(default)]
+    stated_cap: Option<usize>,
 }
 
 /// How long after its last tick (or its death) a dead caster's DoT may still be ticking: two 6 s
@@ -167,6 +173,7 @@ impl WorldModel {
         self.pet_tanked_by.clear();
         self.retired_ids.clear();
         self.last_tick.clear();
+        self.stated_cap = None;
     }
 
     /// Active (non-retired) handles for a nameKey, oldest→newest.

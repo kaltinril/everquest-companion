@@ -13,12 +13,19 @@
 //!   and the Achievements tab.
 //! - One row per achievement, case-folded, the first instant kept (the measured logs print a few
 //!   hundred distinct names, so nothing is capped). A rebirth clears them.
+//! - A COLLECTION. `You have completed the collection page|chapter|book <title>.` (Rulers of Kunark;
+//!   the client's own text, `eqstr_us.txt` 15870-15872, unconfirmed by a logged line) files
+//!   `Collections: <title>`, the name the client gives those achievements (`AchievementsClient.txt`:
+//!   chapters 20001001-20001005 and books 20001006-20001007 are `Collections: <title>` exactly; most
+//!   pages too, but an epic page's is `Collections: <class> Epic` while its title is `<class>`, so such
+//!   a row names no achievement and marks nothing). The Collections tab reads a chapter done from it.
 
 use crate::event::{Event, Kind};
 use crate::message_overlay::message_text_of;
 use crate::EqModule;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::borrow::Cow;
 use std::collections::HashSet;
 
 /// What the game prints before the achievement's name.
@@ -28,6 +35,20 @@ const COMPLETED_PREFIX: &str = "You have completed achievement: ";
 /// The one reader of the sentence: the quest log and the chains read it here too.
 pub fn achievement_of(text: &str) -> Option<&str> {
     text.strip_prefix(COMPLETED_PREFIX)
+}
+
+/// 15870-15872 up to the level word.
+const COLLECTION_PREFIX: &str = "You have completed the collection ";
+const COLLECTION_LEVELS: [&str; 3] = ["page ", "chapter ", "book "];
+
+/// The achievement a collection page's, chapter's or book's completion line completes,
+/// `Collections: <title>`.
+pub fn collection_achievement(text: &str) -> Option<String> {
+    let rest = text.strip_prefix(COLLECTION_PREFIX)?.strip_suffix('.')?;
+    let title = (COLLECTION_LEVELS.iter())
+        .find_map(|level| rest.strip_prefix(level))?
+        .trim();
+    (!title.is_empty()).then(|| format!("Collections: {title}"))
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -52,8 +73,13 @@ impl AchievementLogModule {
 
     /// A line naming a completed achievement files it, once. True when a row was filed.
     fn line(&mut self, ev: &Event) -> bool {
-        let Some(name) = achievement_of(message_text_of(ev.raw())).map(str::trim) else {
-            return false;
+        let text = message_text_of(ev.raw());
+        let name: Cow<str> = match achievement_of(text) {
+            Some(name) => Cow::Borrowed(name.trim()),
+            None => match collection_achievement(text) {
+                Some(name) => Cow::Owned(name),
+                None => return false,
+            },
         };
         if name.is_empty() || !self.seen.insert(name.to_lowercase()) {
             return false;

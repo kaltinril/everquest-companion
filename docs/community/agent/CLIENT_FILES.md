@@ -24,7 +24,7 @@ it. `--list` lists the snapshots. Overrides: `EQ_DIR` (the install), `EQ_CLIENT_
 backup root).
 
 The files: `spells_us.txt`, `spells_us_str.txt`, `dbstr_us.txt`, `eqstr_us.txt`, `eqlsstr_us.txt`,
-`Resources/Collection*.txt`, `Resources/ZoneNames.txt`, `Resources/Faction/*.txt`,
+`Resources/Collection*.txt`, `Resources/ZoneNames.txt`, `Resources/requirements.txt` (a numeric requirement table no reader takes; changed 2026-12-08), `Resources/Faction/*.txt`,
 `Resources/Achievements/*.txt`. About 54 MB raw, a few MB gzipped.
 
 The first snapshot is `2026-12-08_0307` (the Kunark client: spells files of 2026-12-07 17:53,

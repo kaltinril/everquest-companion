@@ -2,16 +2,17 @@
 // v5): the game's Collections book from the client's own files, every item marked with where the
 // character in play holds it, as display cases or a simple list (a remembered choice), compact or
 // not (remembered, for all and per case), with one search over items, pages and chapter rewards.
+// Completed pages are hidden until Show completed is on (remembered; owner, 2026-12-08).
 // Every count and filter comes from shared/collections/view.ts; this file draws.
 
 import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { searchCollections, type CollectionHit } from '@shared/collections/search'
-import { chapterPages, collectionsSummary, visiblePages, type CollectionFilter, type PageView } from '@shared/collections/view'
+import { chapterPages, collectionsSummary, hiddenCompleted, visiblePages, type CollectionFilter, type PageView } from '@shared/collections/view'
 import OutputKindLine from '../../components/OutputKindLine'
 import { CollectionCase, ItemCell } from './CollectionCase'
 import { ChapterList, Legend, PageList, RewardBox, SearchBox } from './CollectionsParts'
-import { isCompact, loadCompact, loadLook, saveCompact, saveLook, type CollectionsLook, type CompactPrefs } from './collectionsPrefs'
+import { isCompact, loadCompact, loadLook, loadShowCompleted, saveCompact, saveLook, saveShowCompleted, type CollectionsLook, type CompactPrefs } from './collectionsPrefs'
 import { useCollections } from './useCollections'
 import { CollectionItemOpenContext } from './collectionsOpen'
 // The chapter, the filter, the search and the scroll ride the history entry a link leaves (lib/viewHistory.ts).
@@ -28,7 +29,7 @@ function PageCase({ pv, prefs, onFold }: { pv: PageView; prefs: CompactPrefs; on
   const left = pv.total - pv.held
   return (
     <CollectionCase pageId={pv.page.id} title={pv.page.title} tally={`${pv.held}/${pv.total}`} compact={isCompact(prefs, key)} onFold={() => onFold(key)}
-      body={body} rack={rack} flat={flat} foot={`${left ? `${left} more to fill this page` : 'Page full'} · counts toward the chapter reward`} />
+      body={body} rack={rack} flat={flat} foot={pv.complete ? 'Page complete: in your collection' : `${left ? `${left} more to fill this page` : 'Page full'} · counts toward the chapter reward`} />
   )
 }
 
@@ -39,6 +40,11 @@ function useTabState() {
   const [filter, setFilter] = useFilterState<CollectionFilter>('collections', 'filter', 'all')
   const [query, setQuery] = useFilterState('collections', 'query', '')
   const [target, setTarget] = useState<CollectionHit | null>(null)
+  const [showCompleted, setShowCompletedState] = useState<boolean>(loadShowCompleted)
+  const toggleCompleted = (): void => {
+    setShowCompletedState(!showCompleted)
+    saveShowCompleted(!showCompleted)
+  }
   const setLook = (l: CollectionsLook): void => {
     setLookState(l)
     saveLook(l)
@@ -54,7 +60,7 @@ function useTabState() {
     store({ all: prefs.all, flipped })
   }
   const compactAll = (): void => store({ all: !prefs.all, flipped: new Set<string>() })
-  return { chapterId, setChapterId, look, setLook, prefs, fold, compactAll, filter, setFilter, query, setQuery, target, setTarget }
+  return { chapterId, setChapterId, look, setLook, prefs, fold, compactAll, filter, setFilter, query, setQuery, target, setTarget, showCompleted, toggleCompleted }
 }
 
 function NoFiles({ missing }: { missing: readonly string[] }): JSX.Element {
@@ -89,6 +95,31 @@ function LookControls({ s }: { s: ReturnType<typeof useTabState> }): JSX.Element
   )
 }
 
+/** The filter buttons, Show completed, and the one line for hidden completed pages or an empty filter. */
+function PagesHead({ s, shown, hidden }: { s: ReturnType<typeof useTabState>; shown: number; hidden: number }): JSX.Element {
+  return (
+    <>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }} role="group" aria-label="Show">
+        {FILTERS.map(([f, label]) => (
+          <Button key={f} size="small" variant={s.filter === f ? 'contained' : 'outlined'} aria-pressed={s.filter === f} onClick={() => s.setFilter(f)} data-testid={`collections-filter-${f}`}>{label}</Button>
+        ))}
+        <Button size="small" variant={s.showCompleted ? 'contained' : 'outlined'} aria-pressed={s.showCompleted} onClick={s.toggleCompleted} data-testid="collections-show-completed" sx={{ ml: 1 }}>Show completed</Button>
+      </Box>
+      <Legend />
+      {hidden > 0 && (
+        <Typography variant="body2" data-testid="collections-completed-hidden" sx={{ color: 'text.secondary' }}>
+          {`${hidden} completed ${hidden === 1 ? 'page' : 'pages'} hidden.`}
+        </Typography>
+      )}
+      {shown === 0 && hidden === 0 && (
+        <Typography variant="body2" data-testid="collections-filter-empty" sx={{ color: 'text.secondary' }}>
+          {s.filter === 'miss' ? 'Every item in this chapter is held.' : 'Nothing in this chapter matches this filter.'}
+        </Typography>
+      )}
+    </>
+  )
+}
+
 /** `onOpenLoot`: an item's click opens the Loot drill-down, as on every older tab (audit 2026-12-03, A15). */
 export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: string) => void }): JSX.Element {
   const d = useCollections()
@@ -96,7 +127,11 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
   const s = useTabState()
   const summary = useMemo(() => collectionsSummary(catalogue, d.held, d.chapterDone), [catalogue, d.held, d.chapterDone])
   const chapter = summary.chapters.find((c) => c.chapter.id === s.chapterId) ?? summary.chapters[0]
-  const pages = useMemo(() => (chapter ? visiblePages(chapterPages(catalogue, chapter.chapter.id, d.held, s.filter), s.filter) : []), [catalogue, chapter, d.held, s.filter])
+  const all = useMemo(() => (chapter ? chapterPages(catalogue, chapter.chapter.id, d.held, s.filter) : []), [catalogue, chapter, d.held, s.filter])
+  // A search pick keeps its own page on screen even when it is complete and hidden.
+  const keep = s.target?.pageId
+  const pages = useMemo(() => visiblePages(all, s.filter, s.showCompleted, keep), [all, s.filter, s.showCompleted, keep])
+  const hidden = hiddenCompleted(all, s.filter, s.showCompleted, keep)
   const hits = useMemo(() => searchCollections(catalogue, s.query), [catalogue, s.query])
   useJump(s.target)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -121,17 +156,7 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
             </Box>
             <SearchBox query={s.query} onQuery={s.setQuery} hits={hits} onPick={(h) => { s.setChapterId(h.chapterId); s.setFilter('all'); s.setTarget({ ...h }) }} />
             <RewardBox c={chapter} />
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }} role="group" aria-label="Show">
-              {FILTERS.map(([f, label]) => (
-                <Button key={f} size="small" variant={s.filter === f ? 'contained' : 'outlined'} aria-pressed={s.filter === f} onClick={() => s.setFilter(f)} data-testid={`collections-filter-${f}`}>{label}</Button>
-              ))}
-            </Box>
-            <Legend />
-            {pages.length === 0 && (
-              <Typography variant="body2" data-testid="collections-filter-empty" sx={{ color: 'text.secondary' }}>
-                {s.filter === 'miss' ? 'Every item in this chapter is held.' : 'Nothing in this chapter matches this filter.'}
-              </Typography>
-            )}
+            <PagesHead s={s} shown={pages.length} hidden={hidden} />
             {s.look === 'case' ? (
               <Box sx={gridSx}>{pages.map((pv) => <PageCase key={pv.page.id} pv={pv} prefs={s.prefs} onFold={s.fold} />)}</Box>
             ) : (

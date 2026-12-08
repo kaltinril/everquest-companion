@@ -15,8 +15,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { parseSpellsUs } from '../../src/main/resist/spellsUsParse.ts'
-import { spellsUsShift } from '../../src/main/resist/spellsUsLayout.ts'
+import { parseSpellsUs } from '../../src/main/resist/spellsUsParse'
+import { spellsUsShift } from '../../src/main/resist/spellsUsLayout'
 
 function nonEmpty(v: string | undefined): string | undefined {
   return v === undefined || v === '' ? undefined : v
