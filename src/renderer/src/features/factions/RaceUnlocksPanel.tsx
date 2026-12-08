@@ -21,6 +21,7 @@
 
 import { type JSX, useMemo, useState } from 'react'
 import { Box, IconButton, LinearProgress, Link, Paper, Stack, Tooltip, Typography } from '@mui/material'
+import { alpha, type Theme } from '@mui/material/styles'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import RouteIcon from '@mui/icons-material/Route'
@@ -48,6 +49,19 @@ function planTarget(faction: string, way: FactionWay): PlannerTarget {
   return { faction, kind: way.kind, name: way.name, page: way.page }
 }
 
+/** The Plan icon's outline, so it reads as a button (owner, 2026-12-07: "put a small border around the icon maybe,
+ *  it's not obvious it's clickable"): a 1px gold border, small rounded corners, 2px padding, a faint gold fill on
+ *  hover and a focus ring; 1 + 2 + 14 + 2 + 1 = 20px, the caption's line, so the faction line stays one row. */
+const PLAN_ICON_SX = {
+  p: 0.25,
+  flexShrink: 0,
+  border: 1,
+  borderColor: 'primary.main',
+  borderRadius: 0.5,
+  '&:hover': { bgcolor: (t: Theme) => alpha(t.palette.primary.main, 0.16) },
+  '&.Mui-focusVisible, &:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 }
+} as const
+
 /** A faction line's Plan icon: the Faction Planner on its best way (the shared ranking), at once. Nothing on a done
  *  line, for a faction missing from the export, or with no known way. */
 function NeedPlanIcon({ need, links }: { need: RaceNeed; links: CardLinks }): JSX.Element | null {
@@ -65,9 +79,9 @@ function NeedPlanIcon({ need, links }: { need: RaceNeed; links: CardLinks }): JS
           e.stopPropagation()
           onPlan(planTarget(need.name, best.way))
         }}
-        sx={{ p: 0.125, flexShrink: 0 }}
+        sx={PLAN_ICON_SX}
       >
-        <RouteIcon sx={{ fontSize: 16 }} />
+        <RouteIcon sx={{ fontSize: 14 }} />
       </IconButton>
     </Tooltip>
   )
