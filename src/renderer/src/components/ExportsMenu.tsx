@@ -1,5 +1,7 @@
 // components/ExportsMenu.tsx — the title bar's Exports button: every `/outputfile` command the app reads, each with a
-// copy button and how old its file is, and a dot when the inventory export is stale. The menu's switch turns the dot off
+// copy button and how old its file is, then the commands whose answer the app reads from the log (/alt list, /pet
+// inventory check, /who, /friends, /pet who leader), each with a copy button and when the app last saw its answer, and a
+// dot when the inventory export is stale. The menu's switch turns the dot off
 // for this character (owner, 2026-12-06: "with an ignore option somehow like that one guy that doesn't like the
 // exclamation mark", the Alt. Adv. "Warn at 45+" switch's pattern).
 //
@@ -8,16 +10,21 @@
 // log counts it until the next one: "it should attempt to track from inventory export to next one, what if someone
 // forgets to run it") and which storages a field export left out ("if someone does outputfile inventory without their
 // bank open, we should not penalize them"). The words are shared/outputs/exportsSummary.ts; the in-page notices stay.
+//
+// Owner, 2026-12-07: "what about /alt list and /pet inventory check and any others we use?" Those write no file, so main's
+// list does not know them: the second group is assembled here from the renderer modules that keep each answer's time
+// (shared/outputs/logCommands.ts says which, and the words). No dot for them.
 
 import { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Badge, Box, FormControlLabel, Menu, Switch, Tooltip, Typography } from '@mui/material'
 import TerminalIcon from '@mui/icons-material/Terminal'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
-import type { LootSnap, ProgressionSnap } from '@shared/types'
+import type { LevelingSnap, LootSnap, ProgressionSnap } from '@shared/types'
 import type { OutputFileStatus } from '@shared/outputs/kinds'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { acquiredFromCrafting, INVENTORY_EXPORT_WINDOWS, lootedSinceExport } from '@shared/outputs/heldExport'
 import { exportsDotKey, exportsDotShown, exportsSummary, readExportKinds } from '@shared/outputs/exportsSummary'
+import { friendsListingAt, LOG_COMMANDS, logCommandAge, newestSelfWhoAt, type LogCommandId, type LogSeen } from '@shared/outputs/logCommands'
 import { CRAFTING_MODULE, type CraftingSnap } from '@shared/crafting'
 import { useModule } from '../lib/useModule'
 import { formatAge } from '../lib/formatDate'
@@ -26,6 +33,9 @@ import { useHeldProgress } from '../features/posky/progressStore'
 import { rebaselineInstant } from '../features/inventory/countSource'
 import { isQuestItem } from '../features/loot/lootItemData'
 import { useBoolPref } from '../features/combat/useCombatPrefs'
+import { useKeptPetGear } from '../features/pets/usePets'
+import { useWhoLast } from '../features/overview/FriendsOnline'
+import { useComboIntervals } from '../features/profiles/ClassComboData'
 
 const NO_LOOT: LootSnap = []
 
@@ -98,21 +108,38 @@ function DotSwitch({ on, setOn, canSet }: { on: boolean; setOn: (on: boolean) =>
   )
 }
 
-function ExportRow({ s, extra }: { s: OutputFileStatus; extra?: readonly string[] }): JSX.Element {
-  const age = s.updatedAt === null ? 'not yet run' : formatAge(Date.parse(s.updatedAt))
+/** When the app last saw each log command's answer for this character (shared/outputs/logCommands.ts, THE TIMES). */
+function useLogSeen(): Record<LogCommandId, LogSeen> {
+  const who = useModule<CharacterSnap>('character')
+  const leveling = useModule<LevelingSnap>('leveling')
+  const gear = useKeptPetGear(who)
+  const intervals = useComboIntervals()
+  const last = useWhoLast()
+  const known = who?.character != null
+  const aa = leveling?.aaList
+  return {
+    altList: aa === undefined ? undefined : (aa?.ts ?? null),
+    petCheck: known ? (gear?.ts ?? null) : undefined,
+    who: newestSelfWhoAt(who?.level, intervals),
+    friends: friendsListingAt(last),
+    petLeader: undefined
+  }
+}
+
+function ExportRow({ id, command, why, age, extra }: { id: string; command: string; why: string; age: string; extra?: readonly string[] }): JSX.Element {
   return (
-    <Box data-testid={`exports-row-${s.kind}`} sx={{ px: 2, py: 0.75, minWidth: 340, maxWidth: 460 }}>
+    <Box data-testid={`exports-row-${id}`} sx={{ px: 2, py: 0.75, minWidth: 340, maxWidth: 460 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 600, flexGrow: 1 }}>
-          {s.command}
+          {command}
         </Typography>
         <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
           {age}
         </Typography>
-        <CopyButton getText={() => s.command} title={`Copy ${s.command}`} />
+        <CopyButton getText={() => command} title={`Copy ${command}`} />
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-        {s.why}
+        {why}
       </Typography>
       {extra?.map((line) => (
         <Typography key={line} variant="caption" sx={{ display: 'block', color: 'warning.main' }}>
@@ -131,6 +158,7 @@ export default function ExportsMenu(): JSX.Element {
   const dot = useExportsDot()
   const shown = exportsDotShown(inv.stale, dot.on)
   const rows = readExportKinds(statuses)
+  const seen = useLogSeen()
   const invExtra = [`Open ${INVENTORY_EXPORT_WINDOWS} first.`, ...(inv.hover === '' ? [] : [inv.hover]), ...inv.storages]
   return (
     <Box data-no-drag sx={{ WebkitAppRegion: 'no-drag', display: 'flex', alignItems: 'center' }}>
@@ -141,7 +169,7 @@ export default function ExportsMenu(): JSX.Element {
         ref={btnRef}
         data-testid="exports-button"
         aria-label="Export commands"
-        title={shown ? inv.hover : 'Export commands: the /outputfile commands this app reads'}
+        title={shown ? inv.hover : 'Export commands: the commands this app reads, as files and from your log'}
         aria-haspopup="true"
         aria-expanded={anchor != null}
         onClick={() => setAnchor(btnRef.current)}
@@ -183,7 +211,20 @@ export default function ExportsMenu(): JSX.Element {
           Type these in game
         </Typography>
         {rows.map((s) => (
-          <ExportRow key={s.kind} s={s} {...(s.kind === 'inventory' ? { extra: invExtra } : {})} />
+          <ExportRow
+            key={s.kind}
+            id={s.kind}
+            command={s.command}
+            why={s.why}
+            age={s.updatedAt === null ? 'not yet run' : formatAge(Date.parse(s.updatedAt))}
+            {...(s.kind === 'inventory' ? { extra: invExtra } : {})}
+          />
+        ))}
+        <Typography variant="overline" color="text.secondary" sx={{ px: 2, pt: 1, display: 'block' }}>
+          And these (read from your log)
+        </Typography>
+        {LOG_COMMANDS.map((c) => (
+          <ExportRow key={c.id} id={c.id} command={c.command} why={c.why} age={logCommandAge(seen[c.id], (ms) => formatAge(ms))} />
         ))}
         <DotSwitch {...dot} />
       </Menu>
