@@ -12,6 +12,7 @@
 import { useDeferredValue, useMemo, useState, type JSX } from 'react'
 import { Box, Button, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import ForumIcon from '@mui/icons-material/Forum'
+import StarIcon from '@mui/icons-material/Star'
 import { CHAT_MODULE, chatKeyCounts, chatSearchText, filterChat, isMine, type ChatRow, type ChatSnap } from '@shared/chat'
 import { filterMentions, isNameKind, mentionCounts, readMentionKinds, youPattern, type MentionKind } from '@shared/chatMentions'
 import type { CharacterSnap } from '@shared/types'
@@ -32,6 +33,7 @@ import { ChatTellsPanel } from './ChatTellsPanel'
 import { ChatNoiseDialog } from './ChatNoiseDialog'
 import { CHAT_SORT, chatTie, chatValue } from './chatSort'
 import { useChatGap, useChatNoise, useChatPanel, useChatProfanity } from './chatPrefs'
+import { ChatPeopleContext, useChatPeople } from './ChatPeople'
 import { useChatSource } from './useChatSource'
 import { ChatColorsContext, useChatColorsFromGame } from './useChatColors'
 import { ChatSourcePicker } from './ChatSourcePicker'
@@ -119,6 +121,7 @@ export default function ChatView(): JSX.Element {
   const [quickRaw, setQuick] = useFilterState<MentionKind[]>('chat', 'quick', NO_KINDS)
   const quick = useMemo(() => readMentionKinds(quickRaw), [quickRaw])
   const character = useModule<CharacterSnap>('character')?.character
+  const { people, popover } = useChatPeople(character)
   const you = useMemo(() => youPattern(character?.name), [character?.name])
   const colors = useChatColorsFromGame()
   const sort = useColumnSort(TABLE_SORT_KEYS.chat, CHAT_SORT)
@@ -150,6 +153,7 @@ export default function ChatView(): JSX.Element {
 
   return (
     <ChatColorsContext.Provider value={colors}>
+    <ChatPeopleContext.Provider value={people}>
     <ChatMentionContext.Provider value={marks}>
     <ChatItemOpen.Provider value={setItem}>
       <Box sx={{ pr: `${String(room)}px` }} data-testid="chat-view">
@@ -177,6 +181,9 @@ export default function ChatView(): JSX.Element {
           <FormControlLabel control={<Switch size="small" checked={hideMine} onChange={(e) => setHideMine(e.target.checked)} data-testid="chat-hide-mine" />} label="Hide mine" />
           <FormControlLabel control={<Switch size="small" checked={clean} onChange={(e) => setClean(e.target.checked)} data-testid="chat-profanity" />} label="Profanity filter" />
           <GapPicker gap={gap} onGap={setGap} />
+          <Button size="small" variant="outlined" startIcon={<StarIcon />} onClick={(e) => people.edit('', e.currentTarget)} data-testid="chat-people-open">
+            People markers
+          </Button>
           {!panel.open && (
             <Button size="small" startIcon={<ForumIcon />} onClick={() => setPanel({ ...panel, open: true })} data-testid="chat-panel-open">
               Chat panel
@@ -201,9 +208,11 @@ export default function ChatView(): JSX.Element {
         {panel.open && <ChatTellsPanel rows={quiet.rows} keys={counts} prefs={panel} onPrefs={setPanel} clean={clean} gapMinutes={gap} />}
         <ChatNoiseDialog open={noiseOpen} rules={rules} onRules={setRules} onClose={() => setNoiseOpen(false)} />
         {item !== null && <ItemDrillDown item={item} onClose={() => setItem(null)} />}
+        {popover}
       </Box>
     </ChatItemOpen.Provider>
     </ChatMentionContext.Provider>
+    </ChatPeopleContext.Provider>
     </ChatColorsContext.Provider>
   )
 }

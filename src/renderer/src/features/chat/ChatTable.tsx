@@ -24,6 +24,7 @@ import { useChatMentionSpans } from './useChatMentions'
 import { ChatMentionContext } from './chatMentionContext'
 import { useChannelColor } from './useChatColors'
 import type { ChatCol } from './chatSort'
+import { ChatPeopleContext, TableMarker } from './ChatPeople'
 
 const ROW_HEIGHT = 30
 const FIXED_TABLE = { tableLayout: 'fixed' } as const
@@ -173,6 +174,36 @@ function GapBand({ gap, from, to }: { gap: number; from: number; to: number }): 
   )
 }
 
+const WHO_SX = { fontWeight: 600, color: 'text.primary', verticalAlign: 'baseline' } as const
+
+/** A name in the Who cell: a click filters the table to that player, as always; its people marker (icon and colour)
+ *  sits before it, and the marker icon or a right-click on the name opens the marker popover (ChatPeople.tsx). */
+function WhoName({ name, onWho, testid }: { name: string; onWho: (name: string) => void; testid?: string }): JSX.Element {
+  const people = useContext(ChatPeopleContext)
+  const m = people?.markerOf(name)
+  const color = m === undefined || people === null ? undefined : people.colorOf(m)
+  return (
+    <>
+      <TableMarker name={name} />
+      <Link
+        component="button"
+        underline="hover"
+        onClick={() => onWho(name)}
+        onContextMenu={(e) => {
+          if (people === null || name === 'You') return
+          e.preventDefault()
+          people.edit(name, e.currentTarget)
+        }}
+        title={name === 'You' ? `Show only ${name}` : `Show only ${name} · right-click for a people marker`}
+        data-testid={testid}
+        sx={color === undefined ? WHO_SX : { ...WHO_SX, color }}
+      >
+        {name}
+      </Link>
+    </>
+  )
+}
+
 const ChatTableRow = memo(function ChatTableRow({ row, q, clean, onWho }: { row: ChatRow; q: string; clean: boolean; onWho: (name: string) => void }): JSX.Element {
   const key = chatKey(row)
   const shown = clean ? maskProfanity(row.m) : row.m
@@ -191,36 +222,11 @@ const ChatTableRow = memo(function ChatTableRow({ row, q, clean, onWho }: { row:
       </TableCell>
       <TableCell sx={{ color: channelColor(key) }}>{chatKeyLabel(key)}</TableCell>
       <TableCell>
-        <Link
-          component="button"
-          underline="hover"
-          onClick={() => onWho(row.w)}
-          title={`Show only ${row.w}`}
-          data-testid="chat-who"
-          sx={{
-            fontWeight: 600,
-            color: 'text.primary',
-            verticalAlign: 'baseline'
-          }}
-        >
-          {row.w}
-        </Link>
+        <WhoName name={row.w} onWho={onWho} testid="chat-who" />
         {row.to !== undefined && (
           <>
             {' → '}
-            <Link
-              component="button"
-              underline="hover"
-              onClick={() => onWho(row.to ?? '')}
-              title={`Show only ${row.to}`}
-              sx={{
-                fontWeight: 600,
-                color: 'text.primary',
-                verticalAlign: 'baseline'
-              }}
-            >
-              {row.to}
-            </Link>
+            <WhoName name={row.to} onWho={onWho} />
           </>
         )}
       </TableCell>

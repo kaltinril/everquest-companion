@@ -208,6 +208,45 @@ async function grouping(page: Page): Promise<void> {
   await page.click('[data-testid="chat-gap-10"]')
 }
 
+/** People markers (owner, 2026-12-07, the grouping mockup): a name in the panel opens the popover; the marker set
+ *  there shows on that name in the panel and the table; it is removed from the popover's list. */
+async function peopleMarkers(page: Page): Promise<void> {
+  await page.click('[data-testid="chat-panel-group-head"] [data-testid="chat-name"] >> text=Gudor')
+  check(
+    'a name in the panel opens the people markers popover',
+    await page.waitForSelector('[data-testid="chat-people"]', { timeout: 5_000 }).then(
+      () => true,
+      () => false
+    )
+  )
+  const name = await page.inputValue('[data-testid="chat-people-name"]')
+  check('…with that name in the form', name === 'Gudor', name)
+  await page.click('[data-testid="chat-people-icon-heart"]')
+  await page.click('[data-testid="chat-people-color-3"]')
+  await page.click('[data-testid="chat-people-tag-friend"]')
+  await page.click('[data-testid="chat-people-save"]')
+  const marked = await settle(
+    () =>
+      page.evaluate(() => ({
+        panel: [...document.querySelectorAll('[data-testid="chat-name"][data-marked]')].map((n) => `${n.textContent ?? ''}:${n.getAttribute('data-marked') ?? ''}`),
+        table: document.querySelectorAll('[data-testid="chat-row"] [data-testid="chat-marker"][data-marked="friend"]').length
+      })),
+    (m) => m.panel.length > 0 && m.table > 0,
+    { timeoutMs: 10_000 }
+  )
+  check('the marker shows on the name in the panel and the table', marked !== null && marked.panel.includes('Gudor:friend') && marked.table === 1, JSON.stringify(marked))
+  const listed = await page.textContent('[data-testid="chat-people-list"]')
+  check('…and in the popover’s list, with its tag', (listed ?? '').includes('Gudor') && (listed ?? '').includes('Friend'), String(listed))
+  await page.click('[data-testid="chat-people-remove"]')
+  const gone = await settle(
+    () => page.evaluate(() => document.querySelectorAll('[data-testid="chat-name"][data-marked], [data-testid="chat-marker"][data-marked]').length),
+    (n) => n === 0,
+    { timeoutMs: 10_000 }
+  )
+  check('removed from the list, the marker goes from both', gone === 0, String(gone))
+  await page.click('[data-testid="chat-people-close"]')
+}
+
 async function thePanel(page: Page): Promise<void> {
   const feed = await settle(
     () => panelMessages(page),
@@ -217,6 +256,7 @@ async function thePanel(page: Page): Promise<void> {
   check('the docked panel shows tells, group and guild', has(feed ?? [], 'omw, 2 min') && has(feed ?? [], 'pull to the wall') && has(feed ?? [], 'port to Kedge'), JSON.stringify(feed))
   check('…and not General', !has(feed ?? [], 'Kedge D0'), JSON.stringify(feed))
   await grouping(page)
+  await peopleMarkers(page)
   await panelHeadAndSearch(page)
   await page.click('[data-testid="chat-panel-channel-chan:General"]')
   const withGeneral = await settle(
