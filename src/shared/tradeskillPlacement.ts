@@ -43,6 +43,6 @@ export interface StandingPlacement {
  * the marks, never the scroll.
  */
 export function reanchorTop(standing: StandingPlacement | null, scrollTop: number, box: ScrollerBox, rowHeight: number): number | null {
-  if (standing === null || scrollTop !== standing.top) return null
+  if (standing?.top !== scrollTop) return null
   return anchorScrollTop(standing.line, box, rowHeight)
 }
