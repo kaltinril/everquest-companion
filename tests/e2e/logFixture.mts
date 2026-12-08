@@ -72,6 +72,12 @@ const LOG_NAME = 'eqlog_Primitive_freeport.txt'
 const STAGE_PREFIX = 'everquest-companion-e2e-log-'
 /** The server every staged character logs on — the same one `LOG_NAME` names. */
 const SERVER = 'freeport'
+/**
+ * The servers the OTHER staged characters play on, one each in order. Since Rulers of Kunark every name on
+ * one server is one character (aliases, shared/characterAliases.ts), so a second CHARACTER must be on
+ * another server; a spec about aliases stages them on `SERVER` on purpose.
+ */
+const OTHER_SERVERS = ['qeynos', 'halas', 'rivervale', 'neriak'] as const
 
 /**
  * The map packs, junctioned in from the real install (maps spec only). A JUNCTION, not a copy:
@@ -206,6 +212,8 @@ export interface FixtureLog {
    * rebuilds every module against the other file.
    */
   readonly others: Readonly<Record<string, string>>
+  /** The server each staged character plays on (`Primitive` on `freeport`, each other on its own). */
+  serverOf(name: string): string
   /** Delete the staged install. Best-effort, never fatal (the same discipline as userData). */
   dispose(): Promise<void>
 }
@@ -309,12 +317,15 @@ export function stageFixture(
   // A SECOND (third, …) character in the same Logs dir. Same copy discipline as the first: the
   // committed fixture is never the file the app reads, so a spec is free to append to either.
   const others: Record<string, string> = {}
-  for (const [name, other] of Object.entries(opts.others ?? {})) {
+  const servers = new Map<string, string>([['Primitive', SERVER]])
+  for (const [i, [name, other]] of Object.entries(opts.others ?? {}).entries()) {
     const otherSource = join(FIXTURES, other)
     if (!existsSync(otherSource)) {
       throw new Error(`e2e: no such fixture — ${otherSource} (run: npm run fixtures:e2e)`)
     }
-    const otherPath = join(installDir, 'Logs', `eqlog_${name}_${SERVER}.txt`)
+    const server = OTHER_SERVERS[i % OTHER_SERVERS.length]
+    servers.set(name, server)
+    const otherPath = join(installDir, 'Logs', `eqlog_${name}_${server}.txt`)
     copyFileSync(otherSource, otherPath)
     others[name] = otherPath
   }
@@ -346,6 +357,7 @@ export function stageFixture(
     installDir,
     logPath,
     others,
+    serverOf: (name: string): string => servers.get(name) ?? SERVER,
     append: (...messages: readonly string[]): number => appendAt(new Date(), ...messages),
     appendAt,
     dispose: (): Promise<void> => removeUserData(installDir)
