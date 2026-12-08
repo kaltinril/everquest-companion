@@ -35,7 +35,12 @@ and the dev Electron caches, backs up the game client's data files when a patch 
    relaunches Electron, so a merge or checkout here while it runs crashes the app on the owner.
    Finish merges first, or pass `-NoWatch`.
 
-2. **Copy the owner's settings down from the installed build, every time** (owner, 2026-11-12:
+2. **NOT ON A RELAUNCH** (owner, 2026-12-08, after a relaunch's copy wiped the Warrior epic quest he had
+   just set up in the dev app: "stop re-copying settings"). A relaunch of a dev app he has been using
+   copies nothing. Copy only when he asks, or ask first when the dev copy is clearly stale (he played on the
+   installed build since). The copy itself, when it is wanted:
+
+   **Copy the owner's settings down from the installed build** (owner, 2026-11-12:
    "always copy my settings down from prod to the dev"). Prod is `%APPDATA%\everquest-companion-test`
    (the installed TEST build the owner plays on), dev is `%APPDATA%\everquest-companion-dev`. With
    the dev app closed (the installed one may stay open; never close it), copy prod over dev with no
