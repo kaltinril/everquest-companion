@@ -159,7 +159,9 @@ test('the three files stay inside their size budget', () => {
   const bytes = Object.values(PACK_FILES).map((f) => Buffer.byteLength(committed(f)))
   // The slim files: 2,503,642 bytes on 2026-12-02 by the rules alone; 3,174,092 after the first full AI review
   // (435 overrides, most adding steps where the rules read none): docs/community/audits/2026-12-02-quest-data.md, "Size".
-  assert.ok(bytes.reduce((a, b) => a + b, 0) < 3_700_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
+  // 3,821,264 on 2026-12-08 when the row cap went per era (`capPerEra`: 1,885 rows a later release can lift, half
+  // Velious; questItems.json's packed, shipped form 356,938 -> 417,935 bytes).
+  assert.ok(bytes.reduce((a, b) => a + b, 0) < 4_000_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
 })
 
 

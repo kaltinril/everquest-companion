@@ -85,15 +85,19 @@ test('the tags the tab shows: one per kind of source, and "none" for an item no 
   assert.deepEqual(questItemTags(unknown), ['none'])
 })
 
-test('rows are capped per kind, in the fixed order, and counts hold the real totals', () => {
+test('rows are capped per kind and era (capPerEra), in the fixed order, and counts hold the real totals', () => {
+  const eraOf = (s: { outOfEra?: true; eraTag?: string }): string => (s.outOfEra === true ? `out:${s.eraTag ?? ''}` : 'in')
   for (const [name, info] of Object.entries(ITEMS)) {
     const order = info.sources.map((s) => QUEST_ITEM_SOURCE_ORDER.indexOf(s.kind))
     assert.deepEqual(order, [...order].sort((a, b) => a - b), `${name}: sources in the fixed order`)
     for (const kind of QUEST_ITEM_SOURCE_ORDER) {
-      const shown = info.sources.filter((s) => s.kind === kind).length
-      assert.ok(shown <= MAX_ROWS, `${name}: at most ${String(MAX_ROWS)} ${kind} rows`)
+      const rows = info.sources.filter((s) => s.kind === kind)
+      const perEra = new Map<string, number>()
+      for (const r of rows) perEra.set(eraOf(r), (perEra.get(eraOf(r)) ?? 0) + 1)
+      for (const [era, n] of perEra) assert.ok(n <= MAX_ROWS, `${name}: at most ${String(MAX_ROWS)} ${kind} rows of ${era}`)
       const total = info.counts?.[kind]
-      if (total !== undefined) assert.ok(total > shown && (shown === MAX_ROWS || shown === REWARD_ROWS), `${name}: ${kind} total over its rows`)
+      const full = [...perEra.values()].some((n) => n === MAX_ROWS || n === REWARD_ROWS)
+      if (total !== undefined) assert.ok(total > rows.length && full, `${name}: ${kind} total over its rows`)
     }
   }
   // Some item drops from more mobs than the rows show, and some item is used by several quests.
