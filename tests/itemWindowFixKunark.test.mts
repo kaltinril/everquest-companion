@@ -139,6 +139,9 @@ test("the owner's post-launch windows work back to their pages from launch", () 
     const c = delevel('AC: 11<br>\nDEX: +9<br>\nSV COLD: +45<br>\nSV VOID: +3<br>', 3, 0)
     assert.equal(c.block, 'AC: 8<br>\nDEX: +6<br>\nSV COLD: +35<br>')
     assert.equal(delevel('WIS: +19<br>\nDMG: 25<br>', 2, 3).block, 'WIS: +15<br>\nDMG: 20<br>')
+    // A stated SV VOID is +1 a tier (Blood's Unity: 35 at +5, 40 at +10, from 30).
+    assert.equal(delevel('STR: +23 STA: +23<br>\nSV VOID: +35<br>', 5, 13).block, 'STR: +15 STA: +15<br>\nSV VOID: +30<br>')
+    assert.equal(delevel('STR: +30 STA: +30<br>\nSV VOID: +40<br>', 10, 0).block, 'STR: +15 STA: +15<br>\nSV VOID: +30<br>')
   })
   // Before launch the old windows' numbers still work back (unchanged).
   assert.equal(delevel('AC: 18<br>\nHP: +143 MANA: +104 END: +104<br>', 1, 0).block, 'AC: 17<br>\nHP: +130 MANA: +95 END: +95<br>')
