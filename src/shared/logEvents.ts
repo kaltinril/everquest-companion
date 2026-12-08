@@ -689,6 +689,32 @@ export interface PetSayEvent extends LogEventBase {
 }
 
 /**
+ * The game refused you a pet (Rulers of Kunark, 2026-12-08). Built from the client's own text
+ * (`eqstr_us.txt`) before any line was logged; printed to you alone.
+ *   `pets`    15790-15794 `You cannot have more pets: you have %1, and <grant> allow(s) %2.` and
+ *             the two combined forms `... you can have %2 (%3 from <grant>, %4 from your spells
+ *             and abilities).` `allowed` is YOUR summoned-pet allowance; the engine takes it as
+ *             your cap until a stance, invocation or Arte line.
+ *   `spell`   15785 `You already have an active pet from that spell.`
+ *   `combat`  15786 `You cannot summon a pet while in combat.`
+ *   `charmed` 15795 `You cannot have more than one charmed pet at a time.`
+ */
+export interface PetLimitEvent extends LogEventBase {
+  kind: 'petLimit'
+  reason: 'pets' | 'spell' | 'combat' | 'charmed'
+  /** `pets` only: `%1`, the pets you hold. */
+  nowHave?: number
+  /** `pets` only: `%2`, the pets you may hold. */
+  allowed?: number
+  /** `pets` only: what grants the allowance ("your spells and abilities" is `abilities`). */
+  via?: 'summonerArte' | 'bifurcation' | 'abilities'
+  /** The combined forms only: `%3`, from the Summoner Arte or Bifurcation. */
+  viaAllows?: number
+  /** The combined forms only: `%4`, from your spells and abilities. */
+  abilitiesAllow?: number
+}
+
+/**
  * `You begin casting <Spell>.` (and `You begin singing <Song>.` for bard songs) —
  * the player STARTS a cast. The buffs module treats this as a pending cast that
  * lands unless a fizzle/interrupt/new-cast intervenes. Only the player's own casts
@@ -1130,6 +1156,16 @@ export interface InvocationChangeEvent extends LogEventBase {
 }
 
 /**
+ * The Arte lines (Rulers of Kunark), from the client's own text (`eqstr_us.txt`) before any was
+ * logged: `You enact the <name> arte.` (15642 triumvirate, 15644 summoner, 15646 unyielding
+ * defensive), `arte` lowercased; `You cease the arte.` (15638) carries no `arte`.
+ */
+export interface ArteChangeEvent extends LogEventBase {
+  kind: 'arteChange'
+  arte?: string
+}
+
+/**
  * The character's OWN `/who` row — the ONLY line in the game that states the class loadout
  * (docs/plans/class-combo-inference.md § 2/A1). EQ Legends runs up to THREE classes at once
  * and never logs a swap, so this row is the single Tier-A observation the combo model can
@@ -1514,6 +1550,7 @@ export type LogEvent =
   // bind `petClaim` to YOU and none of them should have to learn a new field to keep doing it.
   | AllyPetLeaderEvent
   | PetSayEvent
+  | PetLimitEvent
   | CastBeginEvent
   | OtherCastBeginEvent
   | CastFizzleEvent
@@ -1536,6 +1573,7 @@ export type LogEvent =
   | OfflineGapEvent
   | StanceChangeEvent
   | InvocationChangeEvent
+  | ArteChangeEvent
   // WHAT IS IN YOUR GEMS (JOS-391). Beside the stance/invocation pair because it is the same
   // level of statement — the player operating their own character sheet — and, like them,
   // MEASURED `{kind:'unknown'}` before it existed (4,321 + 4,285 + 4,232 + 474 lines).

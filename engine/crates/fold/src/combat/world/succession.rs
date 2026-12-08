@@ -4,9 +4,15 @@
 //! Before Rulers of Kunark a claim retires every other summoned pet (`retire_prior_summoned`). From
 //! launch (`petcap.rs`, the line's time) it retires only those past `KUNARK_SUMMONED_PET_CAP`,
 //! seen least lately first (`retire_beyond_cap`).
+//!
+//! Your own limit line (`You cannot have more pets: you have %1, and ... allow(s) %2.`, the client's
+//! text, printed to you alone) states your allowance exactly, so from that line `%2` is your cap,
+//! whatever the date says. A stance, invocation or Arte line may change the allowance, and the date's
+//! cap holds again until the next limit line (`forget_stated_cap`). A group mate's pets never read
+//! it: their cap stays the date's (`ally_summon.rs`).
 
 use super::{PetKind, WorldModel};
-use crate::combat::petcap::KUNARK_SUMMONED_PET_CAP;
+use crate::combat::petcap::summoned_cap;
 use eqlog::names::id_key_ref;
 
 impl WorldModel {
@@ -19,11 +25,37 @@ impl WorldModel {
     /// The succession a new claim of `pet` sets off, by the rule the line's time puts in force.
     pub(super) fn retire_for_claim(&mut self, pet: usize, ts: i64) {
         self.insts[pet].acted_ts = ts;
-        if self.several_pets {
-            self.retire_beyond_cap(pet, ts);
+        let cap = self.summoned_cap();
+        if cap > 1 {
+            self.retire_beyond_cap(pet, cap, ts);
         } else {
             self.retire_prior_summoned(pet, ts);
         }
+    }
+
+    /// How many summoned pets of yours the line being folded allows: the allowance your own limit
+    /// line last stated, else the date's (`petcap::summoned_cap`).
+    pub fn summoned_cap(&self) -> usize {
+        self.stated_cap
+            .unwrap_or_else(|| summoned_cap(self.several_pets))
+    }
+
+    /// The allowance your own limit line stated, if one stands.
+    pub fn stated_cap(&self) -> Option<usize> {
+        self.stated_cap
+    }
+
+    /// `You cannot have more pets: ... allow(s) <allowed>.` A zero is no allowance the game would
+    /// state and is not taken.
+    pub fn note_stated_cap(&mut self, allowed: usize) {
+        if allowed > 0 {
+            self.stated_cap = Some(allowed);
+        }
+    }
+
+    /// A stance, invocation or Arte line: the allowance may have changed, so the date decides again.
+    pub fn forget_stated_cap(&mut self) {
+        self.stated_cap = None;
     }
 
     /// The line now being folded was written on or after Rulers of Kunark's launch instant.
@@ -36,10 +68,11 @@ impl WorldModel {
         self.several_pets
     }
 
-    /// Your pet `name` was credited with an action at `ts`. From Rulers of Kunark that is its sign of
-    /// life for the cap; before it nothing reads it, so nothing is written.
+    /// Your pet `name` was credited with an action at `ts`. From Rulers of Kunark (or once your own
+    /// limit line stated room for more than one) that is its sign of life for the cap; before it
+    /// nothing reads it, so nothing is written.
     pub fn note_pet_acted(&mut self, name: &str, ts: i64) {
-        if !self.several_pets {
+        if !self.several_pets && self.summoned_cap() <= 1 {
             return;
         }
         if let Some(at) = self.charmed_active(&id_key_ref(name)) {
@@ -50,10 +83,10 @@ impl WorldModel {
 
     /// Several summoned pets, from Rulers of Kunark (`petcap.rs`). A claim retires nothing until the
     /// claimed pet would make one too many; then the summoned pets seen least lately (`acted_ts`: a
-    /// claim, a repeat claim, a swing, a miss) retire until `KUNARK_SUMMONED_PET_CAP` are left. The
-    /// pet just claimed always stays. The cap is what keeps a name the game despawned without a line
-    /// from being yours for good.
-    fn retire_beyond_cap(&mut self, pet: usize, ts: i64) {
+    /// claim, a repeat claim, a swing, a miss) retire until `cap` are left. The pet just claimed
+    /// always stays. The cap is what keeps a name the game despawned without a line from being
+    /// yours for good.
+    fn retire_beyond_cap(&mut self, pet: usize, cap: usize, ts: i64) {
         let mut others: Vec<usize> = Vec::new();
         for (_, list) in self.active_by_name.iter() {
             others.extend(list.iter().copied().filter(|&at| {
@@ -61,7 +94,7 @@ impl WorldModel {
                 at != pet && inst.charmed && inst.pet_kind == Some(PetKind::Summoned)
             }));
         }
-        let keep = KUNARK_SUMMONED_PET_CAP.saturating_sub(1);
+        let keep = cap.saturating_sub(1);
         if others.len() <= keep {
             return;
         }
@@ -116,6 +149,7 @@ impl WorldModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::combat::petcap::KUNARK_SUMMONED_PET_CAP;
 
     /// From Rulers of Kunark a claim keeps the pets you have, up to the cap; past it the pet seen
     /// least lately retires, and a pet that swung since is seen more lately than its elder.
@@ -154,6 +188,36 @@ mod tests {
             let summoned = if several { KUNARK_SUMMONED_PET_CAP } else { 1 };
             assert_eq!(w.pet_instances().len(), 1 + summoned);
         }
+    }
+
+    /// Your own limit line's allowance is your cap from that line, above or below the date's guess,
+    /// and a stance, invocation or Arte line hands the cap back to the date.
+    #[test]
+    fn a_stated_allowance_is_your_cap_until_the_loadout_may_have_changed() {
+        let names = ["Jaber", "Gonekn", "Vebarn", "Kabn", "Zarn"];
+        for (several, stated, held) in [(true, 2, 2), (true, 4, 4), (true, 1, 1), (false, 2, 2)] {
+            let mut w = WorldModel::new();
+            w.set_several_pets(several);
+            w.note_stated_cap(stated);
+            assert_eq!(w.summoned_cap(), stated);
+            for (i, name) in names.iter().enumerate() {
+                w.claim(name, 1_000 * i as i64);
+            }
+            assert_eq!(w.pet_instances().len(), held, "{several} {stated}");
+            // The newest claims are the ones kept.
+            let last = w.pet_instances();
+            assert!(last.iter().any(|p| p.instance_id.starts_with("zarn#")));
+        }
+        let mut w = WorldModel::new();
+        w.set_several_pets(true);
+        w.note_stated_cap(2);
+        w.forget_stated_cap();
+        assert_eq!(w.summoned_cap(), KUNARK_SUMMONED_PET_CAP);
+        w.note_stated_cap(0);
+        assert_eq!(w.stated_cap(), None, "a zero is no allowance");
+        w.note_stated_cap(2);
+        w.reset();
+        assert_eq!(w.stated_cap(), None, "a character rebirth forgets it");
     }
 
     /// Before launch a pet's action is not written down at all: the one-pet rule never reads it.

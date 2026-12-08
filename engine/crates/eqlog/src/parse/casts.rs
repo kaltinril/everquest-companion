@@ -433,8 +433,34 @@ pub fn classify_stance(r: &CastRes, c: &Ctx, out: &mut Ev) -> bool {
             return true;
         }
     }
-    false
+    classify_arte(c, out)
 }
+
+/// 15638 `You cease the arte.` (no `arte`) and 15642/15644/15646 `You enact the <name> arte.`
+/// (`triumvirate`, `summoner`, `unyielding defensive`): the client's own text (`eqstr_us.txt`),
+/// built before a logged line. An Arte suppresses the stance or invocation, so it is a choice of the
+/// same kind; the fold reads it as a change of the pet allowance (`petcap.rs`).
+fn classify_arte(c: &Ctx, out: &mut Ev) -> bool {
+    if c.text == ARTE_CEASE {
+        out.begin(Kind::ArteChange);
+        out.envelope(c.seq, c.ts, c.raw);
+        return true;
+    }
+    let Some(name) = (c.text.strip_prefix(ARTE_ENACT))
+        .and_then(|rest| rest.strip_suffix(" arte."))
+        .map(crate::jsstr::js_trim)
+        .filter(|name| !name.is_empty())
+    else {
+        return false;
+    };
+    out.begin(Kind::ArteChange);
+    out.envelope(c.seq, c.ts, c.raw);
+    out.s(Key::Arte, &name.to_lowercase());
+    true
+}
+
+const ARTE_CEASE: &str = "You cease the arte.";
+const ARTE_ENACT: &str = "You enact the ";
 
 /// The memorize / forget / spell-set family. Each of the four prefixes returns, match or not.
 pub fn classify_spell_gems(r: &CastRes, c: &Ctx, out: &mut Ev) -> bool {

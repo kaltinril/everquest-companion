@@ -107,6 +107,11 @@ all).
   allows %2.` (and the Bifurcation, spells-and-abilities and combined forms); 15795 `You cannot have
   more than one charmed pet at a time.`
 - The effects are not in the client text (server side).
+- 2026-12-08: the pet-limit lines (15785, 15786, 15790-15795) and the Arte lines (15638, 15642, 15644,
+  15646) are PARSED from this text (branch `eqstr-pet-limit-1208`), unconfirmed by a log line yet:
+  `petLimit` (`reason` pets/spell/combat/charmed; the pets form's `nowHave`, `allowed`, `via`, and the
+  combined forms' `viaAllows`, `abilitiesAllow`) and `arteChange` (`arte`, none on cease). Your own
+  limit line's `allowed` is your summoned-pet cap in the engine until a stance, invocation or Arte line.
 
 What can be built before launch (plan item 18): the arte and invocation lines as stance-like state
 (the app already reads stance lines), and Triumvirate / Summoner / Unyielding as evidence of the

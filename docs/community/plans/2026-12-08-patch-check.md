@@ -178,6 +178,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 | Pet summons check the pet limit when the spell lands, not at cast start; a pet that dies or is dismissed mid-cast no longer blocks the new one. | The engine retires pets on a new claim past `KUNARK_SUMMONED_PET_CAP` = 3 (`engine/crates/fold/src/combat/petcap.rs:26`), never on a cast start, and reads no limit line. | **NO APP CHANGE**; the limit line's numbers are already on item 17's checklist. |
 | Quick Buff buffs all active pets and group members' pets. | Quick Buff bursts: `QUICK_BUFF_BURST_MS` = 5 s (`procdetect.rs:45`), the buff timers' anchor (`modules/buffs.rs:597`); one summoned-pet buff slot (readiness item 17, not built). | **WAIT FOR LOGS**: a Quick Buff with 2 or 3 pets and a grouped pet class: do all landings fall inside 5 s, and which pet does each landing name. |
 | Pet window: taller, buff rows, timer/counter/limited-use options. | None (UI). | **NO APP CHANGE**. |
+| The pet limit lines (client text, `eqstr_us.txt` 15785, 15786, 15790-15795) and the Arte lines (15638, 15642-15646). | `petLimit` and `arteChange` events (`eqlog/src/parse/petlimit.rs`, `casts.rs classify_arte`); your own limit line's `%2` is your summoned-pet cap (`fold/src/combat/world/succession.rs`) until a stance, invocation or Arte line; group mates keep the dated 3. | **BUILT from the client text, unconfirmed by a log line yet** (branch `eqstr-pet-limit-1208`). Check the first logged line against `tests/pet_limit_lines.rs`. |
 
 ## 11. Spells and Abilities
 
@@ -290,3 +291,8 @@ no code reads or advises listing items. So none of these facts has a place that 
 - 2026-12-07: the +11 spells row BUILT on branch `kunark-spell-rank-11` (not merged): the spell and discipline
   rank cap follows the Kunark flag (X, then XI), XI parses, and X to XI reads "needs the Kunark raid
   ingredient" with no mote price.
+- 2026-12-08: the pet limit lines BUILT on branch `eqstr-pet-limit-1208` from the client's own text
+  (`eqstr_us.txt` 15785, 15786, 15790-15795), unconfirmed by a log line yet: each parses as a `petLimit`
+  event; the `pets` form's `allowed` (`%2`, printed to you alone) becomes your summoned-pet cap until a
+  stance, invocation or Arte line (the Arte lines 15638, 15642-15646 parse as `arteChange`). Group
+  mates keep the dated cap of 3 (section 10).

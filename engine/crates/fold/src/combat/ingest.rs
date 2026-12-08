@@ -7,7 +7,7 @@
 //!   ingest_world    epoch · zone · charm · petClaim · allyPetLeader · petSay · uncharm · cc · death
 //!   ingest_combat   damage · heal · healUnstated · mitigation · miss · resist
 //!   ingest_cast     castBegin · castFizzle · castInterrupted · otherCastBegin · castResumed
-//!   ingest_choice   stanceChange · invocationChange · specialAttack
+//!   ingest_choice   stanceChange · invocationChange · arteChange · petLimit · specialAttack
 //!   ingest_modifier poisonCoat · poisonDry · poisonProc · buffApply · buffWearOff · aaActivate ·
 //!                   playerDeath
 //!
@@ -22,7 +22,7 @@ use crate::combat::charm::CharmVerdict;
 use crate::combat::deathrecap;
 use crate::combat::encounter::ZoneSessionClose;
 use crate::combat::lifecycle::{ensure_encounter, eval_closure, finalize_current};
-use crate::combat::petcap::{self, KUNARK_SUMMONED_PET_CAP};
+use crate::combat::petcap;
 use crate::combat::procdetect::{
     castless_kind, is_castless_heal, lane_name_for, proc_eligible_damage, HealProcInput, ProcSide,
     SpellOrigin, SpellProcFold, QUICK_BUFF_AA,
@@ -357,9 +357,15 @@ fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
     // Rulers of Kunark, only those past the cap), and the name index has to follow it out or routing
     // would go on admitting the retired pet's swings as yours. The world model decides; the index
     // and the charm model are told.
-    let why = if st.world.several_pets() {
+    let cap = st.world.summoned_cap();
+    let why = if cap > 1 {
+        let said = if st.world.stated_cap().is_some() {
+            " (your limit line)"
+        } else {
+            ""
+        };
         Cow::Owned(format!(
-            "{KUNARK_SUMMONED_PET_CAP} pets at most, it was seen least lately"
+            "{cap} pets at most{said}, it was seen least lately"
         ))
     } else {
         Cow::Borrowed("one pet at a time")
@@ -1019,6 +1025,7 @@ fn ingest_cast(st: &mut EngineState, ev: &Event) -> bool {
 fn ingest_choice(st: &mut EngineState, ev: &Event) -> bool {
     match ev.kind_of() {
         Kind::StanceChange => {
+            st.world.forget_stated_cap();
             if let Some(name) = ev.str(Key::Stance).map(str::to_string) {
                 apply_stance(st, "stance", &name, ev.ts());
                 st.log_lazy(ev.ts(), "stance", "info", || format!("▸ stance: {name}"));
@@ -1026,12 +1033,23 @@ fn ingest_choice(st: &mut EngineState, ev: &Event) -> bool {
             true
         }
         Kind::InvocationChange => {
+            st.world.forget_stated_cap();
             if let Some(name) = ev.str(Key::Invocation).map(str::to_string) {
                 apply_stance(st, "invocation", &name, ev.ts());
                 st.log_lazy(ev.ts(), "invocation", "info", || {
                     format!("▸ invocation: {name}")
                 });
             }
+            true
+        }
+        Kind::ArteChange => {
+            st.world.forget_stated_cap();
+            let arte = ev.str(Key::Arte).unwrap_or("none");
+            st.log_lazy(ev.ts(), "stance", "info", || format!("▸ arte: {arte}"));
+            true
+        }
+        Kind::PetLimit => {
+            note_pet_limit(st, ev);
             true
         }
         Kind::SpecialAttack => {
@@ -1058,6 +1076,23 @@ fn ingest_choice(st: &mut EngineState, ev: &Event) -> bool {
         }
         _ => false,
     }
+}
+
+/// `You cannot have more pets: you have N, and ... allow(s) M.` — printed to you alone, so `M` is
+/// YOUR summoned-pet allowance, and it is your cap from here (`world/succession.rs`) until a stance,
+/// invocation or Arte line may have changed it. The refusals with no number change nothing.
+fn note_pet_limit(st: &mut EngineState, ev: &Event) {
+    if ev.str(Key::Reason) != Some("pets") {
+        return;
+    }
+    let Some(allowed) = (ev.int(Key::Allowed)).and_then(|n| usize::try_from(n).ok()) else {
+        return;
+    };
+    st.world.note_stated_cap(allowed);
+    let via = ev.str(Key::Via).unwrap_or_default();
+    st.log_lazy(ev.ts(), "pet", "info", || {
+        format!("▸ pet limit: {allowed} summoned pets ({via})")
+    });
 }
 
 /// coats · procs · dispel landings · Quick Buff · your own death. Everything here is an annotation:
