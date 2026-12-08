@@ -1,0 +1,89 @@
+// Where to level after Rulers of Kunark (2026-12-08, level cap 55): the Kunark zones the wiki's mobs
+// level are suggested at 45 to 55, and a rebuilt zone's old name lends no band to the new zone.
+//
+// Chat of 2026-12-08: players said the game's own zone guide lists no Kunark zones; the owner answered
+// "that's why you gotta use my fork" (requirements leveling-zones.md). Firiona Vie's mobs are out of
+// hunting advice from launch (owner, 2026-12-08): the zone was rebuilt as Tomar's Terrorfields on the
+// same stem, and the wiki has no mobs for the new zone yet.
+
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { wishedByZone, zoneBandOf, zoneBands, zoneBandsOf } from '../src/renderer/src/features/maps/zoneBands'
+import { setEraClock } from '../src/shared/eraScope'
+import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
+import { worldWishes } from '../src/shared/worldMap/layers'
+import { rankZones } from '../src/shared/zoneAdvice'
+import { zoneOnlyByRetiredSpelling } from '../src/shared/zones'
+import type { MobEntry } from '../src/shared/types'
+
+const AFTER = new Date(KUNARK_LAUNCH.getTime() + 24 * 3600_000)
+const BEFORE = new Date(KUNARK_LAUNCH.getTime() - 24 * 3600_000)
+const TOMAR = "Tomar's Terrorfields"
+
+function on<T>(day: Date, run: () => T): T {
+  setEraClock(() => new Date(day.getTime()))
+  try {
+    return run()
+  } finally {
+    setEraClock(null)
+  }
+}
+
+const mob = (name: string, level: string, zones: string[], drops: string[] = []): MobEntry => ({ name, level, zones, drops }) as MobEntry
+
+test('a mob reaches a zone only by its retired old name from the day the old content went', () => {
+  assert.equal(zoneOnlyByRetiredSpelling(['Firiona Vie'], 'firiona', AFTER), true)
+  assert.equal(zoneOnlyByRetiredSpelling(['Firiona Vie'], 'firiona', BEFORE), false, 'before launch the old name is the zone')
+  assert.equal(zoneOnlyByRetiredSpelling(['Firiona Vie', TOMAR], 'firiona', AFTER), false, 'the new name keeps it')
+  assert.equal(zoneOnlyByRetiredSpelling(['Befallen'], 'firiona', AFTER), false, 'a mob of another zone is no claim')
+})
+
+test("Tomar's Terrorfields takes no band from Firiona Vie's mobs after launch, and keeps it before", () => {
+  const catalog = [mob('a sarnak', '30', ['Firiona Vie']), mob('a drake', '40', ['Firiona Vie']), mob('a new mob', '45', [TOMAR])]
+  const after = on(AFTER, () => zoneBandsOf(catalog, true).get(TOMAR))
+  assert.deepEqual(after?.n, 1, 'only the mob filed under the new name')
+  const before = on(BEFORE, () => zoneBandsOf(catalog, true).get(TOMAR))
+  assert.equal(before?.n, 3)
+})
+
+test("the committed bestiary: Tomar's Terrorfields is no Where to level row, caption or wish source after launch", () => {
+  on(AFTER, () => {
+    assert.equal(zoneBands(true).get(TOMAR), undefined)
+    assert.equal(zoneBands(false).get(TOMAR), undefined, 'the era switch does not bring the old content back')
+    assert.equal(zoneBandOf(TOMAR, true), null, "the map's caption")
+    for (const level of [26, 35, 45, 50]) {
+      assert.ok(!rankZones(zoneBands(true), level, { min: 8 }).some((r) => r.zone === TOMAR), `not advised at ${String(level)}`)
+    }
+  })
+  on(BEFORE, () => {
+    assert.ok((zoneBands(false).get(TOMAR)?.n ?? 0) > 100, 'before launch the Firiona Vie mobs are the zone')
+  })
+})
+
+test('a drop from a mob filed only under the old name is no reason to go, on the list or the World map', () => {
+  const catalog = [mob('a sarnak', '30', ['Firiona Vie'], ['Sarnak Sword']), mob('a crusader', '50', ['Field of Bone'], ['Sarnak Sword'])]
+  on(AFTER, () => {
+    const counts = wishedByZone(new Set(['sarnak sword']), true, catalog)
+    assert.equal(counts.get(TOMAR), undefined)
+    assert.equal(counts.get('The Field of Bone'), 1)
+    const world = worldWishes(new Map([['sarnak sword', 'Sarnak Sword']]), catalog, true)
+    assert.equal(world.has('firiona'), false)
+    assert.equal(world.get('fieldofbone')?.length, 1)
+  })
+})
+
+test('after launch the Kunark dungeons the wiki levels are suggested at 45 to 55; before launch none are', () => {
+  const kunark: Readonly<Record<number, readonly string[]>> = {
+    45: ['Old Sebilis', 'Chardok', 'Howling Stones', 'Skyfire Mountains', "Karnor's Castle", 'The Burning Wood', "Trakanon's Teeth", 'City of Mist'],
+    50: ['Old Sebilis', 'Chardok', 'Howling Stones', 'Skyfire Mountains', "Karnor's Castle", 'The Burning Wood', "Trakanon's Teeth"],
+    52: ['Old Sebilis', 'Chardok', 'Howling Stones', 'Skyfire Mountains', "Karnor's Castle", 'City of Mist'],
+    55: ['Old Sebilis', 'Chardok', 'Skyfire Mountains']
+  }
+  for (const [lvl, zones] of Object.entries(kunark)) {
+    const level = Number(lvl)
+    const after = on(AFTER, () => rankZones(zoneBands(true), level, { goal: 'exp', min: 8 }).filter((r) => r.fit === 'even').map((r) => r.zone))
+    for (const z of zones) assert.ok(after.includes(z), `${z} is on level for ${lvl} after launch`)
+    const before = on(BEFORE, () => rankZones(zoneBands(true), level, { goal: 'exp', min: 8 }).map((r) => r.zone))
+    for (const z of zones) assert.ok(!before.includes(z), `${z} is not advised at ${lvl} before launch`)
+  }
+})

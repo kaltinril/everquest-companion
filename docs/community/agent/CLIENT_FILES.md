@@ -27,6 +27,12 @@ The files: `spells_us.txt`, `spells_us_str.txt`, `dbstr_us.txt`, `eqstr_us.txt`,
 `Resources/Collection*.txt`, `Resources/ZoneNames.txt`, `Resources/requirements.txt` (a numeric requirement table no reader takes; changed 2026-12-08), `Resources/Faction/*.txt`,
 `Resources/Achievements/*.txt`. About 54 MB raw, a few MB gzipped.
 
+`Resources/ZoneNames.txt` rows are `id^name^a^b`. The last two are NOT level ranges (measured 2026-12-08,
+702 rows): `12^60` on 102 zones alike (South Qeynos, Befallen, Veeshan's Peak, every open Kunark zone),
+`12^0` on Kedge Keep, the Planes of Fear and Hate and Permafrost, `0^0` on the rest. Zone levels come
+from the wiki's mobs (`maps/zoneBands`), never from this file. The game's Zone Guide window
+(`uifiles/*/EQUI_ZoneGuideWnd.xml`, Min/Max Level columns) takes its levels from no client file found.
+
 The first snapshot is `2026-12-08_0307` (the Kunark client: spells files of 2026-12-07 17:53,
 `eqstr_us.txt` of 2026-12-08 03:07). Nothing earlier was kept: the 2026-12-08 spell diff below ran
 against the app's saved parse instead.

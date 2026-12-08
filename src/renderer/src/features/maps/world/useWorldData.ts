@@ -9,6 +9,7 @@ import { useMemo } from 'react'
 import type { CharacterSnap } from '@shared/types'
 import { zoneEntryFor, zoneShortName } from '@shared/zones'
 import { zoneInEra } from '@shared/zoneTravel'
+import { eraVersion } from '@shared/metInLog'
 import { worldNet, type WorldNet } from '@shared/worldMap/net'
 import { worldSteps, type WorldStep } from '@shared/worldMap/steps'
 import { questCountKey } from '@shared/quests/questEvidence'
@@ -61,7 +62,11 @@ export function useWorldData(): WorldData {
   const who = useModule<CharacterSnap>('character')
   const zone = who?.zone
   const [bindZone, bindTs] = [who?.bind?.zone, who?.bind?.ts]
-  const net = useMemo(() => worldNet(graph, zoneInEra), [graph])
+  // `zoneInEra` reads today's era, which moves at a release (Kunark, 2026-12-08) or an Expansions box;
+  // `era` keys the drawn zones to it, as `met` keys every era verdict on the Maps tab.
+  const era = eraVersion()
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `era` keys the era verdicts `zoneInEra` reads
+  const net = useMemo(() => worldNet(graph, zoneInEra), [graph, era])
   const standings = prog.evidence.standings
   const steps = useMemo(() => (rg === null ? NO_STEPS : worldSteps(rg.graph, standings, data.npcs, ignored)), [rg, standings, data.npcs, ignored])
   const plan = rg?.plan ?? NO_PLAN

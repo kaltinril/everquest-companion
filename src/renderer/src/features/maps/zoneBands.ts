@@ -25,11 +25,18 @@
 //
 // THE CACHE IS KEYED BY THE LOG'S EVIDENCE TOO (`metInLog.metVersion()`): the evidence arrives
 // after the first walk, and a mob it brings back must count from then on.
+//
+// A REBUILT ZONE'S OLD NAME COUNTS FOR NOTHING from the day its content went (`zones.ts`
+// `retiredName`; owner, 2026-12-08: Firiona Vie's mobs are out of hunting advice from Kunark launch).
+// The fold files the old spelling under the new zone's row, so it is dropped HERE, before the fold:
+// Tomar's Terrorfields has no wiki mobs of its own yet, and it showed Firiona Vie's band as its own.
+// `metVersion` moves when the clock crosses a release date, so the cache follows the launch.
 
 // Relative value imports, as in mobSearch.ts, so the node test runner can load this module.
+import { eraNow } from '../../../../shared/eraScope'
 import { metVersion } from '../../../../shared/metInLog'
 import { mobCountsInEra, zoneLevelBand, type ZoneLevelBand } from '../../../../shared/zoneLevels'
-import { zoneEntryFromCatalog, zoneKey } from '../../../../shared/zones'
+import { zoneEntryFor, zoneEntryFromCatalog, zoneKey, zoneOnlyByRetiredSpelling, zoneRetiredSpelling } from '../../../../shared/zones'
 import type { MobEntry } from '@shared/types'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { mobsInZone, sortLevel } from '../mobs/mobZone'
@@ -49,7 +56,9 @@ const ROW_NAME = new Map<string, string>()
 /** The rows a mob's zones land in - a set, so two spellings of one zone count the mob once. */
 function rowsOf(zones: readonly string[] | undefined): Set<string> {
   const out = new Set<string>()
+  const now = eraNow()
   for (const zone of zones ?? []) {
+    if (zoneRetiredSpelling(zone, now)) continue
     const entry = zoneEntryFromCatalog(zone)
     // Prefixed so a fold can never land on a stem that happens to read the same.
     const key = entry === null ? `fold:${zoneKey(zone)}` : `map:${entry.short}`
@@ -108,10 +117,17 @@ export function zoneBandsOf(catalog: readonly MobEntry[], eraOnly: boolean): Rea
  * ONE zone's band, the Maps tab's caption for the map on screen (`useZoneTravel`). Joined through
  * `mobsInZone`, the join the map's own pins and mob list make, so the caption and the list never
  * describe two different sets of inhabitants; under `eraOnly` without the mobs out of era, as
- * every band here. Uncached: one zone, on a zone change.
+ * every band here, and without a mob filed only under the zone's retired old name (header). Uncached:
+ * one zone, on a zone change.
  */
 export function zoneBandOf(zoneName: string, eraOnly: boolean, catalog: MobEntry[] = MOB_CATALOG): ZoneLevelBand | null {
-  const rows = mobsInZone(zoneName, catalog, (m) => mobCountsInEra(m, eraOnly))
+  const short = zoneEntryFor(zoneName)?.short
+  const now = eraNow()
+  const rows = mobsInZone(
+    zoneName,
+    catalog,
+    (m) => mobCountsInEra(m, eraOnly) && (short === undefined || !zoneOnlyByRetiredSpelling(m.zones, short, now))
+  )
   return zoneLevelBand(rows.map((m) => sortLevel(m) ?? Number.NaN))
 }
 
