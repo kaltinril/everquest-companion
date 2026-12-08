@@ -3654,11 +3654,15 @@ Traps
   the owner's oggok) stands alone. The primary: the name with the game's settings files, then stored
   progress, then seen first, then by name. Never by listing order. Same name on another server is
   another character (Kaltinril,freeport vs Kaltinril,oggok): match name AND server.
-- Open (slice B, not built): the engine still folds ONE log, so an alias in play sees its own log
-  plus the group's ARCHIVED segments (they carry the primary's id), not the other names' live logs.
-  Gaps "All characters" saves one file per character id, so the last-attached name's live slice
-  replaces the other's there until slice B (no double count). The quiet-switch card still asks
-  "another character?" when the other name of the same character starts writing.
+- Slice B (2026-12-08, `aliases-stitch-1208`): the engine folds every log of the group as one
+  history merged by stamp (`priorLogs` on `session.attach`, `engined/src/ingest/stitch.rs`) and
+  tails only the live one; the name in play is followed silently (`log/aliasFollow.ts`), never on
+  the card. TRAP: the running engine's state then holds several logs, so NOTHING may capture it as
+  one log's segment: `captureSegment` refuses (`refused`), the card blocks (`mergedLogs`), the
+  automatic archive skips with a log line. Lifting that needs the moved log folded alone in a
+  second engine (`refold.ts`). Eligibility reads every folded log (`eligible.ts alsoFolded`).
+- TRAP (engine): `ingest.rs run` sits near its factoring ceiling (200 lines); slice B made room by
+  moving `open_doors`, `build_sink` and `live_mark` out. Put new scan work in `ingest/stitch.rs`.
 
 ## Game files: one name helper, one reader (2026-12-04, owner on PR #21)
 

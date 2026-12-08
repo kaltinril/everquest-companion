@@ -76,7 +76,8 @@ What breaks if it does, because the app's character IS the log file's name and s
 
 **Status 2026-12-08: Q1 answered** (owner: "well crap, we need to add in alias's to the app, all
 characters on the same server should share the same items etc, and we just need to stitch the logs
-togther it appears...."). **Slice A BUILT** on `aliases-1208`; **slice B PLANNED** (below).
+togther it appears...."). **Slice A BUILT** (`aliases-1208`, merged a47ad871a); **slice B BUILT** on
+`aliases-stitch-1208` (below).
 
 Launch-day facts (owner's install, read only): the alias wrote its own log
 (`eqlog_Kaltinril_oggok.txt`, first line 11:15:52; `eqlog_Drywrought_oggok.txt` stops at 11:15:21,
@@ -107,44 +108,43 @@ As built (slice A, identity), `shared/characterAliases.ts` + `main/log/character
 - **Settings files**: loot filters, the UI ini (game map), the spell set workbench and the Macros
   "Add as in-game buttons" pick the primary's file.
 - **Shown name**: the title bar's picker shows `Kaltinril (Drywrought) · oggok`; both logs stay rows.
-- Interim gaps until slice B: the engine folds the attached name's log plus the group's archived
-  segments (they carry the primary's id), not the other names' live logs; Gaps "All characters"
-  keeps one saved file per character id, so the last-attached name's live slice stands for the
-  character there (never counted twice); the quiet-switch card still asks "another character?" when
-  the other name starts writing. The store's `kaltinril_oggok` entry from launch day is left unread
-  (it held today's export, which is read again under the primary).
+- The store's `kaltinril_oggok` entry from launch day is left unread (it held today's export, which
+  is read again under the primary).
 
-Slice B plan (stitch the logs; not built). Recommended: the engine folds every log of the group,
-merged by line stamp, and tails the newest-written one.
+As built (slice B, stitch the logs), on `aliases-stitch-1208`:
 
-1. Protocol: `SessionAttachParams.priorLogs?: string[]` (the group's other logs; absent = today) and
-   `character?: { name, server }` (the primary, for the resist/overlay bucket key the engine now
-   derives from the file name). `protocol/schema/messages.schema.json`, `npm run gen:protocol`,
-   `protocol/fixtures/*.json`, `engine/crates/engined/tests/harness/mod.rs`.
-2. Engine `engined/src/ingest.rs`: `Attach` gains `prior: Vec<PathBuf>`; `run`'s scan becomes a
-   k-way merge of every file's lines by stamp (ties: file order; an unstamped line keeps its file's
-   last stamp), `seq` assigned at the merge's output, `size`/progress summed. The parser's
-   `character` follows each line's file (`character_of` per file; self rules read "the name in
-   play"). After the scan only `attach.log` is tailed (`TailCore::at(live size)`). The foldsink's
-   checkpoint/cache key (`foldsink.rs` `"logPath"`, ruling 18) must name every folded file.
-3. App attach: `dataServer/attachTurn.ts sendAttach` / `engineClientHost.ts` add `priorLogs` from
-   `aliasNamesOf(active)` x `charactersIn(eqLogsDir())`.
-4. Live follow: `switchNudge.ts` / `log/quietSwitch.ts`: when the newest-written log is another name
-   of the attached group, re-attach silently (same character), no card.
-5. Archive: `history.ts attached()` and `shared/logArchive/eligible.ts` `LiveLog` take every folded
-   log (a segment is held when ANY folded log begins with it; the first stamp is the earliest).
-   `capture.ts` captures [0, offset) of ONE log from the running engine, which would now hold the
-   priors' lines too: with priors folded, the archive step must fold the moved log alone in a second
-   engine (`refold.ts`, as Refresh does) instead of capturing. This is the riskiest part.
-6. Gaps saves (`gapsCharacters.ts logIdentity`) name every folded log.
-7. Tests: the merge order (interleaved sessions: Drywrought to 11:15:21, Kaltinril 11:15:52-11:19,
-   Drywrought again from 11:23), a lone log unchanged byte for byte (parity), the eligibility rule
-   with two live logs.
-
-Alternative considered: fold each other name's live log in a second engine into an in-memory
-pseudo-segment merged by `history.ts`. Smaller, no protocol change, but it only works with Summarize
-and archive log on (the merge is switch-gated), and eligibility rule 3 has to be waived for
-interleaved alias logs. Not recommended.
+- **Protocol**: `SessionAttachParams.priorLogs` (the group's other logs) and `characterKey` (the
+  primary's id, the resist/message-overlay bucket key). Absent: the attach is exactly the old one.
+- **Engine** (`engined/src/ingest/stitch.rs`): with `priorLogs`, the scan reads every file chunk by
+  chunk and merges their lines by stamp. Each file keeps its own order; an unstamped line sorts with
+  its file's last stamp; equal stamps keep the file last read from; each line is parsed by its own
+  file's parser (its own name for the self rules). The live log is source 0 and its reader is handed
+  back, so the mark, checkpoint and tail are the live log's own; then the old loop reads on from
+  there and only the live log is tailed. A prior log that will not open is left out with a stderr
+  line. One log: the old path, unchanged. `foldsink.rs source_key` takes `characterKey`.
+- **App attach**: `log/config.ts attachGroupOf` (the group's other logs on the same server, plus the
+  key; nothing for one name, no folder read), sent by `attachTurn.ts` through `engineClientHost.ts`.
+- **Silent follow** (`log/aliasFollow.ts`, `switchNudge.ts`): while the attached log has been quiet
+  10 s, a name of its group whose log grew between two polls is followed with an ordinary switch, no
+  card, every time (no once-per-session memory); the "another character's log is active" card never
+  offers a name of the attached group. Two characters (another server, or a name no account lists
+  there) still get the card, as ruled 2026-08-21.
+- **Archive, the safe route**: a character whose attach folds prior logs is never captured. The
+  card shows the blocker (`MERGED_LOGS_NOT_ARCHIVED`), `captureSegment` refuses before asking the
+  engine anything (Back up and Archive now), and the automatic archive logs why and skips. Archived
+  segments are still SHOWN: eligibility rules 2 and 3 now read every log the engine folds
+  (`eligible.ts alsoFolded`, `history.ts`), so an archive held in any of them is never shown twice.
+- Still open: archiving a multi-name character (fold the moved log alone in a second engine,
+  `refold.ts`, instead of capturing the running one); the Gaps "All characters" saved file keeps only
+  the live log's head for eligibility (`gapsCharacters.ts logIdentity`), so an archive still held in
+  an other name's log could show there (only after a Put back into that log); the launch-day
+  `kaltinril_oggok` resist/overlay bucket (4 minutes of lines) stays pooled.
+- Tests: `engined/src/ingest/stitch_tests.rs` (interleaved sessions in time order, a file's own order
+  and an unstamped line, ties, a missing prior, the live log failing), `engined/tests/aliases.rs`
+  (over the wire: every log folded, the mark is the live log's, only the live log tailed),
+  `tests/aliasStitch.test.mts` (follow, siblings, back-and-forth, the archive refusals),
+  `tests/logArchive.test.mts` (eligibility over every folded log), `tests/characterAliases.test.mts`
+  (`priorLogsOf`).
 
 Proposed design (Q1, before the owner's answer; points 2 and 5 superseded above):
 
@@ -164,7 +164,7 @@ Proposed design (Q1, before the owner's answer; points 2 and 5 superseded above)
 
 | Game change (each bullet of section 1) | App | Action |
 | --- | --- | --- |
-| A character can have several names, switched at Character Select. | Identity is the log's name and server (above). | Q1 answered 2026-12-08; logs seen (own log and exports per alias, ini files under the original). **BUILT** slice A (identity, `aliases-1208`); slice B (stitch the logs) **PLANNED** above. |
+| A character can have several names, switched at Character Select. | Identity is the log's name and server (above). | Q1 answered 2026-12-08; logs seen (own log and exports per alias, ini files under the original). **BUILT** slice A (identity) and slice B (stitch the logs, `aliases-stitch-1208`); archiving a multi-name character is off until it can fold one log alone. |
 | Alias Slots shared per account and server; none to start, 1 in Deluxe, up to 6 bought. | Nothing models slots. | **NO APP CHANGE** (a purchase count, no app use). |
 | "Create Alias"; names follow character rules, unique on the server. | `parseLogName` already takes any legal name. | **NO APP CHANGE**. |
 | Own surname, guild, logout location, last loadout; a new alias copies loadout and location, no guild. | Loadout labels and guild-by-name readers are per log already. | Part of Q1 (what stays per alias). |
