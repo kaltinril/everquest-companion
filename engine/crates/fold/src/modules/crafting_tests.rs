@@ -94,9 +94,23 @@ fn made_and_failed_combines_are_counted_on_the_item() {
         item(&m, 0),
         json!({ "item": "Silver Malachite Ring", "made": 2, "failed": 1, "trivial": 0, "raises": 0,
                 "firstTs": 1786752914000i64, "lastTs": 1786752926000i64,
-                "sessionMade": 2, "sessionFailed": 1, "sessionRaises": 0 })
+                "sessionMade": 2, "sessionFailed": 1, "sessionRaises": 0, "recent": "MFM" })
     );
     assert_eq!(state(&m)["items"].as_array().map(Vec::len), Some(1));
+}
+
+#[test]
+fn an_item_keeps_the_outcomes_of_its_five_newest_combines() {
+    let m = fold(&[
+        at("00:15:14", FAILED),
+        at("00:15:20", FAILED),
+        at("00:15:26", MADE),
+        at("00:15:32", MADE),
+        at("00:15:38", FAILED),
+        at("00:15:44", MADE),
+    ]);
+    // The first failure fell out: six combines, five kept, oldest first.
+    assert_eq!(item(&m, 0)["recent"], json!("FMMFM"));
 }
 
 #[test]

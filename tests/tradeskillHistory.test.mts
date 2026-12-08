@@ -79,10 +79,14 @@ test('a recipe shows what the log says of the item it makes, by name or by what 
 
 test('the words of a recipe line: made, failed, and the raises with the levels they spanned', () => {
   const rows = fixtureSnap().items
-  assert.equal(historyWords(rows[0]), 'made 4, failed 0')
-  assert.equal(historyWords(rows[1]), 'made 92, failed 29, 33 raises (114 to 146)')
-  assert.equal(historyWords(rows[3]), 'made 5, failed 1, 1 raise (to 12)')
-  assert.equal(historyWords(item('X', { made: 1, raises: 2 })), 'made 1, failed 0, 2 raises')
+  assert.equal(historyWords(rows[0]), 'made 4, failed 0 (100%)')
+  assert.equal(historyWords(rows[1]), 'made 92, failed 29 (76%), 33 raises (114 to 146)')
+  assert.equal(historyWords(rows[3]), 'made 5, failed 1 (83%), 1 raise (to 12)')
+  assert.equal(historyWords(item('X', { made: 1, raises: 2 })), 'made 1, failed 0 (100%), 2 raises')
+  // The newest five once the log holds five; fewer (a log archived before they were kept) says nothing of them.
+  assert.equal(historyWords(item('X', { made: 14, failed: 4, recent: 'MFMMM' })), 'made 14, failed 4 (78%, last 5: 80%)')
+  assert.equal(historyWords(item('X', { made: 14, failed: 4, recent: 'MFM' })), 'made 14, failed 4 (78%)')
+  assert.equal(historyWords(item('X', { raises: 1 })), 'made 0, failed 0, 1 raise')
   assert.equal(levelsText(rows[1]), '114 to 146')
   assert.equal(levelsText(rows[3]), '12')
   assert.equal(levelsText(rows[0]), '')

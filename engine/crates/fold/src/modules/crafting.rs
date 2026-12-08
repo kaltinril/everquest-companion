@@ -116,7 +116,13 @@ pub struct ItemRow {
     pub session_made: i64,
     pub session_failed: i64,
     pub session_raises: i64,
+    /// The newest combines' outcomes, oldest first, at most `RECENT` of them: `M` made, `F` failed.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub recent: String,
 }
+
+/// How many of an item's newest combines `ItemRow::recent` keeps.
+const RECENT: usize = 5;
 
 /// One tradeskill's level as this log stated it. The first line is kept apart because the fold
 /// counts it as a raise, having nothing to compare it with; only a join with an older log can
@@ -223,6 +229,10 @@ impl CraftingModule {
             row.failed += 1;
             row.session_failed += 1;
         }
+        if row.recent.len() == RECENT {
+            row.recent.remove(0);
+        }
+        row.recent.push(if made { 'M' } else { 'F' });
         if trivial {
             row.trivial += 1;
             row.trivial_ts = Some(ts);

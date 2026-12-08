@@ -9,6 +9,7 @@
 import {
   craftingPace,
   itemTradeskill,
+  RECENT_COMBINES,
   tradeskillTotals,
   type BoughtRow,
   type CraftedItemRow,
@@ -91,9 +92,21 @@ function raisesWords(row: CraftedItemRow): string {
   return `, ${count} (${span})`
 }
 
-/** "made 92, failed 29, 33 raises (114 to 146)". */
+const percent = (part: number, whole: number): string => `${String(Math.round((part / whole) * 100))}%`
+
+/** " (76%, last 5: 80%)": the success rate of every combine, then of the newest five once the log holds five. */
+function rateWords(row: CraftedItemRow): string {
+  const combines = row.made + row.failed
+  if (combines === 0) return ''
+  const recent = row.recent ?? ''
+  const made = recent.replaceAll('F', '').length
+  const last = recent.length === RECENT_COMBINES ? `, last ${String(RECENT_COMBINES)}: ${percent(made, RECENT_COMBINES)}` : ''
+  return ` (${percent(row.made, combines)}${last})`
+}
+
+/** "made 92, failed 29 (76%, last 5: 80%), 33 raises (114 to 146)". */
 export function historyWords(row: CraftedItemRow): string {
-  return `made ${String(row.made)}, failed ${String(row.failed)}${raisesWords(row)}`
+  return `made ${String(row.made)}, failed ${String(row.failed)}${rateWords(row)}${raisesWords(row)}`
 }
 
 /** The game's own trivial notice for the item: how often it printed and when last. Null when it never did. */
