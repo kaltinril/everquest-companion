@@ -47,14 +47,18 @@
 // a base of 95, which the old `floor(base + round(...))` can never give (it says 105), and AC 18
 // from 17; Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20. The
 // wiki's own slider, `Maergoth/EQLWiki` ItemLevelSlider rules rev 4, has the same spelling).
-// FROM RULERS OF KUNARK (2026-12-08) IT ROUNDS: `excelRound(base + base * effective / 10)`. The patch
-// notes say the Item Display window "fixed ... upgraded stats showing one point low", and those windows
-// are what the floor was read off. Every window the floor was fitted to is one point low or exact under
-// rounding (Bloodsoaked 104.5 -> 105, AC 18.7 -> 19; Pyrosilk 19.5 -> 20; Thelvorn WIS 19.125 -> 19,
-// as shown), rounding was the slider's spelling this file was first ported from (2026-08-12), and the penalty
-// row below already rounds. A ceiling fits the same windows but raises more numbers; it is the owner
-// question of plans/2026-12-08-patch-check.md (Q3) until a post-launch window settles it. Owner,
-// 2026-12-07: from launch only ("not incorrect data today"), on `eraScope.kunarkLiveNow`.
+// FROM RULERS OF KUNARK (2026-12-08) IT STILL FLOORS, BUT BETWEEN TIERS ON THE MERGE CURVE:
+// `floor(base + base * log2(totalProgression) / 10)`, the curve Weight and Accuracy already take. The
+// patch notes say the Item Display window "fixed ... upgraded stats showing one point low"; the owner's
+// windows read after the patch (2026-12-08, plans/2026-12-08-patch-check.md Q3) say what that fix was:
+//   Seahorse Scale Cloak +3 at 0/8, SV Cold 35: 45.5 reads 45. A whole tier still floors; rounding
+//     and a ceiling both say 46.
+//   Bloodsoaked Gauntlets +8 at 79/256 (effective 8.309, log2(335) 8.388): AC 17 -> 31, HP 130 -> 239,
+//     Mana and End 95 -> 174. The straight line gives 31.1, 238.0, 173.9: no rounding of it reads both
+//     HP 239 and AC 31. The curve gives 31.3, 239.0, 174.7, and only the floor of it reads all four.
+// At a whole tier log2(totalProgression) is the tier, so the rule there is the floor above, unchanged.
+// Before launch the straight line stays (owner, 2026-12-07: from launch only, "not incorrect data
+// today", on `eraScope.kunarkLiveNow`). DMG and Backstab are not re-measured (`otherReading`).
 //
 // ============================================================================
 // WEIGHT AT A WHOLE TIER IS EXACT (2026-10-28; was a replicated float artifact)
@@ -229,7 +233,8 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  *   0 < base <= 10       → base + full  (FRACTION IGNORED — this is the "+1 per tier" the
  *                                        old research note mistook for a floor rule)
  *   base > 10            → floor(base + base * effective / 10)   (no inner rounding; see the header);
- *                          from Rulers of Kunark round(...) instead (THE ROUNDING, the window fix)
+ *                          from Rulers of Kunark log2(totalProgression) for effective (THE ROUNDING,
+ *                          the window fix; the same at a whole tier)
  *   -10 <= base < 0      → min(0, base + full)   penalties SHRINK toward zero, never past it
  *   base < -10           → min(0, base + round(|base| * effective / 10))
  *
@@ -244,24 +249,27 @@ export function scalePrimary(base: number, state: ItemUpgradeState): number {
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
   if (base <= 10) return base + s.full
-  const exact = base + (base * effectiveLevel(s)) / 10
-  // pre-Kunark, remove with the flag: the old item window dropped the fraction, and this rule was read off it
-  if (!kunarkLiveNow()) return Math.floor(exact)
-  return excelRound(exact, 0)
+  // pre-Kunark, remove with the flag: the old item window drew the fraction on a straight line
+  const level = kunarkLiveNow() ? mergeCurveLevel(s) : effectiveLevel(s)
+  return Math.floor(base + (base * level) / 10)
+}
+
+/** `log2(totalProgression)`: the tier at a whole tier (taken as is, so no float can move it), the merge curve between. */
+function mergeCurveLevel(s: ItemUpgradeState): number {
+  return s.fraction === 0 ? s.full : Math.log2(totalProgression(s))
 }
 
 /**
- * THE WINDOW FIX'S OTHER READING (owner question Q3, plans/2026-12-08-patch-check.md): what `base` would read
- * at `state` if the fixed game window CEILS a primary stat over ten where `scalePrimary` rounds, or ROUNDS
- * DMG and Backstab where `scaleDamage` and `scaleBackstab` floor. Undefined for a number no reading moves.
- * Never a stat value: read only to know which worked-back numbers could be one lower (itemDelevel.ts), and
- * retired once a post-launch window settles the rounding.
+ * THE WINDOW FIX'S OTHER READING for the numbers no post-launch window has settled (plans/2026-12-08-patch-check.md
+ * Q3): what `base` would read at `state` if the fixed game window ROUNDS DMG and Backstab where `scaleDamage`
+ * and `scaleBackstab` floor. Undefined for a number no reading moves, and for a primary stat, which the
+ * owner's post-launch windows settled (`scalePrimary`). Never a stat value: read only to know which
+ * worked-back numbers could be one lower (itemDelevel.ts), and retired once a window settles DMG and Backstab.
  */
 export function otherReading(key: string, base: number, state: ItemUpgradeState): number | undefined {
   const e = effectiveLevel(state)
   const cls = upgradeStatClass(key)
-  if (cls === 'primary') return base > 10 ? Math.ceil(base + (base * e) / 10 - 1e-9) : undefined
-  if (base <= 0) return undefined
+  if (base <= 0 || cls === 'primary') return undefined
   if (cls === 'damage') return base + excelRound((base * e) / 10, 0)
   return cls === 'backstab' ? base + excelRound((base * e) / 20, 0) : undefined
 }

@@ -211,7 +211,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 | Target ring uses consider colors. | None. | **NO APP CHANGE**. |
 | Item Display previews the post-merge name, stats and effects with a mote or matching item in the merge slot. | The Gaps window capture reads name, tier and stats (`src/shared/itemWindow.ts`). A capture taken with something in the merge slot may show the next tier's name and numbers. | **WAIT FOR LOGS**: capture a window with a mote in the merge slot and see how the preview is marked, so the reader can refuse it. |
 | Item Display: fixed bane damage hidden. | The window reader's number pairs take a `Bane` key (`itemDelevel.ts` PAIR). | **WAIT FOR LOGS**: one bane-damage item window, to check the line reads. |
-| Item Display: fixed upgraded stats showing one point low. | The +0 rules were read off those windows: "Bloodsoaked Gauntlets +1 at 0/2 read Mana and End 104 from a base of 95 ... Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20" (`src/shared/itemUpgrade.ts:41`, `scalePrimary` `:232`, floor). After launch a +N window can read one higher, and a base worked back from it one too high, which the Gaps "Update page" compare (`src/shared/itemWindowDiff.ts`) would call a page fault. | **BUILT** 5dfd59fa1: from launch a +N window read carries `WINDOW_FIX_NOTE` beside its +0 offer (`itemDelevel.ts:46`, `itemWindow.ts:579`), and the compare does not call a worked-back number exactly one above the page's a difference (`itemWindowDiff.ts:104`). The rules are unchanged (the new rounding is not stated). **WAIT FOR LOGS**: the same two items' windows again, plus one whose exact value ends below .5 (base 12 at +1 is 13.2: 13 is rounding, 14 is a ceiling), then fix the rule. Q3. |
+| Item Display: fixed upgraded stats showing one point low. | The +0 rules were read off those windows: "Bloodsoaked Gauntlets +1 at 0/2 read Mana and End 104 from a base of 95 ... Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20" (`src/shared/itemUpgrade.ts:41`, `scalePrimary` `:232`, floor). After launch a +N window can read one higher, and a base worked back from it one too high, which the Gaps "Update page" compare (`src/shared/itemWindowDiff.ts`) would call a page fault. | **BUILT** 5dfd59fa1: from launch a +N window read carries `WINDOW_FIX_NOTE` beside its +0 offer (`itemDelevel.ts:46`, `itemWindow.ts:579`), and the compare does not call a worked-back number exactly one above the page's a difference (`itemWindowDiff.ts:104`). The rules are unchanged (the new rounding is not stated). **SETTLED** by the owner's post-launch windows (Q3): a whole tier still floors, and between tiers a stat over ten takes the merge curve, `floor(base + base * log2(totalProgression) / 10)` (`scalePrimary`, from launch); the rounding branch is gone and a primary stat has no other reading. Left: DMG and Backstab between tiers, and Blood's Unity's SV Void. |
 | Item search for Backstab includes Backstab Damage weapons. | None (game search). | **NO APP CHANGE**. |
 | Buff right-click menus: Show Buff Timer / Counters / Limit Uses. | None. | **NO APP CHANGE**. |
 | AA tooltips and hotkeys fixed after gains, resets, levels, class change, granted abilities. | None (UI). | **NO APP CHANGE**. |
@@ -260,9 +260,21 @@ no code reads or advises listing items. So none of these facts has a place that 
   primary stat over ten rounds where it floored (`itemUpgrade.ts scalePrimary`, the one gate, pre-launch
   branch "remove with the flag"); every window the floor was read off is one point low or exact under it
   (Bloodsoaked 104.5 -> 105, AC 18.7 -> 19; Pyrosilk 19.5 -> 20; Thelvorn WIS 19.125 stays 19). A +N
-  window is worked back with the same rule. Still open, for a post-launch window: a ceiling fits the old
-  windows too (Bloodsoaked AC at +2, 17 -> 20.4: 20 is rounding, 21 a ceiling), and DMG and Backstab may
-  have been fixed as well (Thelvorn DMG at 2 3/4, 20 -> 25.5: 25 is the floor kept, 26 rounding).
+  window is worked back with the same rule.
+  **Settled (owner's windows read after the patch, 2026-12-08; branch `item-window-merge-curve`):** the fix
+  was not rounding. Seahorse Scale Cloak +3 at 0/8 reads SV Cold 45 from 35 (45.5: rounding and a ceiling
+  say 46), so a whole tier still floors. Bloodsoaked Gauntlets +8 at 79/256 reads AC 31, HP 239, Mana and End
+  174 (bases 17, 130, 95): the straight line (effective 8.309) gives 31.1, 238.0, 173.9, which no rounding
+  reads as both HP 239 and AC 31; the merge curve log2(335) = 8.388 gives 31.3, 239.0, 174.7, and its floor
+  reads all four (its rounding says 175, its ceiling 32). From launch `scalePrimary` is
+  `floor(base + base * log2(totalProgression) / 10)`: the same as before at every whole tier, up to a few
+  points higher between tiers. A primary stat has no other reading now (`otherReading`). Blood's Unity +10:
+  DMG 22, Dmg Bon 10, ratio 1.1, Accuracy 25%, every 15 to 30 as the rules give them; its SV Void reads 40
+  where the page's +25 scales to 50 under any rounding. Torrid Corruptor (+0) matches its page but for Dmg
+  Bon (window 30, page 20). Still open: DMG and Backstab between tiers (a weapon window at a state where
+  the line's floor and the curve's differ: DMG 11 at tier 4 + 8/16 reads 15 on the line, 16 on the curve;
+  DMG 20 at 4 + 7/16, 28 or 29; Backstab 15 at 5 + 9/32, 18 or 19), and Blood's Unity's SV Void (a window
+  of it at another tier, or at +0).
 - **Q4. Dungeon crawl counts.** Only Plane of Hate is learned again from launch (the one crawl the notes
   say changed). The notes also say each zone now sets its own percentage. Keep the other crawls' learned
   counts until a post-launch run shows a different one, or relearn every crawl from launch ("? (learning)"
