@@ -55,6 +55,7 @@ import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { SpellClassOffer, SpellClassPicker, useSpellClasses } from './SpellClassFilter'
+import { RankReachSection } from './RankReachSection'
 import { Tooltip } from '../../lib/Tooltip'
 import { romanRank, whole } from './spellbookFormat'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
@@ -250,6 +251,8 @@ export default function SpellUpgradesView(): JSX.Element {
         <SpellClassPicker classes={picked} />
         <SpellClassOffer classes={picked} />
       </Stack>
+      {/* From Rulers of Kunark: spells above your level an upgrade makes usable now (nothing before). */}
+      <RankReachSection data={data} ranks={observed} classes={classes} />
 
       {plan.heldCount === 0 ? (
         <>
