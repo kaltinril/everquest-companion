@@ -1939,6 +1939,7 @@
 "Zlandicar": {"zones":["Dragon Necropolis"],"level":"70","loc":{"y":-269,"x":-291},"class":"Necromancer","factions":["Chetari","Zlandicar","Claws of Veeshan","Ring of Scale"]},
 "Zok Zribb": {"zones":["Rathe Mountains"],"level":"?","loc":{"y":-2134,"x":306},"class":"Merchant","factions":["Guktan Suppliers","Protectors of Gukta","High Council of Gukta","Lorekeepers of Gukta","Guktan Elders"]},
 "Zordak Ragefire": {"zones":["Nagafen's Lair"],"level":"60","loc":{"y":-1434,"x":-825},"class":"Merchant"},
+"Zordakalicus Ragefire": {"zones":["Nagafen's Lair"],"level":"54","class":"Warrior","factions":["Zordakalicus Ragefire"]},
 "Zrelik the Scout": {"zones":["Thurgadin","Great Divide"],"level":"45","loc":{"y":104,"x":-420},"class":"Rogue"},
 "Zulort": {"zones":["Oggok"],"level":"61","loc":{"y":630,"x":983},"class":"GM Shaman","factions":["Shamen of War"]},
 "a Bixie": {"zones":["Kithicor Forest","Misty Thicket","West Commonlands"],"level":"1 - 5","class":"Ranger","factions":["Stone Hive Bixies","Guardians of the Vale"]},
