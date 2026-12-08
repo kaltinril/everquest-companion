@@ -13,9 +13,10 @@
 import { useMemo } from 'react'
 import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
-import { levelCapNow } from '@shared/eraScope'
+import { eraNow, levelCapNow } from '@shared/eraScope'
 import type { LevelUnlockData } from '@shared/levelUnlocks'
 import type { SpellSetFiles } from '@shared/spellSetsFile'
+import { moteDownInputs } from '@shared/spellMoteDown'
 import { knownSpells, suggestStackNames, type SuggestQuery } from '@shared/spellSetSuggest'
 import { useModule } from '../../lib/useModule'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
@@ -61,9 +62,10 @@ export interface SpellSetSuggestInputs extends SpellSetLevel {
  * ranks the log saw, the spells you are known to have (the log and your saved sets), the client's
  * stacking rows, the stacking pairs your logs saw, the Undead box and the group. `stacking` false
  * skips asking the spell file for stacking rows, for a caller that wants no Buffs or Pet set now;
- * the rows only change those two kinds.
+ * the rows only change those two kinds. `moteDown` (the Suggested pane's "Mote up higher spells" box)
+ * asks the spell file about the higher spells an upgrade makes usable now too (spellMoteDown.ts).
  */
-export function useSpellSetSuggestInputs(classes: readonly ClassAbbr[], stacking = true): SpellSetSuggestInputs {
+export function useSpellSetSuggestInputs(classes: readonly ClassAbbr[], stacking = true, moteDown = false): SpellSetSuggestInputs {
   const data = useLevelUnlocks()
   const at = useSpellSetLevel()
   const { level, cap } = at
@@ -77,10 +79,11 @@ export function useSpellSetSuggestInputs(classes: readonly ClassAbbr[], stacking
   const ranks = useObservedSpellRanks()
   // What the log and your own saved sets show you have: a gem with no such evidence is flagged.
   const known = useMemo(() => knownSpells({ log: logSets, ranks, files, me }), [logSets, ranks, files, me])
-  const names = useMemo(
-    () => (stacking ? suggestStackNames(data.spells, classes, level, party) : []),
-    [stacking, data.spells, classes, level, party]
-  )
+  const names = useMemo(() => {
+    if (!stacking) return []
+    const spells = moteDown ? moteDownInputs({ data, ranks, classes, level, now: eraNow() }).data.spells : data.spells
+    return suggestStackNames(spells, classes, level, party)
+  }, [stacking, moteDown, data, ranks, classes, level, party])
   const views = useLoadoutViews(names)
   const seen = useSeenConflicts(data.spells)
   const query = useMemo(() => ({ views, cap, known, ranks, undead, seen, party }), [views, cap, known, ranks, undead, seen, party])

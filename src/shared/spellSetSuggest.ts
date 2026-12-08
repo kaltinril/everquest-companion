@@ -54,6 +54,9 @@
 // the left-out list and the totals (`spellSetBuffSide.ts`), and a cast gem's figures (dmg, dps and
 // mana, or heal, hps and mana). Simulate upgrade moves the figures and totals, never the picks.
 //
+// MOTE UP HIGHER SPELLS (owner, 2026-12-08): with `moteDown`, a spell above the level an upgrade makes
+// usable now competes as if upgraded (`spellMoteDown.ts`); its gem carries `needs`. Off, nothing changes.
+//
 // Pure: no React, no Electron. Tests: tests/spellSetSuggest.test.mts, tests/spellSetBuffSide.test.mts.
 
 import type { ClassAbbr } from './classCombo'
@@ -78,7 +81,6 @@ import { gainWords } from './spellRankLevel'
 import type { StackSpellView } from './spellStack'
 import type { SeenConflicts } from './buffConflictsSeen'
 import type { ObservedSpellRanksSnap } from './spellRanks'
-import type { SpellSetsSnap } from './spellSets'
 import { parseSpellRank, romanRank, spellLineKey } from './spellLines'
 import {
   buffBeats,
@@ -93,10 +95,16 @@ import {
   type UpgradeHint
 } from './spellSetRankHints'
 import { withFigures, type GemFigures } from './spellSetFigures'
+import { isKnown, type KnownSpells } from './spellSetKnown'
+import { moteDownFor, moteDownText, withNeeds, type MoteDownNeed } from './spellMoteDown'
 
 export { gemFiguresText, type GemFigures } from './spellSetFigures'
 
+export { knownSpells, type KnownSources, type KnownSpells } from './spellSetKnown'
+
 export { upgradeHintText, type UpgradeHint } from './spellSetRankHints'
+
+export { moteDownText, type MoteDownNeed } from './spellMoteDown'
 
 /**
  * The kinds a set can be suggested for, in chip order. `damage` is the Combat set (owner,
@@ -165,6 +173,8 @@ export interface SuggestedGem {
   upgrade?: UpgradeHint
   /** Why it is here, in a few words: the stats a buff gives, or the table a spell tops. */
   why: string
+  /** A spell above the level, offered once upgraded (`moteDown`): the rank it needs and the motes. */
+  needs?: MoteDownNeed
   /** A cast gem's figures, where its table states them (the Loadout tab's "146 dmg · 32 dps · 99 mana"). */
   figures?: GemFigures
   /** A buff cast on an enemy: what it gives is its recourse on you. */
@@ -207,56 +217,10 @@ export interface SuggestQuery {
   party?: readonly PartyMember[]
   /** Simulate upgrade, 0..10 (11 from Rulers of Kunark): figures and totals read every spell at least at this rank. Picks do not move. */
   simulate?: number
-}
-
-// =================================================================================================
-// THE SPELLS THE PLAYER IS KNOWN TO HAVE (owner's review, 2026-11-29)
-// =================================================================================================
-//
-// The app reads no spellbook: `/outputfile spellbook` has no verified sample yet
-// (`outputs/kinds.ts`). What it does have is evidence that a spell is in the book: the log saw it
-// memorized or in a set (`spellSets` module), the log saw it cast at a rank (`spellRanks`), or the
-// character's own saved sets in the game folder hold it (a gem can only hold a scribed spell). So a
-// suggested spell is MARKED, never dropped or reordered: "not seen" means no evidence, which for a
-// spell never memorized since the log began is not proof it is missing.
-
-/** The evidence, as name sets: names case folded, and the rank map's line keys. */
-export interface KnownSpells {
-  names: ReadonlySet<string>
-  lineKeys: ReadonlySet<string>
-}
-
-export interface KnownSources {
-  /** The log's memorized gems and the spells of its sets. */
-  log?: SpellSetsSnap
-  ranks?: ObservedSpellRanksSnap | null
-  /** The game folder's saved sets; only the player's own character's files count. */
-  files?: SpellSetFiles | null
-  me?: string
-}
-
-/** The log's memorized gems and the spells of every set it has seen. */
-function loggedSpells(log: SpellSetsSnap | undefined): string[] {
-  if (log === undefined) return []
-  return [...log.memorized, ...Object.values(log.sets).flatMap((d) => d.spells)]
-}
-
-/** Every spell in the player's own character's saved sets; none when the character is unknown. */
-function savedSpells(files: SpellSetFiles | null | undefined, me: string | undefined): string[] {
-  if (files === null || files === undefined || me === undefined) return []
-  const mine = files.files.filter((f) => f.character.toLowerCase() === me.toLowerCase())
-  return mine.flatMap((f) => spellSetRows(f, files.names).flatMap((r) => r.spells))
-}
-
-/** What the app knows the player has, or null when it knows nothing (then nothing is flagged). */
-export function knownSpells(src: KnownSources): KnownSpells | null {
-  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me)].map((n) => n.toLowerCase()))
-  const lineKeys = new Set(Object.keys(src.ranks ?? {}).map(spellLineKey))
-  return names.size === 0 && lineKeys.size === 0 ? null : { names, lineKeys }
-}
-
-function isKnown(name: string, known: KnownSpells): boolean {
-  return known.names.has(name.toLowerCase()) || known.lineKeys.has(spellLineKey(name))
+  /** "Mote up higher spells": a spell an upgrade makes usable now competes as if upgraded. Default off. */
+  moteDown?: boolean
+  /** The clock for `moteDown` (the Kunark rule's flag); default `eraNow()`. */
+  now?: Date
 }
 
 // ---- the picks (ranks and the Undead box: the header) ------------------------------------------
@@ -434,7 +398,10 @@ export function suggestSpellSet(
   const gemCount = query.gems ?? SPELL_SET_GEMS
   const label = SUGGEST_PANE_KINDS.find((k) => k.kind === kind)?.label ?? kind
   if (classes.length === 0) return { kind, label, gems: [], gemCount, more: 0 }
-  const { side, all } = pickAll(data.spells, classes, level, { ...query, gems: gemCount })
+  const moted = moteDownFor(data, classes, level, query)
+  const picked = pickAll(moted.data.spells, classes, level, { ...query, gems: gemCount, ranks: moted.ranks })
+  const { side } = picked
+  const all = withNeeds(picked.all, moted.needs)
   const more = Math.max(0, all.length - gemCount)
   const shown = all.slice(0, gemCount)
   const buffs = side === null ? {} : { buffs: { ...side.side, totals: side.totalsFor(shown.map((g) => g.name)) } }
@@ -459,7 +426,8 @@ export function suggestedSetText(set: SuggestedSet, classes: readonly ClassAbbr[
   const lines = set.gems.map(
     (g, i) =>
       `${String(i + 1)}. ${gemLabel(g, showRanks)} (L${gainWords(g.level, g.loweredAt)})${g.line === undefined ? '' : ` - ${g.line}`}` +
-      (g.seen === false ? ' (not seen in your spellbook)' : '')
+      (g.seen === false ? ' (not seen in your spellbook)' : '') +
+      (g.needs === undefined ? '' : ` (${moteDownText(g.needs, level)})`)
   )
   return [head, ...lines].join('\n')
 }
