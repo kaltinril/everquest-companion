@@ -689,9 +689,9 @@ async function main(): Promise<void> {
       // with rows on it, which is the state "clearing restores the level view" is a claim about;
       // it puts the box back empty itself, so everything below still sees the level view.
       await stepUnlockSearch(page)
-      // …and (JOS-393) the era verdict on the rows that search returns: `Sloths Healing` is found
-      // and MARKED out of era, its card says the same, and `Snails Healing` one rung down the same
-      // ladder wears nothing. It runs on the search rather than the level list because the loadout
+      // …and (JOS-393) the era verdict on the rows that search returns: `Chloroblast` (Velious) is
+      // found and MARKED out of era, its card says the same, and `Superior Healing` one rung down the
+      // same ladder wears nothing. It runs on the search rather than the level list because the loadout
       // here is whatever this machine's log resolved and a shaman is not guaranteed; the fold
       // itself is pinned over the committed data by tests/spellEra.test.mts. It leaves the box
       // empty, like the step above it.

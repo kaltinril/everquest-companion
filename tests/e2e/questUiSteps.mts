@@ -29,6 +29,9 @@ export async function stepEpicsBanner(page: Page): Promise<void> {
     return { phase: el?.getAttribute('data-phase') ?? '', text: el?.textContent ?? '', titleSize: title === null || title === undefined ? 0 : parseFloat(getComputedStyle(title).fontSize), hint: parseFloat(getComputedStyle(document.querySelector('[data-testid="quests-browse"] h1 + p') ?? document.body).fontSize) }
   })
   check('the list opens on the Kunark epics banner, larger than the hint text', b.text.includes('Kunark epics') && b.text.includes('validated') && b.titleSize > b.hint, JSON.stringify(b))
+  // Kunark is live from its release date (KUNARK_LAUNCH, 2026-12-08) in a profile that never touched the box,
+  // so the banner a fresh profile opens on is the reminder ("are here"), not the "get ready" one.
+  check('…in its Kunark-is-here words, Kunark being in play by its date', b.phase === 'after', b.phase)
   await page.mouse.move(0, 0)
   await shoot(page, 'epics-banner', '[data-testid="quests-browse"]')
   await page.click('[data-testid="quests-epics-banner-show"]')
@@ -254,20 +257,31 @@ export async function stepFullerRedirect(page: Page): Promise<void> {
   await shoot(page, 'fuller-redirect', '[data-testid="quest-graph"]')
 }
 
-/** Tick Kunark in Preferences > Expansions (the throwaway profile): the banner turns to its launch words, and the
- *  Kunark quests list. Then Warrior Pike Quests: one item the page names twice in a give reads "Froglok Head ×2". */
-export async function stepKunarkGiveMerge(page: Page): Promise<void> {
+/** Sets the Kunark box in Preferences > Expansions (the throwaway profile), then back to the Quests list; the
+ *  banner's phase there, '' when it is closed. */
+async function setKunark(page: Page, on: boolean): Promise<string> {
   await page.click('[data-testid="nav-preferences"]', { timeout: 30_000 })
   await page.click('[data-testid="prefs-rail-expansions"]', { timeout: 20_000 })
   const box = '[data-testid="pref-expansion-kunark"] input[type="checkbox"]'
   await page.waitForSelector(box, { timeout: 20_000 })
-  if (!(await page.isChecked(box))) await page.click(box)
+  if ((await page.isChecked(box)) !== on) await page.click(box)
   await page.click('[data-testid="nav-quests"]', { timeout: 30_000 })
   await toList(page)
-  const phase = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-epics-banner"]')?.getAttribute('data-phase') ?? ''), (p) => p !== '', { timeoutMs: 10_000 })
-  check('with Kunark in play the banner keeps the reminder, its own close not yet used', phase === 'after', phase)
+  const want = on ? '' : 'before'
+  return settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-epics-banner"]')?.getAttribute('data-phase') ?? ''), (p) => p === want, { timeoutMs: 10_000 })
+}
+
+/** Each banner phase has its own remembered close. Since Kunark went live (2026-12-08) the list opens on the
+ *  reminder, which stepEpicsBanner closed; so untick Kunark: the "get ready" banner shows, its own close not yet
+ *  used. Tick it again: the reminder stays closed, and the Kunark quests list. Then Warrior Pike Quests: one item
+ *  the page names twice in a give reads "Froglok Head ×2". */
+export async function stepKunarkGiveMerge(page: Page): Promise<void> {
+  const off = await setKunark(page, false)
+  check('with Kunark unticked the banner turns to its "get ready" words, its own close not yet used', off === 'before', off)
   await page.mouse.move(0, 0)
-  await shoot(page, 'epics-banner-after', '[data-testid="quests-browse"]')
+  await shoot(page, 'epics-banner-before', '[data-testid="quests-browse"]')
+  const on = await setKunark(page, true)
+  check('ticked again, the reminder keeps the close it was given', on === '', on)
   if (!check('Warrior Pike Quests opens with Kunark in play', await openQuest(page, 'Warrior Pike Quests'))) return
   // the turn-in to Warlord Hikyg (the List view's "Trooper Head Plans" row): its Turn in names the head once, counted
   await page.click('[data-testid="quest-mode-list"]')

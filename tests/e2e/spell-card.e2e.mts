@@ -476,7 +476,10 @@ function checkTheLadderRows(first: PageRead): void {
 
 /** SECTION 3: every class that gets the spell, with its level. */
 function checkTheClassTable(first: PageRead): void {
-  const shaped = (c: string): boolean => /\|[A-Z]{3} \d+\|/.test(c)
+  // `ENC 26`, or from Rulers of Kunark `ENC 26 (25)` when the player's own observed rank lowers the
+  // level (SpellLevelText.tsx; the lowering itself is tests/spellRankLevel.test.mts). Stale since launch:
+  // the page (Clarity III) drew ENC 26 (25), and the old shape refused the second number.
+  const shaped = (c: string): boolean => /\|[A-Z]{3} \d+( \(\d+\))?\|/.test(c)
   check(
     'the class table lists every class that gets the spell, with its level',
     first.classes.length > 0 && first.classes.every(shaped),

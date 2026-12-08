@@ -529,3 +529,15 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   character on its own server (`FixtureLog.serverOf`); 6/6 switch specs green. Red on main_community too, not
   aliases (the Kunark date is now past for specs written before launch): leveling, spell-card, quests-ui,
   tradeskills. spell-sets refused because the owner's game was running.
+- 2026-12-08: the four e2e reds of the Kunark date, fixed on `e2e-kunark-reds-1208`. Three were stale specs (the e2e
+  app reads the real clock, so checks written before launch saw the post-launch app): leveling's rank simulator
+  tops out at today's cap (`maxSpellRank` at the real date: 11, "all at XI+"); its era witness is Chloroblast
+  (Velious) beside Superior Healing, since Sloths Healing (Kunark) is in era from launch; spell-card's class chip
+  may read `ENC 26 (25)` (the rank-lowered level); quests-ui opens on the "Kunark epics are here" reminder and
+  reaches the "get ready" banner by unticking Kunark, each phase keeping its own close. The fourth was an app bug,
+  not the date: the Tradeskills recipe table placed itself on a 166 px scroller before the picked recipe's panel
+  finished growing, which left it 142 px with the next recipe 4 px under the edge; it now places itself again on a
+  resize until the player scrolls (`shared/tradeskillPlacement.ts`, `tests/tradeskillPlacement.test.mts`). No clock
+  pin was needed. Gate: leveling 198, spell-card 39, quests-ui 32, tradeskills 57, tradeskills-log 148,
+  tradeskill-wish-star 14 checks, all green one at a time after merging main_community; typecheck, eslint on the
+  changed files, 70 unit tests (placement, the source scans, spell rank) green.
