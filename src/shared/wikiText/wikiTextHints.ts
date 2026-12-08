@@ -213,16 +213,19 @@ function hintList(list: WikiList): WikiList {
   return { ...list, items: list.items.map((it) => hintItem(it, list.kind)) }
 }
 
+/** A block's mark of the page's own checkbox list, carried over. */
+const checkOf = (b: { check?: true }): { check?: true } => (b.check === true ? { check: true } : {})
+
 function hintBlock(b: WikiBlock): WikiBlock {
   if (b.k === 'p') {
     const f = factionLine(b.runs)
     if (f !== undefined) return { k: 'factions', rows: [f] }
     const line = lineHint(inline(b.runs), false)
-    return { k: 'p', runs: line.runs, ...(line.hint === undefined ? {} : { hint: line.hint }) }
+    return { k: 'p', runs: line.runs, ...(line.hint === undefined ? {} : { hint: line.hint }), ...checkOf(b) }
   }
   if (b.k === 'list') {
     const rows = factionRows(b.list)
-    return rows === undefined ? { k: 'list', list: hintList(b.list) } : { k: 'factions', rows }
+    return rows === undefined ? { k: 'list', list: hintList(b.list), ...checkOf(b) } : { k: 'factions', rows }
   }
   if (b.k === 'h') return { ...b, runs: withWarnings(b.runs) }
   if (b.k === 'table') return { ...b, rows: b.rows.map((row) => row.map((c) => ({ ...c, runs: inline(c.runs) }))) }

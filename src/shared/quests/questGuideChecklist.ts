@@ -162,7 +162,8 @@ export function questGuideTie(runs: readonly WikiRun[], ix: QuestGuideIndex): Qu
   return byFaction(ix, words, links) ?? byItems(ix, words, runs)
 }
 
-/** Every line of the page's Checklist section(s) (`isQuestChecklistTitle`), nested lines too, in reading order. */
+/** Every line of the page's Checklist section(s) (`isQuestChecklistTitle`) and of its own checkbox list (`check`),
+ *  nested lines too, in reading order. */
 export function checklistLines(blocks: readonly WikiBlock[]): WikiItem[] {
   const out: WikiItem[] = []
   const walk = (l: WikiList): void => {
@@ -172,9 +173,17 @@ export function checklistLines(blocks: readonly WikiBlock[]): WikiItem[] {
     }
   }
   for (const s of wikiTextSections(blocks)) {
-    if (!isQuestChecklistTitle(s.title)) continue
-    for (const b of s.blocks) if (b.k === 'list') walk(b.list)
+    const titled = isQuestChecklistTitle(s.title)
+    for (const b of s.blocks) if (b.k === 'list' && (titled || b.check === true)) walk(b.list)
   }
+  return out
+}
+
+/** The page's top sections that hold its checklist: named so (`isQuestChecklistTitle`), or holding the page's
+ *  own checkbox list (Ranger epic's "Highlights", the "= Summary =" pages). */
+export function checklistSections(blocks: readonly WikiBlock[]): Set<string> {
+  const out = new Set<string>()
+  for (const s of wikiTextSections(blocks)) if (isQuestChecklistTitle(s.title) || s.blocks.some((b) => (b.k === 'list' || b.k === 'p') && b.check === true)) out.add(s.title)
   return out
 }
 

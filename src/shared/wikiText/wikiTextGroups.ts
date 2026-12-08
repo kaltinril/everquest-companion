@@ -248,30 +248,54 @@ function groupSection(blocks: readonly WikiBlock[], level: number): { blocks: Wi
   return { blocks: out, found }
 }
 
-/** The blocks with the group labels of every section `inRegion` names (by its heading's words) drawn as
- *  headings two levels below the section's own, as the Magician epic writes them. Unchanged (the same array)
- *  when no such section has a label. */
+const checked = (b: WikiBlock | undefined): boolean => (b?.k === 'list' || b?.k === 'p') && b.check === true
+
+/** The end of the section the heading at `at` opens (the next heading of its level or higher). */
+function sectionEnd(blocks: readonly WikiBlock[], at: number, level: number): number {
+  let end = at
+  while (end < blocks.length) {
+    const n = blocks[end]
+    if (n?.k === 'h' && n.level <= level) break
+    end++
+  }
+  return end
+}
+
+/** The blocks with the group labels drawn as headings two levels below the section's own, as the Magician epic
+ *  writes them, in every section `inRegion` names (by its heading's words) and in every run of the page's own
+ *  checkbox list (`check`) outside those (the Ranger epic's, under "Highlights" and item sections; the
+ *  "= Summary =" pages'). Unchanged (the same array) when none has a label. */
 export function wikiTextGroupLabels(blocks: readonly WikiBlock[], inRegion: (title: string) => boolean): readonly WikiBlock[] {
   const out: WikiBlock[] = []
   let changed = false
+  let headLevel = 1
   for (let i = 0; i < blocks.length; ) {
     const b = blocks[i]
     if (b === undefined) break
-    out.push(b)
-    i++
-    if (b.k !== 'h' || b.level >= 5 || !inRegion(runsText(b.runs).trim())) continue
-    let end = i
-    while (end < blocks.length) {
-      const n = blocks[end]
-      if (n?.k === 'h' && n.level <= b.level) break
-      end++
+    let end = i + 1
+    let level = 0
+    if (b.k === 'h') {
+      headLevel = b.level
+      out.push(b)
+      if (b.level < 5 && inRegion(runsText(b.runs).trim())) {
+        i++
+        end = sectionEnd(blocks, i, b.level)
+        level = b.level + 2
+      }
+    } else if (checked(b) && headLevel < 5) {
+      while (checked(blocks[end])) end++
+      level = headLevel + 2
+    } else out.push(b)
+    if (level === 0) {
+      i = end
+      continue
     }
     const body = blocks.slice(i, end)
-    const g = groupSection(body, b.level + 2)
-    if (g.found) {
-      out.push(...g.blocks)
-      changed = true
-    } else out.push(...body)
+    const g = groupSection(body, level)
+    // the lists the groups were read from stay the page's checkbox list
+    const keep = (x: WikiBlock): WikiBlock => (x.k === 'list' && b.k !== 'h' ? { ...x, check: true } : x)
+    out.push(...(g.found ? g.blocks.map(keep) : body))
+    changed ||= g.found
     i = end
   }
   return changed ? out : blocks
