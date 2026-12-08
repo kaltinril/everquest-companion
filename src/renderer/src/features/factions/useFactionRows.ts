@@ -191,6 +191,8 @@ export interface FactionsData {
   rows: FactionRowVm[] | null
   /** when this app last read the dump — `OutputKindLine`'s second slot */
   readAt: number | null
+  /** when the game wrote the dump (its file time, epoch ms): the Quests panel's "yours" hover */
+  exportAt: number | null
   /** the dump's held counts, for the work panel's "you have N" beside each turn-in item */
   held: HeldCounts
   /** the achievements dump's race unlocks, for the race panel; undefined until one is loaded. A race
@@ -273,6 +275,12 @@ function raceUnlocksNow(dumped: RaceUnlockClaim[] | undefined): RaceUnlockClaim[
   return last !== null && last.key[0] === dumped ? last.value : dumped
 }
 
+/** The dump's file time as epoch ms; null when absent or unreadable. */
+function exportTime(iso: string | undefined): number | null {
+  const ms = iso === undefined ? NaN : Date.parse(iso)
+  return Number.isFinite(ms) ? ms : null
+}
+
 /** Everything the tab draws, live on the same push every progress consumer rides. `recentMinutes`
  *  sizes each row's recent tally (the "moved recently" filter's window). */
 export function useFactionData(recentMinutes = 30): FactionsData {
@@ -287,6 +295,7 @@ export function useFactionData(recentMinutes = 30): FactionsData {
   return {
     rows,
     readAt: progress?.factionsSource?.readAt ?? null,
+    exportAt: exportTime(progress?.factionsSource?.loadedAt),
     held: progress?.inventory ?? {},
     ...(races === undefined ? {} : { raceUnlocks: races })
   }

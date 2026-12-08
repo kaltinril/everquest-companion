@@ -1,0 +1,107 @@
+// "To max <faction>" on a turn-in step (owner 2026-12-07, the mockup's view A): the turn-ins to max, the items,
+// what the run does to the other factions the step moves, and the switch from the page's +N to the logged hit.
+// The numbers are the owner's: Keepers of the Art at -60 with +5 a Bat Wing turn-in (4 wings) gives 412 and 1,648.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { ordinal, questFactionToMax, questLoggedHits, questToMaxSides, toMaxCostWords, toMaxHeadline, toMaxOnTheWay, toMaxPerNote, type ToMaxInput } from '../src/shared/quests/questFactionToMax'
+import { questCountKey } from '../src/shared/quests/questEvidence'
+
+const BAT: ToMaxInput = {
+  raises: [
+    { faction: 'Keepers of the Art', amount: 5, row: { standing: -60, cap: 2000 } },
+    { faction: 'King Tearis Thex', amount: 5, row: { standing: 2000, cap: 2000 } },
+    { faction: 'Faydarks Champions', amount: 5, row: { standing: 1996, cap: 2000 } }
+  ],
+  lowers: [{ faction: 'The Dead', amount: -1, row: { standing: 35, cap: 2000 } }],
+  gives: [{ item: 'Bat Wing', count: 4 }]
+}
+
+test("the owner's Bat Wing: 412 turn-ins, 1,648 Bat Wing, The Dead 35 -> -377, Faydarks maxes on the 1st", () => {
+  const p = questFactionToMax(BAT)
+  assert.ok(p !== null)
+  assert.equal(p.faction, 'Keepers of the Art')
+  assert.equal(p.turnIns, 412)
+  assert.deepEqual(p.items, [{ item: 'Bat Wing', count: 1648 }])
+  assert.equal(p.perFrom, 'page')
+  assert.equal(toMaxHeadline(p), '412 turn-ins · 1,648 Bat Wing')
+  assert.equal(toMaxOnTheWay(p), 'On the way: The Dead goes 35 → -377 · King Tearis Thex already max · Faydarks Champions maxes on the 1st')
+})
+
+test('ceil, the export cap (not 2000), the floor at -2000, and the furthest from max chosen', () => {
+  // 2060 / 7 = 294.3 -> 295
+  assert.equal(questFactionToMax({ ...BAT, raises: [{ faction: 'A', amount: 7, row: { standing: -60, cap: 2000 } }] })?.turnIns, 295)
+  // a faction whose own cap is 1500
+  assert.equal(questFactionToMax({ ...BAT, raises: [{ faction: 'A', amount: 5, row: { standing: 1000, cap: 1500 } }] })?.turnIns, 100)
+  // the lower stops at the floor
+  const deep = questFactionToMax({ ...BAT, lowers: [{ faction: 'The Dead', amount: -10, row: { standing: -1500, cap: 2000 } }] })
+  assert.deepEqual(deep?.lowers, [{ faction: 'The Dead', from: -1500, to: -2000 }])
+  assert.match(toMaxOnTheWay(deep ?? BAT as never), /The Dead goes -1,500 → min/)
+  // two raises below max: the one needing more turn-ins is the box; the other maxes on the way
+  const two = questFactionToMax({ ...BAT, raises: [{ faction: 'Near', amount: 5, row: { standing: 1900, cap: 2000 } }, { faction: 'Far', amount: 5, row: { standing: 0, cap: 2000 } }] })
+  assert.equal(two?.faction, 'Far')
+  assert.deepEqual(two?.raises, [{ faction: 'Near', maxesOn: 20 }])
+  // the slower gain is the longer run, so it is the box; the faster one maxes on the 400th
+  const slow = questFactionToMax({ ...BAT, raises: [{ faction: 'Far', amount: 5, row: { standing: 0, cap: 2000 } }, { faction: 'Slow', amount: 1, row: { standing: 0, cap: 2000 } }] })
+  assert.equal(slow?.faction, 'Slow')
+  assert.deepEqual(slow?.raises, [{ faction: 'Far', maxesOn: 400 }])
+  // a raise with an unknown standing says the run's whole change
+  const blind = questFactionToMax({ ...BAT, raises: [{ faction: 'Far', amount: 5, row: { standing: 0, cap: 2000 } }, { faction: 'Blind', amount: 2 }] })
+  assert.deepEqual(blind?.raises, [{ faction: 'Blind', total: 800 }])
+})
+
+test('nothing to work out: every raise maxed, no standing, or no stated gain', () => {
+  assert.equal(questFactionToMax({ ...BAT, raises: [BAT.raises[1]!] }), null)
+  assert.equal(questFactionToMax({ ...BAT, raises: [{ faction: 'A', amount: 5 }] }), null)
+  assert.equal(questFactionToMax({ ...BAT, raises: [{ faction: 'A', row: { standing: 0, cap: 2000 } }] }), null)
+})
+
+test('the other factions with no standing or no stated amount still say what they can', () => {
+  const p = questFactionToMax({ ...BAT, lowers: [{ faction: 'The Dead', amount: -1 }, { faction: 'Mystery' }] })
+  assert.equal(toMaxOnTheWay({ lowers: p?.lowers ?? [], raises: [] }), 'On the way: The Dead -412 (your standing is not in your export) · Mystery lowered by an amount the page does not state')
+})
+
+test("the logged hit replaces the page's +N, matched past spelling; a cap line (no amount) does not", () => {
+  const logged = { ts: 5, factions: [{ faction: 'KeepersoftheArt', up: true, amount: 10 }, { faction: 'The Dead', up: false, amount: -2 }, { faction: 'Faydarks Champions', up: true }] }
+  const p = questFactionToMax({ ...BAT, logged })
+  assert.equal(p?.per, 10)
+  assert.equal(p?.perFrom, 'log')
+  assert.equal(p?.turnIns, 206)
+  assert.deepEqual(p?.lowers, [{ faction: 'The Dead', from: 35, to: -377 }])
+  assert.deepEqual(p?.raises.find((r) => r.faction === 'Faydarks Champions'), { faction: 'Faydarks Champions', maxesOn: 1 })
+  assert.equal(toMaxPerNote(p!, () => 'Dec 6 20:12'), 'Counts +10 a turn-in: the hit your log showed for this hand-in (Dec 6 20:12).')
+  assert.match(toMaxPerNote(questFactionToMax(BAT)!, () => ''), /^Counts the page's \+5 a turn-in\. Once your log shows/)
+})
+
+test("questLoggedHits: the newest trade to the step's NPC that took its item and printed a faction line", () => {
+  const f = (amount: number) => [{ faction: 'Keepers of the Art', up: true, amount }]
+  const handIns = [
+    { ts: 1, npc: 'niola impholder', item: 'Bat Wing', count: 4, factions: f(5) },
+    { ts: 3, npc: 'niola impholder', item: 'Bat Wing', count: 4, factions: f(6) },
+    { ts: 4, npc: 'someone else', item: 'Bat Wing', count: 4, factions: f(9) },
+    { ts: 5, npc: 'niola impholder', item: 'Fire Beetle Eye', count: 1, factions: f(9) },
+    { ts: 6, npc: 'niola impholder', item: 'Bat Wing', count: 4 }
+  ]
+  const step = { npc: 'Niola Impholder', gives: [{ item: 'Bat Wing', count: 4 }] }
+  assert.deepEqual(questLoggedHits(handIns, step, questCountKey), { ts: 3, factions: f(6) })
+  assert.equal(questLoggedHits([], step, questCountKey), undefined)
+  assert.equal(questLoggedHits(handIns, { gives: step.gives }, questCountKey), undefined)
+})
+
+test('the cost from the newest price paid, and ordinals', () => {
+  assert.equal(toMaxCostWords(1648, { lastQty: 100, lastCopper: 1000, merchant: 'Katha Firespinner' }), 'About 16.5 pp at Katha Firespinner (your last buy: 100 for 1 pp)')
+  assert.equal(toMaxCostWords(1000, { lastQty: 1, lastCopper: 500, merchant: 'X' }), 'About 500 pp at X (your last buy: 1 for 0.5 pp)')
+  assert.equal(toMaxCostWords(5, { lastQty: 0, lastCopper: 0, merchant: 'X' }), '')
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111, 412].map(ordinal), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '101st', '111th', '412th'])
+})
+
+test("questToMaxSides: the step's changes split, each joined to the export's row past spelling", () => {
+  const rows = [
+    { name: 'Keepers of the Art', standing: -60, cap: 2000, drift: 0, exact: true, label: 'apprehensive' },
+    { name: 'The Dead', standing: 35, cap: 2000, drift: 0, exact: true, label: 'indifferent' }
+  ]
+  const s = questToMaxSides([{ faction: 'KeepersoftheArt', up: true, amount: 5 }, { faction: 'Dead', up: false, amount: -1 }, { faction: 'Nobody', up: true }], rows)
+  assert.deepEqual(s.raises.map((r) => [r.faction, r.row?.standing]), [['KeepersoftheArt', -60], ['Nobody', undefined]])
+  assert.deepEqual(s.lowers.map((r) => [r.faction, r.amount, r.row?.standing]), [['Dead', -1, 35]])
+  assert.equal(questFactionToMax({ ...s, gives: [{ item: 'Bat Wing', count: 4 }] })?.turnIns, 412)
+})

@@ -31,7 +31,7 @@ import { questBringSplit, questYieldHave, type QuestBringRow } from './questGrap
 import { questItemShownName } from './questItemCard'
 import { itemStepSource } from './questItemFallback'
 import { questNodeFinished } from './questLegend'
-import { factionWords, gateNeedState, graphNeeds, needState, questNodeMarks } from './questMarks'
+import { factionWords, gateNeedState, graphNeeds, needState, QUEST_NO_FACTION_NAMED, questNodeMarks } from './questMarks'
 import { QUEST_FACTION_NOTE, questConLine, questConWord, questGateNpcs, questGateSure, questGateYou, questOldConLine, questPointsWords } from './questFactionCon'
 import { standingFor } from './questPageView'
 import { questKidLack, questSpawnFirstLine, questSpawnLacks } from './questReady'
@@ -304,11 +304,24 @@ function lackWords(kid: QuestGraphNode, ctx: QuestFocusCtx, label: string): stri
 }
 
 /** What the app cannot see, as a condition: "you bring 1000 platinum", "you have Deepwater Knights Warmly
- *  (no faction dump to check)". */
+ *  (no faction export to check)". */
 function unknownWords(kid: QuestGraphNode, label: string, ctx: QuestFocusCtx): string {
   if (kid.kind === 'coin') return `you bring ${kid.coin ?? label}`
   if (questGateSure(kid) === 'likely') return `your /con${conWho(kid, ctx)} shows ${kid.standing ?? 'the standing'} or better (${kid.faction ?? 'faction'}: ${questPointsWords(kid.evidence?.points, standingFor(ctx.standings, kid.faction))})`
-  return `you have ${kid.faction ?? 'the faction'} ${kid.standing ?? ''} (no faction dump to check)`
+  return `you have ${kid.faction ?? 'the faction'} ${kid.standing ?? ''} (${unknownWhy(kid, ctx)})`
+}
+
+/** Why a gate's standing cannot be read (owner 2026-12-07: "no faction dump" read wrong with an export
+ *  loaded): the page names no faction, the export lacks it, or no export is loaded. */
+function unknownWhy(kid: Pick<QuestGraphNode, 'faction'>, ctx: Pick<QuestFocusCtx, 'standings'>): string {
+  if (kid.faction === undefined) return QUEST_NO_FACTION_NAMED
+  return Object.keys(ctx.standings).length > 0 ? 'your faction export has no row for it' : 'no faction export to check'
+}
+
+/** A gate's own "Can't check" reason: the page names no faction, the export lacks it, or none is loaded. */
+function cantCheckWhy(n: Pick<QuestGraphNode, 'faction'>, ctx: Pick<QuestFocusCtx, 'standings'>): string {
+  if (n.faction === undefined) return `${QUEST_NO_FACTION_NAMED}: tick it when you have it`
+  return Object.keys(ctx.standings).length > 0 ? 'your faction export has no row for it (/outputfile faction)' : 'load a faction dump (/outputfile faction)'
 }
 
 const DONE_WORDS: Partial<Record<QuestGraphNode['state'], string>> = { done: 'Done', held: 'In hand', met: 'Met' }
@@ -335,8 +348,7 @@ function gateStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus {
   const st = needState(n.standing ?? '', mine, n.faction !== undefined)
   if (st === 'met') return { tone: 'done', text: 'Met', all: [] }
   if (st === 'unknown') {
-    const why = n.faction === undefined ? 'the page names no faction: tick it when you have it' : 'load a faction dump (/outputfile faction)'
-    return { tone: 'unknown', text: `Can't check: ${why}`, all: [] }
+    return { tone: 'unknown', text: `Can't check: ${cantCheckWhy(n, ctx)}`, all: [] }
   }
   const text = `Can't yet: you are ${mine ?? '?'}, it needs ${n.standing ?? ''}`
   return { tone: 'blocked', text, all: [text] }
