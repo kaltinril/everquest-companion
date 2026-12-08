@@ -33,6 +33,9 @@ export interface QuestViewPrefs {
    *  owner 2026-12-06: "show it split, and have a toggle where someone can combine items from single npc/source");
    *  a display choice, never cleared with a search (lib/searchReset.ts) */
   combineYields: boolean
+  /** the plan page's "This zone": only the steps in the character's current zone (owner 2026-12-08: "need a ZONE
+   *  I'M in filter here also"; questPlanHere.ts); off by default */
+  thisZone: boolean
   /** each fold open (true) or folded; folded by default, one choice per fold for every quest / plan */
   open: Record<QuestFactPanel, boolean>
   /** the epic keep list: on by default, every epic kept; the player takes off what they don't want */
@@ -45,9 +48,16 @@ export interface QuestViewPrefs {
 export const DEFAULT_QUEST_VIEW_PREFS: QuestViewPrefs = {
   hideComplete: false,
   combineYields: false,
+  thisZone: false,
   open: { factions: false, zones: false, npcs: false, planOrder: false, planFactions: false, stepBefore: false, stepPage: false, stepRaise: false, planEpics: false },
   epicKeep: DEFAULT_EPIC_KEEP_PREFS,
   dock: { guide: DOCK_DEFAULT, detail: DOCK_DEFAULT }
+}
+
+/** One stored on/off switch, or its default when it is not a boolean. */
+function switchOf(r: Record<string, unknown>, k: 'hideComplete' | 'combineYields' | 'thisZone'): boolean {
+  const v = r[k]
+  return typeof v === 'boolean' ? v : DEFAULT_QUEST_VIEW_PREFS[k]
 }
 
 /** What is stored, over the defaults; anything not a boolean is the default. */
@@ -65,8 +75,9 @@ export function readQuestViewPrefs(raw: string | null): QuestViewPrefs {
   const flag = (k: QuestFactPanel): boolean => (typeof open[k] === 'boolean' ? open[k] : DEFAULT_QUEST_VIEW_PREFS.open[k])
   const dock = typeof r.dock === 'object' && r.dock !== null ? (r.dock as Record<string, unknown>) : {}
   return {
-    hideComplete: typeof r.hideComplete === 'boolean' ? r.hideComplete : DEFAULT_QUEST_VIEW_PREFS.hideComplete,
-    combineYields: typeof r.combineYields === 'boolean' ? r.combineYields : DEFAULT_QUEST_VIEW_PREFS.combineYields,
+    hideComplete: switchOf(r, 'hideComplete'),
+    combineYields: switchOf(r, 'combineYields'),
+    thisZone: switchOf(r, 'thisZone'),
     open: Object.fromEntries(PANELS.map((k) => [k, flag(k)])) as Record<QuestFactPanel, boolean>,
     epicKeep: readEpicKeepPrefs(r.epicKeep),
     dock: { guide: readDockLayout(dock.guide), detail: readDockLayout(dock.detail) }

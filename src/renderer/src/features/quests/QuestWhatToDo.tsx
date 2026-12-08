@@ -16,7 +16,8 @@
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
 // = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
 // `zones`. Hide complete is NOT page state: one app-wide choice, remembered across restarts (owner,
-// relayed 2026-12-02; questViewPrefs.ts).
+// relayed 2026-12-02; questViewPrefs.ts). This zone (the plan page only, owner 2026-12-08) is one too: it
+// draws only the steps in the character's current zone (QuestPlanHere.tsx), after Hide complete.
 
 import { type JSX, useCallback, useMemo, useRef, useState } from 'react'
 import { Box, Link, Typography } from '@mui/material'
@@ -40,6 +41,7 @@ import { QuestStepList } from './QuestStepList'
 import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
 import { QUEST_TICKS_PENDING, useQuestStepView } from './questStepContext'
+import { QuestHereEmpty, QuestHereLine, useQuestPlanHere } from './QuestPlanHere'
 
 /** "N of M steps done", or, while the log's ticks are still coming, the total and that word. */
 function StepsDone({ done, total }: { done: number; total: number }): JSX.Element {
@@ -161,7 +163,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const width = useElementWidth(ref)
   const colors = useQuestColors()
   const st = useMemo(() => readQuestGraphState(p.pageState), [p.pageState])
-  const { hideComplete: hideDone, combineYields } = useQuestViewPrefs()
+  const { hideComplete: hideDone, combineYields, thisZone } = useQuestViewPrefs()
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
   const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
@@ -171,6 +173,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const usedByName = useCallback((page: string) => data.byPage.get(page)?.name ?? page, [data])
   const usedByReward = useCallback((page: string) => questRewardItem(data.byPage.get(page)), [data])
   const { shown, hidden } = useHideComplete(p.graph, hideDone)
+  const zoned = useQuestPlanHere(shown, p.plan !== undefined && thisZone, data.npcs)
   return (
     <Box component="section" ref={ref} data-testid="quest-steps" sx={{ my: 2 }}>
       <Notes p={p} />
@@ -191,6 +194,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           onZones={(on) => onPageState({ zones: on })}
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
           {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
+          {...(p.plan !== undefined ? { here: { on: thisZone, onToggle: (on: boolean) => setQuestViewPrefs({ thisZone: on }) } } : {})}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
@@ -205,8 +209,11 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           </Box>
         </Typography>
         <HiddenLine hidden={hidden} />
+        <QuestHereLine h={zoned} />
       </Box>
-      <StepsPane p={p} shown={shown} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} usedByReward={usedByReward} next={next.links} onExpandNext={next.expand} />
+      <QuestHereEmpty h={zoned} hidden={shown.nodes.length === 0} full={p.graph} npcs={data.npcs}>
+        <StepsPane p={p} shown={zoned.graph} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} usedByReward={usedByReward} next={next.links} onExpandNext={next.expand} />
+      </QuestHereEmpty>
       <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
       <QuestPlanFactions graph={p.graph} quests={p.quests} />
       {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}

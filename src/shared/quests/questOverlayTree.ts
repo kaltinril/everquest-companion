@@ -332,7 +332,11 @@ export function questHereTail(rows: readonly QuestOverlayRow[], here: string): s
 /** The empty line while This zone leaves nothing: "Nothing to do in X for your plan", with the nearest
  *  zone that has steps when the zone graph names one. */
 export function questHereEmptyText(here: string, rows: readonly QuestOverlayRow[]): string {
-  const near = questNearestZone(rows)
+  return questHereEmptyWords(here, questNearestZone(rows))
+}
+
+/** "Nothing to do in X for your plan. Nearest: Y." (the overlay's and the plan page's This zone). */
+export function questHereEmptyWords(here: string, near: string | undefined): string {
   return `Nothing to do in ${here} for your plan.${near === undefined ? '' : ` Nearest: ${near}.`}`
 }
 

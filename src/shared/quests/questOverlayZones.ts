@@ -20,6 +20,16 @@ export function questOverlayHere(zone: string | undefined): string | undefined {
   return zoneEntryFor(zone)?.name ?? zone
 }
 
+/** A step's zone is the player's `here`: one map stem through the zone table (the hop count's 0, so
+ *  "Firiona Vie" is "Tomar's Terrorfields" and "Cabilis East" is "Cabilis"), else the same name. The Quests
+ *  tab plan page's This zone (questPlanHere.ts) asks this; the overlay reads the same answer off `hops`. */
+export function questZoneHere(zone: string, here: string): boolean {
+  const a = zoneShortName(zone)
+  const b = zoneShortName(here)
+  if (a !== null && b !== null) return a === b
+  return zone.trim().toLowerCase() === here.trim().toLowerCase()
+}
+
 /** The rows with `hops` set from the player's zone: 0 for the same zone, else the walk's answer. */
 export function withQuestOverlayHops(rows: readonly QuestOverlayRow[], here: string | undefined, graph: ZoneGraph | null): QuestOverlayRow[] {
   const start = zoneShortName(here)
