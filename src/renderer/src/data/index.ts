@@ -34,10 +34,6 @@ export function activeProfileId(): string {
   }
 }
 
-export function setActiveProfileId(id: string): void {
-  localStorage.setItem(PROFILE_KEY, id)
-}
-
 /**
  * One quest dataset with every renamed item name rewritten — reward, reward PAGE (the wiki link
  * target, whose canonical title is the new name; the old one is only a redirect) and the required

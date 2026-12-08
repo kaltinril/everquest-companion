@@ -51,8 +51,8 @@ export function scopeSources(rows: SourceView[], scope: MeterScope, roster: Rost
   if (eff === 'everyone') return rows
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives SourceView. Becomes a view descriptor when the source lands.
   const kept = rows.filter((r) => {
-    // An ally's charm pet filters like the person who charmed it (shared/roster.ts scopeAllows
-    // carries the argument); the key it filters on is the CHARMER's, off the row id.
+    // An ally's charm pet filters like the person who charmed it (JOS-250): the row belongs to a
+    // person; the key it filters on is the CHARMER's, off the row id.
     if (!isScopedKind(r.kind)) return true
     if (eff === 'you') return false
     // `'other'` (JOS-430) reads its key exactly where `'member'` does — same id namespace — and is

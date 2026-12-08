@@ -134,11 +134,6 @@ export const SHEET_SLOTS: readonly SheetSlotDef[] = [
   { id: 'any2', token: 'Any Slot', nth: 1, label: 'Any Slot', column: 'bottom' }
 ]
 
-/** The cells of one column, in render order. */
-export function slotsInColumn(column: SheetColumn): SheetSlotDef[] {
-  return SHEET_SLOTS.filter((s) => s.column === column)
-}
-
 // ---- what is in a cell ---------------------------------------------------------------
 
 /** One worn item, as the dump states it. */

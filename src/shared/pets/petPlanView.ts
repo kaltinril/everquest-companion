@@ -2,7 +2,6 @@
 // slot now (Keep, Swap in, Add), the pet's items the plan leaves out (Take out), and the proc
 // swaps a pet weapon needs when its proc is above the pet's level.
 
-import type { PetGearRead } from '../characterTypes'
 import type { EquipSlot } from '../planner/types'
 import type { PetMode, PetScoreContext } from './petScore'
 import { petUse, planValue, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
@@ -98,11 +97,4 @@ export function procSwaps(picks: readonly PetPick[], gems: readonly OwnedProcGem
     out.push({ slot: p.slot, weapon: p.cand.label, proc: proc.effect, needs: proc.reqLevel ?? 0, gems: gemsByPlace(procSwapsFor(gems, petLevel, worthOf)).slice(0, 5) })
   }
   return out
-}
-
-/** True when the newest check is older than the inventory dump: the pet's list may be stale. */
-export function checkOlderThanDump(gear: PetGearRead | null, dumpAt: string | null): boolean {
-  if (gear === null || dumpAt === null) return false
-  const t = Date.parse(dumpAt)
-  return Number.isFinite(t) && gear.ts < t
 }

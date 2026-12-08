@@ -77,18 +77,6 @@ export function setsHolding(snap: SpellSetsSnap, spell: string): string[] {
 }
 
 /**
- * The one sentence a row prints about a spell it is about to replace, or null.
- *
- * `Minor Healing is memorized now` / `Minor Healing is memorized now, in set primary`. Nothing at
- * all when the log has never seen the spell memorized — never "not memorized", never "in no set".
- * No em dashes; the comma is the join, per the copy rule.
- */
-export function memorizedPhrase(snap: SpellSetsSnap, spell: string): string | null {
-  const rest = memorizedClause(snap, spell)
-  return rest === null ? null : `${spell}${rest}`
-}
-
-/**
  * The same sentence with the spell's OWN NAME lifted off the front — ` is memorized now, in set
  * primary` — or null when there is nothing to say.
  *

@@ -128,11 +128,6 @@ export function isHealOverlayKind(kind: OverlayKind): boolean {
   return kind === 'heal-fight' || kind === 'heal-overall'
 }
 
-/** True for the kinds whose selector lists FIGHTS (the others list zone sessions). */
-export function isFightOverlayKind(kind: OverlayKind): boolean {
-  return kind === 'fight' || kind === 'heal-fight'
-}
-
 // The TIMER kinds' vocabulary (`TimerOverlayKind` / `isTimerOverlayKind` / `timerRowSurface`) is
 // NOT here: it lives in `shared/buffTimers.ts` beside the projection whose rows it routes, so the
 // two windows' one rule sits in one file. This module is at its factoring ceiling anyway — the

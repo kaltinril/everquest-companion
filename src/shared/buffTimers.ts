@@ -209,7 +209,6 @@ export interface BuffTimersSnap {
   holds: CcHold[]
   ends: CcEnd[]
 }
-export type BuffTimersDelta = BuffTimersSnap
 
 // ----- the rows -----
 
@@ -618,23 +617,6 @@ export function rowRankLabel(name: string, castName: string | undefined): string
 /** Canonical entity key (mirrors parseCommon.idKey for the same reason as above). */
 function entityKeyOf(name: string): string {
   return name.trim().toLowerCase()
-}
-
-/**
- * The single stated duration a candidate set can honestly claim, or null.
- *
- * One candidate ⇒ its own duration. Several ⇒ a duration ONLY if every one of them states the
- * SAME number, because then the ambiguity never reaches the clock. Measured, this is not a
- * theoretical branch: `has been enthralled.` is one spell (48 s, statable) while
- * `has been mesmerized.` is four spells at 96 s / 24 s / 24 s / no-duration-at-all (not
- * statable), so a blanket "a mez counts up" would have thrown away two of the four families
- * and a blanket "take the first" would have been the coin flip JOS-84 exists to forbid.
- */
-export function statedDuration(candidates: readonly { durationMs: number | null }[]): number | null {
-  if (candidates.length === 0) return null
-  const first = candidates[0].durationMs
-  if (first == null) return null
-  return candidates.every((c) => c.durationMs === first) ? first : null
 }
 
 /** The row a CC hold projects to. */

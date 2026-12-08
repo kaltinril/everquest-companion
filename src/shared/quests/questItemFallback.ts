@@ -11,7 +11,7 @@
 
 import { zoneDisplay } from './questZone'
 import type { QuestGraphNode } from './questGraphTypes'
-import type { QuestItemIndex, QuestItemSourceRow, QuestLoc, QuestNpcIndex } from './types'
+import type { QuestItemIndex, QuestItemSourceRow, QuestNpcIndex } from './types'
 
 type StepNode = Pick<QuestGraphNode, 'item' | 'zone' | 'npc' | 'from' | 'how'>
 
@@ -58,10 +58,4 @@ export function itemStepSource(n: StepNode, items: QuestItemIndex, npcs: QuestNp
   const who = n.from ?? first?.from
   const zone = itemStepZone(n, items, npcs) ?? (n.from === undefined ? zoneDisplay(first?.zone) : undefined)
   return { ...(who === undefined ? {} : { who }), ...(zone === undefined ? {} : { zone }) }
-}
-
-/** Where on the zone's map, from the item's data: the answering row's loc when exactly one row states one. */
-export function itemStepLoc(n: StepNode, items: QuestItemIndex): QuestLoc | undefined {
-  const locs = answeringRows(n, items).flatMap((r) => (r.loc === undefined ? [] : [r.loc]))
-  return locs.length === 1 ? locs[0] : undefined
 }

@@ -69,9 +69,6 @@ export function renumber(rows: readonly ChatRow[], k: number): ChatRow[] {
   return rows.map((r) => ({ ...r, i: base + r.i }))
 }
 
-/** The source picker's value: the current log, one archive by id, or everything. */
-export type ChatSource = 'live' | 'all' | `archive:${string}`
-
 /** The archive ids a source needs read. */
 export function sourceArchives(source: string, list: readonly ChatArchive[]): string[] {
   if (source === 'all') return list.map((a) => a.id)

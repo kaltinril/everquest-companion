@@ -134,15 +134,3 @@ export function withRespawnField(page: string, row: GapRow): string {
   const key = 'respawn_time'.padEnd(17)
   return page.replace(`| ${key} = \n`, `| ${key} = ${text}\n`)
 }
-
-/** The served snapshot with the Respawns rows joined and counted, and Mobs rows given their respawn. */
-export function withRespawnRows<S extends { rows: GapRow[]; totals: Record<string, number> }>(
-  snap: S,
-  learned: readonly LearnedEvidence[],
-  catalog: readonly TitledMob[]
-): S {
-  if (learned.length === 0) return snap
-  const rows = respawnGaps(learned, catalog)
-  const mobs = snap.rows.map((r) => withLearnedRespawn(r, learned))
-  return { ...snap, rows: [...mobs, ...rows], totals: { ...snap.totals, respawn: rows.length } }
-}
