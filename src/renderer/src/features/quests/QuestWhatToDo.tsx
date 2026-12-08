@@ -16,7 +16,7 @@
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
 // = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
 // `zones`. Hide complete is NOT page state: one app-wide choice, remembered across restarts (owner,
-// relayed 2026-12-02; questViewPrefs.ts). This zone (the plan page only, owner 2026-12-08) is one too: it
+// relayed 2026-12-02; questViewPrefs.ts). This zone (the plan page and every quest page, owner 2026-12-08) is one too: it
 // draws only the steps in the character's current zone (QuestPlanHere.tsx), after Hide complete.
 
 import { type JSX, useCallback, useMemo, useRef, useState } from 'react'
@@ -146,10 +146,10 @@ function StepsPane({ p, shown, grouped, mode, width, colors, onNode, usedByName,
   )
 }
 
-/** Group by zone and, on the plan page, This zone as one choice (questZoneChoice: both saved on reads as This
- *  zone); a quest page has Group by zone alone. */
-function useZoneChoice(plan: boolean, zones: boolean, thisZone: boolean, onPageState: (patch: Record<string, unknown>) => void): { grouped: boolean; here: boolean; pair?: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void } } {
-  const value = plan ? questZoneChoice(zones, thisZone) : zones ? 'group' : 'none'
+/** Group by zone and This zone as one choice, on the plan page and every quest page (questZoneChoice: both
+ *  saved on reads as This zone). */
+function useZoneChoice(zones: boolean, thisZone: boolean, onPageState: (patch: Record<string, unknown>) => void): { grouped: boolean; here: boolean; pair: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void } } {
+  const value = questZoneChoice(zones, thisZone)
   const onChange = useCallback(
     (c: QuestZoneChoice) => {
       const w = questZoneChoiceWrite(c)
@@ -158,7 +158,7 @@ function useZoneChoice(plan: boolean, zones: boolean, thisZone: boolean, onPageS
     },
     [onPageState]
   )
-  return { grouped: value === 'group', here: value === 'here', ...(plan ? { pair: { value, onChange } } : {}) }
+  return { grouped: value === 'group', here: value === 'here', pair: { value, onChange } }
 }
 
 /** "N finished steps hidden · show", at the end of the Graph / List row. */
@@ -189,7 +189,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const usedByName = useCallback((page: string) => data.byPage.get(page)?.name ?? page, [data])
   const usedByReward = useCallback((page: string) => questRewardItem(data.byPage.get(page)), [data])
   const { shown, hidden } = useHideComplete(p.graph, hideDone)
-  const zone = useZoneChoice(p.plan !== undefined, st.zones, thisZone, onPageState)
+  const zone = useZoneChoice(st.zones, thisZone, onPageState)
   const zoned = useQuestPlanHere(shown, zone.here, data.npcs)
   return (
     <Box component="section" ref={ref} data-testid="quest-steps" sx={{ my: 2 }}>
@@ -205,13 +205,11 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
         <QuestModeToggles
           mode={mode}
           graphAllowed={graphAllowed}
-          zones={zone.grouped}
           hideDone={hideDone}
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
-          onZones={(on) => onPageState({ zones: on })}
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
           {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
-          {...(zone.pair === undefined ? {} : { zoneChoice: zone.pair })}
+          zoneChoice={zone.pair}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
@@ -228,7 +226,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
         <HiddenLine hidden={hidden} />
         <QuestHereLine h={zoned} />
       </Box>
-      <QuestHereEmpty h={zoned} hidden={shown.nodes.length === 0} full={p.graph} npcs={data.npcs}>
+      <QuestHereEmpty h={zoned} plan={p.plan !== undefined} hidden={shown.nodes.length === 0} full={p.graph} npcs={data.npcs}>
         <StepsPane p={p} shown={zoned.graph} grouped={zone.grouped} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} usedByReward={usedByReward} next={next.links} onExpandNext={next.expand} />
       </QuestHereEmpty>
       <QuestGraphLegend zones={zone.grouped && mode === 'graph'} colors={colors} />

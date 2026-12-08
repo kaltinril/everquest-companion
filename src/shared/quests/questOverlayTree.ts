@@ -336,8 +336,8 @@ export function questHereEmptyText(here: string, rows: readonly QuestOverlayRow[
 }
 
 /** "Nothing to do in X for your plan. Nearest: Y." (the overlay's and the plan page's This zone). */
-export function questHereEmptyWords(here: string, near: string | undefined): string {
-  return `Nothing to do in ${here} for your plan.${near === undefined ? '' : ` Nearest: ${near}.`}`
+export function questHereEmptyWords(here: string, near: string | undefined, what = 'your plan'): string {
+  return `Nothing to do in ${here} for ${what}.${near === undefined ? '' : ` Nearest: ${near}.`}`
 }
 
 /** The nearest zone with steps when This zone leaves nothing ("Nothing to do in X for your plan"). */

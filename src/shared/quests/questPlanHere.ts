@@ -1,6 +1,6 @@
-// shared/quests/questPlanHere.ts — the Quests tab plan page's "This zone" chip (owner, 2026-12-08: "need a
-// ZONE I'M in filter here also", of the plan page beside the quest overlay's This zone). Pure: the plan's
-// graph and the player's zone in, the graph of only the steps in that zone out, plus the nearest zone with
+// shared/quests/questPlanHere.ts — the Quests tab's "This zone" (owner, 2026-12-08: "need a ZONE I'M in filter
+// here also", of the plan page beside the quest overlay's This zone; then of a quest page "where is the this
+// zone thing???"). Pure, the same for the plan's graph and one quest's: the graph and the player's zone in, the graph of only the steps in that zone out, plus the nearest zone with
 // open steps for the empty state.
 //
 // THE SAME ZONE RULE AS THE OVERLAY: a step's zone is the node's own, else its NPC's main zone
@@ -75,7 +75,8 @@ export function questPlanHereLine(here: string, shown: number): string {
   return `Steps in ${here}: ${String(shown)}`
 }
 
-/** The empty state: the overlay's own words ("Nothing to do in X for your plan. Nearest: Y."). */
-export function questPlanHereEmpty(here: string, near: string | undefined): string {
-  return questHereEmptyWords(here, near)
+/** The empty state: the overlay's own words ("Nothing to do in X for your plan. Nearest: Y."); a quest page
+ *  says "for this quest". */
+export function questPlanHereEmpty(here: string, near: string | undefined, plan = true): string {
+  return questHereEmptyWords(here, near, plan ? 'your plan' : 'this quest')
 }

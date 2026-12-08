@@ -93,7 +93,7 @@ function ModePair({ mode, onMode }: { mode: QuestViewMode; onMode: (m: QuestView
   )
 }
 
-/** [Group by zone | This zone] on the plan page (owner 2026-12-08): one choice; clicking the pressed one turns it off. */
+/** [Group by zone | This zone] on the plan page and every quest page (owner 2026-12-08): one choice; clicking the pressed one turns it off. */
 function ZonePair({ value, onChange }: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void }): JSX.Element {
   const hereTitle = value === 'here' ? 'Showing only the steps in the zone you are in. Click to show every zone' : 'Show only the steps in the zone you are in (read from your log)'
   return (
@@ -110,26 +110,20 @@ const PAIR_SX = { py: 0.25, px: 1.25, fontSize: 13, textTransform: 'none', lineH
 export interface QuestModeTogglesProps {
   mode: QuestViewMode
   graphAllowed: boolean
-  zones: boolean
   hideDone: boolean
   onMode: (m: QuestViewMode) => void
-  onZones: (on: boolean) => void
   onHideDone: (on: boolean) => void
   /** "One step per source" (owner 2026-12-06), only where a step yields several items (`QuestGraph.combinable`) */
   combine?: { on: boolean; onToggle: (on: boolean) => void }
-  /** the plan page's [Group by zone | This zone] (owner 2026-12-08); absent on a quest page, where Group by zone is a chip */
-  zoneChoice?: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void }
+  /** [Group by zone | This zone] (owner 2026-12-08), on the plan page and every quest page */
+  zoneChoice: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void }
 }
 
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
       {p.graphAllowed && <ModePair mode={p.mode} onMode={p.onMode} />}
-      {p.zoneChoice !== undefined ? (
-        <ZonePair {...p.zoneChoice} />
-      ) : (
-        <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
-      )}
+      <ZonePair {...p.zoneChoice} />
       <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
       {p.combine !== undefined && <CombineToggle {...p.combine} />}
     </Stack>
