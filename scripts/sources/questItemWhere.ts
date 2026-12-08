@@ -12,59 +12,24 @@
  *   {{ItemWhereRowVel| [[Thurgadin]]              | [[Karey]]          |  | (-38, 84)  }}
  *
  * zone (the link's label is what the page calls it), vendor, an area note, the position in `/loc`
- * order. No price is stated. A bare `* [[Vendor]]` bullet is read too; the few prose lines
- * (`Zatok in Grobb at Gunthak's Belch - Loc: 154, -280`) are not.
+ * order. No price is stated. The rows are read by the item parser's own reader
+ * (src/main/itemSoldByParse.ts, since 2026-12-07), which also drops a struck row; the extract keeps
+ * vendor, zone, area and position, not the `Vel` mark (items.json carries that).
  *
  * Ground spawns: 117 item pages use the words; 79 say it of their own item. Read only in the
  * page's `|dropsfrom` and `|notes` (an ingredient row's `- Dropped, Ground Spawn` is about the
  * ingredient, not the page's item).
  */
 import { templateField } from '../../src/main/itemLookupParse'
+import { parseSoldBy } from '../../src/main/itemSoldByParse'
 import type { QuestLoc } from '../../src/shared/quests/types'
-import { display, linksIn, locIn, normalizeLine, tokenize } from './questLine'
+import type { ItemSoldBy } from '../../src/shared/types'
+import { display, locIn, normalizeLine, tokenize } from './questLine'
 
-export interface SoldByRow {
-  vendor: string
-  zone?: string
-  /** the row's area note, when it has one */
-  area?: string
-  loc?: QuestLoc
-}
+/** One vendor row: the item parser's own (src/main/itemSoldByParse.ts, which reads `|soldby`). */
+export type SoldByRow = ItemSoldBy
 
-const ROW_RE = /\{\{\s*ItemWhereRow\w*\s*\|([^{}]*)\}\}/gi
-const BULLET_RE = /^\s*\*?\s*\[\[[^\]]+\]\]\s*$/
-
-function rowOf(body: string): SoldByRow | undefined {
-  const tok = tokenize(body.replace(/\s+/g, ' '))
-  const [zoneCell = '', vendorCell = '', areaCell = '', locCell = ''] = tok.t.split('|').map((c) => c.trim())
-  const vendor = linksIn(vendorCell, tok.links)[0]?.target ?? display(vendorCell, tok.links)
-  if (!vendor) return undefined
-  const row: SoldByRow = { vendor }
-  const zone = display(zoneCell, tok.links)
-  if (zone) row.zone = zone
-  const area = display(areaCell, tok.links)
-  if (area) row.area = area
-  const loc = locIn(locCell)
-  if (loc) row.loc = loc
-  return row
-}
-
-/** The vendors a `|soldby` block lists, in page order, each (vendor, zone) once. */
-export function parseSoldBy(block: string): SoldByRow[] {
-  const out: SoldByRow[] = []
-  const seen = new Set<string>()
-  const add = (row: SoldByRow | undefined): void => {
-    const key = `${row?.vendor ?? ''}\n${row?.zone ?? ''}`.toLowerCase()
-    if (!row || seen.has(key)) return
-    seen.add(key)
-    out.push(row)
-  }
-  for (const m of block.matchAll(ROW_RE)) add(rowOf(m[1]))
-  for (const line of block.split('\n')) {
-    if (BULLET_RE.test(line)) add({ vendor: tokenize(normalizeLine(line)).links[0].target })
-  }
-  return out
-}
+export { parseSoldBy }
 
 export interface GroundSpawn {
   /** the sentence that says so, markup off */

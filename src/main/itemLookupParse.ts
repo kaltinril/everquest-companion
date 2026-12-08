@@ -21,7 +21,8 @@
 //   |recipes       = recipes that CONSUME this item (see shapes below)
 //   |playercrafted = how this item is itself made (see shapes below)
 //   |foraged       = * [[Zone]] bullets (PARSED — see `parseForaged`)
-//   |merchant_value, |soldby, |bookcontents,
+//   |soldby        = {{ItemWhereTable}} rows (PARSED — itemSoldByParse.ts)
+//   |merchant_value, |bookcontents,
 //   |second_image / |third_image  (present in the template; not consumed here)
 //
 // One piece of knowledge lives OUTSIDE the template: the page-top `{{Velious Era}}` banner that
@@ -173,7 +174,8 @@ import type {
   ItemDropSource,
   ItemKnowledge,
   ItemQuestUse,
-  ItemRecipeUse
+  ItemRecipeUse,
+  ItemSoldBy
 } from '../shared/types'
 import { itemBaseName, parseStatsBlock, wikiDefaultBackstab, type ItemStatBlock } from '../shared/itemStats'
 // The ONE question this parser asks the era tables: "is this a token you name?" — the guard on the
@@ -183,6 +185,7 @@ import { stripFormatChars } from '../shared/wikiTitle'
 import { isUnfilledItemBlueprint } from './itemBlueprint'
 import { itemPageMarkers } from './itemPageCategories'
 import { readCraftRecipes } from './itemCraftParse'
+import { parseSoldBy } from './itemSoldByParse'
 import { EXCLUDED_NS, TRIVIAL_RE, bulletLines, firstLink } from './itemWikiLines'
 
 // The namespace skip list lives in the shared leaf; its readers still import it from here.
@@ -487,6 +490,12 @@ export function parseForaged(block: string): { zones: string[]; note?: string } 
   }
   const note = prose.join('; ') || undefined
   return note ? { zones, note } : { zones }
+}
+
+/** `|soldby`: the merchants the page lists (itemSoldByParse.ts); undefined when it lists none. */
+function soldByField(wikitext: string): ItemSoldBy[] | undefined {
+  const rows = parseSoldBy(templateField(wikitext.replace(HTML_COMMENT_RE, ''), 'soldby') ?? '')
+  return rows.length > 0 ? rows : undefined
 }
 
 /** The forage half of the result; every field `undefined` unless the page stated it. Its category: itemPageCategories.ts. */
@@ -854,6 +863,7 @@ export function parseItemWikitext(
   | 'foraged'
   | 'foragedNote'
   | 'foragedCategory' | 'ingredientCategory' | 'doesNotExist'
+  | 'soldBy'
 > {
   if (isUnfilledItemBlueprint(wikitext)) return { lore: false, quest: false, questUses: [], dropsFrom: [] }
   const statsBlock = templateField(wikitext, 'statsblock') ?? undefined
@@ -891,6 +901,8 @@ export function parseItemWikitext(
     ...itemPageMarkers(wikitext),
     statsBlock: statsBlock
       ? statsBlock.replace(/<br\s*\/?>/gi, '\n').replace(/[ \t]{2,}/g, ' ').trim()
-      : undefined
+      : undefined,
+    // last, so a record re-derived with it (DATA_REFRESH.md, a new field) keeps its other keys in place
+    soldBy: soldByField(wikitext)
   }
 }
