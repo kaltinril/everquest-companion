@@ -229,14 +229,15 @@ test('faction gates have the Done switch; a gate naming no faction says to tick 
   assert.equal(g.byKey.get('r:Nameless')?.state, 'ready')
 })
 
-test('the list indents every kid under the step it feeds, an only child too, never past six levels', () => {
-  const chain = Array.from({ length: 12 }, (_, i) => ({ key: 'n' + String(i), kids: i < 11 ? ['n' + String(i + 1)] : [] }))
+test('the list indents every kid under the step it feeds, an only child too, never past ten levels', () => {
+  // owner, 2026-12-07: "let it go as deep as 10 levels" (it was six)
+  const chain = Array.from({ length: 14 }, (_, i) => ({ key: 'n' + String(i), kids: i < 13 ? ['n' + String(i + 1)] : [] }))
   const g = { byKey: new Map(chain.map((n) => [n.key, n])), roots: ['n0'] } as unknown as Parameters<typeof questTree>[0]
-  assert.deepEqual(flat(questTree(g)).map((r) => r.level), [0, 1, 2, 3, 4, 5, 6, 6, 6, 6, 6, 6], 'an only child sits one level under its parent')
+  assert.deepEqual(flat(questTree(g)).map((r) => r.level), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10], 'an only child sits one level under its parent, down to the tenth')
   const fan = Array.from({ length: 12 }, (_, i) => ({ key: 'f' + String(i), kids: i < 11 ? ['f' + String(i + 1), 'leaf' + String(i)] : [] }))
   const leaves = Array.from({ length: 12 }, (_, i) => ({ key: 'leaf' + String(i), kids: [] }))
   const g2 = { byKey: new Map([...fan, ...leaves].map((n) => [n.key, n])), roots: ['f0'] } as unknown as Parameters<typeof questTree>[0]
-  assert.equal(Math.max(...flat(questTree(g2)).map((r) => r.level)), 6)
+  assert.equal(Math.max(...flat(questTree(g2)).map((r) => r.level)), 10)
 })
 
 // On the shipped pack (owner, 2026-12-07, the Magician Epic's List view: "Token of Mastery comes from Rykas and has to
@@ -267,13 +268,14 @@ test('Magician Epic: Talk to Rykas (Token of Mastery) is listed under Give to Ja
   assert.equal(at(talk.key)?.level, 2, 'the talk to Rykas sits one level under the hand-in it feeds, not level with it')
 })
 
-test('every quest in the pack: each listed kid sits one level under its parent (capped at six)', () => {
-  // measured 2026-12-07 (913 quests): 520 trees' lists moved (1,862 rows); 37 trees run deeper than six levels
+test('every quest in the pack: each listed kid sits one level under its parent (capped at ten)', () => {
+  // measured 2026-12-07 (913 quests): 520 trees' lists moved (1,862 rows); 37 trees ran deeper than the old cap of six
+  // (429 rows), 11 run deeper than ten (144 rows sit level at the tenth; Coldain Ring Quests 20, Qeynos Badge Quests 19)
   let bad = 0
   for (const q of packCat.values()) {
     const walk = (it: QuestTreeItem): void => {
       for (const k of it.kids) {
-        if (k.level !== Math.min(6, it.level + 1)) bad++
+        if (k.level !== Math.min(10, it.level + 1)) bad++
         walk(k)
       }
     }

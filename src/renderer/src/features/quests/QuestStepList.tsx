@@ -41,6 +41,16 @@ interface ListCtx extends QuestStepListProps {
 
 const ROW = { display: 'flex', gap: 0.75, alignItems: 'baseline', bgcolor: 'transparent', border: 0, py: '2px', px: 0, m: 0, cursor: 'pointer', color: 'text.primary', textAlign: 'left', font: 'inherit', '&:hover .ql-t': { textDecoration: 'underline' }, '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } } as const
 
+/** px per tree level, and at most this share of the list's width per level: ten levels (QUEST_TREE_MAX_LEVEL) take
+ *  120 px on a normal window, and on a narrow one (the phone, the list only) never more than 30% of the row, so
+ *  the step's words keep their room (owner, 2026-12-07: "let it go as deep as 10 levels"; it was 14 px for six). */
+const INDENT_PX = 12
+const INDENT_PCT = 3
+
+/** A row's left padding at `level`, plus `extra` px (a percentage padding is of the list's width: every row's
+ *  containing block is its full-width `li`). */
+const listIndent = (level: number, extra = 0): string => `calc(min(${String(level * INDENT_PX)}px, ${String(level * INDENT_PCT)}%) + ${String(extra)}px)`
+
 /** The state mark after the Done box: ready a gold dot, held / met a green tick (the box says done). */
 function StateIcon({ n, m }: { n: QuestGraphNode; m: QuestMarkColors }): JSX.Element {
   const [mark, color] = n.state === 'ready' ? ['●', m.ready] : n.state === 'held' || n.state === 'met' ? ['✓', m.held] : ['', 'text.secondary']
@@ -78,12 +88,12 @@ function TreeItem({ item, p }: { item: QuestTreeItem; p: ListCtx }): JSX.Element
   return (
     <Box component="li" sx={{ my: 0.5 }}>
       {item.repeat ? (
-        <Box component="button" type="button" onClick={() => p.onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, pl: `${String(item.level * 14 + QUEST_DONE_BOX + 6)}px` }}>
+        <Box component="button" type="button" onClick={() => p.onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, pl: listIndent(item.level, QUEST_DONE_BOX + 6) }}>
           <Box component="span" aria-hidden sx={{ width: 16, flex: 'none', textAlign: 'center', color: 'text.secondary' }}>↑</Box>
           <Box component="span" sx={{ color: 'text.secondary' }}>{n.lines[1]} (shown above)</Box>
         </Box>
       ) : (
-        <Row n={n} p={p} pl={`${String(item.level * 14)}px`}>
+        <Row n={n} p={p} pl={listIndent(item.level)}>
           <StateIcon n={n} m={p.m} />
           <span>
             <b className="ql-t">
@@ -99,7 +109,7 @@ function TreeItem({ item, p }: { item: QuestTreeItem; p: ListCtx }): JSX.Element
   )
 }
 
-/** Rows indent by their own level (one level under the step they feed, an only child too, at most six steps in). */
+/** Rows indent by their own level (one level under the step they feed, an only child too, at most QUEST_TREE_MAX_LEVEL, ten, steps in). */
 function TreeList({ items, p }: { items: readonly QuestTreeItem[]; p: ListCtx }): JSX.Element {
   return (
     <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>

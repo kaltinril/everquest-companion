@@ -81,8 +81,10 @@ export interface QuestTreeItem {
   kids: QuestTreeItem[]
 }
 
-/** The deepest indent the list uses (a phone shows the list only, so depth must not run off it). */
-export const QUEST_TREE_MAX_LEVEL = 6
+/** The deepest indent the list (and the overlay's tree) uses: 10 (owner, 2026-12-07: "let it go as deep as 10
+ *  levels"; it was 6). A phone shows the list only, so each level's indent shrinks with the width
+ *  (QuestStepList.tsx `listIndent`). Measured 2026-12-07: 11 of 913 trees run deeper, 144 rows sit level at 10. */
+export const QUEST_TREE_MAX_LEVEL = 10
 
 /** The graph as an indented tree from its roots (or from `starts`: one quest's root keys, for the
  *  overlay's per-quest tree), each node expanded once; pass one `shown` set across several calls so a

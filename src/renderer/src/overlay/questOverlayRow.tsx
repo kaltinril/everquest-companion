@@ -177,8 +177,9 @@ function RowNumber({ num }: { num: number | undefined }): JSX.Element | null {
   )
 }
 
-/** px per tree level: at the overlay's 300 px a 7-level chain still leaves the text its room. */
-export const QUEST_OVERLAY_INDENT = 9
+/** px per tree level: at the overlay's 300 px an 11-level chain (1 + QUEST_TREE_MAX_LEVEL) still leaves the text its
+ *  room: 77 px, where 7 levels at 9 px took 63. */
+export const QUEST_OVERLAY_INDENT = 7
 
 /** The tree's indent, with a thin guide line per level so the nesting reads at a glance. */
 export function TreeIndent({ level }: { level: number }): JSX.Element | null {
