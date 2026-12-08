@@ -5,7 +5,7 @@
 
 import type { ClassAbbr, ComboSnap } from '../classCombo'
 import type { PetGearRead, PetSpellCast } from '../characterTypes'
-import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, ownTierNeeds, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
+import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, ownTierNeeds, petBackstab, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
 import { eraNow } from '../eraScope'
 import { effectiveSpellLevel } from '../spellRankLevel'
 import type { PetScoreContext } from './petScore'
@@ -122,6 +122,15 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
     baseHit: pets.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / n,
     dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level, { rank: p.rank, measured: measuredDw }), 0) / n,
     cleave: pets.length ? pets.reduce((a, p) => a + petCleave(p.level, p.family), 0) / n : PET_CLEAVE_PER_SWING
+  }
+  // Backstab: only the picked pets with Rogue in their pair (the water pet); its rate shared over every
+  // picked pet like cleave, its fist the backstabbers' own (a weapon's Backstab counts only above it).
+  const stabbers = pets.filter((p) => petBackstab(p.family) > 0)
+  if (stabbers.length) {
+    ctx.backstab = {
+      perSwing: stabbers.reduce((a, p) => a + petBackstab(p.family), 0) / n,
+      fist: stabbers.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / stabbers.length
+    }
   }
   const petLevel = pets.length ? Math.min(...pets.map((p) => p.level)) : null
   // No pet picked yet: every summoned pet is a Warrior (the guide), so WAR gear still lists.
