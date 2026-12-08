@@ -144,7 +144,7 @@ export function ItemPlan({ recipe, recipes, deps, facts, levels, plan, setPlan, 
           {clear && <PlanStandLine skills={skills} onOpenBench={onOpenBench} />}
         </Paper>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: clear ? 'minmax(0, 1fr)' : 'minmax(0, 3fr) minmax(0, 2fr)' }, gap: 1.5, alignItems: 'start' }}>
-          {/* the tree's Where cells order the wiki's merchants by the route from where you stand */}
+          {/* the tree's Buy at cells order the wiki's merchants by the route from where you stand */}
           <SellerTravelProvider>
             <ItemPlanTree
               tree={tree}

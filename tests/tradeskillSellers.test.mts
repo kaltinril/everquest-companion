@@ -6,7 +6,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  SELLERS_SHOWN,
   inEraSellers,
   nearestSellers,
   sellerLoc,
@@ -113,8 +112,4 @@ test('a (0, 0) position is the page placeholder, not a spot; a stated one is in 
   assert.equal(sellerLoc({ vendor: 'Qilonie Stosus', zone: 'East Freeport', loc: { y: 0, x: 0 } }), null)
   assert.deepEqual(sellerLoc(LIME[0]), { ns: 1469, ew: -190 })
   assert.deepEqual(sellerLoc({ vendor: 'Praps Gemshard', loc: { y: -250, x: 370, z: -424 } }), { ns: -250, ew: 370, z: -424 })
-})
-
-test('the line shows the nearest two', () => {
-  assert.equal(SELLERS_SHOWN, 2)
 })

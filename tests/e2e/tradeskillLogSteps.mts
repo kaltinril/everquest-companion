@@ -89,7 +89,8 @@ export async function stepOwnLog(page: Page, log: Pick<FixtureLog, 'appendAt'>, 
   check("…and the game's own trivial notice as its own mark", (await countOf(page, `${PICKED} ${sel('tradeskill-notice-chip')}`)) === 1)
   const line = await textOf(page, `${ROW}.Mui-selected ${sel('tradeskill-row-you')}`)
   check('the recipe line states the same', line.includes('made 2, failed 1'), line)
-  const paid = await page.evaluate((s) => [...document.querySelectorAll<HTMLElement>(s)].map((e) => e.innerText), `${PICKED} ${sel('tradeskill-material-paid')}`)
+  // The Buy at cell's one line: the log's last purchase outranks the wiki's merchants (its hover has the full line).
+  const paid = await page.evaluate((s) => [...document.querySelectorAll<HTMLElement>(s)].map((e) => e.innerText), `${PICKED} ${sel('tradeskill-material-buy')}`)
   check('each material says where it was last bought and for how much', paid.length === materials.length && paid.every((t) => t.includes('10.50 pp') && t.includes('Jeweler Anvo')), paid.join(' | '))
   const sale = await textOf(page, sel('tradeskill-picked-sale'))
   check('…and what a merchant last paid for the result', sale.includes('30.00 pp') && sale.includes('Jeweler Anvo'), sale)

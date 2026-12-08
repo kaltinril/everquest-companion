@@ -11,27 +11,24 @@
 // mats:" notes for the material follow as guide tips (`GuideTipLines`, owner 2026-11-28): beside
 // the wiki's drops and forage, never in their place; the chip's title names the guide.
 //
-// The merchants the material's own wiki page lists (`|soldby`) follow, chipped "wiki" (owner,
-// 2026-12-07: "do we really have not even 1 location to show for where to buy these?"), nearest
-// first from where the character stands, walking or by port (`WikiSellerLines`, sellerTravel.tsx).
+// Where to BUY it is its own column since 2026-12-07 (MaterialBuy.tsx; owner: "can we split this out
+// a bit, it's overwhelming", picking "Separate Buy column"): the log's last purchase and the guide's
+// merchant are drawn there, in its hover, with the wiki's merchants. A guide line that names no
+// merchant ("Farmed", a zone and loc) is a source note and stays in the Where cell (`guideSells`).
 
-import { Fragment, useMemo, useState, type JSX } from 'react'
+import { Fragment, type JSX } from 'react'
 import { Box, Chip, Typography } from '@mui/material'
 import { heldCount, type BookIngredient } from '@shared/tradeskillBook'
-import { GUIDE_TIP, guideTipTitle, tipsFor, type GuideSource } from '@shared/tradeskillGuide'
+import { GUIDE_TIP, guideTipTitle, locatedSource, tipsFor, type GuideMaterialLine, type GuideSource } from '@shared/tradeskillGuide'
 import { depotTip, haveNow } from '@shared/tradeskillHistory'
 import { lastPaid, ppText } from '@shared/tradeskillMoney'
 import { needQty } from '@shared/tradeskillPicked'
-import { SELLERS_SHOWN, inEraSellers, nearestSellers, sellerLoc, tripDetail, tripText, type PlacedSeller } from '@shared/tradeskillSellers'
 import { CopyLoc } from '../../components/CopyLoc'
 import { locFromText } from '../../components/locFromText'
-import { CellLink } from '../../lib/CellLink'
 import { formatDate, formatDateTime } from '../../lib/formatDate'
 import { Tooltip } from '../../lib/Tooltip'
-import { useMetVersion } from '../../lib/useMetInLog'
 import { useFacts } from './benchFacts'
-import { useSellerTravel, type SellerTravelState } from './sellerTravel'
-import { MerchantLink, MerchantMapLink, ZoneLink, catalogMerchant } from './tradeskillLinks'
+import { MerchantLink, MerchantMapLink, ZoneLink } from './tradeskillLinks'
 import { WhereTip } from '../inventory/WhereTip'
 
 const CHIP_SX = { height: 16, fontSize: 10, mr: 0.5 } as const
@@ -110,86 +107,6 @@ export function PaidLine({ ingredient }: { ingredient: BookIngredient }): JSX.El
   )
 }
 
-/** How far a seller is from where the character stands ("2 zones", "port to X + 1 zone"), the way spelled out on hover. */
-function TripWords({ seller, travel }: { seller: PlacedSeller; travel: SellerTravelState | null }): JSX.Element | null {
-  const trip = seller.trip
-  if (travel === null || trip === null) return null
-  return (
-    <>
-      {' · '}
-      <Tooltip title={tripDetail(trip, travel.zoneName)}>
-        <span data-testid="tradeskill-seller-trip">{tripText(trip, travel.zoneName)}</span>
-      </Tooltip>
-    </>
-  )
-}
-
-/** One merchant the item's wiki page lists: the merchant, its zone, its loc (a click copies the /waypoint), how far, and "Show on map". */
-function WikiSellerLine({ seller, travel }: { seller: PlacedSeller; travel: SellerTravelState | null }): JSX.Element {
-  const { row } = seller
-  const loc = sellerLoc(row)
-  return (
-    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-material-wiki-seller">
-      <SourceChip kind="wiki" />
-      Sold by <MerchantLink name={row.vendor} zone={row.zone} />
-      {row.zone !== undefined && (
-        <>
-          {' in '}
-          <ZoneLink zone={row.zone} />
-        </>
-      )}
-      {row.area !== undefined && `, ${row.area}`}
-      {loc !== null && (
-        <>
-          {', loc '}
-          <CopyLoc loc={loc} mob={row.vendor} zone={row.zone} />
-        </>
-      )}
-      <TripWords seller={seller} travel={travel} />
-      <MerchantMapLink name={row.vendor} zone={row.zone} />
-    </Typography>
-  )
-}
-
-/**
- * The merchants the material's own wiki page lists (`|soldby`), nearest first from where the
- * character stands (shared/tradeskillSellers.ts; the route inputs come from a `SellerTravelProvider`
- * above, else the wiki's order): the nearest two, then "+N more" opening the rest. Out-of-era rows are
- * hidden under the era setting and counted, as the material's drops are.
- */
-export function WikiSellerLines({ ingredient }: { ingredient: BookIngredient }): JSX.Element | null {
-  const { index, eraOnly } = useFacts()
-  const travel = useSellerTravel()
-  // An out-of-era merchant the player's log has met is shown again (lib/useMetInLog).
-  const met = useMetVersion()
-  const [all, setAll] = useState(false)
-  const rows = index.materials.get(ingredient.key)?.soldBy
-  const list = useMemo(() => {
-    void met
-    if (rows === undefined) return null
-    const { kept, outOfEra } = inEraSellers(rows, eraOnly, (row) => catalogMerchant(row.vendor, row.zone))
-    return { placed: nearestSellers(kept, travel?.travel ?? null), outOfEra }
-  }, [rows, eraOnly, travel, met])
-  if (list === null || list.placed.length + list.outOfEra === 0) return null
-  const shown = all ? list.placed : list.placed.slice(0, SELLERS_SHOWN)
-  const more = list.placed.length - SELLERS_SHOWN
-  return (
-    <>
-      {shown.map((seller) => (
-        <WikiSellerLine key={`${seller.row.vendor}
-${seller.row.zone ?? ''}`} seller={seller} travel={travel} />
-      ))}
-      {(more > 0 || list.outOfEra > 0) && (
-        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-material-wiki-sellers-more">
-          {more > 0 && <CellLink text={all ? 'fewer merchants' : `+${String(more)} more`} onOpen={() => setAll(!all)} />}
-          {more > 0 && list.outOfEra > 0 && ' · '}
-          {list.outOfEra > 0 && `${String(list.outOfEra)} out of era, hidden`}
-        </Typography>
-      )}
-    </>
-  )
-}
-
 /** The guide's loc: a click copies its /waypoint when it reads as one (owner, 2026-12-03), else the guide's words. */
 function GuideLoc({ text, who, zone }: { text: string; who?: string | undefined; zone?: string | undefined }): JSX.Element {
   const loc = locFromText(text)
@@ -214,6 +131,17 @@ function SourceWords({ source }: { source: GuideSource }): JSX.Element {
       ))}
     </>
   )
+}
+
+/** The guide's line for a material: `own`, the guide's line for this very recipe, else the guide's merchant for the item; null when it has neither. */
+export function useGuideSource(key: string, own?: GuideMaterialLine): GuideSource | null {
+  const { guides } = useFacts()
+  return own?.source ?? locatedSource(guides, key)
+}
+
+/** A guide line that names a merchant: drawn under Buy at. One that names none ("Farmed", a zone and loc) is a source note, under Where. */
+export function guideSells(source: GuideSource | null): source is GuideSource {
+  return source?.merchant !== undefined
 }
 
 /** The recipe guide's merchant, zone and loc for a material. */

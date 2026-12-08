@@ -1,5 +1,5 @@
 // shared/tradeskillSellers.ts — the merchants a material's own wiki page lists (`|soldby`, the item
-// parser's `soldBy`), as a material's Where cell draws them (owner, 2026-12-07, of the Rebreather's
+// parser's `soldBy`), as a material's Buy at cell draws them (owner, 2026-12-07, of the Rebreather's
 // materials: "do we really have not even 1 location to show for where to buy these? (Also would be
 // cool to show closest to walk or port to)"). Pure.
 //
@@ -25,9 +25,6 @@ import type { ItemSoldBy } from './types'
 import { buildRoute, type RouteInput } from './worldMap/route'
 import { PORT_COST, type RoutePort } from './worldMap/routePorts'
 import { zoneShortNameFromCatalog } from './zones'
-
-/** How many sellers a material line shows before "+N more" (owner: "the nearest one or two"). */
-export const SELLERS_SHOWN = 2
 
 /** The page's row mark as a banner, for the page rule. */
 const VELIOUS_TAG = 'Velious'

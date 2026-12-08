@@ -7,7 +7,7 @@
 // an amber border when the slot's best is not what is worn; a worn runner-up is highlighted.
 
 import { useEffect, useState, type JSX, type MouseEvent } from 'react'
-import { Box, Chip, IconButton, Link, Stack, Tooltip, Typography, type Theme } from '@mui/material'
+import { Box, Chip, IconButton, Link, Stack, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import type { ClassAbbr } from '@shared/classCombo'
@@ -20,6 +20,7 @@ import type { TierSetup } from '@shared/planner/tierChips'
 import { REVAMP_ERA_TAGS, weaponKindOf, type TierModel } from '@shared/planner/tierWeights'
 import type { PlanSlotId } from '@shared/planner/types'
 import { ItemIcon } from '../../lib/ItemIcon'
+import { CARD_TIP_SX } from '../../lib/Tooltip'
 import BisCompare, { type WornCell } from './BisCompare'
 import { arrowText, cellLabel, hasteNote, termText } from './bisText'
 
@@ -137,7 +138,7 @@ function ItemLine({ row, props }: { row: GearRow; props: BisCellsProps }): JSX.E
 }
 
 /** The hover's own surface: SOLID, not the theme's paper (the owner's screenshot showed the cards behind bleeding through). */
-const TIP_SLOT = { tooltip: { sx: { maxWidth: 400, bgcolor: (t: Theme) => (t.palette.mode === 'dark' ? '#15171d' : '#ffffff'), backgroundImage: 'none', opacity: 1, color: 'text.primary', border: 1, borderColor: 'divider', boxShadow: 8 } } }
+const TIP_SLOT = { tooltip: { sx: { ...CARD_TIP_SX, maxWidth: 400 } } }
 
 /**
  * The next five; the one worn in this cell is highlighted (owner: *"it needs to indicate that row is
