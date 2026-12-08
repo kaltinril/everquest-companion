@@ -28,7 +28,7 @@
  */
 import type { ItemCraftRecipe, QuestEntry } from '../../src/shared/types'
 import type { MobEntry } from '../../src/shared/mobTypes'
-import { buildSourceIndex, mergeItemSources, sourceItemKey } from '../../src/shared/itemSources'
+import { buildSourceIndex, sourceItemKey, witnessedItemSources } from '../../src/shared/itemSources'
 import { QUEST_ITEM_SOURCE_ORDER } from '../../src/shared/quests/types'
 import type { QuestDetailIndex, QuestItemIndex, QuestItemInfo, QuestItemRecipe, QuestItemSourceKind, QuestItemSourceRow, QuestLoc, QuestStep } from '../../src/shared/quests/types'
 import { fromTuple } from './questItemWhere'
@@ -197,10 +197,17 @@ function row(r: QuestItemSourceRow): QuestItemSourceRow {
 }
 
 function droppedRows(l: Lookups, name: string, rec: ItemRecord | undefined): Rows {
-  const merged = mergeItemSources(l.drops.get(sourceItemKey(name)) ?? [], rec?.dropsFrom)
-  const rows = merged.map((s) => row({ kind: 'dropped', from: s.mobPage ?? s.mob, zone: s.zones[0], level: s.levelText, outOfEra: s.outOfEra }))
-  // In-era mobs first; the catalog's own order within each.
-  return [...rows.filter((r) => !r.outOfEra), ...rows.filter((r) => r.outOfEra)]
+  // The catalog's rows under every name the record goes by (a mob page lists `Page of a Poem`, the quest `A Page of A
+  // Poem`), so a dropper both pages name is not read as one-sided.
+  const keys = [...new Set([name, rec?.page, rec?.name, ...(rec?.otherNames ?? [])].flatMap((n) => (n ? [sourceItemKey(n)] : [])))]
+  const catalog = keys.flatMap((k) => l.drops.get(k) ?? []).filter((s, i, all) => all.findIndex((o) => o.mob === s.mob && o.mobPage === s.mobPage) === i)
+  const merged = witnessedItemSources(catalog, rec?.dropsFrom)
+  const rows = merged.map((s) => row({ kind: 'dropped', from: s.mobPage ?? s.mob, zone: s.zones[0], level: s.levelText, outOfEra: s.outOfEra, witness: s.witness }))
+  // In-era mobs first; within each, the droppers both witnesses name (owner, 2026-12-08: a Rhino Hoof "from a thorny
+  // succulent", which only the item page says), then the catalog's own order.
+  const both = (r: QuestItemSourceRow): boolean => r.witness === 'both'
+  const ranked = (era: Rows): Rows => [...era.filter(both), ...era.filter((r) => !both(r))]
+  return [...ranked(rows.filter((r) => !r.outOfEra)), ...ranked(rows.filter((r) => r.outOfEra))]
 }
 
 function vendorRow(l: Lookups, v: SoldByRow): QuestItemSourceRow {

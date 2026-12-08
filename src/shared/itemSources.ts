@@ -79,6 +79,10 @@ export function buildSourceIndex(mobs: readonly MobEntry[]): Map<string, ItemSou
   return index
 }
 
+/** A mob name as the two witnesses are matched: case folded, a leading article dropped (an item page names
+ *  `burnt scalebone`, the mob's page is `A burnt scalebone`). */
+const mobId = (name: string): string => name.trim().toLowerCase().replace(/^(?:a|an|the) /, '')
+
 /**
  * BOTH WITNESSES TO "WHO DROPS THIS", AS ONE LIST.
  *
@@ -89,7 +93,7 @@ export function buildSourceIndex(mobs: readonly MobEntry[]): Map<string, ItemSou
  * read only the catalog answered those with "No known source" while the page it was scraped from
  * said otherwise.
  *
- * WHEN BOTH NAME THE SAME MOB THE CATALOG ROW WINS WHOLE (matched case-folded — the two sides of
+ * WHEN BOTH NAME THE SAME MOB THE CATALOG ROW WINS WHOLE (matched case-folded, a leading article dropped — the two sides of
  * the wiki disagree about capitalisation constantly). It is the EQL-specific witness and the only
  * one carrying level text; folding the page's zone into it as well would split one camp across two
  * spellings of one place ("Lower Guk" and "The City of Guk" as separate headings) to learn
@@ -101,14 +105,37 @@ export function mergeItemSources(
 ): ItemSource[] {
   const out = [...catalogSources]
   // The page title too: an item page names `reclusive ghoul magus`, the page the catalog row `reclusive ghoul magi` sits on.
-  const seen = new Set(catalogSources.flatMap((s) => [s.mob, s.mobPage ?? ''].map((n) => n.trim().toLowerCase())))
+  const seen = new Set(catalogSources.flatMap((s) => [s.mob, s.mobPage ?? ''].map(mobId)))
   for (const w of wiki ?? []) {
-    const id = w.mob.trim().toLowerCase()
+    const id = mobId(w.mob)
     if (id === '' || seen.has(id)) continue
     seen.add(id)
     out.push({ mob: w.mob, zones: w.zone === undefined ? [] : [w.zone] })
   }
   return out
+}
+
+/**
+ * WHICH WITNESS NAMES A DROPPER (owner, 2026-12-08: "WHY DOES IT SAY A RHINO HOOF DROPS FROM A SUCCULENT?"; then
+ * "THE SUCCULENT DROPPED SAP"). `both`: the item page's `|dropsfrom` names the mob AND the mob page's loot lists the
+ * item, a confirmed dropper. `itemPage`: only the item page names it (Rhino Hoof's page lists a thorny succulent,
+ * whose own page lists Succulent Sap and no hoof). `mobPage`: only the mob page lists it while the item page names
+ * other droppers. A row the item page could not contradict (its `|dropsfrom` is empty) carries no witness.
+ */
+export type DropWitness = 'both' | 'itemPage' | 'mobPage'
+
+export type WitnessedSource = ItemSource & { witness?: DropWitness }
+
+/** `mergeItemSources`, each row marked with its witnesses (`DropWitness`). Same rows, same order. */
+export function witnessedItemSources(catalogSources: readonly ItemSource[], wiki: readonly ItemDropSource[] | undefined): WitnessedSource[] {
+  const named = new Set((wiki ?? []).map((w) => mobId(w.mob)).filter((id) => id !== ''))
+  const catalogCount = catalogSources.length
+  return mergeItemSources(catalogSources, wiki).map((s, i): WitnessedSource => {
+    if (i >= catalogCount) return { ...s, witness: 'itemPage' }
+    if (named.size === 0) return s
+    const onPage = [s.mob, s.mobPage ?? ''].some((n) => named.has(mobId(n)))
+    return { ...s, witness: onPage ? 'both' : 'mobPage' }
+  })
 }
 
 /** A gear row's drop columns, as the index carries them (`GearRow`'s four optional arrays). */

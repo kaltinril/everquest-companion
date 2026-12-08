@@ -9,6 +9,7 @@
 // with no such row, a zone the item's rows all agree on (one zone, never a guess between two); a ground spawn's
 // own row for a step with no source name.
 
+import { questConfirmedDrops } from './questDropWitness'
 import { zoneDisplay } from './questZone'
 import type { QuestGraphNode } from './questGraphTypes'
 import type { QuestItemIndex, QuestItemSourceRow, QuestNpcIndex } from './types'
@@ -51,10 +52,13 @@ function stepKind(n: StepNode, items: QuestItemIndex): QuestItemSourceRow['kind'
   return n.item === undefined ? undefined : items[n.item]?.sources[0]?.kind
 }
 
-/** The source the step's card names: the step's own (`from`, the page's), else the item's first row of the step's kind. */
+/** The source the step's card names: the step's own (`from`, the page's), else the item's first row of the step's kind
+ *  (a confirmed dropper first: questDropWitness.ts). */
 export function itemStepSource(n: StepNode, items: QuestItemIndex, npcs: QuestNpcIndex): { who?: string; zone?: string } {
   const kind = stepKind(n, items)
-  const first = n.item === undefined ? undefined : items[n.item]?.sources.find((r) => r.kind === kind && r.from !== undefined)
+  const info = n.item === undefined ? undefined : items[n.item]
+  const sure = kind === 'dropped' ? questConfirmedDrops(info)?.find((r) => r.from !== undefined) : undefined
+  const first = sure ?? info?.sources.find((r) => r.kind === kind && r.from !== undefined)
   const who = n.from ?? first?.from
   const zone = itemStepZone(n, items, npcs) ?? (n.from === undefined ? zoneDisplay(first?.zone) : undefined)
   return { ...(who === undefined ? {} : { who }), ...(zone === undefined ? {} : { zone }) }
