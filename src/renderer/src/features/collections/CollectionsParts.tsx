@@ -101,7 +101,7 @@ export function SearchBox({ query, onQuery, hits, onPick }: { query: string; onQ
   )
 }
 
-const LEGEND: readonly HeldPlace[] = ['worn', 'bag', 'bank', 'depot']
+const LEGEND: readonly HeldPlace[] = ['collection', 'worn', 'bag', 'bank', 'depot']
 
 export function Legend(): JSX.Element {
   return (
@@ -116,7 +116,7 @@ export function Legend(): JSX.Element {
         <Box component="i" sx={{ width: 10, height: 10, borderRadius: '2px', border: '1px solid #9aa0ad' }} />
         Missing
       </Box>
-      <span>In collection and on your pet are not in the inventory file; they show once the game tells us.</span>
+      <span>In collection: the page is complete in your achievements export or your log. On your pet is not in the inventory file.</span>
     </Box>
   )
 }

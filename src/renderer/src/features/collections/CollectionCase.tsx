@@ -22,6 +22,7 @@ const BODY_H = CELL * 7 + GAP * 6
 
 /** The stripe colour of each place; the legend reads the same table. */
 export const PLACE_COLOR: Readonly<Record<HeldPlace, string>> = {
+  collection: '#e0b24f',
   worn: '#5fbf72',
   bag: '#6fb3d2',
   bank: '#4fa89a',

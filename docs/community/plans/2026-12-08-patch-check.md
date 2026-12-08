@@ -108,6 +108,7 @@ Proposed design (not built; Q1):
 | Completing a page, chapter or book grants an achievement and a chat message; earlier completions grant them on the next zone entry. | Chapters carry an achievement id (`catalogue.ts:35`); the export reader is generic (`src/shared/outputs/achievements.ts`). Page achievements would give per-page completion. | **WAIT FOR LOGS**: `/outputfile achievements` after a page completion (page and book rows, their names) and the chat line on completing one. Then plan 2026-12-02-collections.md. |
 | Ornamentation Tokens from meta books; "(Reusable Ornamentation)" label; right-click loose ornamentation back into a token. | Ornamentation tokens appear only as names in loot readers (`acquireEvents.ts`, `itemLookupParse.ts`). | **WAIT FOR LOGS**: how a reusable ornament prints in loot and in `/outputfile inventory`. |
 | Find Item searches Collections (a new Collections location). | `/outputfile inventory` storages (`carryAll.ts:85`, `storageSnapshots.ts`). | **WAIT FOR LOGS**: does the inventory export gain a Collections location? If so, "In collection" per item (Collections Q4 answer) comes from it, and the "probably moved to your Dragon's Hoard or Depot" note (`storageSnapshots.ts:48`) can name it. |
+| The completion lines (client text, `eqstr_us.txt` 15870-15872: `You have completed the collection page/chapter/book %1.`). | `achievementLog` files each as `Collections: %1` (`fold/src/modules/achievement_log.rs`); the Collections tab reads a chapter done from the dump's `C` OR that ledger (`shared/collections/view.ts chapterDoneOf`); the Achievements tab marks the same achievement. | **BUILT from the client text, unconfirmed by a log line yet** (branch `eqstr-pet-limit-1208`). Pages and books: owner question C1. |
 | Item loot filters beat Auto-collections; Auto-collections merges into an existing copy first. | Loot lines (readiness item 21, auto-collect). | **WAIT FOR LOGS**: one auto-collected loot line (already on the launch-day list). |
 
 ## 3. Reincarnation
@@ -178,6 +179,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 | Pet summons check the pet limit when the spell lands, not at cast start; a pet that dies or is dismissed mid-cast no longer blocks the new one. | The engine retires pets on a new claim past `KUNARK_SUMMONED_PET_CAP` = 3 (`engine/crates/fold/src/combat/petcap.rs:26`), never on a cast start, and reads no limit line. | **NO APP CHANGE**; the limit line's numbers are already on item 17's checklist. |
 | Quick Buff buffs all active pets and group members' pets. | Quick Buff bursts: `QUICK_BUFF_BURST_MS` = 5 s (`procdetect.rs:45`), the buff timers' anchor (`modules/buffs.rs:597`); one summoned-pet buff slot (readiness item 17, not built). | **WAIT FOR LOGS**: a Quick Buff with 2 or 3 pets and a grouped pet class: do all landings fall inside 5 s, and which pet does each landing name. |
 | Pet window: taller, buff rows, timer/counter/limited-use options. | None (UI). | **NO APP CHANGE**. |
+| The pet limit lines (client text, `eqstr_us.txt` 15785, 15786, 15790-15795) and the Arte lines (15638, 15642-15646). | `petLimit` and `arteChange` events (`eqlog/src/parse/petlimit.rs`, `casts.rs classify_arte`); your own limit line's `%2` is your summoned-pet cap (`fold/src/combat/world/succession.rs`) until a stance, invocation or Arte line; group mates keep the dated 3. | **BUILT from the client text, unconfirmed by a log line yet** (branch `eqstr-pet-limit-1208`). Check the first logged line against `tests/pet_limit_lines.rs`. |
 
 ## 11. Spells and Abilities
 
@@ -288,7 +290,19 @@ no code reads or advises listing items. So none of these facts has a place that 
   reading (a ceiling over ten; DMG and Backstab rounding) would take back to the page's own, and the
   window names those numbers. Every other gap is a difference again.
 - **Q6. Higher-spell upgrades in the mote ranking.** The Spell upgrades tab now lists, from launch, spells above your level that an upgrade makes usable now, in their own section, cheapest first. The tab's main table ranks the next tier of spells you hold by how much of its own damage or healing it adds per mote; unlocking a spell has no such figure, so it is not mixed into that ranking. Keep it a separate list, or should unlock-now upgrades be ranked against ordinary upgrades (which needs a new scoring rule, for example a fixed bonus for a new spell, or its damage per mote against the spell it would replace)?
+  **Decided (owner, relayed 2026-12-08: "go with your recommendation"):** keep the separate list; there is no honest shared score.
 
+- **C1 (2026-12-08, collections): show a page or book as complete on the Collections tab?** The log
+  now files `You have completed the collection page|book <title>.` (and the chapter line, which the tab
+  already reads). The tab draws no done state for a page or a book today, so this is a design choice:
+  where it shows (a tick on the page's case header and in the page list; a line under the book), and
+  how a page is matched, since page titles repeat across chapters (`Bard` is both a Kunark Class Armor
+  page and a Class Epic Weapons page) and an epic page's achievement is `Collections: Bard Epic`, not
+  its title. Options: (a) match by title only where the title is unique, else leave it; (b) a page
+  is done when every item on it is held or the line names it (needs the first logged line to see
+  whether `%1` is the title or the achievement's name); (c) wait for the first logged line, then
+  decide. Default if no answer: (c).
+  **Decided (owner, relayed 2026-12-08: "count the achievements when they don't have the items"):** a page is complete when its achievement is (the export's `C` or the log's page line, which prints the title); its pieces read In collection. Built on `eqstr-pet-limit-1208`. Book done state not built.
 ## Client files (2026-12-08)
 
 The patched client files on the owner's install (`spells_us.txt`, `dbstr_us.txt`, `spells_us_str.txt`,
@@ -340,8 +354,35 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
 - 2026-12-07: the +11 spells row BUILT on branch `kunark-spell-rank-11` (not merged): the spell and discipline
   rank cap follows the Kunark flag (X, then XI), XI parses, and X to XI reads "needs the Kunark raid
   ingredient" with no mote price.
+- 2026-12-08: the pet limit lines BUILT on branch `eqstr-pet-limit-1208` from the client's own text
+  (`eqstr_us.txt` 15785, 15786, 15790-15795), unconfirmed by a log line yet: each parses as a `petLimit`
+  event; the `pets` form's `allowed` (`%2`, printed to you alone) becomes your summoned-pet cap until a
+  stance, invocation or Arte line (the Arte lines 15638, 15642-15646 parse as `arteChange`). Group
+  mates keep the dated cap of 3 (section 10).
+- 2026-12-08: the collection completion lines BUILT on branch `eqstr-pet-limit-1208` from the client's
+  own text (`eqstr_us.txt` 15870-15872), unconfirmed by a log line yet: each files `Collections: <title>`
+  in the `achievementLog` ledger, and a chapter reads done on the Collections tab from the dump's `C` OR
+  that ledger. Page and book done states wait on owner question C1 (section 2).
 - 2026-12-08: the patched client files checked (section "Client files (2026-12-08)"): no layout change;
   permanent code 50 buffs and the +11 ingredient name BUILT on branch `patch-1208-client-files`; local
   client-file backups and the diff script started (`docs/community/agent/CLIENT_FILES.md`). Malkil's +11
   reminder (relayed by the owner): the rank XI cap, the cost-cut stop at +10, +11 gear and the
   Amplification row are all in 0.1.67; only log checks remain.
+- 2026-12-08 10:00-10:27 AST, the owner's first Kunark log (2,250 lines), read for the WAIT FOR LOGS rows:
+  - CONFIRMED: `You have completed the collection page <page title>.` (5 lines, 10:11-10:14: Lustrous Russet
+    Armor, Rune Etched Armor, Shiverback-hide Armor, Midnight Clad Armor, Indicolite Armor), the client's
+    15870 text exactly; `%1` is the page TITLE, and each of these pages' achievement is `Collections: <title>`
+    (`CollectionPages.txt` ACHIEVEMENT_ID 20001107/09/11 in `AchievementsClient.txt`), so the achievementLog
+    filing names a real achievement for armor pages. C1 (show a page done) can join by title where the title
+    is unique in the catalogue; class-named epic pages stay the open part.
+  - NEW, not in the client tables (server text): `Added 77 items to your collections.` (10:12:42, between
+    page lines): a count, no item names. Nothing reads it.
+  - Not seen yet: pet limit, Arte, Auction House, blocked-with-rank, rank XI casts, spell-suffixed deaths
+    (2 death lines, both old shape), aliases, `Insufficient` lines.
+- 2026-12-08: C1 answered by the owner (relayed): a page reads complete from its achievement (the export's `C` or the log's page line) and its pieces "In collection", BUILT on `eqstr-pet-limit-1208`; the 10:33 achievements export lists every page achievement (`C Collections: Indicolite Armor`). Epic pages read from the export by their own name (`Collections: Bard Epic`); their log line waits to be seen.
+- 2026-12-08, the owner's answers on collections (relayed): taking an item out of the collection window prints
+  no message ("no no message gets printed"), so a piece taken out keeps reading In collection plus its new
+  place; the inventory export has no Collections location (collected pieces vanish from it, Rune Etched
+  confirmed); pieces are moved in by hand from bags, bank, hoard and equipment. The Loot window has a new
+  auto-collect checkbox (beside Auto-loot, Auto-stack, Auto-depot, Always depot, Auto-show); the owner's is OFF,
+  so no auto-collect line is expected from his log until he turns it on.

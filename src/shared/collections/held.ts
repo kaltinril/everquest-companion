@@ -15,12 +15,19 @@ import type { OwnershipRow } from '../planner/ownership'
 import { ownershipKey } from '../planner/ownership'
 import type { CollectionCatalogue } from './catalogue'
 
-export type HeldPlace = 'worn' | 'bag' | 'bank' | 'sharedBank' | 'depot' | 'hoard' | 'keyring' | 'other'
+/** `collection`: the item is in the collection book (its page is complete), from the achievements export or
+ *  the log, not the inventory dump. The player moves pieces into the Collections window from bags, bank, hoard
+ *  and equipment, so they leave the dump (2026-12-08, Rune Etched Armor's 7 pieces left Bank10 at its page's
+ *  completion line); they can be taken out again at will, so the item is still owned (owner, 2026-12-08). A
+ *  piece taken back out prints no line but shows in the dump again, and then reads only there
+ *  (`view.withCollected`). */
+export type HeldPlace = 'collection' | 'worn' | 'bag' | 'bank' | 'sharedBank' | 'depot' | 'hoard' | 'keyring' | 'other'
 
-/** The order a held item is named by: what you wear first, the farthest storage last. */
-export const HELD_ORDER: readonly HeldPlace[] = ['worn', 'bag', 'bank', 'sharedBank', 'depot', 'hoard', 'keyring', 'other']
+/** The order a held item is named by: in the collection first, then what you wear, the farthest storage last. */
+export const HELD_ORDER: readonly HeldPlace[] = ['collection', 'worn', 'bag', 'bank', 'sharedBank', 'depot', 'hoard', 'keyring', 'other']
 
 export const HELD_LABELS: Readonly<Record<HeldPlace, string>> = {
+  collection: 'In collection',
   worn: 'Wearing',
   bag: 'In bag',
   bank: 'In bank',

@@ -6,6 +6,10 @@
 import type { BodySpot, CollectionBook, CollectionCatalogue, CollectionChapter, CollectionItem, CollectionPage } from './catalogue'
 import { itemsOfPage, placePage } from './catalogue'
 import { hasSpare, heldPlace, type HeldCopy, type HeldPlace } from './held'
+import { chapterAchievementName } from './search'
+import { loggedAchievements, type AchievementLogRow } from '../achievementLog'
+import type { AchievementBook } from '../outputs/achievementBook'
+import { achievementKey } from '../outputs/slayer'
 
 export type CollectionFilter = 'all' | 'miss' | 'have' | 'spare'
 
@@ -28,6 +32,8 @@ export interface PageView {
   rack: ItemView[]
   held: number
   total: number
+  /** every item is in the collection book (the page's achievement is complete) */
+  complete: boolean
 }
 
 export interface ChapterView {
@@ -35,7 +41,7 @@ export interface ChapterView {
   bookTitle: string
   held: number
   total: number
-  /** from the achievements dump; undefined when it does not list the chapter */
+  /** from the achievements dump or the log (`chapterDoneOf`); undefined when neither says */
   done: boolean | undefined
 }
 
@@ -70,6 +76,85 @@ function shows(filter: CollectionFilter, copies: readonly HeldCopy[] | undefined
 function itemView(item: CollectionItem, held: Held, filter: CollectionFilter): ItemView {
   const copies = held.get(item.itemId)
   return { item, copies, place: heldPlace(copies), topTier: topTier(copies), shows: shows(filter, copies) }
+}
+
+/**
+ * chapterId -> done. The achievements dump's `Collections: <chapter>` row, OR the log's completion of
+ * it (the `achievementLog` ledger: `You have completed achievement: Collections: <chapter>` or the
+ * client's `You have completed the collection chapter <chapter>.`). A completed achievement never
+ * un-completes (shared/achievementLog.ts), so the log only ever turns a chapter done, with or without
+ * a dump. Absent when neither says.
+ */
+export function chapterDoneOf(
+  chapters: readonly CollectionChapter[],
+  book: AchievementBook | null,
+  logged: readonly AchievementLogRow[] | null | undefined
+): Map<number, boolean> {
+  const dumped = new Map<string, boolean>()
+  for (const g of book?.groups ?? []) for (const a of g.achievements) dumped.set(a.name, a.done)
+  const done = loggedAchievements(logged)
+  const out = new Map<number, boolean>()
+  for (const c of chapters) {
+    const name = chapterAchievementName(c.title)
+    const state = done.has(achievementKey(name)) ? true : dumped.get(name)
+    if (state !== undefined) out.set(c.id, state)
+  }
+  return out
+}
+
+/**
+ * pageId -> done (2026-12-08, Rulers of Kunark: the owner, "we'll have to count the achievements when they
+ * don't have the items then"). Done means completed once (`withCollected`). The player moves a page's pieces into the Collections window from bags, bank,
+ * hoard and equipment (nothing goes in by itself), so the inventory dump stops showing them; the page's own achievement says they are in the book.
+ * Done when the achievements dump marks the page's achievement `C`, or the log completed it (the
+ * `achievementLog` ledger files `You have completed the collection page <title>.` as `Collections: <title>`).
+ * The achievement's name comes from the client's `AchievementsClient.txt` (an epic page `Bard` is
+ * `Collections: Bard Epic`); a logged `Collections: <title>` also counts when that title names one page
+ * only (the page line prints the title; `Bard` is a Plane of Sky page and an epic page). A page with no
+ * achievement has no done state.
+ */
+export function pageDoneOf(
+  pages: readonly CollectionPage[],
+  book: AchievementBook | null,
+  logged: readonly AchievementLogRow[] | null | undefined
+): Map<number, boolean> {
+  const dumped = new Map<string, boolean>()
+  for (const g of book?.groups ?? []) for (const a of g.achievements) dumped.set(achievementKey(a.name), a.done)
+  const done = loggedAchievements(logged)
+  const titleCount = new Map<string, number>()
+  for (const p of pages) titleCount.set(p.title, (titleCount.get(p.title) ?? 0) + 1)
+  const out = new Map<number, boolean>()
+  for (const p of pages) {
+    const state = pageState(p, titleCount.get(p.title) === 1, done, dumped)
+    if (state !== undefined) out.set(p.id, state)
+  }
+  return out
+}
+
+/** One page's done state for `pageDoneOf`: the log first (it never un-completes), then the dump. */
+function pageState(p: CollectionPage, uniqueTitle: boolean, done: ReadonlySet<string>, dumped: ReadonlyMap<string, boolean>): boolean | undefined {
+  if (p.achievementId === null) return undefined
+  const byTitle = achievementKey(chapterAchievementName(p.title))
+  const name = p.achievementName === undefined ? byTitle : achievementKey(p.achievementName)
+  if (done.has(name) || (uniqueTitle && done.has(byTitle))) return true
+  return dumped.get(name)
+}
+
+/** `held` with an `In collection` copy on every item of a done page (`pageDoneOf`) that the inventory dump
+ *  names nowhere. The page's achievement says it was completed ONCE, not that the pieces are still in the book
+ *  (owner, 2026-12-08: "the page no longer shows complete, but the achivement is not removed, i have indocite
+ *  on after i put them in collection"); a piece taken back out prints nothing but shows in the dump again
+ *  (worn, bags, bank, hoard, key ring, depot), so a copy in the dump means it is out of the book. A new map:
+ *  the dump's own is not changed. */
+export function withCollected(catalogue: CollectionCatalogue, held: Held, pageDone: ReadonlyMap<number, boolean>): Map<number, HeldCopy[]> {
+  const out = new Map<number, HeldCopy[]>()
+  for (const [id, copies] of held) out.set(id, [...copies])
+  for (const i of catalogue.items) {
+    if (pageDone.get(i.pageId) !== true) continue
+    if ((out.get(i.itemId)?.length ?? 0) > 0) continue
+    out.set(i.itemId, [{ place: 'collection', count: 1 }])
+  }
+  return out
 }
 
 export function collectionsSummary(catalogue: CollectionCatalogue, held: Held, chapterDone: ReadonlyMap<number, boolean>): CollectionsSummary {
@@ -115,7 +200,8 @@ export function chapterPages(catalogue: CollectionCatalogue, chapterId: number, 
         body: placed.body.map((b) => ({ view: pick(b.item), spot: b.spot })),
         rack: placed.rack.map((r) => pick(r.item)),
         held: items.filter((v) => v.place !== null).length,
-        total: items.length
+        total: items.length,
+        complete: items.length > 0 && items.every((v) => v.place === 'collection')
       }
     })
 }
