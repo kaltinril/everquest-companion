@@ -110,6 +110,9 @@ function oneHighAfterFix(oneLower: ReadonlySet<string>, key: string, wiki: strin
   return Number.isInteger(w) && Number.isInteger(g) && g - w === 1
 }
 
+/** The keys a one-point gap is forgiven on (`oneHighAfterFix`): a `+N` window's `oneLower`, none for a +0 window. */
+const oneLowerOf = (read: ItemWindowRead, tiered: boolean): ReadonlySet<string> => new Set(tiered ? (read.oneLower ?? []).map(normalizeStatKey) : [])
+
 /** Each stat and save the window shows, against the page's (a stat the window does not show is not compared). */
 function statDiffs(wiki: ItemStatBlock, game: ItemStatBlock, oneLower: ReadonlySet<string>): WindowDiff[] {
   const page = new Map([...wiki.stats, ...wiki.saves].map((s) => [s.key.toUpperCase(), s.value]))
@@ -158,7 +161,7 @@ export function itemWindowDiff(wikiSide: WikiItemSide, read: ItemWindowRead, ico
     weightDiff(wiki.weight, game.weight),
     listDiff('class', wiki.classes, game.classes),
     listDiff('race', wiki.races, game.races),
-    ...(base === undefined ? [] : statDiffs(wiki, base, new Set(tiered ? (read.oneLower ?? []).map(normalizeStatKey) : []))),
+    ...(base === undefined ? [] : statDiffs(wiki, base, oneLowerOf(read, tiered))),
     base === undefined ? undefined : effectDiff(wiki, base)
   ].filter((d): d is WindowDiff => d !== undefined)
   if (icon?.trusted === true && icon.id !== wikiSide.iconId) diffs.push({ field: 'icon', wiki: wikiSide.iconId === undefined ? NONE : String(wikiSide.iconId), game: String(icon.id) })
