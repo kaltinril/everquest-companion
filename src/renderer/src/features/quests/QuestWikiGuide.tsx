@@ -21,19 +21,21 @@
 // Built from the shared pieces any tab can use: lib/WikiCredit.tsx and lib/WikiTextView.tsx
 // over shared/wikiText/. This file adds only the Quests tab's own links, chips and checks.
 
-import { type JSX, type ReactNode, useCallback, useMemo } from 'react'
+import { type JSX, type ReactNode, useCallback, useEffect, useMemo } from 'react'
 import { Box, Typography } from '@mui/material'
-import type { WikiFaction, WikiRun } from '@shared/wikiText/wikiTextTypes'
+import type { WikiBlock, WikiFaction, WikiItem, WikiRun } from '@shared/wikiText/wikiTextTypes'
+import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { wikiTextBlocks } from '@shared/wikiText/wikiTextBlocks'
 import { wikiTextHinted } from '@shared/wikiText/wikiTextHints'
 import { wikiTextCredit } from '@shared/wikiText/wikiTextCredit'
 import { QUEST_GUIDE_CHANGED, QUEST_GUIDE_OPTIONS } from '@shared/quests/questGuide'
 import { keyLookup, questGuideLink, type QuestGuideLookups } from '@shared/quests/questGuideLinks'
 import { questFactionYours, questYoursRowFor } from '@shared/quests/questFactionYours'
+import { questGuideChecklist, questGuideTieDone } from '@shared/quests/questGuideChecklist'
 import { CopyLoc } from '../../components/CopyLoc'
 import { formatAge } from '../../lib/formatDate'
 import { WikiCredit } from '../../lib/WikiCredit'
-import { WikiTextView } from '../../lib/WikiTextView'
+import { type WikiItemMark, WikiTextView } from '../../lib/WikiTextView'
 import { useFactionData, type FactionsData } from '../factions/useFactionRows'
 import { dropMobTarget } from '../gear/dropLinks'
 import type { QuestTabData } from './questData'
@@ -41,6 +43,7 @@ import { useQuestGuide } from './questGuideData'
 import { QUEST_ITEM_NAME_SX, QuestItemCard } from './QuestItemText'
 import { QuestFactionName } from './QuestFactCards'
 import type { QuestNodePanelCtx } from './QuestNodePanel'
+import { clearQuestGuideSteps, showQuestGuideSteps } from './questGuideFocus'
 import { zoneShortFor, type QuestLinks } from './questPlaces'
 import { NameLink, QuestWikiLink } from './questUi'
 
@@ -132,6 +135,33 @@ function useGuideFactions(factions: FactionsData, standings: Readonly<Record<str
   )
 }
 
+/** The step lines of a tie, for the check's hover: "Kill Lord Grimrot", "Get Dark Reaver and ...". */
+function tieWords(keys: readonly string[], graph: QuestGraph): string {
+  return keys.map((k) => graph.byKey.get(k)?.lines[1] ?? k).join(' and ')
+}
+
+/** The Checklist's lines tied to the quest's own steps: a check, greyed when the step is done, a click rings it
+ *  in the graph or the list beside the guide (questGuideChecklist.ts, questGuideFocus.ts). */
+function useGuideChecks(blocks: readonly WikiBlock[], graph: QuestGraph | undefined): ((it: WikiItem) => WikiItemMark | undefined) | undefined {
+  const ties = useMemo(() => (graph === undefined ? undefined : questGuideChecklist(blocks, graph.nodes)), [blocks, graph])
+  // the ring lives while the guide does
+  useEffect(() => clearQuestGuideSteps, [])
+  return useMemo(() => {
+    if (ties === undefined || graph === undefined || ties.size === 0) return undefined
+    return (it: WikiItem) => {
+      const tie = ties.get(it)
+      if (tie === undefined) return undefined
+      const done = questGuideTieDone(tie, graph.byKey)
+      const steps = tieWords(tie.keys, graph)
+      return {
+        done,
+        title: `${done ? 'Done' : 'Still to do'} in your steps: ${steps}. Click to show it in the graph or the list.`,
+        onClick: () => showQuestGuideSteps(tie.keys)
+      }
+    }
+  }, [ties, graph])
+}
+
 function Quiet({ children, testId }: { children: ReactNode; testId: string }): JSX.Element {
   return (
     <Typography variant="body2" data-testid={testId} sx={{ color: 'text.secondary' }}>
@@ -154,6 +184,7 @@ export function QuestWikiGuide({ page, data, links, nodeCtx }: QuestWikiGuidePro
   const hasChecklist = useMemo(() => blocks.some((b) => b.k === 'h' && /^checklist\b/i.test(b.runs.map((r) => r.s).join('').trim())), [blocks])
   // Reward and Checklist start open; the walkthrough too when the page has no checklist (it is then the guide)
   const fold = useCallback((title: string) => /^(reward|checklist)/i.test(title) || !hasChecklist, [hasChecklist])
+  const itemMark = useGuideChecks(blocks, nodeCtx?.graph)
   return (
     <Box data-testid="quest-wiki-guide" sx={{ mt: 0.5 }}>
       {guide.loading ? (
@@ -170,7 +201,7 @@ export function QuestWikiGuide({ page, data, links, nodeCtx }: QuestWikiGuidePro
           <Box sx={{ mb: 1.25, pb: 1, borderBottom: 1, borderColor: 'divider' }}>
             <WikiCredit credit={credit} testId="quest-wiki-credit" />
           </Box>
-          <WikiTextView blocks={blocks} renderLink={renderLink} renderLoc={renderLoc} renderFaction={renderFaction} fold={fold} testId="quest-wiki-text" />
+          <WikiTextView blocks={blocks} renderLink={renderLink} renderLoc={renderLoc} renderFaction={renderFaction} {...(itemMark === undefined ? {} : { itemMark })} fold={fold} testId="quest-wiki-text" />
         </>
       )}
     </Box>

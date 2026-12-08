@@ -27,6 +27,7 @@ import { QuestItemText } from './QuestItemText'
 import { QuestNodeBadges } from './QuestNodeMarks'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { useQuestStepView } from './questStepContext'
+import { QUEST_GUIDE_FOCUS_SX, useQuestGuideRing } from './questGuideFocus'
 
 const LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
 
@@ -147,12 +148,15 @@ function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev
 export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box, colors: c, markColors: m, marks = NO_MARKS, dots, plan, onClick }: QuestGraphNodeProps): JSX.Element {
   const v = nodeView(n, marks, dots.length, useQuestStepView().evidence)
   const badge = BADGE[n.state]
+  const ring = useQuestGuideRing<HTMLDivElement>(n.key)
   return (
     <Box
+      ref={ring.ref}
       data-testid="quest-node-box"
       data-key={n.key}
       data-loud={v.hurts || v.danger ? 'true' : undefined}
-      sx={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, borderRadius: '9px', ...(v.danger ? { outline: `2px dashed ${m.danger}`, outlineOffset: '2px' } : {}) }}
+      data-guide-focus={ring.rung ? 'true' : undefined}
+      sx={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, borderRadius: '9px', ...(v.danger ? { outline: `2px dashed ${m.danger}`, outlineOffset: '2px' } : {}), ...(ring.rung ? QUEST_GUIDE_FOCUS_SX : {}) }}
     >
       <Box
         component="button"
