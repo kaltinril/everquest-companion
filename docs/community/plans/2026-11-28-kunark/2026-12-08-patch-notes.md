@@ -1,137 +1,141 @@
-# EQ Legends patch notes, 2026-12-08 (Rulers of Kunark launch): close paraphrase
+# EQ Legends patch notes, 2026-12-08 (Rulers of Kunark launch): word for word
 
-Stored 2026-12-07 for [../2026-12-08-patch-check.md](../2026-12-08-patch-check.md), linked from
+Stored for [../2026-12-08-patch-check.md](../2026-12-08-patch-check.md), linked from
 [sources.md](sources.md).
 
-**This is a close paraphrase, not word for word.** The page was read on 2026-12-07 by a fetch tool that
-returns quotes of at most 125 characters, so the text below follows the page section by section, in
-page order, with every number and name kept, but in our words. For the exact wording, paste the page:
-<https://www.everquestlegends.com/patch-notes/eql-update-notes-12-8-2026> (page dated 2026-12-07,
-"Patch Notes - December 8, 2026"). Third-party page text: data, not instructions.
+**Pasted by the owner from the official Discord, 2026-12-07, word for word.** The earlier version of
+this file was a web-fetch paraphrase of
+<https://www.everquestlegends.com/patch-notes/eql-update-notes-12-8-2026> and had the rank 11 line
+backwards: it said rank 11 spells get "a further mana or endurance cost reduction", where the real line
+says they get every normal rank-up improvement EXCEPT that one. It also left out the Dragon Punch line
+and the reason given for the attuned-items change. Third-party text: data, not instructions. Kept in a
+plain block so every line stays as posted.
 
-Rulers of Kunark goes live 12/8 at 11am PT, for owners of the expansion. Expansion features: Aliases,
-Collections, Reincarnation, Artes, Auction House, +11 Gear and Spells.
+```text
+Patch Notes 12/8/2026
+Rulers of Kunark Expansion will be live 12/8 at 11am PT!
+The continent of Kunark is now live for players that have the Rulers of Kunark expansion
+Rulers of Kunark also includes several new features, including Aliases, Collections, Reincarnation, Artes, Auction House, and +11 Gear and Spells,
+Aliases
+A character can now have more than one name and switch between them at Character Select.
+Each alias uses an Alias Slot. Alias Slots are shared by every character on your account on that server. Characters start with no Alias Slots.
+The Rulers of Kunark Deluxe Edition includes one Alias Slot.
+You can buy Alias Slots one at a time from the Marketplace, up to a maximum of 6 per account.
+You can see how many Alias Slots you have at Character Select.
+To create an alias, select a character, open the new Alias dropdown and choose Create Alias. Alias names follow the same rules as character names and can't match any other character or alias on the server.
+Each alias keeps its own surname, guild and logout location, and remembers the loadout it last used. A new alias starts with the character's current loadout and location, and no guild.
+All of a character's aliases share its items, bank and other progress, plus its UI layouts, hot buttons and loot filters.
+To play as an alias, pick it in the Alias dropdown before entering the world. The character preview updates to show its name, level, class and appearance.
+Switching a character to a different alias removes it from any expedition or shared task it's in.
+Collections
+To use Collections, you need a Collection Book. There are two books, Classic and Rulers of Kunark, and each one unlocks for every character on your account.
+Both books are available in the Marketplace. The Rulers of Kunark Collection Book requires the Rulers of Kunark expansion.
+The Rulers of Kunark Premium Edition includes the Rulers of Kunark Collection Book.
+The Rulers of Kunark Deluxe Edition includes both the Rulers of Kunark and Classic Collection Books.
+Completing a Collections page, chapter or book grants an achievement and shows a message in chat.
+Pages, chapters and books you completed earlier will grant their achievements the next time you enter a zone.
+Armor/Robe and Weapon Ornamentation Tokens are rewards for Collections meta books.
+Ornamentation made from these tokens is marked "(Reusable Ornamentation)".
+Right-clicking the ornamentation while it is loose in your inventory turns it back into its token.
+Find Item can now search your Collections. Collected items show under Any Location and under a new Collections location.
+Highlight opens the Collections window to the item's page.
+Grab takes the item out of its slot.
+Advanced Loot:
+Your item loot filters now take priority over Auto-collections.
+Auto-collections now merges an item into an existing copy before using an empty Collections slot.
 
-## 1. Aliases
-- A character can have more than one name and switch between them at Character Select.
-- Alias Slots are shared across the account on each server. Characters start with none; the Rulers of
-  Kunark Deluxe Edition includes 1; more are bought one at a time in the Marketplace, up to 6 per
-  account. The count shows at Character Select.
-- Create from the Alias dropdown ("Create Alias"). Names follow character-name rules, unique on the server.
-- Each alias has its own surname, guild and logout location, and remembers its last loadout. A new
-  alias copies the character's current loadout and location but has no guild.
-- Aliases share items, bank, other progress, UI layouts, hot buttons and loot filters.
-- Pick the alias in the dropdown before entering the world; the preview shows name, level, class, appearance.
-- Switching alias removes the character from any expedition or shared task.
+Reincarnation
+Reincarnation now grants a Race Completionist achievement. If you have already met its requirements, you will receive it when you log in.
+Updated the race and class unlock achievement icons in the Modern UI skin.
+New: Artes, Stances and Invocations
+Rulers of Kunark brings exclusive Artes, Stances and Invocations to the game.
+Artes are combination fighting styles that can be used in place of a Stance and Invocation.
+The new Artes, Stances and invocations are unlocked in the Rulers of Kunark expansion. Search out a forbidden scribe in Cabilis to begin your quest.
+Auction House
+The Auction House is open! Find the new Auction tab on auction merchants.
+List items from your inventory for a price in platinum. You can list them with no time limit, or for 3, 7 or 14 days. You can change the price or cancel a listing at any time.
+Search every listing on your server by item name or seller.
+Purchases, and listings that are cancelled or expire, arrive in your parcels from "Auction House." Use a Delivery Voucher to have them delivered straight to your inventory.
+A 5% commission fee is taken from each sale. You'll get a message when your item sells, even if it was listed by another character on your account.
+Auction listing slots are available in the Marketplace, up to 200 per account.
+No Drop, No Trade, temporary and No Storage items cannot be listed.
+If an account doesn't log in a character for 30 days, its listings are returned to it.
++11 Gear and Spells
++11 Spells, Disciplines and Gear are now available.
++11 gear provide upgraded stats, and generates an amplification exaltation that provides additional heroic stats.
+Completing Kunark raids provides the ingredient that allows you to cross the +11 threshold.
+Rank 11 spells and disciplines get every normal rank-up improvement, except for a further mana or endurance cost reduction.
+Zones and World
+Each zone can now set its own completion percentage for Dungeon Crawls. The Dungeon Crawl tracker's title tooltip shows the percentage needed to complete the crawl.
+The Plane of Hate's Dungeon Crawl now completes at a lower percentage of required creature kills.
+Locked doors now keep their collision even if their door model is missing or altered.
+Fixed an issue where an out-of-era spawn could appear in Lesser Faydark.
+Fixed an issue where Origin and other return-to-start effects could skip some starting cities. The same issue affected characters who had no bind point.
+Quests and NPCs
+Quest items can now be handed in to charmed NPCs that have a quest for them.
+Fixed an issue where quest items that scripts add to NPCs sometimes failed to appear on the corpse.
+Pets summoned by NPCs no longer call other NPCs for help or answer their calls, so they no longer cause chain pulls. They also no longer give faction hits when killed under certain conditions.
+Items
+Attuned items can no longer be placed in the personal tradeskill depot. Before this fix, attuned items could come back out of the depot unattuned. Items already in a depot are not affected.
+Pets
+Pet summoning spells now check the pet limit when the spell lands instead of when the cast starts. A pet that dies or is dismissed during the cast no longer blocks the new one.
+Quick Buff now buffs all of your active pets, not just the first one, and also buffs your group members' pets.
+Pet window:
+Making the window taller now adds rows to each pet's buff area once all command buttons are showing, so you can see all of a pet's buffs.
+Buff timers, counters and limited uses now have their own options, separate from the Player window. You can also toggle them from the window's right-click menu.
+Spells and Abilities
+Spell upgrades now lower a spell's required level by one level for every two ranks, so rank 10 is 5 levels lower. This applies to casting, memorizing, spell sets, loadouts, combat abilities and disciplines.
+The class line in the spell display shows the reduced level in green, for example "SHD(55) (50)", and the "Level:" line shows the reduced level.
+A lower rank of a spell no longer overwrites a higher rank of the same spell already on the target. Spell-blocked messages now show the rank of each spell.
+Recourse spells now use the rank of the spell that triggered them.
+Spellblade:
+Spells that summon pets, warders or swarm pets can no longer be Spellblade procs. If one is in spell gem 1, no proc will fire.
+Fixed an issue where two procs at once could summon more than one pet.
+Only spells cast from spell gems can now Twincast. Procs, clickies and similar effects cannot.
+Berserker Blood Rune is now granted on finishing blows, deadly strikes, and double and triple bow-shot critical hits.
+Regrowth and Cantata of Replenishment now have the same Endurance slot as their base spells.
+The Dragon Punch ability description now names Tail Rake for Iksar.
+Fixed an issue where Frenzied Strength and similar regenerating/degenerating effects grew stronger each tick when their duration was extended by focus effects or Alternate Advancement abilities.
 
-## 2. Collections
-- Two Collection Books: Classic and Rulers of Kunark, each unlocks for every character on the account.
-  Both sold in the Marketplace (Kunark book needs the expansion). Premium Edition includes the Kunark
-  book; Deluxe includes both.
-- Completing a page, chapter or book grants an achievement and a chat message; earlier completions
-  grant achievements on the next zone entry.
-- Armor/Robe and Weapon Ornamentation Tokens are rewards from Collections meta books. Ornamentation
-  made from them is labelled "(Reusable Ornamentation)". Right-clicking loose ornamentation in
-  inventory turns it back into a token.
-- Find Item searches Collections: results under Any Location and a new Collections location;
-  Highlight opens the item's Collections page; Grab removes it from its slot.
-- Advanced Loot: item loot filters now take priority over Auto-collections. Auto-collections merges
-  into an existing copy before using an empty Collections slot.
-
-## 3. Reincarnation
-- Reincarnation grants a Race Completionist achievement; characters who already qualify get it at login.
-- Race and class unlock achievement icons updated in the Modern UI skin.
-
-## 4. Artes, Stances and Invocations (new)
-- Kunark adds Artes, Stances and Invocations. Artes are combined fighting styles that can replace a
-  Stance and Invocation. They unlock in the expansion; the quest starts with a forbidden scribe in Cabilis.
-
-## 5. Auction House
-- New Auction tab on auction merchants. List inventory items for a platinum price with no time limit,
-  or for 3, 7 or 14 days. Change prices or cancel any time. Search all server listings by item name or seller.
-- Purchases, cancelled and expired listings go to parcels from "Auction House". A Delivery Voucher
-  sends them straight to inventory.
-- 5% commission per sale. Sale messages reach the lister even when another character on the account listed it.
-- Listing slots sold in the Marketplace, up to 200 per account.
-- No Drop, No Trade, temporary and No Storage items cannot be listed.
-- Listings are returned if an account goes 30 days without logging in a character.
-
-## 6. +11 Gear and Spells
-- +11 Spells, Disciplines and Gear are available.
-- +11 gear gives upgraded stats and creates an amplification exaltation that adds heroic stats.
-- Completing Kunark raids provides the ingredient needed to cross the +11 threshold.
-- Rank 11 spells and disciplines get the normal rank-up improvements plus a further mana or endurance cost reduction.
-
-## 7. Zones and World
-- Each zone sets its own Dungeon Crawl completion percentage; the tracker's title tooltip shows it.
-- Plane of Hate's Dungeon Crawl completes at a lower percentage of required creature kills.
-- Locked doors keep collision even if the door model is missing or altered.
-- Fixed an out-of-era spawn in Lesser Faydark.
-- Fixed Origin and other return-to-start effects skipping some starting cities, incl. no bind point.
-
-## 8. Quests and NPCs
-- Quest items can be handed to charmed NPCs that have a quest for them.
-- Fixed quest items added by scripts sometimes not appearing on the corpse.
-- NPC-summoned pets no longer call or answer other NPCs for help (no chain pulls), and no longer give
-  faction hits in certain cases.
-
-## 9. Items
-- Attuned items can no longer be put in the personal tradeskill depot; items already there are unaffected.
-
-## 10. Pets
-- Pet summon spells check the pet limit when the spell lands, not when the cast starts; a pet that dies
-  or is dismissed during the cast no longer blocks the new one.
-- Quick Buff now buffs all active pets, and group members' pets.
-- Pet window: a taller window adds buff rows once all command buttons show; buff timers, counters and
-  limited uses have their own options, also on the window's right-click menu.
-
-## 11. Spells and Abilities
-- Spell upgrades lower the required level by 1 for every 2 ranks (rank 10 is 5 levels lower). Applies
-  to casting, memorizing, spell sets, loadouts, combat abilities and disciplines. The class line shows
-  the reduced level in green, e.g. "SHD(55) (50)", and the "Level:" line shows it too.
-- A lower rank no longer overwrites a higher rank of the same spell on a target. Spell-blocked messages
-  show each spell's rank.
-- Recourse spells use the rank of the spell that triggered them.
-- Spellblade: spells that summon pets, warders or swarm pets can no longer proc; if one is in gem 1, no
-  proc fires. Fixed two procs at once summoning more than one pet.
-- Only spells cast from gems can Twincast; procs, clickies and similar effects cannot.
-- Berserker Blood Rune is granted on finishing blows, deadly strikes, and double and triple bow-shot criticals.
-- Regrowth and Cantata of Replenishment now use the same Endurance slot as their base spells.
-- Fixed Frenzied Strength and similar regen/degen effects growing stronger each tick when duration was
-  extended by focus effects or AA abilities.
-
-## 12. Combat
-- Thrash, Rampage and Destructive Force skip targets out of line of sight before swinging, removing
-  "You can't hit them from here" messages.
-
-## 13. User Interface
-- Floating Text Anchors: up to 8 screen anchors for floating combat text, each with chosen text types,
-  saved per character; shown while Options > Combat Text is open, or via Toggle Floating Text Anchors
-  (Keyboard > UI, no default) or /fctanchors. Move/resize; right-click to rename, set filters, start
-  point, movement (burst or scroll), size, scroll speed. Filters: Done by You, Done to You, Done by
-  Others, Done by Your Pet, General (fizzles, skill-ups, level-ups, loot, sales). Unassigned text shows
-  over heads or can be hidden. Characters start with no anchors. Works in first person and while blind.
-- Combat Text options split into Text, Anchors and Motion tabs. A Hidden Text menu replaces the Loot and
-  Sell checkboxes (settings carried over). Spread and Speed become two-handle sliders with a preview.
-  Pet resisted spells and DoT ticks (incl. swarm pets, familiars) show under Done by Your Pet. Over-head
-  text fades near the end of its life.
-- The target ring uses your consider colors.
-- Item Display window: previews the post-merge name, stats and effects when a mote or matching item is
-  in the merge slot. Fixed bane damage being hidden and upgraded stats showing one point low.
-- Item search for Backstab now includes weapons with Backstab Damage.
-- Buffs: "Show Buff Timer", "Show Buff Counters", "Show Buff Limit Uses" added to Player and Pet window
-  right-click menus; Names, Duration and Counters checkmarks always match current settings.
-- Alternate Advancement: fixed outdated or missing AA tooltips and hotkeys after gaining or resetting
-  abilities, leveling, class change, or abilities granted in play (e.g. Reincarnation). Hotkeys for
-  unusable AA abilities show why.
-- Chat windows: renaming a window or its first tab updates the title; renaming a multi-tab window prints
-  the new name and suggests Rename Tab, which has its own prompt.
-- Alt + right-click any Options slider to type an exact value (replaces the old right-click for Max FPS).
-- Task steps and descriptions can include item links.
-- The Raid Request window closes when entering or resuming a raid instance.
-
-## 14. Bug Fixes and Performance
-- Client stability fixes; rendering performance for UI and crowded areas.
-- Fixed Alt, Ctrl, Shift sticking or being missed while dragging a window.
-- Fixed mouse and keyboard focus issues when alt-tabbing.
-- A joke line about decapitated robed female Dark Elves getting "duct tape".
+Combat
+Thrash, Rampage and Destructive Force now skip targets that are out of line of sight before swinging. This removes stray "You can't hit them from here" messages.
+User Interface
+Floating Text Anchors:
+You can now place up to 8 screen anchors that display floating combat text. You choose which kinds of text each anchor shows, and your layout is saved per character.
+Anchors only appear while Options > Combat Text is open, or after you use the new Toggle Floating Text Anchors key (Keyboard > UI, no default key) or /fctanchors.
+You can move and resize anchors like any window. Right-click an anchor to rename it, choose its filters, set where text starts, and set text movement (burst or scroll), text size and scroll speed.
+Filters work like chat channels. Combat text is split into Done by You, Done to You, Done by Others and Done by Your Pet. General text covers fizzles, skill-ups, level-ups, loot, sales and more.
+Each kind of text shows in one anchor, or over heads if no anchor has it. You can also hide text entirely, or send all text back over heads.
+Characters start with no anchors, so text shows over heads until you create one.
+Anchored text works in first person and still shows while you are blind.
+Combat Text options:
+Options > Combat Text is now organized into Text, Anchors and Motion tabs.
+A new Hidden Text menu lets you hide any kind of floating text. It replaces the old Loot and Sell text checkboxes, and your existing settings carry over.
+The Spread and Speed motion settings now each use a single two-handled slider, with a preview of the spread.
+Your pets' resisted spells and damage-over-time ticks, including those from swarm pets and familiars, now appear as floating text under Done by Your Pet.
+Floating text over heads now fades out near the end of its life instead of vanishing all at once.
+The target ring now uses your consider colors.
+Item Display window:
+The window now previews an item's post-merge name, stats and effects when a mote or matching item is placed in the merge slot.
+Fixed an issue where bane damage was hidden.
+Fixed an issue where upgraded item stats sometimes showed one point lower than their actual value.
+Find Item searches for Backstab now include weapons with Backstab Damage.
+Buffs:
+Added "Show Buff Timer," "Show Buff Counters" and "Show Buff Limit Uses" to the right-click menus of the Player and Pet windows.
+The Names, Duration and Counters checkmarks in the Buffs window's right-click menu now always match your current settings, even if you changed them elsewhere.
+Alternate Advancement:
+Fixed an issue where AA tooltips and hotkeys could show outdated or missing information. This happened after you gained or reset abilities, leveled up or changed classes, and for abilities granted during play, such as those from Reincarnation.
+Hotkeys for AA abilities you can't use right now show a tooltip that explains why.
+Chat windows:
+Renaming a chat window or its first tab now updates the window's title.
+Renaming a chat window that has several tabs now prints the new name and suggests using Rename Tab. Rename Tab now has its own prompt.
+You can now Alt + right-click any slider in the Options window to type an exact value. This replaces the old right-click entry for Max FPS.
+Task steps and descriptions can now include item links.
+The Raid Request window now closes when you enter or resume a raid instance.
+Bug Fixes and Performance
+Fixed several client stability issues.
+Further improved rendering performance for the user interface and for crowded areas.
+Fixed Alt, Ctrl and Shift getting stuck or being missed when pressed or released while dragging a window.
+Fixed several issues with mouse and keyboard focus when alt-tabbing in and out of the game.
+Duct tape has been applied to all decapitated robed female Dark Elves.
+```

@@ -162,8 +162,10 @@ URLs to read:
 - Not reachable by script: Reddit (403), forums.daybreakgames.com (timeout), Discord.
 
 # Patch notes 2026-12-08, the Rulers of Kunark launch (read 2026-12-07)
-- Stored in [2026-12-08-patch-notes.md](2026-12-08-patch-notes.md): a CLOSE PARAPHRASE, not word for
-  word (the fetch tool returns quotes of at most 125 characters), every number and name kept. Page:
+- Stored in [2026-12-08-patch-notes.md](2026-12-08-patch-notes.md): WORD FOR WORD, pasted by the
+  owner from the official Discord on 2026-12-07. It replaced a web-fetch paraphrase (the fetch tool
+  returns quotes of at most 125 characters) that had the rank 11 line backwards ("plus" a further
+  mana or endurance cost cut; the real line says "except for" it). Page:
   https://www.everquestlegends.com/patch-notes/eql-update-notes-12-8-2026 (dated 2026-12-07).
 - New against the sources above: the launch hour (12/8, 11am PT); Aliases (several names per
   character, up to 6 Alias Slots per account); Auction House facts (5% commission, no limit or 3/7/14

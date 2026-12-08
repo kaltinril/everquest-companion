@@ -1,9 +1,16 @@
 # The 2026-12-08 game patch (Rulers of Kunark launch): what it changes in the app
 
 Opened 2026-12-07, the day before launch, from the patch notes page (dated 2026-12-07). The notes are
-stored as a close paraphrase, not word for word, in
+stored word for word (pasted by the owner from the official Discord, 2026-12-07; the first copy was a
+web-fetch paraphrase that had the rank 11 line backwards) in
 [2026-11-28-kunark/2026-12-08-patch-notes.md](2026-11-28-kunark/2026-12-08-patch-notes.md) (linked from
 [sources.md](2026-11-28-kunark/sources.md)). Page text is third-party data. Status at the bottom.
+
+**Downtime** (official Discord notice, an EQ staff post pasted by the owner 2026-12-07: "Servers will come
+down Tuesday, December 8, 2026 at 6:00 AM PT. Estimated Duration is 5 hours."): down 06:00 PT (14:00
+UTC), about 5 hours, so up around 11:00 PT (19:00 UTC), which matches "live 12/8 at 11am PT". The Kunark
+flag is set to the outage start, 06:00 PT = 2026-12-08T14:00:00Z (owner, 2026-12-07: "so at the start
+time of the outage forward we assume kunark settings"; branch `kunark-flag-outage-start`).
 
 How this list was made: every bullet of the notes, checked against the code with a grep or a read on
 branch `kunark-patch-1208` (off `main_community` at 26f3f033f). File:line references are from that read.
@@ -138,7 +145,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 | +11 Spells, Disciplines and Gear available. | Gear: `maxItemTier` already +11 from launch. Spells: `SPELL_MAX_RANK = 10` (`src/shared/spellScale.ts:90`) and the I..X numeral readers (readiness item 19). | Gear: nothing new. Spells: **WAIT FOR LOGS**: how a rank 11 spell prints (XI or `+11`); the readers are formats, not guessed. |
 | +11 gear gives upgraded stats and creates an amplification exaltation that adds heroic stats. | The +11 exaltation row was "+11 slot ... heroic stats and more (details after launch)". | **BUILT** d5c38cf50: the row is `Amplification`, "Created at +11 (the Kunark raid ingredient): adds heroic stats" (`src/shared/itemStats.ts:582`). No flag of its own: only a +11 item shows it, and +11 exists only from launch. +11 stat sizes still **WAIT FOR LOGS** (a +11 item window). |
 | Completing Kunark raids gives the ingredient to cross +11. | `RAID_ITEM_TIER_TEXT`. | **BUILT** d5c38cf50: "needs the Kunark raid ingredient". The ingredient's name **WAIT FOR LOGS**. |
-| Rank 11 spells and disciplines: the usual rank-up gains plus a further mana or endurance cost cut. | The Upgrades tab values ranks to X only. | **WAIT FOR LOGS** (rank 11 spell window; the cut is not sized). |
+| Rank 11 spells and disciplines get every normal rank-up improvement, EXCEPT a further mana or endurance cost cut. (The first, paraphrased copy of the notes had this backwards: "plus" a further cut.) | `spellUpgrade.ts` scaled the mana row linearly with the tier, so a rank 11 would have read a further cut. Spells still stop at X on screen (`SPELL_MAX_RANK = 10`, row above). | **BUILT** 9c40a25e2 (branch `kunark-rank11-cost`): the cost cut stops at +10 (`COST_CUT_MAX_TIER`); cast time, duration, magnitude, recovery, re-use and resist still scale to 11. No date gate: it is how rank 11 works, and spells only reach 11 once `SPELL_MAX_RANK` is raised after the rank 11 print is read. |
 
 ## 7. Zones and World
 
@@ -162,7 +169,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 
 | Game change | App | Action |
 | --- | --- | --- |
-| Attuned items can no longer go in the personal tradeskill depot; items already there stay. | The app never advises storage. It reads the depot (`carryAll.ts:114`), uses "stored in the depot" as proof of a tradeskill item (`gapForage.ts:22`, still true) and says "probably moved to your Dragon's Hoard or Depot" (`storageSnapshots.ts:48`), which still holds with the Hoard. No attunement is modelled anywhere (grep: no "attune" in `src/` or the engine). | **NO APP CHANGE**. |
+| Attuned items can no longer go in the personal tradeskill depot; items already there stay. The reason given: attuned items could come back out of the depot unattuned. | The app never advises storage. It reads the depot (`carryAll.ts:114`), uses "stored in the depot" as proof of a tradeskill item (`gapForage.ts:22`, still true) and says "probably moved to your Dragon's Hoard or Depot" (`storageSnapshots.ts:48`), which still holds with the Hoard. No attunement is modelled anywhere (grep: no "attune" in `src/` or the engine). | **NO APP CHANGE**. |
 
 ## 10. Pets
 
@@ -185,6 +192,7 @@ no code reads or advises listing items. So none of these facts has a place that 
 | Berserker Blood Rune on finishing blows, deadly strikes, double and triple bow-shot crits. | `'Blood Rune'` effect words (`src/shared/aaEffectTable.ts:114`, "Crit damage as a shield") stay right. | **NO APP CHANGE**. |
 | Regrowth and Cantata of Replenishment share the endurance slot of their base spells. | Stacking reads the player's own `spells_us.txt` slots and the seen-conflict map. | **NO APP CHANGE**; **WAIT FOR LOGS**: after the patch, check both rows' slots in the client file (the 2026-12-01 check's method) and that the Loadout tab stops pairing each with its base spell. |
 | Fixed Frenzied Strength and similar regen/degen ticks growing when extended by focus or AA. | Tick amounts come from the log. | **NO APP CHANGE**. |
+| The Dragon Punch ability description now names Tail Rake for Iksar. (Missing from the first, paraphrased copy of the notes.) | The app shows no Dragon Punch description anywhere: `src/main/data/classes.json` holds only the skill's name, level 25 and kind, and Tail Rake as a separate MNK skill at 25; `wikiPages.json` holds page titles only. The combat meter already gives Tail Rake its own row in Dragon Punch's seat. | **NO APP CHANGE**: description text only. |
 
 ## 12. Combat
 
@@ -235,6 +243,9 @@ no code reads or advises listing items. So none of these facts has a place that 
   log-line date switch would also need the hour.)
   **Answered (owner, 2026-12-07):** keep local midnight Dec 8: "flip it at midnight local time, if they
   have added features for a few hours who cares".
+  **Superseded (owner, later 2026-12-07):** the flag moves to the start of the downtime, 06:00 PT =
+  2026-12-08T14:00:00Z: "so at the start time of the outage forward we assume kunark settings" (branch
+  `kunark-flag-outage-start`; the downtime times are at the top of this file).
 - **Q3. Item stat rounding.** The patch says the item window showed upgraded stats one point low. The
   app's +N stat rule was fitted to those windows, so it is probably one low on some stats (primary
   stats over 10, weapon damage) for the gear table, BiS and compare too. Once a few post-launch +N
@@ -271,3 +282,7 @@ no code reads or advises listing items. So none of these facts has a place that 
   the Plane of Hate crawl), 5dfd59fa1 (item window fix note and compare), d5c38cf50 (+11 Amplification
   row and raid ingredient words). The spell level rule is on `kunark-spell-level`. Nothing seen on
   screen; everything above that says WAIT FOR LOGS is on the readiness plan's launch-day list.
+- 2026-12-07: notes replaced with the owner's word-for-word Discord paste. The rank 11 row was backwards
+  (the cost cut stops at +10): BUILT 9c40a25e2 on branch `kunark-rank11-cost` (not merged). Rows added
+  for Dragon Punch's description and the attuned-items reason (both NO APP CHANGE); downtime times at
+  the top.
