@@ -50,7 +50,7 @@ import { spellMetricsForLevel } from './bestSpells'
 import { supersededKeys } from './spellRungs'
 import { baseLevelOf } from './spellRankLevel'
 import { levelCapNow } from './eraScope'
-import { SPELL_MAX_RANK, clampSpellRank } from './spellScale'
+import { clampSpellRank } from './spellScale'
 import { compareStatKeys, spellStatText, type SpellStatGrant } from './spellStats'
 import {
   UPGRADE_CATEGORY_LABEL,
@@ -626,4 +626,3 @@ export function spellbookLadder(s: UnlockSpell): SpellTierReading[] {
   })
 }
 
-export { SPELL_MAX_RANK }

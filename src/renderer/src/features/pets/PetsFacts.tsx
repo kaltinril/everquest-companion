@@ -4,9 +4,8 @@
 
 import { useMemo, useState, type JSX } from 'react'
 import { Box, Link, Paper, Slider, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
-import { levelCapNow } from '@shared/eraScope'
+import { levelCapNow, spellMaxRankNow } from '@shared/eraScope'
 import { romanRank } from '@shared/spellLines'
-import { SPELL_MAX_RANK } from '@shared/spellScale'
 import { Tooltip } from '../../lib/Tooltip'
 import { SpellName } from '../../lib/SpellName'
 import { petFactRows, PET_RULE_LINES, type PetFactRow } from '@shared/pets/petRules'
@@ -44,7 +43,7 @@ function LevelRankSliders({ level, rank, cap, onLevel, onRank }: { level: number
       </Box>
       <Box sx={{ minWidth: 220, flex: '1 1 220px' }}>
         <Typography variant="caption" color="text.secondary">{`Pet spell rank: ${rankWord(rank)}`}</Typography>
-        <Slider size="small" min={0} max={SPELL_MAX_RANK} step={1} marks value={rank} aria-label="Pet spell rank" data-testid="pets-facts-rank" onChange={(_e, v) => onRank(typeof v === 'number' ? v : v[0])} />
+        <Slider size="small" min={0} max={spellMaxRankNow()} step={1} marks value={rank} aria-label="Pet spell rank" data-testid="pets-facts-rank" onChange={(_e, v) => onRank(typeof v === 'number' ? v : v[0])} />
       </Box>
     </Stack>
   )

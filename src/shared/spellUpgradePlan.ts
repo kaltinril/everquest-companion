@@ -65,7 +65,8 @@ import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 import { spellLineKey } from './spellLines'
 import type { ObservedSpellRanksSnap } from './spellRanks'
-import { SPELL_MAX_RANK, normalizeSpellRank } from './spellScale'
+import { clampSpellRank, normalizeSpellRank } from './spellScale'
+import { spellMaxRankNow } from './eraScope'
 import { spellbookLadder, spellbookRow, type SpellbookRow } from './spellbook'
 import { motesToReach, type SpellTierReading, type UpgradeCategory } from './spellUpgrade'
 
@@ -203,8 +204,11 @@ function castByAny(spell: UnlockSpell, classes: readonly ClassAbbr[]): boolean {
 /**
  * One candidate, or null where the next tier cannot be valued.
  *
- * Null at the CAP as well as for an unvaluable row: a line already at X has no next rung to buy, and
- * a row offering one would be a control that does nothing.
+ * Null at the CAP as well as for an unvaluable row: a line already at today's top rank has no next
+ * rung to buy, and a row offering one would be a control that does nothing. From Rulers of Kunark a
+ * line at X has XI above it, but motes do not buy it (the Kunark raid ingredient does,
+ * `spellUpgrade.rankNeedsRaidIngredient`), so `motesToReach` reads 0 and the row is null: a per-mote
+ * ranking cannot price it.
  */
 function candidateFor(
   spell: UnlockSpell,
@@ -212,7 +216,7 @@ function candidateFor(
   rank: number
 ): UpgradeCandidate | null {
   const nextTier = rank + 1
-  if (nextTier > SPELL_MAX_RANK) return null
+  if (nextTier > spellMaxRankNow()) return null
   const ladder = spellbookLadder(spell)
   const here = valueOf(ladder[rank])
   const there = valueOf(ladder[nextTier])
@@ -256,7 +260,7 @@ function deadEndSentence(row: SpellbookRow): string {
 }
 
 /**
- * A tier as ARITHMETIC: an integer 0..10, clamped.
+ * A tier as ARITHMETIC: an integer 0..today's cap, clamped (`clampSpellRank`).
  *
  * DELIBERATELY NOT `normalizeSpellRank`, and the distinction is the one thing in this file that is
  * easy to get wrong. That function folds rank 1 to 0, for a good reason that belongs entirely to
@@ -268,8 +272,7 @@ function deadEndSentence(row: SpellbookRow): string {
  * quoting a free upgrade. Caught by `tests/spellUpgradePlan.test.mts`.
  */
 function tierNumber(t: number): number {
-  if (!Number.isFinite(t)) return 0
-  return Math.max(0, Math.min(SPELL_MAX_RANK, Math.trunc(t)))
+  return clampSpellRank(t)
 }
 
 /**
@@ -277,7 +280,8 @@ function tierNumber(t: number): number {
  *
  * The sum of the rungs between, which is exact because the curve is cumulative. Zero when the target
  * is at or below where you already are: you cannot un-spend motes, and a negative cost would read as
- * a refund.
+ * a refund. The XI step adds no motes (it takes the Kunark raid ingredient,
+ * `spellUpgrade.rankNeedsRaidIngredient`), so a caller showing a target past X says so beside the count.
  */
 export function motesBetween(from: number, target: number): number {
   const a = tierNumber(from)

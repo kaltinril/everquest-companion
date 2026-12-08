@@ -138,7 +138,7 @@ export interface BestSpellSearchAsk {
   sort: BestSpellSort
   /** JOS-446's observed-rank map. Null before hydration, which is base. */
   observed?: ObservedSpellRanksSnap | null
-  /** the panel's simulate slider, 0..10. Every row reads at `max(observed, this)`. */
+  /** the panel's simulate slider, 0..10 (11 from Rulers of Kunark). Every row reads at `max(observed, this)`. */
   simulate?: number
   /**
    * THE FOCUS EFFECTS THE READER IS WEARING (JOS-452), threaded through for the same reason the

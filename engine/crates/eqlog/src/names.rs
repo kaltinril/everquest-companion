@@ -60,12 +60,15 @@ pub fn id_key_ref(name: &str) -> std::borrow::Cow<'_, str> {
     Cow::Owned(l)
 }
 
-/// The rank numerals EQ Legends prints, I to X; index + 1 is the rank. The one table on this side,
+/// The rank numerals EQ Legends prints, I to XI; index + 1 is the rank. The one table on this side,
 /// the twin of `src/shared/spellKey.ts RANK_NUMERALS` (`tests/fixtures/spell-key-parity.json` holds
-/// the two keys equal).
-pub const RANK_NUMERALS: [&str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+/// the two keys equal). XI since 2026-12-07: Rulers of Kunark adds rank 11 (the 2026-12-08 notes),
+/// and XI is the plain Roman numeral after X; no other spelling is assumed.
+pub const RANK_NUMERALS: [&str; 11] = [
+    "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI",
+];
 
-/// A trailing, word-bounded I–X at the end of a name, any case; group 1 is the numeral.
+/// A trailing, word-bounded I–XI at the end of a name, any case; group 1 is the numeral.
 ///
 /// The one rank tail since 2026-11-30. It used to come in two copies, a case-sensitive one for
 /// [`spell_canon_key`] and a case-insensitive one for the spell DB's key; no name in the catalog or
@@ -76,7 +79,7 @@ pub fn rank_tail() -> &'static Regex {
     RE.get_or_init(|| Regex::new(&format!("(?i) ({})$", RANK_NUMERALS.join("|"))).unwrap())
 }
 
-/// The ordinal of one numeral (`iv` or `IV` -> 4), or 0 for anything not on the I–X ladder.
+/// The ordinal of one numeral (`iv` or `IV` -> 4), or 0 for anything not on the I–XI ladder.
 pub fn rank_of_numeral(numeral: &str) -> i64 {
     let upper = js_trim(numeral).to_ascii_uppercase();
     RANK_NUMERALS
@@ -507,7 +510,12 @@ mod spell_key_tests {
             assert_eq!(spell_rank(&format!("Rune {n}")), rank);
             assert_eq!(spell_rank(&format!("Rune {}", n.to_lowercase())), rank);
         }
-        assert_eq!(rank_of_numeral("XI"), 0);
+        assert_eq!(RANK_NUMERALS.len(), 11);
+        assert_eq!(rank_of_numeral("XI"), 11);
+        assert_eq!(spell_rank("Clarity XI"), 11);
+        assert_eq!(spell_canon_key("Clarity XI"), "clarity");
+        assert_eq!(rank_of_numeral("XII"), 0);
+        assert_eq!(spell_rank("Clarity XII"), 0);
         assert_eq!(spell_rank("Clarity"), 0);
         assert_eq!(
             strip_rank_tail("O`Keil's Radiation iv"),

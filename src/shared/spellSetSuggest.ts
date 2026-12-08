@@ -205,7 +205,7 @@ export interface SuggestQuery {
   seen?: SeenConflicts
   /** The group-mates, for the buff set (`readParty`). Absent or empty: solo. */
   party?: readonly PartyMember[]
-  /** Simulate upgrade, 0..10: figures and totals read every spell at least at this rank. Picks do not move. */
+  /** Simulate upgrade, 0..10 (11 from Rulers of Kunark): figures and totals read every spell at least at this rank. Picks do not move. */
   simulate?: number
 }
 

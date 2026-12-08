@@ -5,7 +5,7 @@
 // about whether 2.16 seconds prints as `2.16s` or `2.2s`. So the formatting lives here and nothing
 // below it is allowed an opinion.
 //
-// IT IS A RE-EXPORT SEAM AS MUCH AS A FORMATTER. `romanRank` and `SPELL_MAX_RANK` are the shared
+// IT IS A RE-EXPORT SEAM AS MUCH AS A FORMATTER. `romanRank` and `spellMaxRankNow` are the shared
 // modules' own; naming them here means a component imports ONE module for everything it needs to
 // draw a tier, rather than three - which is what stopped the toolbar reaching past `shared/spellbook`
 // into `shared/spellLines` for a numeral.
@@ -13,12 +13,12 @@
 // NO EM DASHES anywhere below (AGENTS.md, UI conventions): every string here is user-facing copy.
 
 import { romanRank } from '@shared/spellLines'
-import { SPELL_MAX_RANK } from '@shared/spellScale'
+import { spellMaxRankNow } from '@shared/eraScope'
 import { spellLevelWords } from '@shared/spellRankLevel'
 import { spellStatText, type SpellStatGrant } from '@shared/spellStats'
 import type { SpellbookRow } from '@shared/spellbook'
 
-export { romanRank, SPELL_MAX_RANK }
+export { romanRank, spellMaxRankNow }
 
 /** The placeholder for a figure the source states nothing for. Never a zero (law 1). */
 export const UNSTATED = '-'

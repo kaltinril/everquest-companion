@@ -255,7 +255,7 @@ export interface BestSpellRow {
   /** The wiki badges this spell's page out of era. `false` is a real answer here; absent is not. */
   outOfEra: boolean
   /**
-   * The mote rank `metrics` was evaluated at, 0..10 - `max(observed, simulated)` (JOS-447). 0 is the
+   * The mote rank `metrics` was evaluated at, 0..10 (11 from Rulers of Kunark) - `max(observed, simulated)` (JOS-447). 0 is the
    * base spell, and it is what every row reads before anybody touches the slider.
    */
   rank: number
@@ -349,7 +349,7 @@ export interface BestSpellsView {
   /** JOS-446's observed-rank map, joined by spell line key. Null before hydration, which is base. */
   observed?: ObservedSpellRanksSnap | null
   /**
-   * The panel's simulate slider, 0..10. Every row is lifted to AT LEAST this rank; a row already
+   * The panel's simulate slider, 0..10 (11 from Rulers of Kunark). Every row is lifted to AT LEAST this rank; a row already
    * above it keeps its own (`effectiveSpellRank`), which is the owner's ask read literally.
    */
   simulate?: number

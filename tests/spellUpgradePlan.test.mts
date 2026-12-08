@@ -11,7 +11,7 @@ import { test } from 'node:test'
 import type { UnlockSpell } from '../src/shared/levelUnlocks'
 import type { ObservedSpellRanksSnap } from '../src/shared/spellRanks'
 import { buildUpgradePlan, heldRank, motesBetween } from '../src/shared/spellUpgradePlan'
-import { SPELL_MAX_RANK } from '../src/shared/spellScale'
+import { spellMaxRankNow } from '../src/shared/eraScope'
 
 function spell(over: Partial<UnlockSpell> & { name: string }): UnlockSpell {
   return { at: [{ cls: 'WIZ', level: 20 }], ...over } as UnlockSpell
@@ -106,7 +106,7 @@ test('AN OBSERVED RANK OF 1 READS AS BASE, which is an evidence rule and not ari
 })
 
 test('a line at the cap has no next rung to buy and is not ranked', () => {
-  const plan = buildUpgradePlan([NUKE], held({ Nuke: SPELL_MAX_RANK }))
+  const plan = buildUpgradePlan([NUKE], held({ Nuke: spellMaxRankNow() }))
   assert.equal(plan.heldCount, 1)
   assert.equal(plan.next.length, 0)
   assert.equal(plan.unrankedCount, 1)
@@ -160,7 +160,7 @@ test('a nuke the catalog states no damage for is a DEAD END, not a candidate', (
 test('the unvaluable are COUNTED, never silently dropped', () => {
   // A reader who owns 40 lines and sees 12 rows has to be able to tell where the other 28 went. The
   // one way a line reaches this count today is the CAP: it has figures and no next rung to buy.
-  const plan = buildUpgradePlan([NUKE, BIGNUKE], held({ Nuke: 2, Bignuke: SPELL_MAX_RANK }))
+  const plan = buildUpgradePlan([NUKE, BIGNUKE], held({ Nuke: 2, Bignuke: spellMaxRankNow() }))
   assert.equal(plan.heldCount, 2)
   assert.equal(plan.next.length, 1)
   assert.equal(plan.unrankedCount, 1)
@@ -223,7 +223,7 @@ test('the cost between two tiers is the sum of the rungs, and never negative', (
   assert.equal(motesBetween(0, 1), 1)
   assert.equal(motesBetween(0, 4), 1 + 2 + 4 + 8)
   assert.equal(motesBetween(3, 5), 8 + 16)
-  assert.equal(motesBetween(0, SPELL_MAX_RANK), 1023)
+  assert.equal(motesBetween(0, spellMaxRankNow()), 1023)
   // You cannot un-spend motes, and a negative cost would read as a refund.
   assert.equal(motesBetween(5, 3), 0)
   assert.equal(motesBetween(5, 5), 0)
