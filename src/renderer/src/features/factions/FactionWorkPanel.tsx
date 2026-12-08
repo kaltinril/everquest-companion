@@ -43,7 +43,7 @@ import UnlockChips from '../unlocks/UnlockChips'
 import type { FactionQuestRef, FactionWork } from './factionQuests'
 import FactionReceipt, { type ReceiptLinks } from './FactionReceipt'
 import { heldOfCounts, rankRaises, repeatPlanOf, type EffortOf } from './factionRepeatRank'
-import { effortCostWords, effortHowWords } from './factionRepeatEffort'
+import { effortCostWords, effortHowWords, type BuyOf } from './factionRepeatEffort'
 import { useRaiseEffort } from './useRaiseEffort'
 import { RepeatPlanWords } from './FactionRepeatPointer'
 
@@ -426,6 +426,8 @@ export interface QuestListProps {
   /** the expanded faction's `factionNameKey` */
   selfKey?: string
   links: WorkPanelLinks
+  /** whether a merchant sells a turn-in item (useTurnInBuy.ts): a buyable item is priced as bought, not by drops */
+  buyOf?: BuyOf
 }
 
 /**
@@ -440,11 +442,11 @@ function favoredFirst(list: readonly FactionQuestRef[], links: WorkPanelLinks): 
 
 const NO_RAISES: readonly FactionQuestRef[] = []
 
-export default function FactionWorkPanel({ work, held, selfKey, links }: QuestListProps): JSX.Element {
+export default function FactionWorkPanel({ work, held, selfKey, links, buyOf }: QuestListProps): JSX.Element {
   const [all, setAll] = useState(false)
   // a repeat the player can do NOW with items in the bags leads (factionRepeatRank.ts, owner 2026-12-05); favorites stay first
   // …then a raise whose effort is known, by faction gained a minute (owner 2026-12-06: "easier than camping minos")
-  const effortOf = useRaiseEffort(work?.raise ?? NO_RAISES, selfKey)
+  const effortOf = useRaiseEffort(work?.raise ?? NO_RAISES, selfKey, buyOf)
   const ranked = useMemo(() => rankRaises(work?.raise ?? [], selfKey ?? '', heldOfCounts(held), effortOf), [work, selfKey, held, effortOf])
   const raise = favoredFirst(ranked, links)
   if (work === null || (raise.length === 0 && work.nearby.length === 0)) {

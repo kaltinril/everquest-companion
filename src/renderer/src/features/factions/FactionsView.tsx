@@ -23,7 +23,7 @@
 // instead: a work panel is as tall as its quests, which a fixed-row-height window cannot place,
 // and the memoized rows (FactionRow.tsx) keep that path cheap on a keystroke.
 
-import { type JSX, useRef } from 'react'
+import { type JSX, useMemo, useRef } from 'react'
 import { Box, Stack, Table, TableBody, Typography } from '@mui/material'
 import HandshakeIcon from '@mui/icons-material/Handshake'
 import { LogStillReadingNote } from '../../components/LogReadInline'
@@ -33,7 +33,7 @@ import { useHistoryScroll } from '../../lib/useViewHistory'
 import OutputKindChips from '../../components/OutputKindChips'
 import { FactionTableHead, FilterBar } from './FactionControls'
 import FactionQuickWins from './FactionQuickWins'
-import { bestWayLine } from './factionBestWays'
+import { bestLineOf, type BestLine } from './factionBestWays'
 import { useQuickWins, useWaysById } from './useFactionBestWays'
 import { LadderLegend } from './FactionLadder'
 import FactionRow, { FactionPadRow, ROW_HEIGHT } from './FactionRow'
@@ -72,6 +72,12 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
   const planning = c.planner !== null
   const waysById = useWaysById(c.all, c.baseDerived, c.kills)
   const wins = useQuickWins(c.all, waysById, c.links.dontCare)
+  // one object per row per ways change, so a memoised row is not redrawn by a new but equal line
+  const bestById = useMemo(() => {
+    const out = new Map<number, BestLine | null>()
+    for (const [id, ways] of waysById) out.set(id, bestLineOf(ways))
+    return out
+  }, [waysById])
   return (
     <Box
       data-testid="factions-view"
@@ -134,7 +140,7 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
                     links={c.links}
                     raise={c.kills}
                     killCount={c.killCounts === null ? null : (c.killCounts.get(row.id) ?? 0)}
-                    best={bestWayLine(waysById.get(row.id) ?? [])}
+                    best={bestById.get(row.id) ?? null}
                   />
                 ))}
                 <FactionPadRow height={slice.bottomPad} />

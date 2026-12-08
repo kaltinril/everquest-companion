@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bestWayLine, quickWins, raceCards, wayCost, type StandingRow } from '../src/renderer/src/features/factions/factionBestWays'
+import { allFolded, bestWayLine, foldAllRaces, foldedRaces, quickWins, raceCards, toggleFoldedRace, wayCost, type StandingRow } from '../src/renderer/src/features/factions/factionBestWays'
 import type { FactionWay } from '../src/shared/factionWays'
 import type { RaceUnlockClaim } from '../src/shared/outputs/achievements'
 
@@ -86,4 +86,35 @@ test('quick wins: closest by repeats to the next rung or max, a repeatable way k
   assert.equal(wins[1].repeats, 2)
   assert.equal(wins[2].gap, 112, 'Freeport Militia at -212: the next rung starts at -100')
   assert.equal(quickWins([far, rung, near], (r) => ways.get(r.id) ?? [], { max: 1 }).length, 1)
+})
+
+test('race card folds: toggled one at a time, remembered as a sorted list, empty removes the key', () => {
+  assert.equal(foldedRaces(null).size, 0)
+  let raw = toggleFoldedRace(null, 'Troll')
+  assert.equal(raw, '["Troll"]')
+  raw = toggleFoldedRace(raw, 'Halfling')
+  assert.equal(raw, '["Halfling","Troll"]')
+  assert.deepEqual([...foldedRaces(raw)].sort(), ['Halfling', 'Troll'])
+  raw = toggleFoldedRace(raw, 'Troll')
+  raw = toggleFoldedRace(raw, 'Halfling')
+  assert.equal(raw, null)
+})
+
+test('race card folds: a garbled pref reads as none folded', () => {
+  assert.equal(foldedRaces('not json').size, 0)
+  assert.equal(foldedRaces('{"a":1}').size, 0)
+  assert.deepEqual([...foldedRaces('["Ogre", 3]')], ['Ogre'])
+})
+
+test('race card folds: Collapse all folds every card on screen, Expand all unfolds them, other names kept', () => {
+  const races = ['Halfling', 'Ogre', 'Troll']
+  assert.equal(allFolded(null, races), false)
+  let raw = foldAllRaces('["Gnome"]', races, true)
+  assert.equal(allFolded(raw, races), true)
+  assert.deepEqual([...foldedRaces(raw)].sort(), ['Gnome', 'Halfling', 'Ogre', 'Troll'])
+  raw = toggleFoldedRace(raw, 'Ogre')
+  assert.equal(allFolded(raw, races), false)
+  raw = foldAllRaces(raw, races, false)
+  assert.equal(raw, '["Gnome"]')
+  assert.equal(allFolded(null, []), false)
 })

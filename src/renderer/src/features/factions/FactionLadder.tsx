@@ -1,14 +1,12 @@
 // factions/FactionLadder.tsx — the /con ladder as a strip: every rung in its colour, equal widths,
-// and (on a row) a marker where the standing sits. The legend above the table names each rung, its
-// range on the hover, so a chip reading `amiable` has a meaning on screen (owner ask, 2026-10-12).
+// and (on a row) a marker where the standing sits. The legend above the table names each rung and its
+// range, so a chip reading `amiable` has a meaning on screen (owner ask, 2026-10-12).
 
 import { type JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import { CONSIDER_FACTION_COLOR, CONSIDER_FACTION_LABEL } from '@shared/considerFaction'
 import { GameCommand } from '../../lib/GameCommand'
-import { TIER_BANDS, factionTier, ladderPosition, nextTier, type TierBand } from './factionTiers'
-
-const range = (b: TierBand): string => `${String(b.floor)} to ${String(b.ceiling)}`
+import { TIER_BANDS, factionTier, ladderPosition, nextTier, tierRange, tierRangeShort } from './factionTiers'
 
 /** What a row's strip says on hover: the number, the rung, and the next rung up. */
 export function ladderTitle(standing: number, toMax: number): string {
@@ -44,21 +42,44 @@ export function LadderBar({ standing, title }: { standing: number; title: string
   )
 }
 
-/** The legend: every rung by name in its colour, its range on the hover (owner, 2026-12-07: a clean legend, no
- *  developer captions). The floors are the classic-EQ thresholds (factionTiers.ts). One plain line under it says
+/** The legend: every rung by name in its colour, its range on a smaller line inside the bar and on the hover (owner,
+ *  2026-12-07: a clean legend, no developer captions; then "can we put the ranges back inside here?"). The range
+ *  reads "-2000 to -751" while the legend is wide and "-2000…-751" when it is narrow (a container query on the
+ *  legend's own width), wrapping at the "…" if even that does not fit; black text, at least 4.5:1 on every rung
+ *  colour (tests/factionLadder.test.mts). The floors are the classic-EQ thresholds (factionTiers.ts). One plain line under it says
  *  why /con still matters: the game's rung adds race, class, deity and illusion to the raw points (owner, 2026-12-04). */
 export function LadderLegend(): JSX.Element {
   return (
-    <Box data-testid="factions-ladder-legend" sx={{ pb: 1 }}>
+    <Box data-testid="factions-ladder-legend" sx={{ pb: 1, containerType: 'inline-size' }}>
       <Box sx={{ display: 'flex', gap: '2px' }}>
         {TIER_BANDS.map((b) => (
           <Box
             key={b.faction}
-            title={`${CONSIDER_FACTION_LABEL[b.faction]}: ${range(b)}`}
+            title={`${CONSIDER_FACTION_LABEL[b.faction]}: ${tierRange(b)}`}
             sx={{ flex: 1, minWidth: 0, textAlign: 'center', borderRadius: 0.5, bgcolor: CONSIDER_FACTION_COLOR[b.faction], cursor: 'help' }}
           >
             <Typography variant="caption" noWrap sx={{ display: 'block', color: 'common.black', fontWeight: 600, lineHeight: 1.6, px: 0.5 }}>
               {CONSIDER_FACTION_LABEL[b.faction]}
+            </Typography>
+            <Typography
+              variant="caption"
+              data-testid="factions-ladder-range"
+              sx={{
+                display: 'block',
+                color: 'common.black',
+                fontSize: 10,
+                lineHeight: 1.3,
+                pb: 0.25,
+                px: 0.25,
+                fontVariantNumeric: 'tabular-nums',
+                '& .long': { display: 'inline' },
+                '& .short': { display: 'none' },
+                '@container (max-width: 860px)': { '& .long': { display: 'none' }, '& .short': { display: 'inline' } }
+              }}
+            >
+              <span className="long">{tierRange(b)}</span>
+              {/* a zero-width space after the "…" lets a very narrow bar wrap the range to two lines */}
+              <span className="short">{tierRangeShort(b).replace('…', '…​')}</span>
             </Typography>
           </Box>
         ))}

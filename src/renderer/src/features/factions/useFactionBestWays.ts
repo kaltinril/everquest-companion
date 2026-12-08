@@ -9,7 +9,7 @@ import { factionKillRows } from '@shared/factionKills'
 import { factionWays, type FactionWay } from '@shared/factionWays'
 import type { RowDerived } from './factionDerive'
 import { quickWins, type QuickWin } from './factionBestWays'
-import { killsOf, type RaiseContext } from './useFactionKills'
+import { killsOf, wayRankOf, type RaiseContext } from './useFactionKills'
 import type { FactionRowVm } from './useFactionRows'
 
 /** Each row's ways by row id, fewest repeats first; empty for a row at max. */
@@ -18,16 +18,17 @@ export function useWaysById(
   base: ReadonlyMap<number, RowDerived>,
   raise: RaiseContext
 ): ReadonlyMap<number, FactionWay[]> {
-  const { index, care, filters } = raise
+  const { index, care, buyOf, filters } = raise
   return useMemo(() => {
+    const rank = wayRankOf({ buyOf, care })
     const out = new Map<number, FactionWay[]>()
     for (const row of all ?? []) {
       if (row.toMax <= 0) continue
       const kills = factionKillRows(killsOf(index, row.name), care, filters)
-      out.set(row.id, factionWays({ faction: row.name, toMax: row.toMax, quests: base.get(row.id)?.work?.raise ?? [], kills }))
+      out.set(row.id, factionWays({ faction: row.name, toMax: row.toMax, quests: base.get(row.id)?.work?.raise ?? [], kills, rank }))
     }
     return out
-  }, [all, base, index, care, filters])
+  }, [all, base, index, care, buyOf, filters])
 }
 
 /** How many Quick wins the strip shows. */

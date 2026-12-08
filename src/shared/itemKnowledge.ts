@@ -5,7 +5,7 @@
 // definition, imported by both, so the strip and the feed can never disagree about what
 // counts as notable.
 
-import type { ItemKnowledge, ItemRecipeUse } from './types'
+import type { ItemCraftRecipe, ItemKnowledge, ItemRecipeUse, ItemSoldBy } from './types'
 import { tradeskillOf, type Tradeskill } from './tradeskills'
 
 /** Is a knowledge record "notable" (worth flagging / listing)? Lore, quest-flagged, or used
@@ -40,6 +40,10 @@ export interface ItemMarks {
   crafted?: true
   /** The stats block says NO DROP / NO TRADE (the Bazaar's keep rule). */
   noTrade: boolean
+  /** The merchants the page says sell it (`|soldby`); absent when it lists none (the Factions tab's "buyable"). */
+  soldBy?: ItemSoldBy[]
+  /** Some recipe in the item data sources it "Bought" (not "Bought + Enchanted"): `boughtIngredientKeys`. */
+  bought?: true
 }
 
 const NO_TRADE = new Set(['no drop', 'no trade', 'nodrop'])
@@ -62,8 +66,24 @@ export function marksOf(k: Omit<ItemKnowledge, 'cached'>): ItemMarks {
     tradeskills: folded(skills),
     ...(madeBy.length === 0 ? {} : { madeBy }),
     ...(k.playerCrafted === true ? { crafted: true as const } : {}),
-    noTrade: (k.stats?.flags ?? []).some((f) => NO_TRADE.has(f.toLowerCase()))
+    noTrade: (k.stats?.flags ?? []).some((f) => NO_TRADE.has(f.toLowerCase())),
+    ...(k.soldBy === undefined || k.soldBy.length === 0 ? {} : { soldBy: k.soldBy })
   }
+}
+
+const BOUGHT_WORD = /bought/i
+const ENCHANTED_WORD = /enchanted/i
+
+/** The ingredient names (as `keyOf` folds them) that some recipe sources "Bought" as they are, not
+ *  "Bought + Enchanted" (shared/tradeskillMaterials.ts `wikiSaysBought`'s rule), over every record's own recipes. */
+export function boughtIngredientKeys(records: Iterable<{ craftedBy?: readonly ItemCraftRecipe[] }>, keyOf: (name: string) => string): Set<string> {
+  const out = new Set<string>()
+  for (const r of records) {
+    for (const ing of (r.craftedBy ?? []).flatMap((recipe) => recipe.ingredients)) {
+      if ((ing.sources ?? []).some((w) => BOUGHT_WORD.test(w) && !ENCHANTED_WORD.test(w))) out.add(keyOf(ing.name))
+    }
+  }
+  return out
 }
 
 /** The same rule as `isNotableKnowledge`, read off the marks. */

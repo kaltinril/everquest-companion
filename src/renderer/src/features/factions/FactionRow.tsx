@@ -28,6 +28,7 @@ import type { WorkPanelLinks } from './FactionWorkPanel'
 import type { RowDerived } from './factionDerive'
 import type { FactionRowVm, RaceGate } from './useFactionRows'
 import type { RaiseContext } from './useFactionKills'
+import type { BestLine as BestLineVm } from './factionBestWays'
 
 /** The work panel's link handlers plus the held counts its turn-in lists draw with. */
 export interface WorkLinks extends WorkPanelLinks {
@@ -56,12 +57,45 @@ const NAME_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ell
 const BEST_LINE = { ...NAME_LINE, lineHeight: '16px', height: 16, pl: 2.5, fontSize: 12 } as const
 
 /** The second line: the best way and its cost, "maxed" at the cap, or that no way is known. */
-function BestLine({ best, toMax }: { best: string | null; toMax: number }): JSX.Element {
+/** The best line's hover: the line, the wiki's sentence, where to buy, the loss. */
+function bestTitle(best: BestLineVm): string {
+  const at = best.buy?.at === undefined ? '' : `: buy at ${best.buy.at}`
+  return [best.text, best.wiki === undefined ? null : `wiki pick: "${best.wiki}"`, best.buy === undefined ? null : `buyable${at}`, best.loss === undefined ? null : `loses ${best.loss} you care about`]
+    .filter((t) => t !== null)
+    .join(' · ')
+}
+
+function BestLine({ best, toMax }: { best: BestLineVm | null; toMax: number }): JSX.Element {
   if (toMax <= 0) return <Box sx={{ ...BEST_LINE, color: 'success.main' }}>maxed</Box>
+  if (best === null) return <Box sx={{ ...BEST_LINE, color: 'text.secondary' }} data-testid="factions-best">no known way with these filters</Box>
   return (
-    <Box sx={{ ...BEST_LINE, color: 'text.secondary' }} title={best ?? undefined} data-testid="factions-best">
-      {best ?? 'no known way with these filters'}
+    <Box sx={{ ...BEST_LINE, color: 'text.secondary' }} title={bestTitle(best)} data-testid="factions-best">
+      {best.text}
+      <BestMarks best={best} />
     </Box>
+  )
+}
+
+/** The best line's marks after its text: wiki pick, buyable, the run's loss. */
+function BestMarks({ best }: { best: BestLineVm }): JSX.Element {
+  return (
+    <>
+      {best.wiki !== undefined && (
+        <Box component="span" data-testid="factions-best-wiki" sx={{ color: 'info.main', ml: 0.75 }}>
+          · wiki pick
+        </Box>
+      )}
+      {best.buy !== undefined && (
+        <Box component="span" data-testid="factions-best-buyable" sx={{ color: 'success.main', ml: 0.75 }}>
+          · buyable
+        </Box>
+      )}
+      {best.loss !== undefined && (
+        <Box component="span" data-testid="factions-best-loss" sx={{ color: 'error.main', ml: 0.75 }}>
+          · {best.loss}
+        </Box>
+      )}
+    </>
   )
 }
 
@@ -256,8 +290,8 @@ function FactionRow({
   raise: RaiseContext
   /** this faction's kills after the filters; null while the mob catalog loads */
   killCount: number | null
-  /** "Best: <way>, <cost>" (factionBestWays.ts `bestWayLine`); null when no way is known */
-  best: string | null
+  /** "Best: <way>, <cost>" and its marks (factionBestWays.ts `bestLineOf`); null when no way is known */
+  best: BestLineVm | null
 }): JSX.Element {
   const dontCare = links.dontCare?.has(row.key) === true
   return (

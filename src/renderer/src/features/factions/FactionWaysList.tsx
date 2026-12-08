@@ -11,7 +11,7 @@
 import { type JSX, useMemo, useState } from 'react'
 import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { factionKillRows } from '@shared/factionKills'
-import { factionWays, repeatsWords, waySortValue, type FactionWay, type WayColumn } from '@shared/factionWays'
+import { factionWays, lossWords, repeatsWords, waySortValue, type FactionWay, type WayBuy, type WayColumn, type WayLoss } from '@shared/factionWays'
 import { sortByColumn, TABLE_SORT_KEYS, type SortDir } from '@shared/tableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
@@ -21,7 +21,7 @@ import { CellLink } from '../../lib/CellLink'
 import { HitList } from './FactionReceipt'
 import { ShowAllButton, type WorkPanelLinks } from './FactionWorkPanel'
 import type { FactionWork } from './factionQuests'
-import { killsOf, type RaiseContext } from './useFactionKills'
+import { killsOf, wayRankOf, type RaiseContext } from './useFactionKills'
 
 /** How many ways the list shows before "Show all N". */
 export const WAYS_CAP = 10
@@ -53,7 +53,7 @@ export interface WaysListProps {
 /** Every way for one faction, from the panel's own inputs (the planner's Faction picker reads it for a new pick). */
 export function waysOf(p: Pick<WaysListProps, 'name' | 'toMax' | 'work' | 'raise'>): FactionWay[] {
   const kills = factionKillRows(killsOf(p.raise.index, p.name), p.raise.care, p.raise.filters)
-  return factionWays({ faction: p.name, toMax: p.toMax, quests: p.work?.raise ?? [], kills })
+  return factionWays({ faction: p.name, toMax: p.toMax, quests: p.work?.raise ?? [], kills, rank: wayRankOf(p.raise) })
 }
 
 /** `waysOf`, kept while its inputs hold. */
@@ -62,12 +62,39 @@ export function useFactionWays(p: Pick<WaysListProps, 'name' | 'toMax' | 'work' 
   return useMemo(() => waysOf({ name, toMax, work, raise }), [name, toMax, work, raise])
 }
 
+/** The "buyable" mark on a way whose turn-in items a merchant sells (shared/factionWays.ts, the ranking's first group). */
+export function BuyableChip({ buy }: { buy: WayBuy }): JSX.Element {
+  const at = buy.at === undefined ? 'a merchant sells every item' : `buy at ${buy.at}`
+  return <TagChip label="buyable" color="success" variant="outlined" data-testid="factions-way-buyable" title={`Every turn-in item can be bought: ${at}`} sx={{ mr: 0.75 }} />
+}
+
+/** The "wiki pick" mark: the faction's own wiki page names this way as its best; the hover quotes the line (plain text). */
+export function WikiPickChip({ line }: { line: string }): JSX.Element {
+  return <TagChip label="wiki pick" color="info" variant="outlined" data-testid="factions-way-wiki" title={`The wiki: "${line}"`} sx={{ mr: 0.75 }} />
+}
+
+/** The run's loss on factions you care about, in the loss colour: "−6,720 on 4 factions". */
+export function RunLoss({ loss }: { loss: WayLoss }): JSX.Element {
+  return (
+    <Box
+      component="span"
+      data-testid="factions-way-loss"
+      title="Points lost on factions you care about over the whole run to max (not Ignored, in your faction export, above -2000)"
+      sx={{ color: 'error.main', whiteSpace: 'nowrap' }}
+    >
+      {lossWords(loss)}
+    </Box>
+  )
+}
+
 function WayRow({ way, faction, links, onPlan }: { way: FactionWay; faction: string; links: WorkPanelLinks; onPlan?: (t: PlannerTarget) => void }): JSX.Element {
   const open = onPlan === undefined ? null : () => onPlan({ faction, kind: way.kind, name: way.name, page: way.page })
   return (
     <TableRow data-testid="factions-way" data-kind={way.kind} data-page={way.page}>
       <TableCell sx={CELL}>
         <TagChip label={way.kind} variant="outlined" sx={{ mr: 0.75 }} color={way.kind === 'quest' ? 'primary' : 'default'} />
+        {way.wikiPick !== undefined && <WikiPickChip line={way.wikiPick} />}
+        {way.buy !== undefined && <BuyableChip buy={way.buy} />}
         {open === null ? way.name : <CellLink text={way.name} onOpen={open} />}
         {way.where !== '' && (
           <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 0.75 }}>
@@ -80,6 +107,11 @@ function WayRow({ way, faction, links, onPlan }: { way: FactionWay; faction: str
         {repeatsWords(way)}
       </TableCell>
       <TableCell sx={{ ...CELL, fontSize: 12 }}>
+        {way.loss !== undefined && (
+          <Box sx={{ mb: 0.25 }}>
+            run: <RunLoss loss={way.loss} />
+          </Box>
+        )}
         {way.also.length === 0 ? (
           <Box component="span" sx={{ color: 'text.disabled' }}>none</Box>
         ) : (
@@ -107,7 +139,7 @@ export default function FactionWaysList(p: WaysListProps): JSX.Element | null {
       {ways.length > 0 && (
         <>
           <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }} data-testid="factions-ways-caption">
-            {p.toMax.toLocaleString('en-US')} points to max. Fewest repeats first; click a name to plan it.
+            {p.toMax.toLocaleString('en-US')} points to max. The wiki's pick first, then buyable, then the least loss on factions you care about, then fewest repeats; click a name to plan it.
             {p.raise.index === null ? ' Loading the mobs…' : ''}
           </Typography>
           <Table size="small" sx={{ width: 'auto', minWidth: '70%' }} data-testid="factions-ways-table">

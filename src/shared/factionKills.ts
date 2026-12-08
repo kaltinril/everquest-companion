@@ -42,6 +42,8 @@ export interface CareRow {
 export interface Care {
   tone: 'loss' | 'mute'
   why: string
+  /** on a loss you feel: the points the faction has above the floor, the most a run can cost it (factionWays.ts) */
+  room?: number
 }
 
 /** What a loss on a faction (any spelling) means to the player: `careReader`'s answer. */
@@ -56,7 +58,7 @@ export function careReader(rows: readonly CareRow[], ignored: ReadonlySet<string
     if (isIgnored(ignored, faction) || (row !== undefined && ignored.has(row.key))) return { tone: 'mute', why: 'marked Ignore' }
     if (row === undefined) return { tone: 'mute', why: 'not in your faction dump' }
     if (row.standing <= FLOOR) return { tone: 'mute', why: 'already at the bottom (-2000)' }
-    return { tone: 'loss', why: `you: ${String(row.standing)}` }
+    return { tone: 'loss', why: `you: ${String(row.standing)}`, room: row.standing - FLOOR }
   }
 }
 
