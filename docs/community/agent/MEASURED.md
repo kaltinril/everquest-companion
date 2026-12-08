@@ -238,7 +238,9 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   not measured.
   A stated SV Void is base + tier after the patch (Blood's Unity 30, 35 at +5, 40 at +10; `flat` from
   launch). The window's Dmg Bon is the item's own number (two 1H weapons read 10 and 13), and its Ratio has
-  up to three decimals (32/28 reads 1.143).
+  up to three decimals (32/28 reads 1.143). +11 (Thornstinger, amplified with itself, 2026-12-08): DMG
+  12 -> 27, Backstab 12 -> 20, HP 50 -> 115, STR/AGI/DEX 5 -> 16 (+1 heroic), Void 13, Accuracy 27.5%,
+  Weight 2.0 -> 0.1. No one effective level fits HP and Backstab together; not built (patch-check Q3).
 - **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
   Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the

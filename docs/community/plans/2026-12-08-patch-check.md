@@ -388,6 +388,18 @@ no code reads or advises listing items. So none of these facts has a place that 
   - Every small stat (Dagas STR 3 -> 9, AGI 2 -> 8; Thornstinger 5 -> 10), AC, HP, Void, Accuracy, Weight,
     Range and the unchanged Fire DMG fit. Wiki gaps: Dmg Bon missing from Dagas (10), Thornstinger (9) and
     Fangol (25).
+  **Owner's fourth windows (2026-12-08; branch `item-plus11-window`):**
+  - Fungus Covered Scale Tunic +2, no tier bar shown: AC 26, STR/INT 4, AGI/DEX -8, Void 2, HP Regen 32,
+    Weight 1.5. Only 2 + 3/4 fits (AC 26 needs 2/4 or more, Weight 1.5 needs 3/4), and there every page number
+    fits; a penalty of -10 shrinks by the tier (-8). Wiki gaps: HP Regen (base 30) and BST.
+  - Thornstinger +11, the first +11 window (no tier bar): DMG 27, Backstab 20, HP 115, STR/AGI/DEX 16 (+1
+    heroic each, yellow), Void 13, Accuracy 27.5%, Weight 0.1, Ratio 1.421; amplified with itself. From DMG
+    12, Backstab 12, HP 50, STR/AGI/DEX 5. NOT BUILT, recorded (`itemUpgradeKunarkWindows.test.mts`):
+    tier 11 on the +10 rules fits STR 16, Accuracy 27.5, Weight 0.1 and misses HP (105), DMG (25), Backstab
+    (18), Void (11); "+11 is worth 13 levels" fits HP, DMG, Void and misses Backstab (19), STR (18), Accuracy
+    (32.5). No one level fits HP (13 to 13.2) and Backstab (13.33 to 15) together, so the amplification adds
+    something item-specific. +11 still reads +10's numbers (`ITEM_STATS_KNOWN_MAX_TIER`). Settles it: a
+    second +11 window, best an item with a stat over ten, DMG and no Backstab, beside its +10 window.
 - **Q4. Dungeon crawl counts.** Only Plane of Hate is learned again from launch (the one crawl the notes
   say changed). The notes also say each zone now sets its own percentage. Keep the other crawls' learned
   counts until a post-launch run shows a different one, or relearn every crawl from launch ("? (learning)"

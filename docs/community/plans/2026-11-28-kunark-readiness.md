@@ -277,7 +277,8 @@ the same until launch and changes over by itself.
        - TODO: the raid item's name, for the "needs the Kunark raid item" line.
        - TODO: what stats read at +11. Until a +11 item window is read they show +10's
          (`ITEM_STATS_KNOWN_MAX_TIER`); once one is, raise that constant and write the +11 rules into
-         `itemUpgrade.ts`.
+         `itemUpgrade.ts`. One read (Thornstinger +11, 2026-12-08) does not settle it: the candidates and
+         the next window to read are in plans/2026-12-08-patch-check.md Q3.
        - Spells at +11 ("modify effect values", sources.md) are item 19's.
        - Not changed, tier-related: `itemDelevel.ts TIER_BAR` comment "at the cap `Tier: 10/10`" (a
          `Tier: 11/11` bar is not read for a fraction anyway); `D4_DROP_TIER`/extraction tiers in
