@@ -6,7 +6,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { factionWays, repeatsToMax, repeatsWords, waySortValue, type WayKillIn, type WayQuestIn } from '../src/shared/factionWays'
 import { sortByColumn } from '../src/shared/tableSort'
-import { killPlanFactions, plannerAfter, plannerAfterWords, plannerPicks, plannerSides, plannerToMax } from '../src/shared/factionPlanner'
+import { graphTurnIn, killPlanFactions, plannerAfter, plannerAfterWords, plannerItems, plannerPicks, plannerSideFor, plannerSides, plannerToMax, refTurnIn } from '../src/shared/factionPlanner'
+import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 
 const BAT: WayQuestIn = {
   name: 'Bat Wings',
@@ -84,6 +85,8 @@ const ROWS = [
 test("the quest planner: the owner's Bat Wing to max, and every faction after the run (capped, floored)", () => {
   const sides = plannerSides(BAT.hits.map((h) => ({ faction: h.name, up: h.up, amount: h.amount })), ROWS)
   assert.deepEqual(plannerPicks(sides).map((s) => s.faction), ['Keepers of the Art', 'King Tearis Thex'])
+  assert.equal(plannerSideFor(sides, 'king tearis thex')?.faction, 'King Tearis Thex')
+  assert.equal(plannerSideFor(sides, 'Somebody Else')?.faction, 'Keepers of the Art')
   assert.equal(plannerToMax(sides[0]), 412)
   assert.equal(plannerToMax(sides[1]), 0)
   const after = plannerAfter(sides, 412)
@@ -138,4 +141,18 @@ test('the Ways table sorts by a clicked header; an unknown repeat count or chang
   const byPer = sortByColumn(ways, { key: 'per', dir: 'desc' }, waySortValue, (w) => w.name)
   assert.deepEqual(byPer.map((w) => w.name), ['A one-time errand', 'Three items', 'Bat Wings', "a Teir'Dal infiltrator", 'Says nothing'])
   assert.equal(waySortValue(ways[1]!, 'also'), 2)
+})
+
+test("the quest planner plans the clicked line's step: Xelha's Bone Chips hand-in, not her Spiderling Silk one", () => {
+  const hand = (item: string, count: number, dismal: number): QuestGraphNode =>
+    ({ key: item, kind: 'hand', npc: 'Xelha Nevagon', gives: [{ item, count }], factions: [{ faction: 'Dismal Rage', up: true, amount: dismal }, { faction: 'Knights of Truth', up: false, amount: -1 }] }) as unknown as QuestGraphNode
+  const nodes = [hand('Spiderling Silk', 4, 10), hand('Bone Chips', 4, 5), { key: 'k', kind: 'kill' } as unknown as QuestGraphNode]
+  const picked = graphTurnIn(nodes, 'Dismal Rage', ['Bone Chips'])
+  assert.deepEqual(picked?.gives, [{ item: 'Bone Chips', count: 4 }])
+  assert.equal(picked?.factions[0]?.amount, 5)
+  assert.deepEqual(graphTurnIn(nodes, 'dismal rage')?.gives, [{ item: 'Spiderling Silk', count: 4 }])
+  assert.equal(graphTurnIn(nodes, 'Knights of Truth'), undefined)
+  assert.deepEqual(plannerItems(picked?.gives ?? [], 200), [{ item: 'Bone Chips', count: 800 }])
+  const line = refTurnIn({ giver: 'Xelha Nevagon', items: ['Bone Chips'], itemCount: 4, hits: [{ name: 'Dismal Rage', up: true, amount: 5 }] })
+  assert.deepEqual(line, { npc: 'Xelha Nevagon', gives: [{ item: 'Bone Chips', count: 4 }], factions: [{ faction: 'Dismal Rage', up: true, amount: 5 }] })
 })

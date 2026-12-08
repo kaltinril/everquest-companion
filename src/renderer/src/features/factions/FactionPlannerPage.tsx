@@ -12,10 +12,10 @@
 import { type JSX, useCallback, useMemo } from 'react'
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { byPage, graphTurnIn, killPlanFactions, plannerItems, plannerSides, refTurnIn, type PlannerTarget, type PlanTurnIn } from '@shared/factionPlanner'
+import { byPage, graphTurnIn, killPlanFactions, plannerItems, plannerSideFor, plannerSides, refTurnIn, type PlannerTarget, type PlanSide, type PlanTurnIn } from '@shared/factionPlanner'
 import { factionKillRows } from '@shared/factionKills'
 import { factionNameKey } from '@shared/outputs/factions'
-import { questLoggedHits, toMaxCostWords, toMaxPerNote } from '@shared/quests/questFactionToMax'
+import { questLoggedHits, toMaxCostWords, toMaxPerNote, type ToMaxInput } from '@shared/quests/questFactionToMax'
 import { questCountKey } from '@shared/quests/questEvidence'
 import { questConWhen } from '@shared/quests/questFactionCon'
 import { killIndex, killsFor, type KillsSnap } from '@shared/kills'
@@ -33,7 +33,7 @@ import { useRouteGraph } from '../quests/questGraphHooks'
 import { useQuestTabProgress } from '../quests/questProgressSeam'
 import { boughtOf, heldOf } from '../quests/QuestToMaxBox'
 import FactionPlannerCard from './FactionPlannerCard'
-import { factionWorkIndex } from './factionQuests'
+import { factionWorkIndex, type FactionQuestRef } from './factionQuests'
 import type { FactionRowVm } from './useFactionRows'
 import { killsOf, type RaiseContext } from './useFactionKills'
 
@@ -105,11 +105,16 @@ function BuyBox({ turnIn, count, evidence }: { turnIn: PlanTurnIn; count: number
   )
 }
 
-/** The Factions tab's quest line for the clicked quest, when the graph has no step for the faction. */
-function refTurnInOf(target: PlannerTarget): PlanTurnIn | undefined {
-  const raise = factionWorkIndex().get(factionNameKey(target.faction))?.raise
-  const ref = byPage(raise, target.page)
-  return ref === undefined ? undefined : refTurnIn(ref)
+/** The Factions tab's quest line for the clicked quest (the Ways line's own row). */
+function refOf(target: PlannerTarget): FactionQuestRef | undefined {
+  return byPage(factionWorkIndex().get(factionNameKey(target.faction))?.raise, target.page)
+}
+
+/** Where the clicked faction's change per turn-in comes from (the logged hit or the page's); '' when none is known. */
+function perNote(sides: readonly PlanSide[], faction: string, logged: ToMaxInput['logged']): string {
+  const side = plannerSideFor(sides, faction)
+  if (side?.each === undefined) return ''
+  return toMaxPerNote({ per: side.each, perFrom: side.fromLog === true ? 'log' : 'page', ...(logged === undefined ? {} : { loggedAt: logged.ts }) }, questConWhen)
 }
 
 function QuestPlanner({ target, rows, doors }: Omit<PlannerPageProps, 'onClose' | 'raise'>): JSX.Element {
@@ -120,12 +125,13 @@ function QuestPlanner({ target, rows, doors }: Omit<PlannerPageProps, 'onClose' 
   const route = useMemo(() => ({ kind: 'quest' as const, page: target.page }), [target.page])
   const rg = useRouteGraph(route, data, prog, pageState)
   const quest = data.byPage.get(target.page)
-  const turnIn = (rg === null ? undefined : graphTurnIn(rg.graph.nodes, target.faction)) ?? refTurnInOf(target)
+  const ref = refOf(target)
+  // the graph's step for the clicked line's items, else the line itself
+  const turnIn = (rg === null ? undefined : graphTurnIn(rg.graph.nodes, target.faction, ref?.items)) ?? (ref === undefined ? undefined : refTurnIn(ref))
   if (data.loading) return <CircularProgress size={20} />
   const logged = turnIn === undefined ? undefined : questLoggedHits(prog.evidence.handIns, turnIn, questCountKey)
   const sides = turnIn === undefined ? [] : plannerSides(turnIn.factions, rows, logged)
-  const picked = sides.find((s) => s.up && s.each !== undefined)
-  const note = picked === undefined ? '' : toMaxPerNote({ per: picked.each ?? 0, perFrom: picked.fromLog === true ? 'log' : 'page', ...(logged === undefined ? {} : { loggedAt: logged.ts }) }, questConWhen)
+  const note = perNote(sides, target.faction, logged)
   return (
     <>
       {turnIn === undefined ? (

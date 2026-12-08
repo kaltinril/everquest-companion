@@ -10,6 +10,11 @@
  * Dismal Rage Kindly need, naming Xelha with "~100 to Kindly"; and a click there opens Xelha's quest page. Which
  * pages repeat, the ranking and the count are unit-tested (tests/questRepeat.test.mts, factionRepeatRank.test.mts).
  *
+ * THE FACTION PLANNER (Malkil's idea, owner 2026-12-07), wiring only: the opened row's "Ways to max" list names Xelha;
+ * a click on it opens the planner page over the list (crumbs, the turn-in card with a count, the Quests tab's own
+ * quest page for Xelha below it), and its Back returns to the list with Dismal Rage still open. The list's order and
+ * the card's numbers are unit-tested (tests/factionPlanner.test.mts).
+ *
  * Run: `npm run test:e2e -- faction-repeat`. Set `EQ_E2E_SHOTS=<folder>` for screenshots; nothing asserts on them.
  */
 import { copyFileSync, utimesSync, writeFileSync } from 'node:fs'
@@ -97,7 +102,42 @@ async function stepFactionsTab(page: Page): Promise<void> {
   // the table's header is sticky: bring Xelha's line to the middle and take the window
   await page.evaluate((list) => document.querySelector(`${list} [data-testid="factions-quest"]`)?.scrollIntoView({ block: 'center' }), RAISE_LIST)
   await shoot(page, 'factions-dismal-rage')
+  await stepPlanner(page, id ?? '')
   await page.fill(SEARCH, '')
+}
+
+const WAY_XELHA = `[data-testid="factions-ways"] [data-testid="factions-way"][data-page="${XELHA}"]`
+
+/** The Ways list names Xelha; its name opens the planner; Back returns to the list with the row still open. */
+async function stepPlanner(page: Page, rowId: string): Promise<void> {
+  // Dismal Rage has kills with fewer repeats than Xelha's 400: the best 10 may not reach it, so show them all
+  await page.waitForSelector('[data-testid="factions-ways-table"]', { timeout: 30_000 })
+  if ((await page.$('[data-testid="factions-ways-all"]')) !== null) await page.click('[data-testid="factions-ways-all"]')
+  const listed = await settle(() => page.evaluate((sel) => document.querySelector(sel) !== null, WAY_XELHA), (x) => x, { timeoutMs: 30_000 })
+  if (!check("the opened row's Ways to max list names Assist the Great Xelha", listed)) return
+  await page.click(`${WAY_XELHA} [role="button"]`)
+  const planner = await settle(
+    () =>
+      page.evaluate(() => ({
+        crumb: document.querySelector('[data-testid="planner-crumb-name"]')?.textContent ?? '',
+        count: document.querySelector('[data-testid="planner-count"]')?.textContent ?? '',
+        quest: document.querySelector('[data-testid="quest-page-host"] [data-testid="quests-page"]')?.getAttribute('data-page') ?? '',
+        listShown: (document.querySelector('[data-testid="factions-list"]') as HTMLElement | null)?.offsetParent !== null
+      })),
+    (x) => x.quest !== '' && x.count !== '',
+    { timeoutMs: 30_000 }
+  )
+  check('a click on it opens the Faction Planner for Xelha, over the list', planner.crumb === XELHA && !planner.listShown, JSON.stringify(planner))
+  check("the planner card counts turn-ins, and below it is the Quests tab's quest page for Xelha", /^[\d,]+$/.test(planner.count) && planner.quest === XELHA, JSON.stringify(planner))
+  await page.mouse.move(0, 0)
+  await shoot(page, 'faction-planner-xelha', '[data-testid="planner-page"]')
+  await page.click('[data-testid="planner-back"]')
+  const back = await settle(
+    () => page.evaluate((id) => ({ gone: document.querySelector('[data-testid="planner-page"]') === null, open: document.querySelector(`[data-testid="${id}"]`)?.getAttribute('data-open') ?? '' }), rowId),
+    (x) => x.gone,
+    { timeoutMs: 15_000 }
+  )
+  check('Back returns to the Factions list with Dismal Rage still open', back.gone && back.open === 'true', JSON.stringify(back))
 }
 
 /** The pointer under the panel's Dismal Rage need (Heretics and Bloodsabers have their own above it). */

@@ -81,6 +81,12 @@ export function plannerPicks(sides: readonly PlanSide[]): PlanSide[] {
   return sides.filter((s) => s.up)
 }
 
+/** The raise of `faction` (matched past spelling) with a known change, else the first raise with one. */
+export function plannerSideFor(sides: readonly PlanSide[], faction: string): PlanSide | undefined {
+  const known = sides.filter((s) => s.up && s.each !== undefined)
+  return known.find((s) => sameFaction(s.faction, faction)) ?? known[0]
+}
+
 /** Turn-ins or kills to take `side` to its max; 0 at max; undefined when its standing or change is unknown. */
 export function plannerToMax(side: PlanSide | undefined): number | undefined {
   if (side?.row === undefined) return undefined
@@ -135,10 +141,13 @@ export interface PlanTurnIn {
 const planFactions = (fs: readonly { faction: string; up: boolean; amount?: number }[]): PlanFaction[] =>
   fs.map((f) => ({ faction: f.faction, up: f.up, ...(f.amount === undefined ? {} : { amount: f.amount }) }))
 
-/** The quest graph's first hand-in step that raises `faction` (matched past spelling) and takes items: the step the
- *  Quests tab's To max box counts. Undefined when no step does. */
-export function graphTurnIn(nodes: readonly QuestGraphNode[], faction: string): PlanTurnIn | undefined {
-  const n = nodes.find((x) => x.kind === 'hand' && (x.gives?.length ?? 0) > 0 && x.factions?.some((f) => f.up && sameFaction(f.faction, faction)) === true)
+/** The quest graph's hand-in step that raises `faction` (matched past spelling) and takes items: the one taking an
+ *  item of `prefer` (the clicked Ways line's turn-in: Xelha's Bone Chips step, not her Spiderling Silk one), else the
+ *  first. The step the Quests tab's To max box counts. Undefined when no step does. */
+export function graphTurnIn(nodes: readonly QuestGraphNode[], faction: string, prefer: readonly string[] = []): PlanTurnIn | undefined {
+  const raising = nodes.filter((x) => x.kind === 'hand' && (x.gives?.length ?? 0) > 0 && x.factions?.some((f) => f.up && sameFaction(f.faction, faction)) === true)
+  const want = new Set(prefer.map((i) => i.toLowerCase()))
+  const n = raising.find((x) => x.gives?.some((g) => want.has(g.item.toLowerCase())) === true) ?? raising[0]
   if (n === undefined) return undefined
   return { ...(n.npc === undefined ? {} : { npc: n.npc }), gives: n.gives ?? [], factions: planFactions(n.factions ?? []) }
 }
