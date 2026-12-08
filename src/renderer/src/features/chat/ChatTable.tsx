@@ -157,6 +157,13 @@ const BAND_SX = {
 
 const HM = { hour: '2-digit', minute: '2-digit', hour12: false } as const
 
+const GAP_RULES_SX = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 1,
+  '&::before, &::after': { content: '""', width: 28, borderTop: '1px solid currentColor', opacity: 0.6 }
+} as const
+
 /** "— 45 min gap —" between two rows further apart than the gap setting (owner, 2026-12-07, the grouping mockup),
  *  with the two times; the same row height as a message, so the windowing stays fixed-height. */
 function GapBand({ gap, from, to }: { gap: number; from: number; to: number }): JSX.Element {
@@ -165,7 +172,10 @@ function GapBand({ gap, from, to }: { gap: number; from: number; to: number }): 
   return (
     <TableRow data-testid="chat-gap-band" sx={BAND_SX}>
       <TableCell colSpan={4}>
-        — {gapLabel(gap)} gap —
+        {/* the mockup's "— 45 min gap —", its dashes drawn as rules (no em dash in copy: copyNoEmDash) */}
+        <Box component="span" sx={GAP_RULES_SX}>
+          {gapLabel(gap)} gap
+        </Box>
         <Box component="span" sx={{ color: 'text.secondary', fontWeight: 400, ml: 1, fontSize: '0.85em' }}>
           {ends}
         </Box>
