@@ -278,6 +278,7 @@ no code reads or advises listing items. So none of these facts has a place that 
   reading (a ceiling over ten; DMG and Backstab rounding) would take back to the page's own, and the
   window names those numbers. Every other gap is a difference again.
 - **Q6. Higher-spell upgrades in the mote ranking.** The Spell upgrades tab now lists, from launch, spells above your level that an upgrade makes usable now, in their own section, cheapest first. The tab's main table ranks the next tier of spells you hold by how much of its own damage or healing it adds per mote; unlocking a spell has no such figure, so it is not mixed into that ranking. Keep it a separate list, or should unlock-now upgrades be ranked against ordinary upgrades (which needs a new scoring rule, for example a fixed bonus for a new spell, or its damage per mote against the spell it would replace)?
+  **Decided (owner, relayed 2026-12-08: "go with your recommendation"):** keep the separate list; there is no honest shared score.
 
 - **C1 (2026-12-08, collections): show a page or book as complete on the Collections tab?** The log
   now files `You have completed the collection page|book <title>.` (and the chapter line, which the tab
@@ -289,6 +290,7 @@ no code reads or advises listing items. So none of these facts has a place that 
   is done when every item on it is held or the line names it (needs the first logged line to see
   whether `%1` is the title or the achievement's name); (c) wait for the first logged line, then
   decide. Default if no answer: (c).
+  **Decided (owner, relayed 2026-12-08: "count the achievements when they don't have the items"):** a page is complete when its achievement is (the export's `C` or the log's page line, which prints the title); its pieces read In collection. Built on `eqstr-pet-limit-1208`. Book done state not built.
 ## Client files (2026-12-08)
 
 The patched client files on the owner's install (`spells_us.txt`, `dbstr_us.txt`, `spells_us_str.txt`,
@@ -366,3 +368,9 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   - Not seen yet: pet limit, Arte, Auction House, blocked-with-rank, rank XI casts, spell-suffixed deaths
     (2 death lines, both old shape), aliases, `Insufficient` lines.
 - 2026-12-08: C1 answered by the owner (relayed): a page reads complete from its achievement (the export's `C` or the log's page line) and its pieces "In collection", BUILT on `eqstr-pet-limit-1208`; the 10:33 achievements export lists every page achievement (`C Collections: Indicolite Armor`). Epic pages read from the export by their own name (`Collections: Bard Epic`); their log line waits to be seen.
+- 2026-12-08, the owner's answers on collections (relayed): taking an item out of the collection window prints
+  no message ("no no message gets printed"), so a piece taken out keeps reading In collection plus its new
+  place; the inventory export has no Collections location (collected pieces vanish from it, Rune Etched
+  confirmed); pieces are moved in by hand from bags, bank, hoard and equipment. The Loot window has a new
+  auto-collect checkbox (beside Auto-loot, Auto-stack, Auto-depot, Always depot, Auto-show); the owner's is OFF,
+  so no auto-collect line is expected from his log until he turns it on.
