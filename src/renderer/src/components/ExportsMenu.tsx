@@ -14,9 +14,13 @@
 // Owner, 2026-12-07: "what about /alt list and /pet inventory check and any others we use?" Those write no file, so main's
 // list does not know them: the second group is assembled here from the renderer modules that keep each answer's time
 // (shared/outputs/logCommands.ts says which, and the words). No dot for them.
+//
+// Owner, 2026-12-07: "it would be nice to have 2 macro's the users can add in ... Then they can just click those buttons
+// and it will do the 4-5 commands each". Under the rows, "Add as in-game buttons" opens the Macros tab with the two
+// built-in macros (shared/macros/builtIns.ts) offered for this character's buttons; that tab's Review and send writes them.
 
 import { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Badge, Box, FormControlLabel, Menu, Switch, Tooltip, Typography } from '@mui/material'
+import { Badge, Box, Button, FormControlLabel, Menu, Switch, Tooltip, Typography } from '@mui/material'
 import TerminalIcon from '@mui/icons-material/Terminal'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import type { LevelingSnap, LootSnap, ProgressionSnap } from '@shared/types'
@@ -26,6 +30,7 @@ import { acquiredFromCrafting, INVENTORY_EXPORT_WINDOWS, lootedSinceExport } fro
 import { exportsDotKey, exportsDotShown, exportsSummary, readExportKinds } from '@shared/outputs/exportsSummary'
 import { friendsListingAt, LOG_COMMANDS, logCommandAge, newestSelfWhoAt, type LogCommandId, type LogSeen } from '@shared/outputs/logCommands'
 import { CRAFTING_MODULE, type CraftingSnap } from '@shared/crafting'
+import { BUILT_IN_MACROS } from '@shared/macros/builtIns'
 import { useModule } from '../lib/useModule'
 import { formatAge } from '../lib/formatDate'
 import { CopyButton } from '../features/combat/CopyButton'
@@ -36,6 +41,7 @@ import { useBoolPref } from '../features/combat/useCombatPrefs'
 import { useKeptPetGear } from '../features/pets/usePets'
 import { useWhoLast } from '../features/overview/FriendsOnline'
 import { useComboIntervals } from '../features/profiles/ClassComboData'
+import { parkBuiltInsAsk } from '../features/macros/builtInsAsk'
 
 const NO_LOOT: LootSnap = []
 
@@ -126,6 +132,36 @@ function useLogSeen(): Record<LogCommandId, LogSeen> {
   }
 }
 
+const [EXPORT_MACRO, LOG_MACRO] = BUILT_IN_MACROS
+const BUTTONS_TIP = `Opens the Macros tab on this character's newest loadout with two macros to put on its buttons: ${EXPORT_MACRO.name} types the four exports above (open ${INVENTORY_EXPORT_WINDOWS} first), ${LOG_MACRO.name} the five log commands, a second apart. Review and send there writes them to the game file, keeping a copy of it first. The game must be closed to send; log in after and they are on your buttons.`
+
+/**
+ * "Add as in-game buttons" (owner, 2026-12-07: "it would be nice to have 2 macro's the users can add in ... Then they can
+ * just click those buttons and it will do the 4-5 commands each"): parks the ask for the Macros tab (its builtInsAsk.ts)
+ * and opens it there. The tab's own placing and Review and send do the rest; nothing is written from here.
+ */
+function AddButtons({ onOpenMacros, onDone }: { onOpenMacros: () => void; onDone: () => void }): JSX.Element {
+  const who = useModule<CharacterSnap>('character')?.character ?? null
+  return (
+    <Box sx={{ px: 2, pt: 1 }}>
+      <Tooltip title={BUTTONS_TIP}>
+        <Button
+          size="small"
+          variant="outlined"
+          data-testid="exports-add-buttons"
+          onClick={() => {
+            parkBuiltInsAsk({ character: who?.name ?? null, server: who?.server ?? null })
+            onDone()
+            onOpenMacros()
+          }}
+        >
+          Add as in-game buttons
+        </Button>
+      </Tooltip>
+    </Box>
+  )
+}
+
 function ExportRow({ id, command, why, age, extra }: { id: string; command: string; why: string; age: string; extra?: readonly string[] }): JSX.Element {
   return (
     <Box data-testid={`exports-row-${id}`} sx={{ px: 2, py: 0.75, minWidth: 340, maxWidth: 460 }}>
@@ -150,7 +186,7 @@ function ExportRow({ id, command, why, age, extra }: { id: string; command: stri
   )
 }
 
-export default function ExportsMenu(): JSX.Element {
+export default function ExportsMenu({ onOpenMacros }: { onOpenMacros?: () => void }): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
   const statuses = useOutputStatuses()
@@ -226,6 +262,7 @@ export default function ExportsMenu(): JSX.Element {
         {LOG_COMMANDS.map((c) => (
           <ExportRow key={c.id} id={c.id} command={c.command} why={c.why} age={logCommandAge(seen[c.id], (ms) => formatAge(ms))} />
         ))}
+        {onOpenMacros !== undefined && <AddButtons onOpenMacros={onOpenMacros} onDone={() => setAnchor(null)} />}
         <DotSwitch {...dot} />
       </Menu>
     </Box>

@@ -34,6 +34,13 @@ export function newestLoadout<T extends CharacterFile & { mtimeMs: number }>(gro
   return group.loadouts.reduce((best, file) => (file.mtimeMs > best.mtimeMs ? file : best))
 }
 
+/** The file of the character the log names, on its newest loadout; null when the game folder has none for it. */
+export function characterLoadout<T extends CharacterFile & { mtimeMs: number }>(files: readonly T[], character: string, server: string): T | null {
+  const key = `${character}_${server}`.toLowerCase()
+  const group = groupCharacters(files).find((g) => g.key === key)
+  return group === undefined ? null : newestLoadout(group)
+}
+
 export const LOADOUT_LABEL_MAX = 24
 
 /** The name the player gave a loadout, or '' when it has none. */

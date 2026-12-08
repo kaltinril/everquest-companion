@@ -231,6 +231,8 @@ export interface TitleBarProps {
   onOpenPicker?: () => void
   /** The loot-to-the-wiki item was clicked: open its Preferences section. */
   onOpenLootPrefs: () => void
+  /** The Exports menu's "Add as in-game buttons": open the Macros tab. */
+  onOpenMacros?: () => void
 }
 
 export default function TitleBar({
@@ -239,7 +241,8 @@ export default function TitleBar({
   characters,
   onSelectCharacter,
   onOpenPicker,
-  onOpenLootPrefs
+  onOpenLootPrefs,
+  onOpenMacros
 }: TitleBarProps): JSX.Element {
   const [maximized, setMaximized] = useState(false)
   // Per-kind overlay open-state (Task #52; kinds in Task #54/#59): reflected on the compact
@@ -316,7 +319,7 @@ export default function TitleBar({
 
       {/* The /outputfile commands the app reads, with a dot when the inventory export is stale (owner, 2026-12-06:
           "maybe a button to some sort of 'extraction commands' up top?"). */}
-      <ExportsMenu />
+      <ExportsMenu onOpenMacros={onOpenMacros} />
 
       <OverlayMenu overlayState={overlayState} />
 

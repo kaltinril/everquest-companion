@@ -587,6 +587,7 @@ export default function App(): JSX.Element {
         onSelectCharacter={(logPath) => void selectCharacter(logPath, onCharacterSwitched)}
         onOpenPicker={() => void window.eq.listCharacters().then(setCharacters)}
         onOpenLootPrefs={() => prefsRouting.openSection('drop-obs')}
+        onOpenMacros={() => routing.openViewBack('macros')}
       />
 
       {/* Everything below the bar: nav drawer + main content, side by side. The engine's launch

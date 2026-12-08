@@ -7,6 +7,10 @@
  * button, the inventory one "not yet run". Then an export is written and a quest item looted after it: the dot comes
  * back with a hover naming the item, and the Plane of Sky tab counts the item (from the log, until the next export).
  * The menu's switch turns the dot off and on again (the per-character ignore). The words are tests/exportsSummary.test.mts; the count, tests/heldExportOnly.test.mts.
+ * Last, "Add as in-game buttons" (owner, 2026-12-07: "2 macro's the users can add in"): it opens the Macros tab on the
+ * character's loadout with the two built-in macros offered, puts them on the first free buttons, and Review and send
+ * lists both. Nothing is sent (the send refuses while any EverQuest runs on this PC); the macros are
+ * tests/macroBuiltIns.test.mts.
  *
  * Run: `npm run test:e2e -- exports-menu`.
  */
@@ -14,6 +18,7 @@ import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, writeInventoryItems } from './logFixture.mjs'
+import { writeCharacterFile } from './spellSetsFixture.mjs'
 
 const NAV_OVERVIEW = '[data-testid="nav-overview"]'
 const BUTTON = '[data-testid="exports-button"]'
@@ -28,6 +33,27 @@ const dotShown = (page: Page): Promise<boolean> =>
 
 const rowText = (page: Page, kind: string): Promise<string> =>
   page.evaluate((k) => document.querySelector(`[data-testid="exports-row-${k}"]`)?.textContent ?? '', kind)
+
+/** "Add as in-game buttons": the Macros tab, this character's loadout, the two built-ins offered there. Sends nothing. */
+async function addAsButtons(page: Page, installDir: string): Promise<void> {
+  writeCharacterFile(installDir)
+  await page.click(BUTTON)
+  await page.waitForSelector('[data-testid="exports-add-buttons"]', { timeout: 15_000 })
+  await page.click('[data-testid="exports-add-buttons"]')
+  const offer = await page.waitForSelector('[data-testid="macro-built-ins-status"]', { timeout: 30_000 }).then(
+    (el) => el.textContent(),
+    () => null
+  )
+  check('Add as in-game buttons opens the Macros tab with both built-ins offered on the first free buttons (the file has Assist on page 2, button 1)', offer?.includes('Export Inv on page 2, button 2') === true && offer.includes('Pet & AA on page 2, button 3'), offer ?? 'no offer')
+  await page.click('[data-testid="macro-built-ins-put"]')
+  check('…Put on first free buttons puts them there', await settle(() => page.evaluate(() => document.querySelector('[data-testid="macro-game-status"]')?.textContent ?? ''), (t) => t.startsWith('2 changes'), { timeoutMs: 15_000 }).then((t) => t.startsWith('2 changes')))
+  await page.click('[data-testid="macro-file-send"]')
+  const review = await settle(() => page.evaluate(() => Array.from(document.querySelectorAll('[data-testid="macro-diff-row"]'), (r) => r.textContent ?? '')), (rows) => rows.length >= 2, { timeoutMs: 15_000 })
+  check('…and Review and send lists both, new', review.length === 2 && review[0].includes('Export Inv') && review[1].includes('Pet & AA') && review.every((r) => r.includes('new')), review.join(' | '))
+  await page.click('[data-testid="macro-send-cancel"]')
+  await page.click('[data-testid="macros-tab-library"]')
+  check('the Library lists them under Built-in, now in the library', await settle(() => page.evaluate(() => document.querySelector('[data-testid="macro-built-in-add-export-inv"]')?.textContent ?? ''), (t) => t === 'Open', { timeoutMs: 15_000 }).then((t) => t === 'Open'))
+}
 
 async function main(): Promise<void> {
   buildIfStale()
@@ -64,6 +90,7 @@ async function main(): Promise<void> {
     await page.click('[data-testid="exports-dot-switch"] input')
     await page.keyboard.press('Escape')
     check('…and back on', await settle(() => dotShown(page as Page), (v) => v, { timeoutMs: 15_000 }))
+    await addAsButtons(page, launched.log.installDir)
     if (failures.length) await dumpArtifacts(page, 'exports-menu-FAIL')
   } finally {
     await launched.close()

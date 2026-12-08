@@ -14,6 +14,7 @@ import { FIRST_EDITABLE_PAGE } from '@shared/macros/limits'
 import { assignSlot, chosenSet } from '@shared/macros/sets'
 import { characterFileKey } from '@shared/macros/socials'
 import type { CharacterFileMacros, GameFilesReason, MacroSet } from '@shared/macros/types'
+import { BuiltInsOffer } from './BuiltIns'
 import { ButtonGrid } from './ButtonGrid'
 import { ButtonPanel } from './ButtonPanel'
 import { SelectToggle, SelectionBar, useSelection } from './ButtonSelection'
@@ -51,6 +52,13 @@ interface CharactersProps {
   /** A library macro waiting to be put on a button ("Put on a button..." in the Library). */
   placing: string | null
   onPlaced: () => void
+  /** Stop placing: the macros still waiting stay in the library. */
+  onPlaceCancel: () => void
+  /** The built-ins are offered over the buttons ("Add as in-game buttons" in the Exports menu). */
+  offer: boolean
+  onOfferClose: () => void
+  /** Put these library macros on buttons the player clicks, one after another. */
+  onPlaceAll: (ids: string[]) => void
 }
 
 /** Why there is no character to show: still reading, no folder, or a folder with no character file. */
@@ -121,7 +129,8 @@ function panelHint(selecting: boolean, none: boolean): string {
 }
 
 /** One character: its pages, the page's buttons, the picked button beside them, and the game bar. */
-function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing, onPlaced, hotbars, onHotbars }: DetailProps): JSX.Element {
+function CharacterDetail(props: DetailProps): JSX.Element {
+  const { store, game, file, files, set, spot, onSpot, placing, onPlaced, onPlaceCancel, hotbars, onHotbars } = props
   const writer = useGameWriter(file.file, game.reload)
   /** The macro New just made on a button: its name box takes the focus once. */
   const [fresh, setFresh] = useState<string | null>(null)
@@ -182,12 +191,13 @@ function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing,
           </PageRow>
           {hotbars && <HotbarsView file={file} onGo={go} />}
           {selection.on && <SelectionBar store={store} file={file} files={files} set={set} page={page} selection={selection} selected={selected} />}
+          {props.offer && toPlace === null && <BuiltInsOffer store={store} file={file} set={set} onPlaceAll={props.onPlaceAll} onGo={go} onClose={props.onOfferClose} />}
           {toPlace !== null && (
             <Alert
               severity="info"
               data-testid="macro-placing"
               action={
-                <Button color="inherit" size="small" onClick={onPlaced} data-testid="macro-placing-cancel">
+                <Button color="inherit" size="small" onClick={onPlaceCancel} data-testid="macro-placing-cancel">
                   Cancel
                 </Button>
               }
