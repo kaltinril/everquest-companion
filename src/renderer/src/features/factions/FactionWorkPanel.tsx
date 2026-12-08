@@ -23,6 +23,7 @@ import { type JSX, useMemo, useState } from 'react'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { HeldCounts } from '@shared/types'
 import type { ZoneShort } from '@shared/maps'
+import type { PlannerTarget } from '@shared/factionPlanner'
 import { wikiPageUrl } from '@shared/wiki'
 import { zoneShortName, zoneShortNameFromCatalog } from '@shared/zones'
 import Tooltip from '../../lib/Tooltip'
@@ -56,6 +57,8 @@ export interface WorkPanelLinks extends ReceiptLinks {
   wished?: ReadonlySet<string>
   /** the favorite quests and their toggle; absent = no stars (a reader with no store) */
   favorites?: QuestFavorites
+  /** open the Faction Planner on a quest or mob of the Ways list (FactionWaysList.tsx); absent = plain names */
+  onPlan?: (t: PlannerTarget) => void
 }
 
 /**
