@@ -127,7 +127,7 @@ test('X to XI takes the Kunark raid ingredient: no mote price on the step', () =
     assert.equal(ladder[11].motesTotal, 1023, 'the motes to stand at X, not a price for XI')
     assert.equal(spellbookLadder(BOLT)[11].raidIngredient, true)
     // The tier table prints gear's words in the motes cell (SpellUpgradePanel).
-    assert.equal(RAID_ITEM_TIER_TEXT, 'needs the Kunark raid ingredient')
+    assert.equal(RAID_ITEM_TIER_TEXT, 'needs a Beyond Potential Mote (Kunark raids)')
     // A per-mote ranking cannot price it: no next tier for a line at X.
     assert.equal(nextTierReturn(ladder, 10, (r) => r.damage ?? 0), null)
     const plan = buildUpgradePlan([BOLT], held({ Bolt: 10 }))

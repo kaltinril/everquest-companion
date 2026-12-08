@@ -8255,6 +8255,7 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   it already has equipped and declined <item>.` for each it will not wear. His newest check came from a
   level 5 undead pet and lacks what his air pet would wear; the age chip cannot tell. Open owner
   question (plan, "Malkil audit"): a chip when a different kind of pet was summoned since the check.
+- **A weapon's Backstab counts for the water pet only above its fist** (2026-12-08, MEASURED.md "Water pet backstab"): `petBackstab` (Rogue in the pair, 0.15 a main-hand swing) and `PetScoreContext.backstab` (rate over every picked pet, fist the backstabbers'); `roundHit` adds rate x 8 x (main-hand Backstab - fist). The bare pet's own backstab stays out (it is in every set alike), so the bare round and the proc base do not move. The weapon half is the Pet Guide's word, not seen in a log.
 - **What the score leaves out, measured on Malkil's pets** (MEASURED.md "Malkil's pets"): class skills
   (water backstab 15 to 21% of its damage, earth kick 8 to 14%, air monk strikes 4.5%), the pet's
   spells (0 to 13% by kind; mana stays at weight 0), procs and damage shields. Magician pets cleave

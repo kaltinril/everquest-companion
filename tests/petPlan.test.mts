@@ -6,13 +6,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { GearRow } from '../src/shared/planner/gear'
 import { damageValue, itemValue, PET_WEIGHTS, tankValue } from '../src/shared/pets/petScore'
-import { petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTable, petTableRows, type PetCandidate } from '../src/shared/pets/petPlan'
+import { currentPicks, petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTable, petTableRows, type PetCandidate, type PetWornRow } from '../src/shared/pets/petPlan'
 import { ownedProcGems, procOfCopy, procSwapsFor, socketedProcGems } from '../src/shared/pets/petProcs'
 import { procWorthOf } from '../src/shared/pets/petProcWorth'
 import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
-import { PET_CLEAVE_FROM, PET_CLEAVE_PER_SWING, measuredDualWield, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
+import { PET_BACKSTAB_PER_SWING, PET_CLEAVE_FROM, PET_CLEAVE_PER_SWING, measuredDualWield, petBackstab, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
 import { petCheckStale, PET_CHECK_STALE_MS, petSetup } from '../src/shared/pets/petSetup'
-import { gemsByPlace, procSwaps } from '../src/shared/pets/petPlanView'
+import { gemsByPlace, procSwaps, takeOuts } from '../src/shared/pets/petPlanView'
+import { petWishRows } from '../src/shared/pets/petWish'
 import type { CarryRow } from '../src/shared/carryAll'
 
 function row(name: string, slots: string[], classes: string[], stats: Record<string, number>): GearRow {
@@ -155,6 +156,31 @@ test('BOTH HANDS AT ONCE: the plan trades a two-hander for a better one-hand pai
   assert.deepEqual(picks.map((p) => `${p.slot} ${p.cand.row.name}`), ["PRIMARY Wu's Fist of Mastery", "SECONDARY Wu's Fist of Mastery", 'WAIST Belt of the Four Winds'])
   const two = petPlan({ pool, slots: 2, mode: 'damage', ctx, current })
   assert.deepEqual(two.map((p) => p.cand.row.name), ['Fangol', 'Belt of the Four Winds'], 'with two slots the belt and Fangol beat two fists')
+})
+
+test("PETS DO NOT SHOOT (Malkil, 2026-12-08: Bow of the Underfoot +10 recommended for Range): nothing goes in Range or Ammo, and the slot goes to the next-best item", () => {
+  const BOW = withExtra(row('Bow of the Underfoot', ['RANGE'], ['WAR'], { AC: 20, HP: 80, STR: 30, DEX: 25, ATTACK: 20, DMG: 30, DELAY: 40 }), { skill: 'Archery' })
+  const ARROWS = withExtra(row('Fine Arrows', ['AMMO'], ['WAR'], { STR: 30, AC: 20, DMG: 10 }), { skill: 'Archery' })
+  assert.ok(itemValue(BOW, 'damage', ctx) > itemValue(RED_DRAGONSCALE, 'damage', ctx), "the bow's stats alone outscore the chest")
+  const pool = [FANGOL, BELT, BOW, ARROWS, RED_DRAGONSCALE, RUBICITE_BP].map((r) => cand(r))
+  const damage = petPlan({ pool, slots: 3, mode: 'damage', ctx })
+  assert.deepEqual(damage.map((p) => p.cand.row.name), ['Fangol', 'Belt of the Four Winds', 'Red Dragonscale Armor'], 'the chest takes the slot the bow held')
+  const tank = petPlan({ pool, slots: 3, mode: 'tank', ctx })
+  assert.ok(!tank.some((p) => p.slot === 'RANGE' || p.slot === 'AMMO'), 'Tank never fills Range or Ammo either')
+  assert.ok(tank.some((p) => p.cand.row.name === 'Rubicite Breastplate'))
+  // A bow the pet holds now is not kept: it is a Take out.
+  const onPet: PetCandidate = { ...cand(BOW, 'On pet: Range'), id: 'pet:0', onPet: true }
+  const worn: PetWornRow[] = [{ slotWord: 'Range', slot: 'RANGE', label: 'Bow of the Underfoot', candidate: onPet }]
+  const current = currentPicks(worn, rule, 3)
+  assert.deepEqual(current, [])
+  const picks = petPlan({ pool: [onPet, cand(BELT)], slots: 3, mode: 'damage', ctx, current })
+  assert.deepEqual(takeOuts(picks, worn).map((w) => w.label), ['Bow of the Underfoot'])
+  // The storage table and the wishlist leave out what fits only Range or Ammo.
+  const rows = petTableRows([cand(BOW), cand(ARROWS), cand(BELT)], rule, ctx)
+  assert.deepEqual(filterPetTable(rows, 'ALL', '', true).map((r) => r.cand.row.name), ['Belt of the Four Winds'])
+  assert.deepEqual(filterPetTable(rows, 'RANGE', '', true), [])
+  const wish = petWishRows({ index: [BOW, ARROWS, RED_DRAGONSCALE], owned: [], rule, ctx, mode: 'damage', hidden: () => false })
+  assert.deepEqual(wish.map((w) => w.row.name), ['Red Dragonscale Armor'])
 })
 
 test('a Secondary-only weapon scores nothing alone but still joins a one-hand main hand', () => {
@@ -326,4 +352,31 @@ test('a pet check over a week old is stale (owner, 2026-12-05: "last checked 1 w
   assert.equal(petCheckStale(null, now), false)
   assert.equal(petCheckStale({ ts: now - PET_CHECK_STALE_MS + 1000, items: [] }, now), false)
   assert.equal(petCheckStale({ ts: now - PET_CHECK_STALE_MS - 1000, items: [] }, now), true)
+})
+
+// Serpent's Tooth +10 as items.json scales it: DMG 13 -> 19, Backstab 13 -> 19 (half DMG's rate).
+const SERPENTS_TOOTH = withExtra(row("Serpent's Tooth", ['PRIMARY', 'SECONDARY'], ['WAR', 'ROG'], { DMG: 19, DELAY: 27, BACKSTAB: 19 }), { skill: '1H Piercing' })
+const NO_BACKSTAB = withExtra(row('Plain Dagger', ['PRIMARY', 'SECONDARY'], ['WAR', 'ROG'], { DMG: 19, DELAY: 27 }), { skill: '1H Piercing' })
+
+test("WATER PETS BACKSTAB WITH THE WEAPON'S BACKSTAB: only a Rogue pet, only above its fist, main hand only", () => {
+  assert.equal(petBackstab(petFamily('magWater')), PET_BACKSTAB_PER_SWING, 'water pets are WAR/ROG')
+  for (const id of ['magEarth', 'magAir', 'shm', 'nec'] as const) assert.equal(petBackstab(petFamily(id)), 0, id)
+  // Elemental: Water rank 0 (a level 10 magician): fist 9, so Serpent's Tooth +10's 19 counts 10 above it.
+  const water = petSetup(['magWater'], ['MAG'] as never[], 10, () => 0).ctx
+  assert.deepEqual(water.backstab, { perSwing: PET_BACKSTAB_PER_SWING, fist: 9 })
+  const gain = itemValue(SERPENTS_TOOTH, 'damage', water) - itemValue(NO_BACKSTAB, 'damage', water)
+  assert.ok(Math.abs(gain - PET_BACKSTAB_PER_SWING * 8 * (19 - 9)) < 1e-9, `8 x the excess per backstab, got ${gain}`)
+  // An earth pet (WAR/RNG) never backstabs: the same two daggers score alike.
+  const earth = petSetup(['magEarth'], ['MAG'] as never[], 10, () => 0).ctx
+  assert.equal(earth.backstab, undefined)
+  assert.equal(itemValue(SERPENTS_TOOTH, 'damage', earth), itemValue(NO_BACKSTAB, 'damage', earth))
+  // Greater Conjuration: Water X: fist 42 tops any weapon's Backstab, so it adds nothing.
+  const big = petSetup(['magWater'], ['MAG'] as never[], 50, () => 10).ctx
+  assert.equal(big.backstab?.fist, 42)
+  assert.equal(itemValue(SERPENTS_TOOTH, 'damage', big), itemValue(NO_BACKSTAB, 'damage', big))
+  // In the off hand it adds nothing; water + earth share the rate over both pets, the fist the water pet's.
+  const offOnly = damageValue([{ slot: 'PRIMARY', row: NO_BACKSTAB }, { slot: 'SECONDARY', row: SERPENTS_TOOTH }], water)
+  assert.equal(offOnly, damageValue([{ slot: 'PRIMARY', row: NO_BACKSTAB }, { slot: 'SECONDARY', row: NO_BACKSTAB }], water))
+  const both = petSetup(['magWater', 'magEarth'], ['MAG'] as never[], 10, () => 0).ctx
+  assert.deepEqual(both.backstab, { perSwing: PET_BACKSTAB_PER_SWING / 2, fist: 9 })
 })

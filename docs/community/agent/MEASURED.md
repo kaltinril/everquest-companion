@@ -1570,6 +1570,13 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
 - Malkil's own log (Aug 7 to Dec 5) agrees: his pets cast often and hit little with it. Below,
   "Malkil's pets".
 
+## Water pet backstab and the weapon's Backstab (2026-12-08)
+
+- Pet Guide "Backstab Damage" (cache `scripts/sources/cache/pages/page-50581.wikitext`): a water pet's top backstab is 8 x its backstab damage, its own base weapon damage, or the weapon's Backstab when higher; the guide asks for a re-test since the 2026-10-13 pet overhaul. Patch 2026-09-22: item Backstab scales with upgrades (`scaleBackstab`, +5% a level).
+- Logs, non-critical backstab tops per pet life (summon cast to next, the pet bound by `My leader is`): the owner's Nov 6 water pets: Elemental 72 = 8 x 9, Lesser Summoning IV 120 = 8 x 15 (15.4 floored), Summoning IV 144 = 8 x 18 (the table's 12 x 1.4 = 16.8 would give 134; its slash top 186 against Lesser Summoning IV's 180 also reads fist 18, so Summoning: Water's base damage may be 13, unconfirmed). Malkil's: Conjuration 152 = 8 x 19, Greater Conjuration X 336 = 8 x 42 (Oct 14 to 21) and 368 (Oct 22 on), Greater Conjuration VII 234 before the overhaul. The logs cannot say what these pets held: pet gear was not exported to the log until later, so what these pets held is unknown (owner, 2026-12-08: "we didn't start exporting pet equip until later so it's not valid to assume"). The tops fit 8 x the fist, but whether a weapon's Backstab ever counted is untested.
+- Rate (backstabs and `tries to backstab` per main-hand swing): the owner's three, 0.114, 0.167, 0.135 (1,296 main-hand swings); Malkil's Greater Conjuration pets 0.19 to 0.23. The score uses 0.15 (`PET_BACKSTAB_PER_SWING`): the weapon counts only for low water pets, where the low rate was read.
+- Crits print `(Critical)` on the same line (Kektik 124 against a 72 top) and are left out of every top above.
+
 ## Malkil's pets (2026-12-05, his log Aug 7 to Dec 5: the live log and two archives, about 4.3M lines)
 
 Froglok RNG/WIZ/MAG (and other loadouts); levels several classes at once and reincarnates, so his
@@ -1591,7 +1598,7 @@ spells and mana". Scripts were scratch (Python over the logs, the release `parit
   Call of Flame: ranger spells, the pet being WAR/RNG); air 0.5 (Air Elemental Attack, a stun);
   warder 6.5 (Tainted Breath, Frost Dagger, Drowsy, Sicken, Ice Spear); undead 6.6 (Lifedraw 3.9 a
   minute, mean 104); animation 6.4 (Furor 2.9). The owner's spirit 4.8 (Ice Spear 1.7, mean 181).
-- **Class skills, not in the score:** water pets (WAR/ROG) backstab 0.19 to 0.23 times a main-hand
+- **Class skills, not in the score** (except a weapon's Backstab above the water pet's fist, scored since 2026-12-08, below): water pets (WAR/ROG) backstab 0.19 to 0.23 times a main-hand
   swing at Greater Conjuration, 15 to 21% of their damage; Greater Conjuration Water X backstabs top at
   336 = 8 x 42 (Pet Guide: 8 x the pet's base hit), rank VII at 234. Earth
   pets kick 0.36 and bash 0.37 a main-hand swing (kick 8 to 14% of damage). Air pets (WAR/MNK) kick

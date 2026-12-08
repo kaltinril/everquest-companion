@@ -1,0 +1,66 @@
+# The game client's data files: backups and the patch check
+
+What to do when a game patch changes the client's data files, and where the local backups are.
+Opened 2026-12-08 (the Rulers of Kunark patch), from the owner's word: "we should always be getting a
+backup of this locally too" and, on the client's message table, "if we can get real data from
+eqstr_us.txt why not?".
+
+## The files are never in the repo
+
+`spells_us.txt` and the other client files are Daybreak's and the player's. The app ships no copy
+and reads the player's own install (owner, 2026-11-23: "dont shipt spells_us"; requirements
+`fix-spells-us-column-shift.md`). The app's parse is cached per install in
+`%APPDATA%\everquest-companion-dev\spell-resist-cache.json` (keyed on the file's size and mtime, so
+a patched file re-parses by itself). Nothing in this page changes that: the backups are local only.
+
+## Local backups
+
+`node scripts/community/client-files-snapshot.mjs` copies the client data files, gzipped, into
+`%LOCALAPPDATA%\everquest-companion-client-files\<newest file's local time YYYY-MM-DD_HHMM>\` with a
+`manifest.json` (size, mtime, sha256 per file, the snapshot before it). It takes a snapshot only when
+a file's size or mtime differs from the newest snapshot, so it is cheap to run often:
+`scripts/start_companion.ps1` runs it (`--quiet`) at every dev launch and never fails the launch on
+it. `--list` lists the snapshots. Overrides: `EQ_DIR` (the install), `EQ_CLIENT_SNAPSHOTS` (the
+backup root).
+
+The files: `spells_us.txt`, `spells_us_str.txt`, `dbstr_us.txt`, `eqstr_us.txt`, `eqlsstr_us.txt`,
+`Resources/Collection*.txt`, `Resources/ZoneNames.txt`, `Resources/Faction/*.txt`,
+`Resources/Achievements/*.txt`. About 54 MB raw, a few MB gzipped.
+
+The first snapshot is `2026-12-08_0307` (the Kunark client: spells files of 2026-12-07 17:53,
+`eqstr_us.txt` of 2026-12-08 03:07). Nothing earlier was kept: the 2026-12-08 spell diff below ran
+against the app's saved parse instead.
+
+## The patch check, in order
+
+Run it when the game patches (the install's `spells_us.txt` / `eqstr_us.txt` get a new mtime), and
+before the release after a patch.
+
+1. **Snapshot**: `node scripts/community/client-files-snapshot.mjs` (or launch the dev app).
+2. **Diff**: `node --import tsx scripts/community/client-files-diff.mts` (the newest two snapshots;
+   or `<old> <new>`). With no earlier snapshot, `--old-cache <spell-resist-cache.json>` diffs the
+   spells against the app's saved parse (copy that cache aside BEFORE the app re-parses, or use the
+   prod one at `%APPDATA%\everquest-companion-test\`). It prints a summary and writes the full report
+   to `<new snapshot>\diff-from-<old>.md`. Run it from the repo root (it imports the app's reader).
+3. **Spells layout**: the summary's first line gives fields a row and the shift both readers detect
+   (`src/main/resist/spellsUsLayout.ts`, engine `engine/crates/fold/src/spells_us/layout.rs`). A new
+   field count or shift means reading the layout section of `plans/2026-12-01-patch-check.md`.
+4. **Spells data**: read the changed fields. Removed keys are often the APP's key changing (a new
+   rank word in `src/shared/spellKey.ts`), not the game. Fields that drive behaviour: `durationFormula`
+   (buff timers, `engine/crates/fold/src/client_duration.rs`; code 50 is permanent), `targetType`
+   (group spells 3/40/41 in stacking, lifetap 13), `slots` (stacking), `resistAdj` / `axis`.
+5. **Message tables** (`eqstr_us.txt`, `eqlsstr_us.txt`): every added or changed id is a candidate
+   log line. Grep the engine (`engine/crates/eqlog/src/parse/`) and `src/` for each that the app
+   should read. The client's text is the line's text with `%1..%9` filled; the log adds only the
+   `[timestamp] ` prefix. Build parsers from it rather than waiting for a logged line (owner,
+   2026-12-08), and mark them "built from the client text, unconfirmed by a log line".
+6. **Write it down**: the results go in that patch's plan page (`plans/<date>-patch-check.md`), with
+   the owner's wiki edits as their own list.
+
+## History
+
+- 2026-12-01: layout 191 fields, shift 18 (`plans/2026-12-01-patch-check.md`).
+- 2026-12-08 (Kunark): same layout. Results and changes in `plans/2026-12-08-patch-check.md`,
+  section "Client files (2026-12-08)".
+- 2026-12-08 08:00: a second client update the same morning, caught by the backups (`2026-12-08_0307` ->
+  `2026-12-08_0800`): Word of Redemption's heal 7500 -> 2500, nothing else.
