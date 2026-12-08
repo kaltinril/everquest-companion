@@ -260,7 +260,9 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
   1,243 of 1,278 pages that fill it. A page with one seller written as a bare `[[Zone]]` /
   `* [[Vendor]]` list is left as it is: the vendor's loc belongs on the vendor's mob page, and
   reformatting the item page to carry it is cleanup, not a fact (owner, 2026-11-09, the Drogmor
-  drums and Stablehand Fleeb).
+  drums and Stablehand Fleeb). The other row template is `{{ItemWhereRowVel| ... }}` (941 rows: a
+  Velious-era row, read as `velious`); a struck vendor (`<s>[[Gralbug]]</s>`, "No longer sells") is no
+  seller. Parsed into items.json `soldBy` since 2026-12-07 (src/main/itemSoldByParse.ts).
 - **Merchant items_sold**: `<li> {{:Item}} <span class='ddp'>(5gp 2sp 4cp)</span>`. A scroll has no item
   page: `<li> [[Animate Dead|Spell: Animate Dead]]` links the spell page under the scroll's name (10,297
   `Spell:` and 115 `Song:` lines on 1,415 cached merchant pages, 2026-11-10; none transclude `{{:Spell: X}}`).

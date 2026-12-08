@@ -220,6 +220,9 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
   8,098 records reproduced exactly, 2,372 gained the field, appended last in the record; the delta
   folds it from the parser like every other field. And 2026-11-10 for `sells` (a merchant page's
   `{{:Item}}` titles under `|items_sold`): all 8,098 reproduced, 1,009 merchant records gained it.
+  And 2026-12-07 for items.json `soldBy` (an item page's `|soldby` rows, src/main/itemSoldByParse.ts):
+  all 11,750 pages reproduced, 1,272 gained it (12,902 rows), inserted after the record's last parser
+  field; items.json grew 9.05 to 10.04 MB.
 - A parser fix to an existing item field (2026-12-04, `|playercrafted`, BRANCH_NOTES "The item parser
   reads the recipes it dropped"): put the trunk's parser beside the new one for the run only (`git
   show origin/main_community:src/main/itemLookupParse.ts > src/main/__oldItemLookupParse.ts`, so its

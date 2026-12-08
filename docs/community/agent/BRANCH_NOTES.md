@@ -6101,6 +6101,30 @@ only: no engine, parser, protocol, network or dependency change.
   green. Tests: `tests/itemCraftParse.test.mts` (shapes, and the 17 pages in the committed data
   with their recipe in the book).
 
+### Wiki merchants on the material line, nearest first (2026-12-07, branch `tradeskill-merchants`)
+
+- Owner, of the Rebreather: "do we really have not even 1 location to show for where to buy these?
+  (Also would be cool to show closest to walk or port to)". Cause: `|soldby` was not read into
+  `items.json` (only the quest pack's extract had it), so a material line had a merchant only from
+  the log's purchase or a guide.
+- `parseItemWikitext` returns `soldBy` (src/main/itemSoldByParse.ts, the quest pack's reader moved
+  there; its tokenizer is src/shared/wikiLine.ts). Row templates in the cache: `ItemWhereRow` and
+  `ItemWhereRowVel` only (inside `ItemWhereTable`). A Vel row is `velious: true`; a struck merchant is
+  dropped. items.json re-derived offline (all 11,750 pages reproduced; +1 MB); the delta folds it
+  from the parser from now on.
+- Era (shared/tradeskillSellers.ts `sellerOutOfEra`): a merchant met in the log is in; else the
+  merchant's mob page (`mobOutOfEra`); else `layeredVerdict([zone], velious ? 'Velious' : undefined)`.
+  Hidden under the era setting and counted ("N out of era, hidden"), as drops are. The Overthere is
+  Kunark, so Lime Coated Meshing shows 2 of its 3 merchants until 2026-12-08.
+- Nearest first: `nearestSellers` routes each seller's zone from the character's zone with the World
+  map's `buildRoute` (one step, `near`), ports from `useMyPorts` (spellbook export, else the classes
+  played, plus clickables the inventory dump holds, Gate to the bind). `SellerTravelProvider`
+  (tradeskills/sellerTravel.tsx) works it out once per recipe panel and per planner tree; a line with
+  no provider or no known zone keeps the wiki order. Shown: the nearest two, "+N more" opens the rest.
+- Platemail Helm's empty Where: the Rebreather's line is `1 x [[Platemail Helm]] (Med) - Bought`; the
+  craft parser loses the source word after the `(Med)` size note, so no "Bought", and `|soldby` was
+  unread. Its merchants now show; the `(Med)` source-word loss in itemCraftParse is not fixed.
+
 ## Tradeskill guides as data (fork #6, requirements/skills-tab.md)
 
 - Two community guides are pulled at release time by `scripts/community/guides-pull.mts` and

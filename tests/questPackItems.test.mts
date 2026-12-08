@@ -33,10 +33,14 @@ Zatok in Grobb at Gunthak's Belch - Loc: 154, -280
   const rows = parseSoldBy(block)
   assert.deepEqual(rows, [
     { vendor: 'Henna Treghost', zone: 'East Freeport', loc: { y: -246, x: -874 } },
-    { vendor: 'Praps Gemshard', zone: 'Crystal Caverns', area: 'by the forge', loc: { y: -250, x: 370, z: -424 } },
+    { vendor: 'Praps Gemshard', zone: 'Crystal Caverns', area: 'by the forge', loc: { y: -250, x: 370, z: -424 }, velious: true },
     { vendor: 'Klok Scaleroot' }
   ])
-  assert.deepEqual(rows.map((r) => fromTuple(toTuple(r))), rows)
+  // the extract keeps no Vel mark (items.json carries it)
+  assert.deepEqual(
+    rows.map((r) => fromTuple(toTuple(r))),
+    rows.map(({ velious: _vel, ...r }) => r)
+  )
 })
 
 test('a ground spawn is read from the page\'s own drop list or notes, not from a line about another item', () => {

@@ -13,7 +13,7 @@ import type { SkillRow } from './skills'
 import type { SpellClassLevel } from './spellLevels'
 import type { GuidePayload } from './tradeskillGuide'
 import { TRADESKILLS, tradeskillOf, type Tradeskill } from './tradeskills'
-import type { ItemCraftIngredient, ItemDropSource } from './types'
+import type { ItemCraftIngredient, ItemDropSource, ItemSoldBy } from './types'
 
 export const TRADESKILL_BOOK_VERSION = 1
 
@@ -68,6 +68,8 @@ export interface BookMaterial {
   dropsFrom?: ItemDropSource[]
   foraged?: string[]
   foragedNote?: string
+  /** The merchants its own page lists (`|soldby`), in page order (shared/tradeskillSellers.ts). */
+  soldBy?: ItemSoldBy[]
   /** The player spells that summon it (shared/tradeskillSpells.ts), lowest level first. */
   spells?: BookSpell[]
 }

@@ -652,6 +652,23 @@ export interface ItemDropSource {
 }
 
 /**
+ * One merchant the ITEM PAGE says sells it (`|soldby`, main/itemSoldByParse.ts): a row of its
+ * `{{ItemWhereTable}}`, as the page writes it. No price is stated on the wiki.
+ */
+export interface ItemSoldBy {
+  /** the merchant's page (the vendor cell's link), else its words */
+  vendor: string
+  /** the zone as the page shows it (a piped link's label: `East Freeport`) */
+  zone?: string
+  /** the row's area note (`Bounty of the Earth`), when it has one */
+  area?: string
+  /** the position in /loc order (y, then x, the height when stated) */
+  loc?: { y: number; x: number; z?: number }
+  /** the page wrote the row as `{{ItemWhereRowVel}}`: a Velious-era row */
+  velious?: true
+}
+
+/**
  * One tradeskill recipe that CONSUMES this item as an ingredient (item page `|recipes`).
  * This is the answer for the large family of items whose stats block says QUEST ITEM but
  * which appear in no quest anywhere on the wiki: they are tradeskill components.
@@ -739,6 +756,8 @@ export interface ItemKnowledge {
   foraged?: string[]
   /** `|foraged` lines that name no zone, as prose (`Various`, `?`) */
   foragedNote?: string
+  /** the merchants the page says sell it (`|soldby`), in page order */
+  soldBy?: ItemSoldBy[]
   /** the page files itself under `[[Category:Foraged]]` */
   foragedCategory?: boolean
   /** the page files itself under `[[Category:Tradeskill Ingredient]]` */
