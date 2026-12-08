@@ -337,3 +337,14 @@ against the app's saved parse of 2026-12-03). Read before the 06:00 PT downtime:
   client-file backups and the diff script started (`docs/community/agent/CLIENT_FILES.md`). Malkil's +11
   reminder (relayed by the owner): the rank XI cap, the cost-cut stop at +10, +11 gear and the
   Amplification row are all in 0.1.67; only log checks remain.
+- 2026-12-08 10:00-10:27 AST, the owner's first Kunark log (2,250 lines), read for the WAIT FOR LOGS rows:
+  - CONFIRMED: `You have completed the collection page <page title>.` (5 lines, 10:11-10:14: Lustrous Russet
+    Armor, Rune Etched Armor, Shiverback-hide Armor, Midnight Clad Armor, Indicolite Armor), the client's
+    15870 text exactly; `%1` is the page TITLE, and each of these pages' achievement is `Collections: <title>`
+    (`CollectionPages.txt` ACHIEVEMENT_ID 20001107/09/11 in `AchievementsClient.txt`), so the achievementLog
+    filing names a real achievement for armor pages. C1 (show a page done) can join by title where the title
+    is unique in the catalogue; class-named epic pages stay the open part.
+  - NEW, not in the client tables (server text): `Added 77 items to your collections.` (10:12:42, between
+    page lines): a count, no item names. Nothing reads it.
+  - Not seen yet: pet limit, Arte, Auction House, blocked-with-rank, rank XI casts, spell-suffixed deaths
+    (2 death lines, both old shape), aliases, `Insufficient` lines.
