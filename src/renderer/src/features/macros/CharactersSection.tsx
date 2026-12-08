@@ -1,7 +1,8 @@
 // macros/CharactersSection.tsx — the Characters section: pick a character, click a button to edit
 // it, press Send. Top to bottom: the characters found in the game folder, the pages, the game's
 // hotbars when shown (HotbarsView.tsx), the page's twelve buttons with the picked one beside them
-// (ButtonPanel.tsx), and the bar that says whether the buttons match the game, sends them or
+// (ButtonPanel.tsx) and the library to drag from or search (LibraryShelf.tsx, ButtonSearch.tsx),
+// and the bar that says whether the buttons match the game, sends them or
 // discards them (GameFileSend.tsx).
 
 import { type JSX, type ReactNode, useState } from 'react'
@@ -17,11 +18,13 @@ import type { CharacterFileMacros, GameFilesReason, MacroSet } from '@shared/mac
 import { BuiltInsOffer } from './BuiltIns'
 import { ButtonGrid } from './ButtonGrid'
 import { ButtonPanel } from './ButtonPanel'
+import { shelfPickId, useShelfPlacing } from './ButtonSearch'
 import { SelectToggle, SelectionBar, useSelection } from './ButtonSelection'
 import { CharacterPicker } from './CharacterPicker'
 import { GameBar } from './GameFileSend'
 import { HotbarsToggle, HotbarsView } from './HotbarsView'
 import { CopyFromCharacter, LayoutsMenu } from './LayoutsMenu'
+import { LibraryShelf } from './LibraryShelf'
 import { Quiet, UndoRedo } from './macroParts'
 import { GroupsButton } from './TagGroups'
 import type { GameFilesState } from './useGameFiles'
@@ -120,7 +123,20 @@ interface DetailProps extends Omit<CharactersProps, 'selected' | 'onSelect'> {
   /** The game's hotbars are shown above the buttons; kept while another character is picked. */
   hotbars: boolean
   onHotbars: () => void
+  /** The library beside the buttons is open; kept while another character is picked. */
+  shelf: boolean
+  onShelf: (open: boolean) => void
 }
+
+/** The buttons, the picked one's panel and the library: three columns wide, the library under the buttons narrower. */
+const BUTTONS_SX = {
+  display: 'grid',
+  gap: 2,
+  alignItems: 'start',
+  gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(340px, 440px)', xl: 'minmax(0, 1fr) minmax(340px, 440px) auto' },
+  gridTemplateAreas: { xs: '"grid" "shelf" "panel"', md: '"grid panel" "shelf panel"', xl: '"grid panel shelf"' },
+  gridTemplateRows: { md: 'auto 1fr', xl: 'auto' }
+} as const
 
 /** What the panel beside the buttons says while none is open. */
 function panelHint(selecting: boolean, none: boolean): string {
@@ -128,9 +144,35 @@ function panelHint(selecting: boolean, none: boolean): string {
   return none ? 'No macros yet. Click a button to add one, or use Copy from character.' : 'Click a button to edit it.'
 }
 
+interface ShelfAreaProps {
+  store: MacroStore
+  open: boolean
+  onOpen: (open: boolean) => void
+  selecting: boolean
+  onPlaceAll: (ids: string[]) => void
+}
+
+/** The library beside the buttons; a clicked row is placed like the Library's "Put on a button...". */
+function ShelfArea({ store, open, onOpen, selecting, onPlaceAll }: ShelfAreaProps): JSX.Element {
+  return (
+    <Box sx={{ gridArea: 'shelf', minWidth: 0 }}>
+      <LibraryShelf
+        store={store}
+        open={open}
+        onOpen={onOpen}
+        disabled={selecting}
+        onPick={(row) => {
+          const id = selecting ? null : shelfPickId(store, row)
+          if (id !== null) onPlaceAll([id])
+        }}
+      />
+    </Box>
+  )
+}
+
 /** One character: its pages, the page's buttons, the picked button beside them, and the game bar. */
 function CharacterDetail(props: DetailProps): JSX.Element {
-  const { store, game, file, files, set, spot, onSpot, placing, onPlaced, onPlaceCancel, hotbars, onHotbars } = props
+  const { store, game, file, files, set, spot, onSpot, placing, onPlaced, onPlaceCancel, hotbars, onHotbars, shelf, onShelf } = props
   const writer = useGameWriter(file.file, game.reload)
   /** The macro New just made on a button: its name box takes the focus once. */
   const [fresh, setFresh] = useState<string | null>(null)
@@ -147,12 +189,18 @@ function CharacterDetail(props: DetailProps): JSX.Element {
     setFresh(null)
     onSpot({ page: nextPage, slot })
   }
-  const pick = (slot: string): void => {
+  const shelfPlacing = useShelfPlacing(store, set, (slot) => {
+    go(page, slot)
+  })
+  const pick = (slot: string, anchor: HTMLElement): void => {
     if (selection.on) {
       selection.toggle(slot)
       return
     }
     go(page, slot)
+    const empty = cells.find((c) => c.slot === slot)?.macro === null
+    if (toPlace === null && empty) shelfPlacing.search(slot, anchor)
+    else shelfPlacing.close()
     if (toPlace === null) return
     store.change((current) => assignSlot(current, set.id, slot, toPlace.id))
     onPlaced()
@@ -205,22 +253,28 @@ function CharacterDetail(props: DetailProps): JSX.Element {
               Click a button to put {toPlace.name === '' ? 'the macro' : toPlace.name} on it.
             </Alert>
           )}
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(340px, 440px)' }, gap: 2, alignItems: 'start' }}>
-            <ButtonGrid buttons={cells} selected={spot.slot} clashes={clashes} checked={selection.on ? selected : null} hotbars={file.hotbars} onPick={pick} onMove={move} />
-            <ButtonPanel
-              store={store}
-              set={set}
-              cell={cells.find((c) => c.slot === spot.slot) ?? null}
-              clash={spot.slot !== null && clashes.includes(spot.slot)}
-              page={page}
-              pages={tabs}
-              hint={panelHint(selection.on, none)}
-              file={file}
-              files={files}
-              fresh={fresh}
-              onFresh={setFresh}
-              onGo={go}
-            />
+          <Box sx={BUTTONS_SX}>
+            <Box sx={{ gridArea: 'grid', minWidth: 0 }}>
+              <ButtonGrid buttons={cells} selected={spot.slot} clashes={clashes} checked={selection.on ? selected : null} hotbars={file.hotbars} onPick={pick} onMove={move} onDropMacro={shelfPlacing.drop} />
+            </Box>
+            <ShelfArea store={store} open={shelf} onOpen={onShelf} selecting={selection.on} onPlaceAll={props.onPlaceAll} />
+            {shelfPlacing.view}
+            <Box sx={{ gridArea: 'panel', minWidth: 0 }}>
+              <ButtonPanel
+                store={store}
+                set={set}
+                cell={cells.find((c) => c.slot === spot.slot) ?? null}
+                clash={spot.slot !== null && clashes.includes(spot.slot)}
+                page={page}
+                pages={tabs}
+                hint={panelHint(selection.on, none)}
+                file={file}
+                files={files}
+                fresh={fresh}
+                onFresh={setFresh}
+                onGo={go}
+              />
+            </Box>
           </Box>
         </Stack>
       </Box>
@@ -231,6 +285,7 @@ function CharacterDetail(props: DetailProps): JSX.Element {
 
 export function CharactersSection({ store, game, selected, onSelect, ...rest }: CharactersProps): JSX.Element {
   const [hotbars, setHotbars] = useState(false)
+  const [shelf, setShelf] = useState(true)
   const files = game.reply?.files ?? []
   const picked = files.find((f) => characterFileKey(f) === selected) ?? files.at(0) ?? null
   if (picked === null) return <NoCharacters game={game} />
@@ -252,6 +307,8 @@ export function CharactersSection({ store, game, selected, onSelect, ...rest }: 
           onHotbars={() => {
             setHotbars((on) => !on)
           }}
+          shelf={shelf}
+          onShelf={setShelf}
           {...rest}
         />
       )}

@@ -1,5 +1,6 @@
 // macros/ButtonGrid.tsx — one page of a character's buttons. A click picks a button; a filled one
-// dragged onto another moves there, or the two swap. Each carries its mark against the game's file.
+// dragged onto another moves there, or the two swap; a row of the library beside the grid
+// (LibraryShelf.tsx) dropped on one goes there. Each carries its mark against the game's file.
 
 import { type DragEvent, type JSX, useRef, useState } from 'react'
 import { Box, Button, Chip, Stack, type SxProps, type Theme, Typography } from '@mui/material'
@@ -7,11 +8,12 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import BoltIcon from '@mui/icons-material/Bolt'
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked'
 import type { GridButton } from '@shared/macros/buttons'
+import { type ShelfPick, parseShelfDrag } from '@shared/macros/shelf'
 import { firstLine } from '@shared/macros/library'
 import type { HotbarSlots } from '@shared/macros/types'
 import { Tooltip } from '../../lib/Tooltip'
 import { ColorMark } from './MacroColor'
-import { MARK_COLOR, MONO_SX } from './macroParts'
+import { MARK_COLOR, MONO_SX, SHELF_DRAG_TYPE } from './macroParts'
 
 interface CellProps {
   cell: GridButton
@@ -26,7 +28,7 @@ interface CellProps {
   check: boolean | null
   /** A hotbar button of the game points at this one. */
   onBar: boolean
-  onPick: () => void
+  onPick: (anchor: HTMLElement) => void
   drag: DragHandlers
 }
 
@@ -138,7 +140,9 @@ function Cell({ cell, picked, lifted, target, clash, check, onBar, onPick, drag 
       variant="outlined"
       color={picked || check === true ? 'primary' : 'inherit'}
       disabled={check !== null && !filled}
-      onClick={onPick}
+      onClick={(e) => {
+        onPick(e.currentTarget)
+      }}
       aria-label={cellLabel(cell, clash, onBar)}
       aria-pressed={check ?? picked}
       data-testid="macro-slot"
@@ -179,12 +183,20 @@ interface GridProps {
   checked: readonly string[] | null
   /** The buttons the game's hotbars point at. */
   hotbars: HotbarSlots
-  onPick: (slot: string) => void
+  /** A button was clicked; `anchor` is its element, for what opens on it. */
+  onPick: (slot: string, anchor: HTMLElement) => void
   /** A filled button was dropped on another button of the page. */
   onMove: (from: string, to: string) => void
+  /** A row of the library beside the grid was dropped on a button. Not taken while selecting. */
+  onDropMacro: (pick: ShelfPick, slot: string, anchor: HTMLElement) => void
 }
 
-export function ButtonGrid({ buttons, selected, clashes, checked, hotbars, onPick, onMove }: GridProps): JSX.Element {
+/** A library row is being dragged (only its type can be read until the drop). */
+function fromShelf(e: DragEvent<HTMLElement>): boolean {
+  return e.dataTransfer.types.includes(SHELF_DRAG_TYPE)
+}
+
+export function ButtonGrid({ buttons, selected, clashes, checked, hotbars, onPick, onMove, onDropMacro }: GridProps): JSX.Element {
   // The slot being dragged is read by the drop handlers at once, so it is a ref; the two states
   // only draw it.
   const from = useRef<string | null>(null)
@@ -206,9 +218,10 @@ export function ButtonGrid({ buttons, selected, clashes, checked, hotbars, onPic
       }, 0)
     },
     over: (e, slot) => {
-      if (from.current === null || from.current === slot) return
+      const shelf = from.current === null && checked === null && fromShelf(e)
+      if (!shelf && (from.current === null || from.current === slot)) return
       e.preventDefault()
-      e.dataTransfer.dropEffect = 'move'
+      e.dataTransfer.dropEffect = shelf ? 'copy' : 'move'
       setOver(slot)
     },
     leave: (slot) => {
@@ -217,8 +230,11 @@ export function ButtonGrid({ buttons, selected, clashes, checked, hotbars, onPic
     drop: (e, slot) => {
       e.preventDefault()
       const source = from.current
+      const anchor = e.currentTarget
       end()
       if (source !== null && source !== slot) onMove(source, slot)
+      const pick = source === null && checked === null ? parseShelfDrag(e.dataTransfer.getData(SHELF_DRAG_TYPE)) : null
+      if (pick !== null) onDropMacro(pick, slot, anchor)
     },
     end
   }
@@ -235,8 +251,8 @@ export function ButtonGrid({ buttons, selected, clashes, checked, hotbars, onPic
           check={checked === null ? null : checked.includes(cell.slot)}
           onBar={cell.slot in hotbars}
           drag={drag}
-          onPick={() => {
-            onPick(cell.slot)
+          onPick={(anchor) => {
+            onPick(cell.slot, anchor)
           }}
         />
       ))}
