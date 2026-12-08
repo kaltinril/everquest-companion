@@ -198,3 +198,41 @@ test('FANGOL (+0): THE PAGE MATCHES THE WINDOW BUT FOR DMG BON 25, WHICH IT LACK
   assert.equal(s.weight, '8.0')
   assert.equal(s.dmgBonus, undefined)
 })
+
+// ---- the owner's fourth windows, 2026-12-08: the first +11, and a penalty item between tiers ----------------
+
+test('FUNGUS COVERED SCALE TUNIC +2 (NO TIER BAR SHOWN): ONLY 3/4 FITS, AND THE PENALTIES SHRINK BY THE TIER', () => {
+  // AC 26, STR 4, INT 4, AGI -8, DEX -8, SV Void 2, HP Regen 32, Weight 1.5. HP Regen is not on the page (its
+  // base would be 30, +1 a tier), nor BST in the class list: wiki gaps.
+  const tunic = parseStatsBlock('LORE ITEM\n\nSlot: CHEST\n\nAC: 21\n\nSTR: +2 DEX: -10 INT: +2 AGI: -10\n\nEffect: [[Fungal Regrowth]] (Worn) \n\nWT: 2.0 Size: SMALL\n\nClass: WAR CLR PAL RNG SHD DRU MNK BRD ROG SHM\n\nRace: ALL')
+  const fits = [0, 1, 2, 3].filter((x) => {
+    const s = afterPatch(() => scaleStatBlock(tunic, at(2, x)))
+    return s.ac === 26 && s.weight === '1.5'
+  })
+  assert.deepEqual(fits, [3], 'AC 26 needs 2/4 or more, Weight 1.5 needs 3/4')
+  const s = afterPatch(() => scaleStatBlock(tunic, at(2, 3)))
+  assert.deepEqual(['STR', 'INT', 'AGI', 'DEX', 'SV VOID'].map((k) => statOf(s, k)), ['+4', '+4', '-8', '-8', '+2'])
+})
+
+test('THORNSTINGER +11, THE FIRST +11 WINDOW: RECORDED, NOT BUILT (ONE AMPLIFIED ITEM CANNOT SAY WHICH RULE)', () => {
+  // The window (no tier bar): HP 115, Accuracy +27.5%, Base Dmg 27, Backstab 20, Delay 19, Ratio 1.421, STR/AGI/DEX
+  // 16 (each with a yellow +1, the amplification's heroic stat), SV Void 13, Weight 0.1. Its Amplification
+  // Exaltation is Thornstinger itself. Base (page, rogue Backstab default): DMG 12, Backstab 12, HP 50, STR/AGI/DEX 5.
+  // Candidates (plans/2026-12-08-patch-check.md Q3):
+  //   tier 11 on the +10 rules: STR 16, Accuracy 27.5, Weight 0.1 fit; HP 105, DMG 25, Backstab 18, Void 11 miss.
+  //   +11 worth 13 levels to a percentage stat: HP 115, DMG 27, Void 13 fit; Backstab 19, STR 18, Accuracy 32.5 miss.
+  //   No one level fits HP (13 to 13.2) and Backstab (13.33 to 15) together, so something item-specific adds
+  //   (the amplification), and one window cannot part the +11 from it. Until then +11 reads +10's numbers:
+  const thorn = wikiDefaultBackstab(
+    parseStatsBlock("MAGIC ITEM LORE ITEM NO DROP\n\nSlot: PRIMARY SECONDARY\n\nSkill: Piercing Atk Delay: 19\n\nDMG: 12 \n\nSTR: +5 DEX: +5 AGI: +5 HP: +50\n\nEffect: [[Rampage]] (Combat, Casting Time: Instant) at Level 45\n\nWT: 2.0 Size: SMALL\n\nClass: ROG\n\nRace: ALL")
+  )
+  const s = afterPatch(() => scaleStatBlock(thorn, at(11)))
+  assert.deepEqual(s, afterPatch(() => scaleStatBlock(thorn, at(10))), '+11 holds at +10 (ITEM_STATS_KNOWN_MAX_TIER)')
+  const window: [string, string | number | undefined, string | number][] = [
+    ['DMG', s.dmg, 27], ['Backstab', s.backstab, 20], ['HP', statOf(s, 'HP'), '+115'], ['STR', statOf(s, 'STR'), '+16'],
+    ['SV VOID', statOf(s, 'SV VOID'), '+13'], ['Accuracy', statOf(s, 'ACCURACY'), '+27.5%'], ['WT', s.weight, '0.1']
+  ]
+  // Every number the window shows differs from what the app shows at +11 today.
+  assert.deepEqual(window.filter(([, app, game]) => app === game).map(([k]) => k), [])
+  assert.deepEqual([s.dmg, s.backstab, statOf(s, 'HP'), statOf(s, 'SV VOID')], [24, 18, '+100', '+10'])
+})
