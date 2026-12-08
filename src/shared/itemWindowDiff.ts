@@ -16,6 +16,7 @@
 
 import { parseStatsBlock, type ItemStatBlock } from './itemStats'
 import type { ItemWindowRead } from './itemWindow'
+import { normalizeStatKey } from './itemUpgrade'
 
 /** One field the window and the page state differently: its words, the page's value and the window's. */
 export interface WindowDiff {
@@ -97,36 +98,37 @@ function listDiff(field: string, wiki: readonly string[] | undefined, game: read
 const statValue = (v: string): string => v.replace(/^\+/, '').trim().toUpperCase()
 
 /**
- * A worked-back number exactly one above the page's, from a `+N` window read since the Kunark patch
- * (`ItemWindowRead.windowFixed`, itemDelevel.ts `WINDOW_FIX_NOTE`): the +0 rules may be one point off there,
- * so it is not called a difference. Any other gap still is.
+ * A worked-back number exactly one above the page's, from a `+N` window read since the Kunark patch, that the
+ * window fix's other reading would take back to the page's own (`ItemWindowRead.oneLower`, itemDelevel.ts
+ * `windowFixNote`): which rounding the fixed window uses is not settled, so it is not called a difference.
+ * Any other gap still is, and so is every number the other reading does not move.
  */
-function oneHighAfterFix(oneHighOk: boolean, wiki: string | undefined, game: string): boolean {
-  if (!oneHighOk || wiki === undefined) return false
+function oneHighAfterFix(oneLower: ReadonlySet<string>, key: string, wiki: string | undefined, game: string): boolean {
+  if (wiki === undefined || !oneLower.has(normalizeStatKey(key))) return false
   const w = Number(statValue(wiki))
   const g = Number(statValue(game))
   return Number.isInteger(w) && Number.isInteger(g) && g - w === 1
 }
 
 /** Each stat and save the window shows, against the page's (a stat the window does not show is not compared). */
-function statDiffs(wiki: ItemStatBlock, game: ItemStatBlock, oneHighOk: boolean): WindowDiff[] {
+function statDiffs(wiki: ItemStatBlock, game: ItemStatBlock, oneLower: ReadonlySet<string>): WindowDiff[] {
   const page = new Map([...wiki.stats, ...wiki.saves].map((s) => [s.key.toUpperCase(), s.value]))
   const out: WindowDiff[] = []
   for (const s of [...game.stats, ...game.saves]) {
     const w = page.get(s.key.toUpperCase())
-    if (oneHighAfterFix(oneHighOk, w, s.value)) continue
+    if (oneHighAfterFix(oneLower, s.key, w, s.value)) continue
     if (w === undefined || statValue(w) !== statValue(s.value)) out.push({ field: s.key, wiki: w ?? NONE, game: s.value })
   }
-  return [...out, ...numberDiffs(wiki, game, oneHighOk)]
+  return [...out, ...numberDiffs(wiki, game, oneLower)]
 }
 
-/** AC, DMG and the delay, against the page's (a delay is never upgraded, so it gets no tolerance). */
-function numberDiffs(wiki: ItemStatBlock, game: ItemStatBlock, oneHighOk: boolean): WindowDiff[] {
+/** AC, DMG and the delay, against the page's (a delay is never upgraded, so it is never in `oneLower`). */
+function numberDiffs(wiki: ItemStatBlock, game: ItemStatBlock, oneLower: ReadonlySet<string>): WindowDiff[] {
   const out: WindowDiff[] = []
   for (const key of ['ac', 'dmg', 'atkDelay'] as const) {
     const g = game[key]
     const w = wiki[key]
-    if (g === undefined || w === g || (key !== 'atkDelay' && oneHighAfterFix(oneHighOk, w === undefined ? undefined : String(w), String(g)))) continue
+    if (g === undefined || w === g || oneHighAfterFix(oneLower, key, w === undefined ? undefined : String(w), String(g))) continue
     out.push({ field: key === 'atkDelay' ? 'delay' : key.toUpperCase(), wiki: w === undefined ? NONE : String(w), game: String(g) })
   }
   return out
@@ -156,7 +158,7 @@ export function itemWindowDiff(wikiSide: WikiItemSide, read: ItemWindowRead, ico
     weightDiff(wiki.weight, game.weight),
     listDiff('class', wiki.classes, game.classes),
     listDiff('race', wiki.races, game.races),
-    ...(base === undefined ? [] : statDiffs(wiki, base, tiered && read.windowFixed === true)),
+    ...(base === undefined ? [] : statDiffs(wiki, base, new Set(tiered ? (read.oneLower ?? []).map(normalizeStatKey) : []))),
     base === undefined ? undefined : effectDiff(wiki, base)
   ].filter((d): d is WindowDiff => d !== undefined)
   if (icon?.trusted === true && icon.id !== wikiSide.iconId) diffs.push({ field: 'icon', wiki: wikiSide.iconId === undefined ? NONE : String(wikiSide.iconId), game: String(icon.id) })

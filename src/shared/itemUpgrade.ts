@@ -47,6 +47,14 @@
 // a base of 95, which the old `floor(base + round(...))` can never give (it says 105), and AC 18
 // from 17; Pyrosilk Robe +5 at 0/32 reads AC 19 and INT 19 from 13, where rounding said 20. The
 // wiki's own slider, `Maergoth/EQLWiki` ItemLevelSlider rules rev 4, has the same spelling).
+// FROM RULERS OF KUNARK (2026-12-08) IT ROUNDS: `excelRound(base + base * effective / 10)`. The patch
+// notes say the Item Display window "fixed ... upgraded stats showing one point low", and those windows
+// are what the floor was read off. Every window the floor was fitted to is one point low or exact under
+// rounding (Bloodsoaked 104.5 -> 105, AC 18.7 -> 19; Pyrosilk 19.5 -> 20; Thelvorn WIS 19.125 -> 19,
+// as shown), rounding was the slider's spelling this file was first ported from (2026-08-12), and the penalty
+// row below already rounds. A ceiling fits the same windows but raises more numbers; it is the owner
+// question of plans/2026-12-08-patch-check.md (Q3) until a post-launch window settles it. Owner,
+// 2026-12-07: from launch only ("not incorrect data today"), on `eraScope.kunarkLiveNow`.
 //
 // ============================================================================
 // WEIGHT AT A WHOLE TIER IS EXACT (2026-10-28; was a replicated float artifact)
@@ -58,7 +66,7 @@
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
 import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER } from './itemStats'
-import { itemMaxTierNow } from './eraScope'
+import { itemMaxTierNow, kunarkLiveNow } from './eraScope'
 
 // ---- state ---------------------------------------------------------------------
 
@@ -220,7 +228,8 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  *   base == 0            → 0            (an absent stat stays absent)
  *   0 < base <= 10       → base + full  (FRACTION IGNORED — this is the "+1 per tier" the
  *                                        old research note mistook for a floor rule)
- *   base > 10            → floor(base + base * effective / 10)   (no inner rounding; see the header)
+ *   base > 10            → floor(base + base * effective / 10)   (no inner rounding; see the header);
+ *                          from Rulers of Kunark round(...) instead (THE ROUNDING, the window fix)
  *   -10 <= base < 0      → min(0, base + full)   penalties SHRINK toward zero, never past it
  *   base < -10           → min(0, base + round(|base| * effective / 10))
  *
@@ -235,7 +244,26 @@ export function scalePrimary(base: number, state: ItemUpgradeState): number {
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
   if (base <= 10) return base + s.full
-  return Math.floor(base + (base * effectiveLevel(s)) / 10)
+  const exact = base + (base * effectiveLevel(s)) / 10
+  // pre-Kunark, remove with the flag: the old item window dropped the fraction, and this rule was read off it
+  if (!kunarkLiveNow()) return Math.floor(exact)
+  return excelRound(exact, 0)
+}
+
+/**
+ * THE WINDOW FIX'S OTHER READING (owner question Q3, plans/2026-12-08-patch-check.md): what `base` would read
+ * at `state` if the fixed game window CEILS a primary stat over ten where `scalePrimary` rounds, or ROUNDS
+ * DMG and Backstab where `scaleDamage` and `scaleBackstab` floor. Undefined for a number no reading moves.
+ * Never a stat value: read only to know which worked-back numbers could be one lower (itemDelevel.ts), and
+ * retired once a post-launch window settles the rounding.
+ */
+export function otherReading(key: string, base: number, state: ItemUpgradeState): number | undefined {
+  const e = effectiveLevel(state)
+  const cls = upgradeStatClass(key)
+  if (cls === 'primary') return base > 10 ? Math.ceil(base + (base * e) / 10 - 1e-9) : undefined
+  if (base <= 0) return undefined
+  if (cls === 'damage') return base + excelRound((base * e) / 10, 0)
+  return cls === 'backstab' ? base + excelRound((base * e) / 20, 0) : undefined
 }
 
 /** WEAPON DMG: `base + floor(base * effective / 10)` — +10% per level, and it reads the fraction. */

@@ -12,7 +12,7 @@
 // way, and OCR drops colons, joins columns and puts junk at line ends. A number is never guessed;
 // the one repair is Weight's decimal, which the game always prints and OCR loses (3 windows of 3).
 
-import { delevel, tierBarFraction, WINDOW_FIX_NOTE } from './itemDelevel'
+import { delevel, tierBarFraction, windowFixNote } from './itemDelevel'
 import { kunarkLiveNow } from './eraScope'
 import { effectText, petIllusionLine, petIllusionOf } from './itemEffects'
 import { bestLoreLine, withSplitCapital } from './itemLore'
@@ -41,8 +41,12 @@ export interface ItemWindowRead {
   tier?: number
   /** `statsblock` taken back to +0 by the upgrade rule, when it inverts exactly (itemDelevel.ts). */
   baseStatsblock?: string
-  /** A `+N` window read since the Kunark patch fixed upgraded stats showing one point low (`WINDOW_FIX_NOTE`). */
-  windowFixed?: true
+  /**
+   * A `+N` window read since the Kunark patch fixed upgraded stats showing one point low: the numbers whose
+   * worked-back +0 value is one lower if the fixed window rounds otherwise than the app (itemDelevel.ts
+   * `windowFixNote`). Absent when there are none, and before launch.
+   */
+  oneLower?: string[]
   /** Lines with a label this reader does not place, to show the player. */
   unread: string[]
   /** What the reader corrected or doubts, in words, to show the player. */
@@ -576,9 +580,10 @@ function tierParts(tier: number | undefined, statsblock: string, raw: readonly s
     : ` "Use the +0 stats" takes back all but ${back.inexact.join(', ')}, left as ? for you to fill.`
   const head = `This window is +${String(tier)}: its numbers are the upgraded item's, not the page's.${why}`
   // Kunark flag: from launch the game's window shows the fixed numbers (before it, nothing to say; remove with the flag)
-  const fixed = kunarkLiveNow()
-  const notes = [head, ...(fixed ? [WINDOW_FIX_NOTE] : []), ...(bar.note === undefined ? [] : [bar.note]), ...back.notes]
-  return { tier, ...(back.block === undefined ? {} : { baseStatsblock: back.block }), ...(fixed ? { windowFixed: true as const } : {}), checks: notes }
+  const oneLower = kunarkLiveNow() ? back.oneLower : []
+  const fixed = oneLower.length > 0
+  const notes = [head, ...(fixed ? [windowFixNote(oneLower)] : []), ...(bar.note === undefined ? [] : [bar.note]), ...back.notes]
+  return { tier, ...(back.block === undefined ? {} : { baseStatsblock: back.block }), ...(fixed ? { oneLower } : {}), checks: notes }
 }
 
 /** The flag line (the last line of flag words above Class, never the tab row), Class and Race, with their notes. */

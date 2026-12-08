@@ -17,7 +17,7 @@
 //   THE PROOF. The +0 block is scaled forward again (`scaleStatBlock`) at the state found and must give
 //   the window's numbers back; a number that does not is left to the player too.
 
-import { scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
+import { otherReading, scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
 import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER, PLUS11_STATS_NOTE } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 import { roundTripMisses } from './itemDelevelCheck'
@@ -31,20 +31,23 @@ export interface Delevel {
   inexact: string[]
   /** Why each was left, and what the state came to, in words. */
   notes: string[]
+  /** The numbers taken back whose +0 value is one lower under the window fix's other reading (`windowFixNote`). */
+  oneLower: string[]
 }
 
 type Rule = (base: number, s: ItemUpgradeState) => number
 
 /**
  * The Rulers of Kunark patch (2026-12-08 notes, Item Display window): "Fixed ... upgraded stats showing one
- * point low". The rules here were read off those windows (itemUpgrade.ts THE ROUNDING: Bloodsoaked
- * Gauntlets +1 Mana 104 from 95, Pyrosilk Robe +5 INT 19 from 13), so a window read since launch may show
- * a number one above what they give, and a base worked back from it may be one too high. The new rounding
- * is not stated, so the rules are not changed: the player is told, and the page compare does not call a
- * one-point difference a fault (itemWindowDiff.ts). Re-measure from real +N windows, then retire this.
+ * point low". From launch the rules follow the fix (itemUpgrade.ts THE ROUNDING: a stat over ten rounds), so
+ * a window read since then is worked back with the corrected rule. Which rounding the fixed window uses is
+ * not stated (owner question Q3): `oneLower` names the numbers whose +0 value is one lower under the other
+ * reading (itemUpgrade.ts `otherReading`), and the player is told which. Retire once a post-launch window
+ * settles it.
  */
-export const WINDOW_FIX_NOTE =
-  'The Dec 8 patch fixed upgraded stats the game window showed one point low. The +0 rules were read off the old windows, so a number worked back from this window may be one too high: check it against the item at +0.'
+export function windowFixNote(oneLower: readonly string[]): string {
+  return `The Dec 8 patch fixed upgraded stats the game window showed one point low; the app's +N rule now rounds as the fixed window is expected to. If the fixed window rounds otherwise, the +0 value of ${oneLower.join(', ')} is one lower than worked out here: check it against the item at +0.`
+}
 
 /** The forward rule of each kind of number (itemUpgrade.ts `upgradeStatClass`); a kind without one is copied. */
 const RULES: Partial<Record<ReturnType<typeof upgradeStatClass>, Rule>> = {
@@ -124,6 +127,14 @@ function jointStates(reads: readonly Read[], states: readonly ItemUpgradeState[]
   return fit.length === 0 ? states : fit
 }
 
+/** The numbers with one +0 value that the window fix's other reading would take one lower (itemUpgrade.ts `otherReading`). */
+function oneLowerOtherwise(reads: readonly Read[], states: readonly ItemUpgradeState[]): string[] {
+  return reads.flatMap((r) => {
+    const bases = basesOver(r, states)
+    return bases.length === 1 && states.some((s) => otherReading(r.key, bases[0] - 1, s) === Number(r.num)) ? [r.key.trim()] : []
+  })
+}
+
 /** One number's +0 values over the states left, best known first. */
 function basesOver(r: Read, states: readonly ItemUpgradeState[]): number[] {
   const all = new Set<number>()
@@ -181,7 +192,8 @@ export function delevel(statsblock: string, tier: number, fraction?: number): De
   const synthetic = full > 0 && (earnsVoid(lines) || lines.some((l) => voidLine.test(l)))
   const acc = byAccuracy(lines, statesAt(tier, fraction))
   const kept = lines.map((l) => (acc.own ? l.replace(ACCURACY, '') : l)).map((l) => (synthetic ? l.replace(voidLine, '') : l).trim())
-  const states = jointStates(kept.flatMap(readsOf), acc.states)
+  const reads = kept.flatMap(readsOf)
+  const states = jointStates(reads, acc.states)
   const out = { inexact: [] as string[], notes: [] as string[] }
   const back = kept.map((l) => lineBack(l, states, full, out))
   const block = back
@@ -192,7 +204,8 @@ export function delevel(statsblock: string, tier: number, fraction?: number): De
   // A number the forward rules do not give back is the player's too (a key read as another's rule).
   const proven = missed.reduce((b, label) => b.replace(new RegExp(`(^|\\s)(${escaped(label)}):\\s*[+-]?\\d+(?:\\.\\d+)?%?`, 'g'), '$1$2: ?'), block)
   const notes = [...(full > statFull ? [PLUS11_STATS_NOTE] : []), ...stateNote(states, full, fraction), ...(acc.note === undefined ? [] : [acc.note]), ...out.notes, ...missed.map((k) => `${k}: the +0 value does not scale back to the window's number: check it.`)]
-  return { block: proven, exact: out.inexact.length === 0 && missed.length === 0, inexact: [...out.inexact, ...missed], notes }
+  const oneLower = oneLowerOtherwise(reads, states).filter((k) => !missed.includes(k))
+  return { block: proven, exact: out.inexact.length === 0 && missed.length === 0, inexact: [...out.inexact, ...missed], notes, oneLower }
 }
 
 /**
