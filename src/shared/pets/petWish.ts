@@ -6,7 +6,7 @@
 import type { GearRow } from '../planner/gear'
 import type { EquipSlot } from '../planner/types'
 import { itemValue, type PetMode, type PetScoreContext } from './petScore'
-import { petUse, type PetCandidate, type PetUse, type PetWearRule } from './petPlan'
+import { petSlots, petUse, type PetCandidate, type PetUse, type PetWearRule } from './petPlan'
 
 /** A gear row with the drop witnesses the gear index view carries. */
 export type PetWishSource = GearRow & { dropMobs?: readonly string[]; dropZones?: readonly string[]; dropPages?: readonly string[] }
@@ -40,7 +40,7 @@ function bestOwnedBySlot(input: PetWishInput): Map<EquipSlot, number> {
   for (const c of input.owned) {
     if (petUse(c.row, input.rule) === null) continue
     const v = itemValue(c.row, input.mode, input.ctx)
-    for (const s of c.row.slots) best.set(s, Math.max(best.get(s) ?? 0, v))
+    for (const s of petSlots(c.row)) best.set(s, Math.max(best.get(s) ?? 0, v))
   }
   return best
 }
@@ -54,13 +54,14 @@ export function petWishRows(input: PetWishInput): PetWishRow[] {
   const best = bestOwnedBySlot(input)
   const out: PetWishRow[] = []
   for (const row of input.index) {
-    if (ownedKeys.has(row.key) || row.slots.length === 0 || input.hidden(row)) continue
+    const slots = petSlots(row)
+    if (ownedKeys.has(row.key) || slots.length === 0 || input.hidden(row)) continue
     const use = petUse(row, input.rule)
     if (use === null) continue
     const score = itemValue(row, input.mode, input.ctx)
-    let slot = row.slots[0]
+    let slot = slots[0]
     let gain = -Infinity
-    for (const s of row.slots) {
+    for (const s of slots) {
       const g = score - (best.get(s) ?? 0)
       if (g > gain) [slot, gain] = [s, g]
     }
