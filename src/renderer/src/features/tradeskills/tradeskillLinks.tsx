@@ -38,6 +38,7 @@ import { pinTarget, type MapFocus } from '../maps/mapFocus'
 import { useTravelEra } from '../maps/useMapData'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import type { MobTarget } from '../mobs/mobTarget'
+import type { MobEntry } from '@shared/mobTypes'
 import { DonorName } from '../planner/PlannerChips'
 import { RECIPE_TIP, RecipeIconButton } from './RecipeIconButton'
 
@@ -203,6 +204,12 @@ export function MobLink({ source }: { source: ItemSource }): JSX.Element {
 // Built once per window, off the catalog the Mobs tab already loaded (gear/dropLinks' arrangement).
 let MERCHANTS: MerchantIndex | null = null
 
+/** The catalog page a merchant name means (`merchantEntry`), or null: the links below and the wiki sellers' era rule read it. */
+export function catalogMerchant(name: string, zone?: string): MobEntry | null {
+  MERCHANTS ??= merchantIndex(MOB_CATALOG)
+  return merchantEntry(MERCHANTS, name, zone)
+}
+
 /**
  * A merchant's name, from the log's purchase lines or from the recipe guide: the standard mob
  * link when the catalog holds that name on one page (`shared/tradeskillMerchant`), plain text
@@ -210,8 +217,7 @@ let MERCHANTS: MerchantIndex | null = null
  */
 export function MerchantLink({ name, zone }: { name: string; zone?: string }): JSX.Element {
   const doors = useContext(DoorsContext)
-  MERCHANTS ??= merchantIndex(MOB_CATALOG)
-  const entry = doors === null ? null : merchantEntry(MERCHANTS, name, zone)
+  const entry = doors === null ? null : catalogMerchant(name, zone)
   if (doors === null || entry === null) return <>{name}</>
   return (
     <span data-testid="tradeskill-merchant-link">
@@ -235,8 +241,7 @@ const MAP_LINK_TIP = "Opens the Maps tab on this merchant's pin."
 export function MerchantMapLink({ name, zone }: { name: string; zone?: string }): JSX.Element | null {
   const doors = useContext(DoorsContext)
   const eraOnly = useTravelEra()
-  MERCHANTS ??= merchantIndex(MOB_CATALOG)
-  const entry = doors === null ? null : merchantEntry(MERCHANTS, name, zone)
+  const entry = doors === null ? null : catalogMerchant(name, zone)
   const target = entry === null ? null : pinTarget(entry, zone, eraOnly)
   if (doors === null || target === null) return null
   return (

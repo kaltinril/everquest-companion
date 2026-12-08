@@ -43,11 +43,12 @@ import { EraChip } from '../planner/PlannerChips'
 import { FactsProvider, useFacts, type BenchFacts } from './benchFacts'
 import { DEPTH_INDENT, GRID_SX, NAME_INDENT, NUMBER_SX, OPEN_COL, ROW_SX, WHERE_SX, nameCell } from './materialGrid'
 import { CraftedGapLine, SellersLine, SpellMadeLine, useMaterialOrigin } from './MaterialOrigin'
-import { GuideSourceLine, GuideTipLines, Have, MATERIAL_LINE, PaidLine } from './MaterialWhere'
+import { GuideSourceLine, GuideTipLines, Have, MATERIAL_LINE, PaidLine, WikiSellerLines } from './MaterialWhere'
 import { CanMakeChip, StateChip } from './RecipeTable'
 import { NoticeChip, RecipeYou } from './RecipeYou'
 import { ItemLabel, MobLink, RecipeTextLink, ZoneList, useDoors } from './tradeskillLinks'
 import { RecipeWish } from './RecipeWish'
+import { SellerTravelProvider } from './sellerTravel'
 import { GuideDifferences, WikiGapLine, WikiPageLink } from './WikiGap'
 
 const HAVE_TIP = 'How many your inventory dump lists: bags, bank and tradeskill depot. A count marked log is the depot count your log stated after the dump.'
@@ -115,7 +116,8 @@ export function OpenToggle({ open, name, onToggle }: { open: boolean; name: stri
 /**
  * Where a material comes from: the wiki's words, the spells that summon it, the merchants that
  * stock a material called Crafted that no recipe makes (MaterialOrigin.tsx), drops and forage, the
- * player's last purchase, the recipe guide's merchant, and the leveling guide's tips. `own` is the
+ * player's last purchase, the recipe guide's merchant, the merchants its own wiki page lists (nearest
+ * first), and the leveling guide's tips. `own` is the
  * guide's line for this very recipe, when the materials themselves are the guide's; otherwise the
  * guide's merchant for the item, if it has one.
  */
@@ -134,6 +136,7 @@ export function WhereCell({ ingredient, own }: { ingredient: BookIngredient; own
       <ForageLine ingredient={ingredient} />
       <PaidLine ingredient={ingredient} />
       {guide !== null && <GuideSourceLine source={guide} />}
+      <WikiSellerLines ingredient={ingredient} />
       <GuideTipLines itemKey={ingredient.key} />
     </Box>
   )
@@ -418,7 +421,9 @@ export function RecipePanel({ recipe, state, facts, unlisted }: RecipePanelProps
         </Stack>
         <RecipeYou recipe={recipe} />
         {/* Keyed by recipe so a material opened under one recipe is not open under the next. */}
-        <MaterialList key={recipe.id} recipe={recipe} trail={[recipe.key]} heads={<ColumnHeads dumpedAt={facts.held.dumpedAt} />} />
+        <SellerTravelProvider>
+          <MaterialList key={recipe.id} recipe={recipe} trail={[recipe.key]} heads={<ColumnHeads dumpedAt={facts.held.dumpedAt} />} />
+        </SellerTravelProvider>
         <PanelFoot recipe={recipe} />
       </Paper>
     </FactsProvider>

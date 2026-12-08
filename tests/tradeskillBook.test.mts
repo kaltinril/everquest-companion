@@ -487,4 +487,8 @@ test('the committed data builds a book: every tradeskill has recipes, in ladder 
   assert.ok(book.recipes.every((r) => r.ingredients.every((i) => i.key !== '')), 'a material with no key')
   assert.equal(new Set(book.recipes.map((r) => r.id)).size, book.recipes.length, 'two recipes share an id')
   assert.ok(Object.keys(book.materials).length > 100, 'materials carry where they come from')
+  // the Rebreather's bought materials carry the merchants their own pages list (owner, 2026-12-07)
+  for (const key of ['lime coated meshing', 'metal fastening', 'sharkskin tubing', 'platemail helm']) {
+    assert.ok((book.materials[key]?.soldBy ?? []).length > 0, `${key} carries no merchant`)
+  }
 })
