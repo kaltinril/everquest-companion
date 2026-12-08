@@ -33,13 +33,13 @@ test('with no log, each correction the page lacks is a row; one row per AA, name
   assert.ok(NO_LOG.every((r) => r.domain === 'aa' && r.page === AA_PAGE))
   assert.deepEqual(fieldsOf(ROWS.get('Strike As One')), ['row'])
   assert.equal(ROWS.get('Strike As One')?.aaFix?.issues[0].evidence.length, 2, "the game's list, then Daybreak's 08-25 notes")
-  assert.deepEqual(fieldsOf(ROWS.get('Rampage')), ['ranks', 'text', 'cost'])
+  assert.deepEqual(fieldsOf(ROWS.get('Rampage')), ['ranks', 'text', 'cost', 'text'], 'one ranks issue (2, then 4 since Kunark), its cost, and two sets of rank sentences')
   assert.deepEqual(fieldsOf(ROWS.get('Unbound Strikethrough')), ['name'])
   assert.deepEqual(fieldsOf(ROWS.get('Quick Buff')), ['text', 'text', 'text', 'text'])
   assert.equal(ROWS.get('Pottery Mastery'), undefined, 'the game window shows 3/3, as the page says')
   // The page names its race rows as the game does since 2026-12-03: no rename row is left.
   assert.equal(ROWS.get('Race Reincarnation: Half Elf'), undefined)
-  assert.ok(!NO_LOG.some((r) => r.aaFix?.issues.some((i) => i.field === 'name' && /Reincarnation/.test(i.should)) === true), 'no race rename')
+  assert.ok(!NO_LOG.some((r) => r.aaFix?.issues.some((i) => i.field === 'name' && /Race Reincarnation/.test(i.should)) === true), 'no race rename')
   assert.deepEqual(fieldsOf(ROWS.get('Race Reincarnation: Drakkin')), ['row'])
   assert.equal(ROWS.get('Race Reincarnation: Race 18')?.aaFix?.placeholder, true)
   assert.deepEqual(fieldsOf(ROWS.get('Turn Summoned')), ['ranks', 'cost', 'timer'], 'one rank at cost 3, timer 112 (Malkil, 2026-12-01)')
@@ -79,29 +79,41 @@ test('a removal the page already shows is no row; one it does not show is', () =
 test('each row says what the page says, what it should say, and the evidence with its URL', () => {
   const rampage = ROWS.get('Rampage') as GapRow
   const [ranks, , cost] = rampage.aaFix?.issues ?? []
-  assert.deepEqual([ranks.says, ranks.should], ['1 rank', '2 ranks'])
-  assert.deepEqual(ranks.evidence, ["Daybreak's 2026-10-22 notes: https://www.everquestlegends.com/patch-notes/eql-update-notes-10-22-2026"])
-  assert.deepEqual(cost.evidence, ["the game's AA window and /alternateadv list, 2026-11-25"])
-  assert.equal(rampage.details.samples[0], "Page: 1 rank. Should be: 2 ranks. Evidence: Daybreak's 2026-10-22 notes: https://www.everquestlegends.com/patch-notes/eql-update-notes-10-22-2026.")
+  assert.deepEqual([ranks.says, ranks.should], ['1 rank', '4 ranks'], 'what the row says now: 4 since the Kunark patch')
+  assert.deepEqual(ranks.evidence, ["Daybreak's 2026-10-22 notes: https://www.everquestlegends.com/patch-notes/eql-update-notes-10-22-2026", "the owner's AA window (screenshots), 2026-12-08"])
+  assert.deepEqual([cost.says, cost.should], ['cost 5', 'cost 5/4/5/?'])
+  assert.ok(cost.evidence.includes("the game's AA window and /alternateadv list, 2026-11-25"))
+  assert.equal(rampage.details.samples[0], "Page: 1 rank. Should be: 4 ranks. Evidence: Daybreak's 2026-10-22 notes: https://www.everquestlegends.com/patch-notes/eql-update-notes-10-22-2026; the owner's AA window (screenshots), 2026-12-08.")
 })
 
 test("a row's dates and kinds are its sources'; a second source joins the same issue", () => {
   const rampage = ROWS.get('Rampage') as GapRow
-  assert.deepEqual([rampage.first, rampage.last, rampage.kinds], ['2026-10-22', '2026-11-25', ['announced', 'listed']])
+  assert.deepEqual([rampage.first, rampage.last, rampage.kinds], ['2026-10-22', '2026-12-08', ['announced', 'listed']])
   const pbf = ROWS.get('Point Blank Fire') as GapRow
   assert.equal(pbf.aaFix?.issues[0].evidence.length, 2, "the notes, and the game window's Monk combo")
+})
+
+test("KUNARK (2026-12-08): each new row and each raised top is a row, with the game's evidence", () => {
+  for (const name of ['Energetic Attunement', 'Planar Power', 'Innate Enlightenment', 'Radiant Cure', 'Strikethrough', 'Rabid Bear', 'Virulent Paralysis', 'Living Shield', 'Technique of Master Wu', 'Distant Strike']) {
+    assert.deepEqual(fieldsOf(ROWS.get(name)), ['row'], name)
+  }
+  const bp = ROWS.get('Burst of Power')?.aaFix?.issues[0]
+  assert.deepEqual([bp?.field, bp?.says, bp?.should], ['ranks', '3 ranks', '12 ranks'])
+  assert.deepEqual(bp?.evidence, ["the owner's AA window (screenshots), 2026-12-08"])
+  const bear = ROWS.get('Rabid Bear') as GapRow
+  assert.match(wikiPageText(bear, [], {}), /^\|-\n\| Rabid Bear \|\| 4 \|\| 5\/\?\/\?\/\? \|\| Rabid Bear I, when activated, .* Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\.\n$/)
 })
 
 test("Copy gives the row in the page's own layout; the chip opens the AA page's editor", () => {
   const strike = ROWS.get('Strike As One') as GapRow
   assert.match(wikiPageText(strike, [], {}), /^\|-\n\| Strike As One \|\| 1 \|\| 6 \|\| This passive ability grants the Beastlord .* Requirements: Level 35\.\n$/)
   const rampage = ROWS.get('Rampage') as GapRow
-  assert.match(wikiPageText(rampage, [], {}), /^\| Rampage \|\| 2 \|\| 5\/4 \|\| Ability Activation ID: 109 .*Rank 2: Level 40, Warriors and Berserkers\. Requirements: Level 30\.\n$/)
+  assert.match(wikiPageText(rampage, [], {}), /^\| Rampage \|\| 4 \|\| 5\/4\/5\/\? \|\| Ability Activation ID: 109 .*Rank 2: Level 40, Warriors and Berserkers\. Rank 2: two primary slot combat rounds, refresh 0:09:00\. Rank 3: Level 50, refresh 0:08:30\. Rank 4: Level 55, refresh 0:08:00\. Requirements: Level 30\.\n$/)
   const drakkin = ROWS.get('Race Reincarnation: Drakkin') as GapRow
   assert.equal(wikiPageText(drakkin, [], {}), '|-\n| Race Reincarnation: Drakkin || ? || ? || ? || \n')
   const [chip] = gapActions(rampage, 'unchecked')
   assert.deepEqual([chip.label, chip.href], ['Fix AA page', 'https://eqlwiki.com/index.php?title=Alternate_Advancement&action=edit'])
-  assert.match(chip.why, /^Archetype AAs, row Rampage: 2 ranks \(page: 1 rank\);/)
+  assert.match(chip.why, /^Archetype AAs, row Rampage: 4 ranks \(page: 1 rank\);/)
   assert.equal(gapActions(ROWS.get('Race Reincarnation: Race 18') as GapRow, 'unchecked')[0].label, 'Check AA page')
   assert.equal(gapJob(rampage), 'update')
 })
@@ -150,8 +162,9 @@ test("the Special AAs header is one row (timer 90, refresh 2 minutes); the class
 })
 
 test("Completionist: the wiki's row lacks rank 3's hotkey, so Wiki Gaps lists it; the client-file tags add no row", () => {
-  const comp = NO_LOG.find((r) => r.name === 'Reincarnation: Completionist')
-  assert.deepEqual(comp?.aaFix?.issues.map((i) => i.field), ['hk'])
+  const comp = NO_LOG.find((r) => r.name === 'Reincarnation: Class Completionist')
+  assert.deepEqual(comp?.aaFix?.issues.map((i) => i.field), ['hk', 'name'], 'and its Kunark name (#26200)')
+  assert.equal(comp?.aaFix?.wikiName, 'Reincarnation: Completionist')
   assert.match(comp?.aaFix?.issues[0].should ?? '', /Improved Ranger Gate/)
   assert.ok(!NO_LOG.some((r) => r.name === 'Class Reincarnation: Warrior'), 'tab-only sources stay off Wiki Gaps')
 })

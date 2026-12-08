@@ -41,17 +41,26 @@ test("WAR and MNK split; the melee nine may apply only beside a class seen with 
   assert.equal(archetypeFit('A New Archetype AA', ['ROG']), 'mayApply', 'never measured')
 })
 
+test("KUNARK'S NEW ARCHETYPE AAS (2026-12-08): placed by the run that printed them, a combo holding all its classes", () => {
+  for (const name of ['Innate Enlightenment', 'Radiant Cure', 'Strikethrough']) assert.equal(archetypeFit(name, ['WAR', 'MNK', 'SHM']), 'mine', name)
+  for (const name of ['Innate Enlightenment', 'Radiant Cure']) assert.equal(archetypeFit(name, ['SHD', 'DRU', 'WIZ']), 'mine', name)
+  assert.equal(archetypeFit('Strikethrough', ['SHD', 'DRU', 'WIZ']), 'other', 'the SHD/DRU/WIZ run did not print it')
+  assert.equal(archetypeFit('Strikethrough', ['SHD', 'WAR']), 'mayApply', 'the Warrior may bring it')
+  assert.equal(archetypeFit('Radiant Cure', ['WAR', 'MNK']), 'mayApply', 'part of a run: which class brings it is not split')
+})
+
 test('My classes on the owner\'s WAR/SHM/MNK: the shaman list and the ten; a rank held always shows', () => {
   const spends: AASpendEvent[] = [{ ts: 1, ability: 'Exodus', cost: 9 }]
   const rows = aaSectionRows(rankAas(spends, {}), 'archetype')
   const mine = archetypeRows(rows, ['WAR', 'SHM', 'MNK'])
   assert.equal(mine.mayApply.length, 0)
   const names = new Set(mine.mine.map((r) => r.row.name))
-  assert.equal(names.size, 10 + 19 + 1, 'the ten, the 19 shaman AAs, and Exodus (held)')
+  assert.equal(names.size, 10 + 19 + 1 + 3, "the ten, the 19 shaman AAs, Exodus (held), and the Kunark patch's three his run printed")
+  for (const k of ['Innate Enlightenment', 'Radiant Cure', 'Strikethrough']) assert.ok(names.has(k), k)
   assert.ok(names.has('Exodus') && !names.has('Innate Camouflage'))
   const rogue = archetypeRows(rows, ['ROG', 'BER'])
   assert.deepEqual(rogue.mine.map((r) => r.row.name).sort(), ['Exodus', 'Physical Enhancement', 'Point Blank Fire', 'Rampage', "Thief's Intuition"])
-  assert.equal(rogue.mayApply.length, 7, 'the other seven of the melee nine, under May apply')
+  assert.equal(rogue.mayApply.length, 7 + 3, "the other seven of the melee nine and the Kunark patch's three, under May apply")
 })
 
 test("MALKIL'S RNG/WIZ/MAG window (2026-12-01): exactly its 27 Archetype rows are his, nothing left under May apply", () => {
@@ -63,7 +72,8 @@ test("MALKIL'S RNG/WIZ/MAG window (2026-12-01): exactly its 27 Archetype rows ar
   ]
   const rows = archetypeRows(aaSectionRows(rankAas([], {}), 'archetype'), ['RNG', 'WIZ', 'MAG'])
   assert.deepEqual(rows.mine.map((r) => r.row.name).sort(), [...window].sort())
-  assert.equal(rows.mayApply.length, 0)
+  // His window predates the Kunark patch: its three new Archetype AAs are unmeasured on his combo.
+  assert.deepEqual(rows.mayApply.map((r) => r.row.name).sort(), ['Innate Enlightenment', 'Radiant Cure', 'Strikethrough'])
   for (const name of ['Acrobatics', 'Burst of Power', 'Improved Bash', 'Intimidation', 'Rampage']) assert.equal(archetypeFit(name, ['RNG']), 'other', name)
   assert.equal(archetypeFit('Rampage', ['RNG', 'SHM']), 'mayApply', 'the Shaman is still measured only beside WAR and MNK')
 })

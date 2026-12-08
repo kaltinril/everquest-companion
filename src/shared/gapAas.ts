@@ -103,10 +103,14 @@ function should(row: AaRow, field: AaField, c?: AaCorrection): string {
   return 'the AA marked removed'
 }
 
-/** The issue for a field, made once; a second source of the same change adds its evidence. */
+/** The issue for a field, made once; a second source of the same change adds its evidence, a later
+ *  change of the same field (Rampage 2 ranks, then 4 since Kunark) says what the row should now say. */
 function issueOf(acc: Acc, field: AaField, says: string, shouldSay: string): AaIssue {
   const hit = acc.issues.find((i) => i.field === field && (field !== 'text' || i.should === shouldSay))
-  if (hit !== undefined) return hit
+  if (hit !== undefined) {
+    hit.should = shouldSay
+    return hit
+  }
   const made: AaIssue = { field, says, should: shouldSay, evidence: [] }
   acc.issues.push(made)
   return made
@@ -178,12 +182,19 @@ class Builder {
       return
     }
     const target = correctionTarget(this.table, c)
-    if (target === undefined) return
-    if (correctionAgrees(target, c)) return
+    if (target !== undefined && !correctionAgrees(target, c)) this.fix(target, c)
+  }
+
+  /** A page row's fields one correction changes: an issue each, with the correction's evidence. */
+  fix(target: AaTableRow, c: AaCorrection): void {
     const acc = this.accOf(target)
     const before = acc.fixed.marks?.length ?? 0
+    const cost = acc.fixed.cost
     acc.fixed = withCorrection(acc.fixed, c)
-    for (const m of (acc.fixed.marks ?? []).slice(before)) note(acc, issueOf(acc, m.field, said(target, m.field), should(acc.fixed, m.field, c)), sourceEvidence(c))
+    const fields = (acc.fixed.marks ?? []).slice(before).map((m) => m.field)
+    // A raised top carries the Cost cell with it (aaOfficial.ts `ranksTo`): the cost issue says so too.
+    if (acc.fixed.cost !== cost && !fields.includes('cost')) fields.push('cost')
+    for (const f of fields) note(acc, issueOf(acc, f, said(target, f), should(acc.fixed, f, c)), sourceEvidence(c))
   }
 
   /** A table header line the game states otherwise: one row, its Copy the line itself. */
@@ -208,7 +219,8 @@ class Builder {
     const renamed = aaFold(fixed.name) !== aaFold(hit.name) && aaFold(aaKey(fixed)) !== aaFold(hit.name)
     const above = hit.rank > fixed.ranks && row.section !== 'special'
     const named = renamed || has('name')
-    const ranked = above || (has('ranks') && hit.rank >= fixed.ranks)
+    // A log rank past the page's count backs a ranks issue even below the corrected top (Rampage 2 of 4).
+    const ranked = above || (has('ranks') && (hit.rank >= fixed.ranks || hit.rank > row.ranks))
     if (named || ranked) this.logFix(row, hit, ledger, { renamed, above, named, ranked })
   }
 

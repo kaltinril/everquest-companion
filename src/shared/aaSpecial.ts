@@ -108,7 +108,7 @@ const isRaceLine = (b: AaBoardRow): boolean => b.r.key.startsWith('Race Reincarn
 /** The Special rows laid out: what is started, what is not, and the Completionist count. */
 export function aaSpecialLayout(board: readonly AaBoardRow[], classes: readonly ClassAbbr[], match: (b: AaBoardRow) => boolean = () => true): AaSpecialLayout {
   const special = board.filter((b) => b.r.row.section === 'special')
-  const comp = special.find((b) => b.r.key === 'Reincarnation: Completionist') ?? null
+  const comp = special.find((b) => b.r.key === 'Reincarnation: Class Completionist') ?? null
   const lines = special.filter((b) => b !== comp && match(b))
   const names = new Set(classes.map(classDisplayName))
   const classAll = special.filter(isClassLine)
@@ -155,5 +155,5 @@ export const REINCARNATION_FACTS: readonly AaRebirthFact[] = [
   { text: 'A three-class loadout at max level and a Token of Reincarnation (from any Voidling, outside instances) reset the race and all three classes to level 1.', source: "Daybreak's 2026-11-10 notes" },
   { text: "Each reincarnation adds a rank to that race's line and to each of the three class lines, 3 ranks a line; the log prints them as cost-0 AA purchases.", source: "Daybreak's 2026-11-10 notes and the log" },
   { text: 'Rank 3 of a class line adds its activated ability; the lines share ability timer 90, refresh 2 minutes.', source: "the game's AA window" },
-  { text: 'Reincarnation: Completionist ranks up by completing all Class Reincarnations; its rank 3 adds Improved Ranger Gate.', source: "the game's AA window" }
+  { text: 'Reincarnation: Class Completionist ranks up by completing all Class Reincarnations; its rank 3 adds Improved Ranger Gate.', source: "the game's AA window" }
 ]

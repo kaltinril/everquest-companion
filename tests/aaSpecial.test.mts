@@ -56,7 +56,7 @@ test('LAYOUT: only started lines show; the rest fold into class and race groups;
   assert.equal(layout.classTotal, 16)
   assert.equal(layout.classDone, 0)
   assert.equal(layout.classDoneNext, 3)
-  assert.equal(layout.completionist?.r.key, 'Reincarnation: Completionist')
+  assert.equal(layout.completionist?.r.key, 'Reincarnation: Class Completionist', 'the game renamed it with the Kunark patch')
   assert.equal(aaDefaultRace(layout.races), 'Half Elf')
   assert.equal(aaDefaultRace([]), 'Human')
 })
