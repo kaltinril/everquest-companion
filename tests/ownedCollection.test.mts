@@ -107,3 +107,18 @@ test('a collected piece keeps the +N of the newest older export that named it, a
   assert.equal(seenFileKey('C:\\EQ\\Kaltinril_oggok-Inventory.txt'), 'kaltinril_oggok-inventory.txt')
   assert.equal(seenFileKey(null), null)
 })
+
+test('every screen says it the same way: Gear hover, BiS keys, Gaps "take it out to screenshot" (owner, 2026-12-08)', async () => {
+  const { ownedCellTitle, collectionOnlyKeys } = await import('../src/renderer/src/features/gear/gearOwnership.ts')
+  const { heldLine } = await import('../src/shared/gapHeld.ts')
+  const base = payloadOf([row({ name: 'Bloodstar Pendant', itemId: 5002, place: 'bank' })])
+  const owned = withCollection(base, collectedItems(cat, heldByItem(cat, base.entries.flatMap(([, r]) => r)), DONE))
+  const map = gearOwnershipMap(owned.entries, [])
+  assert.match(ownedCellTitle(map.get('monsoon, sword of the swiftwind')!), /take it out of the collection window/)
+  assert.doesNotMatch(ownedCellTitle(map.get('monsoon, sword of the swiftwind')!), /Your dump names/, 'the dump never named it')
+  assert.doesNotMatch(ownedCellTitle(map.get('bloodstar pendant')!), /collection/)
+  assert.deepEqual([...collectionOnlyKeys(map)], ['monsoon, sword of the swiftwind'])
+  const held = heldIndex(owned, {})
+  assert.equal(heldLine(held.get('monsoon, sword of the swiftwind')![0]), 'You hold 1 (in collection): take it out of the collection window to screenshot it for the wiki now.')
+  assert.equal(heldLine(held.get('bloodstar pendant')![0]), 'You hold 1 (bank): screenshot it for the wiki now.')
+})

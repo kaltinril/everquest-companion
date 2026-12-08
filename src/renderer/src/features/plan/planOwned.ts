@@ -38,7 +38,7 @@ import {
   type PlanScope
 } from '../../../../shared/planner/progressionPlan'
 import { ROLE_WEAPON_POLICY, policyAdmits } from '../../../../shared/planner/roleWeights'
-import type { GearOwnershipMap } from '../gear/gearOwnership'
+import { collectionOnly, type GearOwnershipMap } from '../gear/gearOwnership'
 import { ownedNote, type OwnedNote } from '../../../../shared/owned'
 
 /** The two sets — see the header for why they differ. */
@@ -86,7 +86,7 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
         wornCopies.set(key, inCells.reduce((sum, fact) => sum + fact.count, 0))
       } else if (wild) wornAny.add(key)
       if (o.owned || o.exaltations > 0) held.add(key)
-      if (o.facts.length > 0 && o.facts.every((fact) => fact.place === 'collection')) collected.add(key)
+      if (collectionOnly(o)) collected.add(key)
     }
   }
   return { held, worn, wornAny, wornCopies, ...(collected.size > 0 ? { collected } : {}) }

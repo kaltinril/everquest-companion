@@ -19,6 +19,7 @@ import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
 import { REVAMP_ERA_TAGS, weaponKindOf, type TierModel } from '@shared/planner/tierWeights'
 import type { PlanSlotId } from '@shared/planner/types'
+import { actionSentence, ownedNote } from '@shared/owned'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
 import BisCompare, { type WornCell } from './BisCompare'
@@ -39,6 +40,8 @@ export interface BisCellsProps {
   setup: TierSetup
   classes: readonly ClassAbbr[]
   owned: ReadonlyMap<string, number>
+  /** keys held only in the collection book (gearOwnership `collectionOnlyKeys`): tagged "in collection" */
+  collected?: ReadonlySet<string>
   wishes: BisWishes
   /** the slider's tier: every item on the sheet, worn ones too, is scaled to it */
   plus: number
@@ -74,7 +77,13 @@ function levelTags(row: GearRow, kept: { worn: boolean; held: boolean }, obtainN
   return note === null ? [] : [OBTAIN_TAGS[note]]
 }
 
-function Tags({ cell, owned, worn, obtainNote }: { cell: BisCell; owned: ReadonlyMap<string, number>; worn: boolean; obtainNote?: (row: GearRow) => ObtainNote | null }): JSX.Element | null {
+/** The owned tag: "owned", or "in collection" with the take-out sentence (shared/owned.ts) for a piece only the book holds. */
+function ownedTag(collected: ReadonlySet<string> | undefined, key: string): CardTag {
+  const note = collected?.has(key) === true ? ownedNote('collection') : null
+  return note === null ? { label: 'owned', color: 'success' } : { label: note.source.toLowerCase(), color: 'success', title: `${actionSentence(note)}. ${note.why}` }
+}
+
+function Tags({ cell, owned, collected, worn, obtainNote }: { cell: BisCell; owned: ReadonlyMap<string, number>; collected?: ReadonlySet<string>; worn: boolean; obtainNote?: (row: GearRow) => ObtainNote | null }): JSX.Element | null {
   const row = cell.pick?.row
   if (row === undefined) return null
   const kind = weaponKindOf(row.skill)
@@ -82,7 +91,7 @@ function Tags({ cell, owned, worn, obtainNote }: { cell: BisCell; owned: Readonl
   if (worn) tags.push({ label: 'worn', color: 'success' })
   if (isLoreRow(row)) tags.push({ label: 'Lore', color: 'warning' })
   const held = (owned.get(row.key) ?? 0) > 0
-  if (!worn && held) tags.push({ label: 'owned', color: 'success' })
+  if (!worn && held) tags.push(ownedTag(collected, row.key))
   if (row.eraTag !== undefined && REVAMP_ERA_TAGS.has(row.eraTag)) tags.push({ label: 'Legends revamp', color: 'info' })
   if (row.classes.length === 0) tags.push({ label: 'classes not stated', color: 'warning' })
   if (kind !== null) tags.push({ label: KIND_LABEL[kind], color: 'default' })
@@ -200,7 +209,7 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
   return (
     <>
       <ItemLine row={pick.row} props={props} />
-      <Tags cell={cell} owned={props.owned} worn={pickWorn} obtainNote={props.obtainNote} />
+      <Tags cell={cell} owned={props.owned} collected={props.collected} worn={pickWorn} obtainNote={props.obtainNote} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{pick.reasons.map((t) => termText(pick.row, t)).join('  ·  ')}</Typography>
       {note !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{note}</Typography>}
       {cell.arrowForBow === true && (

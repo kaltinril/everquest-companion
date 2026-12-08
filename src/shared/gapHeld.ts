@@ -23,6 +23,7 @@ import { perObject } from './gapMemo'
 import { visibleGaps, type GapRow } from './gaps'
 import { isDestroyed } from './lootDisposition'
 import type { OwnershipEntry, OwnershipPlace } from './planner/ownership'
+import { ownedNote } from './owned'
 import type { LootEvent } from './types'
 
 /** The log's two folds after an export's instant: what dropped since (gross) and what was destroyed since. */
@@ -292,6 +293,9 @@ function placesText(h: GapHeld): string {
 export function heldLine(h: GapHeld): string {
   if (h.also === true && h.who !== undefined) return `Also on ${h.who}: ${String(h.total)} (${placesText(h)})${atTiers(h)}.`
   if (h.tiers !== undefined) return `${holder(h)} ${String(h.total)} (${placesText(h)})${atTiers(h)}: not the +0 the page needs.`
+  // Only the collection book holds it (owner, 2026-12-08, "take it out to screenshot": "sure").
+  const note = h.parts.length > 0 && h.parts.every((p) => p.place === 'collection') ? ownedNote('collection') : null
+  if (note !== null) return `${holder(h)} ${String(h.total)} (${placesText(h)}): ${note.action} to screenshot it for the wiki now.`
   return `${holder(h)} ${String(h.total)} (${placesText(h)}): screenshot it for the wiki now.`
 }
 
