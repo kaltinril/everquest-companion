@@ -21,7 +21,7 @@ import { splitHandIns, speechHandIns } from './questHandIns'
 import { giverLoc, headerFactionGates, headerPrereqs, isEpic, isUnsolved, prosePrereqs, wikiDeletedReason } from './questInfo'
 import type { QuestNames } from './questNames'
 import { listedNames } from './questNpcPack'
-import { zoneEntryFor } from '../../src/shared/zones'
+import { zoneDisplayName, zoneEntryFor } from '../../src/shared/zones'
 import { titleKey } from './questPage'
 import { parseSayLines } from './questSay'
 import { stepsFromChecklist } from './questSteps'
@@ -66,7 +66,7 @@ function canonStep(s: QuestStep, canon: Canon): QuestStep {
   if (s.receives) out.receives = [...new Set(s.receives.map(canon))]
   if (s.container !== undefined) out.container = canon(s.container)
   // The app's own name for the zone where it knows the page's spelling ("Plane of Air" is its Plane of Sky).
-  if (s.zone !== undefined) out.zone = zoneEntryFor(s.zone)?.name ?? s.zone
+  if (s.zone !== undefined) out.zone = zoneDisplayName(zoneEntryFor(s.zone), s.zone) ?? s.zone
   return out
 }
 

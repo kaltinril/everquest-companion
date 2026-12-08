@@ -49,7 +49,9 @@ export const BESIDE: Readonly<Record<string, readonly string[]>> = {
   kurn: ['fieldofbone'], nurga: ['frontiermtns'], sebilis: ['trakanon'], skyfire: ['burningwood', 'overthere'], neriakc: ['neriakb'],
   neriakd: ['neriakc'], veeshan: ['skyfire'],
   // From the zone-line labels of the brewall maps (`to_Veksar` / `to_Lake_of_Ill_Omen`, `to_Chardok:_The_Halls_of_Betrayal` / `to_Chardok`).
-  veksar: ['lakeofillomen'], chardokb: ['chardok']
+  veksar: ['lakeofillomen'], chardokb: ['chardok'],
+  // The default set's own labels: `to_Tomar's_Terrorfields` in Lake of Ill Omen, Swamp of No Hope and the Dreadlands.
+  firiona: ['lakeofillomen', 'swampofnohope']
 }
 
 /** A continent outline, drawn by hand to follow the poster's shape; `kunark` land shows once Kunark is in. */

@@ -18,7 +18,7 @@ import { readQuestReviews } from '../scripts/sources/questReviewStore'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import { stepIdsOf } from '../src/shared/quests/questStepId'
 import type { QuestDetail, QuestStep, QuestStepKind } from '../src/shared/quests/types'
-import { zoneEntryFor } from '../src/shared/zones'
+import { zoneDisplayName, zoneEntryFor } from '../src/shared/zones'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const committed = (file: string): string => readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n')
@@ -149,7 +149,7 @@ test("a step is with one NPC, a kill names who dies, a zone is the app's own nam
       assert.ok(!/,\s/.test(s.npc ?? ''), `${page}: step NPC ${s.npc ?? ''} is a list of names`)
       if (s.kind === 'kill') assert.ok(s.npc !== undefined, `${page}: a kill step names nobody`)
       const zone = zoneEntryFor(s.zone)
-      if (zone) assert.equal(s.zone, zone.name, `${page}: zone ${s.zone ?? ''}`)
+      if (zone) assert.equal(s.zone, zoneDisplayName(zone, s.zone), `${page}: zone ${s.zone ?? ''}`)
     }
     if (d.stepsPartial) assert.equal(d.stepsFrom, 'walkthrough', `${page}: stepsPartial`)
   }
