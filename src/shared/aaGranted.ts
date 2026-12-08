@@ -62,10 +62,14 @@ export function aaRequirements(row: AaTableRow): AaRequirements | null {
   return out
 }
 
-/** The value a rank (1-based) needs from a per-rank list; null when the list does not fit the row. */
+/**
+ * The value a rank (1-based) needs from a per-rank list; null when the list does not fit the row. A list
+ * shorter than the row states its first ranks only: a top rank raised past the wiki's (the Kunark patch,
+ * aaOfficial.ts; Unbound Wrath's `Level 12/30/50` on 4 ranks) leaves the new rank's level unstated.
+ */
 function perRank(list: readonly number[], rank: number, ranks: number): number | null {
   if (list.length === 1) return list[0]
-  return list.length === ranks ? list[rank - 1] : null
+  return list.length <= ranks && rank <= list.length ? list[rank - 1] : null
 }
 
 /** Whether the row is one the character's classes have. */

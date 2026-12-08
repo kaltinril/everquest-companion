@@ -14,10 +14,11 @@ import { aaEffect, type AaEffect } from './aaEffects'
 import { aaCostSum, aaRowCost, type AaCostSum, type AaRowCost } from './aaCost'
 import { ARCHETYPE_BY_CLASS, IN_EVERY_RUN, archetypeFit, type ArchetypeFit } from './aaArchetypeClasses'
 import { aaRequirements } from './aaGranted'
+import { aaRowClasses } from './aaOfficial'
 import type { AaRanked } from './aaRanks'
 import type { AaSection } from './aaTable.generated'
 import type { ClassAbbr } from './classCombo'
-import { classAbbrForDisplayName, classDisplayName } from './spellLevels'
+import { classDisplayName } from './spellLevels'
 import { compareSortValues, type SortValue } from './tableSort'
 
 export type AaFit = ArchetypeFit
@@ -51,7 +52,9 @@ export interface AaCombo {
  */
 const CLASS_TOPS: Readonly<Record<string, { by: readonly [readonly ClassAbbr[], number][]; rest: number }>> = {
   'Steadfast Will': { by: [[['WAR', 'PAL', 'SHD'], 8], [['RNG', 'MNK'], 7]], rest: 6 },
-  Rampage: { by: [[['WAR', 'BER'], 2]], rest: 1 },
+  // Rank 2 for WAR and BER (Daybreak's 2026-10-22 notes); 4 since the Kunark patch (the owner's WAR
+  // window, 2026-12-08: 2/4, rank 3 at level 50, rank 4 at 55). A Berserker's 4 is not measured.
+  Rampage: { by: [[['WAR', 'BER'], 4]], rest: 1 },
   'Fear Resistance': { by: [[['WAR', 'MNK'], 4]], rest: 3 }
 }
 
@@ -62,8 +65,12 @@ export function aaFit(r: AaRanked, combo: AaCombo): AaFit {
   // No classes known: nothing tells another loadout's rank from this one's, so the log's counts.
   if (combo.classes.length === 0) return combo.own && r.rank > 0 ? 'mine' : 'mayApply'
   if (section === 'archetype') return archetypeFit(r.row.name, combo.classes)
-  const abbr = classAbbrForDisplayName(r.row.class ?? '')
-  return abbr !== undefined && combo.classes.includes(abbr) ? 'mine' : 'other'
+  // An unsplit row (`Warrior/Monk/Shaman`, aaOfficial.ts KUNARK_UNSPLIT_CLASS) is one of its classes':
+  // the combo's own when it has them all, maybe when it has some.
+  const own = aaRowClasses(r.row.class)
+  const has = own.filter((c) => combo.classes.includes(c))
+  if (has.length === 0) return 'other'
+  return has.length === own.length ? 'mine' : 'mayApply'
 }
 
 /** The row's top rank for these classes: a class-decided top where the row has one, never below the held rank. */
@@ -193,7 +200,10 @@ function classGroups(rows: readonly AaBoardRow[], classes: readonly ClassAbbr[],
     if (own.includes(cls)) continue
     const held = list.filter((b) => b.usable)
     if (held.length > 0) out.push({ title: cls, kind: 'mine', rows: held })
-    const rest = list.filter((b) => !b.usable)
+    // An unsplit row only some of the classes list: shown, not counted, as the Archetype tab's.
+    const may = list.filter((b) => !b.usable && b.fit === 'mayApply' && classes.length > 0)
+    if (may.length > 0) out.push({ title: `${cls} · may apply, not confirmed for your classes`, kind: 'may', rows: may })
+    const rest = list.filter((b) => !b.usable && !may.includes(b))
     if (scope === 'all' && rest.length > 0) out.push({ title: `${cls} · ${aaNotFor(classes)}`, kind: 'other', rows: rest })
   }
   return out

@@ -45,6 +45,8 @@ export interface HeldCopy {
   count: number
   /** the key ring's category (`Equipment`), for a `keyring` copy only */
   keyRing?: string
+  /** a `collection` copy only: the older export its `tier` is from (tierSeen.ts); absent: +N unknown */
+  tierSeenAt?: string
 }
 
 export function heldPlaceOf(row: OwnershipRow): HeldPlace {
@@ -80,6 +82,7 @@ export function heldByItem(catalogue: CollectionCatalogue, rows: Iterable<Owners
     const copy: HeldCopy = { place: heldPlaceOf(row), count: row.count }
     if (row.tier !== undefined) copy.tier = row.tier
     if (row.keyRingCategory) copy.keyRing = row.keyRingCategory
+    if (row.tierSeenAt !== undefined) copy.tierSeenAt = row.tierSeenAt
     const list = out.get(id)
     if (list) list.push(copy)
     else out.set(id, [copy])

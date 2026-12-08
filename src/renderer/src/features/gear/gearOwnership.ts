@@ -48,7 +48,7 @@
 import type { GearRow } from '../../../../shared/planner/gear'
 import { scaleGearStat } from '../../../../shared/planner/gearScale'
 import { upgradeStateForTier } from '../../../../shared/itemUpgrade'
-import { IN_COLLECTION } from '../../../../shared/owned'
+import { IN_COLLECTION, ownedNote } from '../../../../shared/owned'
 import {
   ownershipForLootName,
   ownershipIndexFrom,
@@ -197,6 +197,18 @@ export function gearOwnershipMap(
   return out
 }
 
+/** Held ONLY in the collection book (shared/owned.ts): the advice says to take it out first. */
+export function collectionOnly(o: GearOwnership): boolean {
+  return o.facts.length > 0 && o.facts.every((fact) => fact.place === 'collection')
+}
+
+/** Every key held only in the collection book. */
+export function collectionOnlyKeys(map: GearOwnershipMap | null): Set<string> {
+  const out = new Set<string>()
+  for (const [key, o] of map ?? []) if (collectionOnly(o)) out.add(key)
+  return out
+}
+
 /**
  * One row's answer, or the shared nothing.
  *
@@ -270,9 +282,13 @@ export function ownedCellText(o: GearOwnership): string {
  */
 export function ownedCellTitle(o: GearOwnership): string {
   const parts: string[] = []
-  if (o.facts.length > 0) {
-    parts.push(`Your dump names ${o.facts.map(factText).join(', ')}. Each +N is its own copy, never a total.`)
+  const book = o.facts.filter((f) => f.place === 'collection')
+  const dumped = o.facts.filter((f) => f.place !== 'collection')
+  if (dumped.length > 0) {
+    parts.push(`Your dump names ${dumped.map(factText).join(', ')}. Each +N is its own copy, never a total.`)
   }
+  // A piece in the collection book (shared/owned.ts): owned though the dump never names it, and how to use it.
+  if (book.length > 0) parts.push(ownedNote('collection')?.why ?? '')
   if (o.exaltations > 0) {
     parts.push(
       o.exaltations === 1

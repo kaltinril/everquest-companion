@@ -61,7 +61,9 @@ export interface AaListRead {
 }
 
 const NUM = String.raw`\d+(?:\.\d+)?`
-const GROUP = new RegExp(String.raw`${NUM}%?(?:\s*\/\s*${NUM}%?)+`, 'g')
+// A `?` is a rank no source prices or values yet (a top rank the Kunark patch raised, aaOfficial.ts):
+// it keeps the list one value a rank and matches no block.
+const GROUP = new RegExp(String.raw`${NUM}%?(?:\s*\/\s*(?:${NUM}|\?)%?)+`, 'g')
 const ANY_NUM = new RegExp(NUM, 'g')
 
 /** The per-rank value lists the row's text (and a Special row's cells) states, one value a rank. */

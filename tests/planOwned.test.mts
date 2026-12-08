@@ -448,3 +448,26 @@ test('fang of the wolf does not clear an earring bar: a weapon block does nothin
     'the banked fang is hand advice (both hands empty here), never ear advice'
   )
 })
+
+test('THE SKY EPIC EXAMPLE: a piece held only in the collection book is an owned upgrade, with "In collection: take it out of the collection window" (owner, 2026-12-08)', () => {
+  // Collected items "can be take out and put back in at will": a done page's piece the export never names
+  // reaches the map as a `collection` fact (shared/owned.ts withCollection) and beats the worn chest.
+  const EPIC = row({ key: 'sky epic tunic', name: 'Sky Epic Tunic', slots: ['CHEST'], stats: { AC: 30 } })
+  const BANKED = row({ key: 'fine tunic', name: 'Fine Tunic', slots: ['CHEST'], stats: { AC: 30 } })
+  const byKey = new Map([...BY_KEY, [EPIC.key, EPIC], [BANKED.key, BANKED]])
+  const keys = ownedKeysOf(
+    new Map([
+      ['plain tunic', own({ facts: [at('equipped')] })],
+      ['sky epic tunic', own({ facts: [at('collection')] })],
+      ['fine tunic', own({ facts: [at('bank'), at('collection')] })]
+    ])
+  )
+  assert.deepEqual([...(keys.collected ?? [])], ['sky epic tunic'], 'a copy in the bank too is not collection-only')
+  const scope = { role: 'dps' as const, classes: ['WAR' as const] }
+  const ups = ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope)
+  const epic = ups.find((u) => u.key === 'sky epic tunic')
+  assert.ok(epic, 'advised')
+  assert.equal(epic.slot, 'CHEST')
+  assert.deepEqual([epic.note?.source, epic.note?.action], ['In collection', 'take it out of the collection window'])
+  assert.equal(ups.find((u) => u.key === 'fine tunic')?.note, undefined, 'the banked copy needs no take-out')
+})

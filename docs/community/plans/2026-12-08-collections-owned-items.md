@@ -1,9 +1,14 @@
 # Collections: items in the collection still count as owned (2026-12-08)
 
-Status (2026-12-08): plan written; S0 built (the "move it in" hint and the key ring place, branch
-`collections-owned-1208`). The page-done state is on `main_community`. S1 built (branch
-`collections-show-completed`). Requirements: `requirements/collections.md`
-(goals 1, 2) and `requirements/owned-items.md` (goals 3, 4).
+Status (2026-12-08): S0, S1 (pages and chapters under Show completed), S2, S4 and S5 built. The seam
+is in the renderer, not main: `collectedItems` (view.ts, with the +N remembered from the newest older
+export that named the piece, `collections/tierSeen.ts`, Q6 ruled) -> `withCollection`
+(`shared/owned.ts`) inside `useGearOwnership`; `collectionCarryRows` for Pets; one wording helper
+`ownedNote`. Gear, BiS, Plan, Pets, Gaps (screenshot line) and Collections say "In collection" / "take
+it out of the collection window". `tests/ownedSeam.test.mts` guards it. Left: S3 (path B held counts:
+Quests, Sky incl. rewardInferredQuests, World map, Loot hovers, planner progress), `gapsCharacters`
+and Skills (skipped by the coordinator, on the guard's lists with reasons), S6 (Q3 ruled: leave it).
+Q1, Q2, Q4 (ruled "sure"), Q5 (the achievement stays) as before.
 
 ## Owner decisions (2026-12-08, Rulers of Kunark patch; relayed by the coordinator chat)
 

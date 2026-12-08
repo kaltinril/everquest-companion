@@ -10,10 +10,15 @@
 // 2026-11-29: another player's AA window and chat (screenshots) and a player's datamining of the
 // client files (`client`; docs/community/plans/2026-11-29-aa-reincarnation/). Owner, 2026-11-29:
 // "only the facts": the client files' names, effects and wording, never the post's guesses or comments.
+// 2026-12-08 (Rulers of Kunark): the owner's `/alt list` after the patch (live log, 10:05:24 on
+// WAR/MNK/SHM, 10:33:29 on SHD/DRU/WIZ) and his AA window screenshots: 10 new rows ahead of the wiki,
+// 26 rows with a higher top rank (`KUNARK_RAISES`), each next rank's price where the window shows it,
+// every other new rank's price and value `?` (never guessed).
 
 import { AA_TABLE, type AaTableRow } from './aaTable.generated'
 import { aaFold } from './aaLogMatch'
 import { classAbbrForDisplayName } from './spellLevels'
+import type { ClassAbbr } from './classCombo'
 
 /** Where a correction comes from. `where` is the patch notes' URL, or the game's window in words. */
 export interface AaSource {
@@ -38,8 +43,11 @@ export interface AaCorrection {
   /** A note for the tab only: a Wiki Gaps row of its own would repeat another (the Special header's). */
   tabOnly?: true
   rename?: string
-  /** Raises the rank count; a wiki count above it stays (the wiki caught up). */
+  /** Raises the rank count; a wiki count above it stays (the wiki caught up). The effect's per-rank
+   *  lists and the Cost cell are carried to the new count with `?` (`costAt` names one price). */
   ranks?: number
+  /** With `ranks`: the price of one new rank, as the game's window shows it (its Cost column is the next rank's). */
+  costAt?: { rank: number; cost: number }
   /** Cuts the rank count: the game sells no rank past it (Turn Summoned, 2026-12-01). */
   maxRanks?: number
   cost?: string
@@ -86,6 +94,10 @@ const CLIENT_1110: AaSource = { by: 'client', date: '2026-11-10', where: 'the cl
 /** Malkil, a Magician, reading his own AA window (relayed by the owner, 2026-12-01; requirements/alt-advancement.md). */
 const MALKIL_1201: AaSource = { by: 'game', date: '2026-12-01', where: "a Magician's AA window (Malkil, relayed by the owner)" }
 /** Malkil's window on his RNG/WIZ/MAG combo (owner, 2026-12-01: "he is showing 3/4 when he's on RNG/WIZ/MAG"). */
+/** The owner's `/alt list` after the Kunark patch: live log 2026-12-08 10:05:24 (WAR/MNK/SHM) and 10:33:29 (SHD/DRU/WIZ). */
+const ALT_LIST_1208: AaSource = { by: 'game', date: '2026-12-08', where: "the owner's /alternateadv list (10:05:24 and 10:33:29)" }
+/** The owner's AA window, General, Archetype and Class tabs on WAR/MNK/SHM (screenshots, owner, 2026-12-08). */
+const WINDOW_1208: AaSource = { by: 'game', date: '2026-12-08', where: "the owner's AA window (screenshots)" }
 const MALKIL_RWM_1201: AaSource = { by: 'game', date: '2026-12-01', where: "a Ranger/Wizard/Magician's AA window (Malkil, relayed by the owner)" }
 /** Malkil's window, Class tab, on RNG/WIZ/MAG: Cur/Max of each class AA (plans/2026-11-25-aa-window/malkil-rng-wiz-mag-2026-12-01-class.png). */
 const MALKIL_CLASS_TAB: readonly (readonly [string, string, number])[] = [
@@ -133,6 +145,71 @@ const WINDOW_TIMERS: readonly (readonly [string, string | undefined, number, AaS
 const windowTimers = (): AaCorrection[] =>
   WINDOW_TIMERS.map(([name, cls, timer, source, who]) => ({ name, ...(cls === undefined ? {} : { class: cls }), source, timer, tip: `${who} AA window shows ${name} on ability timer ${String(timer)}, not the wiki's number.` }))
 
+/**
+ * The Kunark patch's higher top ranks (2026-12-08), from the owner's AA window on WAR/MNK/SHM: name,
+ * class, his rank, the new top, and the window's Cost (the price of his next rank). His rank was the
+ * wiki's top on every row, so the Cost is the first new rank's price.
+ */
+// prettier-ignore
+const KUNARK_RAISES: readonly (readonly [string, string | undefined, number, number, number])[] = [
+  // General tab.
+  ['First Aid', undefined, 6, 8, 12], ['Combat Agility', undefined, 3, 8, 8], ['Combat Stability', undefined, 3, 8, 8],
+  ['Combat Fury', undefined, 4, 6, 6], ['Circular Breathing', undefined, 4, 8, 6], ['Natural Durability', undefined, 4, 7, 4],
+  ['Innate Eminence', undefined, 5, 15, 3], ['Innate Spell Resistance', undefined, 5, 15, 2],
+  // Archetype tab.
+  ['Ambidexterity', undefined, 1, 2, 12], ['Healing Boon', undefined, 3, 6, 12], ['Quick Damage', undefined, 3, 4, 12],
+  ['Burst of Power', undefined, 3, 12, 11], ['Finishing Blow', undefined, 3, 6, 8], ['Healing Adept', undefined, 3, 6, 8],
+  ['Healing Gift', undefined, 3, 6, 8], ['Mastery of the Past', undefined, 3, 6, 8], ['Fury of Magic', undefined, 4, 6, 6],
+  ['Mental Clarity', undefined, 4, 8, 6], ['Rampage', undefined, 2, 4, 5], ['Double Riposte', undefined, 3, 6, 3],
+  // Class tab.
+  ['Purify Body', 'Monk', 1, 4, 9], ['Improved Mend', 'Monk', 3, 6, 9], ['Area Taunt', 'Warrior', 1, 4, 5],
+  ['Unbound Cascade', 'Shaman', 3, 4, 5], ['Unbound Wrath', 'Warrior', 3, 4, 5], ['Unbound Alacrity', 'Monk', 3, 4, 5]
+]
+
+const kunarkRaises = (): AaCorrection[] =>
+  KUNARK_RAISES.map(([name, cls, cur, max, cost]) => ({
+    name, ...(cls === undefined ? {} : { class: cls }), source: WINDOW_1208, ranks: max, costAt: { rank: cur + 1, cost },
+    tip: `The game's AA window shows ${name} at ${String(cur)}/${String(max)}, rank ${String(cur + 1)} costing ${String(cost)}.`
+  }))
+
+/**
+ * The class tab names no class, and the two runs place a new Class AA only within the combo: printed on
+ * WAR/MNK/SHM, not on SHD/DRU/WIZ. Kept unsplit (`aaRowClasses`), never guessed.
+ */
+export const KUNARK_UNSPLIT_CLASS = 'Warrior/Monk/Shaman'
+
+/** A price for rank 1 and `?` for every other rank: the window and the list show the first rank's only. */
+const firstCost = (cost: number, ranks: number): string => [String(cost), ...Array.from({ length: ranks - 1 }, () => '?')].join('/')
+
+/** A new row of the Kunark patch: the list's rank-1 text, the window's Max and Cost, its Timer as the game's `Ability Timer(s)`. */
+type KunarkRow = readonly [section: AaTableRow['section'], name: string, ranks: number, cost: number, text: string, timer?: number]
+
+const kunarkRow = ([section, name, ranks, cost, text, timer]: KunarkRow): AaCorrection => {
+  const words = timer === undefined ? text : `${text} Ability Timer(s): ${String(timer)}.`
+  const cls = section === 'class' ? { class: KUNARK_UNSPLIT_CLASS } : {}
+  return { name, ...cls, source: ALT_LIST_1208, tip: `In the game's /alt list and AA window, not the wiki: ${name}.`, add: { section, ...cls, name, ranks, cost: firstCost(cost, ranks), text: words } }
+}
+
+// No `Requirements:` on purpose: the window's current-rank panel of a new AA says "Level: 1", which
+// players in General chat (2026-12-08, unverified) call misleading; the real level is on the Next Rank
+// panel, which no source has given for these yet. A level goes in only from a Next Rank panel.
+// prettier-ignore
+const KUNARK_ROWS: readonly AaCorrection[] = ([
+  ['general', 'Energetic Attunement', 10, 5, 'This passive ability increases the maximum that your health regeneration can be increased with items by 2 point.'],
+  ['general', 'Planar Power', 5, 2, 'This passive ability increases the maximum that your strength, stamina, agility, dexterity, wisdom, intelligence, and charisma can be raised to by 5 points.'],
+  ['archetype', 'Innate Enlightenment', 5, 5, 'Those who have meditated extensively find themselves able to expand their capacity of both Insight and Intellect. This passive ability increases the maximum that your wisdom and intelligence can be raised to by 10 points.'],
+  ['archetype', 'Radiant Cure', 3, 2, 'This ability, when activated, cures all group members within a 100 foot radius of 9 poison, disease, and curse counters and has a 95% chance to remove 1 detrimental effect.', 8],
+  ['archetype', 'Strikethrough', 3, 2, "This passive ability increases the chance you will strike through your opponent's active defenses, such as dodge, block, parry, and riposte by 10%."],
+  ['class', 'Rabid Bear', 4, 5, 'Rabid Bear I, when activated, blesses you with Rabid Bear Form, transforming you into a Rabid Bear, grants your melee attacks a chance (with a 25% bonus) to trigger Feral Bite I, increases melee speed by 99%, attack power by 200 points, chance to double attack by 100%, cold and disease resistance by 50 points, and your current and maximum strength and dexterity by 100 points for 0:05:00. Feral Bite I deals 285 damage.', 3],
+  ['class', 'Virulent Paralysis', 3, 3, 'This ability, when activated, pushes your target backwards then roots them in place for up to 1 minute 12 seconds with a 10 point resist modifier and a 2 second cast time.', 124],
+  ['class', 'Living Shield', 2, 2, 'This passive ability extends the duration of your /shield ability by 12 seconds.'],
+  ['class', 'Technique of Master Wu', 5, 2, 'This passive ability lets you channel the spirit of Master Wu, granting your special attack skills up to 3 additional strikes starting at a 20% chance to hit and ending at a 1% chance to hit.'],
+  ['class', 'Distant Strike', 1, 2, 'This ability, when activated, strikes a target up to 300 feet away with a phantom shuriken that deals 1 damage.', 47]
+] as const satisfies readonly KunarkRow[]).map(kunarkRow)
+
+/** Rampage's ranks 2 to 4 in the window's rank panels (owner, 2026-12-08); rank 4's after he bought rank 3. */
+const RAMPAGE_RANKS = 'Rank 2: two primary slot combat rounds, refresh 0:09:00. Rank 3: Level 50, refresh 0:08:30. Rank 4: Level 55, refresh 0:08:00.'
+
 const STRIKE_AS_ONE =
   // The game's own text (#2261); the level is Daybreak's notes'.
   "This passive ability grants the Beastlord a chance on hit to increase their Warder's chance to flurry by 30% for 12 seconds. Requirements: Level 35."
@@ -162,6 +239,14 @@ export function aaClassLineOf(row: Pick<AaTableRow, 'section' | 'name'>): string
 export function aaGameName(row: Pick<AaTableRow, 'section' | 'name'>): string {
   const race = aaRaceOf(row)
   return race === null ? row.name : `Race Reincarnation: ${race}`
+}
+
+/** The classes a Class row names: one, or several an unsplit row lists (`Warrior/Monk/Shaman`); none unknown. */
+export function aaRowClasses(cls: string | undefined): ClassAbbr[] {
+  return (cls ?? '').split('/').flatMap((c) => {
+    const abbr = classAbbrForDisplayName(c.trim())
+    return abbr === undefined ? [] : [abbr]
+  })
 }
 
 /** The class reincarnation rows' activated rank 3, as the game's window shows it (Warrior, Monk, Shaman). */
@@ -228,6 +313,7 @@ const ENTRIES: readonly AaCorrection[] = [
   { name: 'Strike As One', class: 'Beastlord', source: notes('2026-08-25', 'eql-update-notes-8-25-2026'), tip: "Daybreak's 2026-08-25 notes added Strike As One at level 35.", confirms: true },
   { name: 'Rampage', source: notes('2026-10-22', 'eql-update-notes-10-22-2026'), tip: "Daybreak's 2026-10-22 notes: rank 2 at level 40 for Warriors and Berserkers.", ranks: 2, append: 'Rank 2: Level 40, Warriors and Berserkers.', onPage: /rank 2/i },
   { name: 'Rampage', source: GAME, tip: "The game's AA window shows Rampage rank 2 costing 4 points.", cost: '5/4' },
+  { name: 'Rampage', source: WINDOW_1208, tip: "The game's AA window: Rampage rank 3 at level 50, rank 4 at 55.", append: RAMPAGE_RANKS, onPage: /rank 3/i },
   { name: 'Valiant Steed', class: 'Paladin', source: notes('2026-09-01', 'eql-update-notes-9-01-2026'), tip: "Daybreak's 2026-09-01 notes removed this AA and refunded its points.", removed: true },
   { name: 'Abyssal Steed', class: 'Shadow Knight', source: notes('2026-09-01', 'eql-update-notes-9-01-2026'), tip: "Daybreak's 2026-09-01 notes removed this AA and refunded its points.", removed: true },
   { name: 'Unbounded Strikethrough', class: 'Ranger', source: wikiCopy('2026-06-16'), tip: "Daybreak's 2026-06-16 notes name it Unbound Strikethrough; the wiki says Unbounded.", rename: 'Unbound Strikethrough' },
@@ -263,7 +349,11 @@ const ENTRIES: readonly AaCorrection[] = [
   { name: 'Fear Resistance', source: GAME, field: 'ranks', tip: "A Warrior/Monk combo's AA window shows Fear Resistance at 4/4, rank 4 costing 9.", confirms: true, tabOnly: true },
   { name: 'Fear Resistance', source: MALKIL_RWM_1201, field: 'ranks', tip: "A Ranger/Wizard/Magician's AA window shows Fear Resistance at 3/3: the top depends on the classes.", confirms: true, tabOnly: true },
   ...malkilClassTab(),
-  ...windowTimers()
+  ...windowTimers(),
+  ...kunarkRaises(),
+  ...KUNARK_ROWS,
+  // The same ability (#26200) under a new name; the list adds #26203 Race Completionist beside it.
+  { name: 'Reincarnation: Completionist', source: ALT_LIST_1208, tip: "The game's /alt list (#26200) names it Reincarnation: Class Completionist since the Kunark patch.", rename: 'Reincarnation: Class Completionist' }
 ]
 
 export const AA_CORRECTIONS: readonly AaCorrection[] = ENTRIES
@@ -285,15 +375,45 @@ const TIMER = /(Ability Timer\(s\):\s*)(\d+)/i
 
 type FieldChange = (row: AaRow, c: AaCorrection) => Partial<AaRow> | null
 
-/** A rank count raised or cut, a Special row's rank cells padded with `?` or cut to match. */
-const ranksTo = (row: AaRow, ranks: number): Partial<AaRow> =>
-  row.values === undefined ? { ranks } : { ranks, values: Array.from({ length: ranks }, (_, i) => row.values?.[i] ?? '?') }
+/** A per-rank list of the Description (`2/5/10%`). */
+const RANK_LIST = /\d+(?:\.\d+)?%?(?:\s*\/\s*\d+(?:\.\d+)?%?)+/g
+
+/** The Description's effect lists (before its `Requirements:`) of one value a rank, carried from `from` to `ranks` ranks with `?`. */
+function padRankLists(text: string, from: number, ranks: number): string {
+  const at = text.search(/Requirements:|\bRequires\b/)
+  const body = at < 0 ? text : text.slice(0, at)
+  const more = '/?'.repeat(ranks - from)
+  const padded = body.replace(RANK_LIST, (list) => {
+    if (list.split('/').length !== from) return list
+    return list.endsWith('%') && list.indexOf('%') === list.length - 1 ? `${list.slice(0, -1)}${more}%` : `${list}${more}`
+  })
+  return at < 0 ? padded : padded + text.slice(at)
+}
+
+/** The Cost cell carried to `ranks` ranks: the stated prices, the one `at` names, `?` for the rest. */
+function costTo(row: AaRow, ranks: number, at: AaCorrection['costAt']): string {
+  const all = /^(\d+)(?: for all ranks)?$/i.exec(row.cost.trim())
+  const parts = all !== null ? Array.from({ length: row.ranks }, () => all[1]) : row.cost.split('/').map((p) => p.trim()).slice(0, row.ranks)
+  while (parts.length < row.ranks) parts.push('?')
+  for (let r = row.ranks + 1; r <= ranks; r++) parts.push(at?.rank === r ? String(at.cost) : '?')
+  return parts.join('/')
+}
+
+/** A rank count raised or cut: a Special row's rank cells padded with `?` or cut to match; a raised
+ *  row's effect lists and Cost cell carried to the new count (`?` where no source states a value). */
+const ranksTo = (row: AaRow, ranks: number, at?: AaCorrection['costAt']): Partial<AaRow> => {
+  if (row.values !== undefined) return { ranks, values: Array.from({ length: ranks }, (_, i) => row.values?.[i] ?? '?') }
+  if (ranks <= row.ranks || row.section === 'special') return { ranks }
+  return { ranks, text: padRankLists(row.text, row.ranks, ranks), cost: costTo(row, ranks, at) }
+}
 
 /** Each field a correction can change: its new values, or null when the row already holds them. */
 const FIELD_CHANGES: readonly (readonly [AaField, FieldChange])[] = [
   ['name', (row, c) => (c.rename !== undefined && row.name !== c.rename ? { name: c.rename } : null)],
-  ['ranks', (row, c) => (c.ranks !== undefined && row.ranks < c.ranks ? ranksTo(row, c.ranks) : c.maxRanks !== undefined && row.ranks > c.maxRanks ? ranksTo(row, c.maxRanks) : null)],
-  ['cost', (row, c) => (c.cost !== undefined && row.cost !== c.cost ? { cost: c.cost } : null)],
+  ['ranks', (row, c) => (c.ranks !== undefined && row.ranks < c.ranks ? ranksTo(row, c.ranks, c.costAt) : c.maxRanks !== undefined && row.ranks > c.maxRanks ? ranksTo(row, c.maxRanks) : null)],
+  // A Cost cell that starts with the correction's prices and states more ranks holds it (the wiki caught
+  // up with a raised top), unless the correction cuts the ranks (Turn Summoned).
+  ['cost', (row, c) => (c.cost !== undefined && row.cost !== c.cost && (c.maxRanks !== undefined || !row.cost.startsWith(`${c.cost}/`)) ? { cost: c.cost } : null)],
   ['text', (row, c) => (c.append !== undefined && c.onPage?.test(row.text) !== true ? { text: withText(row.text, c.append) } : null)],
   ['timer', (row, c) => {
     const m = c.timer === undefined ? null : TIMER.exec(row.text)
@@ -376,8 +496,10 @@ export function aaFactSources(row: AaRow, corrections: readonly AaCorrection[] =
   const wiki = table.find((r) => r.section === row.section && r.class === row.class && aaFold(aaGameName(r)) === aaFold(aaGameName(row)))
   if (!added && row.text !== '') out.push({ field: 'text', by: 'wiki', tip: WIKI_TEXT })
   if (wiki?.hk !== undefined) out.push({ field: 'hk', by: 'wiki', tip: WIKI_HK })
+  // A renamed row (Completionist, 2026-12-08) keeps the sources written under its old name.
+  const names = new Set([row.name, ...corrections.filter((c) => c.rename !== undefined && aaFold(c.rename) === aaFold(row.name)).map((c) => c.name)].map(aaFold))
   for (const c of corrections) {
-    if (c.field === undefined || aaFold(c.name) !== aaFold(row.name) || (c.class !== undefined && c.class !== row.class)) continue
+    if (c.field === undefined || !names.has(aaFold(c.name)) || (c.class !== undefined && c.class !== row.class)) continue
     out.push({ field: c.field, by: c.source.by, tip: c.tip })
   }
   return out

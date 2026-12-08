@@ -38,7 +38,8 @@ import {
   type PlanScope
 } from '../../../../shared/planner/progressionPlan'
 import { ROLE_WEAPON_POLICY, policyAdmits } from '../../../../shared/planner/roleWeights'
-import type { GearOwnershipMap } from '../gear/gearOwnership'
+import { collectionOnly, type GearOwnershipMap } from '../gear/gearOwnership'
+import { ownedNote, type OwnedNote } from '../../../../shared/owned'
 
 /** The two sets — see the header for why they differ. */
 export interface OwnedKeys {
@@ -54,6 +55,8 @@ export interface OwnedKeys {
   /** how many copies of each `worn` key the dump files in real cells: two identical rings are two
    *  FINGER copies, which a paired slot's bar needs (`ownedSide`). A key it does not name is one. */
   wornCopies?: ReadonlyMap<string, number>
+  /** held ONLY in the collection book (shared/owned.ts): the advice says to take it out first */
+  collected?: ReadonlySet<string>
 }
 
 /**
@@ -73,6 +76,7 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
   const worn = new Set<string>()
   const wornAny = new Set<string>()
   const wornCopies = new Map<string, number>()
+  const collected = new Set<string>()
   if (map !== null) {
     for (const [key, o] of map) {
       const inCells = o.facts.filter((fact) => fact.place === 'equipped' && fact.wildcard === undefined)
@@ -82,9 +86,10 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
         wornCopies.set(key, inCells.reduce((sum, fact) => sum + fact.count, 0))
       } else if (wild) wornAny.add(key)
       if (o.owned || o.exaltations > 0) held.add(key)
+      if (collectionOnly(o)) collected.add(key)
     }
   }
-  return { held, worn, wornAny, wornCopies }
+  return { held, worn, wornAny, wornCopies, ...(collected.size > 0 ? { collected } : {}) }
 }
 
 /** The owned side of the gap test, as the fold's two corpora fields. */
@@ -192,6 +197,14 @@ export interface OwnedUpgrade {
   name: string
   /** the slot it clears, at its highest-clearing score */
   slot: EquipSlot
+  /** held only in the collection book: "In collection", "take it out of the collection window" (shared/owned.ts) */
+  note?: OwnedNote
+}
+
+/** One owned upgrade, with the collection's words when the book is its only copy. */
+function upgradeOf(keys: OwnedKeys, key: string, name: string, slot: EquipSlot): OwnedUpgrade {
+  const note = keys.collected?.has(key) === true ? ownedNote('collection') : null
+  return note === null ? { key, name, slot } : { key, name, slot, note }
 }
 
 /**
@@ -235,7 +248,7 @@ export function ownedUpgrades(
         bestSlot = slot
       }
     }
-    if (bestSlot !== undefined) out.push({ up: { key, name: row.name, slot: bestSlot }, score: bestScore })
+    if (bestSlot !== undefined) out.push({ up: upgradeOf(keys, key, row.name, bestSlot), score: bestScore })
   }
   return out.sort((a, b) => b.score - a.score || a.up.name.localeCompare(b.up.name)).map((o) => o.up)
 }

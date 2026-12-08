@@ -75,6 +75,7 @@ import {
 } from '../gear/gearData'
 import { GearRowCompare } from '../gear/GearCompareCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
+import { Tooltip } from '../../lib/Tooltip'
 import type { OwnedUpgrade } from './planOwned'
 import { useRemembered } from '../gear/useAreaMemory'
 import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
@@ -404,6 +405,11 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
             <span key={u.key}>
               {i > 0 && ' · '}
               <OwnedUpgradeName up={u} compare={compare} /> ({u.slot.charAt(0) + u.slot.slice(1).toLowerCase()})
+              {u.note && (
+                <Tooltip title={u.note.why}>
+                  <span data-testid="plan-owned-collection">{` ${u.note.source}: ${u.note.action}`}</span>
+                </Tooltip>
+              )}
             </span>
           ))}
           {ownedUps.length > 5 ? ` · +${String(ownedUps.length - 5)} more` : ''}

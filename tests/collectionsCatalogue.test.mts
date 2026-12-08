@@ -265,3 +265,19 @@ test('a complete page is hidden until Show completed, and a search pick keeps it
   assert.equal(hiddenCompleted(chapterPages(done, 1, held, 'all'), 'all', true), 0)
   assert.equal(hiddenCompleted(chapterPages(done, 1, held, 'all'), 'all', false, 1), 0, 'the kept page is not counted hidden')
 })
+
+test('a chapter every page of which is complete leaves the list until Show completed (coordinator ruling, 2026-12-08)', async () => {
+  const { collectionsSummary, visibleBooks, shownChapter, withCollected } = await import('../src/shared/collections/view.ts')
+  // Every page of the Armor Chapter (pages 1 and 2) in the book; the Weapon Chapter untouched.
+  const held = withCollected(cat, new Map(), new Map([[1, true], [2, true]]))
+  const summary = collectionsSummary(cat, held, new Map())
+  assert.deepEqual(summary.chapters.map((c) => [c.chapter.title, c.complete]), [['Armor Chapter', true], ['Weapon Chapter', false]])
+  const ids = (books: ReturnType<typeof visibleBooks>): number[] => books.flatMap((b) => b.chapters.map((c) => c.chapter.id))
+  assert.deepEqual(ids(visibleBooks(summary.books, false)), [2], 'hidden, and its book with it')
+  assert.equal(visibleBooks(summary.books, false).length, 1)
+  assert.deepEqual(ids(visibleBooks(summary.books, true)), [1, 2], 'Show completed')
+  assert.deepEqual(ids(visibleBooks(summary.books, false, 1)), [1, 2], 'the chapter a search pick opened stays')
+  assert.equal(shownChapter(visibleBooks(summary.books, false), summary.chapters, 1)?.chapter.id, 2, 'a hidden pick falls to the first listed')
+  const partly = collectionsSummary(cat, withCollected(cat, new Map(), new Map([[1, true]])), new Map())
+  assert.equal(partly.chapters[0].complete, false, 'one page left: not complete')
+})

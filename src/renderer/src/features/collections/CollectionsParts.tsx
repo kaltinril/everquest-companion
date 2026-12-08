@@ -5,6 +5,7 @@
 import { type JSX } from 'react'
 import { Box, Button, TextField, Typography } from '@mui/material'
 import { HELD_LABELS, heldLine, moveInHint, type HeldPlace } from '@shared/collections/held'
+import { collectionCopyLine } from '@shared/owned'
 import { chapterAchievementName, type CollectionHit } from '@shared/collections/search'
 import type { BookView, ChapterView, PageView } from '@shared/collections/view'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
@@ -141,8 +142,9 @@ export function PageList({ pv }: { pv: PageView }): JSX.Element | null {
 function ListRow({ v }: { v: PageView['shown'][number] }): JSX.Element {
   const open = useItemOpenProps(v.item.name)
   const hint = moveInHint(v.copies)
+  const extra = hint ?? collectionCopyLine(v.copies)
   return (
-    <KnownItemTooltip name={v.item.name} clickThrough extra={hint ? <span>{hint}</span> : undefined}>
+    <KnownItemTooltip name={v.item.name} clickThrough extra={extra ? <span>{extra}</span> : undefined}>
       <Box {...open} data-testid="collections-row" data-item-id={v.item.itemId} tabIndex={0} sx={{ display: 'grid', gridTemplateColumns: '10px minmax(0,1fr) auto', gap: 1, alignItems: 'center', px: 0.75, py: 0.5, borderRadius: '6px', cursor: open.onClick ? 'pointer' : undefined, '&:hover': { background: 'rgba(255,255,255,.03)' } }}>
         <Box component="i" sx={{ width: 10, height: 10, borderRadius: '2px', background: v.place ? PLACE_COLOR[v.place] : 'transparent', border: v.place ? 0 : '1px solid #9aa0ad' }} />
         <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: v.place ? 'text.primary' : 'text.secondary' }}>{v.item.name}</Box>

@@ -9,6 +9,7 @@ import { Box } from '@mui/material'
 import type { BodySpot, CollectionSlot } from '@shared/collections/catalogue'
 import { drawnSlot, slotLabel } from '@shared/collections/catalogue'
 import { heldLine, moveInHint, type HeldPlace } from '@shared/collections/held'
+import { collectionCopyLine } from '@shared/owned'
 import type { ItemView } from '@shared/collections/view'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { itemIconUrl } from '../../lib/ItemWindow'
@@ -114,7 +115,7 @@ export function ItemCell({ view, at }: { view: ItemView; at?: { row: number; col
   const { item, copies, place, topTier: top } = view
   const dim = !view.shows
   const open = useItemOpenProps(item.name)
-  const hint = moveInHint(copies)
+  const hint = moveInHint(copies) ?? collectionCopyLine(copies)
   return (
     <KnownItemTooltip name={item.name} clickThrough extra={<span>{heldLine(copies)}{hint && <><br />{hint}</>}</span>}>
       <Box

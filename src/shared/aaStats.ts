@@ -54,7 +54,7 @@ export const AA_STAT_DEFS: readonly AaStatDef[] = [
   def('Offense', 'Dual wield', '%', [['Ambidexterity']]),
   def('Offense', 'Double riposte', '%', [['Double Riposte']]),
   def('Offense', 'Damage and healing', '%', [['Banestrike']]),
-  def('Offense', 'Melee damage', '%', [['Reincarnation: Completionist']]),
+  def('Offense', 'Melee damage', '%', [['Reincarnation: Class Completionist']]),
   def('Offense', 'Attack power', '', [["Hunter's Attack Power"]]),
   def('Offense', 'Chance to hit', '%', [[CLASS('Ranger')]]),
   def('Offense', 'Skill attack damage', '%', [[CLASS('Rogue')]]),

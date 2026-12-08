@@ -294,6 +294,19 @@ where one exists.
   add, rename, ranks (raises only), `maxRanks` (cuts only), cost, append, removed, `hkNote`, `timer`,
   `tabOnly` (no Gaps row), `header` (a table header line as a Gaps row), `confirms` (a second source). A
   removed row ignores picks, keeps the log's rank, and is out of `aaPointsSpent`.
+- GAME ROWS AHEAD OF THE WIKI (Kunark, 2026-12-08): the game's window and `/alt list` may add rows and
+  raise tops before the wiki (`KUNARK_ROWS`, `KUNARK_RAISES`). A raise (`ranks`, optional `costAt`)
+  carries the Cost cell and the effect's slash lists (before `Requirements:`) to the new count with
+  `?`: the window's Cost column is the NEXT rank's price, nothing else is stated. `?` keeps a list one
+  value a rank: aaEffects shows it, aaList's GROUP matches no block with it, a cost `?` makes "N+ pts".
+  `aaGranted` reads a level list shorter than the rank count for its first ranks (Unbound Wrath's
+  `Level 12/30/50` on 4 ranks). A cost correction a longer Cost cell starts with agrees (the wiki caught
+  up). Never a level from a new AA's current-rank panel ("Level: 1"); only from Next Rank. A Class row
+  the runs place only within a combo is unsplit, `class: 'Warrior/Monk/Shaman'` (`aaRowClasses`):
+  `aaFit` mine with all its classes, may apply with some (the Class tab's "may" group). New Archetype
+  rows: `SEEN_IN_RUN` in `aaArchetypeClasses.ts` (mine when the combo holds a printing run's classes,
+  other when every class sat in a run that did not print it). A pre-patch list reads the raised rows
+  short (a maxed one-rank row's lone block now reads rank 0): only a list taken after the patch counts.
 - TIMER = A REUSE GROUP ID, NOT A TIME (2026-12-01). The Description's `Ability Timer(s): <n>` is the
   shared cooldown group (AAs with one number share a cooldown); `Refresh Time` is the duration. A
   `timer` entry (`WINDOW_TIMERS`, field `timer`) rewrites the number in `text`, so the row detail's
@@ -338,7 +351,7 @@ where one exists.
   Special cells; a list whose length is not the rank count shows the label only; never "none".
   Planned combo key `eq.aa.classes` (session tier, `useFollowingClasses`). Usable = General and Special,
   Archetype by `archetypeFit`, Class by class; a held rank counts only for your own classes; unusable
-  rows never count. `CLASS_TOPS` in `aaBoard.ts` (Steadfast Will 8/7/6, Rampage 2 for WAR/BER, Fear
+  rows never count. `CLASS_TOPS` in `aaBoard.ts` (Steadfast Will 8/7/6, Rampage 4 for WAR/BER (2 before Kunark; BER 4 unmeasured), Fear
   Resistance 4 with WAR or MNK, else 3: 2026-12-01, Malkil's 3/3 on RNG/WIZ/MAG). It is the per-combo
   top for every reader of `aaBoard` (`b.max`); `r.max` stays the row's count (the rank picker uses it).
   A new combo-dependent top goes there, not into `aaOfficial.ts`. Malkil's whole RNG/WIZ/MAG window
