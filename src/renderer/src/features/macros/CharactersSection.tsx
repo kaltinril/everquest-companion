@@ -1,12 +1,13 @@
 // macros/CharactersSection.tsx — the Characters section: pick a character, click a button to edit
-// it, press Send. Top to bottom: the characters found in the game folder, the pages, the page's
-// twelve buttons with the picked one beside them (ButtonPanel.tsx), and the bar that says whether
-// the buttons match the game and sends them (GameFileSend.tsx).
+// it, press Send. Top to bottom: the characters found in the game folder, the pages, the game's
+// hotbars when shown (HotbarsView.tsx), the page's twelve buttons with the picked one beside them
+// (ButtonPanel.tsx), and the bar that says whether the buttons match the game, sends them or
+// discards them (GameFileSend.tsx).
 
 import { type JSX, type ReactNode, useState } from 'react'
 import { Alert, Box, Button, Stack, Tab, Tabs } from '@mui/material'
 import { type PageTab, gameChanges, gridPage, moveSlot, pageTabs } from '@shared/macros/buttons'
-import { gameConflicts } from '@shared/macros/gameMerge'
+import { discardChanges, gameConflicts } from '@shared/macros/gameMerge'
 import { findMacro } from '@shared/macros/library'
 import { heldSelection } from '@shared/macros/groups'
 import { FIRST_EDITABLE_PAGE } from '@shared/macros/limits'
@@ -18,6 +19,7 @@ import { ButtonPanel } from './ButtonPanel'
 import { SelectToggle, SelectionBar, useSelection } from './ButtonSelection'
 import { CharacterPicker } from './CharacterPicker'
 import { GameBar } from './GameFileSend'
+import { HotbarsToggle, HotbarsView } from './HotbarsView'
 import { CopyFromCharacter, LayoutsMenu } from './LayoutsMenu'
 import { Quiet, UndoRedo } from './macroParts'
 import { GroupsButton } from './TagGroups'
@@ -107,6 +109,9 @@ interface DetailProps extends Omit<CharactersProps, 'selected' | 'onSelect'> {
   files: CharacterFileMacros[]
   /** The character's own layout. */
   set: MacroSet
+  /** The game's hotbars are shown above the buttons; kept while another character is picked. */
+  hotbars: boolean
+  onHotbars: () => void
 }
 
 /** What the panel beside the buttons says while none is open. */
@@ -116,7 +121,7 @@ function panelHint(selecting: boolean, none: boolean): string {
 }
 
 /** One character: its pages, the page's buttons, the picked button beside them, and the game bar. */
-function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing, onPlaced }: DetailProps): JSX.Element {
+function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing, onPlaced, hotbars, onHotbars }: DetailProps): JSX.Element {
   const writer = useGameWriter(file.file, game.reload)
   /** The macro New just made on a button: its name box takes the focus once. */
   const [fresh, setFresh] = useState<string | null>(null)
@@ -148,6 +153,9 @@ function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing,
     go(page, to)
   }
   const none = changes.macros.length === 0 && file.macros.length === 0
+  const discard = (): void => {
+    store.change((current) => discardChanges(current, characterFileKey(file), file.macros))
+  }
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 }} data-testid="macro-file-detail">
       <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }}>
@@ -167,10 +175,12 @@ function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing,
               }}
             />
             <GroupsButton store={store} set={set} disabled={selection.on || toPlace !== null} />
+            <HotbarsToggle on={hotbars} onToggle={onHotbars} />
             <CopyFromCharacter store={store} game={game} file={file} files={files} set={set} macros={changes.macros} />
             <LayoutsMenu store={store} game={game} file={file} files={files} set={set} macros={changes.macros} />
             <UndoRedo store={store} />
           </PageRow>
+          {hotbars && <HotbarsView file={file} onGo={go} />}
           {selection.on && <SelectionBar store={store} file={file} files={files} set={set} page={page} selection={selection} selected={selected} />}
           {toPlace !== null && (
             <Alert
@@ -191,6 +201,7 @@ function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing,
               store={store}
               set={set}
               cell={cells.find((c) => c.slot === spot.slot) ?? null}
+              clash={spot.slot !== null && clashes.includes(spot.slot)}
               page={page}
               pages={tabs}
               hint={panelHint(selection.on, none)}
@@ -203,12 +214,13 @@ function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing,
           </Box>
         </Stack>
       </Box>
-      <GameBar file={file} changes={changes} clashes={clashes} writer={writer} game={game} />
+      <GameBar file={file} changes={changes} clashes={clashes} writer={writer} game={game} onDiscard={discard} />
     </Box>
   )
 }
 
 export function CharactersSection({ store, game, selected, onSelect, ...rest }: CharactersProps): JSX.Element {
+  const [hotbars, setHotbars] = useState(false)
   const files = game.reply?.files ?? []
   const picked = files.find((f) => characterFileKey(f) === selected) ?? files.at(0) ?? null
   if (picked === null) return <NoCharacters game={game} />
@@ -219,7 +231,19 @@ export function CharactersSection({ store, game, selected, onSelect, ...rest }: 
       {set === null ? (
         <Quiet testid="macro-file-loading">Reading this character&apos;s macros.</Quiet>
       ) : (
-        <CharacterDetail key={picked.file} store={store} game={game} file={picked} files={files} set={set} {...rest} />
+        <CharacterDetail
+          key={picked.file}
+          store={store}
+          game={game}
+          file={picked}
+          files={files}
+          set={set}
+          hotbars={hotbars}
+          onHotbars={() => {
+            setHotbars((on) => !on)
+          }}
+          {...rest}
+        />
       )}
     </Box>
   )

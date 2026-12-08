@@ -1,6 +1,7 @@
 // macros/GameFileSend.tsx — the bar under a character's buttons: whether they match the game, and
 // the two writes into the game folder, each behind a confirm: Review and send (the buttons into
-// the file's macros section) and Restore (a kept copy put back whole).
+// the file's macros section) and Restore (a kept copy put back whole). Beside Send, Discard throws
+// the unsent changes away in the app (nothing is written to the game folder).
 
 import { type JSX, type ReactNode, useState } from 'react'
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Paper, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material'
@@ -190,6 +191,51 @@ function SendToGame({ file, changes, clashes, writer }: SendProps): JSX.Element 
   )
 }
 
+function buttonsText(n: number): string {
+  return n === 1 ? '1 button' : `${String(n)} buttons`
+}
+
+/**
+ * Discard (owner, 2026-12-07: "how do I cancel my edits?"): every change not in the game yet thrown
+ * away, the buttons back to what the game file holds, behind a confirm naming how many go back.
+ * The library changes, not the game folder, so Undo brings them back.
+ */
+function DiscardChanges({ changes, onDiscard }: { changes: GameChanges; onDiscard: () => void }): JSX.Element {
+  const [asking, setAsking] = useState(false)
+  const count = buttonsText(changes.total)
+  return (
+    <>
+      <Tooltip title="Throw away the changes not in the game yet: the buttons go back to what the game file holds.">
+        <Button
+          size="small"
+          variant="outlined"
+          data-testid="macro-discard"
+          onClick={() => {
+            setAsking(true)
+          }}
+        >
+          Discard
+        </Button>
+      </Tooltip>
+      <Confirm
+        open={asking}
+        title={changes.total === 1 ? 'Discard 1 change?' : `Discard ${String(changes.total)} changes?`}
+        action="Discard"
+        testid="macro-discard"
+        onClose={() => {
+          setAsking(false)
+        }}
+        onConfirm={onDiscard}
+      >
+        <Line>
+          {count} go{changes.total === 1 ? 'es' : ''} back to what the game file holds.
+        </Line>
+        <Line>Nothing is written to the game folder. Undo brings the changes back.</Line>
+      </Confirm>
+    </>
+  )
+}
+
 function copyDate(copy: BackupCopy): string {
   return copy.time === null ? copy.date : `${copy.date} ${copy.time.slice(0, 5)}`
 }
@@ -289,10 +335,12 @@ function Backups({ file, writer }: { file: CharacterFileMacros; writer: GameWrit
 
 interface BarProps extends SendProps {
   game: GameFilesState
+  /** Throw every unsent change away (Discard). */
+  onDiscard: () => void
 }
 
 /** Always under the buttons: do they match the game, the send when they do not, and the backups. */
-export function GameBar({ file, changes, clashes, writer, game }: BarProps): JSX.Element {
+export function GameBar({ file, changes, clashes, writer, game, onDiscard }: BarProps): JSX.Element {
   const matches = changes.total === 0
   return (
     <Stack spacing={1} sx={{ flexShrink: 0, pt: 1 }} data-testid="macro-game-bar">
@@ -303,6 +351,7 @@ export function GameBar({ file, changes, clashes, writer, game }: BarProps): JSX
             {matches ? 'Matches the game.' : changesText(changes.total)}
           </Typography>
           {!matches && <SendToGame file={file} changes={changes} clashes={clashes} writer={writer} />}
+          {!matches && <DiscardChanges changes={changes} onDiscard={onDiscard} />}
           <Box sx={{ flexGrow: 1 }} />
           <Tooltip title="Read this character's macros from the game folder again.">
             <span>
