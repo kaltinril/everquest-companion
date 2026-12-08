@@ -133,6 +133,11 @@ test("KUNARK'S NEW CLASS AAS (2026-12-08) are unsplit Warrior/Monk/Shaman rows: 
   const none = aaBoard(ranked({}, ['WIZ', 'CLR']), { classes: ['WIZ', 'CLR'], own: true })
   assert.equal(find(none, 'Rabid Bear').fit, 'other')
   assert.ok(!aaTabGroups(none, 'class', ['WIZ', 'CLR'], { scope: 'usable', query: '' }).some((g) => g.kind === 'may'))
+  // Level 51 from the Next Rank panel, never 1; the level filter keeps them out below 51.
+  for (const key of ['Rabid Bear', 'Distant Strike', 'Planar Power', 'Strikethrough']) {
+    assert.equal(aaStartLevel(find(board, key)), 51, key)
+    assert.deepEqual([aaWithinLevel(find(board, key), 50), aaWithinLevel(find(board, key), 51)], [false, true], key)
+  }
   // Raised tops read as the window shows them, never maxed short of the Max.
   const raised = aaBoard(ranked({ 'Burst of Power': 3, 'Innate Eminence': 5 }), own)
   assert.deepEqual([find(raised, 'Burst of Power').max, find(raised, 'Burst of Power').buyable, find(raised, 'Burst of Power').cost?.next], [12, true, 11])
@@ -156,7 +161,7 @@ test('LEVEL FILTER: rank 1 by the wiki; a row whose level the text does not stat
   assert.ok(others.some((g) => g.title === 'Bard · not for WAR/SHM/MNK' && g.rows.some((b) => b.r.key === 'Scribble Notes')))
   const unfiltered = aaTabCount(board, 'general', { scope: 'usable', query: '' })
   const filtered = aaTabCount(board, 'general', { scope: 'usable', query: '', maxLevel: 10 })
-  assert.equal(unfiltered.of - filtered.of, 2, 'Full Potential and Widened Perception drop out')
+  assert.equal(unfiltered.of - filtered.of, 4, 'Full Potential, Widened Perception and the Kunark pair at 51 (Energetic Attunement, Planar Power) drop out')
   assert.equal(aaSearchGroups(board, 'usable', 'loadout', 10).length, 0)
   assert.equal(aaSearchGroups(board, 'usable', 'loadout', 25).length, 1)
 })

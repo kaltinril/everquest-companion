@@ -267,9 +267,15 @@ test("KUNARK (2026-12-08): 26 higher tops and 10 new rows from the owner's AA wi
   // A new row: the list's rank-1 text, the window's Max, rank 1's price only, its Timer as the game's number.
   const bear = row('Rabid Bear')
   assert.deepEqual([bear.section, bear.class, bear.ranks, bear.cost], ['class', 'Warrior/Monk/Shaman', 4, '5/?/?/?'])
-  assert.match(bear.text, /Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\.$/)
+  assert.match(bear.text, /Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\. Requirements: Level 51\/\?\/\?\/\?\.$/)
   assert.equal(row('Distant Strike').cost, '2', 'one rank')
-  assert.ok(added.every((r) => !/Requirements:/.test(r.text)), 'no level from the current-rank panel\'s "Level: 1"')
+  assert.match(row('Distant Strike').text, / Requirements: Level 51\.$/)
+  // Rank 1 at 51 (the Next Rank panel; owner, 2026-12-08), never the current-rank panel's "Level: 1"; higher ranks unknown.
+  for (const r of added) {
+    const req = aaRequirements(r)
+    assert.equal(req?.levels[0], 51, r.name)
+    assert.ok(req?.levels.slice(1).every((l) => Number.isNaN(l)), r.name)
+  }
   assert.equal(aaMarks(row('First Aid'), 'ranks')[0].tip, "The game's AA window shows First Aid at 6/8, rank 7 costing 12.")
 })
 

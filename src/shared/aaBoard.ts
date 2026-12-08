@@ -110,7 +110,9 @@ export type AaScope = 'usable' | 'all'
 /** The level a row's first rank asks for, as the wiki's text states it; null when that text cannot be read. */
 export function aaStartLevel(b: AaBoardRow): number | null {
   const req = aaRequirements(b.r.row)
-  return req === null ? null : req.levels[0]
+  const first = req?.levels[0]
+  // A `?` (a rank whose level no source states, the Kunark AAs' past rank 1) is unknown, never 0 or 1.
+  return first === undefined || Number.isNaN(first) ? null : first
 }
 
 /**

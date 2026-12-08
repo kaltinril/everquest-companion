@@ -181,18 +181,21 @@ export const KUNARK_UNSPLIT_CLASS = 'Warrior/Monk/Shaman'
 /** A price for rank 1 and `?` for every other rank: the window and the list show the first rank's only. */
 const firstCost = (cost: number, ranks: number): string => [String(cost), ...Array.from({ length: ranks - 1 }, () => '?')].join('/')
 
-/** A new row of the Kunark patch: the list's rank-1 text, the window's Max and Cost, its Timer as the game's `Ability Timer(s)`. */
+/** Rank 1's level on every new Kunark AA, per rank `?` past it: the window's Next Rank panel says Level 51
+ *  (owner, 2026-12-08: "the current level say 1 incorrectly, the next says 51"). */
+const kunarkLevels = (ranks: number): string => `Requirements: Level ${['51', ...Array.from({ length: ranks - 1 }, () => '?')].join('/')}.`
+
+/** A new row of the Kunark patch: the list's rank-1 text, the window's Max and Cost, its Timer as the game's `Ability Timer(s)`, rank 1's level. */
 type KunarkRow = readonly [section: AaTableRow['section'], name: string, ranks: number, cost: number, text: string, timer?: number]
 
 const kunarkRow = ([section, name, ranks, cost, text, timer]: KunarkRow): AaCorrection => {
-  const words = timer === undefined ? text : `${text} Ability Timer(s): ${String(timer)}.`
+  const words = `${timer === undefined ? text : `${text} Ability Timer(s): ${String(timer)}.`} ${kunarkLevels(ranks)}`
   const cls = section === 'class' ? { class: KUNARK_UNSPLIT_CLASS } : {}
   return { name, ...cls, source: ALT_LIST_1208, tip: `In the game's /alt list and AA window, not the wiki: ${name}.`, add: { section, ...cls, name, ranks, cost: firstCost(cost, ranks), text: words } }
 }
 
-// No `Requirements:` on purpose: the window's current-rank panel of a new AA says "Level: 1", which
-// players in General chat (2026-12-08, unverified) call misleading; the real level is on the Next Rank
-// panel, which no source has given for these yet. A level goes in only from a Next Rank panel.
+// The level is the Next Rank panel's 51 (owner's AA window, 2026-12-08), never the current-rank panel's
+// "Level: 1", which the owner calls wrong; a higher rank's level stays `?` until a source gives it.
 // prettier-ignore
 const KUNARK_ROWS: readonly AaCorrection[] = ([
   ['general', 'Energetic Attunement', 10, 5, 'This passive ability increases the maximum that your health regeneration can be increased with items by 2 point.'],

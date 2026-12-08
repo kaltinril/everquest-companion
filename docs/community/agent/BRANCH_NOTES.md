@@ -308,7 +308,9 @@ where one exists.
   value a rank: aaEffects shows it, aaList's GROUP matches no block with it, a cost `?` makes "N+ pts".
   `aaGranted` reads a level list shorter than the rank count for its first ranks (Unbound Wrath's
   `Level 12/30/50` on 4 ranks). A cost correction a longer Cost cell starts with agrees (the wiki caught
-  up). Never a level from a new AA's current-rank panel ("Level: 1"); only from Next Rank. A Class row
+  up). Never a level from a new AA's current-rank panel ("Level: 1", wrong per the owner); only from
+  Next Rank: the Kunark rows say `Requirements: Level 51/?/...` (rank 1 at 51, 2026-12-08). A `?` level
+  is unknown: `aaGranted` never meets it, `aaStartLevel` never reads it as a number. A Class row
   the runs place only within a combo is unsplit, `class: 'Warrior/Monk/Shaman'` (`aaRowClasses`):
   `aaFit` mine with all its classes, may apply with some (the Class tab's "may" group). New Archetype
   rows: `SEEN_IN_RUN` in `aaArchetypeClasses.ts` (mine when the combo holds a printing run's classes,

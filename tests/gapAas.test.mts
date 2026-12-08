@@ -101,7 +101,7 @@ test("KUNARK (2026-12-08): each new row and each raised top is a row, with the g
   assert.deepEqual([bp?.field, bp?.says, bp?.should], ['ranks', '3 ranks', '12 ranks'])
   assert.deepEqual(bp?.evidence, ["the owner's AA window (screenshots), 2026-12-08"])
   const bear = ROWS.get('Rabid Bear') as GapRow
-  assert.match(wikiPageText(bear, [], {}), /^\|-\n\| Rabid Bear \|\| 4 \|\| 5\/\?\/\?\/\? \|\| Rabid Bear I, when activated, .* Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\.\n$/)
+  assert.match(wikiPageText(bear, [], {}), /^\|-\n\| Rabid Bear \|\| 4 \|\| 5\/\?\/\?\/\? \|\| Rabid Bear I, when activated, .* Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\. Requirements: Level 51\/\?\/\?\/\?\.\n$/)
 })
 
 test("Copy gives the row in the page's own layout; the chip opens the AA page's editor", () => {
