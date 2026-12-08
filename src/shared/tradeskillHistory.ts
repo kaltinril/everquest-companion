@@ -99,7 +99,7 @@ function rateWords(row: CraftedItemRow): string {
   const combines = row.made + row.failed
   if (combines === 0) return ''
   const recent = row.recent ?? ''
-  const made = recent.replaceAll('F', '').length
+  const made = recent.split('').filter((c) => c === 'M').length
   const last = recent.length === RECENT_COMBINES ? `, last ${String(RECENT_COMBINES)}: ${percent(made, RECENT_COMBINES)}` : ''
   return ` (${percent(row.made, combines)}${last})`
 }
