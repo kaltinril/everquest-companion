@@ -117,7 +117,7 @@ function slotOrder(slot: string): number {
 }
 
 /** The slot a library macro sits on in a layout, the first by button order; null when it is on none. */
-function slotOf(set: MacroSet, macroId: string): string | null {
+export function slotOf(set: MacroSet, macroId: string): string | null {
   const slots = Object.entries(set.slots)
     .filter(([, id]) => id === macroId)
     .map(([slot]) => slot)
