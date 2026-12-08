@@ -38,7 +38,7 @@ export function FactionTableHead({
   onSort: (key: SortKey) => void
 }): JSX.Element {
   const cell = (key: SortKey, label: string, align?: 'right'): JSX.Element => (
-    <TableCell align={align} sortDirection={sort.key === key ? sort.dir : false}>
+    <TableCell align={align} sortDirection={sort.key === key ? sort.dir : false} sx={{ whiteSpace: 'nowrap' }}>
       <TableSortLabel
         active={sort.key === key}
         direction={sort.key === key ? sort.dir : 'asc'}
