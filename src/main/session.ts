@@ -15,6 +15,7 @@ import { logConsoleError, logError, logInfo, logWarn } from './errorLog'
 import { storeThenSignal } from './sessionTail'
 import {
   characterId,
+  withAliases,
   eqLogsDir,
   invalidateEqDiscovery,
   listCharacters,
@@ -25,6 +26,7 @@ import {
   tailSurvivesRootChange
 } from './log/config'
 import { launchCharacter, savedLogHonoured } from './log/discovery'
+import { forgetAliasGroups } from './log/characterAliases'
 // THE SERVED ARM (JOS-496): `mirroredModuleState` answers the `/outputfile` baseline seam from the
 // engine when it is the world answering this app's reads, and `null` — no engine, not yet live, a
 // world just replaced — is every caller's cue to ask this process's own fold instead.
@@ -401,8 +403,12 @@ function preempted(ref: CharacterRef, turn: SwitchTurn): null {
  * surviving switch replays its whole log from byte zero and hands its own frozen-EOF `endOffset`
  * to its own tailer, exactly as a lone switch always did.
  */
-export async function tailCharacter(ref: CharacterRef): Promise<boolean> {
+export async function tailCharacter(picked: CharacterRef): Promise<boolean> {
   const turn = beginSwitch()
+  // THE ALIAS GROUP IS READ AFRESH AT EVERY ATTACH (Rulers of Kunark, shared/characterAliases.ts): a
+  // log a new alias wrote a second ago must join its character before anything is stored under it.
+  forgetAliasGroups()
+  const ref = withAliases(picked)
   // We have a log; the idle rescan (if it was running) has nothing left to look for.
   stopWatchingForFirstLog()
   // THE ONE SUSPENSION POINT LEFT, and it is kept deliberately rather than removed with the rest.

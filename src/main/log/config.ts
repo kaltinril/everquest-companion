@@ -3,7 +3,9 @@ import { join } from 'path'
 import type { CharacterRef } from '../../shared/types'
 import { characterStem } from '../../shared/characterFileName'
 import { charactersIn, newestCharacterIn, parseLogName } from './characterLogs'
-import { clearEqDiscoveredRoot, getEqDiscoveredRoot, getEqInstallDir, setEqDiscoveredRoot } from '../store'
+import { clearEqDiscoveredRoot, getEqDiscoveredRoot, getEqInstallDir, setEqDiscoveredRoot, storedCharacterIds } from '../store'
+import { groupNames, groupOf, withGroup, type AliasAware, type AliasGroup } from '../../shared/characterAliases'
+import { aliasGroupsCached } from './characterAliases'
 import {
   EQ_ROOT,
   NO_DISCOVERY,
@@ -299,14 +301,44 @@ export function eqLogsDir(): string {
 // followed): store-free, so a test can list a temp folder. This file hands it the folder.
 export { parseLogName }
 
-/** Stable id for a character (used to key per-character progress). */
-export function characterId(c: CharacterRef): string {
-  return characterStem(c).toLowerCase()
+/**
+ * The install's alias groups: one character per server, however many names (Rulers of Kunark,
+ * shared/characterAliases.ts). Read from the game folder, the logs and their archive, kept a few
+ * seconds (log/characterAliases.ts).
+ */
+export function aliasGroups(): AliasGroup[] {
+  return aliasGroupsCached(() => {
+    const { root, logsDir } = resolveEqRoots()
+    return { root, logsDir, archiveDir: join(logsDir, 'companion-archive'), storedIds: storedCharacterIds() }
+  })
 }
 
-/** All detected character logs, most-recently-played first. */
+/** `c` with its alias group's primary and names, when the name has a group of several. */
+export function withAliases<T extends { name: string; server: string }>(c: T): T & AliasAware {
+  const own = c as T & AliasAware
+  if (own.aliases !== undefined) return own
+  return withGroup(c, groupOf(aliasGroups(), c.name, c.server))
+}
+
+/** Every name of `c`'s character (the name alone when it has no group). */
+export function aliasNamesOf(c: { name: string; server: string }): readonly string[] {
+  return groupNames(withAliases(c))
+}
+
+/**
+ * Stable id for a character (used to key per-character progress): `<primary>_<server>`, lower-cased.
+ * Every name of an alias group gets the PRIMARY's id, so a character's progress, marks, held items
+ * and archive are one whichever name is in play. A name with no group is its own primary: the id is
+ * what it always was.
+ */
+export function characterId(c: { name: string; server: string; primary?: string }): string {
+  const primary = c.primary ?? withAliases(c).primary ?? c.name
+  return characterStem({ name: primary, server: c.server }).toLowerCase()
+}
+
+/** All detected character logs, most-recently-played first, each with its alias group. */
 export function listCharacters(): CharacterRef[] {
-  return charactersIn(eqLogsDir())
+  return charactersIn(eqLogsDir()).map((c) => withAliases(c))
 }
 
 /**
@@ -321,5 +353,6 @@ export function resolveActiveCharacter(): CharacterRef | null {
   if (override && existsSync(override)) {
     return parseLogName(override) ?? { name: 'Unknown', server: 'unknown', logPath: override }
   }
-  return newestCharacterIn(eqLogsDir())
+  const newest = newestCharacterIn(eqLogsDir())
+  return newest === null ? null : withAliases(newest)
 }

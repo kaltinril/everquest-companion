@@ -37,6 +37,7 @@ import { useIconRows } from './useIconRows'
 import { useExtraSpellRows } from './useExtraSpellRows'
 import { useAaGapRows } from './useAaGapRows'
 import { useSpellFigureRows } from './useSpellFigureRows'
+import { useAliasAware } from '../../lib/activeAliases'
 // Once: the `1 <name>` data a misread robe icon left behind moves to the real names (owner, 2026-10-24).
 import './iconTokenRepair'
 
@@ -136,7 +137,8 @@ const BACKGROUND_HOLD_MS = 15_000
 export function useGapsList(opts: { background?: boolean } = {}): GapsList {
   const charSnap = useModule<CharacterSnap>('character')
   // All characters (owner, 2026-10-19): every character's saved Gaps joined in, within a day window.
-  const me = charSnap?.character ?? null
+  // An alias carries its character's group (lib/activeAliases.ts): its exports and saved Gaps are the character's.
+  const me = useAliasAware(charSnap?.character ?? null)
   const allChars = useAllCharacters(me)
   const [domain, setDomain] = useGapDomain()
   // Days back trims every view (owner, 2026-10-21), the one-character list too.

@@ -90,10 +90,15 @@ export interface GapHeld {
 /** Every holder of each item, keyed by `itemTierKey`. */
 export type HeldIndex = ReadonlyMap<string, readonly GapHeld[]>
 
-/** Is the export at `path` this character's own (`Name_server-Inventory.txt`), not another's fallback? */
-export function isOwnExport(path: string | null, name: string, server: string): boolean {
+/**
+ * Is the export at `path` this character's own (`Name_server-Inventory.txt`), not another's fallback?
+ * `name` may be every name of the character's alias group (shared/characterAliases.ts `groupNames`):
+ * an export under any of them is its own.
+ */
+export function isOwnExport(path: string | null, name: string | readonly string[], server: string): boolean {
   const file = (path ?? '').split(/[\\/]/).pop()?.toLowerCase() ?? ''
-  return file.startsWith(`${name}_${server}-`.toLowerCase())
+  const names = typeof name === 'string' ? [name] : name
+  return names.some((n) => file.startsWith(`${n}_${server}-`.toLowerCase()))
 }
 
 /** The words for a place, in the order a player looks (on you, your bags, then the stores). */

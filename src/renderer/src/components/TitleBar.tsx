@@ -9,6 +9,7 @@ import PictureInPictureAltIcon from '@mui/icons-material/PictureInPictureAlt'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import type { CharacterRef, OverlayKind } from '@shared/types'
 import { OVERLAY_KINDS } from '@shared/types'
+import { shownCharacterName } from '@shared/characterAliases'
 // The on/off rows under their group headers and the action rows below them, shared with
 // Preferences and the sidebar's Overlays page (owner, 2026-11-28).
 import { overlayActionItems, overlayToggleItems, useCloseToTrayMirror } from './OverlayToggleList'
@@ -181,7 +182,7 @@ function CharacterPicker({
           sx={{ minWidth: 200, fontSize: 14 }}
           renderValue={(v) => {
             const c = characters.find((x) => x.logPath === v)
-            return c ? `${c.name} · ${c.server}` : 'Select character'
+            return c ? `${shownCharacterName(c)} · ${c.server}` : 'Select character'
           }}
         >
           <ListSubheader>Characters - most recently played</ListSubheader>
@@ -189,7 +190,7 @@ function CharacterPicker({
             <MenuItem key={c.logPath} value={c.logPath}>
               <Box>
                 <Typography variant="body2">
-                  {c.name} · {c.server}
+                  {shownCharacterName(c)} · {c.server}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   last played {formatAge(c.lastPlayed)}

@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { currencyReadCounts, type CurrencyShotReply } from '@shared/currencyWindow'
 import { itemCountKey } from '../../lib/itemName'
 import { currencyReadsStorageKey, joinCurrencyReads, mergeCurrencyRead, parseCurrencyReads, type CurrencyReads } from './currencyReads'
+import { primaryName, type AliasAware } from '../../../../shared/characterAliases'
 
 interface Snapshot {
   reads: CurrencyReads
@@ -42,7 +43,8 @@ function persist(character: string | null, reads: CurrencyReads): void {
   }
 }
 
-const keyOf = (c: { name: string; server: string } | null): string | null => (c ? `${c.name}_${c.server}` : null)
+// An alias's reads are its character's: the primary's key (shared/characterAliases.ts).
+const keyOf = (c: AliasAware | null): string | null => (c ? `${primaryName(c)}_${c.server}` : null)
 
 function watch(): void {
   if (watching) return

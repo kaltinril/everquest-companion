@@ -11,6 +11,8 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { CharacterSnap } from '@shared/types'
 import { useModule } from '../../lib/useModule'
+import { characterKey } from '../../../../shared/characterAliases'
+import { useAliasAware } from '../../lib/activeAliases'
 
 export type ExaltView = 'current' | 'recommended'
 
@@ -81,8 +83,8 @@ export interface ExaltLocks {
 /** The current character's locks, re-read when the character changes. */
 export function useExaltLocks(): ExaltLocks {
   const snap = useModule<CharacterSnap>('character')
-  const c = snap?.character ?? null
-  const who = c === null ? '' : `${c.name}_${c.server}`.toLowerCase()
+  const c = useAliasAware(snap?.character ?? null)
+  const who = c === null ? '' : characterKey(c)
   const ids = useSyncExternalStore(subscribe, () => (Array.isArray(all[who]) ? all[who] : NONE))
   // Another window may have written since this module read the store.
   useEffect(() => {

@@ -26,6 +26,7 @@
 // migration waits for one. An entry, even an empty one, is never overwritten by the migration.
 
 import type { CharacterRef } from '@shared/types'
+import { characterKey } from '../../../../shared/characterAliases'
 
 /** The old per-machine set: read once for the migration, never written. */
 export const MACHINE_KEY = 'eq.factionsDontCare'
@@ -37,8 +38,9 @@ export const MIGRATED_KEY = 'eq.factionsDontCare.migrated'
 export type DontCareByCharacter = Record<string, string[]>
 
 /** The character's id in the store: main's `characterId` (`<name>_<server>`, lowercased); '' = none. */
-export function dontCareCharacterId(c: Pick<CharacterRef, 'name' | 'server'> | null | undefined): string {
-  return c ? `${c.name}_${c.server}`.toLowerCase() : ''
+export function dontCareCharacterId(c: Pick<CharacterRef, 'name' | 'server' | 'primary'> | null | undefined): string {
+  // An alias's marks are its character's: the primary's key (shared/characterAliases.ts).
+  return c ? characterKey(c) : ''
 }
 
 const keysOf = (raw: unknown): string[] => (Array.isArray(raw) ? [...new Set(raw.map((s) => String(s).toLowerCase()))] : [])
