@@ -212,8 +212,9 @@ export function petCleave(petLevel: number, family?: PetFamily): number {
  * its own base weapon damage (the fist after motes), or the main-hand weapon's Backstab when that is
  * higher. The logs agree on the first half, every water pet life topping at 8 x its fist (the
  * owner's Elemental 72 = 8 x 9, Lesser Summoning IV 120 = 8 x 15; Malkil's Greater Conjuration X
- * 336 = 8 x 42); none held a weapon with a Backstab line, so the weapon half is the guide's word
- * alone, and the guide itself asks for a re-test since the 2026-10-13 pet overhaul. A weapon's
+ * 336 = 8 x 42); pet gear was not exported to the log then, so what they held is unknown and the
+ * weapon half is the guide's word alone (owner, 2026-12-08: "lets just follow the wiki for now"),
+ * and the guide itself asks for a re-test since the 2026-10-13 pet overhaul. A weapon's
  * Backstab (15 at most, 22 at +10 since it scales with upgrades) passes the fist only for the lower
  * water pets. Rate: backstabs (hits and misses) per main-hand swing, 0.11 to 0.17 on the owner's
  * three low water pets (Nov 6, 1,296 main-hand swings), where a weapon's Backstab can count; 0.19
