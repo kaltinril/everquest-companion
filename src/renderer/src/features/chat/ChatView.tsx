@@ -10,7 +10,7 @@
 // (`useHeldModule`): a busy General channel moves the module every few seconds. Chat never leaves the machine.
 
 import { useDeferredValue, useMemo, useState, type JSX } from 'react'
-import { Box, Button, FormControlLabel, Stack, Switch, Typography } from '@mui/material'
+import { Box, Button, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import ForumIcon from '@mui/icons-material/Forum'
 import { CHAT_MODULE, chatKeyCounts, chatSearchText, filterChat, isMine, type ChatRow, type ChatSnap } from '@shared/chat'
 import { filterMentions, isNameKind, mentionCounts, readMentionKinds, youPattern, type MentionKind } from '@shared/chatMentions'
@@ -31,13 +31,15 @@ import { ItemDrillDown } from '../mobs/MobDropRow'
 import { ChatTellsPanel } from './ChatTellsPanel'
 import { ChatNoiseDialog } from './ChatNoiseDialog'
 import { CHAT_SORT, chatTie, chatValue } from './chatSort'
-import { useChatNoise, useChatPanel, useChatProfanity } from './chatPrefs'
+import { useChatGap, useChatNoise, useChatPanel, useChatProfanity } from './chatPrefs'
 import { useChatSource } from './useChatSource'
 import { ChatColorsContext, useChatColorsFromGame } from './useChatColors'
 import { ChatSourcePicker } from './ChatSourcePicker'
 import { ChatMentionContext } from './chatMentionContext'
 import { QuickFilterChips } from './QuickFilterChips'
 import { useChatNameBits } from './useChatMentions'
+import { Tooltip } from '../../lib/Tooltip'
+import { CHAT_GAP_CHOICES, chatGapChoiceLabel, readChatGap, type ChatGapMinutes } from '@shared/chatGroups'
 
 const NO_HIDDEN: string[] = []
 const NO_KINDS: MentionKind[] = []
@@ -70,11 +72,42 @@ function ChannelChips({ counts, hidden, onHidden }: { counts: readonly { key: st
   )
 }
 
+/** The gap setting (owner, 2026-12-07, the grouping mockup): a pause longer than this is a divider in the panel and
+ *  a band in the table. */
+function GapPicker({ gap, onGap }: { gap: ChatGapMinutes; onGap: (next: ChatGapMinutes) => void }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+      <Tooltip title="A pause longer than this starts a new group under a divider in the panel, and a gap band in the table (sorted by time)">
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          Gap
+        </Typography>
+      </Tooltip>
+      <ToggleButtonGroup
+        size="small"
+        exclusive
+        value={gap}
+        onChange={(_e, v: unknown) => {
+          if (v !== null) onGap(readChatGap(v))
+        }}
+        aria-label="Gap setting"
+        data-testid="chat-gap"
+      >
+        {CHAT_GAP_CHOICES.map((m) => (
+          <ToggleButton key={m} value={m} sx={{ py: 0.25 }} data-testid={`chat-gap-${String(m)}`}>
+            {chatGapChoiceLabel(m)}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+    </Stack>
+  )
+}
+
 export default function ChatView(): JSX.Element {
   const snap = useHeldModule<ChatSnap>(CHAT_MODULE, 1_000)
   const [rules, setRules] = useChatNoise()
   const [clean, setClean] = useChatProfanity()
   const [panel, setPanel] = useChatPanel()
+  const [gap, setGap] = useChatGap()
   const [noiseOpen, setNoiseOpen] = useState(false)
   // an item name clicked in a message: its window (the Loot tab's item dialog, as every item surface opens)
   const [item, setItem] = useState<string | null>(null)
@@ -143,6 +176,7 @@ export default function ChatView(): JSX.Element {
           </Button>
           <FormControlLabel control={<Switch size="small" checked={hideMine} onChange={(e) => setHideMine(e.target.checked)} data-testid="chat-hide-mine" />} label="Hide mine" />
           <FormControlLabel control={<Switch size="small" checked={clean} onChange={(e) => setClean(e.target.checked)} data-testid="chat-profanity" />} label="Profanity filter" />
+          <GapPicker gap={gap} onGap={setGap} />
           {!panel.open && (
             <Button size="small" startIcon={<ForumIcon />} onClick={() => setPanel({ ...panel, open: true })} data-testid="chat-panel-open">
               Chat panel
@@ -164,7 +198,7 @@ export default function ChatView(): JSX.Element {
         </Stack>
         </Box>
         <ChatTable rows={shown} sort={sort} q={deferredQ} clean={clean} onWho={setWho} />
-        {panel.open && <ChatTellsPanel rows={quiet.rows} keys={counts} prefs={panel} onPrefs={setPanel} clean={clean} />}
+        {panel.open && <ChatTellsPanel rows={quiet.rows} keys={counts} prefs={panel} onPrefs={setPanel} clean={clean} gapMinutes={gap} />}
         <ChatNoiseDialog open={noiseOpen} rules={rules} onRules={setRules} onClose={() => setNoiseOpen(false)} />
         {item !== null && <ItemDrillDown item={item} onClose={() => setItem(null)} />}
       </Box>
