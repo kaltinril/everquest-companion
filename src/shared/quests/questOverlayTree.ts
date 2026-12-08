@@ -32,8 +32,8 @@ export interface QuestOverlayTreeRow {
   key: string
   kind: QuestOverlayTreeKind
   /** 0 a quest header; a step 1 + its depth under the quest's final step, one level per depth (an only
-   *  child is indented too, unlike the tab's List view: at the overlay's size a chain must read as one),
-   *  capped at 1 + QUEST_TREE_MAX_LEVEL */
+   *  child is indented too, as in the tab's List view: a chain must read as one), capped at
+   *  1 + QUEST_TREE_MAX_LEVEL */
   level: number
   /** the true nesting (0 the header, 1 the final step, ...), uncapped: what is under what. Absent in a
    *  row from before it existed: `level` stands in */

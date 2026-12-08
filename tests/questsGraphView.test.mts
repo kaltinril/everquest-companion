@@ -30,6 +30,13 @@ import { nodeTickKeys, nodeTickOf } from '../src/shared/quests/questProgressStor
 import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 import type { QuestEvidence } from '../src/shared/quests/types'
 import { FIERY, RZ, TORRID, ZIMEL, catalog, detailWith, details, entry, fiery, input, items, step, torrid, zimel } from './questsGraphFixtures.mts'
+import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
+import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
+import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
+import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
+import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
+import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
+import type { QuestEntry } from '../src/shared/types'
 
 const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [], looted: {}, standings: {}, ...o })
 
@@ -222,14 +229,57 @@ test('faction gates have the Done switch; a gate naming no faction says to tick 
   assert.equal(g.byKey.get('r:Nameless')?.state, 'ready')
 })
 
-test('the list indents only where a node has several kids, never past six levels', () => {
+test('the list indents every kid under the step it feeds, an only child too, never past six levels', () => {
   const chain = Array.from({ length: 12 }, (_, i) => ({ key: 'n' + String(i), kids: i < 11 ? ['n' + String(i + 1)] : [] }))
   const g = { byKey: new Map(chain.map((n) => [n.key, n])), roots: ['n0'] } as unknown as Parameters<typeof questTree>[0]
-  assert.ok(flat(questTree(g)).every((r) => r.level === 0), 'an only child stays level with its parent')
+  assert.deepEqual(flat(questTree(g)).map((r) => r.level), [0, 1, 2, 3, 4, 5, 6, 6, 6, 6, 6, 6], 'an only child sits one level under its parent')
   const fan = Array.from({ length: 12 }, (_, i) => ({ key: 'f' + String(i), kids: i < 11 ? ['f' + String(i + 1), 'leaf' + String(i)] : [] }))
   const leaves = Array.from({ length: 12 }, (_, i) => ({ key: 'leaf' + String(i), kids: [] }))
   const g2 = { byKey: new Map([...fan, ...leaves].map((n) => [n.key, n])), roots: ['f0'] } as unknown as Parameters<typeof questTree>[0]
   assert.equal(Math.max(...flat(questTree(g2)).map((r) => r.level)), 6)
+})
+
+// On the shipped pack (owner, 2026-12-07, the Magician Epic's List view: "Token of Mastery comes from Rykas and has to
+// be turned in to Jahsohn Aksot. So one of them is dependent on the other, and the tree structure shows that dependency").
+const PACK: QuestPackFiles = {
+  details: questDetailsJson as unknown as QuestPackFiles['details'],
+  items: questItemsJson as unknown as QuestPackFiles['items'],
+  npcs: questNpcsJson as unknown as QuestPackFiles['npcs'],
+  quests: questsJson.quests
+}
+const pack = hydrateQuestPack(PACK)
+const packCat = new Map<string, QuestEntry>(PACK.quests.map((x) => [x.page, x as QuestEntry]))
+const packEvidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
+const packGraph = (q: QuestEntry): ReturnType<typeof buildQuestGraph> =>
+  buildQuestGraph({ quests: [q], catalog: (p) => packCat.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, progress: { ticks: {}, plan: [], pins: [] }, evidence: packEvidence, options: { countKey: questCountKey } })
+
+test('Magician Epic: Talk to Rykas (Token of Mastery) is listed under Give to Jahsohn Aksot, the step it feeds', () => {
+  const q = packCat.get('Magician Epic Quest')
+  assert.ok(q !== undefined)
+  const g = packGraph(q)
+  const give = g.nodes.find((n) => n.kind === 'hand' && n.npc === 'Jahsohn Aksot' && (n.gives ?? []).some((x) => x.item === 'Token of Mastery'))
+  const talk = g.nodes.find((n) => n.kind === 'talk' && n.npc === 'Rykas' && n.item === 'Token of Mastery')
+  assert.ok(give !== undefined && talk !== undefined)
+  assert.deepEqual(give.kids, [talk.key], 'the graph: the token Rykas gives is what the hand-in to Jahsohn takes')
+  const rows = flat(questTree(g))
+  const at = (key: string): QuestTreeItem | undefined => rows.find((r) => r.key === key && !r.repeat)
+  assert.equal(at(give.key)?.level, 1, 'the hand-in to Jahsohn sits under the final')
+  assert.equal(at(talk.key)?.level, 2, 'the talk to Rykas sits one level under the hand-in it feeds, not level with it')
+})
+
+test('every quest in the pack: each listed kid sits one level under its parent (capped at six)', () => {
+  // measured 2026-12-07 (913 quests): 520 trees' lists moved (1,862 rows); 37 trees run deeper than six levels
+  let bad = 0
+  for (const q of packCat.values()) {
+    const walk = (it: QuestTreeItem): void => {
+      for (const k of it.kids) {
+        if (k.level !== Math.min(6, it.level + 1)) bad++
+        walk(k)
+      }
+    }
+    questTree(packGraph(q)).forEach(walk)
+  }
+  assert.equal(bad, 0)
 })
 
 test('a click folds only a sub-quest; a crafted item opens its recipe from the panel button', async () => {

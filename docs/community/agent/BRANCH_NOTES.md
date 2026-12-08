@@ -2732,6 +2732,15 @@ Laws
   quests are never offered; 5 per source then "+N more" (21 quests exceed 5 in the 2026-12-02 data).
   What the graph cannot draw (List view, Hide complete took the final step, "All done") is the
   `QuestNextList`.
+- THE LIST VIEW SHOWS EVERY DEPENDENCY (owner 2026-12-07, the Magician Epic: "Token of Mastery comes from Rykas and
+  has to be turned in to Jahsohn Aksot. So one of them is dependent on the other, and the tree structure shows that
+  dependency"). `questTree` puts every kid one level under the step it feeds, an only child too, capped at
+  `QUEST_TREE_MAX_LEVEL` (6); from 2026-12-02 to 2026-12-07 an only child sat level with its parent, so a chain read
+  as siblings. Before blaming the graph for a "siblings" report, print the node's `kids`: the builder already nests a
+  step that receives X under a later step that gives X (`source`, questStepTree.ts; 1,453 of 1,471 such pairs in the
+  2026-12-07 pack, the rest mostly a talk wrongly taken as the root because it receives a reward name, e.g. The Bloody
+  Shank, Di'Zok Signet of Service). Measured: 520 of 913 lists moved; 37 trees are deeper than six and their rows
+  past the sixth still sit level (429 rows). Tests: questsGraphView (the Magician case and a pack-wide law).
 - Pages the wiki tags {{Delete}} (`QuestDetail.wikiDeleted`, trunk's `questWikiDeleted.ts`): a tag
   WITH a reason is out of the browse list and its count unless "Show not in game (N)" (filter
   `showWikiDeleted`, N = `notInGame`; a remembered view choice that Clear filters leaves alone); a

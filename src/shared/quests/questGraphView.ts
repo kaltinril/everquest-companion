@@ -76,7 +76,7 @@ export function questDone(g: QuestGraph, page: string): boolean {
 export interface QuestTreeItem {
   key: string
   repeat: boolean
-  /** how far the row is indented: an only child stays level with its parent, at most QUEST_TREE_MAX_LEVEL */
+  /** how far the row is indented: one level under its parent, an only child too, at most QUEST_TREE_MAX_LEVEL */
   level: number
   kids: QuestTreeItem[]
 }
@@ -86,13 +86,18 @@ export const QUEST_TREE_MAX_LEVEL = 6
 
 /** The graph as an indented tree from its roots (or from `starts`: one quest's root keys, for the
  *  overlay's per-quest tree), each node expanded once; pass one `shown` set across several calls so a
- *  step two quests share is expanded under the first and a "(shown above)" repeat under the next. */
+ *  step two quests share is expanded under the first and a "(shown above)" repeat under the next.
+ *  Every kid sits one level under the step it feeds, an only kid too (owner, 2026-12-07, on the Magician
+ *  Epic's "Talk to Rykas" listed level with "Give to Jahsohn Aksot": "Token of Mastery comes from Rykas and
+ *  has to be turned in to Jahsohn Aksot. So one of them is dependent on the other, and the tree structure
+ *  shows that dependency"). Until then an only child stayed level with its parent, so a chain read as a
+ *  list of siblings. */
 export function questTree(g: Pick<QuestGraph, 'byKey' | 'roots'>, starts: readonly string[] = g.roots, shown = new Set<string>()): QuestTreeItem[] {
   const visit = (key: string, level: number): QuestTreeItem => {
     if (shown.has(key)) return { key, repeat: true, level, kids: [] }
     shown.add(key)
     const kids = g.byKey.get(key)?.kids ?? []
-    const next = kids.length > 1 ? Math.min(QUEST_TREE_MAX_LEVEL, level + 1) : level
+    const next = Math.min(QUEST_TREE_MAX_LEVEL, level + 1)
     return { key, repeat: false, level, kids: kids.map((k) => visit(k, next)) }
   }
   return starts.map((k) => visit(k, 0))
