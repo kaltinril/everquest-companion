@@ -1423,11 +1423,11 @@
     "wikiFix": "Make the level, the sack name (Enchanters Sack) and the Bozlum note consistent between the checklist and walkthrough, and add a zone for the Lost Scroll and the Chalice steps"
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-05",
+  "reviewedAt": "2026-12-08",
   "ruled": [
     "steps: step \"Give the Quill and the Piece of Parchment to Chris\": receives drops White Paper"
   ],
-  "rulesHash": "9681a12a42d6",
+  "rulesHash": "a3cd9d50cc50",
   "signals": [
     "proseSteps",
     "unaccountedItems",

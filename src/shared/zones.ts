@@ -410,9 +410,15 @@ export const ZONES: readonly ZoneEntry[] = [
   // links across these rows) even though EQ Legends has not opened it: exactly why the field
   // exists.
   { short: 'burningwood', name: 'The Burning Wood', aliases: ['Burning Woods'], era: 'kunark' }, // in default set
-  { short: 'cabeast', name: 'Cabilis East', aliases: ['East Cabilis'], city: true, era: 'kunark' }, // in default set
+  // KUNARK LAUNCH NAMES (2026-12-08): the game's achievements name `Cabilis`, `Tomar's Terrorfields`,
+  // `Veksar` and `Chardok: The Halls of Betrayal`. Each long name is the install's
+  // `Resources/ZoneNames.txt` row for a zone id, and eqgame.exe registers that id with its stem
+  // (`lea r9,<stem>; mov edx,1 (Kunark); r8d = id`): 106 cabeast, 84 firiona, 109 veksar, 277 chardokb.
+  // `Cabilis` is now cabeast's name (it was `Cabilis East`); West keeps its own (id 82).
+  { short: 'cabeast', name: 'Cabilis', aliases: ['Cabilis East', 'East Cabilis'], city: true, era: 'kunark' }, // in default set
   { short: 'cabwest', name: 'Cabilis West', aliases: ['West Cabilis'], city: true, era: 'kunark' }, // in default set
   { short: 'chardok', name: 'Chardok', era: 'kunark' },
+  { short: 'chardokb', name: 'Chardok: The Halls of Betrayal', era: 'kunark' }, // brewall only
   { short: 'charasis', name: 'Howling Stones', era: 'kunark' },
   { short: 'citymist', name: 'City of Mist', era: 'kunark' },
   // Catalog says `Crypt of Dalnir` (26 rows) and a bare `Dalnir` (3 rows, the Diseased Wolf line);
@@ -423,7 +429,15 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'emeraldjungle', name: 'The Emerald Jungle', era: 'kunark' }, // in default set
   { short: 'fieldofbone', name: 'The Field of Bone', era: 'kunark' }, // in default set
   // Gone in EQL's Kunark (Tomar's Terrorfields replaces it); kept for old logs and the map.
-  { short: 'firiona', name: 'Firiona Vie', city: true, era: 'kunark', goneFrom: KUNARK_LAUNCH }, // in default set
+  // Tomar's Terrorfields is the same stem (zone id 84, above), so its name resolves here too.
+  {
+    short: 'firiona',
+    name: 'Firiona Vie',
+    aliases: ["Tomar's Terrorfields"],
+    city: true,
+    era: 'kunark',
+    goneFrom: KUNARK_LAUNCH
+  }, // in default set
   { short: 'frontiermtns', name: 'Frontier Mountains', era: 'kunark' },
   { short: 'kaesora', name: 'Kaesora', era: 'kunark' },
   { short: 'karnor', name: "Karnor's Castle", era: 'kunark' },
@@ -444,6 +458,7 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'timorous', name: 'Timorous Deep', era: 'kunark' }, // in default set
   { short: 'trakanon', name: "Trakanon's Teeth", era: 'kunark' },
   { short: 'veeshan', name: "Veeshan's Peak", era: 'kunark' },
+  { short: 'veksar', name: 'Veksar', era: 'kunark' }, // in default set
   { short: 'warslikswood', name: "Warslik's Woods", aliases: ['Warsliks Woods'], era: 'kunark' },
 
   // --- 4. VELIOUS. Stems are brewall-only except where marked. ---
