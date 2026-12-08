@@ -10,7 +10,9 @@
 //   2. the export's raw readers (`heldCountsFromDump`, `walkEntries`, `parseInventoryDump`, `ownershipIndex`,
 //      `ownershipPayload`) are imported only by the files in RAW_READERS;
 //   3. the renderer asks main for the export (`window.eq.gearOwnership()`, `characterSheet()`,
-//      `plannerInventory()`) only from the files in EXPORT_ASKERS.
+//      `plannerInventory()`) only from the files in EXPORT_ASKERS;
+//   4. the renderer reads the stored progress RAW (`useHeldProgress()`, held counts without the book) only from the
+//      files in RAW_PROGRESS; a reader of held counts takes `useOwnedProgress()` (posky/ownedProgress.ts, path B).
 //
 // Each entry says why in one line. A new screen that turns this red reads through the seam (`useGearOwnership`,
 // or `collectionCarryRows` for carry rows) or adds a row here with its reason, which a reviewer sees. Every entry
@@ -63,6 +65,19 @@ const EXPORT_ASKERS: Readonly<Record<string, string>> = {
 }
 const EXPORT_ASKERS_CAP = 4
 
+/** Who in the renderer may read the stored progress without the collection book (`useHeldProgress()`). */
+const RAW_PROGRESS: Readonly<Record<string, string>> = {
+  'renderer/src/features/posky/ownedProgress.ts': 'THE seam for held counts: adds the book to it',
+  'renderer/src/features/collections/useCollected.ts': "the seam's input: the +N history (a merged copy would feed the book back into itself)",
+  'renderer/src/features/posky/useProgress.ts': 'useQuestTurnInWatch: writes turn-ins, reads no held count',
+  'renderer/src/components/ExportsMenu.tsx': 'export freshness and storages carried over: about the export itself',
+  'renderer/src/features/quests/QuestPlanParts.tsx': "the export's read time only",
+  'renderer/src/features/character/useDeity.ts': 'deity: no held count',
+  'renderer/src/features/loot/useTokenStatus.ts': 'currency tokens: never a collection piece',
+  'renderer/src/features/factions/useFactionRows.ts': 'faction turn-in counts: not through the seam yet (a turn-in item is rarely a collection piece)'
+}
+const RAW_PROGRESS_CAP = 8
+
 function walk(dir: string, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name)
@@ -76,6 +91,7 @@ interface Uses {
   loads: boolean
   raw: boolean
   asks: boolean
+  rawProgress: boolean
 }
 
 /** A value import of one of the raw readers (a type-only import reads nothing). */
@@ -89,6 +105,7 @@ function isRawImport(node: ts.Node): boolean {
 function noteCall(node: ts.CallExpression, src: ts.SourceFile, uses: Uses): void {
   const callee = node.expression
   if (ts.isIdentifier(callee) && callee.text === 'loadInventoryDump') uses.loads = true
+  if (ts.isIdentifier(callee) && callee.text === 'useHeldProgress') uses.rawProgress = true
   if (ts.isPropertyAccessExpression(callee) && ASKS.has(callee.name.text) && /\beq\b/.test(callee.expression.getText(src))) uses.asks = true
 }
 
@@ -96,7 +113,7 @@ function noteCall(node: ts.CallExpression, src: ts.SourceFile, uses: Uses): void
 function usesOf(file: string): Uses {
   const text = readFileSync(file, 'utf8')
   const src = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
-  const uses: Uses = { loads: false, raw: false, asks: false }
+  const uses: Uses = { loads: false, raw: false, asks: false, rawProgress: false }
   const visit = (node: ts.Node): void => {
     if (isRawImport(node)) uses.raw = true
     if (ts.isCallExpression(node)) noteCall(node, src, uses)
@@ -130,10 +147,15 @@ test('the renderer asks main for the export only from the named hooks', () => {
   check('asks', EXPORT_ASKERS, EXPORT_ASKERS_CAP, 'a window.eq export ask')
 })
 
+test('the renderer reads held counts through useOwnedProgress, raw progress only from the named files', () => {
+  check('rawProgress', RAW_PROGRESS, RAW_PROGRESS_CAP, 'a useHeldProgress() call')
+})
+
 test('the guard sees what it guards: the seam itself is on the lists and found by the scan', () => {
   const by = new Map(FILES.map((f) => [f.rel, f.uses]))
   assert.equal(by.get('renderer/src/features/gear/gearData.ts')?.asks, true)
   assert.equal(by.get('main/ipc/planner.ts')?.loads, true)
   assert.match(readFileSync(join(SRC, 'renderer/src/features/gear/gearData.ts'), 'utf8'), /withCollection\(/, 'useGearOwnership applies the seam')
   assert.match(readFileSync(join(SRC, 'renderer/src/features/pets/usePets.ts'), 'utf8'), /collectionCarryRows\(/, 'Pets reads the book through the seam')
+  assert.match(readFileSync(join(SRC, 'renderer/src/features/posky/ownedProgress.ts'), 'utf8'), /withCollectionHeld\(/, 'held counts take the book')
 })

@@ -47,6 +47,9 @@ export type StorageSnapshots = Partial<Record<HeldStorage, StorageSnapshot>> & {
    *  named them stated, and that snapshot's time. A piece moved into the collection book leaves every export, and its +N
    *  is read from here (shared/collections/tierSeen.ts; plan Q6, ruled 2026-12-08). Capped at TIERS_SEEN_CAP, newest kept. */
   tiersSeen?: Record<string, TierSeenAt>
+  /** the pieces in the collection book (shared/owned.ts `withCollectionHeld`), added in the RENDERER from the page-done
+   *  state and never persisted by main: the export never names them, yet they are owned (owner, 2026-12-08). */
+  inCollection?: StorageSnapshot
 }
 
 /** One remembered +N: the tier and the epoch ms of the snapshot that stated it. */
@@ -163,6 +166,7 @@ export function mergeStorageSnapshots(prev: StorageSnapshots | undefined, dump: 
   for (const s of seen) next[s] = { at, counts: counts[s] ?? {} }
   delete next.movedUnseen
   delete next.tiersSeen
+  delete next.inCollection
   // a dump with Hoard or Depot rows shows where everything is: no guess left to keep
   if (prev?.carried !== undefined && !seen.includes('hoard') && !seen.includes('personalDepot')) {
     const moved = rule !== undefined ? movedAfter(prev, counts, seen, rule) : movedKept(prev, counts, seen)
@@ -208,6 +212,7 @@ export function flattenStorageSnapshots(s: StorageSnapshots): HeldCounts {
     for (const [k, n] of Object.entries(snap.counts)) out[k] = (out[k] ?? 0) + n
   }
   for (const [k, n] of Object.entries(s.movedUnseen?.counts ?? {})) out[k] = (out[k] ?? 0) + n
+  for (const [k, n] of Object.entries(s.inCollection?.counts ?? {})) out[k] = (out[k] ?? 0) + n
   return out
 }
 

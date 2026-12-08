@@ -26,7 +26,7 @@ export function heldOf(item: string, evidence: QuestEvidence): { words: string; 
   if (held <= 0) return { words: `you hold no ${item}` }
   const where = evidence.inventory?.where?.get(key) ?? []
   const only = where.length === 1 ? where[0] : undefined
-  if (only !== undefined && only.storage !== 'moved') return { words: `you hold ${held.toLocaleString('en-US')} in the ${HELD_STORAGE_LABEL[only.storage]}` }
+  if (only !== undefined && only.storage !== 'moved' && only.storage !== 'collection') return { words: `you hold ${held.toLocaleString('en-US')} in the ${HELD_STORAGE_LABEL[only.storage]}` }
   const line = evidence.inventory?.where === undefined ? '' : heldWhereLine(evidence.inventory.where, key, { time: questConWhen })
   return { words: `you hold ${held.toLocaleString('en-US')}`, ...(line === '' ? {} : { title: line }) }
 }

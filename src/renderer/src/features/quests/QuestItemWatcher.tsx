@@ -54,6 +54,7 @@ import { useModule } from '../../lib/useModule'
 import { currentDefs, fireAppSignal } from '../alerts/player'
 import { factionRowsNow } from '../factions/useFactionRows'
 import { useHeldProgress } from '../posky/progressStore'
+import { useOwnedProgress } from '../posky/ownedProgress'
 import { useCountSource } from '../posky/useCountSource'
 import { resetQuestItemLogFor, writeQuestItemLine } from './questItemLogStore'
 import { loadQuestData, questDataNow, type QuestTabData } from './questData'
@@ -161,7 +162,7 @@ function QuestItemWatcher(): null {
   const loot = useModule<LootSnap>('loot')
   const sales = useQuestSales()
   const stored = useQuestProgress().state
-  const [progress] = useHeldProgress()
+  const [progress] = useOwnedProgress()
   const countSource = useCountSource()
   const turnIns = useModule<TurnInSnap>('turnins')
   const epicKeep = useQuestViewPrefs().epicKeep

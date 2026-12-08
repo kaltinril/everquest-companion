@@ -7,7 +7,7 @@
 import { useCallback } from 'react'
 import { heldWhereIndex, heldWhereLine, type WhereIndex } from '@shared/outputs/heldWhere'
 import type { StorageSnapshots } from '@shared/outputs/storageSnapshots'
-import { useHeldProgress } from '../posky/progressStore'
+import { useOwnedProgress } from '../posky/ownedProgress'
 import { itemCountKey } from '../../lib/itemName'
 import { formatDateTime } from '../../lib/formatDate'
 
@@ -24,7 +24,7 @@ export const exportTime = (ms: number): string => formatDateTime(ms, { month: 's
 
 /** `where(name, sinceExport?)`: the hover line for one item, '' when the exports hold none and nothing came after. */
 export function useHeldWhere(): (name: string, sinceExport?: number) => string {
-  const [progress] = useHeldProgress()
+  const [progress] = useOwnedProgress()
   const index = whereIndexOf(progress?.inventoryStorages)
   const newest = progress?.inventorySource?.generatedAt
   return useCallback(

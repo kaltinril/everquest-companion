@@ -24,6 +24,7 @@ import { newlyCompletedTurnIns } from './turnInCelebration'
 import { questDropRecency } from './questSort'
 import { useDerivedCompletions } from './derivedCompletions'
 import { useHeldProgress } from './progressStore'
+import { useOwnedProgress } from './ownedProgress'
 import { heldItemsOf, itemOverridesOf, turnInLedgerOf, type HeldItems } from './progressFolds'
 // The turn-in ledger (JOS-131) — the ONE place a turn-in count is decided, shared with main's
 // store so the renderer and the persisted file cannot disagree about what a count means.
@@ -448,8 +449,9 @@ interface ProgressCore extends InventoryRowsState {
  */
 function useProgressCore(opts?: UseProgressOptions): ProgressCore {
   // One held copy per window (progressStore.ts): asked on mount, inventory reload and character
-  // switch, kept current by main's pushes, dropped on a switch.
-  const [progress, setProgress] = useHeldProgress()
+  // switch, kept current by main's pushes, dropped on a switch. With the collection book's pieces in
+  // the held counts (ownedProgress.ts): a Sky item or reward in the book is still held.
+  const [progress, setProgress] = useOwnedProgress()
   // One pick per window (useCountSource.ts), so every instance of this hook follows the tab's.
   const countSource = useCountSource()
   const loot = useModule<LootSnap>('loot')

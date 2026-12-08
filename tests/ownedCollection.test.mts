@@ -132,3 +132,24 @@ test('every screen says it the same way: Gear hover, BiS keys, Gaps "take it out
   assert.equal(heldLine(held.get('monsoon, sword of the swiftwind')![0]), 'You hold 1 (in collection): take it out of the collection window to screenshot it for the wiki now.')
   assert.equal(heldLine(held.get('bloodstar pendant')![0]), 'You hold 1 (bank): screenshot it for the wiki now.')
 })
+
+test('path B: the held counts carry the book: Sky reward inference, the "where" hover, the summed counts (plan S3)', async () => {
+  const { withCollectionHeld } = await import('../src/shared/owned.ts')
+  const { heldWhereIndex, heldWhereLine } = await import('../src/shared/outputs/heldWhere.ts')
+  const { flattenStorageSnapshots } = await import('../src/shared/outputs/storageSnapshots.ts')
+  const { rewardInferredQuests } = await import('../src/renderer/src/features/posky/rewardInference.ts')
+  const at = Date.parse('2026-12-08T10:00:00Z')
+  const progress = { inventory: { 'bat wing': 2 }, inventorySource: { path: 'x', loadedAt: '', generatedAt: at }, inventoryStorages: { carried: { at, counts: { 'bat wing': 2 } } } } as never
+  const collected = [{ itemId: 5001, name: 'Necklace of Resolution', pageId: 1, pageTitle: 'Cleric Epic', tier: 2, tierSeenAt: '2026-12-07T10:00:00.000Z' }]
+  const owned = withCollectionHeld(progress, collected)
+  assert.equal(withCollectionHeld(progress, []), progress, 'no piece: the same object')
+  assert.deepEqual(owned.inventory, { 'bat wing': 2, 'necklace of resolution +2': 1 })
+  assert.deepEqual(owned.inventoryStorages?.inCollection, { at, counts: { 'necklace of resolution +2': 1 } })
+  assert.deepEqual(flattenStorageSnapshots(owned.inventoryStorages!), owned.inventory, 'the storages sum to the counts')
+  // A Sky reward put into the book keeps its quest done (audit row 12): the export alone would undo it.
+  const quests = [{ className: 'Cleric', name: 'Cleric Test of Resolution', reward: 'Necklace of Resolution', rewardStats: 'MAGIC ITEM LORE ITEM NO DROP\nSlot: NECK' }]
+  assert.equal(rewardInferredQuests(quests, (progress as { inventory: Record<string, number> }).inventory).size, 0)
+  assert.equal(rewardInferredQuests(quests, owned.inventory).size, 1)
+  const index = heldWhereIndex(owned.inventoryStorages, (n) => n.replace(/ \+\d+$/, ''))
+  assert.equal(heldWhereLine(index, 'necklace of resolution', { time: () => 'then' }).includes('In collection 1 (take it out of the collection window to use it)'), true)
+})
