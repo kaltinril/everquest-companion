@@ -348,3 +348,4 @@ against the app's saved parse of 2026-12-03). Read before the 06:00 PT downtime:
     page lines): a count, no item names. Nothing reads it.
   - Not seen yet: pet limit, Arte, Auction House, blocked-with-rank, rank XI casts, spell-suffixed deaths
     (2 death lines, both old shape), aliases, `Insufficient` lines.
+- 2026-12-08: C1 answered by the owner (relayed): a page reads complete from its achievement (the export's `C` or the log's page line) and its pieces "In collection", BUILT on `eqstr-pet-limit-1208`; the 10:33 achievements export lists every page achievement (`C Collections: Indicolite Armor`). Epic pages read from the export by their own name (`Collections: Bard Epic`); their log line waits to be seen.

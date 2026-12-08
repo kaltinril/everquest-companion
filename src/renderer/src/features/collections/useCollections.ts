@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CollectionsPayload } from '@shared/collections/catalogue'
 import { EMPTY_CATALOGUE } from '@shared/collections/catalogue'
 import { heldByItemFromEntries, type HeldCopy } from '@shared/collections/held'
-import { chapterDoneOf } from '@shared/collections/view'
+import { chapterDoneOf, pageDoneOf, withCollected } from '@shared/collections/view'
 import { ACHIEVEMENT_LOG_MODULE, type AchievementLogSnap } from '@shared/achievementLog'
 import type { OwnershipPayload } from '@shared/planner/ownership'
 import { useAchievementBook } from '../achievements/useAchievementBook'
@@ -80,11 +80,12 @@ export function useCollections(): CollectionsData {
   const { ready, payload } = useCatalogue()
   const own = useOwnership()
   const { book, readAt } = useAchievementBook()
-  const held = useMemo(
-    () => (own && own.path !== null ? heldByItemFromEntries(payload.catalogue, own.entries) : new Map<number, HeldCopy[]>()),
-    [own, payload]
-  )
   const logged = useModule<AchievementLogSnap>(ACHIEVEMENT_LOG_MODULE)
+  // A done page's pieces left the bags and bank for the book: they read "In collection" (pageDoneOf).
+  const held = useMemo(() => {
+    const dumped = own && own.path !== null ? heldByItemFromEntries(payload.catalogue, own.entries) : new Map<number, HeldCopy[]>()
+    return withCollected(payload.catalogue, dumped, pageDoneOf(payload.catalogue.pages, book, logged))
+  }, [own, payload, book, logged])
   const chapterDone = useMemo(() => chapterDoneOf(payload.catalogue.chapters, book, logged), [book, logged, payload])
   const dumped = own?.loadedAt ? Date.parse(own.loadedAt) : NaN
   return { ready, payload, held, dumpedAt: Number.isFinite(dumped) ? dumped : null, chapterDone, achievementsReadAt: readAt }

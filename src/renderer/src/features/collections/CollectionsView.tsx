@@ -28,7 +28,7 @@ function PageCase({ pv, prefs, onFold }: { pv: PageView; prefs: CompactPrefs; on
   const left = pv.total - pv.held
   return (
     <CollectionCase pageId={pv.page.id} title={pv.page.title} tally={`${pv.held}/${pv.total}`} compact={isCompact(prefs, key)} onFold={() => onFold(key)}
-      body={body} rack={rack} flat={flat} foot={`${left ? `${left} more to fill this page` : 'Page full'} · counts toward the chapter reward`} />
+      body={body} rack={rack} flat={flat} foot={pv.complete ? 'Page complete: in your collection' : `${left ? `${left} more to fill this page` : 'Page full'} · counts toward the chapter reward`} />
   )
 }
 

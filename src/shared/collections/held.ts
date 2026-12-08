@@ -15,12 +15,16 @@ import type { OwnershipRow } from '../planner/ownership'
 import { ownershipKey } from '../planner/ownership'
 import type { CollectionCatalogue } from './catalogue'
 
-export type HeldPlace = 'worn' | 'bag' | 'bank' | 'sharedBank' | 'depot' | 'hoard' | 'other'
+/** `collection`: the item is in the collection book (its page is complete), from the achievements export or
+ *  the log, not the inventory dump: the game takes the pieces out of your bags and bank (2026-12-08, Rune Etched
+ *  Armor's 7 pieces left Bank10 at its page's completion line). */
+export type HeldPlace = 'collection' | 'worn' | 'bag' | 'bank' | 'sharedBank' | 'depot' | 'hoard' | 'other'
 
-/** The order a held item is named by: what you wear first, the farthest storage last. */
-export const HELD_ORDER: readonly HeldPlace[] = ['worn', 'bag', 'bank', 'sharedBank', 'depot', 'hoard', 'other']
+/** The order a held item is named by: in the collection first, then what you wear, the farthest storage last. */
+export const HELD_ORDER: readonly HeldPlace[] = ['collection', 'worn', 'bag', 'bank', 'sharedBank', 'depot', 'hoard', 'other']
 
 export const HELD_LABELS: Readonly<Record<HeldPlace, string>> = {
+  collection: 'In collection',
   worn: 'Wearing',
   bag: 'In bag',
   bank: 'In bank',

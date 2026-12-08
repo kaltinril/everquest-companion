@@ -204,3 +204,38 @@ test("a filter drops the pages it leaves empty: Missing hides a full page, Have 
   const tin = visiblePages(chapterPages(cat, 1, held, 'miss'), 'miss')[0]
   assert.deepEqual([tin.held, tin.total, tin.shown.length], [1, 5, 4], 'a page still counts all its items')
 })
+
+test('a page is done from its achievement, in the dump or the log, and its pieces read In collection (owner, 2026-12-08)', async () => {
+  const { pageDoneOf, withCollected, chapterPages } = await import('../src/shared/collections/view.ts')
+  // The 2026-12-08 client: pages carry an ACHIEVEMENT_ID, and AchievementsClient.txt names it. Page 3's
+  // achievement is not its title (an epic page `Swords` is `Collections: Swords Epic`).
+  const kunark = parseCollectionCatalogue({
+    ...FILES,
+    pages: '#ID^CHAPTER_ID^TITLE^ART_INDEX^ACHIEVEMENT_ID^\n1^1^Tin Armor^0^20001101^\n2^1^Jewels^0^^\n3^2^Swords^5^20001149^\n',
+    achievements: '#ID^NAME^\n20001101^Collections: Tin Armor^Collect...^\n20001149^Collections: Swords Epic^Collect...^\n10^Not a collection^x^\n'
+  })
+  assert.equal(kunark.pages[0].achievementName, 'Collections: Tin Armor')
+  assert.equal(kunark.pages[1].achievementId, null)
+  assert.equal(kunark.pages[2].achievementName, 'Collections: Swords Epic')
+  const book = (rows: [string, boolean][]) => ({
+    groups: [{ category: 'Collections', family: 'Collections', name: 'EverQuest', achievements: rows.map(([name, done]) => ({ name, done, components: [] })) }]
+  })
+  // The log line `You have completed the collection page Tin Armor.` files `Collections: Tin Armor`.
+  assert.deepEqual([...pageDoneOf(kunark.pages, null, [{ ts: 1, name: 'Collections: Tin Armor' }])], [[1, true]], 'the log')
+  assert.deepEqual([...pageDoneOf(kunark.pages, book([['Collections: Tin Armor', true], ['Collections: Swords Epic', false]]), null)], [[1, true], [3, false]], 'the dump, by the achievement name')
+  assert.deepEqual([...pageDoneOf(kunark.pages, book([['Collections: Swords Epic', true]]), null)], [[3, true]], 'an epic page from the dump')
+  assert.deepEqual([...pageDoneOf(kunark.pages, null, [{ ts: 1, name: 'Collections: Swords' }])], [[3, true]], 'a unique title from the log line')
+  assert.deepEqual([...pageDoneOf(kunark.pages, book([['Collections: Tin Armor', false]]), [{ ts: 1, name: 'Collections: Tin Armor' }])], [[1, true]], 'the log never un-completes')
+  assert.deepEqual([...pageDoneOf(kunark.pages, null, [{ ts: 1, name: 'Collections: Jewels' }])], [], 'a page with no achievement has no done state')
+  const twice = parseCollectionCatalogue({ ...FILES, pages: '#ID^CHAPTER_ID^TITLE^ART_INDEX^ACHIEVEMENT_ID^\n1^1^Tin Armor^0^^\n2^1^Swords^0^^\n3^2^Swords^5^20001149^\n', achievements: '#ID^NAME^\n20001149^Collections: Swords Epic^x^\n' })
+  assert.deepEqual([...pageDoneOf(twice.pages, null, [{ ts: 1, name: 'Collections: Swords' }])], [], 'a title two pages share is not read from the log line')
+
+  // The game took the pieces: the dump holds one Tin Cap copy in the bank (a spare now), nothing else.
+  const held = withCollected(kunark, heldByItem(kunark, [row({ itemId: 1001, place: 'bank' })]), new Map([[1, true]]))
+  assert.equal(heldLine(held.get(1001)), 'In collection, In bank')
+  assert.equal(hasSpare(held.get(1001)), true)
+  assert.equal(heldLine(held.get(1003)), 'In collection')
+  assert.equal(heldLine(held.get(2001)), 'Missing', 'another page is untouched')
+  const [tin] = chapterPages(kunark, 1, held, 'miss')
+  assert.deepEqual([tin.held, tin.total, tin.complete, tin.shown.length], [5, 5, true, 0], 'Missing shows nothing on a complete page')
+})
