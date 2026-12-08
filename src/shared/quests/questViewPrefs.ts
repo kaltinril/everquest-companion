@@ -84,6 +84,21 @@ export function readQuestViewPrefs(raw: string | null): QuestViewPrefs {
   }
 }
 
+/** The plan page's [Group by zone | This zone] (owner 2026-12-08: "make group by zone and this zone be that
+ *  [Group by zone | This zone] thing"): one choice, off, grouped, or only this zone. */
+export type QuestZoneChoice = 'none' | 'group' | 'here'
+
+/** The choice from what is saved: Group by zone (page state `zones`) and This zone (`thisZone`); both on
+ *  (saved before they were one choice): This zone. */
+export function questZoneChoice(zones: boolean, thisZone: boolean): QuestZoneChoice {
+  return thisZone ? 'here' : zones ? 'group' : 'none'
+}
+
+/** What a choice writes back: the page's `zones` and the app-wide `thisZone`, never both on. */
+export function questZoneChoiceWrite(c: QuestZoneChoice): { zones: boolean; thisZone: boolean } {
+  return { zones: c === 'group', thisZone: c === 'here' }
+}
+
 /** The choices with one panel opened or folded. */
 export const withPanelOpen = (p: QuestViewPrefs, panel: QuestFactPanel, open: boolean): QuestViewPrefs => ({ ...p, open: { ...p.open, [panel]: open } })
 
