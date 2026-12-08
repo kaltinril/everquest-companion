@@ -10,7 +10,7 @@ import { layoutWorld, terrainOf, worldHomes } from '../src/shared/worldMap/layou
 import { worldPlainRows } from '../src/shared/worldMap/panel'
 import type { ZoneGraph } from '../src/shared/zoneTravel'
 
-const ROUTABLE = ZONES.filter((z) => z.goneFrom === undefined && (z.era === 'classic' || z.era === 'kunark'))
+const ROUTABLE = ZONES.filter((z) => z.era === 'classic' || z.era === 'kunark')
 const STEMS = new Set(ZONES.map((z) => z.short))
 
 test('every Classic and Kunark zone has a spot on the sheet or a zone it sits beside', () => {

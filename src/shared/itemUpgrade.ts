@@ -221,6 +221,10 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
   if (k === 'RANGE') return 'range'
   if (k === 'BACKSTAB') return 'backstab'
   if (FLAT_KEYS.has(k)) return 'flat'
+  // A STATED SV VOID is +1 a tier, like the synthetic one (`synthesizesVoidSave`), not a primary stat. Read off
+  // the game after the Kunark patch (2026-12-08): Blood's Unity, SV Void 30 at +0, 35 at +5 (13/32), 40 at +10;
+  // the primary rule says 46 and 60. Pre-Kunark, remove with the flag: no window before launch measured one.
+  if (k === 'SV_VOID' && kunarkLiveNow()) return 'flat'
   if (PRIMARY_KEYS.has(k) || k.startsWith('SV_')) return 'primary'
   return 'unchanged'
 }
@@ -228,7 +232,7 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
 // ---- the scaling rules ----------------------------------------------------------
 
 /**
- * PRIMARY (AC, the seven attributes, HP/MP/END, every SV_*):
+ * PRIMARY (AC, the seven attributes, HP/MP/END, every SV_* but SV VOID from Kunark, which is flat):
  *   base == 0            → 0            (an absent stat stays absent)
  *   0 < base <= 10       → base + full  (FRACTION IGNORED — this is the "+1 per tier" the
  *                                        old research note mistook for a floor rule)
@@ -327,7 +331,7 @@ export function weaponAccuracy(state: ItemUpgradeState): number {
 }
 const ACCURACY_PER_TIER = 2.5
 
-/** FLAT (the three regens, Haste): `base + full`, fraction ignored. */
+/** FLAT (the three regens, Haste, and from Kunark a stated SV VOID): `base + full`, fraction ignored. */
 export function scaleFlat(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
   return base + statsState(state).full

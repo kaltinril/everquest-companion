@@ -25,7 +25,7 @@ import { receiptBlocks, withMobFactions, withPageFacts } from './questStepFacts'
 import { spawnLines, withSpawnNotes } from './questSpawnNotes'
 import type { SpawnLine } from './questSpawnNotes'
 import type { PageFacts } from './questStepFacts'
-import { ZONES, zoneEntryFromCatalog } from '../../src/shared/zones'
+import { ZONES, zoneDisplayName, zoneEntryFromCatalog } from '../../src/shared/zones'
 import type { MobEntry } from '../../src/shared/mobTypes'
 import { nameCore } from './questReviewText'
 import { NameIndex, zoneNameIndex } from './questResolve'
@@ -166,7 +166,7 @@ export interface NameFold {
  */
 export function nameFold(inp: Pick<QuestPackInputs, 'names'>): NameFold {
   const zones = zoneNameIndex(ZONES, (name) => inp.names.redirect(name))
-  return { zone: (name) => zoneEntryFromCatalog(name)?.name ?? zones.resolve(name)?.value ?? name }
+  return { zone: (name) => zoneDisplayName(zoneEntryFromCatalog(name), name) ?? zones.resolve(name)?.value ?? name }
 }
 
 /** questResolve.ts's three tables of our data, one a kind of name a misspelling claim can mean. */

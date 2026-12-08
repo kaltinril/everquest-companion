@@ -61,7 +61,8 @@
 //   LOCKED BELOW YOUR LEVEL. *"plane of fear is locked to level 45"*. A door that will not open is
 //   not deadly, it is absent - so this holds for the wish list too, the one goal that keeps deadly.
 
-import { zoneEntryFromCatalog } from './zones'
+import { zoneEntryFromCatalog, zoneRetiredSpelling } from './zones'
+import { eraNow } from './eraScope'
 import { zoneInEra } from './zoneTravel'
 import { zoneLeftOut } from './planner/era'
 import { zoneFit, type ZoneFit, type ZoneLevelBand } from './zoneLevels'
@@ -134,6 +135,8 @@ function huntable(zone: string, level: number, eraOnly: boolean): boolean {
   const entry = zoneEntryFromCatalog(zone)
   if (entry === null) return true
   if (entry.city === true) return false
+  // A rebuilt zone's old name (Firiona Vie): its wiki mobs and levels went with the old content.
+  if (zoneRetiredSpelling(zone, eraNow())) return false
   if (entry.minLevel !== undefined && level < entry.minLevel) return false
   // A zone with no era claim stays (unknown is kept), unless it is side content the player unticked.
   if (!eraOnly) return true

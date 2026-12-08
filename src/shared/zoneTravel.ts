@@ -32,7 +32,6 @@
 
 import { ZONES, zoneEntryFor, type ZoneEntry } from './zones'
 import { currentEra, eraRank, zoneLeftOut, type Era } from './planner/era'
-import { eraNow } from './eraScope'
 import type { MapPoint, ZoneShort } from './maps'
 
 /** How the map says you make this crossing. */
@@ -55,10 +54,8 @@ export type ExitKind = 'walk' | 'translocator' | 'portal'
  * era at or before `currentEra()` passes, anything else does not. Since 2026-11-28 that value
  * follows the release dates and Preferences > Expansions (`shared/eraScope.ts`), so Kunark zones
  * open to routing on 2026-12-08 and a zone of side content the player unticked is shut.
- * A zone the game took out (`goneFrom`: Firiona Vie from Kunark's launch) is never routed through.
  */
 export function zoneInEra(entry: ZoneEntry): boolean {
-  if (entry.goneFrom !== undefined && eraNow().getTime() >= entry.goneFrom.getTime()) return false
   return !zoneLeftOut(entry.name) && zoneInEraAt(entry, currentEra())
 }
 
