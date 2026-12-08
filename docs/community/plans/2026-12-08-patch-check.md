@@ -277,6 +277,27 @@ no code reads or advises listing items. So none of these facts has a place that 
   window names those numbers. Every other gap is a difference again.
 - **Q6. Higher-spell upgrades in the mote ranking.** The Spell upgrades tab now lists, from launch, spells above your level that an upgrade makes usable now, in their own section, cheapest first. The tab's main table ranks the next tier of spells you hold by how much of its own damage or healing it adds per mote; unlocking a spell has no such figure, so it is not mixed into that ranking. Keep it a separate list, or should unlock-now upgrades be ranked against ordinary upgrades (which needs a new scoring rule, for example a fixed bonus for a new spell, or its damage per mote against the spell it would replace)?
 
+## Client files (2026-12-08)
+
+The patched client files on the owner's install (`spells_us.txt`, `dbstr_us.txt`, `spells_us_str.txt`,
+`Resources/Collection*.txt` 2026-12-07 17:53; `eqstr_us.txt`, `eqgame.exe` 2026-12-08 03:07), checked the
+2026-12-01 way, now `docs/community/agent/CLIENT_FILES.md` (snapshot `2026-12-08_0307`; the spell diff ran
+against the app's saved parse of 2026-12-03). Read before the 06:00 PT downtime: the server side may differ.
+
+| Finding | App | Action |
+| --- | --- | --- |
+| Layout unchanged: 191 fields a row, shift 18; both readers find the slots; Plague, Scourge, Strength, the Spirit buffs, Talisman of Altuna, Ice Comet, Healing Touch read right. | Both readers. | **NO APP CHANGE**. |
+| 511 keys "removed": 509 are rank XI names (`Fire XI`), the app's own key change (XI is a rank word since 997c70dd4), not the game. | `spellKey.RANK_NUMERALS`. | **NO APP CHANGE**. |
+| 5 new spell ids 74154-74158 (Drolvarg Disguise, Golem Plating, Corruption of Life, Nem Ankh's Mark, Shadowed Soul); Illusion: Vah Shir renamed Illusion: Kerran (2826, 6586). | No code names either. | **NO APP CHANGE**; wiki. |
+| About 30 self buffs moved to duration code 50 (until cancelled): Arch Lich, Demi Lich, Shroud of Undeath, Shroud of Death, Bladecoat, Eagle Eye, Falcon Eye, Call of Fire / Ice / Darkness, Voice of the Berserker, Shield of the Magi, Mask of the Hunter / Stalker, Phantom / Phantasmal Armor, and more (the diff report lists them). Not in the patch notes. Pages still state minutes (Arch Lich 19). | Spell sets already read 50 as permanent (`spellMetrics.durationMsAt`); the buff timers gave 50 back to the page and counted down. | **BUILT** (branch `patch-1208-client-files`): `SpellStats::is_permanent` also takes the player's own code 50 (`ClientDuration::is_permanent`); test `client_formula_floor.rs` `code_50_in_your_file_makes_the_buff_permanent`. Decided at landing: a row landed before the file is read keeps its countdown to the next cast. Wiki pages: owner's list. |
+| About 65 single-target buffs and heals moved from target type 5 to 51; Speed of the Shissar 5 -> 41 (group) and haste 166 -> 175. | Numeric target type is read only for group spells (3, 40, 41) and lifetaps (13). | **NO APP CHANGE** (data flows from the file). |
+| Regrowth gains slot 2 effect 189 (endurance regen), Cantata of Replenishment slot 3 effect 189: the notes' "share the endurance slot of their base spells". | Stacking reads the slots from the file. | Section 11's client-file check **DONE**; the Loadout pairing still WAIT FOR LOGS. |
+| Wrath of Nature: resist adjust -100 -> -200, two trigger slots (374). Harm Touch XII, Lay on Hands XII formula changes. | From the file. | **NO APP CHANGE**. |
+| `eqstr_us.txt` 15534 ", further upgrades require a beyond potential mote." / 15535 "... combined with this powerful mote.": the +11 ingredient's name. | `RAID_ITEM_TIER_TEXT` said "needs the Kunark raid ingredient". | **BUILT** (same branch): "needs a Beyond Potential Mote (Kunark raids)", and the Amplification row. Unconfirmed by a log line. |
+| `eqstr_us.txt` pet limit lines 15785-15795 and collection completion lines 15870-15872 (already listed in `2026-11-28-kunark/client-files.md`). | Not parsed. | Built from the client text on branch `eqstr-pet-limit-1208` (owner 2026-12-08: "if we can get real data from eqstr_us.txt why not?"). |
+| A second client update, `spells_us.txt` 2026-12-08 08:00 (snapshot `2026-12-08_0800`, diffed against `2026-12-08_0307`: the first patch caught by the backups): one change, Word of Redemption (1523) heal 7500 -> 2500. | Heal figures from the file. | **NO APP CHANGE**; wiki page (owner's list). |
+| Rank XI rows in the client (`Fire XI`, `Fire XII`) are old level-254 NPC spells: EQ Legends' spell ranks have no rows of their own. | The rank XI model (`spellUpgrade.ts`, `COST_CUT_MAX_TIER`, `maxSpellRank`) is in 0.1.67. | Cannot be checked against the file; the first rank XI cast in a log is the check (launch-day list). |
+
 ## Status
 
 - 2026-12-07: opened. Built on branch `kunark-patch-1208` (not merged): 443dece58 (the flag helpers and
@@ -290,3 +311,8 @@ no code reads or advises listing items. So none of these facts has a place that 
 - 2026-12-07: the +11 spells row BUILT on branch `kunark-spell-rank-11` (not merged): the spell and discipline
   rank cap follows the Kunark flag (X, then XI), XI parses, and X to XI reads "needs the Kunark raid
   ingredient" with no mote price.
+- 2026-12-08: the patched client files checked (section "Client files (2026-12-08)"): no layout change;
+  permanent code 50 buffs and the +11 ingredient name BUILT on branch `patch-1208-client-files`; local
+  client-file backups and the diff script started (`docs/community/agent/CLIENT_FILES.md`). Malkil's +11
+  reminder (relayed by the owner): the rank XI cap, the cost-cut stop at +10, +11 gear and the
+  Amplification row are all in 0.1.67; only log checks remain.

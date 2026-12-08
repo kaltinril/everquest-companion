@@ -355,9 +355,17 @@ impl SpellStats {
     /// null duration, and the rest are instant nukes, `Unlimited`, and clock forms an older scrape
     /// could not read. Admitting on the null would open a permanent instance for every instant
     /// self-cast in the game.
+    ///
+    /// The player's own `spells_us.txt` is the second witness and wins over the page: code 50
+    /// (`client_duration::PERMANENT_CODE`) is "until cancelled". The Rulers of Kunark client
+    /// (2026-12-07) moved about thirty self buffs to it (Arch Lich, Shroud of Undeath, Bladecoat,
+    /// Eagle Eye, the Call of ... line, Shield of the Magi) while their pages still state minutes.
+    /// Decided at landing: a row that landed before the file was read keeps its countdown until the
+    /// next cast.
     pub fn is_permanent(&self, key: &str) -> bool {
         self.row_of(key)
             .is_some_and(|s| s.duration_text.as_deref() == Some("Permanent"))
+            || self.client.get(key).is_some_and(ClientDuration::is_permanent)
     }
 
     /// Append a mined duration sample for one caster. The display name is re-read on every sample,
