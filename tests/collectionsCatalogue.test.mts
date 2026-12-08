@@ -230,12 +230,15 @@ test('a page is done from its achievement, in the dump or the log, and its piece
   const twice = parseCollectionCatalogue({ ...FILES, pages: '#ID^CHAPTER_ID^TITLE^ART_INDEX^ACHIEVEMENT_ID^\n1^1^Tin Armor^0^^\n2^1^Swords^0^^\n3^2^Swords^5^20001149^\n', achievements: '#ID^NAME^\n20001149^Collections: Swords Epic^x^\n' })
   assert.deepEqual([...pageDoneOf(twice.pages, null, [{ ts: 1, name: 'Collections: Swords' }])], [], 'a title two pages share is not read from the log line')
 
-  // The game took the pieces: the dump holds one Tin Cap copy in the bank (a spare now), nothing else.
-  const held = withCollected(kunark, heldByItem(kunark, [row({ itemId: 1001, place: 'bank' })]), new Map([[1, true]]))
-  assert.equal(heldLine(held.get(1001)), 'In collection, In bank')
-  assert.equal(hasSpare(held.get(1001)), true)
+  // The pieces went into the book and left the dump; the Tin Cap was taken back out (worn again), which
+  // prints nothing, so it reads where the dump has it and not In collection (owner, 2026-12-08).
+  const held = withCollected(kunark, heldByItem(kunark, [row({ itemId: 1001, place: 'equipped' })]), new Map([[1, true]]))
+  assert.equal(heldLine(held.get(1001)), 'Wearing', 'taken back out')
+  assert.equal(hasSpare(held.get(1001)), false)
   assert.equal(heldLine(held.get(1003)), 'In collection')
   assert.equal(heldLine(held.get(2001)), 'Missing', 'another page is untouched')
   const [tin] = chapterPages(kunark, 1, held, 'miss')
-  assert.deepEqual([tin.held, tin.total, tin.complete, tin.shown.length], [5, 5, true, 0], 'Missing shows nothing on a complete page')
+  assert.deepEqual([tin.held, tin.total, tin.complete, tin.shown.length], [5, 5, false, 0], 'every piece held, one of them out of the book')
+  const [full] = chapterPages(kunark, 1, withCollected(kunark, new Map(), new Map([[1, true]])), 'all')
+  assert.equal(full.complete, true, 'every piece in the book')
 })

@@ -104,7 +104,7 @@ export function chapterDoneOf(
 
 /**
  * pageId -> done (2026-12-08, Rulers of Kunark: the owner, "we'll have to count the achievements when they
- * don't have the items then"). The player moves a page's pieces into the Collections window from bags, bank,
+ * don't have the items then"). Done means completed once (`withCollected`). The player moves a page's pieces into the Collections window from bags, bank,
  * hoard and equipment (nothing goes in by itself), so the inventory dump stops showing them; the page's own achievement says they are in the book.
  * Done when the achievements dump marks the page's achievement `C`, or the log completed it (the
  * `achievementLog` ledger files `You have completed the collection page <title>.` as `Collections: <title>`).
@@ -140,16 +140,19 @@ function pageState(p: CollectionPage, uniqueTitle: boolean, done: ReadonlySet<st
   return dumped.get(name)
 }
 
-/** `held` with an `In collection` copy first on every item of a done page (`pageDoneOf`); other copies
- *  stay, as spares. A new map: the dump's own is not changed. */
+/** `held` with an `In collection` copy on every item of a done page (`pageDoneOf`) that the inventory dump
+ *  names nowhere. The page's achievement says it was completed ONCE, not that the pieces are still in the book
+ *  (owner, 2026-12-08: "the page no longer shows complete, but the achivement is not removed, i have indocite
+ *  on after i put them in collection"); a piece taken back out prints nothing but shows in the dump again
+ *  (worn, bags, bank, hoard, key ring, depot), so a copy in the dump means it is out of the book. A new map:
+ *  the dump's own is not changed. */
 export function withCollected(catalogue: CollectionCatalogue, held: Held, pageDone: ReadonlyMap<number, boolean>): Map<number, HeldCopy[]> {
   const out = new Map<number, HeldCopy[]>()
   for (const [id, copies] of held) out.set(id, [...copies])
   for (const i of catalogue.items) {
     if (pageDone.get(i.pageId) !== true) continue
-    const copies = out.get(i.itemId) ?? []
-    if (copies[0]?.place !== 'collection') copies.unshift({ place: 'collection', count: 1 })
-    out.set(i.itemId, copies)
+    if ((out.get(i.itemId)?.length ?? 0) > 0) continue
+    out.set(i.itemId, [{ place: 'collection', count: 1 }])
   }
   return out
 }

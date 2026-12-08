@@ -19,7 +19,8 @@ import type { CollectionCatalogue } from './catalogue'
  *  the log, not the inventory dump. The player moves pieces into the Collections window from bags, bank, hoard
  *  and equipment, so they leave the dump (2026-12-08, Rune Etched Armor's 7 pieces left Bank10 at its page's
  *  completion line); they can be taken out again at will, so the item is still owned (owner, 2026-12-08). A
- *  piece taken back out is not seen (no line read): it reads In collection and in its new place. */
+ *  piece taken back out prints no line but shows in the dump again, and then reads only there
+ *  (`view.withCollected`). */
 export type HeldPlace = 'collection' | 'worn' | 'bag' | 'bank' | 'sharedBank' | 'depot' | 'hoard' | 'keyring' | 'other'
 
 /** The order a held item is named by: in the collection first, then what you wear, the farthest storage last. */
