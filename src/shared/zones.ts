@@ -661,3 +661,20 @@ export function zoneRetiredSpelling(raw: string, at: Date): boolean {
   const old = zoneEntryFromCatalog(raw)?.retiredName
   return old !== undefined && zoneKey(raw) === zoneKey(old.name) && at.getTime() >= old.from.getTime()
 }
+
+/**
+ * Does this mob reach zone `short` ONLY through a rebuilt zone's old name, at `at`? Its zones list is
+ * the catalog's; a spelling that lands on another zone is not counted either way. The level bands, the
+ * map's caption and the wish counts leave such a mob out: the old content went with the old name, and
+ * the band fold files the old name under the new one, so the spelling test alone never fires there
+ * (Tomar's Terrorfields carried Firiona Vie's 130 mobs as its "26-50" band from Kunark launch).
+ */
+export function zoneOnlyByRetiredSpelling(zones: readonly string[] | undefined, short: ZoneShort, at: Date): boolean {
+  let named = false
+  for (const raw of zones ?? []) {
+    if (zoneEntryFromCatalog(raw)?.short !== short) continue
+    if (!zoneRetiredSpelling(raw, at)) return false
+    named = true
+  }
+  return named
+}

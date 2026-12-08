@@ -14,7 +14,8 @@ import type { MobEntry } from '../mobTypes'
 import { sourceItemKey } from '../itemSources'
 import { mobCountsInEra, zoneFit, type ZoneFit, type ZoneLevelBand } from '../zoneLevels'
 import { rankZones } from '../zoneAdvice'
-import { zoneEntryFromCatalog } from '../zones'
+import { eraNow } from '../eraScope'
+import { zoneEntryFromCatalog, zoneRetiredSpelling } from '../zones'
 
 export interface WishHere {
   item: string
@@ -25,7 +26,10 @@ export interface WishHere {
 
 /** Zone stem -> the wished items its mobs drop (one line per item, its first mob), item names A to Z. */
 function addWish(out: Map<string, WishHere[]>, zones: readonly string[], w: WishHere): void {
+  const now = eraNow()
   for (const z of zones) {
+    // A rebuilt zone's old name (Firiona Vie) drops nothing in the new zone: the Where to level count's rule.
+    if (zoneRetiredSpelling(z, now)) continue
     const stem = zoneEntryFromCatalog(z)?.short
     if (stem === undefined) continue
     const list = out.get(stem) ?? []
