@@ -5007,8 +5007,9 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - **Several summoned pets from launch day, a best guess** (branch `pets-several-summoned`,
   2026-12-02; owner, relayed: "make your best guess. We'll fix it on go-live day."; readiness plan
   item 17 has the launch-day checklist):
-  - The switch: `combat/petcap.rs several_pets(raw)`, the line's own stamp on or after
-    `gaps_players.rs KUNARK_LAUNCH_DAY` (the date `player_level_cap` and the +11 tier read). Set on
+  - The switch: `combat/petcap.rs several_pets(ts)`, the event's epoch ms at or after
+    `epoch.rs KUNARK_LAUNCH_MS` (2026-12-08 14:00 UTC since 2026-12-07; it was the stamp's local date
+    against `KUNARK_LAUNCH_DAY`; `player_level_cap` and the +11 tier read the same instant). Set on
     `WorldModel` and `SummonWatch` at the top of `ingest_event`, before every line; a line with no
     readable stamp (test JSON) keeps the old rule. Never a wall clock, so replay and live agree.
   - The cap: `KUNARK_SUMMONED_PET_CAP` = 3 (Artes page: Summoner Arte, one pet from each of three

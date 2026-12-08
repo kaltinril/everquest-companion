@@ -35,7 +35,7 @@ Actions: **BUILT** behind the flag (with commit), **WAIT FOR LOGS** on Dec 8 (wh
 
 | Game change | App | Action |
 | --- | --- | --- |
-| Rulers of Kunark goes live 12/8 at 11am PT (the first stated launch hour). | `KUNARK_LAUNCH` is local midnight, Dec 8 (`statCaps.ts:40`); the engine switches by the log line's own date, `KUNARK_LAUNCH_DAY` (`engine/crates/fold/src/modules/gaps_players.rs:33`). From local midnight until 11am PT the app already reads level cap 55, +11, the Kunark era auto-tick, the Auction House note, and the rules below. | **OWNER QUESTION** (Q2). |
+| Rulers of Kunark goes live 12/8 at 11am PT (the first stated launch hour); servers come down at 6:00 AM PT for about 5 hours (downtime notice, top of this file). | `KUNARK_LAUNCH` (`statCaps.ts`) is the outage start, 2026-12-08T14:00:00Z, one instant in every zone; every app reader compares epoch ms (log stamps are read in the PC's zone first). The engine compares each event's epoch ms (the parser already read the stamp through the zone the app sends on attach) with `KUNARK_LAUNCH_MS` (`engine/crates/fold/src/epoch.rs`) for the level cap, several pets and the bazaar +11. From 06:00 PT the app reads level cap 55, +11, the Kunark era auto-tick, the Auction House note, and the rules below. | **BUILT** on branch `kunark-flag-outage-start` (Q2, superseded answer). |
 
 ## 1. Aliases (near the top: the biggest open design)
 
@@ -245,7 +245,8 @@ no code reads or advises listing items. So none of these facts has a place that 
   have added features for a few hours who cares".
   **Superseded (owner, later 2026-12-07):** the flag moves to the start of the downtime, 06:00 PT =
   2026-12-08T14:00:00Z: "so at the start time of the outage forward we assume kunark settings" (branch
-  `kunark-flag-outage-start`; the downtime times are at the top of this file).
+  `kunark-flag-outage-start`; the downtime times are at the top of this file). BUILT there: the app
+  constant, every reader's comment, and the engine's three switches (no protocol change).
 - **Q3. Item stat rounding.** The patch says the item window showed upgraded stats one point low. The
   app's +N stat rule was fitted to those windows, so it is probably one low on some stats (primary
   stats over 10, weapon damage) for the gear table, BiS and compare too. Once a few post-launch +N

@@ -47,7 +47,7 @@ Kunark expansion.
 ## The app already half-knows about Kunark
 
 - A date switch: `KUNARK_LAUNCH` `src/shared/planner/statCaps.ts:40` (2026-12-08, local
-  midnight). It drives only `maxCharacterLevel()` (BIS sheet clamp 50/55) and the reincarnation
+  midnight; since 2026-12-07 the outage start, 14:00 UTC, see Dates). It drives only `maxCharacterLevel()` (BIS sheet clamp 50/55) and the reincarnation
   raise (+10/+11, `src/shared/reincarnationCap.ts:39`).
 - An era line: `CURRENT_ERA = 'classic'` `src/shared/planner/era.ts:125`, flipped by hand
   ("WHEN KUNARK LAUNCHES, FLIP THIS ONE LINE"). It does not follow the date. Replaced on branch
