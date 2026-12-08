@@ -360,7 +360,7 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
       {kind === 'npc' && <NpcBody name={name} p={p} />}
       {kind === 'zone' && <ZoneBody name={name} p={p} />}
       {kind === 'node' && p.nodeCtx !== undefined && <QuestNodeBody nodeKey={name} ctx={p.nodeCtx} data={p.data} links={p.links} />}
-      {kind === 'guide' && <QuestWikiGuide page={name} data={p.data} onOpenQuest={p.links.onOpenQuest} />}
+      {kind === 'guide' && <QuestWikiGuide page={name} data={p.data} links={p.links} {...(p.nodeCtx === undefined ? {} : { nodeCtx: p.nodeCtx })} />}
     </DockPanel>
   )
 }
