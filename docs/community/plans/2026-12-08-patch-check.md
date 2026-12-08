@@ -499,3 +499,8 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   confirmed); pieces are moved in by hand from bags, bank, hoard and equipment. The Loot window has a new
   auto-collect checkbox (beside Auto-loot, Auto-stack, Auto-depot, Always depot, Auto-show); the owner's is OFF,
   so no auto-collect line is expected from his log until he turns it on.
+- 2026-12-08 12:00: the +11 ingredient wording is back to "needs the Kunark raid ingredient". `eqstr_us.txt` 15534
+  ("further upgrades require a beyond potential mote") is a generic message, and no client table holds item names
+  (server side). General chat (11:47, two players, unverified) names the raid drop "Void Fragment of the Beyond",
+  2 a week (the 3-a-week Void-Touched Potential limit unchanged). WAIT FOR LOGS: the first loot or merge line naming
+  it, then put the name in `RAID_ITEM_TIER_TEXT` and the Amplification row.
