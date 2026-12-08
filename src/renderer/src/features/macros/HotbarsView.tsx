@@ -1,28 +1,19 @@
-// macros/HotbarsView.tsx — the Hotbars toggle on Macros > Characters and what it shows (owner,
-// 2026-12-07: "where do i see my loadout bars that use the macros?"): each hotbar the character's
-// file holds, one page of its buttons at a time, each button with what it holds. Read only: the app
-// never writes a hotbar section. A macro button links to that button in the grid. What each kind
-// of hotbar button holds is decoded in shared/macros/hotbarEntries.ts.
+// macros/HotbarsView.tsx — the folding Hotbars section under the buttons on Macros > Characters
+// (owner, 2026-12-07: "where do i see my loadout bars that use the macros?", then "lets make hotbars
+// a panel or something thats colapsable"): each hotbar the character's file holds, one page of its
+// buttons at a time, each button with what it holds. Read only: the app never writes a hotbar
+// section. A macro button links to that button in the grid. What each kind of hotbar button holds
+// is decoded in shared/macros/hotbarEntries.ts. The header folds like the Library's (LibraryShelf.tsx).
 
 import { type JSX, useEffect, useState } from 'react'
 import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
-import BoltIcon from '@mui/icons-material/Bolt'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { type HotbarBar, type HotbarEntry, type HotbarNames, hotbarBars, hotbarRow, shownEntry, unnamedSpellIds } from '@shared/macros/hotbarEntries'
 import { parseSlotKey } from '@shared/macros/socials'
 import type { CharacterFileMacros } from '@shared/macros/types'
 import { Tooltip } from '../../lib/Tooltip'
 import { Quiet } from './macroParts'
-
-/** The Hotbars button on the page row: shows or hides the hotbars above the buttons. */
-export function HotbarsToggle({ on, onToggle }: { on: boolean; onToggle: () => void }): JSX.Element {
-  return (
-    <Tooltip title="Show the game's hotbars for this loadout, and which macro buttons they use.">
-      <Button size="small" variant={on ? 'contained' : 'outlined'} startIcon={<BoltIcon />} aria-pressed={on} onClick={onToggle} data-testid="macro-hotbars-toggle">
-        Hotbars
-      </Button>
-    </Tooltip>
-  )
-}
 
 /** Names for the spell ids the game wrote no label on, asked of main's spell file once per set of ids. */
 function useSpellNames(entries: readonly HotbarEntry[]): Record<string, string> {
@@ -170,23 +161,65 @@ interface ViewProps {
 }
 
 /** Every hotbar of the character's file, as the game held them at the last read. */
-export function HotbarsView({ file, onGo }: ViewProps): JSX.Element {
+function HotbarsView({ file, bars, onGo }: ViewProps & { bars: HotbarBar[] }): JSX.Element {
   const entries = file.hotbarButtons
   const spells = useSpellNames(entries)
   const names: HotbarNames = { macros: file.macros, spells }
-  const bars = hotbarBars(entries)
   return (
-    <Paper variant="outlined" sx={{ p: 1.5 }} data-testid="macro-hotbars">
-      <Stack spacing={1.5}>
-        <Quiet>
-          The game&apos;s hotbars for this loadout, as its file held them at the last read. The app never changes them. A macro button on a bar fires whatever macro sits on
-          that page and button; click one to show it below.
-        </Quiet>
-        {bars.length === 0 && <Quiet testid="macro-hotbars-none">This loadout&apos;s file holds no hotbar buttons.</Quiet>}
-        {bars.map((bar) => (
-          <BarRow key={bar.bar} bar={bar} entries={entries} names={names} onGo={onGo} />
-        ))}
-      </Stack>
+    <Stack spacing={1.5} id="macro-hotbars-body" sx={{ mt: 0.5, px: 0.5, pb: 0.5 }}>
+      <Quiet>
+        The game&apos;s hotbars for this loadout, as its file held them at the last read. The app never changes them. A macro button on a bar fires whatever macro sits on
+        that page and button; click one to show it above.
+      </Quiet>
+      {bars.map((bar) => (
+        <BarRow key={bar.bar} bar={bar} entries={entries} names={names} onGo={onGo} />
+      ))}
+    </Stack>
+  )
+}
+
+/** "Hotbars · 3 bars", or "Hotbars · none in this file". */
+function hotbarsHeader(count: number): string {
+  if (count === 0) return 'Hotbars · none in this file'
+  return `Hotbars · ${String(count)} ${count === 1 ? 'bar' : 'bars'}`
+}
+
+function Chevron({ open }: { open: boolean }): JSX.Element {
+  return open ? <ExpandLessIcon /> : <ExpandMoreIcon />
+}
+
+interface PanelProps extends ViewProps {
+  open: boolean
+  onOpen: (open: boolean) => void
+}
+
+/** The folding section under the buttons: a header like the Library's, the hotbars when open. A file with no hotbar buttons does not open. */
+export function HotbarsPanel({ file, open, onOpen, onGo }: PanelProps): JSX.Element {
+  const bars = hotbarBars(file.hotbarButtons)
+  const none = bars.length === 0
+  const shown = open && !none
+  return (
+    <Paper variant="outlined" sx={{ p: 1, minWidth: 0 }} data-testid="macro-hotbars" aria-label="Hotbars">
+      <Tooltip title={none ? "This loadout's file holds no hotbar buttons." : "The game's hotbars for this loadout, and which macro buttons they use."}>
+        <Box component="span" sx={{ display: 'block' }}>
+          <Button
+            size="small"
+            color="inherit"
+            disabled={none}
+            aria-expanded={shown}
+            aria-controls={shown ? 'macro-hotbars-body' : undefined}
+            endIcon={none ? undefined : <Chevron open={shown} />}
+            onClick={() => {
+              onOpen(!open)
+            }}
+            data-testid="macro-hotbars-toggle"
+            sx={{ textTransform: 'none', fontWeight: 600, justifyContent: 'space-between', width: '100%' }}
+          >
+            {hotbarsHeader(bars.length)}
+          </Button>
+        </Box>
+      </Tooltip>
+      {shown && <HotbarsView file={file} bars={bars} onGo={onGo} />}
     </Paper>
   )
 }

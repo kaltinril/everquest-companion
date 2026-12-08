@@ -1,11 +1,11 @@
 // macros/CharactersSection.tsx — the Characters section: pick a character, click a button to edit
-// it, press Send. Top to bottom: the characters found in the game folder, the pages, the game's
-// hotbars when shown (HotbarsView.tsx), the page's twelve buttons with the picked one beside them
-// (ButtonPanel.tsx) and the library to drag from or search (LibraryShelf.tsx, ButtonSearch.tsx),
-// and the bar that says whether the buttons match the game, sends them or
+// it, press Send. Top to bottom: the characters found in the game folder, the pages, the page's
+// twelve buttons with the picked one beside them (ButtonPanel.tsx) and the library to drag from or
+// search (LibraryShelf.tsx, ButtonSearch.tsx), the game's hotbars folded under them
+// (HotbarsView.tsx), and the bar that says whether the buttons match the game, sends them or
 // discards them (GameFileSend.tsx).
 
-import { type JSX, type ReactNode, useState } from 'react'
+import { type JSX, type ReactNode, useRef, useState } from 'react'
 import { Alert, Box, Button, Stack, Tab, Tabs } from '@mui/material'
 import { type PageTab, gameChanges, gridPage, moveSlot, pageTabs } from '@shared/macros/buttons'
 import { discardChanges, gameConflicts } from '@shared/macros/gameMerge'
@@ -22,7 +22,7 @@ import { shelfPickId, useShelfPlacing } from './ButtonSearch'
 import { SelectToggle, SelectionBar, useSelection } from './ButtonSelection'
 import { CharacterPicker } from './CharacterPicker'
 import { GameBar } from './GameFileSend'
-import { HotbarsToggle, HotbarsView } from './HotbarsView'
+import { HotbarsPanel } from './HotbarsView'
 import { CopyFromCharacter, LayoutsMenu } from './LayoutsMenu'
 import { LibraryShelf } from './LibraryShelf'
 import { Quiet, UndoRedo } from './macroParts'
@@ -120,9 +120,9 @@ interface DetailProps extends Omit<CharactersProps, 'selected' | 'onSelect'> {
   files: CharacterFileMacros[]
   /** The character's own layout. */
   set: MacroSet
-  /** The game's hotbars are shown above the buttons; kept while another character is picked. */
+  /** The hotbars under the buttons are open; kept while another character is picked. */
   hotbars: boolean
-  onHotbars: () => void
+  onHotbars: (open: boolean) => void
   /** The library beside the buttons is open; kept while another character is picked. */
   shelf: boolean
   onShelf: (open: boolean) => void
@@ -170,12 +170,31 @@ function ShelfArea({ store, open, onOpen, selecting, onPlaceAll }: ShelfAreaProp
   )
 }
 
+/** A library macro is waiting for a button: say so, with Cancel. */
+function PlacingAlert({ name, onCancel }: { name: string; onCancel: () => void }): JSX.Element {
+  return (
+    <Alert
+      severity="info"
+      data-testid="macro-placing"
+      action={
+        <Button color="inherit" size="small" onClick={onCancel} data-testid="macro-placing-cancel">
+          Cancel
+        </Button>
+      }
+    >
+      Click a button to put {name === '' ? 'the macro' : name} on it.
+    </Alert>
+  )
+}
+
 /** One character: its pages, the page's buttons, the picked button beside them, and the game bar. */
 function CharacterDetail(props: DetailProps): JSX.Element {
   const { store, game, file, files, set, spot, onSpot, placing, onPlaced, onPlaceCancel, hotbars, onHotbars, shelf, onShelf } = props
   const writer = useGameWriter(file.file, game.reload)
   /** The macro New just made on a button: its name box takes the focus once. */
   const [fresh, setFresh] = useState<string | null>(null)
+  /** The buttons, scrolled back into view when a hotbar's macro button is clicked below them. */
+  const gridRef = useRef<HTMLDivElement>(null)
   const selection = useSelection()
   const { library } = store
   const tabs = pageTabs(library, set, file.macros)
@@ -232,29 +251,15 @@ function CharacterDetail(props: DetailProps): JSX.Element {
               }}
             />
             <GroupsButton store={store} set={set} disabled={selection.on || toPlace !== null} />
-            <HotbarsToggle on={hotbars} onToggle={onHotbars} />
             <CopyFromCharacter store={store} game={game} file={file} files={files} set={set} macros={changes.macros} />
             <LayoutsMenu store={store} game={game} file={file} files={files} set={set} macros={changes.macros} />
             <UndoRedo store={store} />
           </PageRow>
-          {hotbars && <HotbarsView file={file} onGo={go} />}
           {selection.on && <SelectionBar store={store} file={file} files={files} set={set} page={page} selection={selection} selected={selected} />}
           {props.offer && toPlace === null && <BuiltInsOffer store={store} file={file} set={set} onPlaceAll={props.onPlaceAll} onGo={go} onClose={props.onOfferClose} />}
-          {toPlace !== null && (
-            <Alert
-              severity="info"
-              data-testid="macro-placing"
-              action={
-                <Button color="inherit" size="small" onClick={onPlaceCancel} data-testid="macro-placing-cancel">
-                  Cancel
-                </Button>
-              }
-            >
-              Click a button to put {toPlace.name === '' ? 'the macro' : toPlace.name} on it.
-            </Alert>
-          )}
+          {toPlace !== null && <PlacingAlert name={toPlace.name} onCancel={onPlaceCancel} />}
           <Box sx={BUTTONS_SX}>
-            <Box sx={{ gridArea: 'grid', minWidth: 0 }}>
+            <Box ref={gridRef} sx={{ gridArea: 'grid', minWidth: 0 }}>
               <ButtonGrid buttons={cells} selected={spot.slot} clashes={clashes} checked={selection.on ? selected : null} hotbars={file.hotbars} onPick={pick} onMove={move} onDropMacro={shelfPlacing.drop} />
             </Box>
             <ShelfArea store={store} open={shelf} onOpen={onShelf} selecting={selection.on} onPlaceAll={props.onPlaceAll} />
@@ -276,6 +281,15 @@ function CharacterDetail(props: DetailProps): JSX.Element {
               />
             </Box>
           </Box>
+          <HotbarsPanel
+            file={file}
+            open={hotbars}
+            onOpen={onHotbars}
+            onGo={(nextPage, slot) => {
+              go(nextPage, slot)
+              gridRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+            }}
+          />
         </Stack>
       </Box>
       <GameBar file={file} changes={changes} clashes={clashes} writer={writer} game={game} onDiscard={discard} />
@@ -304,9 +318,7 @@ export function CharactersSection({ store, game, selected, onSelect, ...rest }: 
           files={files}
           set={set}
           hotbars={hotbars}
-          onHotbars={() => {
-            setHotbars((on) => !on)
-          }}
+          onHotbars={setHotbars}
           shelf={shelf}
           onShelf={setShelf}
           {...rest}
