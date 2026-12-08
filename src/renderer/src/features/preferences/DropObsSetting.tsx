@@ -20,7 +20,7 @@
 
 import { type JSX, type ReactNode, useCallback, useEffect, useState } from 'react'
 import { Alert, Box, Button, Collapse, FormControlLabel, LinearProgress, Link, Radio, RadioGroup, Stack, Switch, TextField, Typography } from '@mui/material'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import { WikiSignInLine } from '../../components/WikiSignInLine'
 import { BOT_PASSWORDS_URL, DROP_DATABASE_URL, type DropObsMode, type DropObsReply, type DropObsStatus } from '@shared/dropObs'
 import { fmtCount, keptLabel, keptReason, progressView, sendBar, setupStage, type ProgressTone } from './dropObsView'
 import { publishDropObsStatus, useDropObsInTitleBar } from './dropObsLive'
@@ -147,6 +147,23 @@ function SignInFields(props: { st: DropObsStatus; run: Run; onDone?: () => void 
         </Typography>
       )}
     </Stack>
+  )
+}
+
+/** The saved sign-in's state with Sign out and Delete stored credentials (components/WikiSignInLine.tsx).
+ *  Both end the Publish to wiki session too (ipc/dropObs.ts). */
+function SignInLine(props: { st: DropObsStatus; run: Run; extra?: ReactNode }): JSX.Element {
+  const { st, run, extra } = props
+  const saved = st.hasPassword && st.username !== ''
+  return (
+    <WikiSignInLine
+      saved={saved}
+      signedInAs={st.signedInAs}
+      detail={saved ? st.username : undefined}
+      extra={extra}
+      onSignOut={() => void run(window.eq.dropObsSignOut())}
+      onForget={() => void run(window.eq.dropObsForget())}
+    />
   )
 }
 
@@ -355,6 +372,7 @@ export function DropObsSetting(): JSX.Element {
 
       {!signedIn || editing ? (
         <Stack spacing={1.5}>
+          {!editing && <SignInLine st={st} run={run} />}
           {!editing && (
             <Step n={1} title="Make a Bot password on the wiki">
               <MakeBotPassword />
@@ -365,21 +383,17 @@ export function DropObsSetting(): JSX.Element {
           </Step>
         </Stack>
       ) : (
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid="drop-obs-signed-in">
-          <CheckCircleIcon fontSize="small" color="success" />
-          <Typography variant="body2">
-            Signed in as <b>{st.signedInAs}</b>
-          </Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            ({st.username})
-          </Typography>
-          <Button size="small" onClick={() => setEditing(true)}>
-            Change
-          </Button>
-          <Button size="small" color="inherit" data-testid="drop-obs-forget" onClick={() => void run(window.eq.dropObsForget())}>
-            Remove
-          </Button>
-        </Stack>
+        <Box data-testid="drop-obs-signed-in">
+          <SignInLine
+            st={st}
+            run={run}
+            extra={
+              <Button size="small" onClick={() => setEditing(true)}>
+                Change
+              </Button>
+            }
+          />
+        </Box>
       )}
 
       <DropObsSentList />

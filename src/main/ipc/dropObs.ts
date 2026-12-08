@@ -7,7 +7,8 @@
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
 import { DROP_OBS_MODES, type DropObsMode } from '../../shared/dropObs'
-import { dropObsStatus, forgetDropObsAccount, saveDropObsAccount, sendDropObsNow, setDropObsMode, startDropObsDrain, testDropObs } from '../dropObs/service'
+import { dropObsStatus, forgetDropObsAccount, saveDropObsAccount, sendDropObsNow, setDropObsMode, signOutDropObs, startDropObsDrain, testDropObs } from '../dropObs/service'
+import { wikiPublishSignOut } from '../wikiEdit/service'
 
 export function registerDropObsIpc(): void {
   ipcMain.handle(IPC.dropObsStatus, () => dropObsStatus())
@@ -18,6 +19,15 @@ export function registerDropObsIpc(): void {
   ipcMain.handle(IPC.dropObsSetMode, (_e, mode: unknown) => setDropObsMode(DROP_OBS_MODES.includes(mode as DropObsMode) ? (mode as DropObsMode) : 'off'))
   ipcMain.handle(IPC.dropObsSendNow, () => sendDropObsNow())
   ipcMain.handle(IPC.dropObsTest, () => testDropObs())
-  ipcMain.handle(IPC.dropObsForget, () => forgetDropObsAccount())
+  // One saved sign-in serves Loot to the wiki and Publish to wiki (wikiEdit/service.ts reads it), so
+  // Sign out and Delete stored credentials end both sessions (owner, 2026-12-07).
+  ipcMain.handle(IPC.dropObsForget, () => {
+    wikiPublishSignOut()
+    return forgetDropObsAccount()
+  })
+  ipcMain.handle(IPC.dropObsSignOut, () => {
+    wikiPublishSignOut()
+    return signOutDropObs()
+  })
   startDropObsDrain()
 }

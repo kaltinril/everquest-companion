@@ -1200,8 +1200,11 @@ export const IPC = {
   dropObsSendNow: 'dropObs:sendNow',
   // Sign in and ask the wiki's status. No payload.
   dropObsTest: 'dropObs:test',
-  // Remove the saved sign-in and turn sending off. What was delivered stays booked (no resends).
+  // Delete stored credentials: the saved Bot user name and encrypted password removed from disk,
+  // every wiki session (loot and Publish) ended, sending off. What was delivered stays booked (no resends).
   dropObsForget: 'dropObs:forget',
+  // Sign out: every wiki session (loot and Publish) ended and sending off; the saved Bot password kept.
+  dropObsSignOut: 'dropObs:signOut',
 
   // ---- Publish to wiki from the Gaps tab (main/ipc/wikiPublish.ts; plans/2026-11-29-gaps-publish.md) ----
   // renderer -> main. Status and sign-in (the saved Bot password, its edit and create grants checked)
@@ -1211,7 +1214,6 @@ export const IPC = {
   wikiPublishSignIn: 'wikiPublish:signIn',
   wikiPublishReview: 'wikiPublish:review',
   wikiPublishSend: 'wikiPublish:send',
-  wikiPublishSignOut: 'wikiPublish:signOut',
 
   // ---- The wiki's drop numbers on a mob page (main/ipc/wikiDrops.ts; requirements/drop-db-submit.md) ----
   // renderer -> main. Args: (names: string[], zone?: string): the mob's name and its wiki page

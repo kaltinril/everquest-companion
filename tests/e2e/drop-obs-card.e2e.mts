@@ -16,12 +16,14 @@
  * now is never pressed, so the drain never runs; and every launch goes through a dead proxy (WORKFLOW.md, scratch probes), so even a stray
  * request would go nowhere. Save and sign in is never pressed: it would sign in to eqlwiki. The third
  * launch is in "Send in the background" but STOPPED (a blocked account), and the drain sends nothing
- * while it is stopped; Sign in again is never pressed.
+ * while it is stopped; Sign in again is never pressed. The fourth launch (the 2026-12-07 row) presses
+ * Sign out, then Delete stored credentials: neither reaches the wiki, and the file on disk is read
+ * after each.
  *
  * Run: `npm run test:e2e -- drop-obs-card`
  */
 import type { Page } from 'playwright-core'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DROP_OBS_NEVER_SENT, DROP_OBS_SENT } from '../../src/shared/dropObs'
 import { buildIfStale, check, reportRun } from './appHarness.mjs'
@@ -181,11 +183,51 @@ async function titleBarItem(): Promise<void> {
   }
 }
 
+const signInState = (page: Page): Promise<{ state: string | null; text: string }> =>
+  page.evaluate(() => {
+    const el = document.querySelector('[data-testid="pref-drop-obs"] [data-testid="wiki-signin-state"]')
+    return { state: el?.getAttribute('data-state') ?? null, text: el?.textContent ?? '' }
+  })
+
+/** The 2026-12-07 row: Sign out keeps the saved Bot password; Delete stored credentials removes it from disk. */
+async function signOutThenDelete(): Promise<void> {
+  const userData = makeUserData()
+  const saved = join(userData, 'wiki-observations.json')
+  writeFileSync(saved, seededState(), 'utf8')
+  const launched = await launchOnFixture('e2e-overview.log', { env: DEAD_PROXY, userData })
+  try {
+    const page = await mainWindow(launched.app)
+    await openCard(page)
+    const before = await signInState(page)
+    check('signed in, the card offers Sign out and Delete stored credentials', before.state === 'signed-in' && before.text.includes('Sign out') && before.text.includes('Delete stored credentials'), before.text)
+    await page.click('[data-testid="pref-drop-obs"] [data-testid="wiki-signout"]')
+    await page.waitForFunction(() => document.querySelector('[data-testid="pref-drop-obs"] [data-testid="wiki-signin-state"]')?.getAttribute('data-state') === 'saved', undefined, { timeout: 10_000 }).catch(() => undefined)
+    const out = await signInState(page)
+    const afterOut = JSON.parse(readFileSync(saved, 'utf8')) as Record<string, unknown>
+    check('Sign out says "Saved, not signed in"', out.state === 'saved' && out.text.includes('Saved, not signed in'), out.text)
+    check('…keeps the Bot user name and password on disk, with sending off', afterOut.username === 'Tester@Companion' && afterOut.passwordEnc !== '' && afterOut.signedInAs === '' && afterOut.enabled === false)
+    await page.click('[data-testid="pref-drop-obs"] [data-testid="wiki-forget"]')
+    await page.waitForSelector('[data-testid="wiki-forget-confirm"]', { timeout: 5000 })
+    await page.click('[data-testid="wiki-forget-confirm"]')
+    await page.waitForFunction(() => document.querySelector('[data-testid="pref-drop-obs"] [data-testid="wiki-signin-state"]')?.getAttribute('data-state') === 'none', undefined, { timeout: 10_000 }).catch(() => undefined)
+    const gone = await signInState(page)
+    const text = readFileSync(saved, 'utf8')
+    const afterForget = JSON.parse(text) as Record<string, unknown>
+    check('Delete stored credentials, confirmed, says "Nothing saved"', gone.state === 'none' && gone.text.includes('Nothing saved'), gone.text)
+    check('…and the file holds no user name, password or account any more', afterForget.username === '' && afterForget.passwordEnc === '' && afterForget.signedInAs === '' && !text.includes('Tester'))
+    check('…while what the wiki took stays booked', Array.isArray(afterForget.delivered) && afterForget.delivered.length === 3)
+  } finally {
+    await launched.close()
+    await removeUserData(userData)
+  }
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   await freshPlayer()
   await signedInPlayer()
   await titleBarItem()
+  await signOutThenDelete()
   reportRun()
 }
 

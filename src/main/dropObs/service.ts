@@ -53,7 +53,7 @@ import { KILL_ID_PREFIX, LIMITS, type ObsEvent, type LootRowIn } from './events'
 import { createEventCache } from './eventCache'
 import { killedMobKeys, killRows } from './killRows'
 import { createTitleResolver, type TitleResolver } from './titles'
-import { loadStateAndMark, saveState, saveStep, type DiskMark, type ObsState } from './state'
+import { forgetSignInFields, loadStateAndMark, saveSignInErased, saveState, saveStep, signOutFields, type DiskMark, type ObsState } from './state'
 
 /** Sessions that stopped on an assertion start fresh at the next launch: a lapsed session, not a fault. */
 const LAUNCH_CLEARS = new Set(['assertuserfailed', 'assertnameduserfailed'])
@@ -68,6 +68,8 @@ let loop: DrainLoop | null = null
 let running = false
 /** Manual mode: a Send press is working through what was waiting. */
 let pushing = false
+/** Bumped by Sign out, Delete and Save: a sign-in that was under way when one came is dropped. */
+let signInGen = 0
 
 function st(): ObsState {
   if (state === null) {
@@ -103,12 +105,17 @@ function saveDrainStep(): void {
 
 async function credentials(): Promise<{ username: string; password: string } | null> {
   const s = st()
-  if (s.username === '' || s.passwordEnc === '' || !(await safeStorage.isAsyncEncryptionAvailable())) return null
+  const enc = s.passwordEnc
+  if (s.username === '' || enc === '' || !(await safeStorage.isAsyncEncryptionAvailable())) return null
   try {
-    const out = await safeStorage.decryptStringAsync(Buffer.from(s.passwordEnc, 'base64'))
+    const out = await safeStorage.decryptStringAsync(Buffer.from(enc, 'base64'))
+    // Deleted or changed while it was decrypting: never write the old one back.
+    if (s.passwordEnc !== enc) return null
     // The OS rotated its key: store the password under the new one.
     if (out.shouldReEncrypt) {
-      s.passwordEnc = (await safeStorage.encryptStringAsync(out.result)).toString('base64')
+      const again = (await safeStorage.encryptStringAsync(out.result)).toString('base64')
+      if (s.passwordEnc !== enc) return null
+      s.passwordEnc = again
       save()
     }
     return { username: s.username, password: out.result }
@@ -371,6 +378,7 @@ export async function saveDropObsAccount(username: string, password: string): Pr
   if (password === '' && s.passwordEnc === '') return reply(false, 'Enter the Bot password.')
   // A changed sign-in has not worked yet: the card asks again before it shows a name.
   if (name !== s.username || password !== '') s.signedInAs = ''
+  signInGen += 1
   s.username = name
   if (password !== '') s.passwordEnc = (await safeStorage.encryptStringAsync(password)).toString('base64')
   s.stopped = null
@@ -421,28 +429,46 @@ export async function sendDropObsNow(): Promise<DropObsReply> {
   return reply(true, 'Sending. It carries on while the app is open, then stops.')
 }
 
-/** Remove the saved sign-in and turn sending off. What the wiki already took stays booked, so
- *  signing in again never sends it twice. */
-export async function forgetDropObsAccount(): Promise<DropObsReply> {
+/** Sign out (owner, 2026-12-07): the loot sender's wiki session ends and sending turns off, so the
+ *  drain does not sign straight back in; the saved user name and password stay, so Sign in needs no
+ *  retyping. The Publish session is ended beside it (ipc/dropObs.ts). */
+export async function signOutDropObs(): Promise<DropObsReply> {
   const s = st()
-  s.enabled = false
-  s.manual = false
+  signInGen += 1
+  signOutFields(s)
   pushing = false
-  s.username = ''
-  s.passwordEnc = ''
-  s.signedInAs = ''
-  s.stopped = null
-  s.lastError = null
-  s.failures = 0
-  s.nextAttemptAt = 0
   client.forget()
   cache.status = null
   save()
-  return reply(true, 'Sign-in removed. Nothing is sent.')
+  return reply(true, 'Signed out. Sending is off. Your Bot password is still saved, so signing in again needs no retyping.')
+}
+
+/** Delete stored credentials (owner, 2026-12-07): the user name, the encrypted password and the
+ *  account name removed from every file this module writes (state.ts `saveSignInErased` checks the
+ *  files after), sending off. What the wiki already took stays booked, so signing in again never
+ *  sends it twice. The Publish session is ended beside it (ipc/dropObs.ts). */
+export async function forgetDropObsAccount(): Promise<DropObsReply> {
+  const s = st()
+  signInGen += 1
+  forgetSignInFields(s)
+  pushing = false
+  client.forget()
+  cache.status = null
+  if (file !== null) {
+    try {
+      onDisk = saveSignInErased(file, s)
+    } catch (err) {
+      // The message names a file, never a value.
+      logWarn('[drop observations] could not delete the saved sign-in:', err instanceof Error ? err.message : String(err))
+      return reply(false, `The sign-in is gone from the app, but its file could not be cleaned (${err instanceof Error ? err.message : 'write failed'}). Close the app and delete wiki-observations.json from the app's data folder.`)
+    }
+  }
+  return reply(true, 'Stored credentials deleted. No Bot user name or password is kept on this computer. Nothing is sent.')
 }
 
 /** Sign in and ask the wiki's status: the account name and whether the drop database takes reports. */
 export async function testDropObs(): Promise<DropObsReply> {
+  const gen = signInGen
   const creds = await credentials()
   if (creds === null) return reply(false, 'Save the Bot password first.')
   const s = st()
@@ -450,6 +476,10 @@ export async function testDropObs(): Promise<DropObsReply> {
     client.forget()
     const account = await client.signIn(creds.username, creds.password)
     const status = await client.status()
+    if (gen !== signInGen) {
+      client.forget()
+      return await reply(false, 'The saved sign-in changed while signing in. Sign in again if you still want to.')
+    }
     cache.status = status.enabled && status.available ? status : null
     cache.at = Date.now()
     s.stopped = null
