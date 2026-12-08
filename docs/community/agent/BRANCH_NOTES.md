@@ -1069,6 +1069,22 @@ Traps
   "You say 'new warrior' to a Gnome, he gives you an item. You repeat until inventory is full ... Then turn all those
   in to the same clockwork. +5 per turn in", "you don't have to kill anything"; Schaden "bind at the warrior GM so you
   can get back to him easily"; Keysier "Killing Eldritch NPCs (Neriak)", "400 Vasty Deep Ales works too".
+- Factions, THE FACTION PLANNER (2026-12-07, Malkil's idea, owner-approved; requirements/faction-tab.md rows of that
+  date; branch `faction-planner`). LIST: `FactionWaysList.tsx`, "Ways to max (N)" above the All / Quests / Kills switch
+  of an opened row (fold open by default, `eq.factions.waysOpen`; sortable, `eq.factions.ways.sort`, no header =
+  `factionWays`' order: fewest repeats, then one-time quests by raise, then unstated). Law: its inputs are the panel's
+  own (`work.raise` after the quest filters, `factionKillRows` after the kill filters), never a second reading; the
+  row's "Ways (N)" is raise count + kill count. PAGE: a view WITHIN the Factions tab, not a tab:
+  `useHistoryState('factions', 'planner')` (the Mobs `drill` arrangement), drawn by `FactionsView` over the list,
+  which stays mounted and hidden (so Back finds the open rows and the scroll). Back = the button, the crumbs, the
+  mouse / Alt+Left (`useBackTarget`) -> list. Card `FactionPlannerCard.tsx` over `shared/factionPlanner.ts`
+  (`plannerSides` takes the logged hit via `questLoggedAmount`; after = clamp(standing + each x n, -2000, cap)). The
+  quest's turn-in is `graphTurnIn` (the graph's first hand step raising the faction with items: the To max box's
+  step), else `refTurnIn` (the Factions quest line). Below: the REAL pages. `quests/QuestPageHost.tsx` = QuestPage +
+  the contexts (`quests/questContexts.tsx`, lifted out of QuestsView: ONE copy, Law: a new quest-page context goes
+  there, not into QuestsView) + its own side panel; another quest's link goes to the Quests tab (questPageLink door).
+  The mob side is `MobPage` with the catalog entry by page. Open: the Kill box has no time estimate (the renderer
+  has no respawn per mob), and no deep link from another tab opens a planner.
 - Factions, faction-change lines (2026-12-04, owner: list every faction "like quests do"; "stick to red/green"):
   quest receipts, a kill's side effects and a family's all draw through `FactionReceipt.tsx` `HitList` (gains
   `success.main`, costing losses `error.main`, free losses dimmed, marks struck, click = Ignore). Law: no "+N

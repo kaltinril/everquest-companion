@@ -90,6 +90,7 @@ test('each table keeps its sort under its own fixed key (a rename forgets every 
     tradeskillShopping: 'eq.tradeskills.shopping.sort',
     factionKills: 'eq.factions.kills.sort',
     factionKillMobs: 'eq.factions.killMobs.sort',
+    factionWays: 'eq.factions.ways.sort',
     petsWorn: 'eq.pets.worn.sort',
     petsPlan: 'eq.pets.plan.sort',
     petsStorage: 'eq.pets.storage.sort',

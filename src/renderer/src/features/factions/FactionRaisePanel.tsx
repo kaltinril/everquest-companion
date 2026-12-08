@@ -7,12 +7,16 @@
 // way as its own section, in `RAISE_WAYS` order. A third way is one more entry in `RAISE_WAYS` and one more
 // entry in `SECTIONS` below; nothing else here changes. The quests that COST the faction fold shut under the
 // Quests section (FactionWorkPanel.tsx `FactionCostsFold`).
+//
+// ABOVE THE SWITCH, "Ways to max" (FactionWaysList.tsx; Malkil's idea, owner 2026-12-07): the quests and the kills on
+// one list, fewest repeats first, each opening the Faction Planner. It reads the same filtered inputs as the sections.
 
 import { type JSX } from 'react'
 import { Box, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import type { HeldCounts } from '@shared/types'
 import { raiseSegments, sanitizeRaiseView, waysIn, type RaiseWay } from '@shared/factionRaiseWays'
 import FactionKillsSection from './FactionKillsSection'
+import FactionWaysList from './FactionWaysList'
 import FactionWorkPanel, { FactionCostsFold, type WorkPanelLinks } from './FactionWorkPanel'
 import type { FactionWork } from './factionQuests'
 import type { RaiseContext } from './useFactionKills'
@@ -29,6 +33,8 @@ export interface RaisePanelProps {
   raise: RaiseContext
   /** its kills after the filters; null while the mob catalog loads */
   killCount: number | null
+  /** points from the live standing to the faction's cap: the Ways list's repeats (none at max) */
+  toMax?: number
 }
 
 /** Each way's section: its heading and its body. A new way to raise adds its entry here. */
@@ -53,6 +59,10 @@ export default function FactionRaisePanel(p: RaisePanelProps): JSX.Element {
   const view = p.raise.view
   return (
     <Stack spacing={0.5} sx={{ py: 1 }} data-testid="factions-raise">
+      {/* Every quest and mob on one list, fewest repeats to max first (Malkil's idea, owner 2026-12-07). */}
+      {p.toMax !== undefined && (
+        <FactionWaysList name={p.name} toMax={p.toMax} work={p.work} raise={p.raise} links={p.links} {...(p.links.onPlan === undefined ? {} : { onPlan: p.links.onPlan })} />
+      )}
       <ToggleButtonGroup
         exclusive
         size="small"

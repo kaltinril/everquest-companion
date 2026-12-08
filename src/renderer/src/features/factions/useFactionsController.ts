@@ -8,6 +8,9 @@
 import { useCallback, useDeferredValue, useEffect, useMemo } from 'react'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { ZoneShort } from '@shared/maps'
+import type { PlannerTarget } from '@shared/factionPlanner'
+import type { TradeskillItemDoor } from '@shared/tradeskillItemDoor'
+import type { MapFocus } from '../maps/mapFocus'
 import type { NavBack } from '../../appRouting'
 import { kept, type Kept } from '../../lib/kept'
 import { useGearIndex } from '../gear/gearData'
@@ -198,6 +201,9 @@ export interface FactionsViewProps {
   onFocusConsumed?: () => void
   /** the app's one Back contract: FactionBack.tsx draws "Back to <tab>" while a link in is parked */
   nav?: NavBack
+  /** the Faction Planner's quest page doors (quests/questContexts.ts): an NPC's pin on the Zone map, a recipe */
+  onOpenMapAt?: (focus: MapFocus) => void
+  onOpenTradeskills?: (door: TradeskillItemDoor) => void
 }
 
 /**
@@ -231,6 +237,28 @@ export interface FactionsController {
   killCounts: ReadonlyMap<number, number> | null
   expanded: ReadonlySet<number>
   toggleRow: (id: number) => void
+  /** the Faction Planner on screen (FactionPlannerPage.tsx), or null for the list; rides the history entry */
+  planner: PlannerTarget | null
+  closePlanner: () => void
+}
+
+/** The race picker's closed list is the rulebook's race list, in the game's order — the same
+ *  names the row chips wear, so a pick and a chip agree by plain equality. The dump used to be
+ *  the only source; it still adds a race the rulebook lacks. */
+function useRaceOptions(raceUnlocks: ReturnType<typeof useFactionData>['raceUnlocks']): string[] {
+  return useMemo(() => {
+    const names = rulesOf('race').map((r) => r.name)
+    for (const c of raceUnlocks ?? []) if (!names.includes(c.race)) names.push(c.race)
+    return names
+  }, [raceUnlocks])
+}
+
+/** THE FACTION PLANNER (Malkil's idea, owner 2026-12-07): a Ways line opens it over the list, which stays mounted;
+ *  it rides the history entry a link leaves, so Back from another tab finds it again. */
+function usePlanner(): { planner: PlannerTarget | null; onPlan: (t: PlannerTarget) => void; closePlanner: () => void } {
+  const [planner, setPlanner] = useHistoryState<PlannerTarget | null>('factions', 'planner', null)
+  const closePlanner = useCallback(() => setPlanner(null), [setPlanner])
+  return { planner, onPlan: setPlanner, closePlanner }
 }
 
 export function useFactionsController(props: FactionsViewProps): FactionsController {
@@ -252,6 +280,7 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   // A SET, not a single id: comparing two factions' work side by side is the ordinary reading
   // posture, and an accordion that closes one panel to open another forbids it.
   const [expanded, setExpanded] = useHistoryState<ReadonlySet<number>>('factions', 'expanded', () => new Set())
+  const planner = usePlanner()
   const toggleRow = useCallback((id: number) => {
     setExpanded((cur) => toggledSet(cur, id))
   }, [setExpanded])
@@ -285,9 +314,10 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
       dontCareBlocked: dontCare.blocked,
       care,
       raisable: raisedFactionKeys(),
-      favorites
+      favorites,
+      onPlan: planner.onPlan
     }),
-    [onOpenLoot, onOpenMob, onOpenZone, held, wishKeys, dontCare.keys, dontCare.toggle, dontCare.blocked, care, favorites]
+    [onOpenLoot, onOpenMob, onOpenZone, held, wishKeys, dontCare.keys, dontCare.toggle, dontCare.blocked, care, favorites, planner.onPlan]
   )
   const joins = useMemo<DeriveJoins>(
     () => ({ maps: kept(GEAR_MAPS, [gearIndex.rows], () => gearMaps(gearIndex.rows)), wishKeys }),
@@ -305,14 +335,7 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   const tableFilters = useMemo(() => ({ rows: rowFilters, sort, work: workFilters, marks: dontCare.keys }), [rowFilters, sort, workFilters, dontCare.keys])
   const kills = useFactionKills(all, care, cleanOnly)
   const { rows, derivedById } = useTableRows(all, tableFilters, joins, kills.counts)
-  // The race picker's closed list is the rulebook's race list, in the game's order — the same
-  // names the row chips wear, so a pick and a chip agree by plain equality. The dump used to be
-  // the only source; it still adds a race the rulebook lacks.
-  const raceOptions = useMemo(() => {
-    const names = rulesOf('race').map((r) => r.name)
-    for (const c of raceUnlocks ?? []) if (!names.includes(c.race)) names.push(c.race)
-    return names
-  }, [raceUnlocks])
+  const raceOptions = useRaceOptions(raceUnlocks)
   const tallies = useTallies(all)
   const total = all?.length ?? 0
   const counts = useMemo(() => ({ ...tallies, shown: rows.length, total }), [tallies, rows.length, total])
@@ -352,6 +375,6 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
     links,
     kills: kills.ctx, killCounts: kills.counts,
     expanded,
-    toggleRow
+    toggleRow, planner: planner.planner, closePlanner: planner.closePlanner
   }
 }

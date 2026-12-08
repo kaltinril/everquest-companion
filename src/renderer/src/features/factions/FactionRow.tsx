@@ -122,6 +122,22 @@ function QuestCounts({ work, kills }: { work: RowDerived['work']; kills: number 
   )
 }
 
+/** "Ways (5)": every quest and mob that raises a faction not at max (Malkil's idea, owner 2026-12-07). A click
+ *  falls through to the row, which opens on the Ways list (FactionWaysList.tsx). */
+function WaysCount({ derived, kills, toMax }: { derived: RowDerived; kills: number | null; toMax: number }): JSX.Element | null {
+  const n = (derived.work?.raise.length ?? 0) + (kills ?? 0)
+  if (toMax <= 0 || n === 0) return null
+  return (
+    <TagChip
+      variant="outlined"
+      label={`Ways (${String(n)})`}
+      title="every quest and mob that raises it, fewest repeats to max first: open the row, click one to plan it"
+      data-testid="factions-ways-count"
+      sx={{ ml: 1 }}
+    />
+  )
+}
+
 /** One gate in the chip: checked when settled, queried when the dump said nothing about it. */
 function gateText(u: RaceGate): string {
   if (u.done === null) return `${u.race} ?`
@@ -129,10 +145,11 @@ function gateText(u: RaceGate): string {
 }
 
 /** The name cell's trailing signals: quest tallies, the race gate, gear value, the wishlist chip. */
-function NameSignals({ derived, unlocks, kills }: { derived: RowDerived; unlocks: readonly RaceGate[]; kills: number | null }): JSX.Element {
+function NameSignals({ derived, unlocks, kills, toMax }: { derived: RowDerived; unlocks: readonly RaceGate[]; kills: number | null; toMax: number }): JSX.Element {
   return (
     <>
       <QuestCounts work={derived.work} kills={kills} />
+      <WaysCount derived={derived} kills={kills} toMax={toMax} />
       {/* THE RACE GATE: this faction must reach maximum before these races open. A gate you have
           already settled stays on the row wearing its check — a friend's Kerran still runs
           through Kerra Isle — and only a row with something PENDING keeps the loud color. */}
@@ -260,7 +277,7 @@ function FactionRow({
             {row.name}
           </Box>
           <RecentChip recent={row.recent} />
-          <NameSignals derived={derived} unlocks={row.unlocks} kills={killCount} />
+          <NameSignals derived={derived} unlocks={row.unlocks} kills={killCount} toMax={row.toMax} />
         </TableCell>
         <IgnoreBox factionKey={row.key} marked={dontCare} links={links} />
         <TableCell sx={{ py: 0.5, width: 130, whiteSpace: 'nowrap' }}>
@@ -306,6 +323,7 @@ function FactionRow({
                 links={links}
                 raise={raise}
                 killCount={killCount}
+                toMax={row.toMax}
               />
             </Box>
           </TableCell>

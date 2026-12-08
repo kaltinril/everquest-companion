@@ -49,7 +49,7 @@ function calls(): Call[] {
  *  nothing to restore are listed in BRANCH_NOTES "Back and Forward" with the reason. */
 const EXPECTED: Record<string, readonly string[]> = {
   // the owner's tab: the search, every switch, the open factions, where the list stood
-  factions: ['classes', 'cleanOnly', 'coinOnly', 'expanded', 'favoritesOnly', 'hideMaxed', 'hideUntouched', 'query', 'races', 'recentMinutes', 'recentOnly', 'repeatableOnly', 'rewardsOnly', 'scroll', 'slot', 'unlocksOnly', 'unlocksPending'],
+  factions: ['classes', 'cleanOnly', 'coinOnly', 'expanded', 'favoritesOnly', 'hideMaxed', 'hideUntouched', 'planner', 'query', 'races', 'recentMinutes', 'recentOnly', 'repeatableOnly', 'rewardsOnly', 'scroll', 'slot', 'unlocksOnly', 'unlocksPending'],
   // the route, its trail, page state, scroll and paging; the side panel
   quests: ['panel', 'tab'],
   // the gear area's stored form, per Back step; the table's place

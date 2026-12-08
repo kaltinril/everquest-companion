@@ -66,10 +66,15 @@ export interface ToMaxPlan {
 
 const sq = (name: string): string => squashFactionName(questFactionName(name))
 
+/** The logged trade's change for `faction` (matched past spelling), when the log shows one with an amount. */
+export function questLoggedAmount(faction: string, logged: ToMaxInput['logged']): number | undefined {
+  return logged?.factions.find((f) => f.amount !== undefined && sq(f.faction) === sq(faction))?.amount
+}
+
 /** The change per turn-in: the logged hit for this faction when the log shows one with an amount, else the page's. */
 function perOf(side: ToMaxSide, logged: ToMaxInput['logged']): { per: number | undefined; fromLog: boolean } {
-  const hit = logged?.factions.find((f) => f.amount !== undefined && sq(f.faction) === sq(side.faction))
-  if (hit?.amount !== undefined) return { per: hit.amount, fromLog: true }
+  const hit = questLoggedAmount(side.faction, logged)
+  if (hit !== undefined) return { per: hit, fromLog: true }
   return { per: side.amount, fromLog: false }
 }
 
