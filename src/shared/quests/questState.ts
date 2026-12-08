@@ -204,6 +204,14 @@ function heldVerdict(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx:
  */
 export const questKillTriggers = (n: Pick<QuestGraphNode, 'kind' | 'spawns'>): boolean => n.kind === 'kill' && (n.spawns?.length ?? 0) > 0
 
+/** A kill step that loots its own item ("Loot Damaged Goblin Crown from A Spirit of Flame" read as a kill with
+ *  `receives`): after a trigger kill it is the spawned NPC's drop, as a plain item with that `from` is. A reader may
+ *  write the line either way (READER.md: a kill with its drops is ONE step); the 2026-12-07 Cleric Epic Quest review did. */
+export const questKillLoots = (p: Pick<QuestGraphNode, 'kind' | 'item'>): boolean => p.kind === 'kill' && p.item !== undefined
+
+/** Who a drop comes from: a plain item's `from`, a looting kill's own NPC. */
+export const questDropFrom = (p: Pick<QuestGraphNode, 'kind' | 'from' | 'npc'>): string | undefined => (p.kind === 'kill' ? p.npc : p.from)
+
 /**
  * A KILL FOR ITS LOOT is done once the loot is had, whatever the log shows of the kill (owner 2026-12-05: "if the point
  * of a kill is for a loot, and they already have the loot, mark it complete, no?"; the loot could be from long ago).
@@ -222,13 +230,13 @@ export const questKillTriggers = (n: Pick<QuestGraphNode, 'kind' | 'spawns'>): b
  */
 export function lootKillVerdict(
   n: Pick<QuestGraphNode, 'kind' | 'item' | 'spawns'>,
-  parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state' | 'from' | 'have'>[],
+  parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state' | 'from' | 'have' | 'npc'>[],
   items: QuestItemIndex = {}
 ): Verdict | undefined {
   if (n.kind !== 'kill' || n.item !== undefined || parents.length === 0) return undefined
-  if (!parents.every((p) => p.kind === 'item' && p.item !== undefined)) return undefined
   const spawned = questKillTriggers(n) ? (n.spawns ?? []) : undefined
-  const droppers = spawned === undefined ? [] : parents.map((p) => spawned.find((s) => questSameNpc(p.from, s)))
+  if (!parents.every((p) => p.item !== undefined && (p.kind === 'item' || (spawned !== undefined && questKillLoots(p))))) return undefined
+  const droppers = spawned === undefined ? [] : parents.map((p) => spawned.find((s) => questSameNpc(questDropFrom(p), s)))
   if (droppers.some((d) => d === undefined)) return undefined
   // a loot kill's drop is had at its need (the held rule); one drop of a spawned NPC proves the spawn
   const had = (p: (typeof parents)[number]): boolean => (spawned === undefined ? p.state === 'held' : p.have >= 1)

@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-07T09:22:03.954Z",
+  "scrapedAt": "2026-12-08T08:18:47.682Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -733,7 +733,8 @@
           "ew": 153
         }
       ],
-      "image": "npc_a_batling_spiritchanneler.png"
+      "image": "npc_a_batling_spiritchanneler.png",
+      "class": "Shamen"
     },
     {
       "page": "A Bear Cub",
@@ -23680,7 +23681,8 @@
           "pct": 100
         }
       ],
-      "image": "npc_a_giant_thistle_snake.png"
+      "image": "npc_a_giant_thistle_snake.png",
+      "class": "Warrior"
     },
     {
       "page": "A giant wasp",
@@ -34851,7 +34853,8 @@
           "ew": -53
         }
       ],
-      "image": "npc_a_king_snake.png"
+      "image": "npc_a_king_snake.png",
+      "class": "Warrior"
     },
     {
       "page": "A Kiraikuei",
@@ -41208,7 +41211,8 @@
           "ew": 25
         }
       ],
-      "image": "npc_a_mischievous_batling.png"
+      "image": "npc_a_mischievous_batling.png",
+      "class": "Wizard"
     },
     {
       "page": "A miserable slave",
@@ -60400,7 +60404,8 @@
         "Fine Steel Long Sword",
         "Fine Steel Morning Star",
         "Amber",
-        "Ringmail Coat"
+        "Ringmail Coat",
+        "Ringmail Coif"
       ],
       "noImage": true,
       "class": "Cleric"
@@ -61186,7 +61191,8 @@
           "pct": 100
         }
       ],
-      "image": "npc_a_thistle_snake.png"
+      "image": "npc_a_thistle_snake.png",
+      "class": "Warrior"
     },
     {
       "page": "A thorn drakeling",
@@ -84699,7 +84705,8 @@
       "zones": [
         "Toxxulia Forest"
       ],
-      "image": "npc_assistant_t`os.png"
+      "image": "npc_assistant_t`os.png",
+      "class": "Magician"
     },
     {
       "page": "Astaed Wemor",
@@ -100902,7 +100909,8 @@
           "ew": -934
         }
       ],
-      "image": "npc_celine.png"
+      "image": "npc_celine.png",
+      "class": "Warrior"
     },
     {
       "page": "Celsar Vestagon",
@@ -108430,13 +108438,11 @@
         "-15",
         "25"
       ],
-      "image": "npc_corun_finisc.jpg",
+      "image": "npc_corun_finisc.png",
       "relatedQuests": [
         "Gnoll Paws",
         "Jagged Pine Crook Staff"
-      ],
-      "noImage": true,
-      "class": "Druid"
+      ]
     },
     {
       "page": "Corundium",
@@ -186727,7 +186733,11 @@
         {
           "ns": 243,
           "ew": 313,
-          "pct": 100
+          "pct": 50
+        },
+        {
+          "ns": -152,
+          "ew": -357
         }
       ],
       "factions": [
@@ -196252,7 +196262,7 @@
     },
     {
       "page": "Malka Rale",
-      "eraTag": "Epics",
+      "eraTag": "Classic",
       "name": "Malka Rale",
       "level": "48",
       "zones": [
@@ -196267,7 +196277,6 @@
           "ew": -510
         }
       ],
-      "outOfEra": true,
       "image": "npc_malka_rale.png",
       "relatedQuests": [
         "Rogue Epic Quest"
@@ -238963,7 +238972,6 @@
         "-30"
       ],
       "image": "npc_shellara_ebbhunter.png",
-      "noImage": true,
       "class": "Ranger"
     },
     {

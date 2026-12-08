@@ -23,7 +23,7 @@ import { questOverlayRows } from '../src/shared/quests/questOverlay'
 import { questOverlayTree, questOverlayTreeView } from '../src/shared/quests/questOverlayTree'
 import { questOverlayLackTag } from '../src/shared/quests/questOverlayView'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
-import { questKillTriggers } from '../src/shared/quests/questState'
+import { questDropFrom, questKillLoots, questKillTriggers } from '../src/shared/quests/questState'
 import type { QuestEvidence, QuestHandInEvidence } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
 import { detailWith, entry, step } from './questsGraphFixtures.mts'
@@ -179,11 +179,13 @@ test('a trigger kill on the shipped data: Cleric Epic Quest, "Kill Shmendrik Lav
   assert.deepEqual(shmOf(none).spawns, ['A Spirit of Flame'])
   assert.equal(shmOf(none).state, 'todo', 'no crown, no kill row: still to do')
   const crown = node(none, (n) => n.item === 'Damaged Goblin Crown', 'the crown')
-  assert.equal(crown.from, 'A Spirit of Flame', 'the graph ties the crown to the NPC the kill spawns')
+  // the crown is a plain item from the spirit, or the spirit's own looting kill (the 2026-12-07 review reads it so)
+  assert.equal(questDropFrom(crown), 'A Spirit of Flame', 'the graph ties the crown to the NPC the kill spawns')
   assert.ok(crown.need > 1, 'the crown is needed more than once')
   // one crown proves the spirit died, so the kill that spawns it happened; the steps that take the crown still count its need
   const g = real('Cleric Epic Quest', { 'damaged goblin crown': 1 })
-  assert.equal(must(g.byKey, crown.key).state, 'todo', `the crown itself reads 1 of ${String(crown.need)}`)
+  // not done: 'todo' as a plain item, 'ready' as the spirit's looting kill (Shmendrik's kill under it is done)
+  assert.ok(['todo', 'ready'].includes(must(g.byKey, crown.key).state), `the crown itself reads 1 of ${String(crown.need)}`)
   const shm = shmOf(g)
   assert.equal(shm.state, 'done')
   assert.equal(questNodeLog(shm, undefined).text, 'Done: you have Damaged Goblin Crown, which drops from A Spirit of Flame')
@@ -194,9 +196,12 @@ type KillClass = 'loot' | 'tied' | 'trigger'
 
 /** A kill node with no item of its own whose every parent is a plain item (its drops): which rule it falls under. */
 function killClass(k: QuestGraphNode, parents: readonly QuestGraphNode[]): KillClass | undefined {
-  if (k.kind !== 'kill' || k.item !== undefined || parents.length === 0 || !parents.every((p) => p.kind === 'item' && p.item !== undefined)) return undefined
-  if (!questKillTriggers(k)) return 'loot'
-  return parents.every((p) => (k.spawns ?? []).some((s) => s.toLowerCase() === p.from?.toLowerCase())) ? 'tied' : 'trigger'
+  if (k.kind !== 'kill' || k.item !== undefined || parents.length === 0) return undefined
+  const plain = parents.every((p) => p.kind === 'item' && p.item !== undefined)
+  if (!questKillTriggers(k)) return plain ? 'loot' : undefined
+  // after a trigger kill, a looting kill of the spawned NPC is its drop too (questState.ts `questKillLoots`)
+  if (!parents.every((p) => (p.kind === 'item' && p.item !== undefined) || questKillLoots(p))) return undefined
+  return parents.every((p) => (k.spawns ?? []).some((s) => s.toLowerCase() === questDropFrom(p)?.toLowerCase())) ? 'tied' : 'trigger'
 }
 
 /** Every such kill of a quest, with its state once each of its drops is held at its need. */

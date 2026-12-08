@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-07T09:22:03.954Z",
+  "scrapedAt": "2026-12-08T08:18:47.682Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -19706,23 +19706,33 @@
         {
           "name": "Heretics",
           "up": true,
-          "amount": 10
+          "amount": 7
         },
         {
           "name": "Deepwater Knights",
-          "up": false
+          "up": false,
+          "amount": -7
         },
         {
           "name": "Gate Callers",
-          "up": false
+          "up": false,
+          "amount": -7
         },
         {
           "name": "Craftkeepers",
-          "up": false
+          "up": false,
+          "amount": -7
         },
         {
           "name": "Crimson Hands",
-          "up": false
+          "up": false,
+          "amount": -7
+        },
+        {
+          "name": "Kerra Isle",
+          "plain": true,
+          "up": false,
+          "amount": -1
         }
       ],
       "repeatable": true,
@@ -19736,23 +19746,33 @@
           {
             "name": "Heretics",
             "up": true,
-            "amount": 10
+            "amount": 7
           },
           {
             "name": "Deepwater Knights",
-            "up": false
+            "up": false,
+            "amount": -7
           },
           {
             "name": "Gate Callers",
-            "up": false
+            "up": false,
+            "amount": -7
           },
           {
             "name": "Craftkeepers",
-            "up": false
+            "up": false,
+            "amount": -7
           },
           {
             "name": "Crimson Hands",
-            "up": false
+            "up": false,
+            "amount": -7
+          },
+          {
+            "name": "Kerra Isle",
+            "plain": true,
+            "up": false,
+            "amount": -1
           }
         ],
         "wholeQuest": true

@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T09:22:03.964Z",
+ "updatedAt": "2026-12-08T08:18:47.690Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -4200,6 +4200,10 @@
   {
    "from": "Arreken",
    "to": "Arreken Skyward"
+  },
+  {
+   "from": "Artes",
+   "to": "Stances & Invocations"
   },
   {
    "from": "Articles For Deletion",

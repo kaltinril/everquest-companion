@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-03T09:04:51.833Z",
+  "scrapedAt": "2026-12-08T08:19:03.698Z",
   "names": {
     "BER": "Berserker",
     "BRD": "Bard",
@@ -4854,6 +4854,7 @@
     "discUnlocks 'RNG': the class page states 1 discipline(s) with levels, but the Disciplines page strikes its whole RNG table through and states \"only Rogue poison disciplines are on Legends.\" — kept, labeled disputed",
     "invocation 'empowering': the prose row is headed \"Empower\"; keyed on the client string",
     "invocation 'overchannel': the wiki writes \"Over Channel\" (\"Overchannel\" in the Magician table); keyed on the client string",
+    "invocation 'unyielding': prose BER MNK ROG WAR vs the per-class sections BER ENC MNK ROG WAR — prose wins",
     "skill 'Feign Death': also a Template:Spellpage spell name with a DIFFERENT class set — resolve skill-ups against skills[] and casts against spells.json; never union them",
     "skill 'Frenzy': also a Template:Spellpage spell name with a DIFFERENT class set — resolve skill-ups against skills[] and casts against spells.json; never union them",
     "skill 'Smite': also a Template:Spellpage spell name with a DIFFERENT class set — resolve skill-ups against skills[] and casts against spells.json; never union them",

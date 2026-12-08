@@ -2587,3 +2587,10 @@ File:Npc_a_knight_of_innoruuk.png
 A_Knight_of_Innoruuk
 File:Thorny_Vine_Armor.jpg
 File:Thorny_Vine_Armor.png
+Stances_&_Invocations
+Artes
+Skill_Dual_Wield
+Player_List
+Clubmoss
+Clover
+Jatamasi
