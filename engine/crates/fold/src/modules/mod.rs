@@ -8,6 +8,8 @@
 //! folder their TS twins share. `buffs.rs` and `buff_timers.rs` hold one `EqModule` each and share
 //! their cast anchors and their learner.
 
+/// `achievementLog`: every achievement the log says this character completed, for the dump readers.
+pub mod achievement_log;
 pub mod alerts;
 /// The alerts module's speech half — `shared/alertCaptures.ts` plus `shared/alertTargets.ts`, one
 /// file because both answer "what may this firing say" and both enforce the same threat model.

@@ -32,6 +32,7 @@
 use super::{Domain, GapsModule};
 use crate::event::Event;
 use crate::message_overlay::message_text_of;
+use crate::modules::achievement_log::achievement_of;
 use crate::modules::consider::mob_key;
 use crate::modules::gaps_details::stamp_of;
 use crate::modules::gaps_players::{hail_of, speaker_of};
@@ -385,7 +386,7 @@ impl QuestLogs {
             if let Some(s) = self.answer_step(ts, AFTER_MS) {
                 s.factions.push(moved);
             }
-        } else if let Some(a) = text.strip_prefix("You have completed achievement: ") {
+        } else if let Some(a) = achievement_of(text) {
             if let Some(s) = self.answer_step(ts, ACHIEVE_MS) {
                 s.achievements.push(a.to_string());
             }

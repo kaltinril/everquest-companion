@@ -14,6 +14,7 @@
 
 use super::super::quests::{task_of, trade_cancelled};
 use crate::event::Event;
+use crate::modules::achievement_log::achievement_of;
 use crate::modules::gaps_details::stamp_of;
 use crate::modules::gaps_players::hail_of;
 use crate::modules::gaps_trade::faction_of;
@@ -159,7 +160,7 @@ impl Threads {
             self.cancel();
         } else if let Some((faction, _, _)) = faction_of(text) {
             self.faction(faction, text, ts);
-        } else if let Some(a) = text.strip_prefix("You have completed achievement: ") {
+        } else if let Some(a) = achievement_of(text) {
             self.achievement(a, ts);
         }
     }

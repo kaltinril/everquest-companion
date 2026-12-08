@@ -6,9 +6,11 @@
 //
 // TWO WEIGHTS: open races are one line of chips (done is done); each still-closed race gets a
 // row with its required factions, every chip carrying the LIVE standing over the cap — green
-// when the server already marked that requirement complete. Renders nothing without an
-// achievements dump: the tab's freshness line teaches `/outputfile faction`, and this panel's
-// absence is the honest state for a player who never exported achievements.
+// when the server already marked that requirement complete, or the live standing is at the cap.
+// A race the log completed after the dump is open (the dump's C OR the log's line: useFactionRows,
+// shared/achievementLog.ts). Renders nothing without an achievements dump: the tab's freshness
+// line teaches `/outputfile faction`, and this panel's absence is the honest state for a player
+// who never exported achievements.
 
 import { type JSX, useState } from 'react'
 import { Box, Chip, Collapse, Stack, Typography } from '@mui/material'
@@ -45,6 +47,12 @@ function FactionChip({
   )
 }
 
+/** The LIVE standing is at the faction's cap: the log's `could not possibly get any better` pins it
+ *  there (useFactionRows), so a faction maxed after the achievements dump reads done like a `C`. */
+function atMax(row: FactionRowVm | undefined): boolean {
+  return row !== undefined && row.toMax <= 0
+}
+
 /** One race — open or not: its name (checked when open) and the factions it wants at maximum.
  *  Open races keep their rows because a FRIEND's unlock still runs through the same factions. */
 function RaceRow({
@@ -69,7 +77,7 @@ function RaceRow({
         <FactionChip
           key={f.name}
           name={f.name}
-          complete={f.complete || claim.complete}
+          complete={f.complete || claim.complete || atMax(byName.get(factionNameKey(f.name)))}
           row={byName.get(factionNameKey(f.name))}
           onFind={onFind}
         />

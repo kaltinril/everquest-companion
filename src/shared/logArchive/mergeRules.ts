@@ -9,6 +9,7 @@
 // (step 5.2, `main/logArchive/engineBuckets.ts`). Adding the archived counts would count it twice.
 
 import { carryOverRule } from './carryOver'
+import { mergeAchievementLog } from './mergeAchievementLog'
 import { mergeBazaar } from './mergeBazaar'
 import { mergeBuffStats } from './mergeBuffStats'
 import { mergeCombo } from './mergeCombo'
@@ -57,6 +58,7 @@ export const MERGE_RULES: Readonly<Record<string, MergeRule>> = {
   hails: mergeHails,
   crawlKills: mergeCrawlKills,
   questReads: mergeQuestReads,
+  achievementLog: mergeAchievementLog,
   npcTalk: mergeNpcTalk,
   // No history of its own, only the present: zone, level and bind carry across a rotation (carryOver.ts).
   character: carryOverRule('character')

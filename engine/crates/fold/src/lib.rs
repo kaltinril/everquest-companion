@@ -362,6 +362,9 @@ pub const WIRING_ORDER: &[&str] = &[
     // Each time the log shows a quest item's text (a right-click), for the Quests tab's read steps
     // (`quest_reads.rs`).
     "questReads",
+    // Every achievement the log says this character completed, so the dump readers (race unlocks, the
+    // Achievements tab) count one finished after the export (`achievement_log.rs`).
+    "achievementLog",
     // What NPCs said back to the player, by NPC, for the Quests tab's talk steps (`npc_talk.rs`).
     "npcTalk",
     // Every chat message, for the Chat tab (`chat.rs`).
@@ -1012,6 +1015,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     )));
     r.register(Box::new(modules::faction_log::FactionLogModule::new()));
     r.register(Box::new(modules::quest_reads::QuestReadsModule::new()));
+    r.register(Box::new(modules::achievement_log::AchievementLogModule::new()));
     r.register(Box::new(modules::npc_talk::NpcTalkModule::new()));
     r.register(Box::new(modules::chat::ChatModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(
