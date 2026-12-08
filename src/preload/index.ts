@@ -23,7 +23,6 @@ import type {
   FeedReport,
   FiredAlert,
   ItemKnowledge,
-  LogLine,
   LogSwitchNudge,
   LootEvent,
   MobKnowledge,
@@ -114,7 +113,7 @@ export interface ShareSaveResult {
   error?: string
 }
 
-export type { CharacterRef, EqConfig, EqConfigResult, LogLine, LogSwitchNudge, LootEvent, ProgressState }
+export type { CharacterRef, EqConfig, EqConfigResult, LogSwitchNudge, LootEvent, ProgressState }
 export type { ModuleChanged, ModuleSnapshot }
 export type { AlertDef, AlertPrefs, SoundData, SoundPack, SpellCatalog, ItemKnowledge, MobKnowledge }
 export type { UserSound, UserSoundImportResult, UserSoundRemoveResult }

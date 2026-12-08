@@ -1226,7 +1226,6 @@ export const IPC = {
   wikiDropsSetOn: 'wikiDrops:setOn',
 
   // ---- misc pushes ----
-  onLine: 'log:line',
   onCharacter: 'log:character',
   // main -> renderer: the attached log has been silent for minutes while a SIBLING character log
   // is growing — offer a one-click switch (JOS-432). Payload: LogSwitchNudge. At most one per

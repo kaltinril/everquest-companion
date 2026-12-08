@@ -380,16 +380,6 @@ export interface EqConfigResult {
   config: EqConfig
 }
 
-/** A single parsed log line. */
-export interface LogLine {
-  /** epoch millis from the bracketed timestamp */
-  ts: number
-  /** the message text after the timestamp */
-  text: string
-  /** raw line as read from disk */
-  raw: string
-}
-
 /** A loot event detected in the log ("You have looted a X from <mob>'s corpse"). */
 export interface LootEvent {
   ts: number
