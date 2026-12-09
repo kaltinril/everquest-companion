@@ -7,6 +7,7 @@
 // "5 of 8". So the fastest token is the sum of the 5 fastest zones, never 5 x one zone.
 
 import { baseZoneName, type CrawlRow } from './levelingGuide'
+import { zoneEntryFor } from './zones'
 
 // ---- Dungeon Crawl reincarnation token ------------------------------------------------------------
 
@@ -48,6 +49,15 @@ export function tokenRulesText(): string {
   return `Since Rulers of Kunark (Dec 8), a Dungeon Crawler's Reincarnation Token takes ${String(TOKEN_CRAWLS)} crawls in these Kunark zones (the FAQ's list). No weekly limit, but you must use the token you hold before the next one starts. ${different}).`
 }
 
+/** The token card's line on the running task: what the token task counted since the last token, or that one is held.
+ *  `toward` is `PlayerCrawls.toward`: one zone per crawl the task's `has been updated` line counted. */
+export function towardText(toward: readonly string[], holding: boolean): string {
+  if (holding) return "Your log's last token line says you hold a token: crawls count toward the next one only after you use it."
+  const n = Math.min(TOKEN_CRAWLS, toward.length)
+  const zones = n > 0 ? ` (${[...new Set(toward)].join(', ')})` : ''
+  return `Toward your next token: ${String(n)} of ${String(TOKEN_CRAWLS)} crawls counted${zones}, ${String(TOKEN_CRAWLS - n)} to go.`
+}
+
 export interface TokenZone {
   zone: string
   runs: number
@@ -60,6 +70,11 @@ export interface TokenZone {
 /** A crawl zone's name without its difficulty and its Solo / Group instance mark. */
 const crawlBase = (zone: string): string => baseZoneName(zone).replace(/ - (?:Solo|Group)$/, '')
 
+/** A crawl's zone as the token list spells it: the zone table's long name, so the log's `You have entered The City of
+ *  Mist.` and `You have entered The Ruins of Sebilis.` (the owner's log, 2026-12-08) are the list's `City of Mist` and
+ *  `Old Sebilis`; a zone the table lacks keeps its own name without its tier and instance marks. */
+export const tokenZoneOf = (zone: string): string => zoneEntryFor(zone)?.name ?? crawlBase(zone)
+
 /** The eight zones with the runs; a `hidden` zone is listed but never one of the fastest five.
  *  `list` is the eight (`tokenCrawlZones`) unless a caller passes its own. */
 export function tokenZones(
@@ -71,7 +86,7 @@ export function tokenZones(
     let fastest: TokenZone['fastest'] = null
     let runs = 0
     for (const [version, r, minutes] of dc) {
-      if (crawlBase(version) !== zone || r < 1) continue
+      if (tokenZoneOf(version) !== zone || r < 1) continue
       runs += r
       if (!fastest || minutes < fastest.minutes) fastest = { version, minutes }
     }
