@@ -17,10 +17,14 @@
 //   2  2026-12-08  an NPC emote run into its say (`Froham the Forgotten sighs heavily and says, '...'`) names the NPC
 //                  (gaps_speaker.rs `emote_say_name`): an archive folded before carries a Mobs row named by the
 //                  emote's head and misses the NPC's reply in npcTalk.
+//   3  2026-12-08  an Auto-collect merge into the book (`... and merged it in your collections to create a <item> +N`)
+//                  is a `collection` loot from the corpse with `created` (parse/world.rs `loot_merged`): an archive
+//                  folded before carries a `combined` loot from "<corpse> and merged it in your collections" and no
+//                  collectionLog row for the piece.
 
 import type { Segment } from './segment'
 
-export const ARCHIVE_REREAD_EPOCH = 2
+export const ARCHIVE_REREAD_EPOCH = 3
 
 /** The epoch an archive was folded at: 0 for one written before the epoch existed. */
 export function segmentEpoch(s: Pick<Segment, 'producedBy'>): number {

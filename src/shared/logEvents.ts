@@ -67,7 +67,8 @@ export interface ZoneEvent extends LogEventBase {
  *   'depot'    — stored in the tradeskill depot (bank-type storage — HELD)
  *   'collection' — the Loot window's Auto-collect filed it straight into the Collections book
  *      (2026-12-08, `… and stored it in your collections`): a real drop, never in the bags, owned In
- *      collection through the `collectionLog` module and shared/owned.ts, never through loot counts
+ *      collection through the `collectionLog` module and shared/owned.ts, never through loot counts; a merge into
+ *      the book's copy (`… and merged it in your collections to create a <item> +N`) carries `created`
  *   'combined' — consumed on pickup to create an upgraded `<item> +N` (see `created`;
  *      net-ZERO for held counts — the looted copy and a held copy merge into one)
  *   'destroyed' — the ONE member of this family that is a SUBTRACTION (JOS-401). It rides the
@@ -94,7 +95,8 @@ export interface LootEventE extends LogEventBase {
    * `count`, not 1 — a stacked loot is that many items.
    */
   count?: number
-  /** The upgraded item a 'combined' loot created (`… to create a <item> +N`). */
+  /** The upgraded item a 'combined' loot created (`… to create a <item> +N`), or the book's copy a 'collection'
+   *  loot merged into (`… and merged it in your collections to create a <item> +N`, 2026-12-08). */
   created?: string
   /**
    * 'sold' only: what the auto-sale paid, in the coin shape a purchase's price uses

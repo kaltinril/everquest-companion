@@ -26,6 +26,11 @@ export function tiersFromStorages(storages: StorageSnapshots | undefined): TierS
   return out
 }
 
+/** A log line's time in the same words: "2026-12-08 21:42". */
+export function seenLogWords(at: string): string {
+  return seenExportWords(at).replace(/^your inventory export of /, '')
+}
+
 /** The export a remembered +N came from, in words for a hover: "your inventory export of 2026-12-08 10:33". */
 export function seenExportWords(at: string): string {
   const d = new Date(at)

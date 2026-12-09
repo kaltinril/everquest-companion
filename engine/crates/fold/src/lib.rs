@@ -368,6 +368,9 @@ pub const WIRING_ORDER: &[&str] = &[
     // Every piece the log says Auto-collect filed in the Collections book, so the owned readers count
     // it In collection at once (`collection_log.rs`).
     "collectionLog",
+    // Spells scribed, keys added to the key ring and personal depot moves, so the spell, key and
+    // depot readers move between exports (`owned_log.rs`).
+    "ownedLog",
     // What NPCs said back to the player, by NPC, for the Quests tab's talk steps (`npc_talk.rs`).
     "npcTalk",
     // Where the log met a voidling: zone, `/loc`, the raid it opened (`voidlings.rs`).
@@ -1025,6 +1028,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::quest_reads::QuestReadsModule::new()));
     r.register(Box::new(modules::achievement_log::AchievementLogModule::new()));
     r.register(Box::new(modules::collection_log::CollectionLogModule::new()));
+    r.register(Box::new(modules::owned_log::OwnedLogModule::new()));
     r.register(Box::new(modules::npc_talk::NpcTalkModule::new()));
     r.register(Box::new(modules::voidlings::VoidlingsModule::new()));
     r.register(Box::new(modules::chat::ChatModule::new()));

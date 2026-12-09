@@ -461,6 +461,18 @@ no code reads or advises listing items. So none of these facts has a place that 
     `item-plus11-rules-1208`, itemUpgrade.ts "+11"). Still at +10: Backstab (settles: another +11 backstab weapon
     with its base), Weight over 5.0 (a +11 item whose base weighs more than 5.0, best over 10.0), a stated SV Void
     (a +11 item whose page states SV Void), Range (+11 arrows or a bow), the regens and Haste (a +11 item stating one).
+  - Every item window in the owner's screenshots of 2026-12-08 read again (21 windows in 16 screenshots, branch
+    `item-plus11-evidence-1208`): the only +11 windows are Thornstinger and the Bo Staff, both above. The rest are +10 or
+    lower (Bloodsoaked +8, Seahorse +3, Blood's Unity +0/+5/+10, Torrid Corruptor, Bloodmoon +8, Mithril Champion Arrows
+    +4 twice, Fangol, Dagas +6, Thornstinger +5, Wu's Fist of Mastery +10, Fungus tunic +2, Green Jade Broadsword, Blades of
+    Strategy and Tactics, Celestial Fists, Imbued Fighters Staff, Bo Staff +0/+1). None settles an open stat: one +11
+    backstab weapon (Thornstinger +5's 15 fits the rule; its +11's 20 does not fit level 13), no +11 base over 5.0 Weight,
+    no +11 page-stated SV Void, Range only at +4 (190 fits), a regen only at +2, no Haste anywhere. No window contradicts
+    a rule; Wu's Fist +10 fits (DMG 16 -> 32, WT 0.5 -> 0.1, 25%). New fixtures: Wu's Fist +10, the +0 page checks, and
+    Green Jade Broadsword (the window's Base Dmg 12 against the page's 11, a wiki gap). Bo Staff Dmg Bon reads 28 at +0/+1
+    and 49 at +11; it is not a tier stat in the model and stays unscaled. Still at +10, unchanged: Backstab, Range, regens,
+    Haste, a stated SV Void, Weight over 5.0. Settles them: a second +11 backstab weapon; any +11 item weighing over 5.0 at
+    +0; a +11 item whose page states SV Void; +11 arrows or a bow; a +11 item with a regen or Haste.
 - **Q4. Dungeon crawl counts.** Only Plane of Hate is learned again from launch (the one crawl the notes
   say changed). The notes also say each zone now sets its own percentage. Keep the other crawls' learned
   counts until a post-launch run shows a different one, or relearn every crawl from launch ("? (learning)"

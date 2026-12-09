@@ -285,7 +285,7 @@ export const EngineFlatRow = memo(function EngineFlatRow({
           {posky && <TagChip color="primary" variant="outlined" label="PoSky" />}
           <KnowledgeBadge name={item} isPosky={posky} />
           <DispositionChip disposition={asDisposition(disposition)} />
-          {disposition === 'combined' && created !== null && (
+          {(disposition === 'combined' || disposition === 'collection') && created !== null && (
             <KnownItemTooltip name={created} clickThrough>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 → {created}
@@ -330,7 +330,7 @@ export const FlatRow = memo(function FlatRow({
           {posky && <TagChip color="primary" variant="outlined" label="PoSky" />}
           <KnowledgeBadge name={e.item} isPosky={posky} />
           <DispositionChip disposition={e.disposition} />
-          {e.disposition === 'combined' && e.created && (
+          {(e.disposition === 'combined' || e.disposition === 'collection') && e.created && (
             <KnownItemTooltip name={e.created} clickThrough>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 → {e.created}

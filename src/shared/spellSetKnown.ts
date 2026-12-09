@@ -1,5 +1,5 @@
 // spellSetKnown.ts - WHICH SPELLS THE PLAYER IS KNOWN TO HAVE, for the suggested set's "not seen in your
-// spellbook" mark (fork #13). Moved out of spellSetSuggest.ts (2026-12-08) unchanged; that file re-exports it.
+// spellbook" mark (fork #13). Since 2026-12-08 the log's scribe lines count too (`ownedLog`). Moved out of spellSetSuggest.ts (2026-12-08) unchanged; that file re-exports it.
 //
 // Pure: no React, no Electron. Tests: tests/spellSetSuggest.test.mts.
 
@@ -32,6 +32,8 @@ export interface KnownSources {
   /** The game folder's saved sets; only the player's own character's files count. */
   files?: SpellSetFiles | null
   me?: string
+  /** The spells the log saw scribed or already in the book (`ownedLog`: `You have finished scribing X.`). */
+  scribed?: readonly string[]
 }
 
 /** The log's memorized gems and the spells of every set it has seen. */
@@ -49,7 +51,7 @@ function savedSpells(files: SpellSetFiles | null | undefined, me: string | undef
 
 /** What the app knows the player has, or null when it knows nothing (then nothing is flagged). */
 export function knownSpells(src: KnownSources): KnownSpells | null {
-  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me)].map((n) => n.toLowerCase()))
+  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me), ...(src.scribed ?? [])].map((n) => n.toLowerCase()))
   const lineKeys = new Set(Object.keys(src.ranks ?? {}).map(spellLineKey))
   return names.size === 0 && lineKeys.size === 0 ? null : { names, lineKeys }
 }

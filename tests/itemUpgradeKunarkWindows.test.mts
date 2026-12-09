@@ -232,3 +232,47 @@ test("BO STAFF OF TRORSMANG +0, +1 AND +11 (THE OWNER'S SCREENSHOT, 2026-12-08):
   assert.deepEqual(read(11), [96, 35, 2.743, '+27.5%', '+21', '+21', '+13', '0.1'])
   assert.equal(scaleStatBlock(staff, at(11)).dmgBonus, undefined, 'Dmg Bon is not scaled or invented')
 })
+
+// ---- every item window in the owner's screenshots of 2026-12-08, read again for the +11 rules ---------------
+// 21 windows in 16 screenshots. Two are +11 (Thornstinger and Bo Staff of Trorsmang, both pinned above); every
+// other one is +10 or lower. None has a +11 Backstab beside a second backstab weapon, a base Weight over 5.0 at
+// +11, a page-stated SV Void at +11, Range at +11 (the arrows are +4), a regen at +11 or any Haste, so those stay
+// at +10 (`itemStats.PLUS11_STATS_NOTE`). No window contradicts a rule. The windows below were not pinned yet.
+
+test("WU'S FIST OF MASTERY +10 AT 0/1024 (OWNER SCREENSHOT 2026-12-08): DMG 16 -> 32, WEIGHT 0.5 -> 0.1, ACCURACY 25%", () => {
+  // The window (Augmented, Modified): Base Dmg 32, Delay 22, Dmg Bon 11, Ratio 1.455, Accuracy +25%, Weight 0.1, TINY.
+  // The page (items.json, verbatim) has DMG 16 and WT 0.5, and no Dmg Bon (a page gap, not upgrade math).
+  const fist = parseStatsBlock('No Trade, Placeable\n\nSlot: PRIMARY SECONDARY\n\nSkill: Hand to Hand Atk Delay: 22\n\nDMG: 16 \n\nWT: 0.5 Size: TINY\n\nClass: MNK\n\nRace: ALL')
+  const s = scaleStatBlock(fist, at(10))
+  assert.deepEqual([s.dmg, s.atkDelay, Number(damageRatio(s.dmg!, s.atkDelay!).toFixed(3)), statOf(s, 'ACCURACY'), s.weight], [32, 22, 1.455, '+25%', '0.1'])
+  assert.equal(s.dmgBonus, undefined)
+})
+
+test('+0 WINDOWS (OWNER SCREENSHOT 2026-12-08): BLADES OF STRATEGY AND TACTICS, IMBUED FIGHTERS STAFF AND CELESTIAL FISTS MATCH THEIR PAGES', () => {
+  // Pages verbatim from items.json. What the windows show beyond the page is not upgrade math: Dmg Bon (12, 12, 28;
+  // the pages lack it), Blade of Tactics' Attack 30 (its worn Rage of Tallon), and Celestial Fists' Base Dmg 22 /
+  // Delay 26 (the monk's hand to hand, not the item's).
+  const strategy = parseStatsBlock('MAGIC ITEM LORE ITEM NO DROP \n\nSlot: PRIMARY SECONDARY\n\nSkill: 1H Slashing Atk Delay: 24\n\nDMG: 14 \n\nSTR: +10 STA: +15 HP: +50\n\nSV FIRE: +5 SV DISEASE: +5 SV COLD: +5 SV MAGIC: +5 SV POISON: +5\n\nEffect: [[Rage of Vallon]] (Combat, Casting Time: Instant) at Level 50\n\nWT: 2.5 Size: SMALL\n\nClass: WAR\n\nRace: ALL')
+  const tactics = parseStatsBlock('MAGIC ITEM LORE ITEM NO DROP \n\nSlot: PRIMARY SECONDARY\n\nSkill: 1H Slashing Atk Delay: 24\n\nDMG: 14 \n\nSTR: +10 DEX: +15 HP: +50\n\nSV FIRE: +5 SV DISEASE: +5 SV COLD: +5 SV MAGIC: +5 SV POISON: +5\n\nEffect: [[Rage of Tallon]] (Worn)\n\nWT: 2.5 Size: SMALL\n\nClass: WAR\n\nRace: ALL')
+  const staff = parseStatsBlock('MAGIC ITEM LORE ITEM \n\nSlot: PRIMARY\n\nSkill: 2H Blunt Atk Delay: 40\n\nDMG: 38 \n\nWT: 4.0 Size: LARGE\n\nClass: MNK\n\nRace: ALL')
+  const fists = parseStatsBlock("MAGIC ITEM LORE ITEM NO DROP \n\nSlot: HANDS\n\nAC: 15\n\nSTR: +20 DEX: +10 STA: +10 AGI: +10 HP: +100\n\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\n\nRequired level of 46.\n\nWT: 0.1 Size: SMALL\n\nClass: MNK\n\nRace: ALL")
+  const five = ['SV MAGIC', 'SV FIRE', 'SV COLD', 'SV DISEASE', 'SV POISON']
+  for (const [b, second] of [[strategy, 'STA'], [tactics, 'DEX']] as const) {
+    const s = scaleStatBlock(b, at(0))
+    assert.deepEqual([s.dmg, s.atkDelay, Number(damageRatio(s.dmg!, s.atkDelay!).toFixed(3)), s.weight], [14, 24, 0.583, '2.5'])
+    assert.deepEqual(['HP', 'STR', second, ...five].map((k) => statOf(s, k)), ['+50', '+10', '+15', '+5', '+5', '+5', '+5', '+5'])
+  }
+  const st = scaleStatBlock(staff, at(0))
+  assert.deepEqual([st.dmg, st.atkDelay, damageRatio(st.dmg!, st.atkDelay!), st.weight], [38, 40, 0.95, '4.0'])
+  const f = scaleStatBlock(fists, at(0))
+  assert.deepEqual([f.ac, f.weight, ...['HP', 'STR', 'STA', 'AGI', 'DEX', ...five].map((k) => statOf(f, k))], [15, '0.1', '+100', '+20', '+10', '+10', '+10', '+10', '+10', '+10', '+10', '+10'])
+})
+
+test('GREEN JADE BROADSWORD +0 (OWNER SCREENSHOT 2026-12-08): THE WINDOW READS BASE DMG 12 WHERE THE PAGE STATES 11 (A WIKI GAP)', () => {
+  // The window (Tier 0 0/1): Base Dmg 12, Delay 25, Dmg Bon 13, Ratio 0.48 (0.52), STR 8, STA 8, SV Disease 10,
+  // SV Poison 10, Weight 1.2, Bane Dmg Shissar 1. The page's DMG 11 is a page fact, left to the wiki; the rest matches.
+  const jade = parseStatsBlock('MAGIC ITEM LORE ITEM \n\nSlot: PRIMARY SECONDARY\n\nSkill: 1H Slashing Atk Delay: 25\n\nDMG: 11 \n\nSTR: +8 STA: +8\n\nSV DISEASE: +10 SV POISON: +10\n\nWT: 1.2 Size: MEDIUM\n\nClass: WAR PAL RNG\n\nRace: ALL')
+  const s = scaleStatBlock(jade, at(0))
+  assert.deepEqual([s.dmg, s.atkDelay, s.weight], [11, 25, '1.2'])
+  assert.deepEqual(['STR', 'STA', 'SV DISEASE', 'SV POISON'].map((k) => statOf(s, k)), ['+8', '+8', '+10', '+10'])
+})

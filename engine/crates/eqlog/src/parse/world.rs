@@ -93,8 +93,11 @@ impl WorldRes {
                 r"^You looted (?:([0-9]+) |an? )?(.+?) from (.+?)(?: corpse)? and stored it in your (Dragon Hoard|tradeskill depot|collections)\.?$",
             )
             .unwrap(),
+            // Group 4: Auto-collect when the book already holds the piece (Rulers of Kunark,
+            // 2026-12-08): the new copy merges into the book's and raises its tier, `... and merged it
+            // in your collections to create a <item> +N`. Without it the source took that clause.
             loot_combine: Regex::new(
-                r"^You looted (?:([0-9]+) |an? )?(.+?) from (.+?)(?: corpse)? to create (?:an? )?(.+?)\.?$",
+                r"^You looted (?:([0-9]+) |an? )?(.+?) from (.+?)(?: corpse)?( and merged it in your collections)? to create (?:an? )?(.+?)\.?$",
             )
             .unwrap(),
             destroy: Regex::new(r"^You successfully destroyed ([0-9]+) (.+?)\.$").unwrap(),
@@ -348,9 +351,12 @@ pub fn classify_loot(r: &WorldRes, a: &AcquireRes, c: &Ctx, out: &mut Ev) -> boo
         return true;
     }
     if let Some(m) = r.loot_combine.captures(text) {
-        loot_match(c, out, &m, Some("combined"));
+        // A merge into the collection book is a `collection` loot; `created` is the book's copy at
+        // its new tier (`collection_log.rs` files that tier).
+        let disposition = m.get(4).map_or("combined", |_| "collection");
+        loot_match(c, out, &m, Some(disposition));
         // The shared loot fields first, then the one added key.
-        out.s(Key::Created, js_trim(&m[4]));
+        out.s(Key::Created, js_trim(&m[5]));
         return true;
     }
     false

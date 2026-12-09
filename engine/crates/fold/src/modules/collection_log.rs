@@ -5,6 +5,10 @@
 //!   and stored it in your collections` (game 2026-12-08, the Loot window's Auto-collect box). The
 //!   parser reads it as a `loot` with disposition `collection` (parse/world.rs `loot_stored`): it
 //!   really dropped, so every drop reader counts it, but the piece never reached the bags.
+//! - THE MERGE. `You looted a Jaundiced Bone Vambraces from a necrosis scarab's corpse and merged it
+//!   in your collections to create a Jaundiced Bone Vambraces +1` (game 2026-12-08): the book held
+//!   the piece already and the new copy raised it. The same `collection` loot, with `created`; its
+//!   row takes the created tier.
 //! - WHY. The inventory export never names a piece in the book, and the page's achievement only
 //!   says a page was completed once. This ledger says this piece went in, so the Collections tab
 //!   and every "you own it" reader (`src/shared/owned.ts`, through `collectedItems`) count it In
@@ -61,7 +65,11 @@ impl CollectionLogModule {
         self.rows.push(CollectedRow {
             ts: ev.ts(),
             item,
-            tier: item_tier_from_name(raw),
+            // A merge into the book's copy names the new tier in `created`; a plain filing in `item`.
+            tier: ev
+                .str("created")
+                .and_then(item_tier_from_name)
+                .or_else(|| item_tier_from_name(raw)),
         });
         true
     }
