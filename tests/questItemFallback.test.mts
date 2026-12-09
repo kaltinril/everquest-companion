@@ -73,7 +73,8 @@ test('the shipped data: Unjeweled Dragon Head Hilt is at Lake Rathetear 2513, 92
   assert.deepEqual(unjeweled?.loc, { y: 2513, x: 920 })
   const damaged = FULL.items['Severely Damaged Dragon Head Hilt']?.sources.find((s) => s.kind === 'groundSpawn')
   assert.equal(damaged?.zone, 'Timorous Deep')
-  assert.deepEqual(damaged?.loc, { y: -6450, x: 2834 })
+  // its item page since the 2026-12-09 delta: "on the chessboard in Timorous Deep at loc (-6322.34, 2831.42, 6.82)"
+  assert.deepEqual(damaged?.loc, { y: -6322.34, x: 2831.42, z: 6.82 })
 })
 
 test('an item node always says its zone, the source name cut before the zone, never the zone', () => {

@@ -110,7 +110,8 @@ test('Captain Rottgrime: out with Kunark unticked, in by default, on the catalog
     assert.equal(mobOutOfEra(rott), false)
     assert.equal(itemSourceOutOfEra(source), false)
     assert.ok(sold !== undefined && !itemSourceOutOfEra(sold))
-    assert.deepEqual(catalogDrops([source], true)?.dropZones, ['The Overthere'])
+    // his mob page since the 2026-12-09 delta (owner: right)
+    assert.deepEqual(catalogDrops([source], true)?.dropZones, ["Karnor's Castle"])
   })
 })
 

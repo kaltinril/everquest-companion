@@ -608,6 +608,10 @@
   "content": "{{Velious Era}}\n\n<onlyinclude>{{Itempage\n|notes       = Monk probably does not need this ring - Grim Aura doesn't stack with the monk epic effect, which is also instant cast.\n|itemname    = Reaper's Ring\n|lucy_img_ID = 872\n|statsblock  = \nMAGIC ITEM  LORE ITEM  NO DROP<br>\nSlot: FINGER<br>\nAC: 10<br>\nSTA: +15  HP: +50  MANA: +50<br>\nEffect: [[Grim Aura]] (Any Slot, Casting Time: Instant)<br>\nWT: 0.0  Size: TINY<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Temple of Veeshan]]\n\n* [[Aaryonar]]\n\n}}</onlyinclude>\n\n[[Category:Bard Equipment]]\n[[Category:Cleric Equipment]]\n[[Category:Druid Equipment]]\n[[Category:Enchanter Equipment]]\n[[Category:Magician Equipment]]\n[[Category:Monk Equipment]]\n[[Category:Necromancer Equipment]]\n[[Category:Paladin Equipment]]\n[[Category:Ranger Equipment]]\n[[Category:Rogue Equipment]]\n[[Category:Shaman Equipment]]\n[[Category:Shadow Knight Equipment]]\n[[Category:Warrior Equipment]]\n[[Category:Wizard Equipment]]\n[[Category:Fingers]]\n[[Category:Temple of Veeshan]]\n[[Category:Instant_Click_Equipment]]"
  },
  {
+  "title": "Red Globule",
+  "content": ""
+ },
+ {
   "title": "Red Sr Apprentice Robe*",
   "content": ""
  },
@@ -918,10 +922,6 @@
  {
   "title": "Tijoely`s Earring",
   "content": "{{Velious Era}}\n\n<onlyinclude>{{Itempage\n|notes       = \n|itemname    = Tijoely's Earring\n|lucy_img_ID = 757\n|statsblock  = \nLORE ITEM  NO DROP<br>\nSlot: EAR<br>\nAC: 3<br>\nINT: +3  MANA: +35<br>\nSV MAGIC: +7<br>\nWT: 0.0  Size: TINY<br>\nClass: NEC WIZ MAG ENC<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Velketor's Labyrinth]]\n\n* [[Tijoely]]\n\n}}</onlyinclude>\n\n[[Category:Enchanter Equipment]]\n[[Category:Magician Equipment]]\n[[Category:Necromancer Equipment]]\n[[Category:Wizard Equipment]]\n[[Category:Ear]]\n[[Category:Velketor's Labyrinth]]"
- },
- {
-  "title": "Tiny Brass Tonto",
-  "content": ""
  },
  {
   "title": "Tome of Tesh",

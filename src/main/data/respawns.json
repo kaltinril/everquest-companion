@@ -1,6 +1,6 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-12-08",
+ "scrapedAt": "2026-12-09",
  "rows": [
   {
    "key": "a alchemist`s acolyte",
@@ -447,6 +447,11 @@
    "key": "a soul tamer",
    "page": "A soul tamer",
    "text": "Triggered"
+  },
+  {
+   "key": "a spectral courier",
+   "page": "A spectral courier",
+   "text": "?"
   },
   {
    "key": "a spectral shimmer",
@@ -2382,6 +2387,12 @@
    "seconds": 3600
   },
   {
+   "key": "myconid spore king",
+   "page": "Myconid Spore King",
+   "text": "22 minutes",
+   "seconds": 1320
+  },
+  {
    "key": "nanzata the warder",
    "page": "Nanzata the Warder",
    "text": "?"
@@ -2480,6 +2491,11 @@
   {
    "key": "pietro drast",
    "page": "Pietro Drast",
+   "text": "?"
+  },
+  {
+   "key": "plaguebone warlord",
+   "page": "Plaguebone Warlord",
    "text": "?"
   },
   {
@@ -2845,6 +2861,11 @@
    "page": "Terror",
    "text": "Every 72 hours +- 8 hours",
    "seconds": 259200
+  },
+  {
+   "key": "terror wraith",
+   "page": "Terror Wraith",
+   "text": "?"
   },
   {
    "key": "thar kelgand",

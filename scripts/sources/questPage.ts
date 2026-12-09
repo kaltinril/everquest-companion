@@ -276,12 +276,15 @@ function isSectionHub(top: QuestTopTable | null, wikitext: string): boolean {
  * RUN_TOGETHER_RE for the ones left out); bold around the link or the verb; `the` before the
  * link. Groups: 1 `Your`, 2 link target, 3 link label, 4 plain name, 5 what stands between the
  * name and the verb, 6 better/worse, 7 the adjusted-by number, 8 capped better/worse.
+ *
+ * `as been adjusted` reads as `has been adjusted` (2026-12-09, Bone Chips Field of Bone: "Your faction standing with
+ * [[Legion of Cabilis]] as been adjusted by 5.", five lines): a one-word slip a paste of the game's line can carry too.
  */
 const FACTION_HIT_RE = new RegExp(
   String.raw`(\byour?\s+)?faction(?: standings?)? (?:with|for) ` +
     String.raw`(?:(?:the\s+)?'*\[\[\s*([^\]|]+?)\s*(?:\|([^\]]*))?\]\]|'*([A-Za-z][A-Za-z0-9 '\x60-]{1,39}?))` +
     String.raw`'*\s*(\([^)\n]*\)\s*|<span[^>]*>[^<]*<\/span>\s*)?'*` +
-    String.raw`(?:(?:has\s+)?(?:got(?:ten)?|gets)\s+'*(better|worse)|(?:has been|was)\s+adjusted\s+by\s*\(?\s*([+-]?\d+)\s*\)?|could not possibly get any (better|worse))`,
+    String.raw`(?:(?:has\s+)?(?:got(?:ten)?|gets)\s+'*(better|worse)|(?:h?as been|was)\s+adjusted\s+by\s*\(?\s*([+-]?\d+)\s*\)?|could not possibly get any (better|worse))`,
   'gi'
 )
 

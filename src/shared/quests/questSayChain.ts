@@ -160,6 +160,8 @@ export interface QuestAfterGive {
   prev?: string
   /** on the run's first talk: the walkthrough's minutes for the whole run and its steps (questWaitTime.ts) */
   takes?: QuestTakes
+  /** the quest's own talk step this talk is (`ownTalk`, THE RUN KEEPS ITS STEPS): it takes the talk's place, its id kept */
+  own?: string
 }
 
 /** The lead-in as shown: `Next, wait for him ...` reads `Wait for him ...`. */
@@ -262,30 +264,76 @@ interface AfterCtx {
 /**
  * Whether line `i` opens a follow-up and of which kind: null for none (no hand-in before it, no NPC); true for another
  * NPC's talk after travel or a wait. A "Hail" after the hand-in line greets the NPC the page sent the player to: the
- * hand-in comes after it, unless the walkthrough says to travel or wait first and that NPC has no step of its own (TRAVEL
- * AND WAIT IN PROSE).
+ * hand-in comes after it, unless the walkthrough says to travel or wait first (TRAVEL AND WAIT IN PROSE); whether that NPC
+ * has a step of its own is `afterAt`'s question (THE RUN KEEPS ITS STEPS).
  */
 function awayAt(c: AfterCtx, i: number): boolean | null {
   const l = c.lines[i]
   const { key, hail } = c.keys[i]
   if (l.gave === undefined || key === '') return null
   if (!hail) return false
-  return l.go !== undefined && !c.stepNpcs.has(key) ? true : null
+  return l.go !== undefined ? true : null
+}
+
+// THE RUN KEEPS ITS STEPS (2026-12-09, Shaman Epic: the AI review's override added "Talk to Abe the Abandoned" (saying "I
+// will give them the arrow.") and "Hail the greater spirit after the wait" as steps of their own; the run then stopped at
+// Abe's first talk, losing his "DON'T follow", the greater spirit's talk and 11 of the run's 46 minutes). The rules here
+// key on the NPC, the kind and the words, never on a step id or a step's text, so a review or a wiki edit that renames or
+// adds a step cannot drop a talk: a talk of the run to an NPC that has a talk step of the quest's own after the hand-in
+// (no item handed in, not used yet; the one saying a line of this talk first, else, when the talk is timed or the run's
+// first, the first wordless one) IS that step. It keeps its id (a player's tick stays) and its text, moves to its place
+// in the run, and gets the talk's lines, lead-in and warnings like any other talk of the run.
+
+/** A talk of the run to NPC `key`: its lines, the hand-in's order, and whether a wordless step of that NPC may be it. */
+interface RunTalkAsk {
+  key: string
+  says: readonly string[]
+  from: number
+  wordless: boolean
+}
+
+/** The quest's own talk step a talk of the run is (THE RUN KEEPS ITS STEPS), or none. */
+function ownTalk(c: AfterCtx, t: RunTalkAsk): QuestStep | undefined {
+  const mine = c.steps.filter((s) => s.kind === 'talk' && s.npc !== undefined && questTalkNpcKey(s.npc) === t.key && s.order > t.from && (s.gives ?? []).length === 0 && !c.used.has(s.id))
+  const words = new Set(t.says.map(wordsKey))
+  const saying = mine.find((s) => questSayPhrases(s.say).some((p) => words.has(wordsKey(p))))
+  return saying ?? (t.wordless ? mine.find((s) => (s.say ?? '').trim() === '') : undefined)
+}
+
+/** Lines another step says to that NPC. */
+const takenBy = (c: AfterCtx, key: string, says: readonly string[]): boolean => says.some((s) => c.taken.has(`${key}\n${wordsKey(s)}`))
+
+/** Whether talk `t` can be a talk of the run: null where it cannot (its lines another step's, or, with `stops`, an NPC
+ *  with a step of its own), else the quest's own step it is, if any (taken: `used`). */
+function claimTalk(c: AfterCtx, t: RunTalkAsk, stops: boolean): Pick<QuestAfterGive, 'own'> | null {
+  const own = ownTalk(c, t)
+  if (own !== undefined) {
+    c.used.add(own.id)
+    return { own: own.id }
+  }
+  return (stops && c.stepNpcs.has(t.key)) || takenBy(c, t.key, t.says) ? null : {}
+}
+
+/** A follow-up's lead-in: the travel instruction or the bold lines, and, for another NPC's talk, the timed waits. */
+function afterLeadOf(l: QuestSayLine, away: boolean): Pick<QuestAfterGive, 'lead'> {
+  const lead = [questGoLead(l.go) ?? leadText(l.lead), ...(away ? (l.wait ?? []) : [])].filter((x) => x !== undefined).join(' ')
+  return lead === '' ? {} : { lead }
 }
 
 /** Line `i`'s follow-up, when it opens one: its hand-in step and the talk. */
 function afterAt(c: AfterCtx, i: number): { step: QuestStep; after: QuestAfterGive } | undefined {
   const l = c.lines[i]
-  const { key, who } = c.keys[i]
   const away = awayAt(c, i)
   if (away === null) return undefined
   const step = away ? namedHandIn(c.steps, l, c.used) : ownGaveStep(c.steps, l, c.keys[i], c.used)
   if (step === undefined) return undefined
   const says = chainFrom(c.lines, c.keys, i)
-  if (says.some((s) => c.taken.has(`${key}\n${wordsKey(s)}`))) return undefined
-  const lead = [questGoLead(l.go) ?? leadText(l.lead), ...(away ? (l.wait ?? []) : [])].filter((x) => x !== undefined).join(' ')
-  const first: QuestAfterGive = { says, ...(lead === '' ? {} : { lead }), ...(away && who !== undefined ? { npc: who } : {}) }
-  return { step, after: away ? withRun(c, i, first) : first }
+  const { key, who } = c.keys[i]
+  // another NPC's talk: never one with a step of its own that is not this talk
+  const claim = away ? claimTalk(c, { key, says, from: step.order, wordless: true }, true) : takenBy(c, key, says) ? null : {}
+  if (claim === null) return undefined
+  const first: QuestAfterGive = { says, ...afterLeadOf(l, away), ...(away && who !== undefined ? { npc: who } : {}), ...claim }
+  return { step, after: away ? withRun(c, i, first, step.order) : first }
 }
 
 /**
@@ -299,12 +347,12 @@ function afterAt(c: AfterCtx, i: number): { step: QuestStep; after: QuestAfterGi
  * an NPC talked to again reads "(again)". The run's first talk holds the walkthrough's minutes for the whole run
  * (questWaitTime.ts).
  */
-function withRun(c: AfterCtx, i: number, first: QuestAfterGive): QuestAfterGive {
+function withRun(c: AfterCtx, i: number, first: QuestAfterGive, from: number): QuestAfterGive {
   const run: QuestAfterGive[] = [first]
   const seen = new Set([c.keys[i].key])
   let total = runMinutes(c.lines[i])
   let j = i + first.says.length
-  for (let next = runTalk(c, j, seen); next !== undefined; next = runTalk(c, j, seen)) {
+  for (let next = runTalk(c, j, seen, from); next !== undefined; next = runTalk(c, j, seen, from)) {
     const l = c.lines[j]
     const prev = run[run.length - 1]
     if (l.left !== undefined) prev.warns = [...(prev.warns ?? []), ...l.left.map((x) => `DON'T follow: ${x}`)]
@@ -322,24 +370,26 @@ function withRun(c: AfterCtx, i: number, first: QuestAfterGive): QuestAfterGive 
 /** A line's timed minutes (its waits and the leaving before it). */
 const runMinutes = (l: QuestSayLine): number => [...(l.wait ?? []), ...(l.left ?? [])].reduce((sum, x) => sum + (questWaitMinutes(x) ?? 0), 0)
 
-/** The timed run's next talk from line `j` (ONE STEP PER TALK above), or none where the run ends. */
-function runTalk(c: AfterCtx, j: number, seen: ReadonlySet<string>): QuestAfterGive | undefined {
+/** The timed run's next talk from line `j` (ONE STEP PER TALK above), or none where the run ends. `from`: the hand-in's
+ *  order (a step of the quest's own after it can be a talk of the run, THE RUN KEEPS ITS STEPS). */
+function runTalk(c: AfterCtx, j: number, seen: ReadonlySet<string>, from: number): QuestAfterGive | undefined {
   const l = c.lines.at(j)
   if (l === undefined) return undefined
   const { key, who } = c.keys[j]
-  if (key === '' || (c.stepNpcs.has(key) && l.wait === undefined)) return undefined
-  if (l.gave !== undefined && namedHandIn(c.steps, l, c.used) !== undefined) return undefined
+  if (key === '' || (l.gave !== undefined && namedHandIn(c.steps, l, c.used) !== undefined)) return undefined
   const says = chainFrom(c.lines, c.keys, j)
-  if (says.some((s) => c.taken.has(`${key}\n${wordsKey(s)}`))) return undefined
+  // an NPC with a step of its own that no timed wait brings ends the run, unless that step is this talk
+  const claim = claimTalk(c, { key, says, from, wordless: l.wait !== undefined }, l.wait === undefined)
+  if (claim === null) return undefined
   const lead = (l.wait ?? []).join(' ')
   return {
     says: l.greet === undefined ? says : [`Hail ${l.greet}`, ...says],
     ...(lead === '' ? {} : { lead }),
     ...(who === undefined ? {} : { npc: who }),
-    ...(seen.has(key) ? { again: true } : {})
+    ...(seen.has(key) ? { again: true } : {}),
+    ...claim
   }
 }
-
 
 /** Each hand-in step's follow-up talk, by step id (THE RULE above). */
 export function questAfterGives(steps: readonly QuestStep[], lines: readonly QuestSayLine[]): Map<string, QuestAfterGive> {
@@ -403,20 +453,29 @@ export function questStepsWithAfterGives(steps: readonly QuestStep[], lines: rea
   const found = questAfterGives(steps, lines)
   if (found.size === 0) return { steps: [...steps], after: new Map() }
   const after = new Map<string, QuestAfterGive>()
+  // a talk the quest has a step of its own for moves into its run (THE RUN KEEPS ITS STEPS)
+  const byId = new Map(steps.map((s) => [s.id, s]))
+  const moved = new Set([...found.values()].flatMap((f) => [f, ...(f.then ?? [])].flatMap((g) => g.own ?? [])))
   const out = steps.flatMap((s, i): QuestStep[] => {
+    if (moved.has(s.id)) return []
     const f = found.get(s.id)
     if (f === undefined) return [s]
     // between this step and the next in order: a fraction keeps every later order as it was
     const next = steps[i + 1]?.order
     const gap = next !== undefined && next > s.order ? next - s.order : 1
     const run = [f, ...(f.then ?? [])]
+    const ids = run.map((g, k) => g.own ?? runId(s.id, k))
     return [s, ...run.map((g, k) => {
-      const id = runId(s.id, k)
-      const prev = k === 0 ? s.id : runId(s.id, k - 1)
-      const { then: _t, ...own } = g
-      const takes = k === 0 && g.takes !== undefined ? { takes: { ...g.takes, steps: [s.id, ...run.map((_, x) => runId(s.id, x))] } } : {}
+      const id = ids[k]
+      const prev = k === 0 ? s.id : ids[k - 1]
+      const { then: _t, own: ownId, ...own } = g
+      const takes = k === 0 && g.takes !== undefined ? { takes: { ...g.takes, steps: [s.id, ...ids] } } : {}
       after.set(id, { ...own, prev, ...takes })
-      return { ...afterStep(s, k === 0 ? own : { ...own, prev }, s.order + (gap * (k + 1)) / (run.length + 1)), id }
+      const order = s.order + (gap * (k + 1)) / (run.length + 1)
+      const mine = ownId === undefined ? undefined : byId.get(ownId)
+      // its own step keeps its id and text; a wordless one says the talk's last line, as a made one does (the talk rule)
+      if (mine !== undefined) return { ...mine, order, ...((mine.say ?? '').trim() === '' ? { say: g.says[g.says.length - 1] } : {}) }
+      return { ...afterStep(s, k === 0 ? own : { ...own, prev }, order), id }
     })]
   })
   return { steps: out, after }

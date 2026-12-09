@@ -401,7 +401,9 @@ test('layer 3 speaks into silence — and over it for exactly two edges', () => 
       assert.equal(SIDECAR.mobs[pageEraKey(mob)], true, `${row.page}: ${mob} is not badged out`)
     }
   }
-  assert.ok(definitive >= 2000, `only ${String(definitive)} definitive edges`)
+  // 1,801 measured 2026-12-09 (over 2,000 before): the delta's sidecar, at the wiki's Template:PageEra revision 202116, files
+  // 575 Kunark mobs as in era since the launch, so a drop whose dropper was a Kunark mob is no definitive edge any more
+  assertCorpusFloor(definitive, 1801, 'definitive edges')
 })
 
 test('THE IN-ERA DIRECTION refuses a page that merely failed to be out', () => {
@@ -455,7 +457,8 @@ test('THE CENSUS: what layer 3 costs the default era-filtered table', () => {
   const derivations = buildEraDerivations(corpus)
   const byBasis = new Map<string, number>()
   for (const d of derivations.values()) byBasis.set(d.basis, (byBasis.get(d.basis) ?? 0) + 1)
-  assert.ok((byBasis.get('drop-mob') ?? 0) >= 2000, `only ${String(byBasis.get('drop-mob'))} dropper edges`)
+  // 1,617 measured 2026-12-09 (over 2,000 before): the 575 Kunark mobs in era since the launch (the definitive edges above)
+  assertCorpusFloor(byBasis.get('drop-mob'), 1617, 'dropper edges')
   assert.ok((byBasis.get('page') ?? 0) >= 380, `only ${String(byBasis.get('page'))} page edges`)
   // component read 308 on 2026-08-13 and 279 against the 2026-09-27 top-up.
   assert.ok((byBasis.get('component') ?? 0) >= 250, `only ${String(byBasis.get('component'))} component edges`)

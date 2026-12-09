@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-08T20:18:34.484Z",
+  "scrapedAt": "2026-12-09T09:12:23.642Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -3223,27 +3223,27 @@
         {
           "name": "Legion of Cabilis",
           "up": true,
-          "amount": 1
+          "amount": 5
         },
         {
           "name": "Cabilis Residents",
           "up": true,
-          "amount": 1
+          "amount": 5
         },
         {
           "name": "Scaled Mystics",
           "up": true,
-          "amount": 1
+          "amount": 5
         },
         {
           "name": "Crusaders Of Greenmist",
           "up": true,
-          "amount": 1
+          "amount": 5
         },
         {
           "name": "Swift Tails",
           "up": true,
-          "amount": 1
+          "amount": 5
         }
       ]
     },
@@ -21271,7 +21271,7 @@
     {
       "name": "Magician Epic Quest",
       "page": "Magician Epic Quest",
-      "eraTag": "Epics",
+      "eraTag": "Kunark",
       "startZone": "Lake Rathetear",
       "giver": "Rykas",
       "classes": [

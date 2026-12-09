@@ -9,6 +9,10 @@ EverQuest Legends introduces melee Stances and magic Invocations that consume En
 
 '''NOTE:''' All Stances, Invocations, and Artes marked as being part of the Kunark expansion are based on information published or discovered prior to the expansion's release and will need updated to match in game details after launch.
 
+=== Kunark Stances and Invocations ===
+
+The books required to learn the Anchored Invocation, Bifurcation Invocation, and Weapon Affinity Stance can be bought from [[a forbidden scribe]] in [[Cabilis]].
+
 == Stances ==
 
 Except for Balanced Stance, all stances require endurance when their effect activates. This endurance cost is decreased by your [[Strategy]] skill.
@@ -684,6 +688,8 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 == Artes ==
 
 Artes are a new type of ability being added in the ''Rulers of Kunark'' expansion. Not much is known about them yet, except that they need to be unlocked and while using an Arte both your Stance and Invocation are suppressed. This section is currently based on pre-release details and will need cleaned up once the expansion launches and more in-game details can be verified.
+
+The books that start the quests for these Artes can be found at [[a forbidden scribe]] in [[Cabilis]].
 
 {| class="eoTable2 sortable"
 |+
