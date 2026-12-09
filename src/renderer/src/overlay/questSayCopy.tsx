@@ -16,7 +16,7 @@ import { COPY_NOTE_MS } from './CopyNote'
 
 /** The note after a say copy: what went on the clipboard, then whom to target. */
 export function questSayNote(ok: boolean, command: string, npc: string | undefined): string {
-  return ok ? `Copied ${command}. ${questSayTip(npc)}.` : `The clipboard refused: ${command}`
+  return ok ? `Copied ${command}${/[.!?]$/.test(command) ? '' : '.'} ${questSayTip(npc)}.` : `The clipboard refused: ${command}`
 }
 
 export interface QuestSayCopyState {
