@@ -2422,6 +2422,13 @@ Where things are
 - Data: see "Quests tab data" below. AI review: `agent/QUEST_REVIEW.md`, the `quest-review` skill.
 - Tests: `tests/quests*.test.mts` (logic), `tests/questPack*.test.mts` (data),
   `tests/questReview*.test.mts` (review), `tests/e2e/quests.e2e.mts` (wiring only).
+- LAW, held is not "in hand" (owner 2026-12-08: "It's not in my hand it's in my bank!!!!"): a node's `have` is every
+  copy owned, wherever. `questAway.ts` splits it after the states are settled (`markAway` / `markFetch` in
+  `buildQuestGraph`, never in `questState.ts`): on you = held less the stored copies of the `WhereIndex` (bank, shared
+  bank, depot, hoard, probably moved, collection). A held node not on you carries `away` (yellow "In bank", never "In
+  hand"), a ready node with such a kid carries `fetch` ("Get from bank first", yellow, Next rank 0.25), and "in hand"
+  counts only inputs on you ("2 of 3 in hand · 1 in bank"). The graph reuse compares the `where` index by identity.
+  Key rings still count as carried, and the bank slot is not known (counts per storage only).
 
 Laws
 - A player is never told a quest or a step is done when it is not. Holding a reward proves a quest

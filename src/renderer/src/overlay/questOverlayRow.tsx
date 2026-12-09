@@ -24,10 +24,13 @@ import { HoverCardLayer } from './hoverCardLayer'
 import { ICONS, RowIcon } from './zoneLootIcons'
 import { QuestSayButtons, type QuestSayCopyState } from './questSayCopy'
 import { questSayCommand, questSayTip } from '@shared/quests/questSay'
+import { GOOD_BAD_STANDARD, goodBadVar } from '@shared/goodBad'
 
 const DIM = 'rgba(255,255,255,0.5)'
 const TEXT = '#f2f2f2'
 const SHORT = '#f0b45a'
+/** held but not on you ("In bank"): the app's caution yellow, which follows the colorblind look (owner 2026-12-08) */
+const AWAY = goodBadVar('warn', GOOD_BAD_STANDARD.warn)
 /** The Done box's size, the tab's 14 less a pixel for the narrow row. */
 const BOX = 13
 
@@ -58,8 +61,8 @@ function FocusLine({ row }: { row: QuestOverlayViewRow }): JSX.Element | null {
       <b>{f.inHand === undefined ? `${f.inVerb}: ` : `${f.inVerb}, ${f.inHand}: `}</b>
       {f.inputs.length === 0 && <span style={{ color: DIM }}>nothing named</span>}
       {f.inputs.map((h, i) => (
-        <span key={`h${String(i)}`} data-testid="quest-overlay-card-input" data-done={h.done ? 'true' : undefined} style={{ color: h.done ? DIM : SHORT }}>
-          {(i > 0 ? ', ' : '') + (several ? `${h.done ? '✓' : '○'} ` : '') + h.label}
+        <span key={`h${String(i)}`} data-testid="quest-overlay-card-input" data-done={h.done ? 'true' : undefined} data-away={h.away} style={{ color: h.away !== undefined ? AWAY : h.done ? DIM : SHORT }}>
+          {(i > 0 ? ', ' : '') + (several ? `${!h.done ? '○' : h.away === undefined ? '✓' : '▲'} ` : '') + h.label}
         </span>
       ))}
       {f.tail !== undefined && <span>{` ${f.tail}`}</span>}
@@ -253,7 +256,7 @@ function RowTail({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.
         </span>
       )}
       {row.inHand !== undefined && (
-        <span data-testid="quest-overlay-in-hand" style={{ flexShrink: 0, fontSize: 9.5, fontVariantNumeric: 'tabular-nums', color: questOverlayShort({ inHand: row.inHand }) ? SHORT : m.held }}>
+        <span data-testid="quest-overlay-in-hand" style={{ flexShrink: 0, fontSize: 9.5, fontVariantNumeric: 'tabular-nums', color: row.fetch !== undefined ? AWAY : questOverlayShort({ inHand: row.inHand }) ? SHORT : m.held }}>
           {row.inHand}
         </span>
       )}
@@ -301,9 +304,16 @@ function NotInGame({ row }: { row: QuestOverlayRow }): JSX.Element | null {
   )
 }
 
-/** The ready dot: everything the step needs is in hand. */
+/** The ready dot: everything the step needs is in hand; a yellow "get from bank" when an input is held but not on you. */
 function ReadyDot({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.Element | null {
   if (row.state !== 'ready') return null
+  if (row.fetch !== undefined) {
+    return (
+      <span data-testid="quest-overlay-fetch" aria-label={row.fetch} title={row.fetch} style={{ color: AWAY, fontSize: 9, flexShrink: 0, whiteSpace: 'nowrap' }}>
+        {`▲ ${row.fetch.split(' first')[0].toLowerCase()}`}
+      </span>
+    )
+  }
   return (
     <span aria-label="ready" style={{ color: m.ready, fontSize: 9, flexShrink: 0 }}>
       ●

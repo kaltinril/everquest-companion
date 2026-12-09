@@ -3,6 +3,7 @@
 
 import type { QuestEntry } from '../types'
 import type { QuestKillSources } from './questKillSources'
+import type { QuestAway, QuestAwayPlace } from './questAway'
 import type {
   QuestCon,
   QuestDetailIndex,
@@ -79,6 +80,8 @@ export interface QuestNodeInput {
   /** "1000 platinum", "Torn Papers ×2" */
   label: string
   done: boolean
+  /** held, but not on you: where it is (questAway.ts; owner 2026-12-08, "It's not in my hand it's in my bank") */
+  away?: QuestAwayPlace
 }
 
 export interface QuestGraphNode {
@@ -192,6 +195,10 @@ export interface QuestGraphNode {
   /** a step taking two or more things: each of them, from the FULL graph (questTakes.ts); Hide complete
    *  hides a finished input, never this list */
   takes?: QuestNodeInput[]
+  /** held, but some of the copies the step needs are not on you: in the bank, the hoard, the collection (questAway.ts) */
+  away?: QuestAway
+  /** a ready step one of whose inputs is held but not on you: where to get it first ("Get from bank first") */
+  fetch?: QuestAwayPlace
 }
 
 export interface QuestGraph {

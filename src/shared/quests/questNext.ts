@@ -8,6 +8,7 @@ import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphType
 import { questItemShownName, questNodeItems } from './questItemCard'
 import { itemSourceLine } from './questText'
 import { zoneDisplay } from './questZone'
+import { questFetchWords } from './questAway'
 import type { QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
 
 export type QuestNextLabel = 'Hand in' | 'Kill' | 'Combine' | 'Talk' | 'Quest first' | 'Get' | 'Faction' | 'Coin' | 'Do'
@@ -29,6 +30,9 @@ export interface QuestNextTile {
   at?: { zone: string; loc: QuestLoc; who: string }
   /** a step with words to say: the words and whom to target (the tile's `/say` copy, questSay.ts) */
   say?: { text: string; npc?: string }
+  /** a ready step one of whose inputs is held but not on you: "Get from bank first: Block of Permafrost" (questAway.ts),
+   *  ranked after the truly ready steps and ahead of anything missing */
+  fetch?: string
 }
 
 export interface NextCtx {
@@ -105,11 +109,23 @@ function leafTiles(g: QuestGraph, ctx: NextCtx): QuestNextTile[] {
     })
 }
 
+/** "Get from bank first: Block of Permafrost": the stored inputs of a ready step, by the place it names. */
+function fetchLine(n: QuestGraphNode, g: QuestGraph, ctx: NextCtx): string {
+  const names = n.kids.flatMap((k) => {
+    const kid = g.byKey.get(k)
+    return kid?.item !== undefined && kid.away?.place === n.fetch ? [shown(ctx.items, kid.item)] : []
+  })
+  return n.fetch === undefined ? '' : `${questFetchWords(n.fetch)}${names.length === 0 ? '' : ': ' + [...new Set(names)].join(', ')}`
+}
+
 /** The tiles in rank order, at most `max` (the mockup shows 3 for a quest, 4 for a plan). */
 export function questNextSteps(g: QuestGraph, ctx: NextCtx, max = 3): QuestNextTile[] {
   const ready = g.nodes
     .filter((n) => n.state === 'ready')
-    .map((n) => npcTile(n, READY_LABEL[n.kind] ?? 'Hand in', 0, [n.verb, ctx.npcs]))
+    .map((n) => {
+      const t = npcTile(n, READY_LABEL[n.kind] ?? 'Hand in', n.fetch === undefined ? 0 : 0.25, [n.verb, ctx.npcs])
+      return n.fetch === undefined ? t : { ...t, fetch: fetchLine(n, g, ctx) }
+    })
   const quests = g.nodes
     .filter((n) => n.kind === 'quest' && n.state === 'todo' && !n.open)
     .map((n) => tile(n, 'Quest first', 0.5, [n.quest ?? '', n.item ? 'gives ' + shown(ctx.items, n.item) : 'do it first']))

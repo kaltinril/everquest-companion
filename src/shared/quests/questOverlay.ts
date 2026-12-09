@@ -26,6 +26,7 @@ import type { QuestOverlayTreeKind, QuestOverlayTreeRow } from './questOverlayTr
 import type { QuestWay } from './questWay'
 import { questFocus, questFocusInputWords, questFocusOutWords, type QuestFocus } from './questFocus'
 import { questInHand, type QuestHandOver } from './questTakes'
+import { questAwayTag } from './questAway'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
@@ -55,6 +56,9 @@ export interface QuestOverlayRow {
   short?: true
   /** "1 of 3 in hand": a step that takes several things (its verb names them) */
   inHand?: string
+  /** a ready step one of whose inputs is held but not on you: "Get from bank first: Block of Permafrost" (questAway.ts;
+   *  owner 2026-12-08, "It's not in my hand it's in my bank"), drawn yellow in place of the ready dot */
+  fetch?: string
   /** the hover card's first line, "Turn in: SoulFire (0 of 1; from: Zimel's Blades) → Reward: Blessing of
    *  Nobility" (questFocus.ts, the step panel's focus block): each input already in words */
   focus?: QuestOverlayFocus
@@ -101,7 +105,7 @@ export interface QuestOverlayFocus {
 export function questOverlayFocus(f: QuestFocus, items?: QuestItemIndex): QuestOverlayFocus {
   return {
     inVerb: f.inVerb,
-    inputs: f.inputs.map((i) => ({ label: questFocusInputWords(i), done: i.done })),
+    inputs: f.inputs.map((i) => ({ label: questFocusInputWords(i), done: i.done, ...(i.away === undefined ? {} : { away: questAwayTag(i.away) }) })),
     ...(f.inHand === '' ? {} : { inHand: f.inHand }),
     ...(f.tail === undefined ? {} : { tail: f.tail }),
     // a kill dropping two items carries each with its own count: "Miragul's Robe (1 of 1)"
@@ -180,9 +184,10 @@ function forOf(n: QuestGraphNode, g: QuestGraph): Pick<QuestOverlayRow, 'for'> {
 }
 
 /** The step's focus line in words (questFocus.ts), items by their real names. */
-function focusOf(n: QuestGraphNode, x: QuestOverlayRowsInput): QuestOverlayFocus {
+function focusOf(n: QuestGraphNode, x: QuestOverlayRowsInput): { focus: QuestOverlayFocus; fetch?: string } {
   const ctx = { byKey: x.graph.byKey, standings: x.standings, npcs: x.npcs, ...(x.details === undefined ? {} : { details: x.details }), ...(x.questName === undefined ? {} : { questName: x.questName }), ...(x.items === undefined ? {} : { items: x.items }) }
-  return questOverlayFocus(questFocus(n, ctx), x.items)
+  const f = questFocus(n, ctx)
+  return { focus: questOverlayFocus(f, x.items), ...(f.status.tone === 'fetch' && n.fetch !== undefined ? { fetch: f.status.text } : {}) }
 }
 
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
@@ -191,7 +196,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
   const inHand = questInHand(n)
-  const focus = focusOf(n, x)
+  const { focus, ...fetch } = focusOf(n, x)
   const says = questSayPhrases(n.say)
   return {
     key: n.key,
@@ -202,6 +207,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(count === '' ? {} : { count }),
     ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
     ...(inHand === '' ? {} : { inHand }),
+    ...fetch,
     focus,
     ...(npc === undefined ? {} : { npc }),
     ...(set === undefined ? {} : { set }),

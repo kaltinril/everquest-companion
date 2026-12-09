@@ -55,6 +55,11 @@ export const QuestNextTiles = memo(function QuestNextTiles({ tiles, plan, colors
             <QuestItemText text={t.text} items={t.items} />
             {t.say !== undefined && <QuestSayCommands say={t.say.text} npc={t.say.npc} />}
           </Box>
+          {t.fetch !== undefined && (
+            <Box data-testid="quest-next-fetch" sx={{ color: 'warning.main', fontSize: 12, fontWeight: 600 }}>
+              {`▲ ${t.fetch}`}
+            </Box>
+          )}
           <Box sx={dim}>
             {t.at === undefined ? (
               t.where

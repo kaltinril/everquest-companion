@@ -23,6 +23,7 @@ import { QuestItemCard } from './QuestItemText'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestRaiseFold } from './QuestRaiseFold'
 import { useQuestMarkColors } from './questMarkColors'
+import { QuestAwayTag } from './QuestAwayTag'
 import { NameLink, QuestWikiLink } from './questUi'
 
 const dim = { color: 'text.secondary' }
@@ -31,7 +32,10 @@ const LABEL = { ...dim, fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textT
 const TONE: Record<QuestFocusTone, { color: string; mark: string }> = {
   done: { color: 'success.main', mark: '✓' },
   ready: { color: 'success.light', mark: '●' },
-  blocked: { color: 'warning.main', mark: '✕' },
+  // every input held, one not on you: "Get from bank first", yellow like the input's "In bank" (owner 2026-12-08:
+  // "make it like YELLOW with IN bank or something"); a missing input reads in the error colour, so the two differ
+  fetch: { color: 'warning.main', mark: '▲' },
+  blocked: { color: 'error.light', mark: '✕' },
   unknown: { color: 'text.secondary', mark: '?' }
 }
 
@@ -59,6 +63,16 @@ function ItemName({ item, data, links }: { item: string; data: QuestTabData; lin
   )
 }
 
+/** An input's mark: a green tick on you, a yellow ▲ held but not on you (owner 2026-12-08), a ring not held. */
+function InputMark({ i }: { i: QuestFocusInput }): JSX.Element {
+  const [mark, color, label] = !i.done ? ['○', 'text.disabled', 'not yet'] : i.away !== undefined ? ['▲', 'warning.main', 'not on you'] : ['✓', 'success.main', 'in hand']
+  return (
+    <Box component="span" aria-label={label} sx={{ width: 14, flex: 'none', color }}>
+      {mark}
+    </Box>
+  )
+}
+
 /** One input: a tick (in hand) or a ring on a step that hands things over, the name large with its quiet
  *  wiki ↗ (the old "Hand over" list's door), its have / need, and where an unmet one comes from ("from:
  *  Zimel's Blades"). */
@@ -66,11 +80,7 @@ function InputRow({ i, ticked, b }: { i: QuestFocusInput; ticked: boolean; b: Pi
   const shown = i.item === undefined ? i.name : <ItemName item={i.item} data={b.data} links={b.links} />
   return (
     <Box data-testid="quest-focus-input" data-done={i.done ? 'true' : undefined} sx={{ display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
-      {ticked && (
-        <Box component="span" aria-label={i.done ? 'in hand' : 'not yet'} sx={{ width: 14, flex: 'none', color: i.done ? 'success.main' : 'text.disabled' }}>
-          {i.done ? '✓' : '○'}
-        </Box>
-      )}
+      {ticked && <InputMark i={i} />}
       <Box sx={{ minWidth: 0 }}>
         <Box component="span" sx={{ fontSize: 15, fontWeight: 600 }}>
           {shown}
@@ -78,6 +88,7 @@ function InputRow({ i, ticked, b }: { i: QuestFocusInput; ticked: boolean; b: Pi
         </Box>
         {i.item !== undefined && <QuestWikiLink page={questItemCardName(i.item, b.data.items[i.item])} what={i.item} />}
         {i.tally !== undefined && <Box component="span" sx={{ ...dim, fontSize: 12, ml: 0.75 }}>{i.tally}</Box>}
+        {i.away !== undefined && <QuestAwayTag away={i.away} />}
         {i.from !== undefined && (
           <Box data-testid="quest-focus-from" sx={{ ...dim, fontSize: 12 }}>
             {`from: ${i.from}`}
