@@ -544,6 +544,7 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   tradeskill-wish-star 14 checks, all green one at a time after merging main_community; typecheck, eslint on the
   changed files, 70 unit tests (placement, the source scans, spell rank) green.
 - 2026-12-08 17:14: owner ruling, "no more feature flag around today's date" and "we are in kunark, everything kunark
-  is now in era". The Kunark launch flag (`KUNARK_LAUNCH`, `kunarkLiveAt`, `kunarkLiveNow`, the engine's launch
-  switches) is being removed app-wide and `DATA_BUILD_ERA` moved to Kunark (the coordinator chat's helper). Every
+  is now in era". Landed 0962ad7da (the coordinator chat's helper): `kunarkLiveAt` / `kunarkLiveNow` and every "remove with
+  the flag" branch removed, caps are constants; `KUNARK_LAUNCH` and the engine's switches stay only to date
+  log lines (archived pre-launch logs); `DATA_BUILD_ERA` stays classic (unticking Kunark still hides it). Every
   row above that says "behind the Kunark flag" is now plain behavior. WORKFLOW owner rulings has the rule.
