@@ -7941,6 +7941,11 @@ test that failed before the fix.
   servers). The tab is keyed by character in `App.tsx`.
 - The renderer draws views from `shared/collections/view.ts`; the no-domain-munging lint rule rejects a
   `.filter`/`.reduce` over collection types in `features/collections/`.
+- **Auto-collect (2026-12-08, branch `collect-loot-1208`).** `... and stored it in your collections` is a loot
+  with disposition `collection`: a real drop (every drop reader keeps it), never bag loot (`skippedBags` in
+  `shared/lootDisposition.ts`; a new bag-count reader must call it). The engine's `collectionLog` module files the
+  piece by base name; `collectedItems(..., { logged })` makes it In collection at once. A new reader of owned
+  pieces goes through `useCollectedItems` / shared/owned.ts, never the loot rows.
 - Not knowable before 2026-12-08: "In collection" per item, "On pet", and every reward. The reward box
   names the chapter's achievement (`Collections: <chapter>`) and says the reward is not in the files.
 
