@@ -98,6 +98,7 @@ export function WorldControls({ filters, ...plan }: ControlsProps): JSX.Element 
         <Toggle label="Clickables" on={prefs.clicks} onClick={() => setWorldPrefs({ clicks: !prefs.clicks })} testId="world-layer-clicks" title="Mark zones an item's click ports you to (C); hover a mark for the items, a gold ring means you have one" />
         <Toggle label="Consumables" on={prefs.consumables} onClick={() => setWorldPrefs({ consumables: !prefs.consumables })} testId="world-layer-consumables" title="Mark zones a port potion or other used-up item lands you in (P); hover a mark for the items, a gold ring means you have one" />
         <Toggle label="Wish list" on={prefs.wish} onClick={() => setWorldPrefs({ wish: !prefs.wish })} testId="world-layer-wish" title="Mark zones where items on your wish list drop" />
+        <Toggle label="Voidlings" on={prefs.voidlings} onClick={() => setWorldPrefs({ voidlings: !prefs.voidlings })} testId="world-layer-voidlings" title="Mark zones where a raid voidling stands (V): seen in your log, or named on the wiki; hover a mark for when and what it opens" />
         <Toggle label="Where to level" on={prefs.level} onClick={() => setWorldPrefs({ level: !prefs.level })} testId="world-layer-level" title="Ring zones by how they suit your level" />
       </Box>
       <IconButton size="small" onClick={(e) => setAnchor(e.currentTarget)} aria-label="Map settings" title="Map settings: route and zone line colour, glow, width, type" data-testid="world-settings">

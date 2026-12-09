@@ -34,5 +34,6 @@ export const CAPTURED_MODULES: readonly string[] = [
   'questReads',
   'achievementLog',
   'npcTalk',
+  'voidlings',
   'eventFeed'
 ]

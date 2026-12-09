@@ -4,13 +4,15 @@
 // Plan quests off: where you stand), the route's stop numbers, and the optional layers' marks (a wish count
 // badge, a ring in the Where to level words, a D and a W for a druid and a wizard port, whose hover names the
 // spells, a C and a P for a clickable and a used-up item port, whose hover names the items, ringed in gold when
-// the player holds one). A zone the filters set aside is drawn faint.
+// the player holds one, and a V where a raid voidling stands, whose hover says when your log saw it and what it
+// opens). A zone the filters set aside is drawn faint.
 
 import { memo, type JSX } from 'react'
 import { zoneMark, type ZoneMark } from '@shared/worldMap/layout'
 import { PORT_CLASSES, type PortClass, type PortsHere } from '@shared/worldMap/ports'
 import { ITEM_PORT_KINDS, type ItemPortKind, type ItemPortsHere } from '@shared/worldMap/itemPorts'
 import type { ZoneDraw } from '@shared/worldMap/scene'
+import { voidlingSummary, type VoidlingSpot } from '@shared/voidlings'
 import type { WorldTheme } from './worldTheme'
 
 const f = (v: number): string => v.toFixed(1)
@@ -143,6 +145,23 @@ function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: Ct
   )
 }
 
+/** The Voidlings layer's mark: a dark violet V below the zone, its hover the spot's summary (seen when, the /loc,
+ *  what it opens, the wiki's words). Hollow when only the wiki names it. */
+function VoidlingMark({ spot, r, ctx }: { spot: VoidlingSpot; r: number; ctx: Ctx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
+  const rr = 6.5 / sk
+  const seen = spot.lastTs !== undefined
+  return (
+    <g transform={`translate(0,${f(-(r + 9 / sk))})`} data-testid="world-voidling-mark" data-seen={seen ? '1' : undefined} style={{ cursor: 'help' }}>
+      <title>{voidlingSummary(spot)}</title>
+      <circle r={rr} fill={seen ? '#4b2a6b' : ctx.theme.halo} stroke={seen ? ctx.theme.badgeStroke : '#9b6bd1'} strokeWidth={1.4 / sk} />
+      <text y={rr * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill={seen ? '#e7d6ff' : '#b58ae6'} style={{ stroke: 'none' }}>
+        V
+      </text>
+    </g>
+  )
+}
+
 function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
   const big = z.n > 0
   const r = big ? z.p.r + 4 : 5
@@ -153,6 +172,7 @@ function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
       {z.level?.best !== undefined && <Badge text={`★${String(z.level.best)}`} x={0} y={r + 18 / sk} fill={ctx.theme.best} txt="#0f1115" ctx={ctx} />}
       {z.ports !== undefined && <PortMarks ports={z.ports} r={r} ctx={ctx} />}
       {z.items !== undefined && <ItemMarks items={z.items} r={r} ctx={ctx} />}
+      {z.voidling !== undefined && <VoidlingMark spot={z.voidling} r={r} ctx={ctx} />}
       {z.wish !== undefined && z.wish.length > 0 && <Badge text={`♥${String(z.wish.length)}`} x={-(big ? z.p.r * 0.72 : 7)} y={-(big ? z.p.r * 0.72 : 7)} fill="#b39ddb" txt="#15130d" ctx={ctx} />}
     </>
   )
