@@ -602,8 +602,8 @@ export function rulesHash(detail: QuestDetail): string {
   // A say line's `gave` and `lead` (the hand-in before it and the bold lines after that, questSay.ts, 2026-12-08) are
   // display for the hand-in step, not a reading the review compares: outside it, so adding them moved no stored hash.
   const { pageRev: _p, reviewRev: _r, pageId: _i, wikiDeleted: _d, spellings: _sp, steps, ...said } = detail
-  // So are its `go`, `warn` and `giveWarn` (the travel instruction and the warnings, questSay.ts, 2026-12-08).
-  const rest = said.sayLines ? { ...said, sayLines: said.sayLines.map(({ gave: _g, lead: _l, go: _o, warn: _w, giveWarn: _gw, ...l }) => l) } : said
+  // So are its `go`, `warn`, `giveWarn` and `near` (travel, warnings, what places them; questSay.ts, 2026-12-08).
+  const rest = said.sayLines ? { ...said, sayLines: said.sayLines.map(({ gave: _g, lead: _l, go: _o, warn: _w, giveWarn: _gw, near: _n, ...l }) => l) } : said
   // A step's `factions` and `warn` are settled on the final steps whoever read them (questStepFacts.ts),
   // so they never make an override stale: outside the hash (2026-12-02; the hash of every page without them is unchanged).
   // A step's `note` is a `warn` the triage moved (questWarnTriage.ts): outside it the same way.

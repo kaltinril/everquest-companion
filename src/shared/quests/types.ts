@@ -151,6 +151,10 @@ export interface QuestSayLine {
   warn?: string[]
   /** with `gave`: the warnings after a part's heading and before the hand-in line: the hand-in step's */
   giveWarn?: string[]
+  /** what places each warning, in `warn` then `giveWarn` order ('' for none): the hand-in line it follows (or, after a
+   *  part's heading, the one it comes before), else its own paragraph (`You receive a booklet ... (NOTE: ...)`);
+   *  questPageWarns.ts reads the item or NPC it names */
+  near?: string[]
 }
 
 /** Everything the tab shows for one quest page beyond its `QuestEntry`. Every field optional. */
