@@ -88,3 +88,91 @@ export function followRedirect(title: string, redirects: ReadonlyMap<string, str
   }
   return at
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// THE ITEMS A KEY QUEST NEEDS (owner, 2026-12-08, asked "should an item like Runic Golem Core show which zone key
+// it's a piece of, using the wiki's key quests?": "if we know yes"). Read from the key quest's own page: every
+// item it LINKS (`[[Medallion of the Kunzar]]`, `{{:Trakanon's Tooth}}`) outside its Rewards section, kept only
+// when the item cache holds a page by that title, never the keys themselves. Plain words are not read: a dialogue
+// line ("return to me the Medallion of the Kunzar and Nathsar") names an item in passing, not as a piece.
+//
+// ONE PAGE, TWO KEYS. "Sebilis and Veeshan's Peak Key Quest" gives the Trakanon Idol (Old Sebilis) and the Key of
+// Veeshan (Veeshan's Peak), each under its own `== Key to Old Sebilis ==` / `== Key to Veeshan's Peak ==`
+// section. A level-2 section is that key's when its heading names exactly one of the page's keys or the zones
+// they open, else when its text does; a section that names both (the Description) or neither gives nothing,
+// so an item is a piece of a key only where the page says so ("if we know"); so does the head table before the
+// first heading, which lists every zone the walk passes. A page with one key gives it every linked item.
+
+/** One key a quest page gives: the key item and the zone it opens. */
+export interface QuestKey {
+  key: string
+  zone: string
+}
+
+const TRANSCLUDE = /\{\{\s*:([^}|]+)/g
+const HEADING2 = /^==([^=].*?)==\s*$/gm
+
+/** The pages a piece of wikitext links or transcludes (`{{:Page}}`), in page order, each once. */
+function linkedPages(text: string): string[] {
+  const at: { i: number; page: string }[] = []
+  for (const m of text.matchAll(LINK)) at.push({ i: m.index, page: m[1] })
+  for (const m of text.matchAll(TRANSCLUDE)) at.push({ i: m.index, page: m[1] })
+  const out: string[] = []
+  for (const { page: raw } of at.sort((a, b) => a.i - b.i)) {
+    const page = raw.trim().replace(/_/g, ' ')
+    if (page !== '' && !page.includes(':') && !out.includes(page)) out.push(page)
+  }
+  return out
+}
+
+/** The page's level-2 sections, the text before the first heading as heading ''. */
+function sections(text: string): { heading: string; body: string }[] {
+  const out: { heading: string; body: string }[] = []
+  let at = 0
+  let heading = ''
+  for (const m of text.matchAll(HEADING2)) {
+    out.push({ heading, body: text.slice(at, m.index) })
+    heading = m[1].trim()
+    at = m.index + m[0].length
+  }
+  out.push({ heading, body: text.slice(at) })
+  return out
+}
+
+function namesKey(text: string, k: QuestKey): boolean {
+  const plain = text.toLowerCase().replace(/_/g, ' ')
+  return plain.includes(k.key.toLowerCase()) || plain.includes(k.zone.toLowerCase())
+}
+
+/** The one key a section is about, or null when it names none or several. */
+function sectionKey(heading: string, body: string, keys: readonly QuestKey[]): QuestKey | null {
+  const byHeading = keys.filter((k) => namesKey(heading, k))
+  if (byHeading.length === 1) return byHeading[0]
+  if (byHeading.length > 1) return null
+  const byBody = keys.filter((k) => namesKey(body, k))
+  return byBody.length === 1 ? byBody[0] : null
+}
+
+/**
+ * The items a key quest page needs, per key it gives. `itemTitle` turns a linked page into the item's name, or
+ * null when it is not an item. Items keep page order; a key with none is left out.
+ */
+export function keyQuestPieces(text: string, keys: readonly QuestKey[], itemTitle: (page: string) => string | null): Map<string, string[]> {
+  const out = new Map<string, string[]>()
+  if (keys.length === 0) return out
+  const keyNames = new Set(keys.map((k) => k.key.toLowerCase()))
+  for (const s of sections(text)) {
+    if (/^rewards?$/i.test(s.heading)) continue
+    // The head table (Related Zones, Related NPCs) lists every zone the walk passes, not the key's own.
+    const k = keys.length === 1 ? keys[0] : s.heading === '' ? null : sectionKey(s.heading, s.body, keys)
+    if (k === null) continue
+    const list = out.get(k.key) ?? []
+    for (const page of linkedPages(s.body)) {
+      const item = itemTitle(page)
+      if (item === null || keyNames.has(item.toLowerCase()) || list.includes(item)) continue
+      list.push(item)
+    }
+    if (list.length > 0) out.set(k.key, list)
+  }
+  return out
+}
