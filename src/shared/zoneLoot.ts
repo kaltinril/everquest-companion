@@ -75,6 +75,10 @@ export interface ZoneLootMob {
   merchant?: boolean
   /** A con of the player's called it "a rare creature" in this zone (shared/zoneLootRare.ts): shown in Rare / Named with a "rare" tag. */
   rareSpawn?: true
+  /** The placeholders its own wiki page names (mobs.json `placeholders`): the wiki calls it a rare spawn (the Dungeon Crawl's Rares list, shared/crawlRares.ts). */
+  placeholders?: string[]
+  /** The shared spawn line's words (shared/mobSpawnNote.ts), when its page draws one. */
+  spawn?: string
   drops: ZoneLootDrop[]
 }
 
