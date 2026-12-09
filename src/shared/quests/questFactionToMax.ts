@@ -10,6 +10,11 @@
 //   no repeat  when the newest whole turn-in of the step's items to its NPC printed no faction line at all (owner
 //              2026-12-08, Shaman Epic's Tiny Gem to Bondl Felligan: +100 at 19:49, nothing at 19:58), the log says
 //              repeats may not count: no count is projected (`dryAt`), the box says the last turn-in gave none
+//   repeats    a count needs proof the turn-in repeats (owner 2026-12-08, Shaman Epic's Opaque Gem to Ooglyn, a one-time
+//              quest item: "To max True Spirit: 18 turn-ins · 18 Opaque Gem"; "our steps a bit lacking, no?"): two or
+//              more logged turn-ins of it to that NPC each with a faction hit, or the page saying it repeats for faction
+//              (`questRepeatsForFaction`: the Tiny Gem's "faction grind" note). Otherwise `once`: no count, "This turn-in
+//              gave +100 (Dec 8 20:13). No sign it repeats."
 //   items      turn-ins x each item's count on the step
 //   on the way each faction the step lowers, from its standing to where the run leaves it (floored at -2000);
 //              each other faction it raises: maxes on the Nth turn-in, or already max
@@ -18,7 +23,7 @@
 // Pure; the panel (QuestPanelMarks.tsx) hands in the rows, the hand-ins, the held counts and the prices.
 
 import { squashFactionName, questFactionName } from './questFactionNames'
-import type { QuestHandInEvidence, QuestItemNeed, QuestLogFaction } from './types'
+import type { QuestHandInEvidence, QuestItemNeed, QuestLogFaction, QuestSayLine, QuestStep } from './types'
 import { QUEST_FACTION_FLOOR, questYoursRowFor, questYoursState, type QuestYoursRow } from './questFactionYours'
 
 /** One faction the step moves, with the character's row when the export has one. */
@@ -36,7 +41,9 @@ export interface ToMaxInput {
   gives: readonly QuestItemNeed[]
   /** the faction lines of the newest logged trade of this hand-in (`questLoggedHits`); `dryAt`: a newer whole
    *  turn-in of it that printed no faction line (then `factions` may be empty, when no trade ever printed one) */
-  logged?: { ts: number; factions: readonly QuestLogFaction[]; dryAt?: number }
+  logged?: { ts: number; factions: readonly QuestLogFaction[]; dryAt?: number; hits?: number }
+  /** the page says this turn-in repeats for faction (`questRepeatsForFaction`) */
+  repeats?: boolean
 }
 
 export interface ToMaxOther {
@@ -64,6 +71,8 @@ export interface ToMaxPlan {
   /** the newest whole turn-in printed no faction line (after the hit at `loggedAt`, if any): repeats may not
    *  count, so `turnIns` and `items` are not to be shown as a count */
   dryAt?: number
+  /** no proof the turn-in repeats (REPEATS above): `turnIns` and `items` are not to be shown as a count */
+  once?: true
   turnIns: number
   /** each item handed over, times the turn-ins */
   items: QuestItemNeed[]
@@ -109,6 +118,9 @@ function raiseOf(side: ToMaxSide, logged: ToMaxInput['logged'], n: number): ToMa
   return { faction: side.faction, maxesOn: Math.max(1, Math.min(n, runs(side.row.cap - side.row.standing, per))) }
 }
 
+/** No proof the turn-in repeats (REPEATS above), spread into a plan. */
+const onceOf = (x: ToMaxInput): { once?: true } => (x.repeats === true || (x.logged?.hits ?? 0) >= 2 ? {} : { once: true })
+
 /** The logged trade's `dryAt`, spread into a plan. */
 const dryOf = (logged: ToMaxInput['logged']): { dryAt?: number } => (logged?.dryAt === undefined ? {} : { dryAt: logged.dryAt })
 
@@ -136,6 +148,7 @@ export function questFactionToMax(x: ToMaxInput): ToMaxPlan | null {
     perFrom: fromLog ? 'log' : 'page',
     ...(fromLog && x.logged !== undefined ? { loggedAt: x.logged.ts } : {}),
     ...dryOf(x.logged),
+    ...onceOf(x),
     turnIns: n,
     items: x.gives.map((g) => ({ item: g.item, count: (g.count ?? 1) * n })),
     lowers: x.lowers.map((s) => lowerOf(s, x.logged, n)),
@@ -161,10 +174,13 @@ export function questLoggedHits(
   const who = step.npc?.trim().toLowerCase() ?? ''
   const needs = stepNeeds(step.gives, countKey)
   if (who === '' || needs.size === 0) return undefined
-  const { hit, dry } = newestHitAndDry(tradesTo(handIns, who, needs, countKey), needs)
+  const trades = tradesTo(handIns, who, needs, countKey)
+  const { hit, dry } = newestHitAndDry(trades, needs)
   const dryAt = dry !== undefined && (hit === undefined || dry > hit.ts) ? dry : undefined
   if (hit === undefined) return dryAt === undefined ? undefined : { ts: dryAt, factions: [], dryAt }
-  return dryAt === undefined ? hit : { ...hit, dryAt }
+  // how many of its trades printed a faction line: two or more is the log's proof it repeats
+  const hits = [...trades.values()].filter((t) => t.factions !== undefined).length
+  return { ...hit, hits, ...(dryAt === undefined ? {} : { dryAt }) }
 }
 
 /** How many of each item (by hand-in key) the step asks for. */
@@ -272,6 +288,54 @@ export function toMaxDryNote(p: Pick<ToMaxPlan, 'per' | 'perFrom' | 'loggedAt'>,
   const per = `${p.per > 0 ? '+' : ''}${String(p.per)}`
   const before = p.perFrom === 'log' ? `The turn-in before it gave ${per}${p.loggedAt === undefined ? '' : ` (${when(p.loggedAt)})`}.` : `The page says ${per} a turn-in.`
   return `${before} No count to max is shown until a later turn-in shows a faction hit.`
+}
+
+/** No proof it repeats: "This turn-in gave +100 (Dec 8 20:13). No sign it repeats." (the page's amount before any log). */
+export function toMaxOnceLine(p: Pick<ToMaxPlan, 'per' | 'perFrom' | 'loggedAt'>, when: (ts: number) => string): string {
+  const per = `${p.per > 0 ? '+' : ''}${String(p.per)}`
+  const gave = p.perFrom === 'log' ? `This turn-in gave ${per}${p.loggedAt === undefined ? '' : ` (${when(p.loggedAt)})`}.` : `The page says this turn-in gives ${per}.`
+  return `${gave} No sign it repeats.`
+}
+
+/** Under the once line: what would bring the count. */
+export const TO_MAX_ONCE_NOTE = 'A count to max shows once your log has two turn-ins of it with a faction hit, or the page says it repeats for faction.'
+
+/** Says a turn-in repeats for faction: "faction grind", "repeat ... until it is maxed", "farm ... faction". */
+const REPEAT_FACTION_RE = /\bfaction\s+grind|\bgrind\w*\b[^.]*\bfaction|\b(?:repeat|redo|farm)\w*\b[^.]*\b(?:factions?|max\w*)\b|\bfactions?\b[^.]*\b(?:repeat|farm)\w*/i
+
+const sentences = (text: string | undefined): string[] => (text ?? '').split(/(?<=[.!?])\s+/).filter((x) => x.trim() !== '')
+
+/** The quest is marked repeatable, and its repeat step, if named, is this NPC's. */
+function markedRepeatable(q: { repeatable?: boolean; repeatStep?: { giver: string } } | undefined, npc: string): boolean {
+  return q?.repeatable === true && (q.repeatStep === undefined || q.repeatStep.giver.trim().toLowerCase() === npc)
+}
+
+/**
+ * Does the page say this turn-in repeats for faction? The quest is marked repeatable (its repeat step, if named, is this
+ * NPC's); or a sentence says it repeats for faction (REPEAT_FACTION_RE) on the step itself or a step that gets its item
+ * (the Shaman Epic's Tiny Gem: "fast track the faction grind ... for the gem turn in"), or anywhere on the page naming its
+ * NPC or the whole item ("repeat the gem quest with Bondl Felligan ... until it is maxed"). A word like "gem" alone is no
+ * name: the Opaque Gem is not the Tiny Gem.
+ */
+export function questRepeatsForFaction(
+  q: { repeatable?: boolean; repeatStep?: { giver: string } } | undefined,
+  detail: { steps?: readonly QuestStep[]; sayLines?: readonly QuestSayLine[] } | undefined,
+  step: { npc?: string; gives?: readonly QuestItemNeed[]; step?: { id: string } }
+): boolean {
+  const npc = step.npc?.trim().toLowerCase() ?? ''
+  if (markedRepeatable(q, npc)) return true
+  const items = (step.gives ?? []).map((g) => g.item.trim().toLowerCase()).filter((i) => i !== '')
+  if (items.length === 0) return false
+  const steps = detail?.steps ?? []
+  const said = (s: QuestStep): string[] => [s.text, s.note, s.warn].flatMap(sentences)
+  const near = steps.filter((s) => s.id === step.step?.id || (s.receives ?? []).some((r) => items.includes(r.trim().toLowerCase())))
+  if (near.flatMap(said).some((x) => REPEAT_FACTION_RE.test(x))) return true
+  const page = [...steps.flatMap(said), ...(detail?.sayLines ?? []).flatMap((l) => [...(l.warn ?? []), ...(l.giveWarn ?? [])].flatMap(sentences))]
+  const names = (x: string): boolean => {
+    const t = x.toLowerCase()
+    return (npc !== '' && t.includes(npc)) || items.some((i) => t.includes(i))
+  }
+  return page.some((x) => REPEAT_FACTION_RE.test(x) && names(x))
 }
 
 /** The note on where the count's per turn-in comes from. `when` words a log time ("Dec 6 20:12"). After a turn-in

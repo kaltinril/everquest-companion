@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ordinal, questFactionToMax, questLoggedHits, questToMaxSides, toMaxCostWords, toMaxDryLine, toMaxDryNote, toMaxHeadline, toMaxOnTheWay, toMaxPerNote, type ToMaxInput } from '../src/shared/quests/questFactionToMax'
+import { ordinal, questFactionToMax, questLoggedHits, questToMaxSides, toMaxCostWords, toMaxDryLine, toMaxDryNote, toMaxHeadline, toMaxOnTheWay, toMaxPerNote, toMaxOnceLine, questRepeatsForFaction, type ToMaxInput } from '../src/shared/quests/questFactionToMax'
 import { questCountKey } from '../src/shared/quests/questEvidence'
 
 const BAT: ToMaxInput = {
@@ -84,8 +84,8 @@ test("questLoggedHits: the newest trade to the step's NPC that took its item and
   ]
   const step = { npc: 'Niola Impholder', gives: [{ item: 'Bat Wing', count: 4 }] }
   // ts 6 took the whole step and printed nothing: newer than the hit, so it rides along as dryAt
-  assert.deepEqual(questLoggedHits(handIns, step, questCountKey), { ts: 3, factions: f(6), dryAt: 6 })
-  assert.deepEqual(questLoggedHits(handIns.slice(0, 4), step, questCountKey), { ts: 3, factions: f(6) })
+  assert.deepEqual(questLoggedHits(handIns, step, questCountKey), { ts: 3, factions: f(6), hits: 2, dryAt: 6 })
+  assert.deepEqual(questLoggedHits(handIns.slice(0, 4), step, questCountKey), { ts: 3, factions: f(6), hits: 2 })
   assert.equal(questLoggedHits([], step, questCountKey), undefined)
   assert.equal(questLoggedHits(handIns, { gives: step.gives }, questCountKey), undefined)
 })
@@ -123,7 +123,7 @@ const SPIRIT: ToMaxInput = { raises: [{ faction: 'True Spirit', amount: 100, row
 
 test("the owner's two Tiny Gems: the second gave no faction, so no count to max is projected", () => {
   const logged = questLoggedHits(GEMS, GEM_STEP, questCountKey)
-  assert.deepEqual(logged, { ts: AT_1949, factions: TRUESPIRIT, dryAt: AT_1958 })
+  assert.deepEqual(logged, { ts: AT_1949, factions: TRUESPIRIT, hits: 1, dryAt: AT_1958 })
   const p = questFactionToMax({ ...SPIRIT, ...(logged === undefined ? {} : { logged }) })
   assert.ok(p !== null)
   assert.equal(p.dryAt, AT_1958)
@@ -132,8 +132,9 @@ test("the owner's two Tiny Gems: the second gave no faction, so no count to max 
   assert.equal(toMaxDryLine(p, when), 'Your last turn-in (Dec 8 19:58) gave no faction: repeats may not count')
   assert.equal(toMaxDryNote(p, when), 'The turn-in before it gave +100 (Dec 8 19:49). No count to max is shown until a later turn-in shows a faction hit.')
   assert.match(toMaxPerNote(p, when), /^Your last turn-in \(Dec 8 19:58\) gave no faction: repeats may not count\. The turn-in before it gave \+100/)
-  // the first gem alone: the projection stands (19 turn-ins at +100 from 100)
-  const first = questFactionToMax({ ...SPIRIT, logged: questLoggedHits(GEMS.slice(0, 1), GEM_STEP, questCountKey) })
+  // the first gem alone, the page saying it repeats for faction (its "faction grind" note): the projection stands (19 turn-ins at +100 from 100)
+  const first = questFactionToMax({ ...SPIRIT, repeats: true, logged: questLoggedHits(GEMS.slice(0, 1), GEM_STEP, questCountKey) })
+  assert.equal(first?.once, undefined)
   assert.equal(first?.dryAt, undefined)
   assert.equal(first?.turnIns, 19)
   assert.equal(toMaxDryLine(first!, when), '')
@@ -142,8 +143,10 @@ test("the owner's two Tiny Gems: the second gave no faction, so no count to max 
 test('a later turn-in that does give faction brings the count back; a partial trade is not a dry turn-in', () => {
   const later = [...GEMS, { ts: AT_1958 + 600_000, npc: 'bondl felligan', item: 'Tiny Gem', count: 1, factions: TRUESPIRIT }]
   const back = questLoggedHits(later, GEM_STEP, questCountKey)
-  assert.deepEqual(back, { ts: AT_1958 + 600_000, factions: TRUESPIRIT })
+  assert.deepEqual(back, { ts: AT_1958 + 600_000, factions: TRUESPIRIT, hits: 2 })
+  // two logged hits are the log's proof it repeats: a count, no page word needed
   assert.equal(questFactionToMax({ ...SPIRIT, logged: back })?.turnIns, 19)
+  assert.equal(questFactionToMax({ ...SPIRIT, logged: back })?.once, undefined)
   // a step of 4 Bat Wing: a 2-wing trade with no faction line is not the whole turn-in
   const bat = { npc: 'Niola Impholder', gives: [{ item: 'Bat Wing', count: 4 }] }
   const hit = { ts: 1, npc: 'niola impholder', item: 'Bat Wing', count: 4, factions: [{ faction: 'Keepers of the Art', up: true, amount: 5 }] }
@@ -154,4 +157,40 @@ test('a later turn-in that does give faction brings the count back; a partial tr
   const p = questFactionToMax({ ...SPIRIT, logged: dryOnly })
   assert.equal(p?.perFrom, 'page')
   assert.equal(toMaxDryNote(p!, () => ''), 'The page says +100 a turn-in. No count to max is shown until a later turn-in shows a faction hit.')
+})
+
+// ---- a count needs proof the turn-in repeats (owner, 2026-12-08, Shaman Epic's Opaque Gem to Ooglyn, one hand-in of a
+// one-time quest item: "To max True Spirit: 18 turn-ins · 18 Opaque Gem"; "our steps a bit lacking, no?") ------------
+
+const OOGLYN = { npc: 'Ooglyn', gives: [{ item: 'Opaque Gem' }], step: { id: '408fc66a' } }
+const AT_2013 = new Date(2026, 11, 8, 20, 13, 0).getTime()
+
+test('one logged hit and no page word that it repeats: no count, "This turn-in gave +100 (Dec 8 20:13). No sign it repeats."', () => {
+  const logged = questLoggedHits([{ ts: AT_2013, npc: 'ooglyn', item: 'Opaque Gem', count: 1, factions: TRUESPIRIT }], OOGLYN, questCountKey)
+  assert.equal(logged?.hits, 1)
+  const p = questFactionToMax({ ...SPIRIT, gives: OOGLYN.gives, ...(logged === undefined ? {} : { logged }) })
+  assert.ok(p !== null)
+  assert.equal(p.once, true)
+  assert.equal(toMaxOnceLine(p, () => 'Dec 8 20:13'), 'This turn-in gave +100 (Dec 8 20:13). No sign it repeats.')
+  // before any turn-in, the page's amount
+  const page = questFactionToMax({ ...SPIRIT, gives: OOGLYN.gives })
+  assert.equal(toMaxOnceLine(page!, () => ''), 'The page says this turn-in gives +100. No sign it repeats.')
+  // the dry rule still wins over it (afc31e5dd): a newest turn-in with no faction stops the count either way
+  const dry = questLoggedHits([...GEMS], GEM_STEP, questCountKey)
+  assert.equal(questFactionToMax({ ...SPIRIT, repeats: true, ...(dry === undefined ? {} : { logged: dry }) })?.dryAt, AT_1958)
+})
+
+test("questRepeatsForFaction: the Shaman Epic's Tiny Gem repeats (its \"faction grind\" note, \"repeat the gem quest with Bondl\"); the Opaque Gem does not", () => {
+  const steps = [
+    { id: 'gem', order: 0, kind: 'talk' as const, text: 'Begin quest by talking to a lesser spirit', receives: ['Tiny Gem'], note: 'You can fast track the faction grind by using a gate + resurrection trick near any of the mobs that spawn the lesser spirit for the gem turn in.' },
+    { id: 'bondl', order: 1, kind: 'give' as const, text: 'Give the gem to Bondl Felligan', npc: 'Bondl Felligan', gives: [{ item: 'Tiny Gem' }] },
+    { id: 'opaque', order: 2, kind: 'talk' as const, text: 'Talk to the proper Greater Spirit', receives: ['Opaque Gem'], note: '3-4 minutes later a greater spirit will spawn.' },
+    { id: '408fc66a', order: 3, kind: 'give' as const, text: "Give the Opaque Gem to Ooglyn in Erud's Crossing", npc: 'Ooglyn', gives: [{ item: 'Opaque Gem' }] }
+  ]
+  const detail = { steps, sayLines: [{ say: 'What is lost?', giveWarn: ["If by this point you DON'T have max ally standing with True Spirit, repeat the gem quest with Bondl Felligan or do the city of mist reports until it is maxed."] }] }
+  assert.equal(questRepeatsForFaction(undefined, detail, { npc: 'Bondl Felligan', gives: [{ item: 'Tiny Gem' }], step: { id: 'bondl' } }), true)
+  assert.equal(questRepeatsForFaction(undefined, detail, OOGLYN), false, '"gem" alone names no item: the Opaque Gem is not the Tiny Gem')
+  assert.equal(questRepeatsForFaction(undefined, { steps: steps.slice(2) }, { npc: 'Bondl Felligan', gives: [{ item: 'Tiny Gem' }] }), false)
+  assert.equal(questRepeatsForFaction({ repeatable: true }, undefined, OOGLYN), true, 'a quest marked repeatable')
+  assert.equal(questRepeatsForFaction({ repeatable: true, repeatStep: { giver: 'Someone Else' } }, undefined, OOGLYN), false)
 })

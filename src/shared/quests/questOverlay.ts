@@ -86,6 +86,9 @@ export interface QuestOverlayRow {
   /** a hand-in's follow-up talk: the walkthrough's lead-in between the hand-in and the say (questSayChain.ts), shown as
    *  a visible line (questOverlayView.ts `questOverlayAfterLine`) */
   after?: string
+  /** the walkthrough's warnings for the step (questPageWarns.ts), shown as one short visible line
+   *  (questOverlayView.ts `questOverlayWarnLine`) */
+  warns?: string[]
 }
 
 /** The hover card's "Turn in → Reward" line: the verbs, each input in words with its tick, what follows them
@@ -194,11 +197,12 @@ function focusOf(n: QuestGraphNode, x: QuestOverlayRowsInput): { focus: QuestOve
 }
 
 /** The row's say lines and whom they go to, and a hand-in's follow-up lead-in (questSayChain.ts). */
-function sayOf(n: QuestGraphNode): Pick<QuestOverlayRow, 'says' | 'sayTo' | 'after'> {
+function sayOf(n: QuestGraphNode): Pick<QuestOverlayRow, 'says' | 'sayTo' | 'after' | 'warns'> {
   const says = questNodeSays(n)
   return {
     ...(says.length === 0 ? {} : { says, ...(n.npc === undefined ? {} : { sayTo: n.npc }) }),
-    ...(n.afterLead === undefined ? {} : { after: n.afterLead })
+    ...(n.afterLead === undefined ? {} : { after: n.afterLead }),
+    ...(n.pageWarns === undefined || n.pageWarns.length === 0 ? {} : { warns: n.pageWarns })
   }
 }
 
@@ -328,9 +332,16 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
   const way = readWay(v.way)
   if (way !== undefined) row.way = way
+  return withSays(row, v)
+}
+
+/** The row's say lines, a follow-up's lead-in and the walkthrough's warnings, as sent. */
+function withSays(row: QuestOverlayRow, v: Record<string, unknown>): QuestOverlayRow {
   const says = strs(v.says).filter((s) => s.trim() !== '')
   if (says.length > 0) row.says = says
   if (typeof v.after === 'string' && v.after.trim() !== '') row.after = v.after
+  const warns = strs(v.warns).filter((s) => s.trim() !== '')
+  if (warns.length > 0) row.warns = warns
   return row
 }
 

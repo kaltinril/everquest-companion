@@ -143,6 +143,14 @@ export interface QuestSayLine {
   /** with `gave`: the short bold instruction lines between the hand-in and this line, in order (`Next, wait for him to
    *  move and follow him out of the sewers. There he will stop and speak to you.`) */
   lead?: string[]
+  /** with `gave`: the first plain-prose instruction after the hand-in, its first sentences (`Follow Ooglyn. She will swim
+   *  past a ruined boat ... at location -1600, +4200. If you accidentally lose her, just go to the location.`) */
+  go?: string
+  /** the walkthrough's WARNING / NOTE / DO NOT sentences that belong to this line's step (nearest after it in page order,
+   *  or after the hand-in before it; questPageWarns.ts) */
+  warn?: string[]
+  /** with `gave`: the warnings after a part's heading and before the hand-in line: the hand-in step's */
+  giveWarn?: string[]
 }
 
 /** Everything the tab shows for one quest page beyond its `QuestEntry`. Every field optional. */

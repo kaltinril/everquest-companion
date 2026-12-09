@@ -20,6 +20,7 @@ import { FactionCareButton, useIgnoredFactions } from './QuestFactionCare'
 import { useQuestMarkColors } from './questMarkColors'
 import { QuestMarkChip } from './QuestMarkIcons'
 import { QuestToMaxBox } from './QuestToMaxBox'
+import { questRepeatsForFaction } from '@shared/quests/questFactionToMax'
 
 const dim = { color: 'text.secondary' }
 
@@ -61,6 +62,12 @@ function YoursValue({ line, marks, graph, factions }: { line: QuestMarkLine; mar
   )
 }
 
+/** The page says this step's turn-in repeats for faction (questFactionToMax.ts `questRepeatsForFaction`). */
+function repeatsOf(n: QuestGraphNode, data: QuestTabData): boolean {
+  const page = n.step?.page ?? n.own[0]
+  return questRepeatsForFaction(page === undefined ? undefined : data.byPage.get(page), page === undefined ? undefined : data.details[page], n)
+}
+
 export function QuestPanelMarks({ n, graph, evidence, data }: { n: QuestGraphNode; graph: QuestGraph; evidence: QuestEvidence; data: QuestTabData }): JSX.Element | null {
   const m = useQuestMarkColors()
   const care = useIgnoredFactions()
@@ -96,7 +103,7 @@ export function QuestPanelMarks({ n, graph, evidence, data }: { n: QuestGraphNod
           {u.words}
         </Box>
       ))}
-      <QuestToMaxBox n={n} evidence={evidence} factions={factions} />
+      <QuestToMaxBox n={n} evidence={evidence} factions={factions} repeats={repeatsOf(n, data)} />
     </Box>
   )
 }

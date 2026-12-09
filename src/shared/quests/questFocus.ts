@@ -226,6 +226,19 @@ export function questFocusBefore(n: Pick<QuestGraphNode, 'kind' | 'kids' | 'kidC
   return bring.length === 0 && n.kind === 'combine' ? first.filter(([k]) => k.item === undefined) : first
 }
 
+/**
+ * A "Before that" row for a step with no item (an order: do it first), labelled with whose step it is (owner, 2026-12-08,
+ * on the Ooglyn hand-in showing Bondl Felligan's follow-up as a bare "You can buy booze."): a talk reads as the talk
+ * ("Talk to Bondl Felligan · North Freeport"), its say lines being its own step's; another step keeps its line, with its
+ * NPC when the line does not name it.
+ */
+export function questBeforeStepWords(k: Pick<QuestGraphNode, 'kind' | 'lines' | 'npc' | 'zone'>): string {
+  const [head, line] = k.lines
+  if (k.kind === 'talk') return k.zone === undefined || k.zone === '' ? head : `${head} · ${k.zone}`
+  if (k.npc === undefined || line.toLowerCase().includes(k.npc.toLowerCase())) return line
+  return `${line} (${k.npc})`
+}
+
 /** The NPC's home zone when the step names none. */
 const zoneOf = (n: QuestGraphNode, ctx: QuestFocusCtx): string | undefined => n.zone ?? (n.npc === undefined ? undefined : ctx.npcs?.[n.npc]?.zones?.[0])
 

@@ -8,7 +8,7 @@ import type { JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { QuestGraphNode } from '@shared/quests/questGraphTypes'
 import type { QuestEvidence, QuestItemNeed } from '@shared/quests/types'
-import { questFactionToMax, questLoggedHits, questToMaxSides, toMaxCostWords, toMaxDryLine, toMaxDryNote, toMaxHeadline, toMaxOnTheWay, toMaxPerNote } from '@shared/quests/questFactionToMax'
+import { questFactionToMax, questLoggedHits, questToMaxSides, TO_MAX_ONCE_NOTE, toMaxOnceLine, toMaxCostWords, toMaxDryLine, toMaxDryNote, toMaxHeadline, toMaxOnTheWay, toMaxPerNote } from '@shared/quests/questFactionToMax'
 import { questCountKey } from '@shared/quests/questEvidence'
 import { questConWhen } from '@shared/quests/questFactionCon'
 import { CRAFTING_MODULE, type BoughtRow, type CraftingSnap } from '@shared/crafting'
@@ -49,11 +49,11 @@ function ItemLine({ need, evidence, bought }: { need: QuestItemNeed; evidence: Q
   )
 }
 
-export function QuestToMaxBox({ n, evidence, factions }: { n: QuestGraphNode; evidence: QuestEvidence; factions: FactionsData }): JSX.Element | null {
+export function QuestToMaxBox({ n, evidence, factions, repeats }: { n: QuestGraphNode; evidence: QuestEvidence; factions: FactionsData; repeats?: boolean }): JSX.Element | null {
   const crafting = useModule<CraftingSnap>(CRAFTING_MODULE)
   if (n.kind !== 'hand' || n.gives === undefined || n.gives.length === 0) return null
   const logged = questLoggedHits(evidence.handIns, n, questCountKey)
-  const plan = questFactionToMax({ ...questToMaxSides(n.factions, factions.rows), gives: n.gives, ...(logged === undefined ? {} : { logged }) })
+  const plan = questFactionToMax({ ...questToMaxSides(n.factions, factions.rows), gives: n.gives, ...(logged === undefined ? {} : { logged }), ...(repeats === true ? { repeats } : {}) })
   if (plan === null) return null
   const box = { mt: 1.25, p: 1.25, border: 1, borderColor: 'divider', borderRadius: 1, bgcolor: 'action.hover' }
   // the newest turn-in gave no faction (owner 2026-12-08): no count, the log's word instead
@@ -66,6 +66,20 @@ export function QuestToMaxBox({ n, evidence, factions }: { n: QuestGraphNode; ev
         </Typography>
         <Box sx={{ ...small, mt: 0.75, fontSize: 12 }} data-testid="quest-tomax-note" data-per-from={plan.perFrom}>
           {toMaxDryNote(plan, questConWhen)}
+        </Box>
+      </Box>
+    )
+  }
+  // no proof the turn-in repeats (owner 2026-12-08, the Opaque Gem to Ooglyn): what it gave, no count headline
+  if (plan.once === true) {
+    return (
+      <Box data-testid="quest-tomax" data-faction={plan.faction} data-once="true" sx={box}>
+        <Typography sx={small}>{plan.faction}</Typography>
+        <Typography data-testid="quest-tomax-once" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>
+          {toMaxOnceLine(plan, questConWhen)}
+        </Typography>
+        <Box sx={{ ...small, mt: 0.75, fontSize: 12 }} data-testid="quest-tomax-note" data-per-from={plan.perFrom}>
+          {TO_MAX_ONCE_NOTE}
         </Box>
       </Box>
     )

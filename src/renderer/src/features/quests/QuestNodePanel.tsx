@@ -15,7 +15,8 @@ import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { questGetSources } from '@shared/quests/questKillSources'
 import { nodeMoreText, planDots, questGateNameWords, questNodeYields, questYieldHave } from '@shared/quests/questGraphView'
-import { questFocusBefore } from '@shared/quests/questFocus'
+import { questBeforeStepWords, questFocusBefore } from '@shared/quests/questFocus'
+import { questLeadLoc } from '@shared/quests/questSayChain'
 import { questNodeHave } from '@shared/quests/questHeld'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { logFactionLine, logFactionWords } from '@shared/quests/questLogHits'
@@ -201,6 +202,20 @@ function StepSpot({ n, data }: { n: QuestGraphNode; data: QuestTabData }): JSX.E
   )
 }
 
+/** The lead-in's location as the app's loc copy (`location -1600, +4200`), when it gives one. */
+function AfterLoc({ n }: { n: QuestGraphNode }): JSX.Element | null {
+  const loc = questLeadLoc(n.afterLead)
+  if (loc === undefined) return null
+  return (
+    <Box sx={{ mt: 0.25 }}>
+      {'loc '}
+      <CopyLoc loc={questLocNumbers(loc)} {...(n.zone === undefined ? {} : { zone: n.zone })} what="the spot" testId="quest-node-after-loc">
+        {formatQuestLoc(loc)}
+      </CopyLoc>
+    </Box>
+  )
+}
+
 /** A "Before that" gate: the faction, the standing, the player's side. The export's points are an estimate before
  *  race, class, deity and illusion; a /con is the game's word (2026-12-04). */
 function GateKid({ k, standings }: { k: QuestGraphNode; standings: Readonly<Record<string, string>> }): JSX.Element {
@@ -225,7 +240,7 @@ function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: n
       </Box>
     )
   }
-  if (k.item === undefined) return <Box>{k.lines[1]}</Box>
+  if (k.item === undefined) return <Box data-testid="quest-before-step">{questBeforeStepWords(k)}</Box>
   return (
     <Box>
       <QuestItemButton name={k.item} count={count} info={data.items[k.item]} onOpen={links.onOpenItem} wiki />
@@ -443,6 +458,7 @@ function Details(b: BodyProps): JSX.Element {
           <Box component="span" data-testid="quest-node-after">
             {n.afterLead}
           </Box>
+          <AfterLoc n={n} />
         </Section>
       )}
       <SaySection n={n} />

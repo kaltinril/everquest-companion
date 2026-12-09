@@ -131,26 +131,154 @@ function keywordsOf(lines: readonly string[]): string[] {
 }
 
 interface AfterGive {
-  gave: string
+  gave?: string
   lead?: string[]
+  /** with `gave`: the first plain-prose instruction after the hand-in, its first sentences (MAX_GO_SENTENCES) */
+  go?: string
+  /** warnings that belong to this say line's step (after the hand-in, or after a heading with no hand-in) */
+  warn?: string[]
+  /** warnings after a heading and before the hand-in line: the hand-in's own */
+  giveWarn?: string[]
+  /** warnings before any heading or hand-in: the step of the say line before */
+  prevWarn?: string[]
+}
+
+/** A walkthrough instruction's first word: `Follow Ooglyn.`, `Go to the location`, `Wait for him`. */
+const GO_RE = /^(?:follow|go|head|run|swim|travel|wait|stay|return|walk|move|sit|camp)\b/i
+/** A location the walkthrough gives: `location -1600, +4200`, `loc 30, 480`. */
+const LOC_RE = /\b(?:loc(?:ation)?|at)\s*\(?\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+/i
+/** A warning sentence, bold or not: `WARNING:`, `NOTE:`, `DO NOT`, `Do NOT`, `DON'T` (as written, upper case). */
+const WARN_RE = /\bWARNING\b|\bNOTE\s*:|\bDO NOT\b|\bDo NOT\b|\bDON'T\b|\bDon'T\b/
+const MARKER_RE = /^\s*(?:WARNING|NOTE)\s*:/
+/** The most sentences of an instruction kept, and its longest; the page has the rest. */
+const MAX_GO_SENTENCES = 3
+const MAX_GO = 320
+/** The longest warning kept (a marker's sentence and the next), and the most warnings between two say lines. */
+export const MAX_WARN = 240
+const MAX_WARNS = 4
+
+/** A line of the walkthrough's own prose: not an NPC's words, not game text (an indented line), not a table or tag. */
+function proseOf(line: string): string | undefined {
+  if (/^[ \t]/.test(line) || /^\s*[|{!<]/.test(line) || spokenOf(line) !== undefined) return undefined
+  if (/^\s*Your faction standing\b/i.test(line)) return undefined
+  const text = stripMarkup(bare(line)).replace(/\s+/g, ' ').trim()
+  return text === '' ? undefined : text
+}
+
+const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?])\s+(?=[A-Z"'(])/).filter((x) => x.trim() !== '')
+
+const cut = (text: string, max: number): string => (text.length <= max ? text : text.slice(0, max - 1).trimEnd() + '…')
+
+/**
+ * A prose line's warning sentences (owner, 2026-12-08, Shaman Epic: he followed Ooglyn back to shore and left the wait spot,
+ * "again our steps are lacking important information and warnings"): a `WARNING:` or `NOTE:` sentence with the one
+ * after it; a `DO NOT` sentence, with the one before it when it is only the words (`... and then swim away. DO NOT.`).
+ */
+export function warningsOf(text: string): string[] {
+  const ss = sentencesOf(text)
+  const used = new Set<number>()
+  const out: string[] = []
+  ss.forEach((sentence, k) => {
+    if (used.has(k) || !WARN_RE.test(sentence)) return
+    let from = k
+    let to = k
+    if (MARKER_RE.test(sentence) && k + 1 < ss.length && sentence.length + ss[k + 1].length < MAX_WARN) to = k + 1
+    else if (sentence.replace(/[^A-Za-z]/g, '').length < 12 && k > 0 && !used.has(k - 1)) from = k - 1
+    for (let x = from; x <= to; x++) used.add(x)
+    // an editor's arrows or brackets around it are no part of it (`>>>>NOTE: DO NOT give ...<<<`)
+    const words = ss.slice(from, to + 1).join(' ').replace(/^[^A-Za-z]+/, '').replace(/[\s<>)]+$/, '')
+    out.push(cut(words, MAX_WARN))
+  })
+  return out
+}
+
+/** A plain-prose instruction paragraph's first sentences, when it starts with an instruction or gives a location. */
+function goOf(text: string): string | undefined {
+  const ss = sentencesOf(text)
+  if (ss.length === 0 || !(GO_RE.test(ss[0]) || LOC_RE.test(ss[0]))) return undefined
+  let out = ss[0]
+  for (const x of ss.slice(1, MAX_GO_SENTENCES)) {
+    if (WARN_RE.test(x) || out.length + x.length + 1 > MAX_GO) break
+    out += ' ' + x
+  }
+  return cut(out, MAX_GO)
+}
+
+/** The scan of the walkthrough between two say lines (`afterGive`). */
+class AfterScan {
+  gave: string | undefined
+  gavePre = false
+  lead: string[] = []
+  go: string | undefined
+  heading = false
+  readonly warn: string[] = []
+  readonly pending: string[] = []
+  readonly prevWarn: string[] = []
+  giveWarn: string[] = []
+
+  /** A heading ends the hand-in's reach: what was said after it was that hand-in's, the nearest step before. */
+  onHeading(): void {
+    if (this.gave !== undefined) this.prevWarn.push(...this.warn.splice(0))
+    this.gave = undefined
+    this.go = undefined
+    this.heading = true
+  }
+
+  onHandIn(line: string, gave: string): void {
+    this.gave = gave
+    this.lead = []
+    this.go = undefined
+    this.gavePre = /^[ \t]/.test(line)
+    if (this.pending.length > 0) this.giveWarn = this.pending.splice(0)
+  }
+
+  onLine(line: string): void {
+    const prose = proseOf(line)
+    const warns = prose === undefined ? [] : warningsOf(prose)
+    const gave = warns.length === 0 ? handIn(line) : undefined
+    if (gave !== undefined) {
+      this.onHandIn(line, gave)
+      return
+    }
+    if (this.gave !== undefined) this.warn.push(...warns)
+    else (this.heading ? this.pending : this.prevWarn).push(...warns)
+    if (this.gave === undefined || warns.length > 0) return
+    const bold = boldOf(line)
+    this.lead.push(...bold)
+    if (bold.length === 0 && this.go === undefined && !this.gavePre && prose !== undefined) this.go = goOf(prose)
+  }
+
+  result(): AfterGive {
+    const warn = [...this.pending, ...this.warn]
+    const cap = (xs: string[]): string[] => [...new Set(xs)].slice(0, MAX_WARNS)
+    const out: AfterGive = {
+      ...(warn.length === 0 ? {} : { warn: cap(warn) }),
+      ...(this.giveWarn.length === 0 ? {} : { giveWarn: cap(this.giveWarn) }),
+      ...(this.prevWarn.length === 0 ? {} : { prevWarn: cap(this.prevWarn) })
+    }
+    if (this.gave === undefined) return out
+    Object.assign(out, { gave: this.gave }, this.go === undefined ? {} : { go: this.go })
+    const lead = this.lead
+    if (!(lead.length === 0 || lead.length > MAX_LEADS || lead.some((l) => l.length > MAX_LEAD))) out.lead = lead
+    return out
+  }
 }
 
 /**
  * The hand-in between two say lines (`from` up to `to`, both exclusive): the last line that hands an item over, not an
- * NPC's own words, with no heading after it; and the bold lines after it as the lead-in, when each is short.
+ * NPC's own words, with no heading after it; and the bold lines after it as the lead-in, when each is short. Also the
+ * walkthrough's warnings between the two (`warningsOf`), each with the step it belongs to: the nearest NPC or action
+ * before it in page order (a heading starts a new part: what follows it is the next step's), and the first plain-prose
+ * instruction after a hand-in (`go`: `Follow Ooglyn. She will swim past a ruined boat ... at location -1600, +4200.`).
  */
-function afterGive(lines: readonly string[], from: number, to: number): AfterGive | undefined {
-  let gave: string | undefined
-  let lead: string[] = []
+function afterGive(lines: readonly string[], from: number, to: number): AfterGive {
+  const scan = new AfterScan()
   for (let j = from + 1; j < to; j++) {
     const line = lines[j]
-    if (HEADING_RE.test(line)) gave = undefined
-    else if (bare(line) === '' || /^\s*[|{!]/.test(line) || spokenOf(line) !== undefined) continue
-    else if (handIn(line) !== undefined) [gave, lead] = [handIn(line), []]
-    else if (gave !== undefined) lead.push(...boldOf(line))
+    if (HEADING_RE.test(line)) scan.onHeading()
+    else if (!(bare(line) === '' || /^\s*[|{!]/.test(line) || spokenOf(line) !== undefined)) scan.onLine(line)
   }
-  if (gave === undefined) return undefined
-  return lead.length === 0 || lead.length > MAX_LEADS || lead.some((l) => l.length > MAX_LEAD) ? { gave } : { gave, lead }
+  return scan.result()
 }
 
 /** A hand-in line's words: an instruction line; a longer paragraph that says "give" is the page's story. */
@@ -166,10 +294,16 @@ function boldOf(line: string): string[] {
   return said === '' ? [] : [said]
 }
 
-/** A say line with the hand-in before it, when there is one. */
+/** More warnings on a say line, each once. */
+function addWarns(line: QuestSayLine | undefined, warns: readonly string[] | undefined): void {
+  if (line !== undefined && warns !== undefined) line.warn = [...new Set([...(line.warn ?? []), ...warns])].slice(0, MAX_WARNS)
+}
+
+/** A say line with the hand-in before it and its warnings, when there are. */
 function withAfter(out: QuestSayLine, after: AfterGive | undefined): QuestSayLine {
   if (after === undefined) return out
-  return after.lead === undefined ? { ...out, gave: after.gave } : { ...out, gave: after.gave, lead: after.lead }
+  const { prevWarn: _p, ...keep } = after
+  return { ...out, ...keep }
 }
 
 /**
@@ -205,6 +339,8 @@ export function parseSayLines(wikitext: string, npcs: readonly string[], isNpc: 
     // the first say line has the page's header before it, no hand-in of the walkthrough
     const after = prev < 0 ? undefined : afterGive(lines, prev, i)
     prev = i
+    // the warnings before any heading or hand-in are the step of the line before's (the last one kept)
+    addWarns(sayLines.at(-1), after?.prevWarn)
     if (sayLines.length >= MAX_SAY_LINES) return
     const reply = replyAfter(lines, i)
     const npc = (reply ? speakerOf(reply.npc, known, isNpc) : undefined) ?? hailed(say, known)

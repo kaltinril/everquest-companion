@@ -29,6 +29,7 @@ import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpellin
 import { questStepSayChains, questStepsWithAfterGives, type QuestAfterGive } from './questSayChain'
 import { questAfterNodes, questPlaceAfters, reaches } from './questAfterGivePlace'
 import { questHailNpcs } from './questTalk'
+import { questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSayLine, QuestStep } from './types'
 
@@ -90,6 +91,8 @@ class StepTree {
     }
     this.addSayChains()
     questAfterNodes(this.afters, this.nodes, this.parented)
+    // the walkthrough's warnings and travel lead-ins on the steps they belong to (questPageWarns.ts)
+    questAddPageWarns(this.steps, this.nodes, this.sayLines)
   }
 
   /** A talk with no words, no sub-quest and no hail list: the page's say lines to its NPC (questSayChain.ts). */
