@@ -354,6 +354,8 @@ export interface QuestEvidenceInput {
   reads?: QuestEvidence['reads']
   /** the engine's `npcTalk` rows: each NPC line that answered the player's say (shared/npcTalk.ts) */
   talks?: QuestEvidence['talks']
+  /** the engine's `hails` rows: each NPC the player hailed (shared/hails.ts) */
+  hails?: QuestEvidence['hails']
 }
 
 export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
@@ -369,6 +371,7 @@ export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
     ...(x.kills === undefined ? {} : { kills: x.kills }),
     ...(x.inventory === undefined ? {} : { inventory: x.inventory }),
     ...(x.reads === undefined ? {} : { reads: x.reads }),
-    ...(x.talks === undefined ? {} : { talks: x.talks })
+    ...(x.talks === undefined ? {} : { talks: x.talks }),
+    ...(x.hails === undefined ? {} : { hails: x.hails })
   }
 }

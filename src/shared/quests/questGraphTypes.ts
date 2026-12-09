@@ -43,6 +43,11 @@ export interface QuestNodeEvidence {
   item?: string
   /** a talk (why 'talk'): what the NPC said back, its line in the log (questTalk.ts) */
   reply?: string
+  /** a hail step (the node's `hails`): the NPCs the log shows hailed, in the step's spelling; done when every one of
+   *  `talkTo` is, else "1 of 2 hailed" (questTalk.ts, owner 2026-12-08) */
+  talked?: readonly string[]
+  /** a hail step: every NPC it names */
+  talkTo?: readonly string[]
   /** a hand-in: the faction lines its trade printed (turnins.rs `factions`) */
   factions?: readonly QuestLogFaction[]
   /** a gate: the export's raw points (the word in `standing` is an estimate from them, source 'faction') */
@@ -130,6 +135,10 @@ export interface QuestGraphNode {
   /** a talk that starts sub-quests (questSubQuest.ts `startedSubQuests`): their pages; it is heard when each one's
    *  start talk is (questTalk.ts) */
   starts?: string[]
+  /** a talk with no words to say that only says to hail or talk to NPCs ("Hail Kargek Redblade and Wenden Blackhammer
+   *  in East Freeport"): every NPC it names, the step's own first; it is done once the log shows each one hailed, or
+   *  answering the player (questTalk.ts `questHailNpcs`, owner 2026-12-08) */
+  hails?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

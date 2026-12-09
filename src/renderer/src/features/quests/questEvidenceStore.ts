@@ -23,11 +23,14 @@
 //             while the kill columns stand still; a caller that does not pass the snapshot gets the last one
 //   reads     the engine's `questReads` rows, each time the log showed a read item's text (owner 2026-12-05,
 //             "sure tick it"); passed as it is, and like cons, absent keeps the last one passed
+//   talks     the engine's `npcTalk` rows (an NPC's answer to the player's say) and `hails` rows (each NPC the
+//             player hailed, owner 2026-12-08); passed as they are, absent keeps the last ones passed
 
 import type { ConsiderSnap, CountSource, LootEvent, ProgressionSnap, ProgressState, TurnInSnap } from '@shared/types'
 import type { QuestReadsSnap } from '@shared/questReads'
 import type { CraftingSnap } from '@shared/crafting'
 import type { NpcTalkSnap } from '@shared/npcTalk'
+import type { HailsSnap } from '@shared/hails'
 import type { QuestSale } from '@shared/quests/questLootLines'
 import type { QuestCon, QuestEvidence, QuestKillEvidence } from '../../../../shared/quests/types'
 import { questConsFrom } from '../../../../shared/quests/questFactionCon'
@@ -53,6 +56,8 @@ export interface QuestEvidenceInputs {
   reads?: QuestReadsSnap | null
   /** the `npcTalk` rows; undefined keeps the last ones passed */
   talks?: NpcTalkSnap | null
+  /** the `hails` rows; undefined keeps the last ones passed */
+  hails?: HailsSnap | null
   /** the progression snapshot (its credited-kill columns); undefined keeps the last one passed */
   progression?: ProgressionSnap | null
   /** the crafting module (bought and made after the export count, 2026-12-06); undefined keeps the last one passed */
@@ -109,6 +114,14 @@ function questTalksOf(rows: NpcTalkSnap | null | undefined): NpcTalkSnap | null 
   return lastTalks
 }
 
+let lastHails: HailsSnap | null = null
+
+/** The `hails` rows a window reader last passed (the item warning passes none). */
+function questHailsOf(rows: HailsSnap | null | undefined): HailsSnap | null {
+  if (rows !== undefined) lastHails = rows
+  return lastHails
+}
+
 let lastProgression: ProgressionSnap | null = null
 
 /** The newest credited kill per NPC (kept while the kill columns stand still: a clock tick copies the
@@ -159,7 +172,8 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
   const kills = questKillsOf(x.progression)
   const reads = questReadsOf(x.reads)
   const talks = questTalksOf(x.talks)
-  return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory, standingPoints, cons, kills, reads, talks], () =>
+  const hails = questHailsOf(x.hails)
+  return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory, standingPoints, cons, kills, reads, talks, hails], () =>
     buildQuestEvidence({
       held: held.held,
       heldFrom: held.heldFrom,
@@ -174,7 +188,8 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
       itemKey: questCountKey,
       ...(inventory === undefined ? {} : { inventory }),
       ...(reads === null ? {} : { reads }),
-      ...(talks === null ? {} : { talks })
+      ...(talks === null ? {} : { talks }),
+      ...(hails === null ? {} : { hails })
     })
   )
 }

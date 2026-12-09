@@ -23,6 +23,8 @@ export interface GraphEvidenceRead {
   reads: QuestEvidence['reads']
   /** the NPCs' answers to the player (`talkVerdict`), by identity */
   talks: QuestEvidence['talks']
+  /** the NPCs the player hailed (`talkVerdict`), by identity */
+  hails: QuestEvidence['hails']
   standings: QuestEvidence['standings']
   /** the raw points and the /con ring a gate reads (`gateVerdict`, 2026-12-04), by identity */
   standingPoints: QuestEvidence['standingPoints']
@@ -62,6 +64,7 @@ export function graphEvidenceRead(g: QuestGraph, ev: QuestEvidence, countKey: (n
     handIns: ev.handIns,
     reads: ev.reads,
     talks: ev.talks,
+    hails: ev.hails,
     standings: ev.standings,
     standingPoints: ev.standingPoints,
     cons: ev.cons,
@@ -92,7 +95,7 @@ function sameKill(a: QuestKillEvidence | undefined, b: QuestKillEvidence | undef
 
 /** True when `ev` agrees with what the graph read: building again from it would give the same graph. */
 export function sameGraphEvidence(read: GraphEvidenceRead, ev: QuestEvidence): boolean {
-  if (read.handIns !== ev.handIns || read.reads !== ev.reads || read.talks !== ev.talks || read.standings !== ev.standings || read.standingPoints !== ev.standingPoints || read.cons !== ev.cons) return false
+  if (read.handIns !== ev.handIns || read.reads !== ev.reads || read.talks !== ev.talks || read.hails !== ev.hails || read.standings !== ev.standings || read.standingPoints !== ev.standingPoints || read.cons !== ev.cons) return false
   if (!read.npcs.every((k, i) => sameCorpse(ev.corpses?.[k], read.corpses[i]) && sameKill(ev.kills?.[k], read.kills[i]))) return false
   return read.keys.every((k, i) => ev.held[k] === read.held[i] && ev.heldFrom?.[k] === read.from[i] && sameLoot(ev.looted[k], read.looted[i]))
 }

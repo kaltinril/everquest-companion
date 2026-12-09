@@ -2987,6 +2987,23 @@ Laws
   cascade rule keeps it to the hail). Trap: another player's quest talk with the same NPC inside your 3 s window would
   be filed as yours (none seen). Tests: `tests/questTalk.test.mts`, `tests/mergeNpcTalk.test.mts`, cargo
   `npc_talk_tests.rs`.
+- A HAIL STEP TICKS FROM THE PLAYER'S HAILS (owner 2026-12-08, "MORE CONFUSION", branch `quest-hail-talk`: Warrior
+  Epic's "Hail Kargek Redblade and Wenden Blackhammer in East Freeport" read "Not tracked from the log" with both hails
+  in his log). A talk with no words, no item and no sub-quest whose line only says to hail or talk to NPCs (HAIL_LEAD:
+  Hail / Talk to / Speak with / Greet / Meet, an "(At level 46)" before it allowed; NEEDS_WORDS: never a line saying
+  ask, say, tell, agree, about, request, answer, which wants words the page does not give) carries `hails` on its node
+  (questStepTree.ts `hailsOf`, questTalk.ts `questHailNpcs`): the step's NPC first, then each NPC of the quest (its
+  steps' and say lines' NPCs) whose whole name the line holds before NAMES_END (" in ", " who ", a comma before "who",
+  ...), the longer name first. Each NPC is heard from the engine's `hails` row (one per NPC, newest; now
+  `QuestEvidence.hails`, plumbed like `talks`, compared by identity in graph reuse, waited for by
+  `useQuestEvidenceServed`) or any `npcTalk` answer of that NPC, after the Start over, in the step's zone when both are
+  known (`zonesAgree`: zone table identity, or one name's words inside the other's). All heard: done, `why: 'talk'`,
+  evidence `{ ts, npc, talked, talkTo, reply? }`, panel "Hailed A and B (seen in your log)" ("Talked to" when the line
+  says talk). Some heard: a todo verdict with `talked`, panel "1 of 2 hailed: A (seen in your log); still to hail B,
+  or tick it yourself". A say that is only a hail ("Hail, X") also takes the `hails` row (an NPC answering in an emote,
+  `Kargek Redblade looks up from his forge and says, '...'`, is no `npcTalk` row: speaker_of wants `X says, '`); on a
+  tie the answer wins, and a Start card chip proven only by the hail says "you hailed X". Measured on the 2026-12-08
+  pack: 44 talk steps become tracked (one names two NPCs), 114 stay untracked. Tests: `tests/questTalk.test.mts`.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
   by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
   (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,

@@ -18,6 +18,8 @@
 //             experience, loot and kill line. A looted corpse ticks a kill step at once, from the loot history.
 //   reads     the served `questReads` rows: each time the log showed a read item's text, a right-click
 //             (owner 2026-12-05, "sure tick it"); a read step ticks itself from them.
+//   talks     the served `npcTalk` rows (an NPC's answer to the player's say) and `hails` rows (each NPC the
+//             player hailed): a talk step ticks itself from them (quests/questTalk.ts).
 //   standings the Factions tab's own rows (`useFactionData`: dump + log receipts), each standing
 //             number resolved to its /con rung word by `factionTier`.
 // The pure folds are shared/quests/questEvidence.ts.
@@ -29,6 +31,7 @@
 import type { ConsiderSnap, LootSnap, ProgressionSnap, TurnInSnap } from '@shared/types'
 import { QUEST_READS_MODULE, type QuestReadsSnap } from '@shared/questReads'
 import { NPC_TALK_MODULE, type NpcTalkSnap } from '@shared/npcTalk'
+import { HAILS_MODULE, type HailsSnap } from '@shared/hails'
 import type { QuestEvidence } from '../../../../shared/quests/types'
 import { useHeldModule, useModule } from '../../lib/useModule'
 import { CRAFTING_MODULE, type CraftingSnap } from '@shared/crafting'
@@ -55,8 +58,9 @@ export function useQuestEvidence(): QuestEvidence {
   const progression = useHeldModule<ProgressionSnap>('progression', KILLS_HOLD_MS)
   const reads = useModule<QuestReadsSnap>(QUEST_READS_MODULE)
   const talks = useModule<NpcTalkSnap>(NPC_TALK_MODULE)
+  const hails = useModule<HailsSnap>(HAILS_MODULE)
   const crafting = useModule<CraftingSnap>(CRAFTING_MODULE)
-  return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows, cons, progression, reads, talks, crafting })
+  return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows, cons, progression, reads, talks, hails, crafting })
 }
 
 /**
@@ -72,5 +76,6 @@ export function useQuestEvidenceServed(): boolean {
   const progression = useHeldModule<ProgressionSnap>('progression', KILLS_HOLD_MS)
   const reads = useModule<QuestReadsSnap>(QUEST_READS_MODULE)
   const talks = useModule<NpcTalkSnap>(NPC_TALK_MODULE)
-  return loot !== null && turnIns !== null && progression !== null && reads !== null && talks !== null
+  const hails = useModule<HailsSnap>(HAILS_MODULE)
+  return loot !== null && turnIns !== null && progression !== null && reads !== null && talks !== null && hails !== null
 }
