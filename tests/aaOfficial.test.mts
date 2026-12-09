@@ -270,6 +270,11 @@ test("KUNARK (2026-12-08): 26 higher tops and 10 new rows from the owner's AA wi
   assert.match(bear.text, /Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\. Requirements: Level 51\/\?\/\?\/\?\.$/)
   assert.equal(row('Distant Strike').cost, '2', 'one rank')
   assert.match(row('Distant Strike').text, / Requirements: Level 51\.$/)
+  // Radiant Cure's rank 1 panel: the game's activation line, so its refresh and timer read as an activated AA's.
+  const cure = row('Radiant Cure')
+  assert.deepEqual(aaActivation(cure.text), { refresh: '3 min', timer: 8 })
+  assert.deepEqual([cure.cost, aaRequirements(cure)?.levels[0]], ['2/?/?', 51])
+  assert.match(cure.text, /^Ability Activation ID: 153 - Refresh Time: 0:03:00 - Ability Timer\(s\): 8\. This ability, when activated, cures .* 95% chance to remove 1 detrimental effect\. Requirements: Level 51\/\?\/\?\.$/)
   // Strikethrough's ranks 1 and 2 from the window (10% at 51 for 2, 15% at 53 for 3); rank 3 unknown.
   const st = row('Strikethrough')
   assert.equal(st.cost, '2/3/?')
