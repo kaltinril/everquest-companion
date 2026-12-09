@@ -293,9 +293,10 @@ test('Shaman Epic Quest (shipped data): after the Opaque Gem, the talk with Sraf
   assert.deepEqual(questNodeSays(srafen), ['Hail, Srafen the Soaked', 'Where is here?', 'What do we wait for?', 'What about us?', 'Who else?'])
   assert.equal(srafen.afterLead, `${OOGLYN_GO} She leaves after; stay at the spot.`)
   assert.deepEqual(questLeadLoc(srafen.afterLead), { y: -1600, x: 4200 })
-  assert.deepEqual(srafen.pageWarns, [LURE, STAY])
-  assert.deepEqual(questWarnLines(srafen.pageWarns), [QUEST_WARN_LURE, LURE, STAY])
-  assert.equal(questOverlayWarnLine({ warns: srafen.pageWarns }), "⚠ Don't move: NPCs will try to lure you away (+2 more)")
+  // "Do NOT follow him." (Froham's leaving) sat on a say line the parser skipped as a repeat; never dropped since 2026-12-08
+  assert.deepEqual(srafen.pageWarns, [LURE, STAY, 'Do NOT follow him.'])
+  assert.deepEqual(questWarnLines(srafen.pageWarns), [QUEST_WARN_LURE, LURE, STAY, 'Do NOT follow him.'])
+  assert.equal(questOverlayWarnLine({ warns: srafen.pageWarns }), "⚠ Don't move: NPCs will try to lure you away (+3 more)")
   assert.deepEqual(ooglyn.pageWarns, [SHARK])
   const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit')
   assert.match(greater?.pageWarns?.[0] ?? '', /^WARNING: DO NOT say the following line until you have received the gem\./)

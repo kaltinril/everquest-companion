@@ -27,6 +27,7 @@
  */
 import type { QuestSayLine } from '../../src/shared/quests/types'
 import { stripMarkup, titleKey } from './questPage'
+import { questGiveTo } from '../../src/shared/quests/questPageWarns'
 
 /** The longest reply kept; the page has the rest. */
 export const MAX_REPLY = 140
@@ -130,17 +131,28 @@ function keywordsOf(lines: readonly string[]): string[] {
   return [...seen.values()]
 }
 
+/** A warning with what places it (`QuestSayLine.near`): its own paragraph when that says "give the X to NPC", else the
+ *  hand-in line it follows (or, after a heading, the one it comes before), else its own paragraph (`para`). */
+interface Warn {
+  w: string
+  near: string
+  para: string
+}
+
+/** A warning's `near`, its paragraph when nothing else places it. */
+const placed = (x: Warn): Warn => (x.near === '' ? { ...x, near: x.para } : x)
+
 interface AfterGive {
   gave?: string
   lead?: string[]
   /** with `gave`: the first plain-prose instruction after the hand-in, its first sentences (MAX_GO_SENTENCES) */
   go?: string
   /** warnings that belong to this say line's step (after the hand-in, or after a heading with no hand-in) */
-  warn?: string[]
-  /** warnings after a heading and before the hand-in line: the hand-in's own */
-  giveWarn?: string[]
+  warn?: Warn[]
+  /** warnings after a heading and before a hand-in line: that hand-in's own */
+  giveWarn?: Warn[]
   /** warnings before any heading or hand-in: the step of the say line before */
-  prevWarn?: string[]
+  prevWarn?: Warn[]
 }
 
 /** A walkthrough instruction's first word: `Follow Ooglyn.`, `Go to the location`, `Wait for him`. */
@@ -153,9 +165,8 @@ const MARKER_RE = /^\s*(?:WARNING|NOTE)\s*:/
 /** The most sentences of an instruction kept, and its longest; the page has the rest. */
 const MAX_GO_SENTENCES = 3
 const MAX_GO = 320
-/** The longest warning kept (a marker's sentence and the next), and the most warnings between two say lines. */
+/** The longest warning kept (a marker's sentence and the next). Every warning is kept: none is dropped for count. */
 export const MAX_WARN = 240
-const MAX_WARNS = 4
 
 /** A line of the walkthrough's own prose: not an NPC's words, not game text (an indented line), not a table or tag. */
 function proseOf(line: string): string | undefined {
@@ -211,10 +222,10 @@ class AfterScan {
   lead: string[] = []
   go: string | undefined
   heading = false
-  readonly warn: string[] = []
-  readonly pending: string[] = []
-  readonly prevWarn: string[] = []
-  giveWarn: string[] = []
+  readonly warn: Warn[] = []
+  readonly pending: Warn[] = []
+  readonly prevWarn: Warn[] = []
+  readonly giveWarn: Warn[] = []
 
   /** A heading ends the hand-in's reach: what was said after it was that hand-in's, the nearest step before. */
   onHeading(): void {
@@ -229,7 +240,17 @@ class AfterScan {
     this.lead = []
     this.go = undefined
     this.gavePre = /^[ \t]/.test(line)
-    if (this.pending.length > 0) this.giveWarn = this.pending.splice(0)
+    // every hand-in after a heading takes the warnings read since (never only the last one's: Shaman Epic, Part 7's
+    // "DO NOT give the 3 books to the Spirit Sentinel near CoM" was lost under Part 10's)
+    this.giveWarn.push(...this.pending.splice(0).map((x) => (x.near === '' ? { ...x, near: gave } : x)))
+  }
+
+  /** A paragraph's warnings, each with what places it (`Warn`). */
+  onWarns(warns: readonly string[], para: string): void {
+    const near = (questGiveTo(para) === undefined ? this.gave : para) ?? ''
+    const ws = warns.map((w) => ({ w, near, para }))
+    if (this.gave !== undefined) this.warn.push(...ws)
+    else (this.heading ? this.pending : this.prevWarn).push(...ws)
   }
 
   onLine(line: string): void {
@@ -240,8 +261,7 @@ class AfterScan {
       this.onHandIn(line, gave)
       return
     }
-    if (this.gave !== undefined) this.warn.push(...warns)
-    else (this.heading ? this.pending : this.prevWarn).push(...warns)
+    this.onWarns(warns, prose ?? '')
     if (this.gave === undefined || warns.length > 0) return
     const bold = boldOf(line)
     this.lead.push(...bold)
@@ -250,7 +270,7 @@ class AfterScan {
 
   result(): AfterGive {
     const warn = [...this.pending, ...this.warn]
-    const cap = (xs: string[]): string[] => [...new Set(xs)].slice(0, MAX_WARNS)
+    const cap = (xs: Warn[]): Warn[] => onceEach(xs.map(placed))
     const out: AfterGive = {
       ...(warn.length === 0 ? {} : { warn: cap(warn) }),
       ...(this.giveWarn.length === 0 ? {} : { giveWarn: cap(this.giveWarn) }),
@@ -294,15 +314,36 @@ function boldOf(line: string): string[] {
   return said === '' ? [] : [said]
 }
 
-/** More warnings on a say line, each once. */
-function addWarns(line: QuestSayLine | undefined, warns: readonly string[] | undefined): void {
-  if (line !== undefined && warns !== undefined) line.warn = [...new Set([...(line.warn ?? []), ...warns])].slice(0, MAX_WARNS)
+/** Warnings, each once (the first kept). */
+function onceEach(xs: readonly Warn[]): Warn[] {
+  const seen = new Set<string>()
+  return xs.filter((x) => !seen.has(x.w) && Boolean(seen.add(x.w)))
 }
 
-/** A say line with the hand-in before it and its warnings, when there are. */
+/** Each kept say line's warnings with what places them, until `finishWarns` writes them onto the line. */
+type WarnsOf = Map<QuestSayLine, { warn: Warn[]; give: Warn[] }>
+
+/** More warnings on a say line, each once. */
+function addWarns(all: WarnsOf, line: QuestSayLine | undefined, warn: readonly Warn[] | undefined, give: readonly Warn[] = []): void {
+  if (line === undefined || (warn === undefined && give.length === 0)) return
+  const had = all.get(line) ?? { warn: [], give: [] }
+  all.set(line, { warn: onceEach([...had.warn, ...(warn ?? [])]), give: onceEach([...had.give, ...give]) })
+}
+
+/** The say lines' `warn`, `giveWarn` and `near` (what places each, in that order; omitted when nothing does). */
+function finishWarns(all: WarnsOf): void {
+  for (const [line, { warn, give }] of all) {
+    if (warn.length > 0) line.warn = warn.map((x) => x.w)
+    if (give.length > 0) line.giveWarn = give.map((x) => x.w)
+    const near = [...warn, ...give].map((x) => x.near)
+    if (near.some((x) => x !== '')) line.near = near
+  }
+}
+
+/** A say line with the hand-in before it, when there is one (its warnings go through `addWarns`). */
 function withAfter(out: QuestSayLine, after: AfterGive | undefined): QuestSayLine {
   if (after === undefined) return out
-  const { prevWarn: _p, ...keep } = after
+  const { prevWarn: _p, warn: _w, giveWarn: _g, ...keep } = after
   return { ...out, ...keep }
 }
 
@@ -322,6 +363,26 @@ function speakerOf(lead: string, known: ReadonlyMap<string, string>, isNpc: (nam
   return undefined
 }
 
+interface SayCtx {
+  known: ReadonlyMap<string, string>
+  isNpc: (name: string) => boolean
+  seen: Set<string>
+}
+
+/** Say line `i` with its NPC and reply, or none when the same words were kept already (`seen`). */
+function newSayLine(lines: readonly string[], i: number, say: string, c: SayCtx): QuestSayLine | undefined {
+  const reply = replyAfter(lines, i)
+  const npc = (reply ? speakerOf(reply.npc, c.known, c.isNpc) : undefined) ?? hailed(say, c.known)
+  // The same words again are a new line only when another NPC answers them.
+  const key = `${npc ?? ''}\n${say}`.toLowerCase()
+  const plain = `\n${say}`.toLowerCase()
+  if (c.seen.has(key) || (reply === undefined && c.seen.has(plain))) return undefined
+  c.seen.add(key).add(plain)
+  const out: QuestSayLine = npc === undefined ? { say } : { npc, say }
+  if (reply) out.reply = shortReply(reply.text)
+  return out
+}
+
 /**
  * The page's say lines, in page order, each once. `npcs` are the names the page's header gives
  * (giver, related NPCs) and `isNpc` knows the mob pages: a speaker or a greeted name is kept only
@@ -331,6 +392,7 @@ export function parseSayLines(wikitext: string, npcs: readonly string[], isNpc: 
   const known = new Map(npcs.map((n) => [titleKey(n), n]))
   const lines = wikitext.replace(/\r\n/g, '\n').split('\n')
   const sayLines: QuestSayLine[] = []
+  const warns: WarnsOf = new Map()
   const seen = new Set<string>()
   let prev = -1
   lines.forEach((line, i) => {
@@ -340,18 +402,12 @@ export function parseSayLines(wikitext: string, npcs: readonly string[], isNpc: 
     const after = prev < 0 ? undefined : afterGive(lines, prev, i)
     prev = i
     // the warnings before any heading or hand-in are the step of the line before's (the last one kept)
-    addWarns(sayLines.at(-1), after?.prevWarn)
-    if (sayLines.length >= MAX_SAY_LINES) return
-    const reply = replyAfter(lines, i)
-    const npc = (reply ? speakerOf(reply.npc, known, isNpc) : undefined) ?? hailed(say, known)
-    // The same words again are a new line only when another NPC answers them.
-    const key = `${npc ?? ''}\n${say}`.toLowerCase()
-    const plain = `\n${say}`.toLowerCase()
-    if (seen.has(key) || (reply === undefined && seen.has(plain))) return
-    seen.add(key).add(plain)
-    const out: QuestSayLine = npc === undefined ? { say } : { npc, say }
-    if (reply) out.reply = shortReply(reply.text)
-    sayLines.push(withAfter(out, after))
+    addWarns(warns, sayLines.at(-1), after?.prevWarn)
+    const out = sayLines.length >= MAX_SAY_LINES ? undefined : newSayLine(lines, i, say, { known, isNpc, seen })
+    if (out !== undefined) sayLines.push(withAfter(out, after))
+    // a line not kept (the cap, the same words again) leaves its warnings on the line before: never dropped
+    addWarns(warns, sayLines.at(-1), after?.warn, after?.giveWarn)
   })
+  finishWarns(warns)
   return { sayLines, keywords: keywordsOf(lines) }
 }
