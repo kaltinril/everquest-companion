@@ -22,6 +22,8 @@ export interface ZoneKey {
   key: string
   quests: ZoneKeyQuest[]
   soldBy: ZoneKeySeller[]
+  /** the items its key quests link as needed for this key (shared/zoneKeysParse.ts `keyQuestPieces`), page order */
+  pieces: string[]
 }
 
 export interface ZoneKeysFile {
@@ -29,6 +31,29 @@ export interface ZoneKeysFile {
 }
 
 const BY_STEM: ReadonlyMap<string, ZoneKey> = new Map((DATA as ZoneKeysFile).keys.map((k) => [k.stem, k]))
+
+const BY_PIECE: ReadonlyMap<string, ZoneKey[]> = (() => {
+  const m = new Map<string, ZoneKey[]>()
+  for (const k of (DATA as ZoneKeysFile).keys) {
+    for (const p of k.pieces) {
+      const at = p.toLowerCase()
+      const list = m.get(at) ?? []
+      if (!list.includes(k)) list.push(k)
+      m.set(at, list)
+    }
+  }
+  return m
+})()
+
+/**
+ * The zone keys an item is a piece of, as the wiki's key quests state (owner, 2026-12-08: "if we know yes"):
+ * Medallion of the Kunzar is a piece of the Trakanon Idol, which opens Old Sebilis. Case-insensitive; empty when
+ * no key quest links the item.
+ */
+export function keyPiecesOf(item: string | null | undefined): readonly ZoneKey[] {
+  if (item == null) return []
+  return BY_PIECE.get(item.toLowerCase()) ?? []
+}
 
 /** The key a zone needs, by its map stem, or null when the wiki states none. */
 export function zoneKeyFor(stem: string | null | undefined): ZoneKey | null {

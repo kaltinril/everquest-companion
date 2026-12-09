@@ -177,3 +177,23 @@ export function rankReach({ data, ranks, classes, charLevel }: RankReachQuery): 
   }
   return out.sort((a, b) => a.castNowMotes - b.castNowMotes || b.statedLevel - a.statedLevel || a.name.localeCompare(b.name))
 }
+
+/**
+ * A SCROLL ABOVE YOUR LEVEL THAT RANKS MAKE USABLE, for the app's spell vendor listings (owner, 2026-12-08,
+ * Q49, asked whether a vendor listing should mark a level 60 spell "usable at 55 at +10": "on our tool sure, on
+ * the wiki? no"). The lowest rank within today's cap at which a scroll stated at `statedLevel`, bought fresh
+ * (rank 0), is usable at `charLevel`; null when it is not above the level or no rank reaches it. The rule is
+ * `effectiveSpellLevel`'s, not restated: 2 ranks a level, at most 5.
+ */
+export function rankToUseAt(statedLevel: number, charLevel: number, topRank: number = SPELL_RANK_CAP): number | null {
+  if (!(charLevel >= 1) || !(statedLevel > charLevel)) return null
+  for (let r = 1; r <= topRank; r++) if (effectiveSpellLevel(statedLevel, r) <= charLevel) return r
+  return null
+}
+
+/** `rankToUseAt` as a vendor listing prints it: `usable at 55 at +10`; null when there is no mark. Never wiki text. */
+export function usableAtRankWords(statedLevel: number | null | undefined, charLevel: number | null | undefined): string | null {
+  if (statedLevel == null || charLevel == null) return null
+  const rank = rankToUseAt(statedLevel, charLevel)
+  return rank === null ? null : `usable at ${String(charLevel)} at +${String(rank)}`
+}

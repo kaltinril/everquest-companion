@@ -10,7 +10,11 @@
           "catalog": true
         }
       ],
-      "soldBy": []
+      "soldBy": [],
+      "pieces": [
+        "Xalgozian Fang",
+        "Jade Chokidai Prod"
+      ]
     },
     {
       "zone": "Old Sebilis",
@@ -22,7 +26,11 @@
           "catalog": true
         }
       ],
-      "soldBy": []
+      "soldBy": [],
+      "pieces": [
+        "Medallion of the Kunzar",
+        "Medallion of the Nathsar"
+      ]
     },
     {
       "zone": "The Hole",
@@ -34,7 +42,8 @@
           "merchant": "Rallia Hapera",
           "zone": "Paineel"
         }
-      ]
+      ],
+      "pieces": []
     },
     {
       "zone": "Veeshan's Peak",
@@ -46,7 +55,14 @@
           "catalog": true
         }
       ],
-      "soldBy": []
+      "soldBy": [],
+      "pieces": [
+        "Trakanon's Tooth",
+        "Medallion of the Jarsath",
+        "Medallion of the Obulus",
+        "Medallion of the Kylong",
+        "Piece of a medallion"
+      ]
     }
   ]
 }
