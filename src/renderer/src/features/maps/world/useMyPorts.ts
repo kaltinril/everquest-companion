@@ -9,6 +9,8 @@ import type { ZonePort } from '@shared/zoneTravel'
 import type { SpellbookSnapshot } from '@shared/outputs/spellbook'
 import type { WorldNet } from '@shared/worldMap/net'
 import { classesPlayed, myPorts, type MyPorts } from '@shared/worldMap/routePorts'
+import { bookWithScribed, OWNED_LOG_MODULE, type OwnedLogSnap } from '@shared/ownedLog'
+import { useModule } from '../../../lib/useModule'
 import { useComboSnap } from '../../profiles/ClassComboData'
 import type { WorldBind } from './useWorldData'
 
@@ -26,12 +28,16 @@ export function useMyPorts(on: boolean, x: { rows: readonly ZonePort[] | undefin
       live = false
     }
   }, [on])
+  // A spell the log saw scribed after the dump is in the book too (shared/ownedLog.ts; the dump stays the authority
+  // when newer). No dump: the classes played answer, as before.
+  const scribed = useModule<OwnedLogSnap>(OWNED_LOG_MODULE)
+  const bookNow = useMemo(() => (book === undefined ? undefined : bookWithScribed(book, scribed)), [book, scribed])
   const intervals = useComboSnap().intervals
   const classes = useMemo(() => classesPlayed(intervals), [intervals])
   const { rows, net, owned, level } = x
   const bindZone = x.bind === null ? undefined : x.bind.zone
   return useMemo(() => {
-    if (!on || rows === undefined || book === undefined) return undefined
-    return myPorts(rows, { book, classes, level, owned, open: (z) => net.byId.has(z), bind: bindZone === undefined ? null : { zone: bindZone } })
-  }, [on, rows, book, classes, level, owned, net, bindZone])
+    if (!on || rows === undefined || bookNow === undefined) return undefined
+    return myPorts(rows, { book: bookNow, classes, level, owned, open: (z) => net.byId.has(z), bind: bindZone === undefined ? null : { zone: bindZone } })
+  }, [on, rows, bookNow, classes, level, owned, net, bindZone])
 }

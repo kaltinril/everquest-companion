@@ -164,6 +164,8 @@ export interface OwnershipRow {
   tier?: number
   /** a `collection` row only: the time of the older export whose `tier` this is (shared/collections/tierSeen.ts) */
   tierSeenAt?: string
+  /** a `collection` row only: the log said this +N when the piece went in (`collectionLog`), newer than any export; `tierSeenAt` is then the log line's time */
+  tierFromLog?: true
   /** how many copies this row states (a Count of 0 or nonsense is 1; a keyring row is 1) */
   count: number
   /** the section the row was read under (`Location` for the primary item table) */

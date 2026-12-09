@@ -4217,6 +4217,34 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
   tasks after serving. TRAP: the long tasks miss the old stall (68 ms in both builds): it was many
   tasks under 50 ms each (one walk per progress push), so read the CPU counters for that kind.
 
+## The log between exports: `ownedLog` and the collection merge (2026-12-08, branch `log-readers-1208`; requirements collections.md, spell-sets.md, owned-items.md)
+
+- Owner: "analyze all the stuff from my log, anything else we need to address?" The audit of his 2026-12-08 log found
+  one misparse and three line families with no reader.
+- LINE: `You looted a Jaundiced Bone Vambraces from a necrosis scarab's corpse and merged it in your collections to
+  create a Jaundiced Bone Vambraces +1` (Auto-collect into a piece the book already holds; the `+1` copy merges to `+2`
+  the same way). `loot_combine` group 4 (` and merged it in your collections`) makes it a `collection` loot from the
+  corpse with `created`; `collection_log.rs` files the created tier. Trap: without the group the lazy source ran to
+  ` to create`, so the source was "<corpse> and merged it in your collections" and the disposition `combined`. 4 lines
+  in the owner's live log, 0 in his archives. Archive re-read epoch 3.
+- The log's +N for a collected piece wins only when newer than the export that last named it (`collections/view.ts
+  tierOf`); it rides as `tierFromLog` on the collection row, held copy and carry row, and the hover says "from your log".
+- Engine module `ownedLog` (`owned_log.rs`, Unknown lines only, anchored at the message):
+  - `You have finished scribing X.` / `You already have scribed the Spell: X in your book.` -> `scribed` (one per spell,
+    latest). `Beginning to scribe X...` is NOT read: a scribe can fail; `finished` follows within seconds.
+  - `<item> has been added to your key ring.` -> `keyRing` (one per item, latest). Zone keys (`A Stone Key`, `Trakanon
+    Idol`) go to a key ring the export files outside the held Equipment ring, so the per-storage `keyring` count and the
+    payload row are the log's word only.
+  - `You have deposited N X to your personal depot.` / `You have taken N X from your personal depot.` -> `depot`, every
+    move kept (signed `n`; 837 deposits in the owner's archives, small).
+- LAW, the same for all three readers (`shared/ownedLog.ts`): a line counts only when newer than the export it would
+  change: the spellbook dump's mtime (`bookWithScribed`, World map ports), the payload's `loadedAt` (`withLoggedKeys`,
+  gearData), each storage's own `at` (`withLoggedStorages`, ownedProgress -> the "Where:" hovers). Depot and key ring
+  lines are MOVES: held totals never change for them. The suggested set's known-spells mark takes every scribe line
+  (it reads no dump).
+- Not moved: the Spellbook corpus and Gaps have no per-spell owned mark today; the Maps "you hold it" reads held totals,
+  which a key ring move does not change.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`
