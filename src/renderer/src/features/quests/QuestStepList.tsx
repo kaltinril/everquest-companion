@@ -29,7 +29,7 @@ import { QuestSayCommands } from './QuestSayCommands'
 import { zoneBandFor } from './questPlaces'
 import { PlanDotRow } from './QuestStepsParts'
 import { QUEST_GUIDE_FOCUS_SX, useQuestGuideRing } from './questGuideFocus'
-import { bandText } from './questUi'
+import { bandText, ZoneNameLink } from './questUi'
 
 export interface QuestStepListProps {
   graph: QuestGraph
@@ -147,7 +147,7 @@ function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: ListCtx }): JSX.Ele
   return (
     <Box sx={{ mb: 1.5 }} data-testid="quest-zone-group" data-zone={group.zone ?? ''}>
       <Box sx={{ borderLeft: 3, borderColor: group.zone === undefined ? c.noZone : zoneTint(c, group.zone), px: 1, py: '2px', mb: 0.5 }}>
-        <b>{group.zone ?? 'No fixed zone'}</b>{' '}
+        <b>{group.zone === undefined ? 'No fixed zone' : <ZoneNameLink zone={group.zone} />}</b>{' '}
         <Box component="span" sx={{ color: 'text.secondary', fontSize: 12 }}>
           {group.open} to do of {group.total}
           {band !== '' && ` · ${band}`}

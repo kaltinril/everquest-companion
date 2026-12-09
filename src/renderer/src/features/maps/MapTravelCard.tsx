@@ -12,12 +12,15 @@
 // The first version drew one row per SPELL, and the owner read two rows that differed only by
 // which wizard spell (2026-09-12): *"if there is a SOLO and GROUP port and alternate class, combine
 // them to 1 line ... the point is to show the top 2-3 closest zones that you can port into"*. The
-// unit of the answer is the zone you land in; the spells are how, and they fold into chips on the
-// line - `[WIZ 20 29] [DRU 19 29]` - with every level still a click through to its spell. The
-// fold itself is `zoneTravel.landings`, because a renderer never groups a domain collection.
+// unit of the answer is the zone you land in; the spells are how, and they fold onto the line, with
+// every level still a click through to its spell. The fold itself is `zoneTravel.landings`, because
+// a renderer never groups a domain collection.
 //
-// The walk after landing is spelled out with every zone a link to its map, and past one hop names
-// the zones passed through, because that IS the route and the reader is about to take it.
+// THE ROW READS AS THE TRIP (owner, 2026-12-08, of `[WIZ 19 28 37] [DRU 17 25 32] lands in ...`:
+// *"can we make this better"*): "Port to Toxxulia Forest (Wizard L19/28/37, Druid L17/25/32) → walk
+// to Erudin → translocator to Erud's Crossing". The numbers are the port spells' caster levels; the
+// rows are ranked for the character (what he takes alone first) and marked with what they need.
+// The row is `TravelRoutes.RouteRow`, shared with the Quests tab's zone hover card.
 //
 // ── A LINK HAS TO LOOK LIKE ONE ───────────────────────────────────────────────────────────────
 //
@@ -54,24 +57,20 @@
 // states no levels draws NO card at all rather than a row of blanks (as a row: the space, hidden).
 
 import { useState, type JSX } from 'react'
-import { Box, Chip, IconButton, Link, Paper, Stack, Typography } from '@mui/material'
+import { Box, Chip, IconButton, Paper, Stack, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { MAX_HOPS, type Landing, type ZonePort } from '@shared/zoneTravel'
+import { MAX_HOPS } from '@shared/zoneTravel'
 import type { ZoneLevelBand } from '@shared/zoneLevels'
 import type { ZoneTravel } from './useZoneTravel'
 import { loadTravelOpen, saveTravelOpen } from './useMapData'
-// The two hover-and-drill seams the rest of the app already uses for these nouns. `SpellTooltip`
-// carries its own click-through to the spell page (lib/spellLink.tsx publishes the opener
-// app-wide), and `KnownItemTooltip` is the same card every other item name in the app opens.
-import { SpellTooltip } from '../../lib/SpellCard'
-import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
+// The row itself (the route chain, its levels, items and need) is shared with the Quests tab's zone
+// hover card (owner, 2026-12-08), so both read the same.
+import { RouteRow, TINY, ZoneLink, useRankedLandings, type OpenItem } from './TravelRoutes'
 import { EraWarning } from '../../components/EraWarning'
 import { currentEraLabel } from '@shared/eraScope'
 import { zoneKeyFor } from '@shared/zoneKeys'
 import { ZoneKeyLine } from './ZoneKeyLine'
-
-const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
 
 /** The row's head: one line, never wrapped, so its height is known before any fact is. */
 const HEAD_H = '1.5rem'
@@ -98,206 +97,6 @@ function LevelLine({ band }: { band: ZoneLevelBand | null }): JSX.Element | null
   )
 }
 
-/**
- * A zone name that opens that zone's map (owner, 2026-09-12: *"i should be able to click on the
- * name of the 'lands in' portal to jump to the map for that"*). Inert text when the card was
- * mounted without an opener, the `onOpenLoot` rule: no control rather than a dead one.
- */
-function ZoneLink({ zone, name, onPick }: { zone: string; name: string; onPick?: (zone: string) => void }): JSX.Element {
-  if (onPick === undefined) return <>{name}</>
-  return (
-    <Link
-      component="button"
-      variant="caption"
-      underline="none"
-      data-testid="map-travel-zone"
-      title={`Open the ${name} map`}
-      onClick={() => {
-        onPick(zone)
-      }}
-      sx={{
-        verticalAlign: 'baseline',
-        color: 'primary.main',
-        textDecoration: 'underline dotted',
-        textUnderlineOffset: 2,
-        '&:hover': { textDecoration: 'underline solid' }
-      }}
-    >
-      {name}
-    </Link>
-  )
-}
-
-/** The walk as one string, for the row's hover - `Walk` below draws it with the zones as links. */
-function walkText(landing: Landing): string {
-  const { path } = landing
-  if (path.length === 0) return 'lands here'
-  const kinds = new Set(path.map((p) => p.kind))
-  const how = kinds.size === 1 && kinds.has('walk') ? 'on foot' : 'on foot and by translocator'
-  const via = path.slice(0, -1).map((p) => p.name)
-  const end = path[path.length - 1].name
-  return via.length === 0
-    ? `lands in ${landing.zoneName}, then ${how} to ${end}`
-    : `lands in ${landing.zoneName}, then ${how} via ${via.join(', ')} to ${end}`
-}
-
-/** The walk after landing, with every zone named a link to its map. */
-function Walk({ landing, onPick }: { landing: Landing; onPick?: (zone: string) => void }): JSX.Element {
-  const { path } = landing
-  if (path.length === 0) return <>lands here</>
-  const kinds = new Set(path.map((p) => p.kind))
-  const how = kinds.size === 1 && kinds.has('walk') ? 'on foot' : 'on foot and by translocator'
-  const via = path.slice(0, -1)
-  const end = path[path.length - 1]
-  return (
-    <>
-      {'lands in '}
-      <ZoneLink zone={landing.zone} name={landing.zoneName} onPick={onPick} />
-      {`, then ${how} `}
-      {via.length > 0 && (
-        <>
-          {'via '}
-          {via.map((step, i) => (
-            <span key={step.zone}>
-              {i > 0 && ', '}
-              <ZoneLink zone={step.zone} name={step.name} onPick={onPick} />
-            </span>
-          ))}
-          {' '}
-        </>
-      )}
-      {'to '}
-      <ZoneLink zone={end.zone} name={end.name} onPick={onPick} />
-    </>
-  )
-}
-
-/**
- * `[WIZ 20 29]` — one class's casts into this zone, cheapest first, every level a click through
- * to its spell. Nothing at all when the class has no cast here.
- */
-function CasterChip({ label, ports }: { label: string; ports: readonly ZonePort[] }): JSX.Element | null {
-  if (ports.length === 0) return null
-  return (
-    <Chip
-      size="small"
-      variant="outlined"
-      data-testid="map-travel-caster"
-      title={ports.map((p) => `${p.spell} (${String(p.level ?? '?')})`).join(', ')}
-      sx={TINY}
-      label={
-        <>
-          {label}
-          {ports.map((p) => (
-            <SpellTooltip key={p.spell} name={p.spell}>
-              <Box component="span" sx={{ ml: 0.5, fontVariantNumeric: 'tabular-nums' }}>
-                {p.level ?? '?'}
-              </Box>
-            </SpellTooltip>
-          ))}
-        </>
-      }
-    />
-  )
-}
-
-/** Open one item's page - the app's loot deep link. Absent, the names are hover-only text. */
-type OpenItem = (name: string) => void
-
-/**
- * `[item]` — the clicks that land here, each name a card AND A CLICK THROUGH (owner, 2026-09-12:
- * *"looks like i can't click the items to see more info on this item that allows me to port"*).
- * The card was hover-only; the name now opens the item on the Loot tab the way the drops card's
- * rows do, drawn as the same dotted link `ZoneLink` uses beside it.
- */
-function ItemChip({ ports, onOpenItem }: { ports: readonly ZonePort[]; onOpenItem?: OpenItem }): JSX.Element | null {
-  if (ports.length === 0) return null
-  return (
-    <Chip
-      size="small"
-      variant="outlined"
-      data-testid="map-travel-items"
-      title={ports.map((p) => p.item ?? p.spell).join(', ')}
-      sx={TINY}
-      label={
-        <>
-          {ports.length === 1 ? 'item' : `items ${String(ports.length)}`}
-          {ports.map((p) => (
-            <ItemName key={p.item ?? p.spell} name={p.item ?? p.spell} onOpenItem={onOpenItem} />
-          ))}
-        </>
-      }
-    />
-  )
-}
-
-/**
- * The item's name inside the chip, under its card: a link when the view can open items, plain
- * text otherwise. The tooltip wraps the Box/Link HERE rather than wrapping this component: MUI's
- * Tooltip clones its child with a ref and the hover handlers, and a plain function component in
- * that seat dropped both, so the card never opened over a map item and React warned on every
- * render (errors.log, 2026-09-13 on). The link carries no `title` for the same reason: the card
- * is the hover text, and MUI refuses a child that brings its own.
- */
-function ItemName({ name, onOpenItem }: { name: string; onOpenItem?: OpenItem }): JSX.Element {
-  if (onOpenItem === undefined) {
-    return (
-      <KnownItemTooltip name={name} clickThrough>
-        <Box component="span" sx={{ ml: 0.5, textDecoration: 'underline dotted', textUnderlineOffset: 2 }}>
-          {name}
-        </Box>
-      </KnownItemTooltip>
-    )
-  }
-  return (
-    <KnownItemTooltip name={name} clickThrough>
-      <Link
-        component="button"
-        variant="caption"
-        underline="none"
-        data-testid="map-travel-item"
-        onClick={() => {
-          onOpenItem(name)
-        }}
-        sx={{
-          ml: 0.5,
-          verticalAlign: 'baseline',
-          color: 'primary.main',
-          textDecoration: 'underline dotted',
-          textUnderlineOffset: 2,
-          '&:hover': { textDecoration: 'underline solid' }
-        }}
-      >
-        {name}
-      </Link>
-    </KnownItemTooltip>
-  )
-}
-
-/** One zone you can land in: who casts you there, and the walk after. */
-function LandingRow({
-  landing,
-  onPick,
-  onOpenItem
-}: {
-  landing: Landing
-  onPick?: (zone: string) => void
-  onOpenItem?: OpenItem
-}): JSX.Element {
-  return (
-    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }} data-testid="map-travel-landing" data-hops={landing.path.length}>
-      <CasterChip label="WIZ" ports={landing.wizard} />
-      <CasterChip label="DRU" ports={landing.druid} />
-      {/* Where it lands comes before the items and never shrinks: twelve item names once pushed
-          "lands in Misty Thicket" off the card's right edge (owner, 2026-11-17). */}
-      <Typography variant="caption" component="span" noWrap sx={{ color: 'text.secondary', flexShrink: 0 }} title={walkText(landing)}>
-        <Walk landing={landing} onPick={onPick} />
-      </Typography>
-      <ItemChip ports={landing.items} onOpenItem={onOpenItem} />
-    </Stack>
-  )
-}
-
 /** The closest zones you can port into - the owner's "top 2-3". */
 const SHOWN = 3
 
@@ -314,9 +113,12 @@ function TravelBody({
   onOpenItem?: OpenItem
 }): JSX.Element {
   const { rides, landings, ready } = travel
+  // Best first for this character (owner, 2026-12-08): what he takes alone, then what needs a caster,
+  // then items he does not hold; nearest first within each (`shared/travelRoute.rankLandings`).
+  const ranked = useRankedLandings(landings)
   // Until the port table has crossed from main, drawing "no ports" would be a claim about the
   // corpus rather than about the wait (law 1).
-  const shown = ready ? landings.slice(0, SHOWN) : []
+  const shown = ready ? ranked.slice(0, SHOWN) : []
   return (
     <Stack spacing={0.5} data-testid="map-travel-body">
       {/* The key the zone needs to enter, first: no port or walk gets you in without it (owner, 2026-12-08). */}
@@ -333,8 +135,8 @@ function TravelBody({
           </Typography>
         </Stack>
       ))}
-      {shown.map((landing) => (
-        <LandingRow key={landing.zone} landing={landing} onPick={onPick} onOpenItem={onOpenItem} />
+      {shown.map((r) => (
+        <RouteRow key={r.landing.zone} ranked={r} onPick={onPick} onOpenItem={onOpenItem} />
       ))}
       {ready && landings.length === 0 && (
         <Typography variant="caption" sx={{ color: 'text.disabled' }}>
@@ -364,6 +166,7 @@ function TravelHead({
   onOpen: (next: boolean) => void
 }): JSX.Element {
   const { band, landings, eraOnly, setEraOnly } = travel
+  const ranked = useRankedLandings(landings)
   return (
     <Stack
       direction="row"
@@ -411,7 +214,7 @@ function TravelHead({
       )}
       {!open && landings.length > 0 && (
         <Typography variant="caption" noWrap sx={{ color: 'text.disabled', minWidth: 0 }}>
-          {`${landings[0].zoneName}${landings.length > 1 ? ` and ${String(landings.length - 1)} more` : ''}`}
+          {`${ranked[0].landing.zoneName}${landings.length > 1 ? ` and ${String(landings.length - 1)} more` : ''}`}
         </Typography>
       )}
     </Stack>

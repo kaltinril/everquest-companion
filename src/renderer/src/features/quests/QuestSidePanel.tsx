@@ -37,7 +37,7 @@ import { useTravelEra } from '../maps/useMapData'
 import { useQuestStepView } from './questStepContext'
 import { questNpcPin } from './questNpcPin'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
-import { ItemTag, NameLink, QuestViewOnWiki, WitnessNote } from './questUi'
+import { ItemTag, NameLink, QuestViewOnWiki, WitnessNote, ZoneNameLink } from './questUi'
 import { QuestSpawnLine } from './QuestSpawnLine'
 import { DockModeButtons, DockPanel } from '../../lib/DockPanel'
 import { setQuestDock, useQuestViewPrefs } from './questViewPrefs'
@@ -115,7 +115,7 @@ function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: Ques
       {row.zone !== undefined && (
         <>
           {' · '}
-          <NameLink text={row.zone} onOpen={() => p.links.onOpenZone(row.zone ?? '')} />
+          <ZoneNameLink zone={row.zone} onOpen={() => p.links.onOpenZone(row.zone ?? '')} />
         </>
       )}
       <SourceExtra row={row} />

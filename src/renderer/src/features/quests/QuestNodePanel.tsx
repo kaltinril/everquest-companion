@@ -42,7 +42,7 @@ import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
-import { NameLink, QuestItemButton, QuestWikiLink } from './questUi'
+import { NameLink, QuestItemButton, QuestWikiLink, ZoneNameLink } from './questUi'
 import { QuestSpawnLine } from './QuestSpawnLine'
 import { GameCommand } from '../../lib/GameCommand'
 
@@ -163,7 +163,7 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
       {zone !== undefined && (
         <>
           {' · '}
-          <NameLink text={zone} onOpen={() => links.onOpenZone(zone)} />
+          <ZoneNameLink zone={zone} onOpen={() => links.onOpenZone(zone)} />
         </>
       )}
       {info?.level !== undefined && <Box component="span" sx={dim}>{` · L${info.level}`}</Box>}
@@ -427,7 +427,7 @@ function Details(b: BodyProps): JSX.Element {
       <Serves {...b} />
       {zone !== undefined && (
         <Section title="Zone">
-          <NameLink text={zone} onOpen={() => links.onOpenZone(zone)} />
+          <ZoneNameLink zone={zone} onOpen={() => links.onOpenZone(zone)} />
           {n.how !== undefined && ` · ${n.how}${n.from === undefined ? '' : ` from ${n.from}`}`}
           <StepSpot n={n} data={data} />
         </Section>
