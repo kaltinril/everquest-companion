@@ -8,16 +8,32 @@
 // step hands over counts: its coin and its own `gives` (`questBringSplit`), never a prerequisite.
 
 import type { QuestGraphNode, QuestNodeInput } from './questGraphTypes'
-import { questBringSplit, questYieldHave } from './questGraphView'
+import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questNodeFinished } from './questLegend'
 
-/** The step's inputs (coin first, then its `gives`), each done when its own step is finished. */
+/**
+ * The step's inputs (coin first, then its `gives`), each done when its own step is finished. One item taken from two
+ * or more steps is ONE input (owner 2026-12-08, Monk Epic Quest: Brother Balatin's "A Metal Pipe ×2", from an iksar
+ * betrayer and a drolvarg pawbuster, and Robe of the Lost Circle: "0 of 2 in hand"), done once its finished steps
+ * cover its count (another way to the one copy, an edge of 0, covers one).
+ */
 export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestNodeInput[] {
-  return questBringSplit(n, byKey).bring.map(([k, count, item]) => ({
-    key: item === undefined || item === k.item ? k.key : k.key + '#' + item.toLowerCase(),
-    label: (k.coin ?? item ?? k.lines[1]) + (count > 1 ? ` ×${String(count)}` : ''),
-    done: questInputDone(k, item)
-  }))
+  const groups = new Map<string, QuestBringRow[]>()
+  questBringSplit(n, byKey).bring.forEach((row, i) => {
+    const [k, , item] = row
+    const key = item === undefined || k.kind === 'coin' ? `#${String(i)}` : item.toLowerCase()
+    groups.set(key, [...(groups.get(key) ?? []), row])
+  })
+  return [...groups.values()].map((rows) => {
+    const [k, , item] = rows[0]
+    const count = Math.max(rows.length > 1 ? 1 : 0, rows.reduce((t, [, c]) => t + c, 0))
+    const covered = rows.reduce((t, [r, c, it]) => t + (questInputDone(r, it) ? Math.max(1, c) : 0), 0)
+    return {
+      key: item === undefined || item === k.item ? k.key : k.key + '#' + item.toLowerCase(),
+      label: (k.coin ?? item ?? k.lines[1]) + (count > 1 ? ` ×${String(count)}` : ''),
+      done: rows.length === 1 ? questInputDone(k, item) : covered >= count
+    }
+  })
 }
 
 /**
