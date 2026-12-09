@@ -27,6 +27,8 @@ export interface QuestNextTile {
   /** an NPC tile whose `where` ends in the NPC's loc: the zone part and the loc apart, so the loc can be
    *  drawn as a click that copies its /waypoint (`where` is `${zone} (${y}, ${x})`) */
   at?: { zone: string; loc: QuestLoc; who: string }
+  /** a step with words to say: the words and whom to target (the tile's `/say` copy, questSay.ts) */
+  say?: { text: string; npc?: string }
 }
 
 export interface NextCtx {
@@ -64,7 +66,8 @@ const tile = (n: QuestGraphNode, label: QuestNextLabel, rank: number, lines: [st
   where: lines[1],
   rank,
   qs: n.qs,
-  items: questNodeItems(n)
+  items: questNodeItems(n),
+  ...(n.say === undefined || n.say.trim() === '' ? {} : { say: { text: n.say, ...(n.npc === undefined ? {} : { npc: n.npc }) } })
 })
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
