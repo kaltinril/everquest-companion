@@ -3801,9 +3801,20 @@ Traps
   history merged by stamp (`priorLogs` on `session.attach`, `engined/src/ingest/stitch.rs`) and
   tails only the live one; the name in play is followed silently (`log/aliasFollow.ts`), never on
   the card. TRAP: the running engine's state then holds several logs, so NOTHING may capture it as
-  one log's segment: `captureSegment` refuses (`refused`), the card blocks (`mergedLogs`), the
-  automatic archive skips with a log line. Lifting that needs the moved log folded alone in a
-  second engine (`refold.ts`). Eligibility reads every folded log (`eligible.ts alsoFolded`).
+  one log's segment: `captureSegment` still refuses (`refused`). Eligibility rule 2 reads every folded
+  log (`eligible.ts alsoFolded`).
+- Archive of a several-name character (2026-12-08, `alias-archive-1208`, plan section 1): each name's log
+  is folded ALONE in a second engine and moved by the single-name rotation, one log at a time, the other
+  names' first (`logArchive/aliasArchive.ts`, `capture.ts captureLogAlone`, `refold.ts foldLogAlone`).
+  TRAPS: (1) the move runs INSIDE the second engine's lifetime (`use`), right after the fold, so the
+  game's window is the fold's seconds, not the bucket wait's minute; never move the bucket wait before the
+  length check. (2) Its buckets come from that engine's own temp `stateDir`, first write on the 60th live
+  beat (~70 s): wait with `since` 0 (any file in the fresh folder), not "a write after now", or a write
+  during the move is missed. (3) Rules 3 and 5 compare times only within ONE name's log and archives
+  (`segmentLogName` off the archive's file name); the names' logs interleave, so a cross-name time check
+  hides an archive for good (a gap). Rule 2 stays across every name. (4) Put back joins an archive only in
+  front of its own name's log (`putBackTarget`). (5) The joined lists across two names' overlapping
+  archives are in stretch order, not time order: counts exact, row order inside the overlap not.
 - TRAP (engine): `ingest.rs run` sits near its factoring ceiling (200 lines); slice B made room by
   moving `open_doors`, `build_sink` and `live_mark` out. Put new scan work in `ingest/stitch.rs`.
 

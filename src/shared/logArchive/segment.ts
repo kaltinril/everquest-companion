@@ -89,6 +89,23 @@ export interface Segment {
   learnedTriedEpoch?: number
 }
 
+/**
+ * The log a segment was archived from, as its live file name (`eqlog_<Name>_<server>.txt`), read back off the
+ * archive's name (`main/logArchive/backup.ts archiveName`). A character with several names (Rulers of Kunark
+ * aliases) archives each name's log on its own, and this is how a segment says whose log it was. An archive whose
+ * name does not read is taken as the character's own (`eqlog_<character>.txt`), as before aliases.
+ */
+export function segmentLogName(s: Pick<Segment, 'archivePath' | 'character'>): string {
+  const name = (s.archivePath ?? '').split(/[\\/]/).pop() ?? ''
+  const m = /^(eqlog_.+?)_(?:\d{4}-\d{2}-\d{2}|unknown)_to_/i.exec(name)
+  return m !== null ? `${m[1]}.txt` : `eqlog_${s.character}.txt`
+}
+
+/** Two log file names name the same log (Windows file names are case-blind). */
+export function sameLogName(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase()
+}
+
 export type ParsedSegment = { ok: true; segment: Segment } | { ok: false; reason: string }
 
 function isObject(x: unknown): x is Record<string, unknown> {

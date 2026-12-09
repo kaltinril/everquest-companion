@@ -1,6 +1,7 @@
 // Aliases slice B (Rulers of Kunark, 2026-12-08): the name in play is followed silently and never
 // offered on the "another character" card (log/aliasFollow.ts), and a character whose logs the
-// engine folds as one is never captured as one log's archive (preflight.ts, capture.ts).
+// engine folds as one is never captured off the running engine as one log's archive (capture.ts);
+// each of its logs is archived alone instead (aliasArchive.ts, tests/logArchiveAliases.test.mts).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -50,13 +51,15 @@ test('alias follow: switching back and forth all evening is followed every time 
   assert.equal(follow(DRY, KAL, now), KAL)
 })
 
-test('archive: a character whose logs are folded as one is never archived, with the reason', () => {
+test('archive: a character whose logs are folded as one has no blocker of its own (each log is archived alone)', () => {
+  // Aliases archive, 2026-12-08: the card's "several names" blocker is gone; aliasArchive.ts archives each name's log
+  // on its own (tests/logArchiveAliases.test.mts).
   const clear: PreflightInput = { on: true, hasLog: true, engineLive: true, sameDrive: true, freeBytes: null, logBytes: 1, interrupted: false, busy: false }
   assert.deepEqual(rotateBlockers(clear), [])
-  assert.deepEqual(rotateBlockers({ ...clear, mergedLogs: true }), [MERGED_LOGS_NOT_ARCHIVED])
+  assert.equal(rotateBlockers(clear).includes(MERGED_LOGS_NOT_ARCHIVED), false)
 })
 
-test('archive: the capture itself refuses a merged character before it reads anything', async () => {
+test('archive: the capture of the RUNNING engine still refuses a merged character before it reads anything', async () => {
   let asked = 0
   const deps = {
     on: () => true,
