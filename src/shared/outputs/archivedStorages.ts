@@ -78,6 +78,8 @@ export function fillMissingStorages(
   const restored: HeldStorage[] = []
   for (const st of HELD_STORAGES) {
     if (next[st] !== undefined) continue
+    // the key ring travels with the bags in every dump; a live `carried` stored before it was split holds it already
+    if (st === 'keyring' && next.carried !== undefined) continue
     let best: StorageSnapshot | undefined
     for (const a of archived) {
       const snap = a.storages[st]
