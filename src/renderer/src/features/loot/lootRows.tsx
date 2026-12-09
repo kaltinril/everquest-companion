@@ -42,7 +42,7 @@ const FIXED_ROW = {
 
 // A subtle disposition chip (Tasks #40/#47): where a looted-and-routed item went.
 // Dense, low-emphasis — no chip for ordinary kept loot. Kept storage (currency/hoard/
-// depot) reads info-blue; 'sold' (gone) is dimmed; 'combined' (merged into an upgrade)
+// depot, and 'collection': Auto-collect filed it in the Collections book) reads info-blue; 'sold' (gone) is dimmed; 'combined' (merged into an upgrade)
 // reads success-green; 'destroyed' (JOS-401) reads warning, because it is the one row on
 // this ledger that says an item LEFT — the strongest thing a bag-history row can say, and
 // the only one the held counts subtract for.
@@ -238,6 +238,7 @@ const DISPOSITIONS: readonly LootDisposition[] = [
   'sold',
   'hoard',
   'depot',
+  'collection',
   'combined',
   'destroyed'
 ]

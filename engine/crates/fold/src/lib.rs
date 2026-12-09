@@ -365,6 +365,9 @@ pub const WIRING_ORDER: &[&str] = &[
     // Every achievement the log says this character completed, so the dump readers (race unlocks, the
     // Achievements tab) count one finished after the export (`achievement_log.rs`).
     "achievementLog",
+    // Every piece the log says Auto-collect filed in the Collections book, so the owned readers count
+    // it In collection at once (`collection_log.rs`).
+    "collectionLog",
     // What NPCs said back to the player, by NPC, for the Quests tab's talk steps (`npc_talk.rs`).
     "npcTalk",
     // Where the log met a voidling: zone, `/loc`, the raid it opened (`voidlings.rs`).
@@ -1021,6 +1024,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::faction_log::FactionLogModule::new()));
     r.register(Box::new(modules::quest_reads::QuestReadsModule::new()));
     r.register(Box::new(modules::achievement_log::AchievementLogModule::new()));
+    r.register(Box::new(modules::collection_log::CollectionLogModule::new()));
     r.register(Box::new(modules::npc_talk::NpcTalkModule::new()));
     r.register(Box::new(modules::voidlings::VoidlingsModule::new()));
     r.register(Box::new(modules::chat::ChatModule::new()));

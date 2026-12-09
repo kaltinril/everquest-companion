@@ -7,7 +7,8 @@
 // Taking a piece out un-completes the page in game, but the achievement stays.
 //
 // The inventory export never names a piece that is in the book, so the collected pieces (`collectedItems`
-// in shared/collections/view.ts: a done page's pieces the export names nowhere) are added here as rows:
+// in shared/collections/view.ts: a done page's pieces, and the pieces the log says Auto-collect stored in the
+// book (`collectionLog`, 2026-12-08), that the export names nowhere) are added here as rows:
 //   - `withCollection(payload, collected)`: the ownership payload (Gear, BiS, Plan, Effects, Gaps,
 //     Collections) with one `collection` row per piece;
 //   - `collectionCarryRows(entries)`: those rows as carry rows in a `collection` lane (Pets).
@@ -43,7 +44,7 @@ export interface OwnedNote {
 const COLLECTION_NOTE: OwnedNote = {
   source: IN_COLLECTION,
   action: TAKE_OUT_OF_COLLECTION,
-  why: `You completed this collection page (its achievement says so), so you own this piece even though your inventory export does not list it. Pieces come out and go back in at will: ${TAKE_OUT_OF_COLLECTION} to use it on you or your pet.`
+  why: `This piece is in your collection book (its page's achievement, or the log's Auto-collect loot line, says so), so you own it even though your inventory export does not list it. Pieces come out and go back in at will: ${TAKE_OUT_OF_COLLECTION} to use it on you or your pet.`
 }
 
 /** The words for a place (an `OwnershipPlace` or a carry lane); null for the export's own places, which say

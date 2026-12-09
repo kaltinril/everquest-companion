@@ -12,6 +12,7 @@ import { carryOverRule } from './carryOver'
 import { mergeAchievementLog } from './mergeAchievementLog'
 import { mergeBazaar } from './mergeBazaar'
 import { mergeBuffStats } from './mergeBuffStats'
+import { mergeCollectionLog } from './mergeCollectionLog'
 import { mergeCombo } from './mergeCombo'
 import { mergeConsider } from './mergeConsider'
 import { mergeCrafting } from './mergeCrafting'
@@ -61,6 +62,7 @@ export const MERGE_RULES: Readonly<Record<string, MergeRule>> = {
   crawlKills: mergeCrawlKills,
   questReads: mergeQuestReads,
   achievementLog: mergeAchievementLog,
+  collectionLog: mergeCollectionLog,
   npcTalk: mergeNpcTalk,
   voidlings: mergeVoidlings,
   spellVendors: mergeSpellVendors,

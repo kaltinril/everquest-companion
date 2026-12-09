@@ -548,3 +548,13 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   the flag" branch removed, caps are constants; `KUNARK_LAUNCH` and the engine's switches stay only to date
   log lines (archived pre-launch logs); `DATA_BUILD_ERA` stays classic (unticking Kunark still hides it). Every
   row above that says "behind the Kunark flag" is now plain behavior. WORKFLOW owner rulings has the rule.
+- 2026-12-08 17:05: the first Auto-collect lines (owner turned the Loot window's auto-collect on; 10 in
+  eqlog_Drywrought_oggok.txt by 17:50): `You looted a <item> from <mob>'s corpse and stored it in your collections`,
+  also `from Reward Chest`, `an`, a ` +N` tier, no trailing period. The piece goes straight into the book, never the
+  bags. Built on branch `collect-loot-1208`: the parser reads it as a loot with disposition `collection`
+  (`loot_stored`, beside depot and Dragon Hoard); a new engine module `collectionLog` files each piece by base name
+  (latest filing, persisted, merged across log archives); `collectedItems` counts a logged piece In collection at once
+  (no page achievement needed; a copy in the export still means taken out), so Collections and every owned reader see
+  it. Loot counts treat it like an auto-sale (a real drop, never bag loot): drop rates, zone loot counts, wiki loot
+  observations and kill-loot evidence keep it; held counts, the Gear tab's Looted, coin attribution and "looted since
+  the export" skip it. The Loot tab shows a "collection" chip; the Event log says "auto-collected from <mob>".
