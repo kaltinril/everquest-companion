@@ -7,6 +7,9 @@
 //   per        the page's +N, until the log shows a real hit for this hand-in ("Your faction standing with X
 //              has been adjusted by N" in a trade with the step's NPC that took the step's item): then the
 //              logged N (`questLoggedHits`)
+//   no repeat  when the newest whole turn-in of the step's items to its NPC printed no faction line at all (owner
+//              2026-12-08, Shaman Epic's Tiny Gem to Bondl Felligan: +100 at 19:49, nothing at 19:58), the log says
+//              repeats may not count: no count is projected (`dryAt`), the box says the last turn-in gave none
 //   items      turn-ins x each item's count on the step
 //   on the way each faction the step lowers, from its standing to where the run leaves it (floored at -2000);
 //              each other faction it raises: maxes on the Nth turn-in, or already max
@@ -31,8 +34,9 @@ export interface ToMaxInput {
   lowers: readonly ToMaxSide[]
   /** what the step hands over, per turn-in */
   gives: readonly QuestItemNeed[]
-  /** the faction lines of the newest logged trade of this hand-in (`questLoggedHits`) */
-  logged?: { ts: number; factions: readonly QuestLogFaction[] }
+  /** the faction lines of the newest logged trade of this hand-in (`questLoggedHits`); `dryAt`: a newer whole
+   *  turn-in of it that printed no faction line (then `factions` may be empty, when no trade ever printed one) */
+  logged?: { ts: number; factions: readonly QuestLogFaction[]; dryAt?: number }
 }
 
 export interface ToMaxOther {
@@ -57,6 +61,9 @@ export interface ToMaxPlan {
   /** where `per` came from: the page, or a logged hit at `loggedAt` */
   perFrom: 'page' | 'log'
   loggedAt?: number
+  /** the newest whole turn-in printed no faction line (after the hit at `loggedAt`, if any): repeats may not
+   *  count, so `turnIns` and `items` are not to be shown as a count */
+  dryAt?: number
   turnIns: number
   /** each item handed over, times the turn-ins */
   items: QuestItemNeed[]
@@ -102,6 +109,9 @@ function raiseOf(side: ToMaxSide, logged: ToMaxInput['logged'], n: number): ToMa
   return { faction: side.faction, maxesOn: Math.max(1, Math.min(n, runs(side.row.cap - side.row.standing, per))) }
 }
 
+/** The logged trade's `dryAt`, spread into a plan. */
+const dryOf = (logged: ToMaxInput['logged']): { dryAt?: number } => (logged?.dryAt === undefined ? {} : { dryAt: logged.dryAt })
+
 /**
  * The run to max for the raised faction furthest from it, or null when none can be worked out: no raised
  * faction with a standing below its cap and a known gain per turn-in.
@@ -125,6 +135,7 @@ export function questFactionToMax(x: ToMaxInput): ToMaxPlan | null {
     per,
     perFrom: fromLog ? 'log' : 'page',
     ...(fromLog && x.logged !== undefined ? { loggedAt: x.logged.ts } : {}),
+    ...dryOf(x.logged),
     turnIns: n,
     items: x.gives.map((g) => ({ item: g.item, count: (g.count ?? 1) * n })),
     lowers: x.lowers.map((s) => lowerOf(s, x.logged, n)),
@@ -137,7 +148,10 @@ const handKey = (key: string): string => key.replace(/^(?:a|an|the) /, '')
 
 /**
  * The faction lines of the newest logged trade that is this hand-in: to the step's NPC, taking one of the
- * items the step gives, with at least one faction line. `countKey` folds item names (`questCountKey`).
+ * items the step gives, with at least one faction line. `dryAt` when a newer trade took every item the step
+ * gives, as many as it asks, and printed no faction line (the engine pairs a trade with the "Your faction
+ * standing with" lines just after it, the "From your log" box's Faction line): the log's word that a repeat
+ * may give nothing. Undefined when the log has neither. `countKey` folds item names (`questCountKey`).
  */
 export function questLoggedHits(
   handIns: readonly QuestHandInEvidence[],
@@ -145,12 +159,63 @@ export function questLoggedHits(
   countKey: (name: string) => string
 ): ToMaxInput['logged'] | undefined {
   const who = step.npc?.trim().toLowerCase() ?? ''
-  const keys = new Set((step.gives ?? []).map((g) => handKey(countKey(g.item))))
-  if (who === '' || keys.size === 0) return undefined
-  const ours = (h: QuestHandInEvidence): boolean => (h.factions?.length ?? 0) > 0 && h.npc.toLowerCase() === who && keys.has(handKey(countKey(h.item)))
-  let best: QuestHandInEvidence | undefined
-  for (const h of handIns) if (ours(h) && (best === undefined || h.ts > best.ts)) best = h
-  return best?.factions === undefined ? undefined : { ts: best.ts, factions: best.factions }
+  const needs = stepNeeds(step.gives, countKey)
+  if (who === '' || needs.size === 0) return undefined
+  const { hit, dry } = newestHitAndDry(tradesTo(handIns, who, needs, countKey), needs)
+  const dryAt = dry !== undefined && (hit === undefined || dry > hit.ts) ? dry : undefined
+  if (hit === undefined) return dryAt === undefined ? undefined : { ts: dryAt, factions: [], dryAt }
+  return dryAt === undefined ? hit : { ...hit, dryAt }
+}
+
+/** How many of each item (by hand-in key) the step asks for. */
+function stepNeeds(gives: readonly QuestItemNeed[] | undefined, countKey: (name: string) => string): Map<string, number> {
+  const needs = new Map<string, number>()
+  for (const g of gives ?? []) {
+    const k = handKey(countKey(g.item))
+    needs.set(k, (needs.get(k) ?? 0) + (g.count ?? 1))
+  }
+  return needs
+}
+
+/** The newest trade with faction lines, and the newest that took the whole step (`needs`) and printed none. */
+function newestHitAndDry(
+  trades: ReadonlyMap<number, LoggedTrade>,
+  needs: ReadonlyMap<string, number>
+): { hit?: { ts: number; factions: readonly QuestLogFaction[] }; dry?: number } {
+  const whole = (took: ReadonlyMap<string, number>): boolean => [...needs].every(([k, n]) => (took.get(k) ?? 0) >= n)
+  let hit: { ts: number; factions: readonly QuestLogFaction[] } | undefined
+  let dry: number | undefined
+  for (const [ts, t] of trades) {
+    if (t.factions !== undefined) {
+      if (hit === undefined || ts > hit.ts) hit = { ts, factions: t.factions }
+    } else if (whole(t.took) && (dry === undefined || ts > dry)) dry = ts
+  }
+  return { ...(hit === undefined ? {} : { hit }), ...(dry === undefined ? {} : { dry }) }
+}
+
+interface LoggedTrade {
+  took: Map<string, number>
+  factions?: readonly QuestLogFaction[]
+}
+
+/** Each trade to `who` that took one of the needed items, by time: what it took and its faction lines (a trade's
+ *  items share its time and its lines). */
+function tradesTo(
+  handIns: readonly QuestHandInEvidence[],
+  who: string,
+  needs: ReadonlyMap<string, number>,
+  countKey: (name: string) => string
+): Map<number, LoggedTrade> {
+  const trades = new Map<number, LoggedTrade>()
+  for (const h of handIns) {
+    const k = handKey(countKey(h.item))
+    if (h.npc.toLowerCase() !== who || !needs.has(k)) continue
+    const t = trades.get(h.ts) ?? { took: new Map<string, number>() }
+    t.took.set(k, (t.took.get(k) ?? 0) + h.count)
+    if (h.factions !== undefined && h.factions.length > 0) t.factions = h.factions
+    trades.set(h.ts, t)
+  }
+  return trades
 }
 
 /** A step's standing changes split into raises and lowers, each with the character's row (`questYoursRowFor`). */
@@ -197,8 +262,22 @@ export function toMaxOnTheWay(p: Pick<ToMaxPlan, 'lowers' | 'raises'>): string {
   return parts.length === 0 ? '' : `On the way: ${parts.join(' · ')}`
 }
 
-/** The note on where the count's per turn-in comes from. `when` words a log time ("Dec 6 20:12"). */
-export function toMaxPerNote(p: Pick<ToMaxPlan, 'per' | 'perFrom' | 'loggedAt'>, when: (ts: number) => string): string {
+/** "Your last turn-in (Dec 8 19:58) gave no faction: repeats may not count" ('' when it did). */
+export function toMaxDryLine(p: Pick<ToMaxPlan, 'dryAt'>, when: (ts: number) => string): string {
+  return p.dryAt === undefined ? '' : `Your last turn-in (${when(p.dryAt)}) gave no faction: repeats may not count`
+}
+
+/** Under the dry line: the hit before it, if any, and when the count comes back. */
+export function toMaxDryNote(p: Pick<ToMaxPlan, 'per' | 'perFrom' | 'loggedAt'>, when: (ts: number) => string): string {
+  const per = `${p.per > 0 ? '+' : ''}${String(p.per)}`
+  const before = p.perFrom === 'log' ? `The turn-in before it gave ${per}${p.loggedAt === undefined ? '' : ` (${when(p.loggedAt)})`}.` : `The page says ${per} a turn-in.`
+  return `${before} No count to max is shown until a later turn-in shows a faction hit.`
+}
+
+/** The note on where the count's per turn-in comes from. `when` words a log time ("Dec 6 20:12"). After a turn-in
+ *  that gave no faction, the dry line and its note instead. */
+export function toMaxPerNote(p: Pick<ToMaxPlan, 'per' | 'perFrom' | 'loggedAt' | 'dryAt'>, when: (ts: number) => string): string {
+  if (p.dryAt !== undefined) return `${toMaxDryLine(p, when)}. ${toMaxDryNote(p, when)}`
   const per = `${p.per > 0 ? '+' : ''}${String(p.per)}`
   if (p.perFrom === 'log') return `Counts ${per} a turn-in: the hit your log showed for this hand-in${p.loggedAt === undefined ? '' : ` (${when(p.loggedAt)})`}.`
   return `Counts the page's ${per} a turn-in. Once your log shows this hand-in's real hit ("adjusted by N"), it counts that instead.`
