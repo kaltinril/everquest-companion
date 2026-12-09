@@ -4,12 +4,14 @@
 // the spell's wiki page does not list (`spellSource.ts missingWikiVendors`), as one entry with the text to paste
 // into that page's `|where_to_obtain`: the `{{SpellWhereRow` alone when the page already has a table, else the
 // `{{SpellWhereTable|` around it. A spell with no wiki page is not here (the Gaps tab's Spells rows own those).
-// Pure, relative imports.
+// A pair with no evidence of standing stock (`spellVendorStock.ts`: seen once, may be a player's resell; owner,
+// 2026-12-08: "sometimes i click on an item and don't realize it's a player sold item into the vendor, so we
+// have to be careful") is left out unless `showSeenOnce`, and then marked `seenOnce`. Pure, relative imports.
 
 import type { UnlockSpell } from './levelUnlocks'
 import { mobKey } from './mobKey'
 import { missingWikiVendors, spellNameKey, spellSourceOf, spellWhereRowText } from './spellSource'
-import type { SpellVendorRow } from './spellVendors'
+import type { JudgedVendorRow } from './spellVendors'
 
 export interface SpellVendorUpdate {
   /** the Done mark's key: the spell's and the merchant's keys */
@@ -25,6 +27,8 @@ export interface SpellVendorUpdate {
   copper?: number
   /** what to paste into the page's `where_to_obtain` */
   text: string
+  /** no evidence it is the merchant's stock: seen once, may be a player's resell */
+  seenOnce: boolean
 }
 
 export interface SpellVendorGroup {
@@ -40,6 +44,8 @@ export interface SpellVendorList {
   groups: SpellVendorGroup[]
   total: number
   kunark: number
+  /** the seen-once entries not marked Done, shown or not: the Show seen-once chip's count */
+  seenOnce: number
 }
 
 const lowestLevel = (s: UnlockSpell): number | undefined => (s.at.length === 0 ? undefined : Math.min(...s.at.map((p) => p.level)))
@@ -47,11 +53,11 @@ const lowestLevel = (s: UnlockSpell): number | undefined => (s.at.length === 0 ?
 export const spellVendorUpdateKey = (spell: string, merchant: string): string => `${spellNameKey(spell)}@${mobKey(merchant)}`
 
 /** One spell's missing vendors as entries. */
-function updatesOf(s: UnlockSpell, seen: readonly SpellVendorRow[], wikiZone?: (raw: string) => string): SpellVendorUpdate[] {
+function updatesOf(s: UnlockSpell, seen: readonly JudgedVendorRow[], wikiZone?: (raw: string) => string): SpellVendorUpdate[] {
   const level = lowestLevel(s)
   const kunark = (level ?? 0) > 50 || s.eraTag === 'Kunark'
   const hasTable = (s.obtain?.vendors?.length ?? 0) > 0
-  return missingWikiVendors(spellSourceOf(s.obtain, seen)).map((v) => {
+  return missingWikiVendors(spellSourceOf(s.obtain, seen), true).map((v) => {
     const row = spellWhereRowText(v, wikiZone)
     return {
       key: spellVendorUpdateKey(s.name, v.merchant),
@@ -61,7 +67,8 @@ function updatesOf(s: UnlockSpell, seen: readonly SpellVendorRow[], wikiZone?: (
       merchant: v.merchant,
       ...(v.zone !== undefined ? { zone: v.zone } : {}),
       ...(v.copper !== undefined ? { copper: v.copper } : {}),
-      text: hasTable ? row : `{{SpellWhereTable|\n${row}\n}}`
+      text: hasTable ? row : `{{SpellWhereTable|\n${row}\n}}`,
+      seenOnce: !v.standing
     }
   })
 }
@@ -72,29 +79,43 @@ const byEntry = (a: SpellVendorUpdate, b: SpellVendorUpdate): number =>
 const byGroup = (a: SpellVendorGroup, b: SpellVendorGroup): number =>
   b.kunark - a.kunark || b.updates.length - a.updates.length || a.merchant.localeCompare(b.merchant)
 
-/**
- * Every missing (spell, merchant), grouped by merchant: merchants with Kunark 51+ entries first, then the
- * biggest; inside one, Kunark 51+ first, then the highest level, then A to Z. `done` (Done-mark keys) are left
- * out unless `showDone`. One entry per spell page: two catalog rows under one name are one page.
- */
-export function spellVendorUpdates(
-  spells: readonly UnlockSpell[],
-  seen: ReadonlyMap<string, SpellVendorRow[]>,
-  opts: { done?: ReadonlySet<string>; showDone?: boolean; wikiZone?: (raw: string) => string } = {}
-): SpellVendorList {
-  const groups = new Map<string, SpellVendorGroup>()
+interface ListOpts {
+  done?: ReadonlySet<string>
+  showDone?: boolean
+  showSeenOnce?: boolean
+  wikiZone?: (raw: string) => string
+}
+
+/** Every missing entry, one per spell page; the Done ones out unless `showDone`. */
+function allUpdates(spells: readonly UnlockSpell[], seen: ReadonlyMap<string, JudgedVendorRow[]>, opts: ListOpts): SpellVendorUpdate[] {
+  const out: SpellVendorUpdate[] = []
   const pages = new Set<string>()
   for (const s of spells) {
     const rows = seen.get(spellNameKey(s.name))
     if (rows === undefined || pages.has(spellNameKey(s.name))) continue
     pages.add(spellNameKey(s.name))
-    for (const u of updatesOf(s, rows, opts.wikiZone)) {
-      if (opts.showDone !== true && opts.done?.has(u.key) === true) continue
-      const g = groups.get(mobKey(u.merchant)) ?? { merchant: u.merchant, ...(u.zone !== undefined ? { zone: u.zone } : {}), kunark: 0, updates: [] }
-      g.updates.push(u)
-      if (u.kunark) g.kunark++
-      groups.set(mobKey(u.merchant), g)
-    }
+    out.push(...updatesOf(s, rows, opts.wikiZone).filter((u) => opts.showDone === true || opts.done?.has(u.key) !== true))
+  }
+  return out
+}
+
+/**
+ * Every missing (spell, merchant), grouped by merchant: merchants with Kunark 51+ entries first, then the
+ * biggest; inside one, Kunark 51+ first, then the highest level, then A to Z. `done` (Done-mark keys) are left
+ * out unless `showDone`, seen-once entries unless `showSeenOnce`. One entry per spell page: two catalog rows
+ * under one name are one page. `seen` is judged (`spellVendorStock.ts judgedVendorRowsBySpell`); an unjudged
+ * row is seen once.
+ */
+export function spellVendorUpdates(spells: readonly UnlockSpell[], seen: ReadonlyMap<string, JudgedVendorRow[]>, opts: ListOpts = {}): SpellVendorList {
+  const groups = new Map<string, SpellVendorGroup>()
+  const all = allUpdates(spells, seen, opts)
+  const seenOnce = all.filter((u) => u.seenOnce && opts.done?.has(u.key) !== true).length
+  for (const u of all) {
+    if (u.seenOnce && opts.showSeenOnce !== true) continue
+    const g = groups.get(mobKey(u.merchant)) ?? { merchant: u.merchant, ...(u.zone !== undefined ? { zone: u.zone } : {}), kunark: 0, updates: [] }
+    g.updates.push(u)
+    if (u.kunark) g.kunark++
+    groups.set(mobKey(u.merchant), g)
   }
   const out = [...groups.values()]
   let total = 0
@@ -104,5 +125,5 @@ export function spellVendorUpdates(
     total += g.updates.length
     kunark += g.kunark
   }
-  return { groups: out.sort(byGroup), total, kunark }
+  return { groups: out.sort(byGroup), total, kunark, seenOnce }
 }

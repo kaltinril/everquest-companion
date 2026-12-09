@@ -79,8 +79,8 @@ import { SpellTooltip } from '../../lib/SpellCard'
 import { ClassLevelText } from '../../lib/SpellLevelText'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { useModule } from '../../lib/useModule'
-import { spellSourceText } from '@shared/spellSource'
-import { vendorRowsBySpell } from '@shared/spellSource'
+import { spellSellerFromText, spellSourceText } from '@shared/spellSource'
+import { judgedVendorRowsBySpell } from '@shared/spellVendorStock'
 import { copperText, SPELL_VENDORS_MODULE, type SpellVendorsSnap } from '@shared/spellVendors'
 import SpellbookToolbar from './SpellbookToolbar'
 import SpellIcon from './SpellIcon'
@@ -341,7 +341,7 @@ function SortCell({
 }
 
 const SOURCE_HEADER_TITLE =
-  "Where to get it: a vendor from the wiki's spell page or one your own log saw offer or sell the scroll (seen by you, at your price), Drop only when the wiki says it drops and no vendor is known, else Unknown."
+  "Where to get it: a vendor from the wiki's spell page or one your own log saw offer or sell the scroll (seen by you, at your price), Drop only when the wiki says it drops and no vendor is known, else Unknown. A merchant seen once, and no known vendor of the spell's classes, is marked: it may be a scroll a player sold to it."
 
 /** Every seller on its own line, for the cell's hover. */
 function sellersTitle(row: SpellbookRow): string {
@@ -350,8 +350,7 @@ function sellersTitle(row: SpellbookRow): string {
     .map((s) => {
       const where = s.zone !== undefined ? ` (${s.zone})` : ''
       const price = s.copper !== undefined ? `, ${copperText(s.copper)}` : ''
-      const from = s.seen ? (s.onWiki ? ' - seen by you, on the wiki' : ' - seen by you, not on the wiki page') : ' - the wiki'
-      return `${s.merchant}${where}${price}${from}`
+      return `${s.merchant}${where}${price} - ${spellSellerFromText(s)}`
     })
     .join('\n')
 }
@@ -359,12 +358,14 @@ function sellersTitle(row: SpellbookRow): string {
 /** The Source column (owner, 2026-12-08): sold by whom and where, drop only, or unknown. */
 function SourceCell({ row }: { row: SpellbookRow }): JSX.Element {
   const text = spellSourceText(row.source)
+  // The first seller seen once (maybe a player's resell): the text says so, in the warning colour.
+  const once = row.source.sellers.length > 0 && !row.source.sellers[0].standing
   return (
-    <TableCell data-testid="spellbook-source" data-kind={row.source.kind}>
+    <TableCell data-testid="spellbook-source" data-kind={row.source.kind} data-unconfirmed={once ? 'yes' : undefined}>
       <Typography
         variant="body2"
         noWrap
-        sx={{ color: row.source.kind === 'unknown' ? 'text.disabled' : 'text.secondary' }}
+        sx={{ color: row.source.kind === 'unknown' ? 'text.disabled' : once ? 'warning.main' : 'text.secondary' }}
         title={sellersTitle(row)}
       >
         {text}
@@ -378,9 +379,10 @@ const PAYOFF_HEADER_TITLE =
 
 export default function SpellbookView(): JSX.Element {
   const data = useLevelUnlocks()
-  // The merchants the log saw offer or sell each scroll (`spell_vendors.rs`), grouped once per module move.
+  // The merchants the log saw offer or sell each scroll (`spell_vendors.rs`), judged stock or seen once
+  // (`spellVendorStock.ts`) and grouped once per module move.
   const vendorSnap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
-  const seen = useMemo(() => vendorRowsBySpell(Array.isArray(vendorSnap) ? vendorSnap : []), [vendorSnap])
+  const seen = useMemo(() => judgedVendorRowsBySpell(vendorSnap, data.spells), [vendorSnap, data.spells])
   // Mounted HERE and passed down, never inside the toolbar: two mounts of one storage key would
   // each hold their own copy and only one would re-read after the other wrote.
   const classes = useSpellClasses()
