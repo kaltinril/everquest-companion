@@ -31,7 +31,7 @@ import { planColor, useQuestColors } from './questColors'
 import { questHeldWords } from './questHeldUi'
 import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
-import { questSayPhrases } from '@shared/quests/questSay'
+import { questNodeSays } from '@shared/quests/questSay'
 import { QuestPanelMarks } from './QuestPanelMarks'
 import { QuestFactionName } from './QuestFactCards'
 import { QuestDropSources } from './QuestDropSources'
@@ -250,6 +250,23 @@ function Before({ n, ctx, data, links }: BodyProps): JSX.Element | null {
 }
 
 /** The page's own words for the step and the lines folded into it: a fold, folded by default. */
+/** The step's say lines in order, each a chip that copies `/say <the words>` (its own words, else the page's say lines to
+ *  its NPC: questNodeSays). Several are numbered, since the NPC wants them one after another. */
+function SaySection({ n }: { n: QuestGraphNode }): JSX.Element | null {
+  const says = questNodeSays(n)
+  if (says.length === 0) return null
+  return (
+    <Section title={says.length > 1 ? 'Say, in this order' : 'Say'}>
+      {says.map((say, i) => (
+        <Box key={`${String(i)}:${say}`} component="span" data-testid="quest-node-say" sx={{ display: 'inline-flex', alignItems: 'baseline' }}>
+          {says.length > 1 && <Box component="span" sx={{ ...dim, fontSize: 12, mr: 0.25 }}>{`${String(i + 1)}.`}</Box>}
+          <SayChip line={{ say, ...(n.npc === undefined ? {} : { npc: n.npc }) }} />
+        </Box>
+      ))}
+    </Section>
+  )
+}
+
 function PageSays({ n }: { n: QuestGraphNode }): JSX.Element | null {
   const notes = n.notes ?? []
   const text = n.step !== undefined ? n.text : undefined
@@ -420,13 +437,7 @@ function Details(b: BodyProps): JSX.Element {
       <NpcOrSources {...b} />
       <ItemSection {...b} />
       <Expand {...b} />
-      {n.say !== undefined && (
-        <Section title="Say">
-          {questSayPhrases(n.say).map((say, i) => (
-            <SayChip key={`${String(i)}:${say}`} line={{ say, ...(n.npc === undefined ? {} : { npc: n.npc }) }} />
-          ))}
-        </Section>
-      )}
+      <SaySection n={n} />
       <Before {...b} />
       <PageSays n={n} />
       <FromLog {...b} />

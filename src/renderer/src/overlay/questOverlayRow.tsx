@@ -18,7 +18,7 @@ import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
 import { questSpawnFirstLine, type QuestLack } from '@shared/quests/questReady'
 import { QUEST_FACTION_NOTE_SHORT } from '@shared/quests/questFactionCon'
-import { questOverlayLackTag, questOverlayRowReady, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
+import { questOverlayLackTag, questOverlayRowReady, questOverlaySayLine, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
 import { ICONS, RowIcon } from './zoneLootIcons'
@@ -220,6 +220,18 @@ export const TWO_LINES: React.CSSProperties = {
   overflowWrap: 'anywhere'
 }
 
+/** The say lines the step's words do not show, whole and in order, as text (no tooltips on overlays): a wrong answer
+ *  ends the talk (owner 2026-12-08, the Shaman Epic's lesser spirit). */
+function SayLine({ row }: { row: QuestOverlayRow }): JSX.Element | null {
+  const say = row.state === 'done' ? '' : questOverlaySayLine(row)
+  if (say === '') return null
+  return (
+    <span data-testid="quest-overlay-says" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 9.5, color: TEXT, fontFamily: 'Consolas, "Cascadia Mono", monospace' }}>
+      {say}
+    </span>
+  )
+}
+
 /** The verb line, struck once ticked here, a little dim while something known is missing; the zone
  *  under it in small type (the Next sort; Closest zone names it in the group header), so neither
  *  is cut to make room for the other. */
@@ -233,6 +245,7 @@ function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; 
       <span data-testid="quest-overlay-verb" style={{ ...(whole ? { whiteSpace: 'normal', overflowWrap: 'anywhere' } : TWO_LINES), fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
       {sub === 'zone' && row.zone !== undefined && <span style={{ ...(whole ? {} : CLIP), fontSize: 9, color: DIM }}>{row.zone}</span>}
       {sub === 'for' && row.for !== undefined && <span data-testid="quest-overlay-for" style={{ ...CLIP, fontSize: 9, color: DIM }}>{`for: ${row.for}`}</span>}
+      <SayLine row={row} />
       {tag !== '' && (
         <span data-testid="quest-overlay-missing" style={{ ...CLIP, fontSize: 9, color: SHORT }}>
           {tag}

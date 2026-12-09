@@ -13,6 +13,7 @@ import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
 import { questNodeItems } from '@shared/quests/questItemCard'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
 import { questInHand } from '@shared/quests/questTakes'
+import { questNodeSays } from '@shared/quests/questSay'
 import { questAwayLine } from '@shared/quests/questAway'
 import { QUEST_AWAY_COLOR, questAwayTime } from './QuestAwayTag'
 import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
@@ -85,7 +86,7 @@ function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number
         {children}
         <QuestRowMarks marks={marks} colors={p.m} />
       </Box>
-      <QuestSayCommands say={n.say} npc={n.npc} />
+      <QuestSayCommands lines={questNodeSays(n)} npc={n.npc} />
     </Box>
   )
 }

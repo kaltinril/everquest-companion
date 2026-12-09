@@ -142,6 +142,9 @@ export interface QuestGraphNode {
    *  in East Freeport"): every NPC it names, the step's own first; it is done once the log shows each one hailed, or
    *  answering the player (questTalk.ts `questHailNpcs`, owner 2026-12-08) */
   hails?: string[]
+  /** a talk whose line gives no words: the walkthrough's `You say` lines to its NPC, in page order, each copyable as
+   *  /say (questSayChain.ts, owner 2026-12-08: the Shaman Epic's lesser spirit). Display only: `say` stays the step's. */
+  sayChain?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

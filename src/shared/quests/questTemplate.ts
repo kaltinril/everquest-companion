@@ -71,6 +71,8 @@ export interface TNode {
   starts?: string[]
   /** a hail step: every NPC it names (questTalk.ts `questHailNpcs`) */
   hails?: string[]
+  /** a talk with no words of its own: the walkthrough's say lines to its NPC, in order (questSayChain.ts) */
+  sayChain?: string[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean
