@@ -145,6 +145,10 @@ export interface QuestGraphNode {
   /** a talk whose line gives no words: the walkthrough's `You say` lines to its NPC, in page order, each copyable as
    *  /say (questSayChain.ts, owner 2026-12-08: the Shaman Epic's lesser spirit). Display only: `say` stays the step's. */
   sayChain?: string[]
+  /** a hand-in's follow-up talk (its own step right after the hand-in, questSayChain.ts `questStepsWithAfterGives`,
+   *  owner 2026-12-08: Bondl Felligan's "You can buy booze."): the walkthrough's short lead-in between the hand-in and
+   *  the say ("Wait for him to move and follow him out of the sewers. ..."), shown as visible text */
+  afterLead?: string
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

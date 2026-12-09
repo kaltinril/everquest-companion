@@ -18,7 +18,7 @@ import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
 import { questSpawnFirstLine, type QuestLack } from '@shared/quests/questReady'
 import { QUEST_FACTION_NOTE_SHORT } from '@shared/quests/questFactionCon'
-import { questOverlayLackTag, questOverlayRowReady, questOverlaySayLine, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
+import { questOverlayAfterLine, questOverlayLackTag, questOverlayRowReady, questOverlaySayLine, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
 import { ICONS, RowIcon } from './zoneLootIcons'
@@ -224,11 +224,22 @@ export const TWO_LINES: React.CSSProperties = {
  *  ends the talk (owner 2026-12-08, the Shaman Epic's lesser spirit). */
 function SayLine({ row }: { row: QuestOverlayRow }): JSX.Element | null {
   const say = row.state === 'done' ? '' : questOverlaySayLine(row)
-  if (say === '') return null
+  // a hand-in's follow-up: what to do before the say, visible (owner 2026-12-08, Bondl Felligan)
+  const after = row.state === 'done' ? '' : questOverlayAfterLine(row)
+  if (say === '' && after === '') return null
   return (
-    <span data-testid="quest-overlay-says" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 9.5, color: TEXT, fontFamily: 'Consolas, "Cascadia Mono", monospace' }}>
-      {say}
-    </span>
+    <>
+      {after !== '' && (
+        <span data-testid="quest-overlay-after" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 9.5, color: TEXT }}>
+          {after}
+        </span>
+      )}
+      {say !== '' && (
+        <span data-testid="quest-overlay-says" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 9.5, color: TEXT, fontFamily: 'Consolas, "Cascadia Mono", monospace' }}>
+          {say}
+        </span>
+      )}
+    </>
   )
 }
 

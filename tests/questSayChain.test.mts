@@ -16,9 +16,10 @@ import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
 import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questNodeSays, questSayCopiesOf } from '../src/shared/quests/questSay'
-import { questSayChains } from '../src/shared/quests/questSayChain'
-import { questOverlaySayLine } from '../src/shared/quests/questOverlayView'
-import type { QuestSayLine } from '../src/shared/quests/types'
+import { questAfterGives, questSayChains, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
+import { questOverlayAfterLine, questOverlaySayLine } from '../src/shared/quests/questOverlayView'
+import type { QuestSayLine, QuestStep } from '../src/shared/quests/types'
+import { parseSayLines } from '../scripts/sources/questSay'
 import type { QuestEntry } from '../src/shared/types'
 
 /** The Shaman Epic page's talk with a lesser spirit, as the parser reads it (page 15208, lines 113-131). */
@@ -123,4 +124,94 @@ test("Bard Reports: two talks to Jusean getting the same item keep their own lin
   const of = (about: string): string[] => questNodeSays(nodes.find((x) => x.text?.includes(about)) ?? {})
   assert.deepEqual(of('watch reports'), ['Hail, Jusean Evanesque', 'What watch reports?', 'Who are Anehan and Behroe?'])
   assert.deepEqual(of('North Gate'), ['Who are Leanon and Quinon?'])
+})
+
+// ---- a hand-in's follow-up talk (owner, 2026-12-08, Shaman Epic: Bondl Felligan took the Tiny Gem, walked out of the
+// sewers and asked "Are you gonna let me buy some booze with this or not?"; "not" ended it: "did we not scrape something,
+// he disappeared on me?", then "i feel like this needs to be a 2nd step. turn in, and then the messages") -------------
+
+const BONDL_PAGE = [
+  "You say, 'I wish to know more'",
+  '',
+  ": a lesser spirit says 'That is good. Take this gem. ... Give him the gem and perhaps he will tell you more of the spirits.'",
+  '',
+  '=== Part 2 - The Drunken Shaman ===',
+  '',
+  "'''Head to [[North Freeport]]. Go in the sewers ... is [[Bondl Felligan]].'''",
+  '',
+  "You say, 'Hail, Bondl Felligan'",
+  '',
+  ": Bondl Felligan burps loudly in your face and says, 'Bah! Leave me be, fool!'",
+  '',
+  "'''Give Bondl the \"[[Tiny Gem]]\".'''",
+  '',
+  ": Bondl Felligan says 'WOW, thanks! This must be worth a fortune!'",
+  '{{YouGainExperience}}',
+  '',
+  "'''Next, wait for him to move and follow him out of the sewers. There he will stop and speak to you.'''",
+  '',
+  ": Bondl Felligan says 'What!? ... Are you gonna let me buy some booze with this or not?'",
+  '',
+  "You say, 'You can buy booze.'",
+  '',
+  ": Bondl Felligan suddenly becomes completely sober and says, 'Very well, shaman, please come with me.'",
+  '',
+  "'''Follow him to the Jade Tiger's Den. ... There you'll find a greater spirit waiting.'''",
+  '',
+  "You say, 'Hail a greater spirit'"
+].join('\n')
+const BONDL_LEAD = 'Wait for him to move and follow him out of the sewers. There he will stop and speak to you.'
+
+test('the parser marks a say line after a hand-in with the hand-in line and the bold lead-in; a heading or a Hail first ends nothing else', () => {
+  const lines = parseSayLines(BONDL_PAGE, ['Bondl Felligan', 'a lesser spirit']).sayLines
+  const booze = lines.find((l) => l.say === 'You can buy booze.')
+  assert.equal(booze?.gave, 'Give Bondl the "Tiny Gem".')
+  assert.deepEqual(booze?.lead, ['Next, wait for him to move and follow him out of the sewers. There he will stop and speak to you.'])
+  // the spirit's own "Give him the gem" is its words, not a hand-in; the heading cut the part before
+  assert.equal(lines.find((l) => l.say === 'Hail, Bondl Felligan')?.gave, undefined)
+  assert.equal(lines.find((l) => l.say === 'Hail a greater spirit')?.gave, undefined)
+})
+
+test("Bondl Felligan: the hand-in's follow-up is a talk step of its own right after it, the say line and the lead-in", () => {
+  const steps: QuestStep[] = [
+    { id: 'gem', order: 0, kind: 'talk', text: 'Begin quest by talking to a lesser spirit', npc: 'a lesser spirit', receives: ['Tiny Gem'] },
+    { id: 'bondl', order: 1, kind: 'give', text: 'Take gem to North Freeport and give the gem to Bondl Felligan', npc: 'Bondl Felligan', zone: 'North Freeport', gives: [{ item: 'Tiny Gem' }] },
+    { id: 'opaque', order: 2, kind: 'talk', text: 'Talk to the proper Greater Spirit', npc: 'a greater spirit', receives: ['Opaque Gem'] }
+  ]
+  const lines = parseSayLines(BONDL_PAGE, ['Bondl Felligan', 'a lesser spirit']).sayLines
+  assert.deepEqual(questAfterGives(steps, lines).get('bondl'), { says: ['You can buy booze.'], lead: BONDL_LEAD })
+  const { steps: out } = questStepsWithAfterGives(steps, lines)
+  assert.deepEqual(
+    out.map((s) => s.id),
+    ['gem', 'bondl', 'bondl~after', 'opaque']
+  )
+  const after = out[2]
+  assert.equal(after.kind, 'talk')
+  assert.equal(after.npc, 'Bondl Felligan')
+  assert.equal(after.say, 'You can buy booze.')
+  assert.ok(after.order > 1 && after.order < 2)
+})
+
+test("Shaman Epic Quest (shipped data): Bondl's follow-up waits on the Tiny Gem hand-in with its own Done; the greater spirit keeps its chain", () => {
+  const g = real('Shaman Epic Quest')
+  const hand = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Bondl Felligan')
+  const after = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'Bondl Felligan')
+  assert.ok(hand && after, 'the hand-in and its follow-up')
+  assert.ok(after.kids.includes(hand.key), 'the follow-up comes after the hand-in')
+  assert.notEqual(after.key, hand.key)
+  assert.deepEqual(questNodeSays(after), ['You can buy booze.'])
+  assert.equal(after.afterLead, BONDL_LEAD)
+  assert.equal(questOverlayAfterLine({ after: after.afterLead }), `After the hand-in: ${BONDL_LEAD}`)
+  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit')
+  assert.deepEqual(questNodeSays(greater ?? {}).slice(0, 2), ['Hail a greater spirit', 'I follow justice.'])
+})
+
+test('Warrior, Magician, Wizard and Bard Reports gain no follow-up step', () => {
+  for (const page of ['Warrior Epic Quest', 'Magician Epic Quest', 'Wizard Epic Quest', 'Bard Reports']) {
+    assert.deepEqual(
+      real(page).nodes.filter((x) => x.afterLead !== undefined || x.step?.id.endsWith('~after')).map((x) => x.verb),
+      [],
+      page
+    )
+  }
 })

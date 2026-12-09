@@ -127,6 +127,18 @@ export function questOverlaySayLine(row: Pick<QuestOverlayRow, 'verb'> & Partial
   return `say: ${says.map((s) => `"${s}"`).join(' › ')}`
 }
 
+/**
+ * A hand-in's follow-up talk's lead-in as visible text (owner, 2026-12-08, Bondl Felligan: "turn in, and then the
+ * messages, or at least show me the messages"; no tooltips on overlays, JOS-358): `After the hand-in: Wait for him to
+ * move and follow him out of the sewers. ...`. '' when the row has none.
+ */
+export function questOverlayAfterLine(row: Partial<Pick<QuestOverlayRow, 'after'>>): string {
+  return row.after === undefined || row.after.trim() === '' ? '' : `${QUEST_AFTER_GIVE_TITLE}: ${row.after}`
+}
+
+/** The heading of a hand-in's follow-up lead-in, on the step panel, the step list and the overlay. */
+export const QUEST_AFTER_GIVE_TITLE = 'After the hand-in'
+
 /** The loud stripe down a row's left: a danger (dashed) beats a faction lowered (solid); else none. */
 export function questOverlayStripe(marks: QuestNodeMarks): 'danger' | 'hurts' | null {
   if (!marksLoud(marks)) return null

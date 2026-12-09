@@ -16,6 +16,14 @@
  *
  * `[keywords]` are the bracketed words of the NPC's own lines, kept apart from the say lines: a
  * keyword is what the NPC reacts to, not always what starts the quest.
+ *
+ * A say line that comes after a hand-in (owner, 2026-12-08, the Shaman Epic's Bondl Felligan: he took the Tiny Gem,
+ * walked out of the sewers and asked "Are you gonna let me buy some booze with this or not?"; the answer is "You can buy
+ * booze." and any other ends the quest line: "did we not scrape something, he disappeared on me?") carries the
+ * hand-in line between it and the say line before it (`gave`: `Give Bondl the "Tiny Gem".`) and the short bold
+ * instruction lines after that hand-in (`lead`: `Next, wait for him to move and follow him out of the sewers ...`). A
+ * section heading between them ends the hand-in's reach. The app shows such lines on the hand-in step
+ * (src/shared/quests/questSayChain.ts `questStepAfterGives`).
  */
 import type { QuestSayLine } from '../../src/shared/quests/types'
 import { stripMarkup, titleKey } from './questPage'
@@ -31,6 +39,16 @@ const DECOR_RE = /^[\s:;*#]+/
 const SAY_RE = /^you say\b[,:]?\s*(.*)$/i
 const SPEAKER_RE = /^(.{2,60}?)\s+(?:says?|shouts?|replies|responds|exclaims|whispers)\b,?\s*(?:to you,?\s*)?['"](.*)$/i
 const KEYWORD_RE = /(?<!\[)\[([^[\]]{2,60})\](?!\])/g
+/** A walkthrough line that hands an item over: `Give Bondl the "[[Tiny Gem]]".`, `Turn in the pelt to ...`. */
+const GIVE_RE = /\b(?:give|gave|hand|hands|handed|turn(?:ed)? in|turn it in|return(?!\s+to\b))\b/i
+const HEADING_RE = /^\s*={2,}.*={2,}\s*$/
+/** A walkthrough instruction line: the whole line in bold. */
+const BOLD_RE = /^\s*[:*]*\s*'''(.+?)'''\s*$/
+/** The longest bold line kept as a lead-in, and the most of them: a longer note stays on the page. */
+export const MAX_LEAD = 160
+const MAX_LEADS = 2
+/** The longest hand-in line read as one: a longer line is a paragraph of the story. */
+const MAX_GAVE = 200
 
 /** A line with its indent, tags and bold or italic marks off. */
 function bare(line: string): string {
@@ -112,6 +130,48 @@ function keywordsOf(lines: readonly string[]): string[] {
   return [...seen.values()]
 }
 
+interface AfterGive {
+  gave: string
+  lead?: string[]
+}
+
+/**
+ * The hand-in between two say lines (`from` up to `to`, both exclusive): the last line that hands an item over, not an
+ * NPC's own words, with no heading after it; and the bold lines after it as the lead-in, when each is short.
+ */
+function afterGive(lines: readonly string[], from: number, to: number): AfterGive | undefined {
+  let gave: string | undefined
+  let lead: string[] = []
+  for (let j = from + 1; j < to; j++) {
+    const line = lines[j]
+    if (HEADING_RE.test(line)) gave = undefined
+    else if (bare(line) === '' || /^\s*[|{!]/.test(line) || spokenOf(line) !== undefined) continue
+    else if (handIn(line) !== undefined) [gave, lead] = [handIn(line), []]
+    else if (gave !== undefined) lead.push(...boldOf(line))
+  }
+  if (gave === undefined) return undefined
+  return lead.length === 0 || lead.length > MAX_LEADS || lead.some((l) => l.length > MAX_LEAD) ? { gave } : { gave, lead }
+}
+
+/** A hand-in line's words: an instruction line; a longer paragraph that says "give" is the page's story. */
+function handIn(line: string): string | undefined {
+  const text = stripMarkup(line.replace(/^[\s:;*#]+/, ''))
+  return GIVE_RE.test(text) && text.length <= MAX_GAVE ? text : undefined
+}
+
+/** A whole-line bold instruction's words, or none. */
+function boldOf(line: string): string[] {
+  const bold = BOLD_RE.exec(line)?.[1]
+  const said = bold === undefined ? '' : stripMarkup(bold)
+  return said === '' ? [] : [said]
+}
+
+/** A say line with the hand-in before it, when there is one. */
+function withAfter(out: QuestSayLine, after: AfterGive | undefined): QuestSayLine {
+  if (after === undefined) return out
+  return after.lead === undefined ? { ...out, gave: after.gave } : { ...out, gave: after.gave, lead: after.lead }
+}
+
 /**
  * Who a chat line's lead names. The words before `says` are a name (`Basher Nanrum`), or a name and
  * what it does (`Abe the Abandoned shakes his head in amusement and`), or no name at all (`She`): the
@@ -138,9 +198,14 @@ export function parseSayLines(wikitext: string, npcs: readonly string[], isNpc: 
   const lines = wikitext.replace(/\r\n/g, '\n').split('\n')
   const sayLines: QuestSayLine[] = []
   const seen = new Set<string>()
+  let prev = -1
   lines.forEach((line, i) => {
     const say = sayOf(line)
-    if (say === undefined || sayLines.length >= MAX_SAY_LINES) return
+    if (say === undefined) return
+    // the first say line has the page's header before it, no hand-in of the walkthrough
+    const after = prev < 0 ? undefined : afterGive(lines, prev, i)
+    prev = i
+    if (sayLines.length >= MAX_SAY_LINES) return
     const reply = replyAfter(lines, i)
     const npc = (reply ? speakerOf(reply.npc, known, isNpc) : undefined) ?? hailed(say, known)
     // The same words again are a new line only when another NPC answers them.
@@ -150,7 +215,7 @@ export function parseSayLines(wikitext: string, npcs: readonly string[], isNpc: 
     seen.add(key).add(plain)
     const out: QuestSayLine = npc === undefined ? { say } : { npc, say }
     if (reply) out.reply = shortReply(reply.text)
-    sayLines.push(out)
+    sayLines.push(withAfter(out, after))
   })
   return { sayLines, keywords: keywordsOf(lines) }
 }

@@ -83,6 +83,9 @@ export interface QuestOverlayRow {
   says?: string[]
   /** whom to target before the /say (the step's NPC, bare): the copy's note */
   sayTo?: string
+  /** a hand-in's follow-up talk: the walkthrough's lead-in between the hand-in and the say (questSayChain.ts), shown as
+   *  a visible line (questOverlayView.ts `questOverlayAfterLine`) */
+  after?: string
 }
 
 /** The hover card's "Turn in → Reward" line: the verbs, each input in words with its tick, what follows them
@@ -190,6 +193,15 @@ function focusOf(n: QuestGraphNode, x: QuestOverlayRowsInput): { focus: QuestOve
   return { focus: questOverlayFocus(f, x.items), ...(f.status.tone === 'fetch' && n.fetch !== undefined ? { fetch: f.status.text } : {}) }
 }
 
+/** The row's say lines and whom they go to, and a hand-in's follow-up lead-in (questSayChain.ts). */
+function sayOf(n: QuestGraphNode): Pick<QuestOverlayRow, 'says' | 'sayTo' | 'after'> {
+  const says = questNodeSays(n)
+  return {
+    ...(says.length === 0 ? {} : { says, ...(n.npc === undefined ? {} : { sayTo: n.npc }) }),
+    ...(n.afterLead === undefined ? {} : { after: n.afterLead })
+  }
+}
+
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
   const zone = n.zone ?? npcZone(n.npc, x.npcs)
   const count = questNodeHave(n)
@@ -197,7 +209,6 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   const set = questConcurrentKey(n)
   const inHand = questInHand(n)
   const { focus, ...fetch } = focusOf(n, x)
-  const says = questNodeSays(n)
   return {
     key: n.key,
     verb: n.verb,
@@ -213,7 +224,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(set === undefined ? {} : { set }),
     ...forOf(n, x.graph),
     ...(x.gone !== undefined && n.qs.some((q) => x.gone?.has(q) === true) ? { gone: true as const } : {}),
-    ...(says.length === 0 ? {} : { says, ...(n.npc === undefined ? {} : { sayTo: n.npc }) }),
+    ...sayOf(n),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
 }
@@ -319,6 +330,7 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
   if (way !== undefined) row.way = way
   const says = strs(v.says).filter((s) => s.trim() !== '')
   if (says.length > 0) row.says = says
+  if (typeof v.after === 'string' && v.after.trim() !== '') row.after = v.after
   return row
 }
 
