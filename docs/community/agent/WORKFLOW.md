@@ -514,6 +514,12 @@ through a version that requires a reread"). A version change alone no longer re-
 
 ## Owner rulings that shape work
 
+- **Kunark is the era; no date flags** (owner, 2026-12-08, after launch: "no more feature flag around today's
+  date", "we are in kunark, everything kunark is now in era"). Kunark behavior is unconditional: no code
+  compares today's date with a launch instant (the `KUNARK_LAUNCH` flag and its "remove with the flag"
+  branches are being removed app-wide, engine included), and Kunark content counts as in era. A future
+  expansion is not pre-built behind a date flag without the owner asking for one.
+
 - **Chat is information, never a change** (owner, 2026-12-08, standing: "we shouldn't be doing any item
   overrides or anything based on chat"). What players say in General chat or Discord (item names, costs,
   drop rates, new stats, how a system works) may be recorded in a plan as a report, marked unverified, but
