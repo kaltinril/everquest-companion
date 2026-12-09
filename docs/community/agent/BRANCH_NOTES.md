@@ -1055,10 +1055,12 @@ Traps
   (last `You have entered`), latest price per one, quotes, bought, first/last time. `+N` copies skipped (resell).
   A rebirth keeps rows. Cap 5,000 pairs. Captured with each archive and merged (`mergeSpellVendors`: sums, later
   zone/price).
-- TRAP: archives captured before 2026-12-08 have no `spellVendors` snapshot, so their sightings (the Rathe
-  Mountains scribes, Aug-Nov) are not shown until a refold path exists (the chat archive's
-  `refoldSegment(segment, deps, [module])` + cache file is the pattern). The live log (from 2026-12-06) has the
-  New Sebilis Expedition vendors.
+- Old archives: no code of its own. A segment lacking a module the engine serves is refreshed (whole refold) at
+  the next launch (`logArchive/actions.ts lacksModules` -> `refreshLackingHistories`), as `voidlings` was; being
+  in `CAPTURED_MODULES` is all it takes. Measured 2026-12-08 with `parity --snapshots` on the owner's 4 sealed
+  archives: 484 + 5 + 449 + 84 pairs (New Sebilis Expedition from August, the Rathe Mountains scribes in
+  Oct-Nov), live log 72; merged 1,088 pairs. `parity` reads the character from a slice-style file name only
+  (`eqlog_<Name>_<server>.<tag>.txt`).
 - Verdict (`spellSourceOf`): sold when either side names a vendor; drop only = wiki says drop and no vendor
   anywhere; quest; else unknown. Names matched by `spellNameKey` (log backtick = wiki apostrophe).
 - Screens: Spellbook Source column (sortable) + Sold / Drop only chips (`SpellbookQuery.source`); the spell page's
@@ -1066,7 +1068,14 @@ Traps
   editor link above the `SpellWhereRow` text to paste (inside `{{SpellWhereTable|` when the page has none), a copy
   button, "From your log, check before saving". Zone written as the log's base name (`zoneBaseName`), not
   the catalog's spelling (no mob catalog on the Spells tab).
-- Not built: a Gaps tab row per missing vendor (batch list); the place/loc cells; the price as a wiki field.
+- Gaps tab, Spells view: "Spell vendors missing from the wiki" (`SpellVendorUpdates.tsx`,
+  `shared/spellVendorUpdates.ts`): every missing (spell, merchant) grouped by merchant then spell, Kunark 51+
+  first, each with the edit link above the paste text, a copy button and a Done mark (own key
+  `eq.gaps.spellVendorsDone`, not `eq.gaps.done`: useDoneMarks writes that object whole and would drop marks
+  written beside it). Owner's data 2026-12-08: 1,023 entries, 37 Kunark 51+, 17 merchants.
+- Names: `spellNameKey` drops quote marks and non-alphanumerics and reads `vs.` as `versus`: 27 unmatched scroll
+  names in the owner's log down to 11 (other words, `Reconstitute`; or no wiki page, `Zephyr: Karana`).
+- Not built: the place/loc cells; the price as a wiki field; a page for the 11 scrolls with no spell page.
 - The 2026-10-18 ruling (a merchant's stock is never generated from the log: resells look the same) still holds
   for item pages; for spells the owner asked for it on 2026-12-08, and every log row is marked "seen by you".
 
