@@ -21,6 +21,7 @@
 
 import { questTalkNpcKey, questTalkWords } from './questTalk'
 import { questSayPhrases } from './questSay'
+import { questWaitMinutes, type QuestTakes } from './questWaitTime'
 import type { QuestLoc, QuestSayLine, QuestStep } from './types'
 
 /** The most say lines one step shows (the Shaman's lesser spirit takes 5, its greater spirits 8). */
@@ -149,6 +150,16 @@ export interface QuestAfterGive {
   says: string[]
   lead?: string
   npc?: string
+  /** a talk of the same timed run before it with this NPC (`Dillon the Drowned (again)`, ONE STEP PER TALK below) */
+  again?: boolean
+  /** the walkthrough's "DON'T follow" for an NPC leaving after this talk and asking you along */
+  warns?: string[]
+  /** the run's next talks, each its own step after this one (on the first only) */
+  then?: QuestAfterGive[]
+  /** the step it comes after: the hand-in, or the run's talk before (set by `questStepsWithAfterGives`) */
+  prev?: string
+  /** on the run's first talk: the walkthrough's minutes for the whole run and its steps (questWaitTime.ts) */
+  takes?: QuestTakes
 }
 
 /** The lead-in as shown: `Next, wait for him ...` reads `Wait for him ...`. */
@@ -212,7 +223,7 @@ export function lineKeys(lines: readonly QuestSayLine[]): LineKey[] {
   let who: string | undefined
   return lines.map((l) => {
     const hailed = HAIL.exec(l.say.trim())?.[1]
-    who = l.npc ?? hailed ?? who
+    who = l.npc ?? hailed ?? l.greet ?? who
     return { key: who === undefined ? '' : questTalkNpcKey(who), hail: hailed !== undefined, ...(who === undefined ? {} : { who }) }
   })
 }
@@ -233,7 +244,7 @@ export function gaveStep(steps: readonly QuestStep[], l: QuestSayLine, k: LineKe
 function chainFrom(lines: readonly QuestSayLine[], keys: readonly LineKey[], i: number): string[] {
   const says: string[] = []
   for (let j = i; j < lines.length && says.length < MAX_CHAIN; j++) {
-    if (j > i && (keys[j].key !== keys[i].key || keys[j].hail || lines[j].gave !== undefined)) break
+    if (j > i && (keys[j].key !== keys[i].key || keys[j].hail || lines[j].gave !== undefined || lines[j].wait !== undefined)) break
     says.push(lines[j].say)
   }
   return says
@@ -272,9 +283,63 @@ function afterAt(c: AfterCtx, i: number): { step: QuestStep; after: QuestAfterGi
   if (step === undefined) return undefined
   const says = chainFrom(c.lines, c.keys, i)
   if (says.some((s) => c.taken.has(`${key}\n${wordsKey(s)}`))) return undefined
-  const lead = questGoLead(l.go) ?? leadText(l.lead)
-  return { step, after: { says, ...(lead === undefined ? {} : { lead }), ...(away && who !== undefined ? { npc: who } : {}) } }
+  const lead = [questGoLead(l.go) ?? leadText(l.lead), ...(away ? (l.wait ?? []) : [])].filter((x) => x !== undefined).join(' ')
+  const first: QuestAfterGive = { says, ...(lead === '' ? {} : { lead }), ...(away && who !== undefined ? { npc: who } : {}) }
+  return { step, after: away ? withRun(c, i, first) : first }
 }
+
+/**
+ * ONE STEP PER TALK (owner, 2026-12-08, Shaman Epic's Test of Patience: "i feel we need a sort of step for each interaction
+ * on this step it's so long and complicated with copies of say commands you know?"). After a follow-up talk to an NPC with
+ * no step of its own, each next talk to another such NPC (a "Hail", a new NPC) or after a timed wait (questSay.ts `wait`:
+ * "11 minutes after Dillon the Drowned appears, Srafen will speak.") is its own step, in page order, up to a line some
+ * step says, a hand-in, or an NPC with a step of its own that no timed wait brings (the greater spirit that "3-4 minutes
+ * later" ends the Test of Patience is the run's last talk). Each has its say lines (a "Hail" the parser kept once, earlier,
+ * put back: `greet`), its timed waits as the lead-in, a "DON'T follow" when the NPC leaves asking you along (`left`), and
+ * an NPC talked to again reads "(again)". The run's first talk holds the walkthrough's minutes for the whole run
+ * (questWaitTime.ts).
+ */
+function withRun(c: AfterCtx, i: number, first: QuestAfterGive): QuestAfterGive {
+  const run: QuestAfterGive[] = [first]
+  const seen = new Set([c.keys[i].key])
+  let total = runMinutes(c.lines[i])
+  let j = i + first.says.length
+  for (let next = runTalk(c, j, seen); next !== undefined; next = runTalk(c, j, seen)) {
+    const l = c.lines[j]
+    const prev = run[run.length - 1]
+    if (l.left !== undefined) prev.warns = [...(prev.warns ?? []), ...l.left.map((x) => `DON'T follow: ${x}`)]
+    run.push(next)
+    seen.add(c.keys[j].key)
+    total += runMinutes(l)
+    j += next.says.length - (l.greet === undefined ? 0 : 1)
+  }
+  if (run.length === 1) return first
+  const stop = c.lines.at(j)
+  if (stop?.left !== undefined) run[run.length - 1].warns = [...(run[run.length - 1].warns ?? []), ...stop.left.map((x) => `DON'T follow: ${x}`)]
+  return { ...first, then: run.slice(1), ...(total > 0 ? { takes: { minutes: total, steps: [] } } : {}) }
+}
+
+/** A line's timed minutes (its waits and the leaving before it). */
+const runMinutes = (l: QuestSayLine): number => [...(l.wait ?? []), ...(l.left ?? [])].reduce((sum, x) => sum + (questWaitMinutes(x) ?? 0), 0)
+
+/** The timed run's next talk from line `j` (ONE STEP PER TALK above), or none where the run ends. */
+function runTalk(c: AfterCtx, j: number, seen: ReadonlySet<string>): QuestAfterGive | undefined {
+  const l = c.lines.at(j)
+  if (l === undefined) return undefined
+  const { key, who } = c.keys[j]
+  if (key === '' || (c.stepNpcs.has(key) && l.wait === undefined)) return undefined
+  if (l.gave !== undefined && namedHandIn(c.steps, l, c.used) !== undefined) return undefined
+  const says = chainFrom(c.lines, c.keys, j)
+  if (says.some((s) => c.taken.has(`${key}\n${wordsKey(s)}`))) return undefined
+  const lead = (l.wait ?? []).join(' ')
+  return {
+    says: l.greet === undefined ? says : [`Hail ${l.greet}`, ...says],
+    ...(lead === '' ? {} : { lead }),
+    ...(who === undefined ? {} : { npc: who }),
+    ...(seen.has(key) ? { again: true } : {})
+  }
+}
+
 
 /** Each hand-in step's follow-up talk, by step id (THE RULE above). */
 export function questAfterGives(steps: readonly QuestStep[], lines: readonly QuestSayLine[]): Map<string, QuestAfterGive> {
@@ -300,6 +365,18 @@ export function questAfterGives(steps: readonly QuestStep[], lines: readonly Que
 /** The id of a hand-in's follow-up step: the hand-in's own, marked (stored ticks key on it). */
 export const questAfterGiveId = (handInId: string): string => `${handInId}~after`
 
+/** A follow-up's id: the hand-in's first (`~after`) or a timed run's later talk (`~after2`, `~after3`). */
+export const questIsAfterGiveId = (id: string): boolean => /~after\d*$/.test(id)
+
+/** A follow-up's line: `After the hand-in, talk to X: <lead>`; a timed run's later talk `Talk to X (again): <lead>`. */
+function afterText(f: QuestAfterGive, npc: string | undefined): string {
+  const verb = f.prev === undefined ? 'After the hand-in, talk to' : 'Talk to'
+  return `${verb} ${npc ?? 'the NPC'}${f.again === true ? ' (again)' : ''}${f.lead === undefined ? '' : `: ${f.lead}`}`
+}
+
+/** The id of a timed run's talk `k` after hand-in `handInId` (0 the hand-in's own follow-up). */
+const runId = (handInId: string, k: number): string => (k === 0 ? questAfterGiveId(handInId) : `${questAfterGiveId(handInId)}${String(k + 1)}`)
+
 /** The follow-up talk step for hand-in `s` at `order`. Another NPC's talk keeps neither the hand-in's spot nor, after a
  *  journey ("Head to the Rathe Mountains"), its zone. */
 function afterStep(s: QuestStep, f: QuestAfterGive, order: number): QuestStep {
@@ -309,7 +386,7 @@ function afterStep(s: QuestStep, f: QuestAfterGive, order: number): QuestStep {
     id: questAfterGiveId(s.id),
     order,
     kind: 'talk',
-    text: `After the hand-in, talk to ${npc ?? 'the NPC'}${f.lead === undefined ? '' : `: ${f.lead}`}`,
+    text: afterText(f, npc),
     say: f.says[f.says.length - 1],
     ...(s.part === undefined ? {} : { part: s.part }),
     ...(npc === undefined ? {} : { npc }),
@@ -329,10 +406,18 @@ export function questStepsWithAfterGives(steps: readonly QuestStep[], lines: rea
   const out = steps.flatMap((s, i): QuestStep[] => {
     const f = found.get(s.id)
     if (f === undefined) return [s]
-    after.set(questAfterGiveId(s.id), f)
     // between this step and the next in order: a fraction keeps every later order as it was
     const next = steps[i + 1]?.order
-    return [s, afterStep(s, f, next !== undefined && next > s.order ? (s.order + next) / 2 : s.order + 0.5)]
+    const gap = next !== undefined && next > s.order ? next - s.order : 1
+    const run = [f, ...(f.then ?? [])]
+    return [s, ...run.map((g, k) => {
+      const id = runId(s.id, k)
+      const prev = k === 0 ? s.id : runId(s.id, k - 1)
+      const { then: _t, ...own } = g
+      const takes = k === 0 && g.takes !== undefined ? { takes: { ...g.takes, steps: [s.id, ...run.map((_, x) => runId(s.id, x))] } } : {}
+      after.set(id, { ...own, prev, ...takes })
+      return { ...afterStep(s, k === 0 ? own : { ...own, prev }, s.order + (gap * (k + 1)) / (run.length + 1)), id }
+    })]
   })
   return { steps: out, after }
 }

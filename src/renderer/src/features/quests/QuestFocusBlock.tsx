@@ -25,6 +25,7 @@ import { QuestRaiseFold } from './QuestRaiseFold'
 import { useQuestMarkColors } from './questMarkColors'
 import { QuestAwayTag } from './QuestAwayTag'
 import { questWarnLines } from '@shared/quests/questPageWarns'
+import { questTakesLines } from '@shared/quests/questWaitTime'
 import { NameLink, QuestWikiLink, ZoneNameLink } from './questUi'
 
 const dim = { color: 'text.secondary' }
@@ -263,6 +264,48 @@ function PageWarnLines({ warns }: { warns: readonly string[] | undefined }): JSX
   )
 }
 
+/** A timed run's length at the top of its first step (owner, 2026-12-08: "we need it to say ! WARNING: Step will take 1
+ *  hour, or something"), in the danger style, and the player's own time from the log under it (questWaitTime.ts). */
+function WaitRunLines({ n, nodes }: { n: QuestGraphNode; nodes: Iterable<QuestGraphNode> }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  if (n.waitRun === undefined) return null
+  const t = questTakesLines(n.waitRun, nodes)
+  return (
+    <>
+      <Box data-testid="quest-focus-wait-run" sx={{ mt: 0.75, fontSize: 13, color: m.danger, display: 'flex', gap: 0.75, alignItems: 'baseline', fontWeight: 700 }}>
+        <QuestMarkIcon kind="danger" color={m.danger} size={13} />
+        <span>{t.warn}</span>
+      </Box>
+      {t.took !== undefined && (
+        <Box data-testid="quest-focus-wait-took" sx={{ ml: 2.5, fontSize: 12, color: 'text.secondary' }}>
+          {t.took}
+        </Box>
+      )}
+    </>
+  )
+}
+
+/** What the owner saw in his own log on this step (questPageWarns.ts `questAddObserved`), with where: kept until the wiki says it. */
+function ObservedLines({ observed }: { observed: QuestGraphNode['observed'] }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  if (observed === undefined || observed.length === 0) return null
+  return (
+    <>
+      {observed.map((o) => (
+        <Box key={o.note} data-testid="quest-focus-observed" sx={{ mt: 0.75, fontSize: 13, display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
+          <QuestMarkIcon kind="note" color={m.note} size={12} />
+          <span>
+            {o.note}{' '}
+            <Box component="span" sx={{ color: 'text.secondary', fontSize: 12 }}>
+              ({o.source})
+            </Box>
+          </span>
+        </Box>
+      ))}
+    </>
+  )
+}
+
 /** The step's danger in the page's words, with the danger mark: never folded, never hidden. */
 function DangerLine({ warn }: { warn: string | undefined }): JSX.Element | null {
   const m = useQuestMarkColors()
@@ -294,7 +337,7 @@ export function QuestFocusBlock({ n, graph, standings, data, links, done }: Ques
       data-testid="quest-focus"
       data-kind={n.kind}
       data-tone={f.status.tone}
-      sx={{ bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1.25, mt: 0.5, ...(n.warn === undefined && n.pageWarns === undefined ? {} : { borderLeft: `3px dashed ${m.danger}` }) }}
+      sx={{ bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1.25, mt: 0.5, ...(n.warn === undefined && n.pageWarns === undefined && n.waitRun === undefined ? {} : { borderLeft: `3px dashed ${m.danger}` }) }}
     >
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -302,6 +345,7 @@ export function QuestFocusBlock({ n, graph, standings, data, links, done }: Ques
         </Box>
         <Box sx={{ flex: 'none', mt: -0.75, mr: -0.5 }}>{done}</Box>
       </Box>
+      <WaitRunLines n={n} nodes={graph.byKey.values()} />
       <Outputs {...b} />
       <ToLine {...b} />
       <StatusLine f={f} />
@@ -309,6 +353,7 @@ export function QuestFocusBlock({ n, graph, standings, data, links, done }: Ques
       <FactionLines f={f} />
       <DangerLine warn={n.warn} />
       <PageWarnLines warns={n.pageWarns} />
+      <ObservedLines observed={n.observed} />
       <CautionLines f={f} />
       {(f.raise ?? []).map((faction) => (
         <QuestRaiseFold key={faction} faction={faction} byKey={graph.byKey} standings={standings} links={links} />

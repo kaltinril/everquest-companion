@@ -29,7 +29,7 @@ import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpellin
 import { questStepSayChains, questStepsWithAfterGives, type QuestAfterGive } from './questSayChain'
 import { questAfterNodes, questPlaceAfters, reaches } from './questAfterGivePlace'
 import { questHailNpcs } from './questTalk'
-import { questAddPageWarns } from './questPageWarns'
+import { questAddObserved, questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSayLine, QuestStep } from './types'
 
@@ -566,6 +566,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.linkSpawns()
   tree.linkGiveThenKill()
   questPlaceAfters(tree.afters, tree.nodes, first, (t) => tree.parentsOf(t, first))
+  questAddObserved(tree.nodes.values(), detail) // the owner's log notes on their steps
   const x: QuestIn = { q, detail, ctx }
   const root = multi ? first : finalRoot(first, x)
   addQuestExtras(root, q, detail, ctx)

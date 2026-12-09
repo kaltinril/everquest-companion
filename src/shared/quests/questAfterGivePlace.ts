@@ -25,6 +25,9 @@ export function questAfterNodes(afters: ReadonlyMap<string, QuestAfterGive>, nod
     if (n === undefined) continue
     n.sayChain = f.says
     if (f.lead !== undefined) n.afterLead = f.lead
+    // a timed run's "DON'T follow" lines and, on its first talk, how long the run takes (questSayChain.ts `withRun`)
+    if (f.warns !== undefined) n.pageWarns = [...new Set([...(n.pageWarns ?? []), ...f.warns])]
+    if (f.takes !== undefined) n.waitRun = f.takes
     parented.add(id)
   }
 }
@@ -44,9 +47,10 @@ function waitOnAfter(p: TNode, s: TNode, hand: TNode): void {
  */
 export function questPlaceAfters(afters: ReadonlyMap<string, QuestAfterGive>, nodes: ReadonlyMap<string, TNode>, root: TNode, parentsOf: (t: TNode) => TNode[]): void {
   const mark = questAfterGiveId('').length
-  for (const id of afters.keys()) {
+  for (const [id, f] of afters) {
     const s = nodes.get(id)
-    const hand = nodes.get(id.slice(0, -mark))
+    // after the hand-in, or after the timed run's talk before it
+    const hand = nodes.get(f.prev ?? id.slice(0, -mark))
     if (s === undefined || hand === undefined || s === hand) continue
     const parents = hand === root ? [] : parentsOf(hand)
     for (const p of parents) waitOnAfter(p, s, hand)
