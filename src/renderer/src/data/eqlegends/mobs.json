@@ -12966,6 +12966,7 @@
         "-30"
       ],
       "image": "npc_dracoliche.jpg",
+      "raidTarget": true,
       "class": "Shadow Knight",
       "raidZones": [
         "Plane of Fear"
@@ -63950,6 +63951,7 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -66863,6 +66865,7 @@
         "-500"
       ],
       "image": "npc_aaryonar.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Paladin",
       "raidZones": [
@@ -89345,6 +89348,7 @@
         "Queen Bee",
         "Queen bee"
       ],
+      "raidTarget": true,
       "class": "Shadow Knight",
       "raidZones": [
         "Plane of Sky"
@@ -95684,6 +95688,7 @@
         }
       ],
       "image": "npc_bristlebane.jpg",
+      "raidTarget": true,
       "noImage": true,
       "class": "Rogue",
       "raidZones": [
@@ -100817,6 +100822,7 @@
         "Shadow Knight Epic Quest",
         "Wizard Epic Quest"
       ],
+      "raidTarget": true,
       "class": "Shadow Knight",
       "raidZones": [
         "Plane of Fear"
@@ -101016,6 +101022,7 @@
         "-500"
       ],
       "image": "npc_cekenar.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Monk",
       "raidZones": [
@@ -113157,6 +113164,7 @@
       ],
       "outOfEra": true,
       "image": "Dartain the lost amax.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Necromancer",
       "raidZones": [
@@ -116201,6 +116209,7 @@
       "relatedQuests": [
         "Gloves of Earthcrafting Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -118745,6 +118754,7 @@
         "Wisdom - The Long Battle",
         "Wisdom - The Short Battle"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -119805,6 +119815,7 @@
         "Shaman Epic Quest",
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Fear"
@@ -120814,6 +120825,7 @@
         "100"
       ],
       "image": "npc_druushk.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Ranger",
       "raidZones": [
@@ -122286,6 +122298,7 @@
         "-200"
       ],
       "image": "npc_eashen_of_the_sky.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Wizard",
       "raidZones": [
@@ -126491,6 +126504,7 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Sky"
@@ -127466,6 +127480,7 @@
         "Saucy Salted Seadragon Steak",
         "The Fiery Avenger"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -127506,6 +127521,7 @@
       "relatedQuests": [
         "Druid Epic Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -130723,6 +130739,7 @@
         "Shaman Epic Quest",
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Fear"
@@ -140102,6 +140119,7 @@
         "The Fiery Avenger",
         "White Dragonscale Cloak Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Cleric",
       "raidZones": [
@@ -140176,6 +140194,7 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Sky"
@@ -162021,6 +162040,7 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Hate"
@@ -165129,6 +165149,7 @@
         "100"
       ],
       "image": "npc_hoshkar.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Shaman",
       "raidZones": [
@@ -165172,6 +165193,7 @@
         "-"
       ],
       "image": "npc_hraashna_the_warder.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -166910,6 +166932,7 @@
         "-100"
       ],
       "image": "npc_ikatiar_the_venom.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Rogue",
       "raidZones": [
@@ -169879,6 +169902,7 @@
         "Necromancer Epic Quest",
         "Ranger Epic Quest"
       ],
+      "raidTarget": true,
       "class": "Warrior (Wizard)",
       "raidZones": [
         "Plane of Hate"
@@ -171156,6 +171180,7 @@
       "relatedQuests": [
         "Cleric Epic Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -174234,6 +174259,7 @@
         "-200"
       ],
       "image": "npc_jorlleag.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Cleric",
       "raidZones": [
@@ -177553,6 +177579,7 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Shadow Knight",
       "raidZones": [
         "Plane of Sky"
@@ -178310,6 +178337,7 @@
         "The Sleeper"
       ],
       "image": "npc_kerafyrm.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -179716,6 +179744,7 @@
         "Tormax's Head - Dwarves",
         "Yelinak's Head Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -185484,6 +185513,7 @@
         "-200"
       ],
       "image": "npc_lady_mirenilla.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -185529,6 +185559,7 @@
         "-200"
       ],
       "image": "ladyn.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Enchanter",
       "raidZones": [
@@ -185652,6 +185683,7 @@
         "The Fiery Avenger",
         "White Dragonscale Cloak Quest"
       ],
+      "raidTarget": true,
       "class": "Cleric",
       "raidZones": [
         "Permafrost"
@@ -192644,6 +192676,7 @@
         "Lord Doljo"
       ],
       "image": "npc_lord_doljonijiarnimorinar.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Monk",
       "raidZones": [
@@ -192727,6 +192760,7 @@
         "-200"
       ],
       "image": "npc_lord_feshlak2.jpg",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -193041,6 +193075,7 @@
       "relatedQuests": [
         "Saucy Salted Seadragon Steak"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Rogue",
       "raidZones": [
@@ -193107,6 +193142,7 @@
         "-200"
       ],
       "image": "npc_lord_kreizenn2.jpg",
+      "raidTarget": true,
       "noImage": true,
       "class": "Monk",
       "raidZones": [
@@ -193196,6 +193232,7 @@
       "otherNames": [
         "Naggy"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Nagafen's Lair (Sol B)"
@@ -193747,6 +193784,7 @@
         "-200"
       ],
       "image": "Npc_lord_vyemm2.jpg",
+      "raidTarget": true,
       "noImage": true,
       "class": "Paladin",
       "raidZones": [
@@ -193800,6 +193838,7 @@
         "Tormax's Head - Dragons",
         "Yelinak's Head Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -196064,6 +196103,7 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Hate"
@@ -198587,6 +198627,7 @@
         "-"
       ],
       "image": "npc_master_of_the_guard.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -198779,6 +198820,7 @@
       "relatedQuests": [
         "Fusibility Research"
       ],
+      "raidTarget": true,
       "class": "Wizard",
       "raidZones": [
         "The Hole"
@@ -207184,6 +207226,7 @@
         "-"
       ],
       "image": "npc_nanzata_the_warder.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -208550,6 +208593,7 @@
         "100"
       ],
       "image": "npc_nexona.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Shadow Knight",
       "raidZones": [
@@ -209477,6 +209521,7 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Sky"
@@ -214391,6 +214436,7 @@
       "relatedQuests": [
         "Cleric Epic Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Cleric",
       "raidZones": [
@@ -214594,6 +214640,7 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Sky"
@@ -216446,6 +216493,7 @@
         "100"
       ],
       "image": "npc_phara_dar.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Cleric",
       "raidZones": [
@@ -216678,6 +216726,7 @@
         "The Family Chest Straps",
         "Wizard Epic Quest"
       ],
+      "raidTarget": true,
       "class": "Wizard",
       "raidZones": [
         "Kedge Keep"
@@ -219275,6 +219324,7 @@
       "relatedQuests": [
         "Enchanter Epic Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -219762,6 +219812,7 @@
         "Beastlord Plane of Sky Tests",
         "Berserker Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Rogue",
       "raidZones": [
         "Plane of Sky"
@@ -220921,6 +220972,7 @@
         "Spirit Wracked Cord Quest",
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Shaman",
       "raidZones": [
@@ -238496,6 +238548,7 @@
         "-200"
       ],
       "image": "npc_sevalak.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Paladin",
       "raidZones": [
@@ -238565,6 +238618,7 @@
         "The Fiery Avenger",
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Shaman",
       "raidZones": [
@@ -240380,6 +240434,7 @@
         "100"
       ],
       "image": "Npc_Silverwing.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Enchanter",
       "raidZones": [
@@ -242210,6 +242265,7 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Magician",
       "raidZones": [
         "Plane of Sky"
@@ -250954,6 +251010,7 @@
         "The Fiery Avenger",
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -253122,6 +253179,7 @@
         "Test of the Living Flame",
         "Test of the Tooth"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Monk",
       "raidZones": [
@@ -254047,6 +254105,7 @@
         "Shaman Epic Quest",
         "Warrior Epic Quest"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Fear"
@@ -254421,6 +254480,7 @@
         "500"
       ],
       "image": "npc_the_avatar_of_war.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -254797,6 +254857,7 @@
         "-"
       ],
       "image": "npc_the_final_arbiter.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -255478,6 +255539,7 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Sky"
@@ -255815,6 +255877,7 @@
         "-"
       ],
       "image": "npc_the_progenitor.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -256121,6 +256184,7 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "class": "Ranger",
       "raidZones": [
         "Plane of Sky"
@@ -256208,6 +256272,7 @@
         "500"
       ],
       "image": "npc_the_statue_of_rallos_zek.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -260701,6 +260766,7 @@
         "Rune of Scale Quest",
         "Spirit Wracked Cord Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Necromancer",
       "raidZones": [
@@ -260765,6 +260831,7 @@
         "Rune of Scale Quest",
         "Spirit Wracked Cord Quest"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Necromancer",
       "raidZones": [
@@ -266607,6 +266674,7 @@
         "-"
       ],
       "image": "tukaarak_the_warder.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -266892,6 +266960,7 @@
         "Berserker's Breastplate",
         "Spell: Gift of Brilliance"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Druid",
       "raidZones": [
@@ -270860,6 +270929,7 @@
         "100"
       ],
       "image": "npc_velketor_the_sorcerer.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Wizard",
       "raidZones": [
@@ -271302,6 +271372,7 @@
         "Wizard Epic Quest",
         "Monk Shackle Quests"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -271343,6 +271414,7 @@
         "Wizard Epic Quest",
         "Monk Shackle Quests"
       ],
+      "raidTarget": true,
       "noImage": true,
       "class": "Warrior",
       "raidZones": [
@@ -274418,6 +274490,7 @@
         "-200"
       ],
       "image": "vulakaerr.png",
+      "raidTarget": true,
       "class": "Warrior",
       "raidZones": [
         "Temple of Veeshan"
@@ -281287,6 +281360,7 @@
         "100"
       ],
       "image": "npc_xygoz.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Wizard",
       "raidZones": [
@@ -284177,6 +284251,7 @@
         "-200"
       ],
       "image": "npc_zlexak.png",
+      "raidTarget": true,
       "noImage": true,
       "class": "Rogue",
       "raidZones": [

@@ -10,7 +10,7 @@ import { test } from 'node:test'
 import type { LevelUnlockData, UnlockSkill, UnlockSpell } from '../src/shared/levelUnlocks'
 import type { ObservedSpellRanksSnap } from '../src/shared/spellRanks'
 import { rankLoweredUnlocks } from '../src/shared/spellRankLevel'
-import { rankReach } from '../src/shared/spellRankReach'
+import { rankReach, rankToUseAt, usableAtRankWords } from '../src/shared/spellRankReach'
 import type { ClassAbbr } from '../src/shared/classCombo'
 import { motesBetween } from '../src/shared/spellUpgradePlan'
 
@@ -163,4 +163,19 @@ test('out of era spells, no level, and no classes list nothing', () => {
   assert.deepEqual(reach(d, null, ['WIZ'], [48]), [])
   assert.deepEqual(reach(LADDER, null, ['WIZ'], [null]), [])
   assert.deepEqual(reach(LADDER, null, [], [48]), [])
+})
+
+// Spell vendor listings' mark (owner, 2026-12-08, Q49: "on our tool sure, on the wiki? no"): the rank a fresh
+// scroll above the level needs, from effectiveSpellLevel (2 ranks a level, at most 5).
+test('VENDOR MARK: a level 60 scroll is usable at 55 at +10, at 57 at +6; at 54 never; at or under the level no mark', () => {
+  assert.equal(usableAtRankWords(60, 55), 'usable at 55 at +10')
+  assert.equal(usableAtRankWords(60, 57), 'usable at 57 at +6')
+  assert.equal(usableAtRankWords(52, 51), 'usable at 51 at +2')
+  assert.equal(usableAtRankWords(60, 54), null)
+  assert.equal(usableAtRankWords(55, 55), null)
+  assert.equal(usableAtRankWords(40, 55), null)
+  assert.equal(usableAtRankWords(undefined, 55), null)
+  assert.equal(usableAtRankWords(60, null), null)
+  assert.equal(rankToUseAt(60, 55), 10)
+  assert.equal(rankToUseAt(60, 55, 8), null)
 })

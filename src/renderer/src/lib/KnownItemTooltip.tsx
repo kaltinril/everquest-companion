@@ -71,6 +71,8 @@ import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from './clickThroughHover
 import { useTradeskillLink } from './tradeskillLink'
 import { useQuestPageLink } from './questPageLink'
 import { opensInQuestsTab } from '@shared/questCatalogUses'
+import { keyPiecesOf } from '@shared/zoneKeys'
+import { KeyPieceLines } from './KeyPieceLine'
 
 /** How many quest uses / recipes the card lists before collapsing to "+N more". */
 const MAX_LISTED = 4
@@ -280,6 +282,16 @@ function QuestUseName({ use }: { use: ItemQuestUse }): JSX.Element {
   )
 }
 
+/** The zone key the item is a piece of (the wiki's key quests), first: the answer to "why keep this". */
+function KeyPieceBlock({ name, depth, more }: { name: string; depth: number; more: boolean }): JSX.Element | null {
+  if (keyPiecesOf(name).length === 0) return null
+  return (
+    <Box sx={{ mb: more ? 0.6 : 0 }}>
+      <KeyPieceLines item={name} fontSize={11} color={EQ_ITEM_COLORS.text} keyName={(k) => <OutcomeName name={k} depth={depth} />} />
+    </Box>
+  )
+}
+
 /**
  * "What it's for" — the block BELOW the hairline. Quest uses first (they're the reason an item
  * is notable at all), then the recipes that consume it, which is the honest answer for the big
@@ -290,13 +302,14 @@ function QuestUseName({ use }: { use: ItemQuestUse }): JSX.Element {
 function WhatItsFor({ data, depth }: { data: ItemKnowledge; depth: number }): JSX.Element | null {
   const uses = data.questUses
   const recipes = data.recipes ?? []
-  if (uses.length === 0 && recipes.length === 0) return null
+  if (uses.length + recipes.length === 0 && keyPiecesOf(data.name).length === 0) return null
 
   const shownUses = uses.slice(0, MAX_LISTED)
   const shownRecipes = recipes.slice(0, MAX_LISTED)
 
   return (
     <Box sx={{ mt: 0.75, pt: 0.6, borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+      <KeyPieceBlock name={data.name} depth={depth} more={shownUses.length + shownRecipes.length > 0} />
       {shownUses.length > 0 && (
         <Box sx={{ mb: shownRecipes.length > 0 ? 0.6 : 0 }}>
           <Muted>Used in {uses.length === 1 ? 'quest' : 'quests'}:</Muted>

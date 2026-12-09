@@ -10,6 +10,7 @@
 import { useCallback, type JSX, type ReactNode } from 'react'
 import type { AppRouting } from '../appRouting'
 import { FactionLinkProvider } from './factionLink'
+import { MapZoneContext } from './mapZoneLink'
 import { PetsLinkProvider } from './petsLink'
 import { QuestPageLinkProvider } from './questPageLink'
 import { SpellLinkProvider } from './spellLink'
@@ -24,7 +25,10 @@ export function AppLinkProvider({ routing, children }: { routing: AppRouting; ch
       <TradeskillLinkProvider open={routing.openTradeskills}>
         <FactionLinkProvider open={routing.openFactions}>
           <QuestPageLinkProvider open={routing.openQuestPage}>
-            <PetsLinkProvider open={openPets}>{children}</PetsLinkProvider>
+            <PetsLinkProvider open={openPets}>
+              {/* A zone name opening the Maps tab (an item card's "opens <zone>", lib/KeyPieceLine). */}
+              <MapZoneContext.Provider value={routing.openMapZone}>{children}</MapZoneContext.Provider>
+            </PetsLinkProvider>
           </QuestPageLinkProvider>
         </FactionLinkProvider>
       </TradeskillLinkProvider>

@@ -15,6 +15,8 @@ import { QuestEraChip } from '../planner/PlannerChips'
 // What the item is on the way to (a race, a class, a deity), drawn under the quest uses.
 import UnlockChips from '../unlocks/UnlockChips'
 import { itemUnlockPaths } from '../unlocks/unlockJoins'
+import { keyPiecesOf } from '@shared/zoneKeys'
+import { KeyPieceLines } from '../../lib/KeyPieceLine'
 
 /**
  * The card's two routes OUT (owner, 2026-09-14: "link the quest to the Plane of Sky tab, and put
@@ -46,7 +48,18 @@ function KnowledgeLoading(): JSX.Element {
 // notable AND we successfully checked the wiki — stay silent (don't add noise to ordinary
 // vendor trash). If it was offline/notFound with no local data, also silent.
 function hasKnowledge(data: ItemKnowledge, recipes: ItemRecipeUse[], crafted?: string): boolean {
-  return data.lore || data.quest || data.questUses.length > 0 || recipes.length > 0 || !!crafted
+  return data.lore || data.quest || data.questUses.length > 0 || recipes.length > 0 || !!crafted || keyPiecesOf(data.name).length > 0
+}
+
+/** The key's name on the item page: its card on hover, its own page on click when the pane can hop. */
+function KeyName({ name, onOpenItem }: { name: string; onOpenItem?: (item: string) => void }): JSX.Element {
+  return (
+    <KnownItemTooltip name={name}>
+      <Box component="span" sx={{ fontWeight: 600 }}>
+        {onOpenItem === undefined ? name : <CellLink text={name} onOpen={() => onOpenItem(name)} />}
+      </Box>
+    </KnownItemTooltip>
+  )
 }
 
 function KnowledgeHeader({ offline }: { offline?: boolean }): JSX.Element {
@@ -328,6 +341,12 @@ export function KnowledgeSection({
   return (
     <Box sx={{ mb: 2 }}>
       <KnowledgeHeader offline={data.offline} />
+      {/* The zone key it is a piece of (the wiki's key quests), the line the card exists for when it is one. */}
+      {keyPiecesOf(data.name).length > 0 && (
+        <Box sx={{ mb: 0.75 }}>
+          <KeyPieceLines item={data.name} fontSize={13} keyName={(k) => <KeyName name={k} onOpenItem={onOpenItem} />} />
+        </Box>
+      )}
       <QuestUsesBlock data={data} recipes={recipes} crafted={crafted} links={{ onOpenQuest, onOpenItem }} />
       {unlocks.length > 0 && (
         <Box sx={{ mt: 0.75 }} data-testid="loot-unlocks">

@@ -89,6 +89,8 @@ export interface QuestOverlayRow {
   /** the walkthrough's warnings for the step (questPageWarns.ts), shown as one short visible line
    *  (questOverlayView.ts `questOverlayWarnLine`) */
   warns?: string[]
+  /** the raid targets the step fights (questRaidMark.ts, owner Q50 2026-12-08): a short visible line, `questRaidShort` */
+  raid?: string[]
 }
 
 /** The hover card's "Turn in → Reward" line: the verbs, each input in words with its tick, what follows them
@@ -229,6 +231,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...forOf(n, x.graph),
     ...(x.gone !== undefined && n.qs.some((q) => x.gone?.has(q) === true) ? { gone: true as const } : {}),
     ...sayOf(n),
+    ...(n.raid === undefined ? {} : { raid: n.raid }),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
 }
@@ -329,6 +332,8 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
   const focus = readFocus(v.focus)
   if (focus !== undefined) row.focus = focus
   if (v.gone === true) row.gone = true
+  const raid = strs(v.raid).filter((s) => s.trim() !== '')
+  if (raid.length > 0) row.raid = raid
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
   const way = readWay(v.way)
   if (way !== undefined) row.way = way
