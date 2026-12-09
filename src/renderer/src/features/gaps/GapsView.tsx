@@ -27,6 +27,7 @@ import { AllCharactersBox, CharactersLine } from './AllCharactersControls'
 import type { HideUncertain } from './useHideUncertain'
 import { AddQuestButton, QuestScopes } from './ForcedQuests'
 import { SuggestedQuests } from './SuggestedQuests'
+import SpellVendorUpdates from './SpellVendorUpdates'
 import { UnsortedLine } from './UnsortedPictures'
 import { useGrouping } from './useGrouping'
 import { useGapsList } from './useGapsList'
@@ -311,6 +312,7 @@ export default function GapsView(): JSX.Element {
         <ListActions domain={domain} onCopy={() => void copy()} disabled={visible.length === 0} copied={copied} />
       </Stack>
       {domain === 'quest' && <SuggestedQuests query={query} zone={zone} />}
+      {domain === 'spell' && <SpellVendorUpdates />}
       {domain === 'quest' && <UnsortedLine />}
       {domain === 'item' && <CaptureBar rows={itemNames} />}
       {domain === 'figure' && <SpellFiguresLine />}

@@ -121,10 +121,21 @@ export interface SpellSource {
   sellers: SpellSeller[]
 }
 
-/** A spell name as both sides are matched on: lower-cased, the log's backtick and curly quote read as the
- *  wiki's apostrophe (`Fire Spiral of Al`Kabor` in the log, `Al'Kabor` on the page). */
+/**
+ * A spell name as both sides are matched on, by rule, never a hand list: lower-cased; every quote mark dropped
+ * (the log's backtick, a curly quote, a missing apostrophe: `Fire Spiral of Al`Kabor` / `Al'Kabor`, `Garrisons` /
+ * `Garrison's`, `Elnericks` / `Elnerick's`); a word `vs` or `vs.` read as `versus` (`Invisibility vs. Undead`);
+ * then everything but letters and digits dropped (`Illusion: Half Elf` / `Half-Elf`, `Drybone` / `Dry Bone`).
+ * Measured on the owner's log 2026-12-08: 27 scroll names missed the catalog, 16 match after this; the rest are
+ * other words (`Reconstitute` / `Reconstitution`) or spells with no wiki page (`Zephyr: Karana`).
+ */
 export function spellNameKey(name: string): string {
-  return name.trim().toLowerCase().replace(/[`’´]/g, "'")
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[`'’´]/g, '')
+    .replace(/\bvs\b\.?/g, 'versus')
+    .replace(/[^a-z0-9]+/g, '')
 }
 
 /** The log's rows grouped by `spellNameKey`: built once per module move, read per spell. */
