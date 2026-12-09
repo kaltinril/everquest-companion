@@ -3491,6 +3491,12 @@ Laws
   (the tab's own), turns `questOpenSteps` into rows (`shared/quests/questOverlay.ts`), adds hops
   (`questOverlayZones.ts`), writes `eq.questOverlay.rows` only on change. The overlay reads it and
   sorts / filters through `questOverlayView.ts`.
+- Loaded is the stored progress and the quest data, nothing the log serves (`!loading && !data.loading`);
+  ticks still coming are the payload's `logNote`, drawn under the rows. Trap (2026-12-08, "minutes" of
+  "Loading your quests…"): a module-level cache copied into a component's `useState`, loaded in an effect
+  that returns early once the cache is filled, leaves a reader rendered mid-load and committed after
+  another reader's load landed stuck at loading (the feed commits late: lazy chunk + Suspense reveal
+  throttle). Shared lazily-loaded data is a store read with `useSyncExternalStore` (`createQuestDataStore`).
 - A tick is a request, not a write: the overlay writes `eq.questOverlay.tick` (row key, value, a
   nonce); the publisher sends it through the progress seam's `setTick` only if its own Done box for
   that row still says the same (`questOverlayTickWrite`). One store, so tab and overlay agree; main's
