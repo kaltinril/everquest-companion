@@ -87,7 +87,11 @@ fn the_mark_run_lists_every_counted_kill_between_its_bounds() {
     assert_eq!(live["instance"], 31);
     assert_eq!(live["count"], 164);
     assert_eq!(live["kills"].as_array().map(Vec::len), Some(164));
-    assert_eq!(state["runs"][0].get("kills"), None, "the runs copy drops the list");
+    assert_eq!(
+        state["runs"][0].get("kills"),
+        None,
+        "the runs copy drops the list"
+    );
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../../tests/fixtures/dc-mark-city-of-mist.run.json");
     let golden: Value =
