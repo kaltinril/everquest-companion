@@ -320,6 +320,9 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
 - Never from the log: stats, slot, icon, race, HP, damage, respawn time (death-to-death floors at
   the fight length), summons or immunities (Legends prints none), a merchant's stock (vendor stock
   and player resells cannot be told apart; owner, 2026-10-18).
+  Spells are the exception the owner asked for (2026-12-08): a scroll the log saw a merchant quote or
+  sell is kept (`spellVendors`) and offered as a `{{SpellWhereRow` to add, marked "from your log, check
+  before saving" (BRANCH_NOTES "Spell sources").
 
 ## The caches (where each wiki text lives)
 

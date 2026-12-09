@@ -28,6 +28,7 @@ import { comboAt } from './comboIndex'
 import { spellLevelWords } from './spellRankLevel'
 import type { ResistAxis } from './resistTypes'
 import type { ClientHpFacts, SpellMetrics } from './spellMetrics'
+import type { SpellObtain } from './spellSource'
 import type { SpellStatGrant } from './spellStats'
 import type { UpgradeCategory } from './spellUpgrade'
 
@@ -254,6 +255,9 @@ export interface UnlockSpell {
   /** The page's era banner token (`Kunark`), absent when it states none: what lets the renderer lift
    *  `outOfEra` at today's era (`shared/spellEra.ts`; the mark is the build era's, 2026-11-29). */
   eraTag?: string
+  /** Where the wiki's spell page says to get it (`SpellEntry.obtain`): vendor rows, a drop, a quest. The
+   *  Spellbook's Source column joins it with the log's `spellVendors` (`shared/spellSource.ts`). */
+  obtain?: SpellObtain
 }
 
 /** One skill / discipline / innate / AA rank, as classes.json states it for ONE class. */

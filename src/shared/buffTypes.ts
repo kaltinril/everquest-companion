@@ -6,6 +6,7 @@
 // text is UNCHANGED and every name here is still exported from `shared/types` (which
 // re-exports this module), so no importer moved and no import path changed.
 
+import type { SpellObtain } from './spellSource'
 import type { ClassAbbr } from './classCombo'
 
 // ----- Buffs extension (Task #19) -----
@@ -402,6 +403,12 @@ export interface SpellEntry {
    * non-song) that have no such row.
    */
   instrumentEnhanced?: string
+  /**
+   * WHERE THE PAGE SAYS TO GET IT (owner, 2026-12-08): its `|where_to_obtain` vendor rows and whether the text
+   * says it drops or comes from a quest (`shared/spellSource.ts spellObtainOf`). Absent when the page says
+   * nothing the parser reads.
+   */
+  obtain?: SpellObtain
   /**
    * THE WIKI BADGES THIS SPELL'S PAGE OUT OF ERA (JOS-393) — DERIVED AT LOAD, never in spells.json.
    *

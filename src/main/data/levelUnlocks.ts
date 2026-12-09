@@ -485,6 +485,11 @@ function eraFields(s: SpellRow): Pick<UnlockSpell, 'outOfEra' | 'eraTag'> {
   }
 }
 
+/** Where the wiki's page says to get it (`SpellEntry.obtain`), carried as it is; absent when it says nothing. */
+function obtainFields(s: SpellRow): Pick<UnlockSpell, 'obtain'> {
+  return s.obtain === undefined ? {} : { obtain: s.obtain }
+}
+
 function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
   const file = spellsJson as SpellDbFile
   const out: NamedRow[] = []
@@ -501,7 +506,7 @@ function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
   for (const s of effective.filter((row) => !fired.has(row.name))) {
     const at = parseSpellClasses(s.classes)
     if (at.length === 0) continue
-    const spell: UnlockSpell = { name: s.name, at, ...eraFields(s) }
+    const spell: UnlockSpell = { name: s.name, at, ...eraFields(s), ...obtainFields(s) }
     if (typeof s.castTimeMs === 'number') spell.castTimeMs = s.castTimeMs
     // `mana` is written by `writeFigures`, which is the only place holding the client row it may
     // have to fall back to (JOS-451) — one resolution, so the row's column and its `dmg/mana` can

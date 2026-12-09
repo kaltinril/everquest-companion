@@ -19,8 +19,9 @@
 // committed spell catalog states no vendor, no merchant and no purchase location for any spell -
 // there is no field, not an empty one. What this app can honestly answer is the item half above.
 // So the section says what it knows and says nothing about vendors, rather than drawing an empty
-// "Sold by:" row that would read as "nobody sells it". Merchant data would be a new scrape, and
-// that is an owner-and-creator decision this feature does not help itself to.
+// "Sold by:" row that would read as "nobody sells it". Since 2026-12-08 the vendor half has its own
+// home: spells.json `obtain` (the cached pages' `where_to_obtain`, no new scrape) and the log's
+// `spellVendors`, drawn as the Spellbook's Source column (`shared/spellSource.ts`).
 
 import type { JSX } from 'react'
 import { Box, Chip, Stack, Typography } from '@mui/material'

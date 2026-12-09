@@ -371,6 +371,9 @@ pub const WIRING_ORDER: &[&str] = &[
     "voidlings",
     // Every chat message, for the Chat tab (`chat.rs`).
     "chat",
+    // Each spell scroll a merchant offered or sold the player, for the Spells tab's sources
+    // (`spell_vendors.rs`).
+    "spellVendors",
     "eventFeed",
 ];
 
@@ -1021,6 +1024,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::npc_talk::NpcTalkModule::new()));
     r.register(Box::new(modules::voidlings::VoidlingsModule::new()));
     r.register(Box::new(modules::chat::ChatModule::new()));
+    r.register(Box::new(modules::spell_vendors::SpellVendorsModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(
         mark_slot,
     )));

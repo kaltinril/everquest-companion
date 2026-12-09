@@ -49,6 +49,7 @@ import { useBackTarget } from '../../appBack'
 // these are what it DOES, what upgrading buys, and what carries it.
 import { GrantsSection, UpgradeSection } from './SpellUpgradePanel'
 import SpellItemsSection from './SpellItemsSection'
+import SpellSourceSection from './SpellSourceSection'
 import { OutOfEraChip } from '../leveling/UnlockList'
 import { frontDoorView } from '../../appLanding'
 
@@ -240,6 +241,9 @@ function PageSections({ detail }: { detail: SpellDetail }): JSX.Element {
       {/* SECTION 7 - what carries it, worn / click / focus / proc. */}
       {detail.itemSources !== undefined && <Divider />}
       <SpellItemsSection sources={detail.itemSources} />
+      {/* SECTION 8 - where to get it: the wiki's vendors and the log's, and the wiki row a page lacks. */}
+      <Divider />
+      <SpellSourceSection name={detail.name ?? ''} />
     </>
   )
 }

@@ -78,6 +78,10 @@ import { useSpellClasses } from './SpellClassFilter'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { ClassLevelText } from '../../lib/SpellLevelText'
 import { useWindowedRows } from '../../lib/useWindowedRows'
+import { useModule } from '../../lib/useModule'
+import { spellSourceText } from '@shared/spellSource'
+import { vendorRowsBySpell } from '@shared/spellSource'
+import { copperText, SPELL_VENDORS_MODULE, type SpellVendorsSnap } from '@shared/spellVendors'
 import SpellbookToolbar from './SpellbookToolbar'
 import SpellIcon from './SpellIcon'
 import { SPELL_ROW_HEIGHT } from './SpellsTypography'
@@ -128,7 +132,7 @@ const MARK_OFF = { fontFamily: 'monospace', fontWeight: 400, color: 'text.disabl
 const NO_ROWS: SpellbookRow[] = []
 
 /** How many columns a spacer has to span. */
-const COLUMN_COUNT = 10
+const COLUMN_COUNT = 11
 
 /** The spacer rows that reserve the full scroll height - see `useWindowedRows`. */
 function PadRow({ height }: { height: number }): JSX.Element | null {
@@ -280,6 +284,7 @@ replaces ${row.replaces.join(', ')}`
       <TableCell>
         <PayoffCell row={row} />
       </TableCell>
+      <SourceCell row={row} />
     </TableRow>
   )
 })
@@ -335,11 +340,47 @@ function SortCell({
   )
 }
 
+const SOURCE_HEADER_TITLE =
+  "Where to get it: a vendor from the wiki's spell page or one your own log saw offer or sell the scroll (seen by you, at your price), Drop only when the wiki says it drops and no vendor is known, else Unknown."
+
+/** Every seller on its own line, for the cell's hover. */
+function sellersTitle(row: SpellbookRow): string {
+  if (row.source.sellers.length === 0) return spellSourceText(row.source)
+  return row.source.sellers
+    .map((s) => {
+      const where = s.zone !== undefined ? ` (${s.zone})` : ''
+      const price = s.copper !== undefined ? `, ${copperText(s.copper)}` : ''
+      const from = s.seen ? (s.onWiki ? ' - seen by you, on the wiki' : ' - seen by you, not on the wiki page') : ' - the wiki'
+      return `${s.merchant}${where}${price}${from}`
+    })
+    .join('\n')
+}
+
+/** The Source column (owner, 2026-12-08): sold by whom and where, drop only, or unknown. */
+function SourceCell({ row }: { row: SpellbookRow }): JSX.Element {
+  const text = spellSourceText(row.source)
+  return (
+    <TableCell data-testid="spellbook-source" data-kind={row.source.kind}>
+      <Typography
+        variant="body2"
+        noWrap
+        sx={{ color: row.source.kind === 'unknown' ? 'text.disabled' : 'text.secondary' }}
+        title={sellersTitle(row)}
+      >
+        {text}
+      </Typography>
+    </TableCell>
+  )
+}
+
 const PAYOFF_HEADER_TITLE =
   'What a mote tier buys: N numbers, T duration, M mana, C cast time, R resist. A dim letter is a gain this spell does not get.'
 
 export default function SpellbookView(): JSX.Element {
   const data = useLevelUnlocks()
+  // The merchants the log saw offer or sell each scroll (`spell_vendors.rs`), grouped once per module move.
+  const vendorSnap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
+  const seen = useMemo(() => vendorRowsBySpell(Array.isArray(vendorSnap) ? vendorSnap : []), [vendorSnap])
   // Mounted HERE and passed down, never inside the toolbar: two mounts of one storage key would
   // each hold their own copy and only one would re-read after the other wrote.
   const classes = useSpellClasses()
@@ -360,8 +401,8 @@ export default function SpellbookView(): JSX.Element {
   // THE CORPUS IS READ ONCE per (catalogue, tier, class picks) and a keystroke only filters and
   // orders it - `spellbookCorpus` states the split, and why the rows it hands out are shared.
   const corpus = useMemo(
-    () => spellbookCorpus(data.spells, deferredTier, deferredQuery.classes),
-    [data.spells, deferredTier, deferredQuery.classes]
+    () => spellbookCorpus(data.spells, deferredTier, deferredQuery.classes, seen),
+    [data.spells, deferredTier, deferredQuery.classes, seen]
   )
   const rows = useMemo(() => spellbookRowsOf(corpus, deferredQuery), [corpus, deferredQuery])
   // THE SCREENFUL MOUNTS AFTER THE SHELL HAS PAINTED (the lag sweep, 2026-10-11). The open was one
@@ -419,6 +460,7 @@ export default function SpellbookView(): JSX.Element {
                   align="right"
                 />
                 <SortCell id="upgrade" label="Upgrade" title={PAYOFF_HEADER_TITLE} query={query} onQuery={setQuery} />
+                <SortCell id="source" label="Source" title={SOURCE_HEADER_TITLE} query={query} onQuery={setQuery} />
               </TableRow>
             </TableHead>
             <TableBody>

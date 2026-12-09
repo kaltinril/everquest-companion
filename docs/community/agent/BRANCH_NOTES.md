@@ -1039,6 +1039,37 @@ Traps
   - The existing 3-minute `DEFAULT_MIN_BUFF_MS` in `loadoutCandidates` still applies to every side.
   - Damage shields (15 min at 50) leave Buffs; ruled 2026-12-01, Combat's last role (above).
 
+## Spell sources: sold where, drop only (2026-12-08, branch `spell-vendors`; requirements/spell-upgrades.md)
+
+- Owner (Kunark launch): players ask which level 51+ spells are sold and where, which only drop; "well based on
+  what's at the vendors you can help me do updates". Only his log, the wiki and the game's files count.
+- Wiki side: spells.json `obtain` = the cached page's `|where_to_obtain` (`shared/spellSource.ts spellObtainOf`,
+  called by `scrape-spells.ts`; re-derive with `npx tsx scripts/scrape-spells.ts --offline`, no request):
+  `{{SpellWhereRow(B) | [[Zone]] | [[Vendor]] | place | (loc) }}` rows (zone and vendor link titles only; place
+  and loc dropped to keep spells.json small, +220 KB as it is), `drop` for "Mob Drop" / "Drops from", `quest`.
+  2026-12-08: 473 pages with vendors (1,899 rows), 160 drop, 28 quest; Kunark 179 pages, 69 with vendors, 76
+  drop. The wiki's Kunark vendors are classic EQ's (Firiona Vie, Overthere); EQL sells them in New Sebilis
+  Expedition, which is the wiki help's point.
+- Log side: engine module `spellVendors` (`spell_vendors.rs`): every `Spell:` / `Song:` scroll and `Tome of X`
+  quoted (`gaps_offers.rs quote_of`) or bought (Kind::Purchase, coin over count), per (scroll, merchant): zone
+  (last `You have entered`), latest price per one, quotes, bought, first/last time. `+N` copies skipped (resell).
+  A rebirth keeps rows. Cap 5,000 pairs. Captured with each archive and merged (`mergeSpellVendors`: sums, later
+  zone/price).
+- TRAP: archives captured before 2026-12-08 have no `spellVendors` snapshot, so their sightings (the Rathe
+  Mountains scribes, Aug-Nov) are not shown until a refold path exists (the chat archive's
+  `refoldSegment(segment, deps, [module])` + cache file is the pattern). The live log (from 2026-12-06) has the
+  New Sebilis Expedition vendors.
+- Verdict (`spellSourceOf`): sold when either side names a vendor; drop only = wiki says drop and no vendor
+  anywhere; quest; else unknown. Names matched by `spellNameKey` (log backtick = wiki apostrophe).
+- Screens: Spellbook Source column (sortable) + Sold / Drop only chips (`SpellbookQuery.source`); the spell page's
+  "Where to get it" section (`SpellSourceSection.tsx`): every seller, and for a log merchant the page lacks, the
+  editor link above the `SpellWhereRow` text to paste (inside `{{SpellWhereTable|` when the page has none), a copy
+  button, "From your log, check before saving". Zone written as the log's base name (`zoneBaseName`), not
+  the catalog's spelling (no mob catalog on the Spells tab).
+- Not built: a Gaps tab row per missing vendor (batch list); the place/loc cells; the price as a wiki field.
+- The 2026-10-18 ruling (a merchant's stock is never generated from the log: resells look the same) still holds
+  for item pages; for spells the owner asked for it on 2026-12-08, and every log row is marked "seen by you".
+
 ## Factions, Achievements and Unlocks tabs (was faction-tab, slayer-tab, unlocks-tab)
 
 - faction-tab: live standings = dump + log receipts since the dump's mtime (32 MB tail read).
