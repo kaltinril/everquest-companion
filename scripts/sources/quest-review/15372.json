@@ -1,13 +1,46 @@
 {
   "by": "ai",
-  "minor": [
-    "a hail to a known NPC: a step the rules lack: talk Trooper Mozo (\"Say you can kill the decaying skeletons to Trooper Mozo\")"
-  ],
   "models": [
     "haiku"
   ],
+  "note": "The page does not say where the Bone Chips are obtained; a decaying skeleton is listed only as a related NPC.",
+  "override": {
+    "stepFacts": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "id": "330eab86",
+        "note": "unstacked"
+      }
+    ]
+  },
   "page": "Bone Chips Field of Bone",
-  "pageRev": 124081,
+  "pageRev": 202210,
   "pageid": 15372,
   "reading": {
     "factionGates": [
@@ -27,42 +60,36 @@
       }
     ],
     "page": "Bone Chips Field of Bone",
-    "pageRev": 124081,
+    "pageRev": 202210,
     "prereqQuests": [],
-    "problems": [],
+    "problems": [
+      "The page does not say where the Bone Chips are obtained; a decaying skeleton is listed only as a related NPC."
+    ],
     "steps": [
-      {
-        "kind": "talk",
-        "npc": "Trooper Mozo",
-        "part": "Walkthrough",
-        "say": "I can kill the decaying skeletons",
-        "text": "Say you can kill the decaying skeletons to Trooper Mozo",
-        "zone": "Field of Bone"
-      },
       {
         "factions": [
           {
-            "amount": 1,
+            "amount": 5,
             "faction": "Legion of Cabilis",
             "up": true
           },
           {
-            "amount": 1,
+            "amount": 5,
             "faction": "Cabilis Residents",
             "up": true
           },
           {
-            "amount": 1,
+            "amount": 5,
             "faction": "Scaled Mystics",
             "up": true
           },
           {
-            "amount": 1,
+            "amount": 5,
             "faction": "Crusaders Of Greenmist",
             "up": true
           },
           {
-            "amount": 1,
+            "amount": 5,
             "faction": "Swift Tails",
             "up": true
           }
@@ -74,14 +101,26 @@
           }
         ],
         "kind": "give",
+        "note": "unstacked",
         "npc": "Trooper Mozo",
         "part": "Walkthrough",
-        "text": "Hand in four Bone Chips to Trooper Mozo",
+        "text": "Hand in Bone Chips to Trooper Mozo",
         "zone": "Field of Bone"
       }
-    ]
+    ],
+    "wikiFix": "Add a step saying where to get the Bone Chips, since the page names only a decaying skeleton as a related NPC."
   },
-  "reviewedAt": "2026-12-05",
+  "reason": "missing",
+  "reviewedAt": "2026-12-09",
   "rulesHash": "710dc5c52d3f",
-  "verdict": "agrees"
+  "signals": [
+    "pageChanged"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a step saying where to get the Bone Chips, since the page names only a decaying skeleton as a related NPC."
 }
