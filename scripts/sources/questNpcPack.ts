@@ -178,6 +178,7 @@ function infoOf(m: MobEntry): QuestNpcInfo {
   const cls = knownClass(m.class)
   if (cls !== undefined) info.class = cls
   if (m.factions?.length) info.factions = m.factions
+  if (m.raidTarget === true) info.raid = true
   return info
 }
 
@@ -203,6 +204,7 @@ function sharedInfo(pages: readonly MobEntry[]): QuestNpcInfo {
   if (level !== undefined) info.level = level
   const cls = same(infos.map((i) => i.class))
   if (cls !== undefined) info.class = cls
+  if (infos.every((i) => i.raid === true)) info.raid = true
   return info
 }
 

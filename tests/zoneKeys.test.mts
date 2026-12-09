@@ -3,8 +3,8 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { followRedirect, itemPageField, keyPageFacts, wikiLinks } from '../src/shared/zoneKeysParse'
-import { zoneKeyFor } from '../src/shared/zoneKeys'
+import { followRedirect, itemPageField, keyPageFacts, keyQuestPieces, wikiLinks } from '../src/shared/zoneKeysParse'
+import { keyPiecesOf, zoneKeyFor } from '../src/shared/zoneKeys'
 
 // Trimmed from the cached item pages (scripts/sources/cache/items), the fields kept word for word.
 const TRAKANON_IDOL = `{{Kunark Era}}
@@ -118,4 +118,77 @@ test('THE COMMITTED TABLE: Old Sebilis, Howling Stones, Veeshan\'s Peak and The 
   assert.equal(zoneKeyFor('sleeper'), null)
   assert.equal(zoneKeyFor('qeynos'), null)
   assert.equal(zoneKeyFor(null), null)
+})
+
+// ---- Key pieces (owner, 2026-12-08, Q48: show which zone key an item is a piece of, from the wiki's key quests:
+// "if we know yes"). Trimmed from the cached quest page "Sebilis and Veeshan's Peak Key Quest", wording kept.
+const SEB_VP_QUEST = `{| class="questTopTable"
+! ''' Related Zones: '''
+| [[Burning Woods]], [[Old Sebilis]], [[Swamp of No Hope]]
+|}
+
+== Rewards ==
+
+<ul><li>  {{:Trakanon Idol}}
+</li><li> {{:Key of Veeshan}}
+</li></ul>
+
+== Description ==
+
+This is the quest to get the keys to enter [[Old Sebilis]] and [[Veeshan's Peak]]. The [[Bone Chips]] here are not a piece.
+
+== Key to Old Sebilis ==
+
+'''For the [[Trakanon Idol]] (key to [[Old Sebilis]]):'''
+
+* The [[Medallion of the Kunzar]] drops from the [[froglok forager]] in Trakanon's Teeth.
+* The [[Medallion of the Nathsar]] drops from the [[froglok hunter]] in Trakanon's Teeth.
+
+== Key to Veeshan's Peak ==
+You need to obtain three medallions (Jarsath, Obulus and Kylong) and {{:Trakanon's Tooth}}, turn them in.
+*[[Medallion of the Jarsath]] - Quest
+* [[Medallion of the Obulus]] - Quest
+
+=== Medallion Quests ===
+
+To obtain the medallions you need the 3 broken [[Piece of a medallion]] for each.
+
+=== Dialogue ===
+
+:''Emperor Ganak says 'If you can return to me the Medallion of the Kunzar and Nathsar, I will give you the Idol of Trakanon.' ''
+`
+
+const ITEMS = ['Trakanon Idol', 'Key of Veeshan', 'Medallion of the Kunzar', 'Medallion of the Nathsar', "Trakanon's Tooth", 'Medallion of the Jarsath', 'Medallion of the Obulus', 'Piece of a Medallion', 'Bone Chips']
+const itemTitle = (page: string): string | null => ITEMS.find((t) => t.toLowerCase() === page.toLowerCase()) ?? null
+const SEB_VP_KEYS = [
+  { key: 'Trakanon Idol', zone: 'Old Sebilis' },
+  { key: 'Key of Veeshan', zone: "Veeshan's Peak" }
+]
+
+test('KEY PIECES: one quest page, two keys, each section its own key; links only, no rewards, no keys, no head table', () => {
+  const pieces = keyQuestPieces(SEB_VP_QUEST, SEB_VP_KEYS, itemTitle)
+  assert.deepEqual(pieces.get('Trakanon Idol'), ['Medallion of the Kunzar', 'Medallion of the Nathsar'])
+  // The dialogue (a level-3 section under Veeshan's Peak) names the Kunzar medallion in plain words: not read.
+  assert.deepEqual(pieces.get('Key of Veeshan'), ["Trakanon's Tooth", 'Medallion of the Jarsath', 'Medallion of the Obulus', 'Piece of a Medallion'])
+  // The Description names both zones: nothing from it (Bone Chips) is a piece of either.
+  assert.ok(![...pieces.values()].flat().includes('Bone Chips'))
+})
+
+test('KEY PIECES: a page with one key gives it every linked item outside Rewards; no key gives nothing', () => {
+  const page = '== Rewards ==\n{{:Key to Charasis}}\n== Walkthrough ==\n* a [[Xalgozian Fang]], dropped by [[Xalgoz]] in [[Kaesora]]\n* a [[Jade Chokidai Prod]]'
+  const items = (p: string): string | null => (['Xalgozian Fang', 'Jade Chokidai Prod', 'Key to Charasis'].includes(p) ? p : null)
+  assert.deepEqual(keyQuestPieces(page, [{ key: 'Key to Charasis', zone: 'Howling Stones' }], items).get('Key to Charasis'), ['Xalgozian Fang', 'Jade Chokidai Prod'])
+  assert.equal(keyQuestPieces(page, [], items).size, 0)
+})
+
+test('THE COMMITTED PIECES: medallions, the tooth and the Charasis parts are pieces of their keys; anything else is none', () => {
+  assert.deepEqual(keyPiecesOf('Medallion of the Kunzar').map((k) => [k.key, k.zone]), [['Trakanon Idol', 'Old Sebilis']])
+  assert.deepEqual(keyPiecesOf("trakanon's tooth").map((k) => [k.key, k.zone]), [['Key of Veeshan', "Veeshan's Peak"]])
+  assert.deepEqual(keyPiecesOf('Xalgozian Fang').map((k) => [k.key, k.zone]), [['Key to Charasis', 'Howling Stones']])
+  assert.deepEqual(keyPiecesOf('Jade Chokidai Prod').map((k) => k.key), ['Key to Charasis'])
+  // Q48's example is on no key quest page the wiki has: no note, nothing guessed.
+  assert.deepEqual(keyPiecesOf('Runic Golem Core'), [])
+  assert.deepEqual(keyPiecesOf('Trakanon Idol'), [])
+  assert.deepEqual(keyPiecesOf(null), [])
+  assert.deepEqual(zoneKeyFor('hole')?.pieces, [])
 })

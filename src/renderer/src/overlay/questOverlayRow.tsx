@@ -25,6 +25,7 @@ import { ICONS, RowIcon } from './zoneLootIcons'
 import { QuestSayButtons, type QuestSayCopyState } from './questSayCopy'
 import { questSayCommand, questSayTip } from '@shared/quests/questSay'
 import { GOOD_BAD_STANDARD, goodBadVar } from '@shared/goodBad'
+import { questRaidShort } from '@shared/quests/questRaidMark'
 
 const DIM = 'rgba(255,255,255,0.5)'
 const TEXT = '#f2f2f2'
@@ -253,6 +254,18 @@ function SayLine({ row }: { row: QuestOverlayRow }): JSX.Element | null {
 /** The verb line, struck once ticked here, a little dim while something known is missing; the zone
  *  under it in small type (the Next sort; Closest zone names it in the group header), so neither
  *  is cut to make room for the other. */
+/** "Raid target: Queen Velazul Di`zok": the wiki files the step's mob under Raid Encounters, as text (no tooltips on
+ *  overlays, JOS-358; owner Q50 2026-12-08). */
+function RaidLine({ row }: { row: QuestOverlayRow }): JSX.Element | null {
+  const raid = row.state === 'done' ? '' : questRaidShort(row.raid)
+  if (raid === '') return null
+  return (
+    <span data-testid="quest-overlay-raid" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 9.5, color: SHORT, fontWeight: 600 }}>
+      {raid}
+    </span>
+  )
+}
+
 function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; whole: boolean }): JSX.Element {
   const done = row.state === 'done'
   const dim = !done && !questOverlayRowReady(row)
@@ -264,6 +277,7 @@ function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; 
       {sub === 'zone' && row.zone !== undefined && <span style={{ ...(whole ? {} : CLIP), fontSize: 9, color: DIM }}>{row.zone}</span>}
       {sub === 'for' && row.for !== undefined && <span data-testid="quest-overlay-for" style={{ ...CLIP, fontSize: 9, color: DIM }}>{`for: ${row.for}`}</span>}
       <SayLine row={row} />
+      <RaidLine row={row} />
       {tag !== '' && (
         <span data-testid="quest-overlay-missing" style={{ ...CLIP, fontSize: 9, color: SHORT }}>
           {tag}

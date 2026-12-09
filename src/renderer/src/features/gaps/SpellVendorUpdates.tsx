@@ -15,6 +15,7 @@ import { spellVendorUpdates, type SpellVendorGroup, type SpellVendorUpdate } fro
 import { judgedVendorRowsBySpell } from '@shared/spellVendorStock'
 import { copperText, SPELL_VENDORS_MODULE, type SpellVendorsSnap } from '@shared/spellVendors'
 import { useModule } from '../../lib/useModule'
+import { useUsableAtRank } from '../../lib/useUsableAtRank'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { CopyButton } from '../combat/CopyButton'
 import { PAGE_EXTRAS } from './useGapsData'
@@ -26,7 +27,9 @@ const SEEN_ONCE_TITLE =
 const PRE = { m: 0, p: 1, flexGrow: 1, fontSize: 12, whiteSpace: 'pre-wrap', bgcolor: 'background.default', borderRadius: 1 } as const
 
 function Entry({ u, done }: { u: SpellVendorUpdate; done: boolean }): JSX.Element {
-  const facts = [u.level !== undefined ? `level ${String(u.level)}` : '', u.copper !== undefined ? copperText(u.copper) : ''].filter(Boolean).join(', ')
+  // "usable at 55 at +10": the app's mark only, never in the row to paste (owner, Q49: "on the wiki? no").
+  const usable = useUsableAtRank(u.level)
+  const facts = [u.level !== undefined ? `level ${String(u.level)}` : '', usable ?? '', u.copper !== undefined ? copperText(u.copper) : ''].filter(Boolean).join(', ')
   return (
     <Box sx={{ pl: 1, py: 0.5, opacity: done ? 0.5 : 1 }} data-testid="spell-vendor-update" data-key={u.key} data-done={done ? 'yes' : 'no'}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>

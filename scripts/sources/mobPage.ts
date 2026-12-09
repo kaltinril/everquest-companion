@@ -188,7 +188,15 @@ export function parseMobPage(title: string, wikitext: string): MobEntry | null {
   // Placeholder, respawn and despawn, right after the points they qualify (owner, 2026-12-08: Brother Balatin).
   Object.assign(entry, spawnFacts(title, entry.name, wikitext, entry.loc))
   if (mobOutOfEra(eraTag)) entry.outOfEra = true
-  return { ...entry, ...gapsFacts(wikitext), ...relatedQuestsOf(facts) }
+  return { ...entry, ...gapsFacts(wikitext), ...relatedQuestsOf(facts), ...raidTargetOf(wikitext) }
+}
+
+/** The wiki files the page under `[[Category:Raid Encounters]]` (owner Q50, 2026-12-08: a quest step whose mob needs a raid says so). */
+const RAID_CATEGORY_RE = /\[\[\s*Category\s*:\s*Raid[ _]Encounters\s*(?:\|[^\]]*)?\]\]/i
+
+/** `raidTarget` when the page's own wikitext puts it in the Raid Encounters category; after `relatedQuests`. */
+export function raidTargetOf(wikitext: string): Pick<MobEntry, 'raidTarget'> {
+  return RAID_CATEGORY_RE.test(wikitext) ? { raidTarget: true } : {}
 }
 
 /**

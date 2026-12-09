@@ -11,6 +11,7 @@
 import type { UnlockSpell } from './levelUnlocks'
 import { mobKey } from './mobKey'
 import { missingWikiVendors, spellNameKey, spellSourceOf, spellWhereRowText } from './spellSource'
+import { baseLevelOf } from './spellRankLevel'
 import type { JudgedVendorRow } from './spellVendors'
 
 export interface SpellVendorUpdate {
@@ -18,7 +19,7 @@ export interface SpellVendorUpdate {
   key: string
   /** the spell page's title */
   spell: string
-  /** the lowest level a class gains it at */
+  /** the lowest level a class gains it at, as the scroll states it (before the player's own rank lowered it) */
   level?: number
   /** a level 51+ or Kunark-era spell: listed first */
   kunark: boolean
@@ -48,13 +49,16 @@ export interface SpellVendorList {
   seenOnce: number
 }
 
-const lowestLevel = (s: UnlockSpell): number | undefined => (s.at.length === 0 ? undefined : Math.min(...s.at.map((p) => p.level)))
+/** The lowest level a class gains a spell at, as the scroll STATES it: a vendor sells the scroll at its own level,
+ *  whatever rank the player's copy is at. Undefined for no spell or no class level. */
+export const lowestStatedLevel = (s: UnlockSpell | undefined): number | undefined =>
+  s === undefined || s.at.length === 0 ? undefined : Math.min(...s.at.map((p) => baseLevelOf(p)))
 
 export const spellVendorUpdateKey = (spell: string, merchant: string): string => `${spellNameKey(spell)}@${mobKey(merchant)}`
 
 /** One spell's missing vendors as entries. */
 function updatesOf(s: UnlockSpell, seen: readonly JudgedVendorRow[], wikiZone?: (raw: string) => string): SpellVendorUpdate[] {
-  const level = lowestLevel(s)
+  const level = lowestStatedLevel(s)
   const kunark = (level ?? 0) > 50 || s.eraTag === 'Kunark'
   const hasTable = (s.obtain?.vendors?.length ?? 0) > 0
   return missingWikiVendors(spellSourceOf(s.obtain, seen), true).map((v) => {
