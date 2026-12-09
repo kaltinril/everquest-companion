@@ -8284,6 +8284,19 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   each lag tick carries `process.cpuUsage` over its span; a `PerformanceObserver('gc')` runs while
   the HUD is on). While the HUD is on, a window whose worst lag is 500 ms or more appends
   `main event loop held N ms (main process CPU, GC ...: busy|gc|waiting)` to slow-reads.log (fork #20).
+- **Mid-play "waiting" stalls are the PC's CPU being full, not this app's code** (measured 2026-12-08,
+  branch `stall-pc-cpu-1208`). The app (main, renderers, engine) runs BELOW NORMAL priority (`yieldToGame`,
+  JOS-366), so when every core is taken by normal-priority work (an agent's typecheck and tests did it
+  in the reproduction, the PC read 100% for 12 to 14 s) Windows gives main and the engine no time at all
+  until its starvation boost: main held 1.4 to 2.9 s with 0 to 63 ms of CPU, the engine logged a 2.6 s
+  "drain" stretch in the same seconds, a below-normal timer probe beside them ran 2.4 s late on 0 ms of
+  CPU, and the same probe at normal priority was never late. Each stall line now carries `whole PC CPU
+  N% busy` and says `starved` when main used under half the stall and the PC was 85% busy or more
+  (`shared/perfStall.ts`, which also holds the rest of the stall split, moved out of `shared/perf.ts` at
+  its line ceiling). An engine "drain" stretch with "read 1 lines" at the same second as a main stall is
+  the same starvation, not a slow log read. To re-check,
+  run a 100 ms `setInterval` lateness probe at `os.setPriority(0, PRIORITY_BELOW_NORMAL)`
+  and one at normal beside `typeperf "\Processor(_Total)\% Processor Time" -si 1`.
 - Kills with history on: a capped live progression (windowStart past 0) can never give its first
   zone line, so `liveZoneAsk.ts` stops asking until the turn moves (`bumpGen`); "no zone line yet"
   is still asked again.
