@@ -72,8 +72,8 @@ function packGate(g: QuestFactionGate | undefined, t: Tables): Cell {
 /** `[faction, 1 up | 2 down, amount, 1 from the mob]`; the amount `null` when unstated. */
 const packFaction = (f: QuestStepFaction, t: Tables): Cell => trimmed([t.factions.id(f.faction), f.up ? UP : DOWN, f.amount ?? null, f.from === 'mob' ? FROM_MOB : 0])
 
-/** `[npc, say, reply]`. */
-const packSay = (s: QuestSayLine, t: Tables): Cell => trimmed([t.npcs.id(s.npc), s.say, s.reply ?? 0])
+/** `[npc, say, reply, gave, lead]`. */
+const packSay = (s: QuestSayLine, t: Tables): Cell => trimmed([t.npcs.id(s.npc), s.say, s.reply ?? 0, s.gave ?? 0, s.lead ?? 0])
 
 /**
  * `[kind, text, part, npc, gives, receives, needs, zone, flags, gate, say, coin, container, loc,
@@ -177,7 +177,9 @@ function unpackSay(c: Cell, n: Names): QuestSayLine {
   return record<QuestSayLine>([
     ['npc', nameOf(n.npcs, s[0])],
     ['say', str(s[1]) ?? ''],
-    ['reply', str(s[2])]
+    ['reply', str(s[2])],
+    ['gave', str(s[3])],
+    ['lead', list(s[4])?.flatMap((x) => (typeof x === 'string' ? [x] : []))]
   ])
 }
 

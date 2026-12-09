@@ -117,3 +117,103 @@ export function questStepSayChains(steps: readonly QuestStep[], nodeOf: (id: str
   const claimed = steps.flatMap((s) => (s.npc !== undefined && s.say !== undefined && s.say.trim() !== '' ? [{ npc: s.npc, say: s.say }] : []))
   return questSayChains(talks, claimed, lines)
 }
+
+// ---- after a hand-in ---------------------------------------------------------------------------------------------
+//
+// A HAND-IN'S FOLLOW-UP IS ITS OWN STEP (owner, 2026-12-08, Shaman Epic: he gave Bondl Felligan the Tiny Gem, Bondl walked
+// out of the sewers and asked "Are you gonna let me buy some booze with this or not?"; he said "not" and Bondl left: "did
+// we not scrape something, he disappeared on me?"; then, on the hand-in marked Done: "i feel like this needs to be a 2nd
+// step. turn in, and then the messages, or at least show me the messages"). The walkthrough's say lines to the hand-in's
+// NPC that come after the hand-in (the parser's `gave`: the hand-in line between a say line and the one before it,
+// scripts/sources/questSay.ts) become a talk step right after the hand-in: the NPC, the short bold lines between the
+// hand-in and the say as its lead-in, the say lines in order (each a /say copy), its own Done.
+//   * WHICH HAND-IN: a step with that NPC whose items the `gave` line names (`Give Bondl the "Tiny Gem".`); the first such
+//     step in step order, once.
+//   * A "Hail" right after the hand-in line is no follow-up: the page sent the player to the NPC (Warrior Epic's "Take
+//     the book over to his brother ... Tenal Redblade", then "Hail, Tenal Redblade"), the hand-in comes after the talk.
+//   * WHICH LINES: from that say line on, the lines to the same NPC (a line naming no NPC follows the one before it), up to
+//     a "Hail", another hand-in or another NPC; at most MAX_CHAIN. Lines another step already says are that step's.
+
+/** A hand-in's follow-up talk (`questAfterGives`): the say lines in order, and the walkthrough's lead-in when short. */
+export interface QuestAfterGive {
+  says: string[]
+  lead?: string
+}
+
+/** The lead-in as shown: `Next, wait for him ...` reads `Wait for him ...`. */
+function leadText(lead: readonly string[] | undefined): string | undefined {
+  const t = (lead ?? [])
+    .join(' ')
+    .replace(/^(?:next|then|now|after that|afterwards|afterward)\s*,?\s*/i, '')
+    .trim()
+  return t === '' ? undefined : t[0].toUpperCase() + t.slice(1)
+}
+
+/** Each hand-in step's follow-up talk, by step id (THE RULE above). */
+export function questAfterGives(steps: readonly QuestStep[], lines: readonly QuestSayLine[]): Map<string, QuestAfterGive> {
+  const out = new Map<string, QuestAfterGive>()
+  if (!lines.some((l) => l.gave !== undefined)) return out
+  const taken = new Set(steps.flatMap((s) => (s.npc !== undefined && s.say !== undefined ? questSayPhrases(s.say).map((p) => `${questTalkNpcKey(s.npc ?? '')}\n${wordsKey(p)}`) : [])))
+  // each line's NPC: its own, else the one its "Hail" greets, else the line before's
+  let who: string | undefined
+  const keys = lines.map((l) => {
+    const hailed = HAIL.exec(l.say.trim())?.[1]
+    who = l.npc ?? hailed ?? who
+    return { key: who === undefined ? '' : questTalkNpcKey(who), hail: hailed !== undefined }
+  })
+  const used = new Set<string>()
+  lines.forEach((l, i) => {
+    const key = keys[i].key
+    // a "Hail" after the hand-in line greets the NPC the page sent the player to: the hand-in comes after it
+    if (l.gave === undefined || key === '' || keys[i].hail) return
+    const gave = l.gave.toLowerCase()
+    const step = steps.find((s) => !used.has(s.id) && s.npc !== undefined && questTalkNpcKey(s.npc) === key && (s.gives ?? []).some((g) => g.item.trim() !== '' && gave.includes(g.item.toLowerCase())))
+    if (step === undefined) return
+    const says: string[] = []
+    for (let j = i; j < lines.length && says.length < MAX_CHAIN; j++) {
+      if (j > i && (keys[j].key !== key || keys[j].hail || lines[j].gave !== undefined)) break
+      says.push(lines[j].say)
+    }
+    if (says.some((s) => taken.has(`${key}\n${wordsKey(s)}`))) return
+    used.add(step.id)
+    const lead = leadText(l.lead)
+    out.set(step.id, lead === undefined ? { says } : { says, lead })
+  })
+  return out
+}
+
+/** The id of a hand-in's follow-up step: the hand-in's own, marked (stored ticks key on it). */
+export const questAfterGiveId = (handInId: string): string => `${handInId}~after`
+
+/**
+ * The quest's steps with each hand-in's follow-up talk right after it (`questAfterGives`): a talk step to the same NPC
+ * whose words are the last say line (the talk rule ticks it from the log, questTalk.ts) and whose `chain` is them all.
+ */
+export function questStepsWithAfterGives(steps: readonly QuestStep[], lines: readonly QuestSayLine[]): { steps: QuestStep[]; after: Map<string, QuestAfterGive> } {
+  const found = questAfterGives(steps, lines)
+  if (found.size === 0) return { steps: [...steps], after: new Map() }
+  const after = new Map<string, QuestAfterGive>()
+  const out = steps.flatMap((s, i): QuestStep[] => {
+    const f = found.get(s.id)
+    if (f === undefined) return [s]
+    const id = questAfterGiveId(s.id)
+    after.set(id, f)
+    // between this step and the next in order: a fraction keeps every later order as it was
+    const next = steps[i + 1]?.order
+    const order = next !== undefined && next > s.order ? (s.order + next) / 2 : s.order + 0.5
+    const text = `After the hand-in, talk to ${s.npc ?? 'the NPC'}${f.lead === undefined ? '' : `: ${f.lead}`}`
+    const talk: QuestStep = {
+      id,
+      order,
+      kind: 'talk',
+      text,
+      say: f.says[f.says.length - 1],
+      ...(s.part === undefined ? {} : { part: s.part }),
+      ...(s.npc === undefined ? {} : { npc: s.npc }),
+      ...(s.zone === undefined ? {} : { zone: s.zone }),
+      ...(s.loc === undefined ? {} : { loc: s.loc })
+    }
+    return [s, talk]
+  })
+  return { steps: out, after }
+}

@@ -32,6 +32,7 @@ import { questHeldWords } from './questHeldUi'
 import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { questNodeSays } from '@shared/quests/questSay'
+import { QUEST_AFTER_GIVE_TITLE } from '@shared/quests/questOverlayView'
 import { QuestPanelMarks } from './QuestPanelMarks'
 import { QuestFactionName } from './QuestFactCards'
 import { QuestDropSources } from './QuestDropSources'
@@ -437,6 +438,13 @@ function Details(b: BodyProps): JSX.Element {
       <NpcOrSources {...b} />
       <ItemSection {...b} />
       <Expand {...b} />
+      {n.afterLead !== undefined && (
+        <Section title={QUEST_AFTER_GIVE_TITLE}>
+          <Box component="span" data-testid="quest-node-after">
+            {n.afterLead}
+          </Box>
+        </Section>
+      )}
       <SaySection n={n} />
       <Before {...b} />
       <PageSays n={n} />
