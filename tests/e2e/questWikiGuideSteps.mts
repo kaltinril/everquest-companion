@@ -89,7 +89,9 @@ async function checkGuideFormat(page: Page): Promise<void> {
     Object.fromEntries([...document.querySelectorAll('[data-testid="quests-panel"] [data-testid="wiki-text-section"]')].map((s) => [s.getAttribute('data-title') ?? '', s.getAttribute('data-open')]))
   )
   check('the guide folds by section: Checklist open, Walkthrough folded', folds.Checklist === 'true' && folds.Walkthrough === 'false', JSON.stringify(folds))
-  const checks = page.locator(`${PANEL_TEXT} [data-testid="wiki-text-check"]`)
+  // since 2026-12-08 every checklist row has a ring; one the app cannot tie to a step is faint and not a button,
+  // so only the tied ones (role="button") are counted and clicked
+  const checks = page.locator(`${PANEL_TEXT} [data-testid="wiki-text-check"][role="button"]`)
   const count = await checks.count()
   if (!check('Checklist lines tied to the quest\'s steps carry a check', count > 0, String(count))) return
   await checks.first().click()
