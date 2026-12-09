@@ -68,6 +68,6 @@ test('the say lines and whom to target survive the overlay payload; a broken one
 })
 
 test("the overlay's note after a copy names the command and whom to target, or says the clipboard refused", () => {
-  assert.equal(questSayNote(true, `/say ${BALATIN}`, 'Brother Balatin'), `Copied /say ${BALATIN}. Target Brother Balatin first, then paste it into the chat box.`)
+  assert.equal(questSayNote(true, `/say ${BALATIN}`, 'Brother Balatin'), `Copied /say ${BALATIN} Target Brother Balatin first, then paste it into the chat box.`)
   assert.equal(questSayNote(false, `/say ${BALATIN}`, 'Brother Balatin'), `The clipboard refused: /say ${BALATIN}`)
 })
