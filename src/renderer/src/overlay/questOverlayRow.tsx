@@ -7,7 +7,8 @@
 // one line), then the words behind the icons, what is missing, the quest it serves and the NPC's spot. No `title` anywhere (the overlay
 // tooltip rule, tests/overlayTooltipPolicy.test.mts): the card is the hover, aria-labels the names.
 // A step whose spot the quest data states ends in the Zone & loot overlay's map-marker button, which
-// copies a `/waypoint` to it (questWayCopy.ts), drawn only while the overlay takes clicks.
+// copies a `/waypoint` to it (questWayCopy.ts), drawn only while the overlay takes clicks. A step with words to say
+// has a `/say` chip before it that copies the game command (questSayCopy.tsx); the card shows the whole command.
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
@@ -21,6 +22,8 @@ import { questOverlayLackTag, questOverlayRowReady, questOverlayShort, questOver
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
 import { ICONS, RowIcon } from './zoneLootIcons'
+import { QuestSayButtons, type QuestSayCopyState } from './questSayCopy'
+import { questSayCommand, questSayTip } from '@shared/quests/questSay'
 
 const DIM = 'rgba(255,255,255,0.5)'
 const TEXT = '#f2f2f2'
@@ -99,6 +102,12 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
       ))}
       {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}
       {row.gone === true && <div style={{ ...line, color: SHORT }}>No longer in game (the wiki marks the quest for deletion)</div>}
+      {(row.says ?? []).map((s, i) => (
+        <div key={`s${String(i)}`} data-testid="quest-overlay-card-say" style={{ ...line, fontFamily: 'Consolas, "Cascadia Mono", monospace' }}>
+          {questSayCommand(s)}
+        </div>
+      ))}
+      {row.says !== undefined && <div style={{ ...line, color: DIM }}>{`${questSayTip(row.sayTo)}; the /say chip on the row copies it`}</div>}
       {row.npc !== undefined && <div style={{ ...line, color: DIM }}>{`NPC: ${row.npc}`}</div>}
       {row.zone !== undefined && <div style={{ ...line, color: DIM }}>{`Zone: ${row.zone}`}</div>}
       {row.for !== undefined && <div style={{ ...line, color: DIM }}>{`For: ${row.for}`}</div>}
@@ -161,6 +170,8 @@ export interface QuestOverlayRowProps {
   context?: boolean
   /** copy a waypoint to the row's spot (the map-marker button, on rows with a `way`) */
   onWay?: (row: QuestOverlayRow) => void
+  /** the `/say` copy (the chips on rows with `says`) */
+  say?: Pick<QuestSayCopyState, 'copied' | 'copy'>
   /** its place in the Next sort's numbered list (owner, 2026-12-05: the order, now the list is flat) */
   num?: number
   /** the step's words whole, never cut (the Next box) */
@@ -300,7 +311,7 @@ function ReadyDot({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX
   )
 }
 
-export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false, onWay, num, whole = false }: QuestOverlayRowProps): JSX.Element {
+export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false, onWay, say, num, whole = false }: QuestOverlayRowProps): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const leave = (): void => {
     setAnchor(null)
@@ -328,6 +339,7 @@ export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, f
       <Verb row={row} sub={sub} whole={whole} />
       <NotInGame row={row} />
       <RowTail row={row} m={m} />
+      <QuestSayButtons row={row} interactive={interactive} say={say} />
       <WayButton row={row} interactive={interactive} onWay={onWay} />
       {anchor !== null && (
         <HoverCardLayer anchor={anchor} onDismiss={leave}>

@@ -31,6 +31,7 @@ import { planColor, useQuestColors } from './questColors'
 import { questHeldWords } from './questHeldUi'
 import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
+import { questSayPhrases } from '@shared/quests/questSay'
 import { QuestPanelMarks } from './QuestPanelMarks'
 import { QuestFactionName } from './QuestFactCards'
 import { QuestDropSources } from './QuestDropSources'
@@ -419,7 +420,9 @@ function Details(b: BodyProps): JSX.Element {
       <Expand {...b} />
       {n.say !== undefined && (
         <Section title="Say">
-          <SayChip line={{ say: n.say, ...(n.npc === undefined ? {} : { npc: n.npc }) }} />
+          {questSayPhrases(n.say).map((say, i) => (
+            <SayChip key={`${String(i)}:${say}`} line={{ say, ...(n.npc === undefined ? {} : { npc: n.npc }) }} />
+          ))}
         </Section>
       )}
       <Before {...b} />

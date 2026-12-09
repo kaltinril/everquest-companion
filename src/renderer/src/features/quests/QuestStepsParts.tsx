@@ -12,6 +12,7 @@ import { questLocNumbers } from '@shared/quests/questPageView'
 import { CopyLoc } from '../../components/CopyLoc'
 import { planColor, type QuestColors } from './questColors'
 import { QuestItemText } from './QuestItemText'
+import { QuestSayCommands } from './QuestSayCommands'
 
 const dim = { color: 'text.secondary', fontSize: 12 }
 
@@ -52,6 +53,7 @@ export const QuestNextTiles = memo(function QuestNextTiles({ tiles, plan, colors
           </Box>
           <Box sx={{ fontWeight: 600 }}>
             <QuestItemText text={t.text} items={t.items} />
+            {t.say !== undefined && <QuestSayCommands say={t.say.text} npc={t.say.npc} />}
           </Box>
           <Box sx={dim}>
             {t.at === undefined ? (

@@ -29,6 +29,7 @@ import { questInHand, type QuestHandOver } from './questTakes'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
+import { questSayPhrases } from './questSay'
 
 export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
 export const QUEST_OVERLAY_TICK_KEY = 'eq.questOverlay.tick'
@@ -74,6 +75,10 @@ export interface QuestOverlayRow {
   /** where the step happens, when the quest data states a spot (questWay.ts): the row's copy-a-waypoint
    *  icon; absent = no icon */
   way?: QuestWay
+  /** the step's words to say, one per say line (questSay.ts): the row's `/say` copy buttons; absent = none */
+  says?: string[]
+  /** whom to target before the /say (the step's NPC, bare): the copy's note */
+  sayTo?: string
 }
 
 /** The hover card's "Turn in → Reward" line: the verbs, each input in words with its tick, what follows them
@@ -187,6 +192,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   const set = questConcurrentKey(n)
   const inHand = questInHand(n)
   const focus = focusOf(n, x)
+  const says = questSayPhrases(n.say)
   return {
     key: n.key,
     verb: n.verb,
@@ -201,6 +207,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(set === undefined ? {} : { set }),
     ...forOf(n, x.graph),
     ...(x.gone !== undefined && n.qs.some((q) => x.gone?.has(q) === true) ? { gone: true as const } : {}),
+    ...(says.length === 0 ? {} : { says, ...(n.npc === undefined ? {} : { sayTo: n.npc }) }),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
 }
@@ -293,7 +300,7 @@ function readRow(v: unknown): QuestOverlayRow | null {
 
 /** The row's optional fields, each kept only as a value it can hold. */
 function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOverlayRow {
-  for (const k of ['zone', 'count', 'inHand', 'npc', 'set', 'for'] as const) {
+  for (const k of ['zone', 'count', 'inHand', 'npc', 'set', 'for', 'sayTo'] as const) {
     const t = str(v[k])
     if (t !== undefined) row[k] = t
   }
@@ -304,6 +311,8 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
   const way = readWay(v.way)
   if (way !== undefined) row.way = way
+  const says = strs(v.says).filter((s) => s.trim() !== '')
+  if (says.length > 0) row.says = says
   return row
 }
 

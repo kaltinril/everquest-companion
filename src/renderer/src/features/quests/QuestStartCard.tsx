@@ -7,7 +7,8 @@ import { Box, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestSayLine } from '@shared/quests/types'
 import type { NpcTalkRow } from '@shared/npcTalk'
-import { capList, questSayCommand, questStart } from '@shared/quests/questPageView'
+import { capList, questStart } from '@shared/quests/questPageView'
+import { questSayCommand, questSayTip } from '@shared/quests/questSay'
 import { copyText } from '../../lib/clipboard'
 import { CopyLoc } from '../../components/CopyLoc'
 import { questLocNumbers } from '@shared/quests/questPageView'
@@ -44,7 +45,6 @@ export function SayChip({ line, heard }: { line: QuestSayLine; heard?: Pick<NpcT
       setTimeout(() => setCopied(false), 1500)
     })
   }
-  const who = line.npc === undefined ? '' : `To ${line.npc}. `
   const said = heard === undefined ? '' : `Done: ${heard.npc} answered you on ${new Date(heard.ts).toLocaleString()} (seen in your log). `
   return (
     <Box
@@ -53,7 +53,7 @@ export function SayChip({ line, heard }: { line: QuestSayLine; heard?: Pick<NpcT
       onClick={copy}
       data-testid="quests-say"
       data-heard={heard === undefined ? undefined : 'true'}
-      title={`${said}${who}Click to copy ${questSayCommand(line.say)}${line.reply ? ` · Reply: ${line.reply}` : ''}`}
+      title={`${said}Click to copy ${questSayCommand(line.say)}. ${questSayTip(line.npc)}.${line.reply ? ` · Reply: ${line.reply}` : ''}`}
       sx={{ display: 'inline-block', bgcolor: 'background.default', color: 'text.primary', border: 1, borderColor: copied || heard !== undefined ? 'success.main' : 'divider', borderRadius: 1.5, px: 1, py: 0.25, mr: 0.5, my: 0.25, fontSize: 13, fontFamily: 'Consolas, "Cascadia Mono", monospace', cursor: 'pointer' }}
     >
       {copied ? '✓ copied' : (

@@ -383,7 +383,5 @@ export function questItemSourceGroups(info: QuestItemInfo | undefined): QuestSou
   return out
 }
 
-/** What a say line copies: the game command. */
-export function questSayCommand(say: string): string {
-  return `/say ${say.trim()}`
-}
+/** What a say line copies: the game command (questSay.ts, the one builder). */
+export { questSayCommand } from './questSay'

@@ -3,7 +3,8 @@
 // travel plan instead: zone headers ("N to do of M", the zone's level band), each step's verb line.
 // Every row but a "(shown above)" repeat leads with its Done box (plan D22) and ends with the step's
 // faction and danger marks in words (plan D20); a step that lowers a faction or carries a danger also
-// wears a stripe down its left (solid: lowers, dashed: danger).
+// wears a stripe down its left (solid: lowers, dashed: danger). A step with words to say ends in a `/say` chip that
+// copies the game command (QuestSayCommands.tsx), beside the row's button, never inside it.
 
 import { type JSX, type ReactNode, memo } from 'react'
 import { Box } from '@mui/material'
@@ -21,6 +22,7 @@ import { zoneTint } from './QuestGraphBubbles'
 import { useQuestMarkColors } from './questMarkColors'
 import { useGraphMarks } from './questMarksUi'
 import { QuestRowMarks } from './QuestNodeMarks'
+import { QuestSayCommands } from './QuestSayCommands'
 import { zoneBandFor } from './questPlaces'
 import { PlanDotRow } from './QuestStepsParts'
 import { QUEST_GUIDE_FOCUS_SX, useQuestGuideRing } from './questGuideFocus'
@@ -79,6 +81,7 @@ function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number
         {children}
         <QuestRowMarks marks={marks} colors={p.m} />
       </Box>
+      <QuestSayCommands say={n.say} npc={n.npc} />
     </Box>
   )
 }
