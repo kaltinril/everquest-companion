@@ -71,5 +71,7 @@ export function questSayCopiesOf(phrases: readonly string[], npc?: string): Ques
  *  (`sayChain`, questSayChain.ts: the Shaman Epic's "Hail, a lesser spirit", "Yes", "He threatened my life" ...). */
 export function questNodeSays(n: { say?: string | undefined; sayChain?: readonly string[] | undefined }): string[] {
   const own = questSayPhrases(n.say)
-  return own.length > 0 ? own : [...(n.sayChain ?? [])]
+  const chain = n.sayChain ?? []
+  // a hand-in's follow-up says its chain's last line as its own words (the talk rule's): the chain holds them all
+  return own.length > 0 && !own.every((p) => chain.includes(p)) ? own : [...(chain.length > 0 ? chain : own)]
 }

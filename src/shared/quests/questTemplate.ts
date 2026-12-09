@@ -73,6 +73,8 @@ export interface TNode {
   hails?: string[]
   /** a talk with no words of its own: the walkthrough's say lines to its NPC, in order (questSayChain.ts) */
   sayChain?: string[]
+  /** a hand-in's follow-up talk: the walkthrough's short lead-in between the hand-in and the say (questSayChain.ts) */
+  afterLead?: string
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

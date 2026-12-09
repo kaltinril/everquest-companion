@@ -14,6 +14,7 @@ import { questNodeItems } from '@shared/quests/questItemCard'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
 import { questInHand } from '@shared/quests/questTakes'
 import { questNodeSays } from '@shared/quests/questSay'
+import { QUEST_AFTER_GIVE_TITLE } from '@shared/quests/questOverlayView'
 import { questAwayLine } from '@shared/quests/questAway'
 import { QUEST_AWAY_COLOR, questAwayTime } from './QuestAwayTag'
 import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
@@ -84,6 +85,11 @@ function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number
       </Box>
       <Box component="button" type="button" onClick={() => p.onNode(n.key)} title={marks.note === undefined ? undefined : noteWords(marks.note)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, ...(stripe === undefined ? {} : { borderLeft: stripe, pl: 0.75 }), ...(questNodeFinished(n.state) ? DIM_ROW : {}) }}>
         {children}
+        {n.afterLead !== undefined && (
+          <Box component="span" data-testid="quest-list-after" sx={{ display: 'block', fontSize: 11, opacity: 0.85, whiteSpace: 'normal' }}>
+            {`${QUEST_AFTER_GIVE_TITLE}: ${n.afterLead}`}
+          </Box>
+        )}
         <QuestRowMarks marks={marks} colors={p.m} />
       </Box>
       <QuestSayCommands lines={questNodeSays(n)} npc={n.npc} />

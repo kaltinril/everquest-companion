@@ -26,7 +26,8 @@ import { questMadeSince, questSameItemCounts, questStepsLinked } from './questSa
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpelling } from './questSubQuest'
-import { questStepSayChains } from './questSayChain'
+import { questStepSayChains, questStepsWithAfterGives, type QuestAfterGive } from './questSayChain'
+import { questAfterNodes, questPlaceAfters, reaches } from './questAfterGivePlace'
 import { questHailNpcs } from './questTalk'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSayLine, QuestStep } from './types'
@@ -65,6 +66,10 @@ class StepTree {
    *  talk shows those to its NPC (`addSayChains`) */
   sayLines: readonly QuestSayLine[] = []
 
+  /** each hand-in's follow-up talk step (questSayChain.ts `questStepsWithAfterGives`), by the follow-up's step id;
+   *  placed by questAfterGivePlace.ts, never a loose step's next (`nextInPart`) */
+  afters: ReadonlyMap<string, QuestAfterGive> = new Map()
+
   #npcNames: string[] | undefined
 
   /** A talk with no words, item or sub-quest whose line only says to hail or talk to NPCs: every NPC it names, among
@@ -84,6 +89,7 @@ class StepTree {
       else this.lendMeta(s)
     }
     this.addSayChains()
+    questAfterNodes(this.afters, this.nodes, this.parented)
   }
 
   /** A talk with no words, no sub-quest and no hail list: the page's say lines to its NPC (questSayChain.ts). */
@@ -309,6 +315,8 @@ class StepTree {
         (s.group === undefined || t.group !== s.group) &&
         this.nodes.has(t.id) &&
         this.nodes.get(t.id) !== own &&
+        // a hand-in's follow-up is placed by `placeAfters`, never a loose step's next
+        !this.afters.has(t.id) &&
         test(t)
     )
     return t && this.nodes.get(t.id)
@@ -475,17 +483,6 @@ function dropIfLed(p: TNode, t: TNode): void {
   if (!reaches(p, t)) p.kids.splice(at, 0, edge)
 }
 
-/** `to` is `from` or under it: an edge from `to` down to `from` would close a loop. */
-function reaches(from: TNode, to: TNode): boolean {
-  const seen = new Set<TNode>()
-  const walk = (t: TNode): boolean => {
-    if (t === to) return true
-    if (seen.has(t)) return false
-    seen.add(t)
-    return t.kids.some((e) => walk(e.t))
-  }
-  return walk(from)
-}
 
 /** Every item a tree names (its nodes' items, every item a step yields, and the rewards its quest nodes stand for). */
 function itemsIn(root: TNode): Set<string> {
@@ -549,10 +546,14 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   const prose = foldProse([...(detail?.steps ?? [])].sort((a, b) => a.order - b.order))
   const folded = foldAdvice(prose.steps, prose.notes)
   if (!folded.steps.length) return sparseTemplate(q, detail, ctx)
-  const tree = new StepTree(q.page, folded.steps, ctx, folded.notes)
-  tree.sayLines = detail?.sayLines ?? []
+  // a hand-in's follow-up talk is a step of its own right after it (questSayChain.ts, owner 2026-12-08)
+  const sayLines = detail?.sayLines ?? []
+  const withAfters = questStepsWithAfterGives(folded.steps, sayLines)
+  const tree = new StepTree(q.page, withAfters.steps, ctx, folded.notes)
+  tree.sayLines = sayLines
+  tree.afters = withAfters.after
   tree.makeNodes()
-  for (const s of folded.steps) tree.wireKids(s)
+  for (const s of withAfters.steps) tree.wireKids(s)
   const { pieces, rootStep } = tree.pickRoots(new Set((q.rewards ?? []).map((r) => lower(r.name))))
   const multi = pieces.length > 1
   const first = (rootStep && tree.nodes.get(rootStep.id)) ?? syntheticRoot(q)
@@ -561,6 +562,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.orderSubQuests(first)
   tree.linkSpawns()
   tree.linkGiveThenKill()
+  questPlaceAfters(tree.afters, tree.nodes, first, (t) => tree.parentsOf(t, first))
   const x: QuestIn = { q, detail, ctx }
   const root = multi ? first : finalRoot(first, x)
   addQuestExtras(root, q, detail, ctx)

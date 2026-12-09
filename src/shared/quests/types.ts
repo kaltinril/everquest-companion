@@ -137,6 +137,12 @@ export interface QuestSayLine {
   say: string
   /** the NPC's reply, markup stripped, cut to one or two sentences */
   reply?: string
+  /** a line said after a hand-in: the walkthrough's hand-in line between it and the say line before it, markup
+   *  stripped (`Give Bondl the "Tiny Gem".`; scripts/sources/questSay.ts) */
+  gave?: string
+  /** with `gave`: the short bold instruction lines between the hand-in and this line, in order (`Next, wait for him to
+   *  move and follow him out of the sewers. There he will stop and speak to you.`) */
+  lead?: string[]
 }
 
 /** Everything the tab shows for one quest page beyond its `QuestEntry`. Every field optional. */

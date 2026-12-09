@@ -599,7 +599,10 @@ export function rulesHash(detail: QuestDetail): string {
   // `wikiDeleted` (the wiki's {{Delete}} tag) is no reading of the quest: outside it like `pageRev`, so adding it moved no hash.
   // `spellings` (build time, questResolve.ts's spelling step) is how the rules resolve names in our data, like an
   // item's `page`, not a reading of the page: outside it too, so adding it moved no stored hash (2026-12-05).
-  const { pageRev: _p, reviewRev: _r, pageId: _i, wikiDeleted: _d, spellings: _sp, steps, ...rest } = detail
+  // A say line's `gave` and `lead` (the hand-in before it and the bold lines after that, questSay.ts, 2026-12-08) are
+  // display for the hand-in step, not a reading the review compares: outside it, so adding them moved no stored hash.
+  const { pageRev: _p, reviewRev: _r, pageId: _i, wikiDeleted: _d, spellings: _sp, steps, ...said } = detail
+  const rest = said.sayLines ? { ...said, sayLines: said.sayLines.map(({ gave: _g, lead: _l, ...l }) => l) } : said
   // A step's `factions` and `warn` are settled on the final steps whoever read them (questStepFacts.ts),
   // so they never make an override stale: outside the hash (2026-12-02; the hash of every page without them is unchanged).
   // A step's `note` is a `warn` the triage moved (questWarnTriage.ts): outside it the same way.
