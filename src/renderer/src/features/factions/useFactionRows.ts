@@ -27,7 +27,8 @@ import { FACTION_TIER_FLOORS, factionTier } from './factionTiers'
 import { factionWorkIndex, type FactionWork } from './factionQuests'
 import { factionEvidenceStore } from './factionEvidenceStore'
 import { kept, type Kept } from '../../lib/kept'
-import { heldProgressNow, useHeldProgress } from '../posky/progressStore'
+import { heldProgressNow } from '../posky/progressStore'
+import { useOwnedProgress } from '../posky/ownedProgress'
 import { useModule } from '../../lib/useModule'
 import { ACHIEVEMENT_LOG_MODULE, withLoggedRaceUnlocks, type AchievementLogSnap } from '@shared/achievementLog'
 
@@ -286,7 +287,8 @@ function exportTime(iso: string | undefined): number | null {
 export function useFactionData(recentMinutes = 30): FactionsData {
   // THE WINDOW'S ONE HELD PROGRESS (posky/progressStore.ts; the 2026-11-06 renderer pass): the tab
   // used to ask main for the whole state on every mount and render once empty and once filled.
-  const [progress] = useHeldProgress()
+  // With the collection book's pieces in the held counts (posky/ownedProgress.ts).
+  const [progress] = useOwnedProgress()
   const evidence = useFactionEvidence(progress, recentMinutes)
   // A race the log completed after the dump was written is open (owner's screenshot 2026-12-07: Gnome).
   const logged = useModule<AchievementLogSnap>(ACHIEVEMENT_LOG_MODULE)

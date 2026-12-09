@@ -201,10 +201,14 @@ test('a page the app writes is bannered with its own era, not the player current
   on(DEC_9, [], () => {
     assert.equal(pageEra(['Lower Guk']), 'classic')
     assert.equal(eraBannerFor(['Lower Guk']), '{{Classic Era}}', 'a classic page after the flip stays Classic')
-    assert.equal(eraBannerFor(['Chardok', 'Lower Guk']), '{{Classic Era}}', 'the earliest era its zones state')
+    // Owner, 2026-12-08: "Kunark Era if it's in the new zones, Classic otherwise".
+    assert.equal(eraBannerFor(['Chardok', 'Lower Guk']), '{{Kunark Era}}', 'any Kunark zone makes it Kunark')
+    assert.equal(eraBannerFor(['Lower Guk', 'Old Sebilis']), '{{Kunark Era}}', 'a Kunark zone anywhere in the list')
     assert.equal(eraBannerFor(['Chardok']), '{{Kunark Era}}')
     assert.equal(eraBannerFor(['Lake Nerius']), '{{Classic Era}}', 'Nektropos content is bannered Classic')
-    assert.equal(eraBannerFor([]), '{{Kunark Era}}', 'no zone: the current era (the old behaviour)')
+    assert.equal(eraBannerFor([]), '{{Classic Era}}', 'no zone: Classic, never the current era')
+    assert.equal(pageEra(['Nowhere Known']), 'classic', 'an unknown zone: Classic')
+    assert.equal(eraBannerFor(['Kael Drakkel']), '{{Classic Era}}', 'not a Kunark zone: Classic, the editor corrects it')
     setMet('zones', ['Chardok'])
     assert.equal(eraBannerFor(['Chardok']), '{{Kunark Era}}', 'the log does not move a page era')
   })

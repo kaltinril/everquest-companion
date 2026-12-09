@@ -34,7 +34,7 @@ const DUMP_LOADERS: Readonly<Record<string, string>> = {
   'main/planner/wornFocusCurrent.ts': 'worn focus only: a piece in the book is not worn',
   'main/ipc/characterSheet.ts': 'carry rows; Pets adds the book as a lane in the renderer (collectionCarryRows)',
   'main/inventory/parseInventory.ts': 'held counts per storage (path B): plan S3, not through the seam yet',
-  'main/gapsCharacters.ts': "Gaps, All characters: other characters' exports, not through the seam yet"
+  'main/owned/ownedFor.ts': "the main-side seam: other characters' exports with their collection book (Gaps, All characters)"
 }
 const DUMP_LOADERS_CAP = 5
 
@@ -50,7 +50,7 @@ const RAW_READERS: Readonly<Record<string, string>> = {
   'shared/characterSheet.ts': 'the Character sheet: worn and carried, display only',
   'shared/planner/inventorySlots.ts': 'worn cells only',
   'main/ipc/planner.ts': 'serves the payload the seam wraps',
-  'main/gapsCharacters.ts': "other characters' exports, not through the seam yet"
+  'main/owned/ownedFor.ts': 'the main-side seam'
 }
 const RAW_READERS_CAP = 9
 
@@ -60,10 +60,9 @@ const ASKS = new Set(['gearOwnership', 'characterSheet', 'plannerInventory'])
 const EXPORT_ASKERS: Readonly<Record<string, string>> = {
   'renderer/src/features/gear/gearData.ts': 'useGearOwnership: THE seam',
   'renderer/src/features/character/useCharacterSheet.ts': 'the Character sheet hook (Pets adds the book itself)',
-  'renderer/src/features/planner/plannerInventory.ts': 'worn cells only',
-  'renderer/src/features/tradeskills/tradeskillData.ts': 'Skills: material counts, not through the seam yet'
+  'renderer/src/features/planner/plannerInventory.ts': 'worn cells only'
 }
-const EXPORT_ASKERS_CAP = 4
+const EXPORT_ASKERS_CAP = 3
 
 /** Who in the renderer may read the stored progress without the collection book (`useHeldProgress()`). */
 const RAW_PROGRESS: Readonly<Record<string, string>> = {
@@ -73,10 +72,9 @@ const RAW_PROGRESS: Readonly<Record<string, string>> = {
   'renderer/src/components/ExportsMenu.tsx': 'export freshness and storages carried over: about the export itself',
   'renderer/src/features/quests/QuestPlanParts.tsx': "the export's read time only",
   'renderer/src/features/character/useDeity.ts': 'deity: no held count',
-  'renderer/src/features/loot/useTokenStatus.ts': 'currency tokens: never a collection piece',
-  'renderer/src/features/factions/useFactionRows.ts': 'faction turn-in counts: not through the seam yet (a turn-in item is rarely a collection piece)'
+  'renderer/src/features/loot/useTokenStatus.ts': 'currency tokens: never a collection piece'
 }
-const RAW_PROGRESS_CAP = 8
+const RAW_PROGRESS_CAP = 7
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {

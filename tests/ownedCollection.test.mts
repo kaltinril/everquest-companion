@@ -104,7 +104,7 @@ test('a collected piece keeps the +N of the newest older export that named it, f
   assert.deepEqual(seen['monsoon, sword of the swiftwind'], { tier: 8, at: '2026-12-08T10:00:00.000Z' })
   assert.deepEqual(seen['bat wing'], { tier: 0, at: '2026-12-08T12:00:00.000Z' }, 'a name with no +N is +0')
   // The newer export has it in the book: named nowhere, so the memory stands and the piece reads +8.
-  const collected = collectedItems(cat, new Map(), DONE, seen)
+  const collected = collectedItems(cat, new Map(), DONE, { tiers: seen })
   assert.deepEqual([collected[0].tier, collected[0].tierSeenAt, collected[1].tier], [8, '2026-12-08T10:00:00.000Z', undefined])
   const owned = withCollection(NO_OWNERSHIP, collected)
   const rows = collectionCarryRows(owned.entries)

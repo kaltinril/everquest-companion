@@ -25,7 +25,7 @@ const FIELD = [HEAD, row('General 1', 'Bat Wing', 1), row('General 2', 'Heart of
 
 test('a dump splits by storage; the hoard is read by its row name', () => {
   const { counts, seen } = countsByStorage(parseInventoryDump(FULL))
-  assert.deepEqual(seen, ['carried', 'bank', 'personalDepot', 'hoard'])
+  assert.deepEqual(seen, ['carried', 'keyring', 'bank', 'personalDepot', 'hoard'], 'the key ring table is in every dump: always seen')
   assert.deepEqual(counts.bank, { 'ivory sky diamond': 3 })
   assert.deepEqual(counts.hoard, { 'small mammoth tusks': 1 })
 })
@@ -107,4 +107,20 @@ test('AO1: the same export read again with no usable log window keeps the probab
   const later = mergeStorageSnapshots(b, parseInventoryDump(back), 9000)
   assert.deepEqual(later.movedUnseen, { at: 1000, counts: { 'red dragon scales': 1 } })
   assert.equal(flattenStorageSnapshots(later)['red dragon scales'], 3)
+})
+
+test('the Equipment key ring is its own storage, and a snapshot stored with it inside Bags and worn is never counted twice (2026-12-08)', async () => {
+  const { fillMissingStorages } = await import('../src/shared/outputs/archivedStorages.ts')
+  const KEYS = [HEAD, row('General 1', 'Bat Wing', 2), '', 'KeyRing\tName\tID', 'Equipment\tBoots of the Long Road +1\t5'].join('\n')
+  const now = mergeStorageSnapshots(undefined, parseInventoryDump(KEYS), 1000)
+  assert.deepEqual(now.keyring?.counts, { 'boots of the long road +1': 1 })
+  assert.deepEqual(now.carried?.counts, { 'bat wing': 2 })
+  // An old stored shape: the boots inside `carried`, no `keyring`. The next read writes both apart.
+  const old = { carried: { at: 500, counts: { 'bat wing': 2, 'boots of the long road +1': 1 } } }
+  assert.deepEqual(flattenStorageSnapshots(old), { 'bat wing': 2, 'boots of the long road +1': 1 }, 'the old shape still reads')
+  const next = mergeStorageSnapshots(old, parseInventoryDump(KEYS), 1000)
+  assert.deepEqual(flattenStorageSnapshots(next), { 'bat wing': 2, 'boots of the long road +1': 1 }, 'not twice after the split')
+  // An archive with the new shape never fills `keyring` beside a live old-shape `carried`.
+  const filled = fillMissingStorages(old, [{ storages: { keyring: { at: 400, counts: { 'boots of the long road +1': 1 } } } } as never])
+  assert.deepEqual(filled.restored, [])
 })

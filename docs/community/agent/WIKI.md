@@ -195,6 +195,8 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
 
 - **Era banner** first: `{{Classic Era}}` (also Kunark, Velious, Luclin, revamps, Epics). `{{Sky
   Era}}` was retired 2026-09. The banner decides a page's era (`mobs.json eraTag`).
+  A page the app writes opens `{{Kunark Era}}` when any zone it knows is a Kunark zone, else
+  `{{Classic Era}}`, no zone included (owner, 2026-12-08; `planner/era.ts pageEra`).
 - **Does Not Exist banner**: `{{:Does Not Exist}}` above an item's template (a transclusion of the
   main-namespace page, as `{{:Item}}` is) says no player can have the item; the Oakwynd page pairs it
   with "Obtained during a GM event." and `|gmitem`. 28 cached item pages, 2026-11-25 (27
@@ -322,7 +324,8 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
   and player resells cannot be told apart; owner, 2026-10-18).
   Spells are the exception the owner asked for (2026-12-08): a scroll the log saw a merchant quote or
   sell is kept (`spellVendors`) and offered as a `{{SpellWhereRow` to add, marked "from your log, check
-  before saving" (BRANCH_NOTES "Spell sources").
+  before saving" (BRANCH_NOTES "Spell sources"); a pair with no stock evidence (seen once, no class vendor)
+  is held back as a possible player resell (`spellVendorStock.ts`, 2026-12-08).
 
 ## The caches (where each wiki text lives)
 

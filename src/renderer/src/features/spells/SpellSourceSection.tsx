@@ -4,14 +4,17 @@
 // Every seller: the wiki's spell page rows and the merchants the player's own log saw quote or sell the scroll
 // (`spellVendors`), the log's marked "seen by you" with the player's price. A merchant the log saw that the
 // page does not list is the wiki help: the editor link ABOVE the rows to paste, in the page's own
-// `where_to_obtain` layout (WIKI.md), and a copy button. Nothing is posted. The log cannot tell a vendor's stock
-// from a player's resell (WIKI.md), so the rows say "from your log, check before saving".
+// `where_to_obtain` layout (WIKI.md), and a copy button. Nothing is posted. A merchant also sells back what
+// players sold it: a log seller with no evidence of standing stock (shared/spellVendorStock.ts) is marked "seen
+// once: may be a player resell" and left out of the paste text (owner, 2026-12-08); the rows still say "from your
+// log, check before saving".
 
 import { type JSX, useMemo } from 'react'
 import { Box, Link, Stack, Typography } from '@mui/material'
 import { wikiEditUrl } from '@shared/gapUrls'
 import { zoneBaseName } from '@shared/gapWikiZone'
-import { spellNameKey, spellSourceOf, spellSourceText, spellWhereAddText, vendorRowsBySpell, type SpellSeller } from '@shared/spellSource'
+import { spellNameKey, spellSellerFromText, spellSourceOf, spellSourceText, spellWhereAddText, type SpellSeller } from '@shared/spellSource'
+import { judgedVendorRowsBySpell } from '@shared/spellVendorStock'
 import { copperText, SPELL_VENDORS_MODULE, type SpellVendorsSnap } from '@shared/spellVendors'
 import { useModule } from '../../lib/useModule'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
@@ -20,14 +23,13 @@ import { CopyButton } from '../combat/CopyButton'
 function SellerLine({ s }: { s: SpellSeller }): JSX.Element {
   const where = s.zone !== undefined ? ` (${s.zone})` : ''
   const price = s.copper !== undefined ? `, ${copperText(s.copper)}` : ''
-  const from = s.seen ? (s.onWiki ? 'seen by you, on the wiki' : 'seen by you, not on the wiki page') : 'the wiki'
   return (
-    <Typography variant="body2" data-testid="spell-source-seller" data-seen={s.seen ? 'yes' : 'no'}>
+    <Typography variant="body2" data-testid="spell-source-seller" data-seen={s.seen ? 'yes' : 'no'} data-standing={s.standing ? 'yes' : 'no'}>
       {s.merchant}
       {where}
       {price}{' '}
-      <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>
-        {from}
+      <Typography component="span" variant="caption" sx={{ color: s.standing ? 'text.secondary' : 'warning.main' }}>
+        {spellSellerFromText(s)}
       </Typography>
     </Typography>
   )
@@ -38,9 +40,9 @@ export default function SpellSourceSection({ name }: { name: string }): JSX.Elem
   const snap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
   const spell = useMemo(() => data.spells.find((s) => spellNameKey(s.name) === spellNameKey(name)), [data.spells, name])
   const src = useMemo(() => {
-    const seen = vendorRowsBySpell(Array.isArray(snap) ? snap : []).get(spellNameKey(name))
+    const seen = judgedVendorRowsBySpell(snap, data.spells).get(spellNameKey(name))
     return spellSourceOf(spell?.obtain, seen)
-  }, [snap, spell, name])
+  }, [snap, data.spells, spell, name])
   if (name === '') return null
   const add = spellWhereAddText(src, (spell?.obtain?.vendors?.length ?? 0) > 0, zoneBaseName)
   return (

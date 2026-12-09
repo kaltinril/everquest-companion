@@ -29,8 +29,12 @@ import { heldCountsFromDump, type InventoryDump, type InventoryEntry } from './i
 import type { HeldCounts } from '../types'
 import { itemTierFromName, itemTierKey } from '../itemStats'
 
-/** A storage a field export may leave out. `carried` (worn, bags, keyrings) is in every dump. */
-export type HeldStorage = 'carried' | 'bank' | 'sharedBank' | 'personalDepot' | 'hoard'
+/** A storage a field export may leave out. `carried` (worn, bags) and `keyring` (the held key rings: Equipment) are in
+ *  every dump. The key ring is STORAGE, not on you (owner, 2026-12-08: items must be moved out of the Equipment key ring
+ *  by hand, and the collection window's Add All skips it too). Snapshots stored before 2026-12-08 have the key ring
+ *  inside `carried`; the next export read writes both apart, and an archive never fills `keyring` beside a live
+ *  `carried` (archivedStorages.ts), so an old shape is never counted twice. */
+export type HeldStorage = 'carried' | 'keyring' | 'bank' | 'sharedBank' | 'personalDepot' | 'hoard'
 
 /** One storage's counts, as the newest dump that saw it wrote them. */
 export interface StorageSnapshot {
@@ -76,10 +80,11 @@ export interface MovedRule {
 }
 
 /** Reading order, and the words a screen uses for each. */
-export const HELD_STORAGES: readonly HeldStorage[] = ['carried', 'bank', 'sharedBank', 'personalDepot', 'hoard']
+export const HELD_STORAGES: readonly HeldStorage[] = ['carried', 'keyring', 'bank', 'sharedBank', 'personalDepot', 'hoard']
 
 export const HELD_STORAGE_LABEL: Record<HeldStorage, string> = {
   carried: 'Bags and worn',
+  keyring: 'Equipment key ring',
   bank: 'Bank',
   sharedBank: 'Shared Bank',
   personalDepot: 'Tradeskill Depot',
@@ -100,20 +105,21 @@ function storageOf(e: InventoryEntry): HeldStorage {
 
 /** The dump's held counts split by storage, and the storages it has rows for (`carried` always). */
 export function countsByStorage(dump: InventoryDump): { counts: Partial<Record<HeldStorage, HeldCounts>>; seen: HeldStorage[] } {
-  const rows: Partial<Record<HeldStorage, InventoryEntry[]>> = { carried: [] }
+  // the key ring table is in every dump, like the bags: always seen
+  const rows: Partial<Record<HeldStorage, InventoryEntry[]>> = { carried: [], keyring: [] }
   for (const e of dump.items) (rows[storageOf(e)] ??= []).push(e)
   const counts: Partial<Record<HeldStorage, HeldCounts>> = {}
   for (const s of HELD_STORAGES) {
     const list = rows[s]
     if (list === undefined) continue
-    // the one held-count fold, over this storage's rows; the keyrings travel with `carried`
-    counts[s] = heldCountsFromDump({ ...dump, items: list, keyRing: s === 'carried' ? dump.keyRing : [] })
+    // the one held-count fold, over this storage's rows; the held key rings are their own storage
+    counts[s] = heldCountsFromDump({ ...dump, items: list, keyRing: s === 'keyring' ? dump.keyRing : [] })
   }
   return { counts, seen: HELD_STORAGES.filter((s) => rows[s] !== undefined) }
 }
 
 /** The storages a fall in count is judged over: bags and worn always, the banks when the new dump has them. */
-const COMPARED: readonly HeldStorage[] = ['carried', 'bank', 'sharedBank']
+const COMPARED: readonly HeldStorage[] = ['carried', 'keyring', 'bank', 'sharedBank']
 
 function sumOver(src: Partial<Record<HeldStorage, HeldCounts | undefined>>, storages: readonly HeldStorage[]): HeldCounts {
   const out: HeldCounts = {}

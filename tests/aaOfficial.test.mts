@@ -7,6 +7,7 @@ import { AA_CORRECTIONS, AA_ROWS, aaFactSources, aaMarks, applyAaCorrections, ty
 import { aaKey, aaPointsSpent, aaRankOf, rankAas } from '../src/shared/aaRanks'
 import { aaRequirements } from '../src/shared/aaGranted'
 import { aaActivation } from '../src/shared/aaLinks'
+import { aaEffect } from '../src/shared/aaEffects'
 import { AA_TABLE, type AaTableRow } from '../src/shared/aaTable.generated'
 import type { AASpendEvent } from '../src/shared/types'
 
@@ -254,7 +255,8 @@ test("reuse timer groups (2026-12-01): the game's window over the wiki's Ability
 test("KUNARK (2026-12-08): 26 higher tops and 10 new rows from the owner's AA window and /alt list; no value or price guessed", () => {
   const raised = AA_ROWS.filter((r) => aaMarks(r, 'ranks').some((m) => m.date === '2026-12-08'))
   assert.equal(raised.length, 26)
-  const added = AA_ROWS.filter((r) => aaMarks(r, 'row').some((m) => m.date === '2026-12-08'))
+  // The bought rows; the Special tab's Race Completionist (also 2026-12-08) is checked below.
+  const added = AA_ROWS.filter((r) => r.section !== 'special' && aaMarks(r, 'row').some((m) => m.date === '2026-12-08'))
   assert.deepEqual(added.map((r) => r.name).sort(), ['Distant Strike', 'Energetic Attunement', 'Innate Enlightenment', 'Living Shield', 'Planar Power', 'Rabid Bear', 'Radiant Cure', 'Strikethrough', 'Technique of Master Wu', 'Virulent Paralysis'])
   // A raised top: the wiki's prices, the window's next price, `?` past it; the effect lists padded with `?`.
   const ie = row('Innate Eminence')
@@ -270,6 +272,10 @@ test("KUNARK (2026-12-08): 26 higher tops and 10 new rows from the owner's AA wi
   assert.match(bear.text, /Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\. Requirements: Level 51\/\?\/\?\/\?\.$/)
   assert.equal(row('Distant Strike').cost, '2', 'one rank')
   assert.match(row('Distant Strike').text, / Requirements: Level 51\.$/)
+  // Race Completionist (Special tab): 3 ranks, rank 1 +1% max HP, ranks 2 and 3 unknown; its Level 1 is real.
+  const race = row('Reincarnation: Race Completionist')
+  assert.deepEqual([race.section, race.ranks, race.values, aaEffect(race).values], ['special', 3, ['1', '?', '?'], ['+1%', '?', '?']])
+  assert.match(race.text, /maximum hitpoints by 1%\. .* completing all Race Reincarnations\. Requirements: Level 1\.$/)
   // Radiant Cure's rank 1 panel: the game's activation line, so its refresh and timer read as an activated AA's.
   const cure = row('Radiant Cure')
   assert.deepEqual(aaActivation(cure.text), { refresh: '3 min', timer: 8 })

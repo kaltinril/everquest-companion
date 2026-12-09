@@ -52,6 +52,9 @@ pub mod character;
 pub mod chat;
 pub mod chat_parse;
 pub mod class_unlocks;
+/// `collectionLog`: every piece the log says Auto-collect filed in the Collections book, for the
+/// owned readers.
+pub mod collection_log;
 pub mod combo;
 pub mod consider;
 /// `crafting`: combines per item, crafting spans, merchant money, depot stock, and fishing and

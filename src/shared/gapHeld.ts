@@ -21,7 +21,7 @@ import { itemTierKey } from './itemStats'
 import { atTiers, heldTiers, lowTier } from './gapHeldTier'
 import { perObject } from './gapMemo'
 import { visibleGaps, type GapRow } from './gaps'
-import { isDestroyed } from './lootDisposition'
+import { isDestroyed, skippedBags } from './lootDisposition'
 import type { OwnershipEntry, OwnershipPlace } from './planner/ownership'
 import { ownedNote } from './owned'
 import type { LootEvent } from './types'
@@ -38,7 +38,7 @@ const sinceOf = perObject((_loot: readonly LootEvent[]) => new Map<number, HeldS
  * `computeHeldCountsAfter` and `computeDestroyedAfter` (posky/heldCounts.ts) in ONE pass over the
  * ledger, kept per (ledger object, instant): the held index took two full scans per loot push per
  * character (whole-app review 2026-11-06). The rules are theirs: rows strictly after `after`; a
- * sold or combined row is nothing; a destroy counts on the destroyed side, every other row on the
+ * sold, auto-collected or combined row is nothing; a destroy counts on the destroyed side, every other row on the
  * loot side, by `count`; the key is `itemTierKey`, which `heldIndex` keys both maps by.
  */
 export function heldSince(loot: readonly LootEvent[], after: number): HeldSince {
@@ -47,7 +47,7 @@ export function heldSince(loot: readonly LootEvent[], after: number): HeldSince 
   if (hit !== undefined) return hit
   const out: HeldSince = { loot: {}, destroyed: {} }
   for (const e of loot) {
-    if (e.ts <= after || e.disposition === 'sold' || e.disposition === 'combined') continue
+    if (e.ts <= after || skippedBags(e) || e.disposition === 'combined') continue
     const side = isDestroyed(e) ? out.destroyed : out.loot
     const k = itemTierKey(e.item)
     side[k] = (side[k] ?? 0) + (e.count ?? 1)

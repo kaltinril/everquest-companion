@@ -33,6 +33,7 @@ export const CAPTURED_MODULES: readonly string[] = [
   'crawlKills',
   'questReads',
   'achievementLog',
+  'collectionLog',
   'npcTalk',
   'voidlings',
   'spellVendors',

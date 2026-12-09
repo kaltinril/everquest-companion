@@ -87,8 +87,10 @@ impl WorldRes {
                 r"^You looted (?:([0-9]+) |an? )?(.+?) from (.+?)(?: corpse)? and sold it for (free|[0-9,]+ (?:platinum|gold|silver|copper).*?)\.?$",
             )
             .unwrap(),
+            // `collections`: the Loot window's Auto-collect put the piece straight into the
+            // Collections book (2026-12-08); it never reaches the bags.
             loot_stored: Regex::new(
-                r"^You looted (?:([0-9]+) |an? )?(.+?) from (.+?)(?: corpse)? and stored it in your (Dragon Hoard|tradeskill depot)\.?$",
+                r"^You looted (?:([0-9]+) |an? )?(.+?) from (.+?)(?: corpse)? and stored it in your (Dragon Hoard|tradeskill depot|collections)\.?$",
             )
             .unwrap(),
             loot_combine: Regex::new(
@@ -342,12 +344,7 @@ pub fn classify_loot(r: &WorldRes, a: &AcquireRes, c: &Ctx, out: &mut Ev) -> boo
         return true;
     }
     if let Some(m) = r.loot_stored.captures(text) {
-        let disposition = if &m[4] == "Dragon Hoard" {
-            "hoard"
-        } else {
-            "depot"
-        };
-        loot_match(c, out, &m, Some(disposition));
+        loot_match(c, out, &m, Some(stored_disposition(&m[4])));
         return true;
     }
     if let Some(m) = r.loot_combine.captures(text) {
@@ -357,6 +354,17 @@ pub fn classify_loot(r: &WorldRes, a: &AcquireRes, c: &Ctx, out: &mut Ev) -> boo
         return true;
     }
     false
+}
+
+/// The disposition a `stored it in your <place>` loot names. `collection`: Auto-collect filed the
+/// piece in the Collections book; it really dropped (drop rates and kill-loot evidence count it) but
+/// never entered the bags (`src/shared/lootDisposition.ts` `skippedBags`).
+fn stored_disposition(place: &str) -> &'static str {
+    match place {
+        "Dragon Hoard" => "hoard",
+        "collections" => "collection",
+        _ => "depot",
+    }
 }
 
 pub fn classify_item_merge(r: &WorldRes, c: &Ctx, out: &mut Ev) -> bool {

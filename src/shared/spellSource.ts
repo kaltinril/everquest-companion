@@ -8,7 +8,9 @@
 //     place | (loc) }}` (or `SpellWhereRowB`) per vendor, 1,899 rows on 471 cached pages; and the plain text
 //     beside them: "Kunark Level 50+ Mob Drop", "Drops from ..." is a drop, "obtained via a quest" a quest.
 //   * THE LOG, the `spellVendors` module (shared/spellVendors.ts): a merchant the player saw quote or sell
-//     the scroll, with the zone and the player's own price, marked "seen by you" on screen.
+//     the scroll, with the zone and the player's own price, marked "seen by you" on screen. A merchant also
+//     lists what players sold it, so a log seller is STANDING STOCK only on evidence (`spellVendorStock.ts`)
+//     or when the page lists it; otherwise it is "seen once: may be a player resell" (owner, 2026-12-08).
 //
 // THE VERDICT (`spellSourceOf`): sold when either side names a vendor; "drop only" when the wiki says it
 // drops and no vendor is known from either side; quest when the wiki says so and nothing else; else unknown.
@@ -17,7 +19,7 @@
 
 import { wikiZoneLink } from './gapWikiZone'
 import { mobKey } from './mobKey'
-import { copperText, scrollSpellName, type SpellVendorRow } from './spellVendors'
+import { copperText, scrollSpellName, type JudgedVendorRow, type SpellVendorRow, type StockEvidence } from './spellVendors'
 
 /** One vendor row of a spell page's `where_to_obtain`: the zone and vendor link titles. The row's place and
  *  loc cells are not kept (no screen reads them, and the vendor's own page states its spawn point). */
@@ -111,13 +113,19 @@ export interface SpellSeller {
   onWiki: boolean
   /** the newest time the log showed it */
   lastAt?: number
+  /** the merchant's standing stock: the page lists it, or the log's evidence says so (`spellVendorStock.ts`);
+   *  false = seen once by the player, may be a player's resell */
+  standing: boolean
+  /** why it is standing stock: the wiki page, or the log's evidence */
+  evidence?: StockEvidence | 'wiki'
 }
 
 export type SpellSourceKind = 'sold' | 'drop' | 'quest' | 'unknown'
 
 export interface SpellSource {
   kind: SpellSourceKind
-  /** every seller, the log's first (newest sighting first), then the wiki's in page order */
+  /** every seller: the log's standing ones (newest sighting first), the wiki's in page order, then the log's
+   *  seen-once ones (newest first) */
   sellers: SpellSeller[]
 }
 
@@ -139,8 +147,8 @@ export function spellNameKey(name: string): string {
 }
 
 /** The log's rows grouped by `spellNameKey`: built once per module move, read per spell. */
-export function vendorRowsBySpell(rows: readonly SpellVendorRow[]): Map<string, SpellVendorRow[]> {
-  const out = new Map<string, SpellVendorRow[]>()
+export function vendorRowsBySpell<T extends SpellVendorRow>(rows: readonly T[]): Map<string, T[]> {
+  const out = new Map<string, T[]>()
   for (const r of rows) {
     const name = scrollSpellName(r.item)
     if (name === null) continue
@@ -152,50 +160,82 @@ export function vendorRowsBySpell(rows: readonly SpellVendorRow[]): Map<string, 
   return out
 }
 
-/** A spell's source from the wiki's `obtain` and the log's rows for that spell. */
-export function spellSourceOf(obtain: SpellObtain | undefined, seen: readonly SpellVendorRow[] = []): SpellSource {
+/** Two rows of one merchant (two spellings of the scroll): the standing one, else the newer. */
+function betterRow(r: JudgedVendorRow, had: JudgedVendorRow): boolean {
+  const rs = r.standing !== undefined
+  return rs !== (had.standing !== undefined) ? rs : r.lastAt > had.lastAt
+}
+
+/** One log row as a seller: standing when the page lists the merchant or the row's verdict says so. */
+function loggedSeller(r: JudgedVendorRow, onWiki: boolean): SpellSeller {
+  const evidence = onWiki ? 'wiki' : r.standing
+  return {
+    merchant: r.merchant,
+    ...(r.zone !== undefined ? { zone: r.zone } : {}),
+    ...(r.copper !== undefined ? { copper: r.copper } : {}),
+    seen: true,
+    onWiki,
+    lastAt: r.lastAt,
+    standing: evidence !== undefined,
+    ...(evidence !== undefined ? { evidence } : {})
+  }
+}
+
+/**
+ * A spell's source from the wiki's `obtain` and the log's rows for that spell (judged by
+ * `spellVendorStock.ts judgeSpellVendors`; an unjudged row is seen once). Sold when a standing seller is known;
+ * a spell whose only sellers are seen-once log rows keeps the wiki's word (drop, quest) and lists them, else is
+ * sold, marked unconfirmed by `spellSourceText`.
+ */
+export function spellSourceOf(obtain: SpellObtain | undefined, seen: readonly JudgedVendorRow[] = []): SpellSource {
   const wiki = obtain?.vendors ?? []
   const wikiKeys = new Set(wiki.map((v) => mobKey(v.vendor)))
-  const byMerchant = new Map<string, SpellVendorRow>()
+  const byMerchant = new Map<string, JudgedVendorRow>()
   for (const r of seen) {
     const k = mobKey(r.merchant)
     const had = byMerchant.get(k)
-    if (had === undefined || r.lastAt > had.lastAt) byMerchant.set(k, r)
+    if (had === undefined || betterRow(r, had)) byMerchant.set(k, r)
   }
-  const logged: SpellSeller[] = [...byMerchant.entries()]
-    .sort((a, b) => b[1].lastAt - a[1].lastAt)
-    .map(([k, r]) => ({
-      merchant: r.merchant,
-      ...(r.zone !== undefined ? { zone: r.zone } : {}),
-      ...(r.copper !== undefined ? { copper: r.copper } : {}),
-      seen: true,
-      onWiki: wikiKeys.has(k),
-      lastAt: r.lastAt
-    }))
+  const logged: SpellSeller[] = [...byMerchant.entries()].sort((a, b) => b[1].lastAt - a[1].lastAt).map(([k, r]) => loggedSeller(r, wikiKeys.has(k)))
   const fromWiki: SpellSeller[] = wiki
     .filter((v) => !byMerchant.has(mobKey(v.vendor)))
-    .map((v) => ({ merchant: v.vendor, zone: v.zone, seen: false, onWiki: true }))
-  const sellers = [...logged, ...fromWiki]
-  const kind: SpellSourceKind = sellers.length > 0 ? 'sold' : obtain?.drop === true ? 'drop' : obtain?.quest === true ? 'quest' : 'unknown'
-  return { kind, sellers }
+    .map((v) => ({ merchant: v.vendor, zone: v.zone, seen: false, onWiki: true, standing: true, evidence: 'wiki' as const }))
+  const sellers = [...logged.filter((s) => s.standing), ...fromWiki, ...logged.filter((s) => !s.standing)]
+  const fallback: SpellSourceKind = obtain?.drop === true ? 'drop' : obtain?.quest === true ? 'quest' : sellers.length > 0 ? 'sold' : 'unknown'
+  return { kind: sellers.some((s) => s.standing) ? 'sold' : fallback, sellers }
 }
 
-/** The one-line text a spell row shows: `Sold by X (Zone), 36p 6g 4s (seen by you)`, `Drop only`, `Quest`, `Unknown`. */
+/** How a seller is known, for its line and hover: the wiki, the log on evidence, or the log once. */
+export function spellSellerFromText(s: SpellSeller): string {
+  if (!s.seen) return 'the wiki'
+  if (s.onWiki) return 'seen by you, on the wiki'
+  if (s.standing) return 'seen by you, not on the wiki page'
+  return 'seen once by you: may be a player resell, not on the wiki page'
+}
+
+/**
+ * The one-line text a spell row shows: `Sold by X (Zone), 36p 6g 4s (seen by you)`, `Drop only`, `Quest`,
+ * `Unknown`; a seller seen once is never "sold by": `Seen once at X (Zone), 4s 1c: may be a player resell`, or
+ * after the wiki's word, `Drop only (seen once at X: may be a player resell)`.
+ */
 export function spellSourceText(src: SpellSource): string {
-  if (src.kind === 'drop') return 'Drop only'
-  if (src.kind === 'quest') return 'Quest'
-  if (src.kind === 'unknown') return 'Unknown'
-  const first = src.sellers[0]
+  const first = src.sellers.at(0)
+  const once = first !== undefined && !first.standing ? ` (seen once at ${first.merchant}: may be a player resell)` : ''
+  if (src.kind === 'drop') return `Drop only${once}`
+  if (src.kind === 'quest') return `Quest${once}`
+  if (src.kind === 'unknown' || first === undefined) return 'Unknown'
   const where = first.zone !== undefined ? ` (${first.zone})` : ''
   const price = first.copper !== undefined ? `, ${copperText(first.copper)}` : ''
-  const seen = first.seen ? ' (seen by you)' : ''
   const more = src.sellers.length > 1 ? ` +${src.sellers.length - 1} more` : ''
+  if (!first.standing) return `Seen once at ${first.merchant}${where}${price}: may be a player resell${more}`
+  const seen = first.seen ? ' (seen by you)' : ''
   return `Sold by ${first.merchant}${where}${price}${seen}${more}`
 }
 
-/** The sellers the log saw that the spell page does not list: what the wiki help offers to add. */
-export function missingWikiVendors(src: SpellSource): SpellSeller[] {
-  return src.sellers.filter((s) => s.seen && !s.onWiki)
+/** The sellers the log saw that the spell page does not list: what the wiki help offers to add. A seen-once
+ *  seller (a player's resell, maybe) only when `seenOnce`; the spell page's paste text leaves them out. */
+export function missingWikiVendors(src: SpellSource, seenOnce = false): SpellSeller[] {
+  return src.sellers.filter((s) => s.seen && !s.onWiki && (seenOnce || s.standing))
 }
 
 /**

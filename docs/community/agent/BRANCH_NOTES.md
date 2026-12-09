@@ -1076,6 +1076,26 @@ Traps
 - Names: `spellNameKey` drops quote marks and non-alphanumerics and reads `vs.` as `versus`: 27 unmatched scroll
   names in the owner's log down to 11 (other words, `Reconstitute`; or no wiki page, `Zephyr: Karana`).
 - Not built: the place/loc cells; the price as a wiki field; a page for the 11 scrolls with no spell page.
+- Resell guard (2026-12-08, branch `spell-resell-guard-1208`; owner: "sometimes i click on an item and don't realize
+  it's a player sold item into the vendor, so we have to be careful"): `shared/spellVendorStock.ts judgeSpellVendors`
+  gives each log row a `standing` (stock evidence) or none (seen once). Evidence: first/last sight 12 h apart
+  (`LATER_VISIT_MS`; his history has no gap between 5 min and 12 h), bought twice, or a class vendor (a wiki spell
+  page of one of the spell's classes names the merchant, or the log saw it offer 3+ scrolls of that class and a
+  quarter of its biggest class); the spell page listing it is the fourth (`spellSourceOf`, `SpellSeller.standing`).
+  Seen once: never "Sold by" (`Seen once at X: may be a player resell`, warning colour), the wiki's drop/quest word
+  stands, left out of the spell page's paste text and of the Gaps list until "Show seen-once" (marked "seen once").
+  Every screen reads `judgedVendorRowsBySpell(snap, data.spells)`. No engine change.
+  - His history (archives + .bak + live log, 2026-12-08): 1,098 pairs, 1,091 on one visit (he browses a whole
+    catalogue at once and buys most); verdicts class vendor 1,076, later visit 7, bought again 1, seen once 14 (13
+    scrolls with no spell page). Gaps entries 1,033, seen once 1: Summon Dead at Elesseryl Terussar (Magician
+    vendor); his merchant page does list it, a false alarm.
+  - Checked against the cached merchant pages' `items_sold` (scripts/sources/cache/mobs): 17 of his 20 merchants
+    have one; the pairs off those pages are Kunark 51+ scrolls of the vendor's own class (launch stock the pages
+    lack). mobs.json `sells` keeps `{{:Item}}` only, not the `[[X|Spell: X]]` scroll lines; shipping those would
+    let a merchant's own page confirm a pair (not built).
+  - Not built: the merchant greeting `Have you seen the Spell: X I just got in?` (267 lines in his history, 121 on
+    quoted pairs; it names stock too, e.g. Mana Detonation at Jabitzu 8 times) as a further sighting; a quote after
+    a single purchase (needs the purchase time in the engine row).
 - The 2026-10-18 ruling (a merchant's stock is never generated from the log: resells look the same) still holds
   for item pages; for spells the owner asked for it on 2026-12-08, and every log row is marked "seen by you".
 
@@ -7952,6 +7972,11 @@ test that failed before the fix.
   servers). The tab is keyed by character in `App.tsx`.
 - The renderer draws views from `shared/collections/view.ts`; the no-domain-munging lint rule rejects a
   `.filter`/`.reduce` over collection types in `features/collections/`.
+- **Auto-collect (2026-12-08, branch `collect-loot-1208`).** `... and stored it in your collections` is a loot
+  with disposition `collection`: a real drop (every drop reader keeps it), never bag loot (`skippedBags` in
+  `shared/lootDisposition.ts`; a new bag-count reader must call it). The engine's `collectionLog` module files the
+  piece by base name; `collectedItems(..., { logged })` makes it In collection at once. A new reader of owned
+  pieces goes through `useCollectedItems` / shared/owned.ts, never the loot rows.
 - Not knowable before 2026-12-08: "In collection" per item, "On pet", and every reward. The reward box
   names the chapter's achievement (`Collections: <chapter>`) and says the reward is not in the files.
 
@@ -8295,6 +8320,19 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   each lag tick carries `process.cpuUsage` over its span; a `PerformanceObserver('gc')` runs while
   the HUD is on). While the HUD is on, a window whose worst lag is 500 ms or more appends
   `main event loop held N ms (main process CPU, GC ...: busy|gc|waiting)` to slow-reads.log (fork #20).
+- **Mid-play "waiting" stalls are the PC's CPU being full, not this app's code** (measured 2026-12-08,
+  branch `stall-pc-cpu-1208`). The app (main, renderers, engine) runs BELOW NORMAL priority (`yieldToGame`,
+  JOS-366), so when every core is taken by normal-priority work (an agent's typecheck and tests did it
+  in the reproduction, the PC read 100% for 12 to 14 s) Windows gives main and the engine no time at all
+  until its starvation boost: main held 1.4 to 2.9 s with 0 to 63 ms of CPU, the engine logged a 2.6 s
+  "drain" stretch in the same seconds, a below-normal timer probe beside them ran 2.4 s late on 0 ms of
+  CPU, and the same probe at normal priority was never late. Each stall line now carries `whole PC CPU
+  N% busy` and says `starved` when main used under half the stall and the PC was 85% busy or more
+  (`shared/perfStall.ts`, which also holds the rest of the stall split, moved out of `shared/perf.ts` at
+  its line ceiling). An engine "drain" stretch with "read 1 lines" at the same second as a main stall is
+  the same starvation, not a slow log read. To re-check,
+  run a 100 ms `setInterval` lateness probe at `os.setPriority(0, PRIORITY_BELOW_NORMAL)`
+  and one at normal beside `typeperf "\Processor(_Total)\% Processor Time" -si 1`.
 - Kills with history on: a capped live progression (windowStart past 0) can never give its first
   zone line, so `liveZoneAsk.ts` stops asking until the turn moves (`bumpGen`); "no zone line yet"
   is still asked again.

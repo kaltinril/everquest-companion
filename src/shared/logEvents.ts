@@ -65,6 +65,9 @@ export interface ZoneEvent extends LogEventBase {
  *   'sold'     — auto-vendored the instant it dropped (gone, never held)
  *   'hoard'    — stored in the Dragon Hoard (bank-type storage — HELD)
  *   'depot'    — stored in the tradeskill depot (bank-type storage — HELD)
+ *   'collection' — the Loot window's Auto-collect filed it straight into the Collections book
+ *      (2026-12-08, `… and stored it in your collections`): a real drop, never in the bags, owned In
+ *      collection through the `collectionLog` module and shared/owned.ts, never through loot counts
  *   'combined' — consumed on pickup to create an upgraded `<item> +N` (see `created`;
  *      net-ZERO for held counts — the looted copy and a held copy merge into one)
  *   'destroyed' — the ONE member of this family that is a SUBTRACTION (JOS-401). It rides the
@@ -72,7 +75,7 @@ export interface ZoneEvent extends LogEventBase {
  *      already reads loot rows (the module, the snapshot, the deltas, every held-count fold);
  *      what it means to each reader is `shared/lootDisposition.ts`.
  */
-export type LootDisposition = 'currency' | 'sold' | 'hoard' | 'depot' | 'combined' | 'destroyed'
+export type LootDisposition = 'currency' | 'sold' | 'hoard' | 'depot' | 'collection' | 'combined' | 'destroyed'
 
 /** `--You have looted a <item> from <mob>'s corpse.--` (self-loot). */
 export interface LootEventE extends LogEventBase {
