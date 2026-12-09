@@ -10,6 +10,7 @@
 import type { QuestGraphNode, QuestNodeInput } from './questGraphTypes'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questNodeFinished } from './questLegend'
+import { questAwaySummary, questAwayTag } from './questAway'
 
 /**
  * The step's inputs (coin first, then its `gives`), each done when its own step is finished. One item taken from two
@@ -28,10 +29,14 @@ export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives
     const [k, , item] = rows[0]
     const count = Math.max(rows.length > 1 ? 1 : 0, rows.reduce((t, [, c]) => t + c, 0))
     const covered = rows.reduce((t, [r, c, it]) => t + (questInputDone(r, it) ? Math.max(1, c) : 0), 0)
+    const done = rows.length === 1 ? questInputDone(k, item) : covered >= count
+    // held but not on you (questAway.ts): the place, said in yellow instead of the tick
+    const away = done ? rows.find(([r]) => r.away !== undefined)?.[0].away?.place : undefined
     return {
       key: item === undefined || item === k.item ? k.key : k.key + '#' + item.toLowerCase(),
       label: (k.coin ?? item ?? k.lines[1]) + (count > 1 ? ` ×${String(count)}` : ''),
-      done: rows.length === 1 ? questInputDone(k, item) : covered >= count
+      done,
+      ...(away === undefined ? {} : { away })
     }
   })
 }
@@ -45,18 +50,24 @@ export function questInputDone(k: Pick<QuestGraphNode, 'state' | 'have' | 'need'
   return item !== undefined && (k.yields?.length ?? 0) > 1 && questYieldHave(k, item) >= k.need
 }
 
-/** "1 of 3 in hand" on an open step that takes two or more things; '' otherwise. */
+/** "1 of 3 in hand" on an open step that takes two or more things, "2 of 3 in hand · 1 in bank" when some are held
+ *  but not on you (owner 2026-12-08: "It's not in my hand it's in my bank"); '' otherwise. */
 export function questInHand(n: Pick<QuestGraphNode, 'takes' | 'state'>): string {
   const t = n.takes ?? []
   if (t.length < 2 || questNodeFinished(n.state)) return ''
-  return `${String(t.filter((x) => x.done).length)} of ${String(t.length)} in hand`
+  const away = t.flatMap((x) => (x.done && x.away !== undefined ? [x.away] : []))
+  const head = `${String(t.filter((x) => x.done && x.away === undefined).length)} of ${String(t.length)} in hand`
+  return away.length === 0 ? head : `${head} · ${questAwaySummary(away)}`
 }
 
-/** The hover's lines: "Takes, 1 of 3 in hand:" then each input, ticked when done. */
+/** One input's mark: ✓ on you, ○ not held, or its place ("In bank") when held but not on you. */
+export const questInputMark = (x: Pick<QuestNodeInput, 'done' | 'away'>): string => (!x.done ? '○' : x.away === undefined ? '✓' : `▲ ${questAwayTag({ place: x.away })}:`)
+
+/** The hover's lines: "Takes, 1 of 3 in hand:" then each input, ticked when done, its place when stored. */
 export function questTakesLines(n: Pick<QuestGraphNode, 'takes' | 'state'>): string[] {
   const head = questInHand(n)
   if (head === '') return []
-  return [`Takes, ${head}:`, ...(n.takes ?? []).map((x) => `${x.done ? '✓' : '○'} ${x.label}`)]
+  return [`Takes, ${head}:`, ...(n.takes ?? []).map((x) => `${questInputMark(x)} ${x.label}`)]
 }
 
 /** "Gives: Miragul's Robe 1 / 1, Miragul's Head 0 / 1": each item an open step yielding several makes, with
@@ -71,6 +82,8 @@ export function questYieldsLine(n: Pick<QuestGraphNode, 'yields' | 'yieldsHave' 
 export interface QuestHandOver {
   label: string
   done: boolean
+  /** held, but not on you: "In bank" (questAway.ts), drawn yellow in place of the tick */
+  away?: string
 }
 
 /** Kinds whose node is a step that makes its item (an intermediate item is keyed to the step yielding it). */

@@ -10,6 +10,7 @@ import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphInput, QuestGraphNode, QuestNodeMore } from './questGraphTypes'
 import { pinLogHits } from './questLogHits'
 import { questTickKey } from './questProgressStore'
+import { markAway, markFetch } from './questAway'
 import { gateReading, heldCount, makeStateCtx, nodeVerdict, readyPass, type StateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
 import { questKillSources } from './questKillSources'
@@ -423,6 +424,9 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     talkLines: (page) => input.details[page]?.sayLines
   })
   const maxDepth = settle(nodes, byKey, w, sc)
+  // held but not on you (owner 2026-12-08: "It's not in my hand it's in my bank"): the place, and a ready step's fetch
+  markAway(nodes, sc.countKey, sc.evidence.inventory?.where)
+  markFetch(nodes, byKey)
   pinLogHits(nodes, (page) => input.quests.find((q) => q.page === page) ?? input.catalog(page), input.details)
   assignZones(nodes, input.items, input.npcs)
   addKillSources(nodes, input)

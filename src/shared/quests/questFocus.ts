@@ -39,6 +39,7 @@ import { questKidLack, questSpawnFirstLine, questSpawnLacks } from './questReady
 import { questSpawnsLine } from './questSpawn'
 import { questLineRole } from './questStepRole'
 import { questInHand, questInputDone, questStepGives } from './questTakes'
+import { questAwayTag, questAwayWords, questFetchWords, type QuestAway } from './questAway'
 import { shortTitle } from './questText'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex, QuestStepKind } from './types'
 
@@ -56,9 +57,13 @@ export interface QuestFocusInput {
    *  Rysva To`Biath"), the mob or vendor of a plain item ("Lord Nagafen") */
   from?: string
   done: boolean
+  /** held, but not on you: where (questAway.ts; owner 2026-12-08, "It's not in my hand it's in my bank"), drawn in
+   *  yellow with its place ("In bank") instead of the green tick */
+  away?: QuestAway
 }
 
-export type QuestFocusTone = 'done' | 'ready' | 'blocked' | 'unknown'
+/** `fetch`: every input is held, but one is not on you ("Get from bank first"), in yellow; ahead of blocked */
+export type QuestFocusTone = 'done' | 'ready' | 'fetch' | 'blocked' | 'unknown'
 
 export interface QuestFocusStatus {
   tone: QuestFocusTone
@@ -169,7 +174,12 @@ function inputOf(k: QuestGraphNode, count: number, item: string | undefined, ctx
   const from = done ? undefined : sourceOf(k, ctx)
   if (item === undefined) return { name: k.quest === undefined ? k.lines[1] : questSourceName(k.quest, undefined, ctx.questName?.(k.quest)), done, ...(from === undefined ? {} : { from }) }
   const name = shownItem(ctx.items, item) + (count > 1 ? ` ×${String(count)}` : '')
-  return { name, item, ...(count > 1 ? { count } : {}), tally: tallyOf(k, item), done, ...(from === undefined ? {} : { from }) }
+  return { name, item, ...(count > 1 ? { count } : {}), tally: tallyOf(k, item), done, ...(from === undefined ? {} : { from }), ...awayOf(k, done, item) }
+}
+
+/** The input's place when it is held but not on you (questAway.ts); nothing otherwise. */
+function awayOf(k: Pick<QuestGraphNode, 'away' | 'item'>, done: boolean, item: string | undefined = k.item): Pick<QuestFocusInput, 'away'> {
+  return done && k.away !== undefined && item?.toLowerCase() === k.item?.toLowerCase() ? { away: k.away } : {}
 }
 
 /** Rows naming ONE item by two of the page's names (shown by the same real name: `A Froglok Head` and `Froglok
@@ -185,7 +195,8 @@ function mergedInput(rows: readonly QuestBringRow[], ctx: QuestFocusCtx): QuestF
   const covered = rows.reduce((t, [k, c, item]) => t + (questInputDone(k, item) ? Math.max(1, c) : 0), 0)
   const done = shared ? covered >= count : rows.every(([k, , item]) => questInputDone(k, item))
   const from = [...new Set(done ? [] : rows.flatMap(([k, , item]) => (questInputDone(k, item) ? [] : (sourceOf(k, ctx) ?? []))))].join('; ')
-  return { name: shownItem(ctx.items, item0) + (count > 1 ? ` ×${String(count)}` : ''), item: item0, count, tally: `${String(have)} of ${String(need)}`, done, ...(from === '' ? {} : { from }) }
+  const away = rows.find(([k, , item]) => awayOf(k, done, item).away !== undefined)
+  return { name: shownItem(ctx.items, item0) + (count > 1 ? ` ×${String(count)}` : ''), item: item0, count, tally: `${String(have)} of ${String(need)}`, done, ...(from === '' ? {} : { from }), ...(away === undefined ? {} : awayOf(away[0], done, away[2])) }
 }
 
 /** What a step hands over (or a combine uses): its coin and `gives`; a combine with no `gives`, its item kids. */
@@ -247,7 +258,8 @@ function killShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
 function itemShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
   const verb = n.how ?? 'Get'
   const name = n.item === undefined ? shortTitle(n.text ?? '', 60) : shownItem(ctx.items, n.item)
-  const input: QuestFocusInput = { name, done: questNodeFinished(n.state), ...(n.item === undefined ? {} : { item: n.item, tally: tallyOf(n) }) }
+  const done = questNodeFinished(n.state)
+  const input: QuestFocusInput = { name, done, ...(n.item === undefined ? {} : { item: n.item, tally: tallyOf(n) }), ...awayOf(n, done) }
   // the card's "At:" names the step's own source, else the item data's first of the step's kind, and the zone
   // (owner, 2026-12-06, on "BUY / Keg of Vox Tail Ale": "why do we not list anywhere to get it, not even one place?")
   const at = ctx.items === undefined ? { ...(n.from === undefined ? {} : { who: n.from }), ...(n.zone === undefined ? {} : { zone: n.zone }) } : itemStepSource(n, ctx.items, ctx.npcs ?? {})
@@ -362,6 +374,11 @@ function gateStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus {
 /** A gate's status (a met one says how sure), or a finished step's word; undefined for an open step. */
 function ownStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus | undefined {
   if (n.kind === 'gate' && n.state === 'met') return gateStatus(n, ctx)
+  // held, but not on you: its place in yellow, never "In hand" (owner 2026-12-08)
+  if (n.state === 'held' && n.away !== undefined) {
+    const text = `${questAwayTag(n.away)}: ${questAwayWords(n.away).replace(/^[^:]*: /, '')}`
+    return { tone: 'fetch', text, all: [text] }
+  }
   const finished = DONE_WORDS[n.state]
   if (finished !== undefined) return { tone: 'done', text: finished, all: [] }
   return n.kind === 'gate' ? gateStatus(n, ctx) : undefined
@@ -385,7 +402,17 @@ export function questFocusStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFo
     else if (lack.kind === 'standing') known.unshift(words)
     else known.push(words)
   }
-  return statusOf(known, unknown, questSpawnLacks(n, ctx.byKey).map((l) => questSpawnFirstLine(l.label)))
+  return fetchStatus(n, ctx) ?? statusOf(known, unknown, questSpawnLacks(n, ctx.byKey).map((l) => questSpawnFirstLine(l.label)))
+}
+
+/** A ready step one of whose inputs is held but not on you: "Get from bank first: Block of Permafrost" (owner
+ *  2026-12-08: "It's not in my hand it's in my bank"). Only for a ready step: anything missing still says so. */
+function fetchStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus | undefined {
+  if (n.state !== 'ready' || n.fetch === undefined) return undefined
+  const stored = n.kids.flatMap((k) => ctx.byKey.get(k) ?? []).filter((k) => k.away !== undefined && k.item !== undefined)
+  const all = stored.flatMap((k) => (k.away === undefined ? [] : [`${shownItem(ctx.items, k.item ?? '')}: ${questAwayWords(k.away)}`]))
+  const names = [...new Set(stored.filter((k) => k.away?.place === n.fetch).map((k) => shownItem(ctx.items, k.item ?? '')))]
+  return { tone: 'fetch', text: `${questFetchWords(n.fetch)}${names.length === 0 ? '' : ': ' + names.join(', ')}`, all }
 }
 
 /** The status from the lacks in words: the first known one (a spawn says "Spawn first: …" on its own), else
@@ -447,7 +474,7 @@ export function questFocusOutWords(f: Pick<QuestFocus, 'outputs' | 'outTallies'>
 
 /** "SoulFire (0 of 1; from: Zimel's Blades)", "1000 platinum (ticked)", "Deepwater Knights Warmly (you: Kindly)". */
 export function questFocusInputWords(i: QuestFocusInput): string {
-  const bits = [...(i.tally === undefined ? [] : [i.tally]), ...(i.from === undefined ? [] : [`from: ${i.from}`])]
+  const bits = [...(i.tally === undefined ? [] : [i.tally]), ...(i.away === undefined ? [] : [questAwayWords(i.away)]), ...(i.from === undefined ? [] : [`from: ${i.from}`])]
   return bits.length === 0 ? i.name : `${i.name} (${bits.join('; ')})`
 }
 
@@ -456,7 +483,7 @@ export function questFocusInputWords(i: QuestFocusInput): string {
  *  under "Turn in, 1 of 3 in hand:". */
 export function questFocusInWords(f: Pick<QuestFocus, 'inVerb' | 'inputs' | 'inHand' | 'tail'>): string {
   const several = f.inputs.length > 1
-  const list = f.inputs.map((i) => (several ? `${i.done ? '✓' : '○'} ` : '') + questFocusInputWords(i)).join(', ')
+  const list = f.inputs.map((i) => (several ? `${!i.done ? '○' : i.away === undefined ? '✓' : '▲'} ` : '') + questFocusInputWords(i)).join(', ')
   const head = f.inHand === '' ? f.inVerb : `${f.inVerb}, ${f.inHand}`
   return `${head}: ${list === '' ? 'nothing named' : list}` + (f.tail === undefined ? '' : ` ${f.tail}`)
 }

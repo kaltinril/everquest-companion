@@ -13,6 +13,8 @@ import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
 import { questNodeItems } from '@shared/quests/questItemCard'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
 import { questInHand } from '@shared/quests/questTakes'
+import { questAwayLine } from '@shared/quests/questAway'
+import { QUEST_AWAY_COLOR, questAwayTime } from './QuestAwayTag'
 import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
 import { caredHurts, NO_MARKS, noteWords, type QuestNodeMarks } from '@shared/quests/questMarks'
 import type { QuestColors } from './questColors'
@@ -56,9 +58,11 @@ const listIndent = (level: number, extra = 0): string => `calc(min(${String(leve
 
 /** The state mark after the Done box: ready a gold dot, held / met a green tick (the box says done). */
 function StateIcon({ n, m }: { n: QuestGraphNode; m: QuestMarkColors }): JSX.Element {
-  const [mark, color] = n.state === 'ready' ? ['●', m.ready] : n.state === 'held' || n.state === 'met' ? ['✓', m.held] : ['', 'text.secondary']
+  // held but not on you, or ready with an input not on you: a yellow mark (owner 2026-12-08, "It's not in my hand it's in my bank")
+  const away = questAwayLine(n, questAwayTime)
+  const [mark, color] = away !== '' ? ['▲', QUEST_AWAY_COLOR] : n.state === 'ready' ? ['●', m.ready] : n.state === 'held' || n.state === 'met' ? ['✓', m.held] : ['', 'text.secondary']
   return (
-    <Box component="span" aria-hidden title={mark === '' ? undefined : n.state} sx={{ width: 14, flex: 'none', textAlign: 'center', color }}>
+    <Box component="span" aria-hidden title={mark === '' ? undefined : away !== '' ? away : n.state} sx={{ width: 14, flex: 'none', textAlign: 'center', color }}>
       {mark}
     </Box>
   )

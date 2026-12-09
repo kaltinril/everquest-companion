@@ -29,6 +29,9 @@ export interface GraphEvidenceRead {
   /** the raw points and the /con ring a gate reads (`gateVerdict`, 2026-12-04), by identity */
   standingPoints: QuestEvidence['standingPoints']
   cons: QuestEvidence['cons']
+  /** where the copies are (questAway.ts reads it: on you or in the bank), by identity: the store keeps it while the
+   *  storages do not move, and a copy moved from the bank to the bags leaves the held count as it was */
+  where: NonNullable<QuestEvidence['inventory']>['where']
   /** every counting key a node's item or yield carries */
   keys: string[]
   held: (number | undefined)[]
@@ -68,6 +71,7 @@ export function graphEvidenceRead(g: QuestGraph, ev: QuestEvidence, countKey: (n
     standings: ev.standings,
     standingPoints: ev.standingPoints,
     cons: ev.cons,
+    where: ev.inventory?.where,
     keys,
     held: keys.map((k) => ev.held[k]),
     from: keys.map((k) => ev.heldFrom?.[k]),
@@ -95,7 +99,7 @@ function sameKill(a: QuestKillEvidence | undefined, b: QuestKillEvidence | undef
 
 /** True when `ev` agrees with what the graph read: building again from it would give the same graph. */
 export function sameGraphEvidence(read: GraphEvidenceRead, ev: QuestEvidence): boolean {
-  if (read.handIns !== ev.handIns || read.reads !== ev.reads || read.talks !== ev.talks || read.hails !== ev.hails || read.standings !== ev.standings || read.standingPoints !== ev.standingPoints || read.cons !== ev.cons) return false
+  if (read.handIns !== ev.handIns || read.reads !== ev.reads || read.talks !== ev.talks || read.hails !== ev.hails || read.standings !== ev.standings || read.standingPoints !== ev.standingPoints || read.cons !== ev.cons || read.where !== ev.inventory?.where) return false
   if (!read.npcs.every((k, i) => sameCorpse(ev.corpses?.[k], read.corpses[i]) && sameKill(ev.kills?.[k], read.kills[i]))) return false
   return read.keys.every((k, i) => ev.held[k] === read.held[i] && ev.heldFrom?.[k] === read.from[i] && sameLoot(ev.looted[k], read.looted[i]))
 }

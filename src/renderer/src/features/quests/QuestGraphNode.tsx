@@ -23,6 +23,8 @@ import type { QuestEvidence } from '@shared/quests/types'
 import { planColor, type QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
 import { questHeldWords } from './questHeldUi'
+import { questAwayBadge, questAwayLine } from '@shared/quests/questAway'
+import { QUEST_AWAY_COLOR, questAwayTime } from './QuestAwayTag'
 import { QuestItemText } from './QuestItemText'
 import { QuestNodeBadges } from './QuestNodeMarks'
 import { QuestPlanToggle } from './QuestPlanButton'
@@ -54,7 +56,9 @@ function lookOf(n: QuestGraphNode, c: QuestColors, m: QuestMarkColors): Record<s
   const s = kindLook(n, c, m)
   if (n.state === 'done') Object.assign(s, { bgcolor: c.doneFill, borderColor: `${m.done}b3` })
   if (n.state === 'held' || n.state === 'met') s.borderColor = m.held
-  if (n.state === 'ready') s.boxShadow = `0 0 0 2px ${m.ready}`
+  if (n.state === 'ready') s.boxShadow = `0 0 0 2px ${n.fetch === undefined ? m.ready : QUEST_AWAY_COLOR}`
+  // held, but not on you: yellow, never the held green (owner 2026-12-08: "make it like YELLOW with IN bank")
+  if (n.away !== undefined) s.borderColor = QUEST_AWAY_COLOR
   // finished: the text steps back (border, state word, Done box and marks keep their strength)
   if (questNodeFinished(n.state)) Object.assign(s, { '& .qn-k, & .qn-p': { color: QUEST_DIM_TEXT.sub }, '& .qn-b, & .qn-c': { color: QUEST_DIM_TEXT.title } })
   return s
@@ -136,7 +140,7 @@ function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev
     // a step taking several things says how many are in hand (its hover names them)
     inHand: questInHand(n),
     place: [n.lines[2], nodeMoreText(n.more)].filter((s) => s !== '').join(' · '),
-    title: [questNodeTitle(n), held === '' ? '' : `Have ${have}: ${held}`, questYieldsLine(n), ...questTakesLines(n), ...words].filter((s) => s !== '').join('\n'),
+    title: [questNodeTitle(n), questAwayLine(n, questAwayTime), held === '' ? '' : `Have ${have}: ${held}`, questYieldsLine(n), ...questTakesLines(n), ...words].filter((s) => s !== '').join('\n'),
     label: [questNodeName(n), ...words].join(', '),
     dotsRoom,
     placeRoom: dotsRoom + questBadgeRoom(questMarkBadges(marks)) + (questFirst(n) === undefined ? 0 : PLAN_CHIP_ROOM),
@@ -145,9 +149,16 @@ function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev
   }
 }
 
+/** The state word at the top right and its colour: the place in yellow when held but not on you (owner 2026-12-08). */
+function badgeOf(n: QuestGraphNode, m: QuestMarkColors): [string, string] {
+  const away = questAwayBadge(n)
+  if (away !== undefined) return [away, QUEST_AWAY_COLOR]
+  return [BADGE[n.state], n.state === 'ready' ? m.ready : m.held]
+}
+
 export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box, colors: c, markColors: m, marks = NO_MARKS, dots, plan, onClick }: QuestGraphNodeProps): JSX.Element {
   const v = nodeView(n, marks, dots.length, useQuestStepView().evidence)
-  const badge = BADGE[n.state]
+  const [badge, badgeColor] = badgeOf(n, m)
   const ring = useQuestGuideRing<HTMLDivElement>(n.key)
   return (
     <Box
@@ -200,7 +211,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         </Box>
         <Box className="qn-p" sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, color: 'text.secondary', pr: `${String(v.placeRoom)}px` }}>{v.place}</Box>
         {badge !== '' && (
-          <Box component="span" aria-hidden sx={{ position: 'absolute', right: CHECK_ROOM, top: 4, fontSize: 11, lineHeight: '16px', color: n.state === 'ready' ? m.ready : m.held }}>
+          <Box component="span" aria-hidden sx={{ position: 'absolute', right: CHECK_ROOM, top: 4, fontSize: 11, lineHeight: '16px', color: badgeColor }}>
             {badge}
           </Box>
         )}
