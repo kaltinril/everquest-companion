@@ -20,6 +20,7 @@ import { parsePageEraTag, templateField } from '../../src/main/itemLookupParse'
 import { DATA_BUILD_ERA, eraBadgeOverrides } from '../../src/shared/planner/era'
 import { parseMobLoot, parseMobWikitext } from '../../src/main/mobLookupParse'
 import { factionNames } from './mobFaction'
+import { spawnFacts } from './mobSpawnFacts'
 import { encodeFactionAmount, type MobFactionHit } from '../../src/shared/mobFactionAmounts'
 import type { MobEntry } from '../../src/shared/types'
 import { pageNotices, type PageNotice } from '../../src/shared/pageNotices'
@@ -184,6 +185,8 @@ export function parseMobPage(title: string, wikitext: string): MobEntry | null {
   // for the map viewer to pin a zone's named mobs, and the ~20% that only say "Various" stay
   // absent rather than acquiring a guessed one.
   if (facts.locations?.length) entry.loc = facts.locations
+  // Placeholder, respawn and despawn, right after the points they qualify (owner, 2026-12-08: Brother Balatin).
+  Object.assign(entry, spawnFacts(title, entry.name, wikitext, entry.loc))
   if (mobOutOfEra(eraTag)) entry.outOfEra = true
   return { ...entry, ...gapsFacts(wikitext), ...relatedQuestsOf(facts) }
 }

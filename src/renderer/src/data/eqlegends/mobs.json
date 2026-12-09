@@ -2590,6 +2590,7 @@
           "pct": 50
         }
       ],
+      "respawn": "6:40",
       "factions": [
         "Brownie"
       ],
@@ -2691,6 +2692,12 @@
           "ew": 756,
           "pct": 100
         }
+      ],
+      "placeholders": [
+        "a kobold hunter",
+        "giant water moccasin",
+        "a froglok forager",
+        "a fat alligator"
       ],
       "image": "npc_a_bull_alligator.png",
       "relatedQuests": [
@@ -5579,6 +5586,7 @@
           "pct": 15
         }
       ],
+      "respawn": "22 min",
       "factions": [
         "Allize Taeew",
         "Allize Volew"
@@ -7892,6 +7900,7 @@
           "ew": -394
         }
       ],
+      "respawn": "10m 30s",
       "outOfEra": true,
       "factions": [
         "Coldain",
@@ -9982,6 +9991,7 @@
           "pct": 33
         }
       ],
+      "respawn": "~15 min",
       "factions": [
         "Agents of Mistmoore",
         "Mayong Mistmoore",
@@ -14182,6 +14192,9 @@
           "ew": 164
         }
       ],
+      "placeholders": [
+        "a gnomish mage"
+      ],
       "otherNames": [
         "A dwarven mercenary"
       ],
@@ -14661,6 +14674,7 @@
           "pct": 25
         }
       ],
+      "respawn": "7 minutes",
       "outOfEra": true,
       "factions": [
         "Tunarean Court"
@@ -15269,6 +15283,12 @@
           "ns": 434,
           "ew": 825
         }
+      ],
+      "placeholders": [
+        "a kobold hunter",
+        "giant water moccasin",
+        "a froglok forager",
+        "a bull alligator"
       ],
       "image": "npc_a_fat_alligator.png",
       "relatedQuests": [
@@ -16519,6 +16539,9 @@
           "pct": 20
         }
       ],
+      "placeholders": [
+        "a geonid (CC)"
+      ],
       "outOfEra": true,
       "factions": [
         "Geonid Collective"
@@ -17721,6 +17744,11 @@
           "ew": -595
         }
       ],
+      "placeholders": [
+        "a froglok dar knight",
+        "a froglok zol knight"
+      ],
+      "respawn": "10 min",
       "factions": [
         "Frogloks of Guk"
       ],
@@ -17987,6 +18015,9 @@
           "pct": 12
         }
       ],
+      "placeholders": [
+        "A Froglok Gaz Knight"
+      ],
       "factions": [
         "Frogloks of Guk"
       ],
@@ -18188,6 +18219,7 @@
           "pct": 3
         }
       ],
+      "respawn": "28 min",
       "factions": [
         "Frogloks of Guk"
       ],
@@ -18471,6 +18503,9 @@
           "ew": 627,
           "pct": 17
         }
+      ],
+      "placeholders": [
+        "a froglok vis shaman"
       ],
       "factions": [
         "Frogloks of Guk"
@@ -19611,6 +19646,9 @@
           "ew": -48,
           "pct": 20
         }
+      ],
+      "placeholders": [
+        "a froglok ton knight"
       ],
       "factions": [
         "Frogloks of Guk"
@@ -21979,6 +22017,9 @@
           "pct": 10
         }
       ],
+      "placeholders": [
+        "a geonid (CC)"
+      ],
       "outOfEra": true,
       "factions": [
         "Geonid Collective"
@@ -22572,6 +22613,7 @@
           "pct": 75
         }
       ],
+      "respawn": "10 Minutes",
       "factions": [
         "Undead Frogloks of Guk",
         "Frogloks of Guk"
@@ -22632,6 +22674,7 @@
           "pct": 25
         }
       ],
+      "respawn": "28 min 00 sec",
       "factions": [
         "Undead Frogloks of Guk",
         "Frogloks of Guk"
@@ -23961,6 +24004,7 @@
           "pct": 14
         }
       ],
+      "respawn": "6-8 hours",
       "image": "npc_a_glacier_bear.png",
       "commonDrops": [
         "Chunk of Meat",
@@ -26168,6 +26212,7 @@
           "pct": 20
         }
       ],
+      "respawn": "22 minutes",
       "factions": [
         "Nagafen",
         "Vox"
@@ -26451,6 +26496,10 @@
           "ns": -1515,
           "ew": 3107
         }
+      ],
+      "placeholders": [
+        "a goblin battlemaster",
+        "a goblin agressor"
       ],
       "outOfEra": true,
       "factions": [
@@ -27288,6 +27337,7 @@
           "pct": 25
         }
       ],
+      "respawn": "22 minutes",
       "otherNames": [
         "Goblin Jail Master"
       ],
@@ -28009,6 +28059,12 @@
           "ew": 264
         }
       ],
+      "placeholders": [
+        "an ice goblin",
+        "a goblin priest",
+        "an ice goblin veteran",
+        "a goblin evoker"
+      ],
       "factions": [
         "Nagafen",
         "Vox"
@@ -28332,6 +28388,7 @@
           "pct": 35
         }
       ],
+      "respawn": "7 minutes",
       "otherNames": [
         "Goblin Scryer"
       ],
@@ -31089,6 +31146,7 @@
           "pct": 5
         }
       ],
+      "respawn": "13 minutes",
       "outOfEra": true,
       "otherNames": [
         "Gwurm"
@@ -32752,6 +32810,19 @@
         "Salil's Writ Pg. 90 (Left)",
         "The Scent of Marr",
         "Dragoon Dirk"
+      ],
+      "placeholders": [
+        "a grizzly bear",
+        "a giant spider",
+        "a black wolf",
+        "a brown bear",
+        "a mist wolf",
+        "a fire beetle",
+        "a willowisp",
+        "a silvermist wolf",
+        "a griffawn",
+        "an evil eye",
+        "a gorge hound"
       ],
       "image": "npc_a_hill_giant.png",
       "class": "Warrior",
@@ -36515,6 +36586,9 @@
           "pct": 100
         }
       ],
+      "placeholders": [
+        "Sentry Rotiart"
+      ],
       "outOfEra": true,
       "image": "npc_a_krom_zek_spy.png",
       "relatedQuests": [
@@ -37225,6 +37299,9 @@
           "ns": 161,
           "ew": -407
         }
+      ],
+      "placeholders": [
+        "a trout"
       ],
       "image": "npc_a_large_piranha.png",
       "relatedQuests": [
@@ -40914,6 +40991,9 @@
           "ew": -25
         }
       ],
+      "placeholders": [
+        "A piranha"
+      ],
       "factions": [
         "Priests of Marr",
         "Steel Warriors",
@@ -40960,6 +41040,9 @@
       ],
       "drops": [
         "Minotaur Horn"
+      ],
+      "placeholders": [
+        "a goblin warrior"
       ],
       "factions": [
         "Najena"
@@ -41018,6 +41101,7 @@
           "pct": 30
         }
       ],
+      "respawn": "28:00",
       "factions": [
         "Frogloks of Guk"
       ],
@@ -42660,6 +42744,9 @@
           "ns": 355,
           "ew": 333
         }
+      ],
+      "placeholders": [
+        "a large rat"
       ],
       "image": "npc_a_nesting_rat.png",
       "class": "Warrior"
@@ -45085,6 +45172,11 @@
           "ew": 40
         }
       ],
+      "respawn": "Triggered",
+      "despawn": {
+        "minutes": 10,
+        "unaggroed": true
+      },
       "outOfEra": true,
       "image": "npc_a_plasmatic_priest.png",
       "relatedQuests": [
@@ -45403,6 +45495,7 @@
           "pct": 5
         }
       ],
+      "respawn": "20 min",
       "factions": [
         "Najena"
       ],
@@ -45857,6 +45950,9 @@
           "ns": 1396,
           "ew": 1076
         }
+      ],
+      "placeholders": [
+        "a dwarf skeleton"
       ],
       "factions": [
         "Bloodsabers",
@@ -48905,6 +49001,7 @@
           "pct": 50
         }
       ],
+      "respawn": "16min 30sec (see notes)",
       "image": "npc_a_saltwater_croc.png",
       "relatedQuests": [
         "Runescale Cloak Quest"
@@ -49626,6 +49723,19 @@
           "ns": -1750,
           "ew": -2520
         }
+      ],
+      "placeholders": [
+        "a goblin brawler",
+        "A Goblin Skirmisher",
+        "A Sabertooth Cat",
+        "A Sabertooth Tigress",
+        "A Sarnak Flunkie",
+        "A Sarnak youth",
+        "an iksar brigand",
+        "an iksar marauder",
+        "Greater scalebone",
+        "Greater Skeleton",
+        "A Greater Skeleton"
       ],
       "outOfEra": true,
       "otherNames": [
@@ -51099,6 +51209,10 @@
           "ew": 3304
         }
       ],
+      "placeholders": [
+        "a scaled wolf",
+        "a scaled wolf hunter"
+      ],
       "outOfEra": true,
       "otherNames": [
         "Scaled Prowler"
@@ -52034,6 +52148,7 @@
           "pct": 17
         }
       ],
+      "respawn": "15 minutes",
       "otherNames": [
         "Seahorse Matriarch"
       ],
@@ -53994,6 +54109,7 @@
           "pct": 10
         }
       ],
+      "respawn": "1m 12s",
       "image": "npc_a_shady_mercenary.jpg",
       "otherNames": [
         "A shady mercernary"
@@ -55776,6 +55892,7 @@
           "pct": 10
         }
       ],
+      "respawn": "18:20 min",
       "outOfEra": true,
       "image": "npc_a_skeletal_cook.png",
       "relatedQuests": [
@@ -57738,6 +57855,10 @@
           "z": -67
         }
       ],
+      "respawn": "Triggered",
+      "despawn": {
+        "minutes": 25
+      },
       "image": "npc_a_spectral_shimmer.png",
       "class": "Paladin",
       "categoryZones": [
@@ -59430,6 +59551,9 @@
           "ew": -4400
         }
       ],
+      "placeholders": [
+        "a frost giant laborer"
+      ],
       "outOfEra": true,
       "factions": [
         "King Tormax",
@@ -59939,6 +60063,7 @@
           "pct": 4
         }
       ],
+      "respawn": "18 minutes",
       "factions": [
         "Phinigel Autropos"
       ],
@@ -60279,6 +60404,7 @@
           "pct": 50
         }
       ],
+      "respawn": "14 mins 30 secs",
       "outOfEra": true,
       "image": "npc_a_tar_goo.png",
       "noImage": true,
@@ -60779,6 +60905,7 @@
           "ew": 574
         }
       ],
+      "respawn": "6:40 (South Karana)",
       "factions": [
         "Splitpaw Clan",
         "Guards of Qeynos",
@@ -63105,6 +63232,7 @@
           "pct": 17
         }
       ],
+      "respawn": "16:00 minutes",
       "outOfEra": true,
       "image": "npc_a_tundra_yeti.png",
       "noImage": true,
@@ -63260,6 +63388,7 @@
           "pct": 50
         }
       ],
+      "respawn": "12am",
       "image": "npc_a_vampire_bat.png",
       "class": "Warrior, Necromancer"
     },
@@ -64125,6 +64254,9 @@
         "Rusty Sheer Blade",
         "Vitrified Skull Fetish"
       ],
+      "placeholders": [
+        "a burnt scalebone"
+      ],
       "image": "A_Vitrified_Skeleton.jpg"
     },
     {
@@ -64446,6 +64578,10 @@
           "z": 90
         }
       ],
+      "placeholders": [
+        "a lava crawler",
+        "a rock dervish"
+      ],
       "image": "Npc a warbone monk.jpg",
       "class": "Monk"
     },
@@ -64757,6 +64893,7 @@
           "pct": 10
         }
       ],
+      "respawn": "3 days (+/- 8-hours variance)",
       "outOfEra": true,
       "image": "npc_a_white_stallion.png",
       "relatedQuests": [
@@ -65288,6 +65425,9 @@
           "ns": 2470,
           "ew": -3041
         }
+      ],
+      "placeholders": [
+        "a giant wooly spider"
       ],
       "image": "npc_a_wooly_mammoth.png",
       "relatedQuests": [
@@ -66812,6 +66952,9 @@
           "ns": -468,
           "ew": 217
         }
+      ],
+      "placeholders": [
+        "a failed experiment"
       ],
       "image": "abomination_of_ro.jpg"
     },
@@ -70207,6 +70350,10 @@
           "pct": 75
         }
       ],
+      "placeholders": [
+        "Aqua Goblin Sacrifice"
+      ],
+      "respawn": "6.0 min",
       "image": "npc_allizewsaur.png",
       "class": "Warrior"
     },
@@ -70645,6 +70792,7 @@
           "pct": 80
         }
       ],
+      "respawn": "9 mins; orc pawn as PH.",
       "factions": [
         "Indigo Brotherhood",
         "Emerald Warriors",
@@ -71386,6 +71534,7 @@
           "pct": 10
         }
       ],
+      "respawn": "8min 30sec",
       "otherNames": [
         "Ancient Crocodile"
       ],
@@ -71413,6 +71562,11 @@
           "ns": 1000,
           "ew": -6000
         }
+      ],
+      "placeholders": [
+        "a seafury cyclops",
+        "Boog Mudtoe",
+        "an aqua goblin"
       ],
       "image": "npc_ancient_cyclops.png",
       "relatedQuests": [
@@ -74075,6 +74229,10 @@
           "pct": 55
         }
       ],
+      "placeholders": [
+        "a dread bone"
+      ],
+      "respawn": "6m40s",
       "image": "npc_an_elf_skeleton.png",
       "relatedQuests": [
         "Thex Mallet Quest"
@@ -75652,6 +75810,10 @@
           "ew": 1055.26
         }
       ],
+      "placeholders": [
+        "an island madman"
+      ],
+      "respawn": "1 hour",
       "image": "An erud madman.png",
       "noImage": true,
       "class": "Wizard"
@@ -75716,6 +75878,11 @@
           "ew": -2771,
           "pct": 100
         }
+      ],
+      "placeholders": [
+        "High Shaman Grisok",
+        "High Shaman Phido",
+        "Shaman Lenrel"
       ],
       "factions": [
         "Sabertooths of Blackburrow",
@@ -78275,6 +78442,9 @@
           "ew": 1320
         }
       ],
+      "placeholders": [
+        "a crazed iksar slave"
+      ],
       "outOfEra": true,
       "factions": [
         "The Forsaken",
@@ -79697,6 +79867,7 @@
           "pct": 50
         }
       ],
+      "respawn": "16:00",
       "factions": [
         "Rallos Zek"
       ],
@@ -79782,6 +79953,7 @@
           "pct": 13
         }
       ],
+      "respawn": "16:00",
       "factions": [
         "Rallos Zek"
       ],
@@ -81582,6 +81754,7 @@
           "pct": 5
         }
       ],
+      "respawn": "6 Min",
       "image": "npc_an_undead_cyclops.jpg",
       "relatedQuests": [
         "Armor of Ro Quests"
@@ -81690,6 +81863,14 @@
           "pct": 10
         }
       ],
+      "placeholders": [
+        "a greater skeleton",
+        "greater scalebone",
+        "a lesser icebone skeleton",
+        "a lesser charbone skeleton",
+        "thick boned skeleton"
+      ],
+      "respawn": "18:20",
       "outOfEra": true,
       "image": "npc_an_undead_jester.png",
       "relatedQuests": [
@@ -81808,6 +81989,10 @@
           "pct": 100
         }
       ],
+      "placeholders": [
+        "a fish"
+      ],
+      "respawn": "1m 12s",
       "image": "npc_an_undead_knight_qeynos_aqueducts.png",
       "class": "Warrior"
     },
@@ -84512,6 +84697,9 @@
           "pct": 100
         }
       ],
+      "placeholders": [
+        "a silvermist wolf"
+      ],
       "image": "AshenpawNPC.png",
       "class": "Warrior"
     },
@@ -84845,6 +85033,7 @@
           "pct": 50
         }
       ],
+      "respawn": "4 minutes 24 seconds",
       "factions": [
         "Heretics",
         "Deepwater Knights",
@@ -85656,6 +85845,9 @@
           "ns": -348,
           "ew": -1804
         }
+      ],
+      "placeholders": [
+        "a cobalt drake"
       ],
       "outOfEra": true,
       "factions": [
@@ -87194,6 +87386,7 @@
           "pct": 25
         }
       ],
+      "respawn": "400 sec",
       "factions": [
         "Butcherblock Bandits",
         "Miners Guild 628",
@@ -88871,6 +89064,10 @@
           "ew": 394
         }
       ],
+      "placeholders": [
+        "a Reanimated Champion",
+        "a Reanimated Berserker"
+      ],
       "outOfEra": true,
       "otherNames": [
         "Battle Master Ska'tu"
@@ -89099,6 +89296,10 @@
         "Silvered Spiroc Necklace",
         "Pulsating Ruby"
       ],
+      "respawn": "Triggered",
+      "despawn": {
+        "minutes": 80
+      },
       "image": "npc_bazzt_zzzt.png",
       "commonDrops": [
         "Belt of Concordance",
@@ -91416,6 +91617,11 @@
           "pct": 20
         }
       ],
+      "placeholders": [
+        "A crystalline sentinel",
+        "A crystal sentinel",
+        "A crystal destroyer"
+      ],
       "outOfEra": true,
       "factions": [
         "Velketor"
@@ -91835,6 +92041,9 @@
           "ns": 650,
           "ew": 222
         }
+      ],
+      "placeholders": [
+        "a small alligator"
       ],
       "image": "npc_bloated_alligator.png",
       "noImage": true,
@@ -96052,6 +96261,14 @@
           "pct": 10
         }
       ],
+      "placeholders": [
+        "plaguebone skeleton"
+      ],
+      "respawn": "6:40",
+      "despawn": {
+        "minutes": 10,
+        "unaggroed": true
+      },
       "outOfEra": true,
       "factions": [
         "Combine Empire",
@@ -96324,6 +96541,10 @@
           "ns": -4833,
           "ew": 3176
         }
+      ],
+      "placeholders": [
+        "Narra Tanith",
+        "an escaped Splitpaw gnoll"
       ],
       "otherNames": [
         "Brother Q"
@@ -99239,6 +99460,9 @@
           "ew": 1379
         }
       ],
+      "placeholders": [
+        "Kael Militia Captain"
+      ],
       "outOfEra": true,
       "factions": [
         "King Tormax",
@@ -99284,6 +99508,9 @@
           "ns": -201,
           "ew": -15
         }
+      ],
+      "placeholders": [
+        "A Di`zok Sergeant"
       ],
       "outOfEra": true,
       "otherNames": [
@@ -100295,6 +100522,7 @@
           "pct": 45
         }
       ],
+      "respawn": "3 days +/- 8 hours",
       "outOfEra": true,
       "image": "npc_casalen.png",
       "relatedQuests": [
@@ -100432,6 +100660,7 @@
           "pct": 20
         }
       ],
+      "respawn": "~14.5 min (Aug 18, 2026 - D1 zone)",
       "factions": [
         "Phinigel Autropos"
       ],
@@ -100689,6 +100918,7 @@
           "pct": 15
         }
       ],
+      "respawn": "6:40",
       "factions": [
         "Jaggedpine Treefolk",
         "Kithicor Residents",
@@ -100736,6 +100966,7 @@
           "pct": 17
         }
       ],
+      "respawn": "6:40",
       "factions": [
         "Jaggedpine Treefolk",
         "Kithicor Residents",
@@ -102197,6 +102428,7 @@
           "pct": 50
         }
       ],
+      "respawn": "15:00",
       "factions": [
         "Green Blood Knights",
         "Clurg",
@@ -102452,6 +102684,10 @@
           "ns": 104,
           "ew": -379
         }
+      ],
+      "placeholders": [
+        "a trout",
+        "a large piranha"
       ],
       "image": "npc_chomper.png",
       "relatedQuests": [
@@ -107558,6 +107794,10 @@
           "ew": 556
         }
       ],
+      "placeholders": [
+        "a revenant",
+        "a wanderer"
+      ],
       "image": "npc_commander_yarik.png",
       "class": "Shadow Knight"
     },
@@ -107894,6 +108134,7 @@
           "pct": 9
         }
       ],
+      "respawn": "~7 min (w/ PH)",
       "factions": [
         "Clurg",
         "Craknek Warriors",
@@ -110544,6 +110785,7 @@
           "pct": 33
         }
       ],
+      "respawn": "1 Hour",
       "outOfEra": true,
       "factions": [
         "Velketor"
@@ -110855,6 +111097,9 @@
           "ew": -1055,
           "pct": 25
         }
+      ],
+      "placeholders": [
+        "CWS Model SX"
       ],
       "factions": [
         "Gem Choppers",
@@ -112644,6 +112889,9 @@
         "Combine Dagger",
         "Fading Shadow Dagger"
       ],
+      "placeholders": [
+        "an ice goblin whelp"
+      ],
       "image": "npc_dark_assassin.png",
       "relatedQuests": [
         "Azraxs' Legacy"
@@ -114135,6 +114383,7 @@
           "pct": 50
         }
       ],
+      "respawn": "12 mins",
       "factions": [
         "Kaladim Citizens"
       ],
@@ -114232,6 +114481,9 @@
           "ns": -110,
           "ew": 46
         }
+      ],
+      "placeholders": [
+        "Lomarc"
       ],
       "factions": [
         "Circle of Unseen Hands",
@@ -114445,6 +114697,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -114483,6 +114736,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -114569,6 +114823,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -114839,6 +115094,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -114877,6 +115133,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -114915,6 +115172,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -114953,6 +115211,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -115029,6 +115288,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -115104,6 +115364,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -115377,6 +115638,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -115482,6 +115744,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -115520,6 +115783,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -115757,6 +116021,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 Minutes",
       "factions": [
         "Guardians of the Vale",
         "Mayor Gubbin",
@@ -118457,6 +118722,7 @@
           "pct": 10
         }
       ],
+      "respawn": "7 Days +/- 8 Hours",
       "outOfEra": true,
       "otherNames": [
         "Doze",
@@ -118580,6 +118846,7 @@
           "pct": 17
         }
       ],
+      "respawn": "8 Hours",
       "outOfEra": true,
       "factions": [
         "Claws of Veeshan",
@@ -119993,6 +120260,9 @@
           "pct": 20
         }
       ],
+      "placeholders": [
+        "a Veteran Drillmaster"
+      ],
       "outOfEra": true,
       "factions": [
         "Brood of Di`Zok",
@@ -120381,6 +120651,7 @@
           "pct": 50
         }
       ],
+      "respawn": "400 sec",
       "factions": [
         "Clerics of Underfoot",
         "Kazon Stormhammer",
@@ -120666,6 +120937,9 @@
           "ew": -168.92,
           "z": 65.64
         }
+      ],
+      "placeholders": [
+        "a lady in waiting"
       ],
       "image": "Dulcyna_Blackhand.png",
       "noImage": true,
@@ -121904,6 +122178,7 @@
           "pct": 50
         }
       ],
+      "respawn": "4 minutes 22 seconds",
       "factions": [
         "Heretics",
         "Deepwater Knights",
@@ -122324,6 +122599,7 @@
           "pct": 10
         }
       ],
+      "respawn": "9 minute",
       "image": "Efreeti_lord_djarn.png",
       "class": "Wizard"
     },
@@ -122436,6 +122712,7 @@
           "pct": 7
         }
       ],
+      "respawn": "6:40",
       "factions": [
         "Merchants of Halas",
         "Shamen of Justice",
@@ -122934,6 +123211,9 @@
       "drops": [
         "Spear of Winter"
       ],
+      "placeholders": [
+        "Snowfang spearguard"
+      ],
       "image": "npc_elder_spearguard.jpg",
       "noImage": true,
       "class": "Monk"
@@ -123290,6 +123570,7 @@
           "pct": 33
         }
       ],
+      "respawn": "5 Minutes",
       "factions": [
         "Heretics",
         "Craftkeepers",
@@ -124156,6 +124437,10 @@
           "ew": -74
         }
       ],
+      "placeholders": [
+        "Orc Oracle (Crushbone)"
+      ],
+      "respawn": "9 minutes",
       "otherNames": [
         "Emporer Crush"
       ],
@@ -124304,6 +124589,9 @@
           "ew": 638
         }
       ],
+      "despawn": {
+        "minutes": 5
+      },
       "image": "npc_enderbite.png",
       "relatedQuests": [
         "Enchanter Plane of Sky Tests"
@@ -124522,6 +124810,9 @@
         "Spectral Shroud",
         "Sage's Battle Staff",
         "Spirit Tome"
+      ],
+      "placeholders": [
+        "Spectral librarian"
       ],
       "outOfEra": true,
       "factions": [
@@ -125031,6 +125322,7 @@
           "pct": 50
         }
       ],
+      "respawn": "6 Minutes",
       "outOfEra": true,
       "factions": [
         "Snowfang Gnolls",
@@ -125602,6 +125894,7 @@
           "pct": 45
         }
       ],
+      "respawn": "3 days +/- 8 hours",
       "outOfEra": true,
       "image": "npc_essedera.png",
       "relatedQuests": [
@@ -125678,6 +125971,7 @@
           "pct": 20
         }
       ],
+      "respawn": "3 Days (2.5-3?)",
       "factions": [
         "Phinigel Autropos"
       ],
@@ -128891,6 +129185,7 @@
           "pct": 25
         }
       ],
+      "respawn": "~18 min (w/ PH)",
       "factions": [
         "Goblins of Fire Peak"
       ],
@@ -129008,6 +129303,10 @@
       "drops": [
         "Smoldering Robe",
         "Burnt Sheer Blade"
+      ],
+      "placeholders": [
+        "an iksar ghost",
+        "a sarnak ghost"
       ],
       "image": "flaming_wraith.jpg"
     },
@@ -129243,6 +129542,9 @@
           "ns": 1020,
           "ew": -1060
         }
+      ],
+      "placeholders": [
+        "a sandbar serpent"
       ],
       "image": "flotsamnpc.png",
       "noImage": true,
@@ -129726,6 +130028,9 @@
           "ew": -391,
           "pct": 25
         }
+      ],
+      "placeholders": [
+        "a Sarnak Underboss"
       ],
       "outOfEra": true,
       "otherNames": [
@@ -130884,6 +131189,7 @@
           "pct": 17
         }
       ],
+      "respawn": "~30 min",
       "outOfEra": true,
       "factions": [
         "Trakanon",
@@ -133576,6 +133882,7 @@
           "pct": 25
         }
       ],
+      "respawn": "18 min",
       "factions": [
         "Gem Choppers",
         "King AkAnon",
@@ -134562,6 +134869,7 @@
           "pct": 13
         }
       ],
+      "respawn": "22 minutes (or A Festering Hag)",
       "factions": [
         "Unrest Inhabitants"
       ],
@@ -136239,6 +136547,9 @@
           "pct": 10
         }
       ],
+      "placeholders": [
+        "a putrid skeleton"
+      ],
       "factions": [
         "Bloodsabers",
         "Opal Dark Briar",
@@ -136519,6 +136830,9 @@
       "level": "49-50",
       "zones": [
         "The Hole"
+      ],
+      "placeholders": [
+        "a fallen erudite"
       ],
       "image": "npc_ghost_of_glohnor.png",
       "relatedQuests": [
@@ -137871,6 +138185,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22 min",
       "factions": [
         "Kaladim Citizens"
       ],
@@ -138096,6 +138411,7 @@
           "pct": 50
         }
       ],
+      "respawn": "400 sec",
       "factions": [
         "Butcherblock Bandits",
         "Miners Guild 628",
@@ -138166,6 +138482,7 @@
           "pct": 33
         }
       ],
+      "respawn": "400 sec",
       "factions": [
         "Butcherblock Bandits",
         "Miners Guild 628",
@@ -140189,6 +140506,7 @@
           "pct": 15
         }
       ],
+      "respawn": "7 days +/- 8 hours",
       "outOfEra": true,
       "otherNames": [
         "Gozz"
@@ -140961,6 +141279,7 @@
           "pct": 20
         }
       ],
+      "respawn": "20 minutes",
       "outOfEra": true,
       "otherNames": [
         "Grand Herbalist Mak'ha"
@@ -141418,6 +141737,10 @@
           "pct": 10
         }
       ],
+      "placeholders": [
+        "an orc priest"
+      ],
+      "respawn": "2 hours",
       "otherNames": [
         "Grazhak the Berserker"
       ],
@@ -142295,6 +142618,16 @@
           "ns": 665,
           "ew": 83
         }
+      ],
+      "placeholders": [
+        "a gnoll flamepaw",
+        "Burah Mucktail",
+        "Jekca Mucktail",
+        "Tregil Mucktail",
+        "Yahg Mucktail",
+        "Emhu Mucktail",
+        "Olixen Mucktail",
+        "a silvermist wolf"
       ],
       "factions": [
         "Mucktail Gnolls",
@@ -143315,6 +143648,7 @@
           "pct": 45
         }
       ],
+      "respawn": "3 days +/- 8 hours",
       "outOfEra": true,
       "image": "npc_grozzmel.png",
       "relatedQuests": [
@@ -143560,6 +143894,10 @@
           "pct": 15
         }
       ],
+      "placeholders": [
+        "sonic bat"
+      ],
+      "respawn": "22:00",
       "factions": [
         "Goblins of Fire Peak",
         "Tribe Vrodak"
@@ -145677,6 +146015,7 @@
           "pct": 7
         }
       ],
+      "respawn": "24 min 00 sec",
       "factions": [
         "Coalition of Tradefolk Underground",
         "Freeport Militia",
@@ -148965,6 +149304,7 @@
           "pct": 50
         }
       ],
+      "respawn": "6 min",
       "factions": [
         "Antonius Bayle",
         "Guards of Qeynos",
@@ -159435,6 +159775,7 @@
           "pct": 50
         }
       ],
+      "respawn": "12 hours 30 minutes",
       "outOfEra": true,
       "otherNames": [
         "Takish"
@@ -160487,6 +160828,7 @@
           "pct": 50
         }
       ],
+      "respawn": "400 sec",
       "image": "npc_gundl.png",
       "noImage": true,
       "class": "Rogue"
@@ -161058,6 +161400,7 @@
           "pct": 3
         }
       ],
+      "respawn": "16.0 min (PH)",
       "image": "npc_gynok_moltor.png",
       "commonDrops": [
         "Raw-hide Mask",
@@ -161258,6 +161601,9 @@
       "zones": [
         "Dalnir"
       ],
+      "despawn": {
+        "minutes": 10
+      },
       "outOfEra": true,
       "factions": [
         "Beta Neutral"
@@ -162492,6 +162838,11 @@
           "ns": 2385,
           "ew": 1300
         }
+      ],
+      "placeholders": [
+        "a desert madman",
+        "an orc warrior",
+        "a sand giant"
       ],
       "image": "Hatar3.png",
       "class": "Warrior"
@@ -163922,6 +164273,9 @@
           "pct": 50
         }
       ],
+      "placeholders": [
+        "a kerran amira priestess"
+      ],
       "factions": [
         "Kerra Isle"
       ],
@@ -165350,6 +165704,9 @@
           "ew": 3059,
           "pct": 34
         }
+      ],
+      "placeholders": [
+        "a highland kobold"
       ],
       "factions": [
         "Clan Kolbok",
@@ -167390,6 +167747,7 @@
           "pct": 25
         }
       ],
+      "respawn": "18 minutes",
       "factions": [
         "Goblins of Fire Peak",
         "Tribe Vrodak"
@@ -167863,6 +168221,10 @@
           "ns": 760,
           "ew": 573
         }
+      ],
+      "placeholders": [
+        "a revenant",
+        "a wanderer"
       ],
       "image": "npc_initiate_sirlis.png",
       "noImage": true,
@@ -169715,6 +170077,9 @@
       "drops": [
         "Burning Soul of the Virtuous"
       ],
+      "despawn": {
+        "minutes": 5
+      },
       "factions": [
         "Deepwater Knights",
         "High Council of Erudin",
@@ -169758,6 +170123,9 @@
           "ew": -364,
           "pct": 50
         }
+      ],
+      "placeholders": [
+        "an Imperial Interrogator"
       ],
       "outOfEra": true,
       "otherNames": [
@@ -169880,6 +170248,7 @@
           "pct": 17
         }
       ],
+      "respawn": "8 Hours",
       "outOfEra": true,
       "factions": [
         "Claws of Veeshan",
@@ -170127,6 +170496,10 @@
       "drops": [
         "Withered Leather Wristbands",
         "Withered Leather Belt"
+      ],
+      "placeholders": [
+        "a revenant",
+        "a wanderer"
       ],
       "image": "npc_irslak_the_wretched.png",
       "class": "Necromancer"
@@ -176437,6 +176810,7 @@
           "pct": 17
         }
       ],
+      "respawn": "8 Hours",
       "outOfEra": true,
       "factions": [
         "Claws of Veeshan",
@@ -177999,6 +178373,11 @@
           "pct": 20
         }
       ],
+      "placeholders": [
+        "A crystalline sentinel",
+        "A crystal sentinel",
+        "A crystal destroyer"
+      ],
       "outOfEra": true,
       "factions": [
         "Velketor"
@@ -178127,6 +178506,10 @@
           "ns": -1200,
           "ew": 1315
         }
+      ],
+      "placeholders": [
+        "a kerra spider",
+        "a kerra snake"
       ],
       "image": "npc_kerra_isle_beetle.png",
       "relatedQuests": [
@@ -182435,6 +182818,12 @@
           "pct": 5
         }
       ],
+      "placeholders": [
+        "young goblin",
+        "fire goblin wizard",
+        "cinder goblin"
+      ],
+      "respawn": "18min",
       "factions": [
         "Kobolds of Fire Pit",
         "Solusek Mining Co"
@@ -183528,6 +183917,7 @@
           "pct": 45
         }
       ],
+      "respawn": "3 days +/- 8 hours",
       "outOfEra": true,
       "image": "npc_krigara.png",
       "relatedQuests": [
@@ -185034,6 +185424,7 @@
           "pct": 50
         }
       ],
+      "respawn": "6 minutes",
       "factions": [
         "Carson McCabe",
         "Corrupt Qeynos Guards",
@@ -188458,6 +188849,9 @@
           "ew": 638
         }
       ],
+      "despawn": {
+        "minutes": 5
+      },
       "image": "npc_lelulean.png",
       "relatedQuests": [
         "Enchanter Plane of Sky Tests"
@@ -188600,6 +188994,7 @@
           "pct": 12
         }
       ],
+      "respawn": "7 Days +/- 8 Hours",
       "outOfEra": true,
       "otherNames": [
         "LTK",
@@ -188935,6 +189330,7 @@
           "pct": 45
         }
       ],
+      "respawn": "3 days +/- 8 hours",
       "outOfEra": true,
       "image": "npc_lepethida.png",
       "relatedQuests": [
@@ -189496,6 +189892,7 @@
           "ew": -4558
         }
       ],
+      "respawn": "1 week?",
       "image": "npc_lich_of_miragul.png",
       "relatedQuests": [
         "The Fiery Avenger"
@@ -191501,6 +191898,7 @@
           "ew": -847
         }
       ],
+      "respawn": "3 days (+/- 8-hours variance)",
       "outOfEra": true,
       "image": "npc_lithiniath.png",
       "commonDrops": [
@@ -191545,6 +191943,7 @@
           "ew": -847
         }
       ],
+      "respawn": "Triggered",
       "outOfEra": true,
       "image": "npc_lithiniath_white.png",
       "commonDrops": [
@@ -192033,6 +192432,9 @@
           "pct": 50
         }
       ],
+      "placeholders": [
+        "Den Magason"
+      ],
       "factions": [
         "Circle of Unseen Hands",
         "Corrupt Qeynos Guards",
@@ -192148,6 +192550,9 @@
           "pct": 20
         }
       ],
+      "placeholders": [
+        "a Deepwater Goblin"
+      ],
       "factions": [
         "Riptide Goblins",
         "Emerald Warriors",
@@ -192187,6 +192592,9 @@
           "ns": 250,
           "ew": 90
         }
+      ],
+      "placeholders": [
+        "orc legionnaire (crushbone)"
       ],
       "factions": [
         "Crushbone Orcs",
@@ -192340,6 +192748,9 @@
         "Crusades of the High Scale",
         "Head Housekeeper's Log"
       ],
+      "placeholders": [
+        "a black reaver"
+      ],
       "outOfEra": true,
       "image": "npc_lord_ghiosk.png",
       "relatedQuests": [
@@ -192424,6 +192835,9 @@
           "ew": 377,
           "pct": 100
         }
+      ],
+      "placeholders": [
+        "a kerran gorilla shaman"
       ],
       "factions": [
         "Kerra Isle"
@@ -194292,6 +194706,9 @@
       "zones": [
         "Tower of Frozen Shadow"
       ],
+      "despawn": {
+        "minutes": 7
+      },
       "outOfEra": true,
       "image": "npc_lucid_spirit_of_abrams.png",
       "relatedQuests": [
@@ -196276,6 +196693,9 @@
           "ns": 475,
           "ew": -510
         }
+      ],
+      "placeholders": [
+        "a courier"
       ],
       "image": "npc_malka_rale.png",
       "relatedQuests": [
@@ -198262,6 +198682,9 @@
           "pct": 30
         }
       ],
+      "placeholders": [
+        "Quester Dunden"
+      ],
       "factions": [
         "Storm Reapers",
         "Mayor Gubbin",
@@ -199271,6 +199694,7 @@
           "pct": 50
         }
       ],
+      "respawn": "84 - 86 hours",
       "outOfEra": true,
       "factions": [
         "Claws of Veeshan",
@@ -202355,6 +202779,7 @@
           "pct": 45
         }
       ],
+      "respawn": "3 days +/- 8 hours",
       "outOfEra": true,
       "image": "npc_midayor.png",
       "relatedQuests": [
@@ -204759,6 +205184,7 @@
           "pct": 20
         }
       ],
+      "respawn": "2 hours",
       "factions": [
         "Allize Taeew",
         "Allize Volew"
@@ -208621,6 +209047,10 @@
           "z": -663
         }
       ],
+      "placeholders": [
+        "a revenant",
+        "a wanderer"
+      ],
       "image": "npc_niltoth_the_unholy.png",
       "class": "Necromancer"
     },
@@ -209718,6 +210148,9 @@
       "zones": [
         "Plane of Sky"
       ],
+      "despawn": {
+        "minutes": 90
+      },
       "image": "npc_nottap_ekim.png",
       "noImage": true
     },
@@ -210448,6 +210881,9 @@
           "ew": -307,
           "pct": 34
         }
+      ],
+      "placeholders": [
+        "a Di`zok Observer"
       ],
       "outOfEra": true,
       "otherNames": [
@@ -211400,6 +211836,7 @@
           "pct": 33
         }
       ],
+      "respawn": "1 hour",
       "factions": [
         "Dark Reflection",
         "Gem Choppers",
@@ -214012,6 +214449,10 @@
           "pct": 10
         }
       ],
+      "placeholders": [
+        "a Scarred Overseer",
+        "a Veteran Overseer"
+      ],
       "outOfEra": true,
       "otherNames": [
         "Overseer Dal'guur"
@@ -214338,6 +214779,12 @@
           "pct": 1
         }
       ],
+      "placeholders": [
+        "spectral keeper",
+        "spectral partisan",
+        "spectral champion"
+      ],
+      "respawn": "6 min 40 sec",
       "outOfEra": true,
       "image": "npc_pained_soul.png",
       "relatedQuests": [
@@ -215396,6 +215843,7 @@
           "pct": 50
         }
       ],
+      "respawn": "6m 40s",
       "factions": [
         "Butcherblock Bandits",
         "Miners Guild 628",
@@ -220307,6 +220755,11 @@
           "pct": 50
         }
       ],
+      "placeholders": [
+        "a crystal webmaster",
+        "a crystal lurker",
+        "a crystal purifier"
+      ],
       "outOfEra": true,
       "image": "npc_queen_dracnia.png",
       "relatedQuests": [
@@ -220364,6 +220817,7 @@
           "pct": 34
         }
       ],
+      "respawn": "6 min 40 sec",
       "image": "Queen_klicnik.png",
       "relatedQuests": [
         "Bug Collection"
@@ -223121,6 +223575,7 @@
           "pct": 3
         }
       ],
+      "respawn": "6.5 minutes - 11.9 minutes",
       "factions": [
         "Shralock Orcs",
         "Highpass Guards",
@@ -223485,6 +223940,9 @@
           "ew": -1560
         }
       ],
+      "despawn": {
+        "minutes": 60
+      },
       "image": "npc_regis_the_reverent.png",
       "relatedQuests": [
         "Armor of the Priest Quests"
@@ -226608,6 +227066,11 @@
           "pct": 1
         }
       ],
+      "placeholders": [
+        "Greater Plaguebone",
+        "Plaguebone Skeleton"
+      ],
+      "respawn": "6 minutes 40 secs",
       "outOfEra": true,
       "image": "npc_rotting_skeleton.png",
       "relatedQuests": [
@@ -227172,6 +227635,9 @@
       "drops": [
         "Manisi Herb",
         "Stave of Shielding"
+      ],
+      "placeholders": [
+        "an Apprentice Herbalist"
       ],
       "outOfEra": true,
       "image": "npc_royal_sarnak_herbalist.png",
@@ -228249,6 +228715,9 @@
       "zones": [
         "Greater Faydark"
       ],
+      "placeholders": [
+        "Faelin Bloodbriar"
+      ],
       "image": "?",
       "noImage": true
     },
@@ -228879,6 +229348,9 @@
           "ew": -104,
           "pct": 20
         }
+      ],
+      "placeholders": [
+        "a Sarnak Manager"
       ],
       "outOfEra": true,
       "factions": [
@@ -229961,6 +230433,10 @@
           "ew": 133
         }
       ],
+      "placeholders": [
+        "A Sebilite Golem"
+      ],
+      "respawn": "27 minutes",
       "outOfEra": true,
       "image": "npc_sebilite_guardian.png",
       "noImage": true,
@@ -230152,6 +230628,7 @@
           "pct": 33
         }
       ],
+      "respawn": "2 hours 45 minutes",
       "outOfEra": true,
       "factions": [
         "Trakanon",
@@ -237927,6 +238404,7 @@
           "ew": 1439
         }
       ],
+      "respawn": "6:40",
       "outOfEra": true,
       "image": "npc_servant_of_sythrax.png",
       "relatedQuests": [
@@ -238145,6 +238623,7 @@
           "pct": 3
         }
       ],
+      "respawn": "6:40",
       "factions": [
         "Jaggedpine Treefolk",
         "Kithicor Residents",
@@ -238178,6 +238657,7 @@
           "pct": 50
         }
       ],
+      "respawn": "22:00",
       "factions": [
         "Shadowed Men",
         "Temple of Solusek Ro"
@@ -238326,6 +238806,11 @@
           "ns": -5607,
           "ew": 151
         }
+      ],
+      "placeholders": [
+        "High Shaman Grisok",
+        "High Shaman Phido",
+        "An Escaped Splitpaw Gnoll"
       ],
       "factions": [
         "Sabertooths of Blackburrow",
@@ -242968,6 +243453,9 @@
           "pct": 3
         }
       ],
+      "placeholders": [
+        "a frost giant trainer"
+      ],
       "outOfEra": true,
       "factions": [
         "King Tormax",
@@ -243100,6 +243588,9 @@
           "ns": 110,
           "ew": 100
         }
+      ],
+      "placeholders": [
+        "A Troll Slayer"
       ],
       "factions": [
         "Da Bashers"
@@ -244618,6 +245109,7 @@
           "pct": 10
         }
       ],
+      "respawn": "~18 min (with PH)",
       "otherNames": [
         "Fire goblin king"
       ],
@@ -246221,6 +246713,10 @@
         "Frayed Silk Slippers",
         "Withered Root Staff"
       ],
+      "placeholders": [
+        "an iksar ghost",
+        "a sarnak ghost"
+      ],
       "image": "spirit_of_dessication.jpg"
     },
     {
@@ -246338,6 +246834,9 @@
         "Gold Ring",
         "Rune of Al'Kabor",
         "Topaz"
+      ],
+      "placeholders": [
+        "an undead reaver"
       ],
       "image": "npc_Splintered_Claw.png",
       "noImage": true,
@@ -246637,6 +247136,7 @@
           "pct": 10
         }
       ],
+      "respawn": "2min",
       "image": "Squallslithernpc.png",
       "class": "Warrior"
     },
@@ -246824,6 +247324,7 @@
           "pct": 50
         }
       ],
+      "respawn": "6 min 10 sec",
       "factions": [
         "Guards of Qeynos",
         "Karana Residents",
@@ -248245,6 +248746,7 @@
           "pct": 34
         }
       ],
+      "respawn": "18 minutes",
       "outOfEra": true,
       "factions": [
         "Horde of Xalgoz",
@@ -248341,6 +248843,7 @@
           "pct": 34
         }
       ],
+      "respawn": "400 sec",
       "factions": [
         "Butcherblock Bandits",
         "Miners Guild 628",
@@ -250007,6 +250510,9 @@
           "ew": -266
         }
       ],
+      "placeholders": [
+        "a deepwater barracuda"
+      ],
       "outOfEra": true,
       "image": "npc_tainted_barracuda.png",
       "relatedQuests": [
@@ -251466,6 +251972,9 @@
           "ew": -790
         }
       ],
+      "placeholders": [
+        "a rogue lion"
+      ],
       "image": "npc_tarbul_earthstrider.jpg",
       "relatedQuests": [
         "Magician Epic Quest"
@@ -251966,6 +252475,7 @@
           "pct": 45
         }
       ],
+      "respawn": "3 days +/- 8 hours",
       "outOfEra": true,
       "image": "npc_tavekalem.png",
       "relatedQuests": [
@@ -252062,6 +252572,7 @@
           "pct": 50
         }
       ],
+      "respawn": "~6 min",
       "factions": [
         "Dervish Cutthroats"
       ],
@@ -252097,6 +252608,7 @@
           "pct": 50
         }
       ],
+      "respawn": "2hours 58 Minutes",
       "factions": [
         "Temple of Solusek Ro"
       ],
@@ -252588,6 +253100,7 @@
           "pct": 13
         }
       ],
+      "respawn": "7 days +/- 8 hours",
       "outOfEra": true,
       "otherNames": [
         "Telk"
@@ -253985,6 +254498,9 @@
           "pct": 25
         }
       ],
+      "placeholders": [
+        "Ancient Guardian"
+      ],
       "outOfEra": true,
       "factions": [
         "Brood of Di`Zok",
@@ -254306,6 +254822,7 @@
           "pct": 20
         }
       ],
+      "respawn": "28 min (or PH)",
       "factions": [
         "Frogloks of Guk"
       ],
@@ -254390,6 +254907,7 @@
           "pct": 50
         }
       ],
+      "respawn": "16min 30sec",
       "factions": [
         "Frogloks of Guk"
       ],
@@ -254478,6 +254996,10 @@
           "pct": 25
         }
       ],
+      "placeholders": [
+        "a jin ghoul wizard",
+        "a kor ghoul wizard"
+      ],
       "otherNames": [
         "The ghoul arch magus"
       ],
@@ -254517,6 +255039,7 @@
           "pct": 25
         }
       ],
+      "respawn": "9 min",
       "otherNames": [
         "Hoptor Thaggelum"
       ],
@@ -255039,6 +255562,10 @@
         "Brain of the Ishva Mal",
         "Potion of Serious Healing"
       ],
+      "placeholders": [
+        "an Ishva Lteth gnoll"
+      ],
+      "respawn": "Not sure but if the Ishva Lteth gnoll is the place holder the spawn is fast.",
       "factions": [
         "Splitpaw Clan",
         "Guards of Qeynos",
@@ -255769,6 +256296,7 @@
           "pct": 20
         }
       ],
+      "respawn": "48 hours",
       "outOfEra": true,
       "image": "npc_the_tangrin.png",
       "relatedQuests": [
@@ -259238,6 +259766,7 @@
           "pct": 20
         }
       ],
+      "respawn": "2 hours",
       "factions": [
         "Unrest Inhabitants"
       ],
@@ -265930,6 +266459,7 @@
           "pct": 20
         }
       ],
+      "respawn": "30 minutes",
       "outOfEra": true,
       "factions": [
         "Yelinak",
@@ -266938,6 +267468,12 @@
           "pct": 14
         }
       ],
+      "placeholders": [
+        "Plnorrick Spinecracker",
+        "Biggle Limbokker",
+        "Tlin Bowfright",
+        "Lozani"
+      ],
       "otherNames": [
         "Blanket Guy"
       ],
@@ -267126,6 +267662,7 @@
           "pct": 50
         }
       ],
+      "respawn": "3 Minutes",
       "factions": [
         "Carson McCabe",
         "Coalition of Tradefolk Underground",
@@ -267861,6 +268398,10 @@
           "pct": 50
         }
       ],
+      "placeholders": [
+        "a revenant",
+        "a wanderer"
+      ],
       "image": "npc_ulrik_the_devout.png",
       "class": "Shadow Knight"
     },
@@ -268103,6 +268644,7 @@
           "pct": 6
         }
       ],
+      "respawn": "6 minutes, 40 seconds",
       "image": "npc_undead_cleric.png",
       "noImage": true,
       "class": "Cleric"
@@ -268268,6 +268810,9 @@
           "pct": 15
         }
       ],
+      "placeholders": [
+        "a Veteran Underboss"
+      ],
       "outOfEra": true,
       "factions": [
         "Brood of Di`Zok",
@@ -268302,6 +268847,7 @@
           "pct": 50
         }
       ],
+      "respawn": "8 hours",
       "factions": [
         "Phinigel Autropos"
       ],
@@ -270779,6 +271325,10 @@
           "ew": -553
         }
       ],
+      "respawn": "[[Triggered]]",
+      "despawn": {
+        "minutes": 20
+      },
       "outOfEra": true,
       "factions": [
         "Venril Sathir"
@@ -271125,6 +271675,10 @@
           "pct": 5
         }
       ],
+      "placeholders": [
+        "Decayed Kylong Iksar"
+      ],
+      "respawn": "27 minutes",
       "outOfEra": true,
       "otherNames": [
         "Verix",
@@ -272328,6 +272882,12 @@
           "ew": -2390
         }
       ],
+      "placeholders": [
+        "a gnoll flamepaw",
+        "a carrion spider",
+        "a silvermist wolf",
+        "Beanu Mucktail"
+      ],
       "factions": [
         "Mucktail Gnolls",
         "Highpass Guards",
@@ -272646,6 +273206,10 @@
           "ns": 167,
           "ew": -6696
         }
+      ],
+      "placeholders": [
+        "a brigand",
+        "a bandit"
       ],
       "outOfEra": true,
       "image": "npc_vilnius_the_small.jpg",
@@ -273442,6 +274006,7 @@
           "pct": 5
         }
       ],
+      "respawn": "5min",
       "factions": [
         "Shralock Orcs",
         "Highpass Guards",
@@ -274629,6 +275194,9 @@
           "pct": 10
         }
       ],
+      "placeholders": [
+        "Kromrif Prison Guard"
+      ],
       "outOfEra": true,
       "factions": [
         "Kromrif",
@@ -275031,6 +275599,10 @@
           "pct": 25
         }
       ],
+      "placeholders": [
+        "A Di`Zok Captain",
+        "Captain Di`ouz"
+      ],
       "outOfEra": true,
       "otherNames": [
         "Watch Captain Hir'roul"
@@ -275318,6 +275890,9 @@
           "ew": 378,
           "pct": 20
         }
+      ],
+      "placeholders": [
+        "A Di`zok Sergeant"
       ],
       "outOfEra": true,
       "otherNames": [
@@ -279957,6 +280532,7 @@
           "pct": 25
         }
       ],
+      "respawn": "7 days -/+ 8 hours",
       "outOfEra": true,
       "otherNames": [
         "Woushi"
@@ -280194,6 +280770,7 @@
           "pct": 50
         }
       ],
+      "respawn": "30 minutes",
       "outOfEra": true,
       "factions": [
         "Horde of Xalgoz",
@@ -281586,6 +282163,7 @@
           "pct": 45
         }
       ],
+      "respawn": "3 days +/- 8 hours",
       "outOfEra": true,
       "image": "npc_ymmeln.png",
       "relatedQuests": [
@@ -281983,6 +282561,9 @@
         "Flawed Sea Sapphire",
         "Chipped Black Marble"
       ],
+      "placeholders": [
+        "a wyvern"
+      ],
       "outOfEra": true,
       "factions": [
         "Claws of Veeshan",
@@ -282130,6 +282711,9 @@
           "ew": -538,
           "pct": 100
         }
+      ],
+      "placeholders": [
+        "An Evil Eye (Beholder's Maze)"
       ],
       "image": "npc_yymp_the_infernal.png",
       "class": "Warrior"
@@ -282496,6 +283080,7 @@
           "pct": 5
         }
       ],
+      "respawn": "6:40",
       "factions": [
         "Shamen of War"
       ],
@@ -283534,6 +284119,7 @@
           "pct": 50
         }
       ],
+      "respawn": "4.5 Days (+/- 8 Hours Variance)",
       "outOfEra": true,
       "otherNames": [
         "Zlandi"
@@ -284265,6 +284851,9 @@
           "ns": 511,
           "ew": 866
         }
+      ],
+      "placeholders": [
+        "a ghostly scholar"
       ],
       "outOfEra": true,
       "factions": [
