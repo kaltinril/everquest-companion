@@ -355,13 +355,30 @@ function feedsHandIn(k: Pick<QuestGraphNode, 'item' | 'yields' | 'gives'>, n: Pi
 }
 const SATISFIED = new Set<QuestNodeState>(['done', 'held', 'met'])
 
+/**
+ * The kids that are only another way to an item a sibling kid gives with a count: an edge of 0 beside it
+ * (questSameItem.ts: "Or kill Vin Moltor", "Alternate: kill Tektite", "Easy way", optional, "If not done already", or a
+ * second source when the hand-in asks for one). They never hold the step back (coordinator 2026-12-08, after the Monk
+ * Epic Quest's Metal Pipes); the item held from any source reads them held too (one held count, `sameItemNeed`). A run
+ * of loots after one kill also waits on it with 0 (questStepTree `chainLoose`), but no sibling gives the kill's item:
+ * that kid still counts.
+ */
+export function questOtherWayKeys(n: Pick<QuestGraphNode, 'kids'> & Partial<Pick<QuestGraphNode, 'kidCounts'>>, get: (key: string) => Pick<QuestGraphNode, 'item'> | undefined): Set<string> {
+  const counts = n.kidCounts ?? []
+  const items = n.kids.map((k) => get(k)?.item?.toLowerCase())
+  const counted = new Set(items.filter((item, i) => item !== undefined && (counts[i] ?? 1) > 0))
+  return new Set(n.kids.filter((k, i) => counts[i] === 0 && items[i] !== undefined && counted.has(items[i])))
+}
+
 /** Kids first: a todo step whose every kid is satisfied is ready; `missing` counts todo kids. `spawners`
  *  (the steps that spawn its NPC, questSpawn.ts) must be satisfied too, kids or not. An OPTIONAL kid does not hold a
  *  required step back (Malkil 2026-12-05: "the 'Talk to Vira' steps are optional"), unless it stands for an item the
  *  step hands over (yields it, or hands it over first and gets it back: Blessed Oil's key, Monk Epic's Trunt's Head);
- *  inside an optional run (the page's "(Optional)" part) every kid still counts. */
+ *  inside an optional run (the page's "(Optional)" part) every kid still counts. Another way to an item a sibling kid
+ *  gives (`questOtherWayKeys`) never counts. */
 export function readyPass(n: QuestGraphNode, kids: readonly QuestGraphNode[], spawners: readonly QuestGraphNode[] = []): void {
-  const needed = kids.filter((k) => k.optional !== true || n.optional === true || feedsHandIn(k, n))
+  const other = questOtherWayKeys(n, (key) => kids.find((k) => k.key === key))
+  const needed = kids.filter((k) => !other.has(k.key) && (k.optional !== true || n.optional === true || feedsHandIn(k, n)))
   n.missing = needed.filter((k) => k.state === 'todo').length
   if (n.state !== 'todo' || !READY_KINDS.has(n.kind) || !kids.length) return
   if (needed.every((k) => SATISFIED.has(k.state)) && spawners.every((k) => SATISFIED.has(k.state))) {

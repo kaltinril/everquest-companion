@@ -47,6 +47,10 @@ const otherWay = (s: QuestStep): boolean => s.optional === true || OTHER_WAY.tes
  *  Dull Pearl Necklace", "Combine the 10 coins"); a coin amount is no count of an item. */
 const COPIES = /\b(?:both|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|\b(?:[2-9]|1\d|20)\s*x\b|\bx\s*(?:[2-9]|1\d|20)\b|\b(?:[2-9]|1\d|20)\s+(?!(?:gold|platinum|silver|copper|pp|gp|sp|cp)\b)[a-z]/i
 
+/** A step worded as giving ONE of several copies ("for the fourth Raw Short Sword 4", "the eighth Vial of Shadow",
+ *  "another Iksar Left Hand", "a second A Froglok Head"): never the one that gets the rest of a stated count. */
+const ONE_COPY = /\b(?:another|a second|the (?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last))\b/i
+
 /** The steps (drawn ones only: `drawn`) that get X before the consumer, after any earlier step last took X in, in page
  *  order. */
 export function questMadeSince(steps: readonly QuestStep[], item: string, consumer: QuestStep, drawn: (s: QuestStep) => boolean): QuestStep[] {
@@ -58,8 +62,10 @@ export function questMadeSince(steps: readonly QuestStep[], item: string, consum
 
 /**
  * How many of X a consumer takes from each of two or more steps getting it (`made`, from `questMadeSince`), in their
- * order. When the consumer asks for several (`COPIES`, or a stated count of 2 or more) each is one copy, the last any
- * copies the count has beyond them (Brother Balatin: "the two pipes", one from each kill); otherwise they are other ways
+ * order. When the consumer asks for several (`COPIES`, or a stated count of 2 or more) each is one copy, and the copies
+ * the count has beyond them go to the last step not worded as one copy (`ONE_COPY`; Weapons Delivery: "Loot Raw Short
+ * Sword 4" x3, "Kill the orc weaponsmith ... for the fourth" x1), else to the last (Brother Balatin: "the two pipes",
+ * one from each kill); otherwise they are other ways
  * to the one copy, as is a step worded as one (`otherWay`): 0 (Frostbite's Fish: three ways to one Koalindl Fish).
  */
 export function questSameItemCounts(made: readonly QuestStep[], consumer: QuestStep, n: number): number[] {
@@ -67,9 +73,10 @@ export function questSameItemCounts(made: readonly QuestStep[], consumer: QuestS
   const main = ways.length > 0 ? ways : made.slice(-1)
   const copies = n > 1 || COPIES.test(consumer.text)
   const last = main[main.length - 1]
+  const rest = main.filter((p) => !ONE_COPY.test(p.text)).at(-1) ?? last
   return made.map((p) => {
     if (!main.includes(p)) return 0
     if (!copies) return p === last ? n : 0
-    return p === last ? Math.max(1, n - (main.length - 1)) : 1
+    return p === rest ? Math.max(1, n - (main.length - 1)) : 1
   })
 }

@@ -16,6 +16,7 @@ import { graphNeeds, needState, NO_IGNORED, questNodeMarks, type QuestNodeMarks 
 import { questGateSure, questGateYou } from './questFactionCon'
 import { standingFor } from './questPageView'
 import { questSpawnersOf, questSpawnWords } from './questSpawn'
+import { questOtherWayKeys } from './questState'
 
 export type QuestLackKind = 'item' | 'standing' | 'coin' | 'step' | 'spawn'
 
@@ -77,13 +78,19 @@ export const questSpawnFirstLine = (label: string): string => `Spawn first: ${la
 
 /** What an open step still lacks before it can be done; [] when it lacks nothing (or is done). A spawn step
  *  among its kids is its spawn lack (once), not a plain "do first". */
-export function questStepLacks(n: Pick<QuestGraphNode, 'state' | 'kids'> & Partial<Pick<QuestGraphNode, 'spawnedBy'>>, g: Pick<QuestGraph, 'byKey'>, standings: Readonly<Record<string, string>>): QuestLack[] {
+export function questStepLacks(
+  n: Pick<QuestGraphNode, 'state' | 'kids'> & Partial<Pick<QuestGraphNode, 'spawnedBy' | 'kidCounts'>>,
+  g: Pick<QuestGraph, 'byKey'>,
+  standings: Readonly<Record<string, string>>
+): QuestLack[] {
   if (SATISFIED.has(n.state)) return []
   const out: QuestLack[] = []
   const spawners = new Set(n.spawnedBy ?? [])
+  // another way to an item a sibling gives ("Or kill ...") is never a lack
+  const other = questOtherWayKeys(n, (key) => g.byKey.get(key))
   for (const k of n.kids) {
     const kid = g.byKey.get(k)
-    const lack = kid === undefined || spawners.has(k) ? null : questKidLack(kid, standings)
+    const lack = kid === undefined || spawners.has(k) || other.has(k) ? null : questKidLack(kid, standings)
     if (lack !== null) out.push(lack)
   }
   return [...out, ...questSpawnLacks(n, g.byKey)]

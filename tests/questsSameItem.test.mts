@@ -16,6 +16,7 @@ import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import { questFocus } from '../src/shared/quests/questFocus'
 import { questNodeHave } from '../src/shared/quests/questHeld'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
+import { questStepLacks } from '../src/shared/quests/questReady'
 import { questInHand } from '../src/shared/quests/questTakes'
 import { EMPTY_QUEST_EVIDENCE } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
@@ -105,6 +106,56 @@ test('a combine filling the container it got before still waits on it (the Tin B
   assert.deepEqual(fill.kids, [stepNode(g, 'buford').key], 'the coins go in the box Buford gave')
 })
 
+// Another way never holds the hand-in back (coordinator 2026-12-08, after the pipes: "a hand-in must not wait on its ×0
+// 'other way' kids"); the one copy from the counted source is enough.
+const ALT = 'Alt Q'
+const altSteps = [
+  step({ id: 'tree', part: 'Heart', kind: 'kill', text: 'Loot A Wooden Heart from a treant', npc: 'a treant', receives: ['A Wooden Heart'] }),
+  step({ id: 'jyle', part: 'Heart', kind: 'give', text: 'Or hand Small Lanterns to Jyle Windshot until he gives A Wooden Heart', npc: 'Jyle Windshot', gives: [{ item: 'Small Lantern' }], receives: ['A Wooden Heart'] }),
+  step({ id: 'final', part: 'Heart', kind: 'give', text: 'Turn in Wooden Heart to Ryshon', npc: 'Ryshon', gives: [{ item: 'A Wooden Heart' }], receives: ['Rain Caller'] })
+]
+const altBuild = (ticks: Record<string, boolean> = {}, held: Record<string, number> = {}) =>
+  buildQuestGraph(
+    input([entry(ALT, { rewards: [{ name: 'Rain Caller' }] })], {
+      details: { [ALT]: detailWith(altSteps) },
+      progress: { ticks, plan: [], pins: [] },
+      evidence: { ...EMPTY_QUEST_EVIDENCE, held }
+    })
+  )
+
+test('an "Or ..." source never blocks the hand-in: the counted source done makes it ready, and it is no lack', () => {
+  const open = altBuild()
+  const final = must(open.byKey, 'r:' + ALT)
+  const tree = stepNode(open, 'tree')
+  const jyle = stepNode(open, 'jyle')
+  assert.deepEqual([tree.key, jyle.key].map((k) => final.kidCounts[final.kids.indexOf(k)]), [1, 0])
+  assert.equal(final.missing, 1, 'only the treant counts as missing')
+  assert.equal(questStepLacks(final, open, {}).length, 1, 'the lack names the treant, not Jyle')
+  const ticked = altBuild({ [ALT + '|' + tree.key]: true })
+  const f2 = must(ticked.byKey, 'r:' + ALT)
+  assert.equal(stepNode(ticked, 'jyle').state, 'todo', 'the other way is still open')
+  assert.equal(f2.state, 'ready', 'the hand-in does not wait on it')
+  assert.deepEqual(questStepLacks(f2, ticked, {}), [])
+})
+
+test('the item held from any source reads the other way held too, and the hand-in ready', () => {
+  const g = altBuild({}, { 'a wooden heart': 1 })
+  assert.deepEqual(['tree', 'jyle'].map((id) => stepNode(g, id).state), ['held', 'held'])
+  assert.equal(must(g.byKey, 'r:' + ALT).state, 'ready')
+})
+
+test('a stated count beyond the sources goes to the step not worded as one copy (Weapons Delivery: loot x3, "the fourth" x1)', () => {
+  const swords = [
+    step({ id: 'loot', part: 'Swords', kind: 'loot', text: 'Loot Raw Short Sword 4', receives: ['Raw Short Sword 4'] }),
+    step({ id: 'smith', part: 'Swords', kind: 'kill', text: 'Kill the orc weaponsmith at Orc Camp 1 for the fourth Raw Short Sword 4', npc: 'orc weaponsmith', receives: ['Raw Short Sword 4'] }),
+    step({ id: 'larn', part: 'Swords', kind: 'give', text: 'Give the four Raw Short Swords to Larn Brugal', npc: 'Larn Brugal', gives: [{ item: 'Raw Short Sword 4', count: 4 }], receives: ['Reward Raw Short Sword'] })
+  ]
+  const g = buildQuestGraph(input([entry('Swords Q', { rewards: [{ name: 'Reward Raw Short Sword' }] })], { details: { 'Swords Q': detailWith(swords) } }))
+  const larn = must(g.byKey, 'r:Swords Q')
+  assert.deepEqual(['loot', 'smith'].map((id) => larn.kidCounts[larn.kids.indexOf(stepNode(g, id).key)]), [3, 1])
+  assert.equal(stepNode(g, 'loot').sameItemNeed, 4)
+})
+
 const REAL: QuestPackFiles = {
   details: questDetailsJson as unknown as QuestPackFiles['details'],
   items: questItemsJson as unknown as QuestPackFiles['items'],
@@ -143,4 +194,22 @@ test('the real Monk Epic Quest: Brother Balatin takes both pipes and Robe of the
   assert.deepEqual([fi.state, zan.state], ['todo', 'todo'])
   const both = must(run({ 'a metal pipe': 2, 'robe of the lost circle': 1 }).byKey, balatin.key)
   assert.equal(questInHand(both), '2 of 2 in hand')
+})
+
+test('the real Weapons Delivery: Larn Brugal takes three looted swords and the fourth from the weaponsmith', () => {
+  const full = hydrateQuestPack(REAL)
+  const cat = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
+  const wd = cat.get('Weapons Delivery')
+  assert.ok(wd !== undefined)
+  const g = buildQuestGraph({ quests: [wd], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000 } })
+  const steps = full.details['Weapons Delivery']?.steps ?? []
+  const keyOf = (start: string) => {
+    const s = steps.find((x) => x.text.startsWith(start))
+    const n = s && g.nodes.find((x) => x.step?.page === 'Weapons Delivery' && x.step.id === s.id)
+    assert.ok(n !== undefined, start)
+    return n.key
+  }
+  const larn = g.nodes.find((x) => x.kids.includes(keyOf('Loot Raw Short Sword 4')))
+  assert.ok(larn !== undefined)
+  assert.deepEqual([keyOf('Loot Raw Short Sword 4'), keyOf('Kill the orc weaponsmith')].map((k) => larn.kidCounts[larn.kids.indexOf(k)]), [3, 1])
 })
