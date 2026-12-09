@@ -9,6 +9,8 @@
 // completed runs, a sortable table. Inside, the line ends with the zone's rares slain this run
 // (`Rares 3 of 4`, owner 2026-12-08: "which rare am I missing") and the hover lists them
 // (shared/crawlRares.ts). All of it is shared/crawlKills.ts and crawlRares.ts; this file draws.
+// For the three dev names only, the "Crawl hit 100%" mark and its Copy sit beside the line and the
+// kept marks under the runs (CrawlMarkControls.tsx, shared/crawlMark.ts).
 
 import { useMemo, useState, type JSX } from 'react'
 import {
@@ -43,6 +45,7 @@ import { useModule } from '../../lib/useModule'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { useCrawlRares } from './useCrawlRares'
+import { CrawlMarkButtons, CrawlMarkHistory, useCrawlMarks } from './CrawlMarkControls'
 
 const SORT: ColumnSortSpec<CrawlRunSortKey> = {
   keys: CRAWL_RUN_SORT_KEYS,
@@ -136,6 +139,7 @@ export function CrawlStrip(): JSX.Element | null {
   const [open, setOpen] = useState(false)
   const inside = status?.inside === true
   const rares = useCrawlRares(inside ? snap.live : null)
+  const marks = useCrawlMarks(inside ? snap.live : null)
   if (!inside && rows.length === 0) return null
   return (
     <>
@@ -150,7 +154,9 @@ export function CrawlStrip(): JSX.Element | null {
             {`${status.text}, ${status.title}${rares !== null && rares.total > 0 ? ` · ${rares.text}` : ''}`}
           </Button>
         </Tooltip>
-      ) : (
+      ) : null}
+      {inside && <CrawlMarkButtons m={marks} done={snap.live?.doneTs !== undefined} />}
+      {inside ? null : (
         <Button
           size="small"
           data-testid="crawl-strip-runs"
@@ -170,6 +176,7 @@ export function CrawlStrip(): JSX.Element | null {
           ) : (
             <RunsTable rows={rows} />
           )}
+          <CrawlMarkHistory m={marks} />
         </DialogContent>
       </Dialog>
     </>

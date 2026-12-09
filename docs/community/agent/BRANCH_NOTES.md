@@ -507,9 +507,19 @@ where one exists.
 
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 
+Zone graph corrections (2026-12-08)
+- `src/shared/seamFixes.ts` is the one table of seams the packs get wrong: Timorous Deep keeps only
+  Butcherblock, Oasis and Field of Bone (dock translocators) and Overthere, Firiona (zone lines); its
+  other `to_` labels are old boat stops. It adds docks the packs write in the unparsed slash form
+  (`to_Butcherblock/Field_of_Bone_(translocator)`, `to_Butcherblock/Ocean_of_Tears/Qeynos`). Every row
+  cites a map label, wiki page revision or the owner's log. `main/zoneGraph.ts` applies it
+  (`withSeamFixes`), so the travel cards, quest hops and the World map share it; `net.ts` reads
+  `seamRule` too. `tests/kunarkTravel.test.mts` checks the Kunark top routes and, with the owner's
+  maps, that every Kunark zone is reachable from North Freeport.
+
 Where things are
 - Pure: `src/shared/worldMap/` — `data.ts` (poster-space spots POSTER / AREA / OFFSHORE / BESIDE, hand
-  coasts, lakes, seas, terrain table, regions, Timorous dock rules), `net.ts` (zones in era + links off
+  coasts, lakes, seas, terrain table, regions), `net.ts` (zones in era + links off
   the app's zone graph; directed `adj` for the route, one link per pair for the drawing), `layout.ts`
   (homes, label-aware spread, fit, regions, terrain), `route.ts` (the route builder), `steps.ts` (the
   plan's open steps: Ready is `questStepReady`, the overlay's test; `blockers` = unfinished kids that
@@ -8738,6 +8748,23 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   The main window got `getZoneLoot` (preload `zoneLootBridge`). Not built: a rare total from the log
   (none printed); a con-rare mob that is not in the zone's catalog is not listed (the pack is the
   catalog's).
+- 100% mark, DEV ONLY (2026-12-08, branch `crawl-dev-mark-1208`; `shared/crawlMark.ts`,
+  `features/overview/CrawlMarkControls.tsx`, main `ipc/crawlMarks.ts`). Owner: "We want to accurately
+  calculate the number of mobs in a DC that are required to complete it": a crawl needs N kills AND its
+  named, so the completion count overstates N when N came first; the game's tracker shows 100%, the log
+  never does. Law: shown ONLY when the attached character (any alias) is in `CRAWL_MARK_DEVS` (Malkil,
+  Drywrought, Kaltinril; owner: "only if it sees MALKIL or DRYWROUGHT or KALTINRIL ... we will be
+  gathering data for you"); no Preferences switch, nothing for anyone else, no overlay change. The engine's
+  live run (and stay) lists each counted kill `kills: [{ t, n, c }]` (`KILLS_CAP` 2000); the copy pushed
+  to `runs` drops it, so the runs list stays small. The press records `Date.now()` (the log clock is the
+  PC's); kills with `t <= markTs` are at the mark, the rest after it, up to the completion's own second.
+  Named = the zone pack's Rare / Named or raid section, a rare con, or a wiki placeholder
+  (`crawlNamedTest`, `useCrawlPack` shared with the rares list). Marks are kept whole in
+  `<userData>/crawl-marks.json` `{ v: 1, marks }` (newest first, 200, one per run by
+  `<primary>_<server>_<startTs>`), re-saved as the counts move until the completion. Golden
+  `tests/fixtures/dc-mark-city-of-mist.run.json` = the engine's live run of `dc-mark-city-of-mist.log`
+  (the owner's City of Mist crawl 2026-12-08, trimmed to the lines the module reads; the full stretch folds
+  the same), held by `crawl_kills_fixture.rs` and read by `tests/crawlMark.test.mts`.
 
 ## Chat tab (2026-12-06, branches `chat-engine-1206`, `chat-tab-1206`; requirements/chat-tab.md)
 

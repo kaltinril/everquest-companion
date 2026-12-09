@@ -17,6 +17,10 @@
 //! - A completion outside any known instance (an instance the log gave no sign of) finishes the
 //!   zone stay instead, counted from its zone line.
 //! - `runs` keeps the newest `RUNS_CAP` completed runs, oldest first. A rebirth clears it all.
+//! - The live run (and the stay) also keeps each counted kill, `kills: [{ t, n, c }]` (time, the
+//!   slain name, who got it), for the Dungeon Crawl 100% mark (owner, 2026-12-08: "We want to
+//!   accurately calculate the number of mobs in a DC that are required to complete it";
+//!   `shared/crawlMark.ts`). The copy in `runs` drops them, so the runs list stays small.
 
 use super::crawl_kills_rules::{classify, Credit, Ctx, Pets, Verdict};
 use super::gaps_players::Players;
@@ -34,6 +38,27 @@ pub const RUNS_CAP: usize = 500;
 pub const EVIDENCE_MS: i64 = 10 * 60 * 1000;
 /// How long a run waits for you to come back after you left it (a death, a bind, the run back).
 pub const RESUME_MS: i64 = 60 * 60 * 1000;
+/// Kills kept per live run for the 100% mark (the longest measured crawl counted 215).
+pub const KILLS_CAP: usize = 2000;
+
+/// One counted kill of the live run: time, the slain name as printed, and who got it.
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
+struct Kill {
+    t: i64,
+    n: String,
+    #[serde(with = "crate::persist::static_str")]
+    c: crate::persist::Static,
+}
+
+fn credit_word(c: Credit) -> &'static str {
+    match c {
+        Credit::You => "you",
+        Credit::Pet => "pet",
+        Credit::Group => "group",
+        Credit::Guards => "guards",
+        Credit::Other => "other",
+    }
+}
 
 /// A notice or invite waiting for the zone line it announces.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -85,6 +110,9 @@ pub struct Run {
     guards: i64,
     other: i64,
     pets_excluded: i64,
+    /// Each counted kill, on the live run and the stay only (`KILLS_CAP`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    kills: Vec<Kill>,
     #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     away_since: Option<i64>,
 }
@@ -230,7 +258,10 @@ impl CrawlKillsModule {
             return false;
         };
         run.done_ts = Some(ts);
-        self.runs.push(run.clone());
+        self.runs.push(Run {
+            kills: Vec::new(),
+            ..run.clone()
+        });
         if self.runs.len() > RUNS_CAP {
             self.runs.remove(0);
         }
@@ -262,6 +293,13 @@ impl CrawlKillsModule {
         );
         if !run.take(verdict, ts) {
             return false;
+        }
+        if let (Verdict::Count(credit), true) = (verdict, run.kills.len() < KILLS_CAP) {
+            run.kills.push(Kill {
+                t: ts,
+                n: ev.str("name").unwrap_or_default().to_string(),
+                c: credit_word(credit),
+            });
         }
         // A kill in the completion's second joins the finished run's copy in `runs` too.
         if run.done_ts.is_some() && self.inside {

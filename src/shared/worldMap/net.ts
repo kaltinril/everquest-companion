@@ -8,7 +8,8 @@
 import type { ZoneEntry, ZoneEra } from '../zones'
 import { ZONES } from '../zones'
 import { oneWayExit, type ZoneGraph } from '../zoneTravel'
-import { AREA, BESIDE, DROPPED_SEAMS, OFFSHORE, POSTER, TIMOROUS_DOCKS, TIMOROUS_KEEP } from './data'
+import { AREA, BESIDE, OFFSHORE, POSTER } from './data'
+import { seamRule as fixRule } from '../seamFixes'
 import type { ZoneType } from './filters'
 import { zoneMark } from './layout'
 
@@ -71,14 +72,12 @@ function kindOf(kind: string): LinkKind {
   return kind === 'walk' ? 'w' : kind === 'translocator' ? 'd' : 'p'
 }
 
-/** The packs' seams that are no zone line in EQ Legends (data.ts TIMOROUS_KEEP, DROPPED_SEAMS), or the
- *  kind a kept Timorous dock takes; null keeps the seam as stated. */
+/** The packs' seams that are no zone line in EQ Legends (shared/seamFixes.ts: Timorous Deep's old boat
+ *  stops, Veeshan's Peak's click-out), or the kind a kept Timorous dock takes; null keeps the seam as stated.
+ *  main/zoneGraph.ts applies the same table before the graph reaches here; this keeps a raw graph honest too. */
 function seamRule(a: string, b: string): 'drop' | LinkKind | null {
-  if (DROPPED_SEAMS.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return 'drop'
-  const other = a === 'timorous' ? b : b === 'timorous' ? a : null
-  if (other === null) return null
-  if (!TIMOROUS_KEEP.has(other)) return 'drop'
-  return TIMOROUS_DOCKS.has(other) ? 'd' : null
+  const rule = fixRule(a, b)
+  return rule === null || rule === 'drop' ? rule : kindOf(rule)
 }
 
 function zonesOf(inEra: (e: ZoneEntry) => boolean): WorldZone[] {

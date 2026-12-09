@@ -53,6 +53,11 @@ export function activeCharacterRef(): CharacterRef | null {
   return active
 }
 
+/** The attached character (with its alias group), re-rendering on every switch. */
+export function useActiveCharacter(): CharacterRef | null {
+  return useSyncExternalStore(subscribe, activeCharacterRef)
+}
+
 /** `c` with the attached character's alias group when `c` is one of its names (`withActiveGroup`). */
 export function useAliasAware<T extends { name: string; server: string }>(c: T | null | undefined): (T & AliasAware) | null {
   const ref = useSyncExternalStore(subscribe, activeCharacterRef)
