@@ -5,7 +5,6 @@
 
 import type { ClassAbbr } from '../classCombo'
 import { PET_FAMILIES, measuredDualWield, ownTierNeeds, petBaseHit, petCleave, petDualWield, petLevelOf, petRankOf, petTierAt, type MeasuredDualWield, type PetFamily, type PetTier } from './petFacts'
-import { eraNow } from '../eraScope'
 
 /** Does the pet dual wield yet at its level: from the Pet Guide's start levels, "unknown" where it says "?". */
 export type DualsYet = 'yes' | 'no' | 'unknown'
@@ -51,7 +50,7 @@ function dualsYet(family: PetFamily, tier: PetTier, petLevel: number): DualsYet 
 
 export function petFactRows({ mine, level, rank, rankOf, measuredDw = false }: PetFactInput): PetFactRow[] {
   return PET_FAMILIES.map((family) => {
-    const tier = petTierAt(family, level, ownTierNeeds(rankOf, eraNow()))
+    const tier = petTierAt(family, level, ownTierNeeds(rankOf))
     const seen = rankOf(tier.spell)
     const petLevel = petLevelOf(tier, rank, level)
     const dwSeen = measuredDualWield(family, tier, rank)

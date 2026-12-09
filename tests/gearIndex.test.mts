@@ -26,7 +26,7 @@
 // block, phase 0's own API — for every equippable item in the corpus at four states, and demands
 // the vector agree on every key it carries. It is the reason the row shape is allowed to exist.
 
-import { test } from 'node:test'
+import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import itemsJson from '../src/main/data/items.json'
 import { itemKey, type ItemDbEntry, type ItemDbFile } from '../src/main/itemsDb'
@@ -63,6 +63,13 @@ import type { ItemStatBlock } from '../src/shared/itemStats'
 import { eraChip, eraHides } from '../src/renderer/src/features/planner/plannerData'
 import { eraBadge } from '../src/shared/planner/era'
 import { assertCorpusFloor } from './corpusFloor.mts'
+import { setExpansionPrefs as setKunarkScope } from '../src/shared/eraScope'
+
+// KUNARK_UNTICKED_SCOPE: these era rules are asked with Kunark unticked in Preferences > Expansions, the
+// classic scope (the date flag came out on 2026-12-08, so the default is Kunark). The hooks make the unit
+// runner give this file its own process.
+before(() => setKunarkScope({ excluded: ['kunark'] }))
+after(() => setKunarkScope({ excluded: [] }))
 
 const file = itemsJson as unknown as ItemDbFile
 const index = buildGearIndex(file)

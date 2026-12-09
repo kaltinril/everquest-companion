@@ -29,7 +29,7 @@
 //
 // Run: `npm test`.
 
-import test from 'node:test'
+import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { applySpellEra, spellBannerOutOfEra } from '../src/main/data/spellEra.ts'
 import { loadSpellDb } from '../src/main/data/spellDb.ts'
@@ -44,6 +44,13 @@ import type { SpellDbFile, SpellEntry } from '../src/shared/types.ts'
 import pageEraJson from '../src/main/data/pageEra.json' with { type: 'json' }
 import spellsJson from '../src/main/data/spells.json' with { type: 'json' }
 import { assertCorpusFloor } from './corpusFloor.mts'
+import { setExpansionPrefs as setKunarkScope } from '../src/shared/eraScope'
+
+// KUNARK_UNTICKED_SCOPE: these era rules are asked with Kunark unticked in Preferences > Expansions, the
+// classic scope (the date flag came out on 2026-12-08, so the default is Kunark). The hooks make the unit
+// runner give this file its own process.
+before(() => setKunarkScope({ excluded: ['kunark'] }))
+after(() => setKunarkScope({ excluded: [] }))
 
 const SIDECAR = pageEraJson as PageEraFile
 const RAW: SpellEntry[] = (spellsJson as SpellDbFile).spells

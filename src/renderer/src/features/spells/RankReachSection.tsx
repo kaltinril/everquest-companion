@@ -11,7 +11,6 @@ import { type JSX, useMemo } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
-import { eraNow } from '@shared/eraScope'
 import type { LevelUnlockData } from '@shared/levelUnlocks'
 import type { ObservedSpellRanksSnap } from '@shared/spellRanks'
 import { rankReach, type RankReach } from '@shared/spellRankReach'
@@ -84,7 +83,7 @@ export function RankReachSection({
   const met = useMetVersion()
   const rows = useMemo(() => {
     void met
-    return rankReach({ data, ranks, classes, charLevel, now: eraNow() })
+    return rankReach({ data, ranks, classes, charLevel })
   }, [data, ranks, classes, charLevel, met])
   if (rows.length === 0 || charLevel === null) return null
   return (

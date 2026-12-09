@@ -20,13 +20,9 @@
 // the player has it is not decided here: the suggestion marks a gem "not seen in your spellbook" the way it
 // marks every other gem (`knownSpells`, from the real evidence, not this raised map).
 //
-// BEFORE LAUNCH NOTHING CHANGES: `rankReach` answers empty (its window is `spellRankLevelDrop`, the one
-// pre-Kunark branch), so the inputs come back as they went in.
-//
 // Pure, relative imports: the renderer and the node test runner load it.
 
 import type { ClassAbbr } from './classCombo'
-import { eraNow } from './eraScope'
 import type { LevelUnlockData } from './levelUnlocks'
 import { rankReach } from './spellRankReach'
 import { rankLoweredPairs } from './spellRankLevel'
@@ -52,27 +48,26 @@ export interface MoteDownInputs {
   needs: ReadonlyMap<string, MoteDownNeed>
 }
 
-/** One character's question: the dataset, the ranks the log saw, the loadout, the level, the clock. */
+/** One character's question: the dataset, the ranks the log saw, the loadout, the level. */
 export interface MoteDownQuery {
   data: LevelUnlockData
   ranks: ObservedSpellRanksSnap | null
   classes: readonly ClassAbbr[]
   level: number
-  now: Date
 }
 
 /**
  * The suggestion's inputs with every spell above `level` that an upgrade within today's cap makes usable
- * now treated as upgraded to that rank. The inputs themselves when there is none (before launch too).
+ * now treated as upgraded to that rank. The inputs themselves when there is none.
  */
-export function moteDownInputs({ data, ranks, classes, level, now }: MoteDownQuery): MoteDownInputs {
+export function moteDownInputs({ data, ranks, classes, level }: MoteDownQuery): MoteDownInputs {
   const own = ranks === null ? null : normalizeObservedRanks(ranks)
-  const rows = rankReach({ data, ranks: own, classes, charLevel: level, now }).filter((r) => r.kind === 'spell')
+  const rows = rankReach({ data, ranks: own, classes, charLevel: level }).filter((r) => r.kind === 'spell')
   if (rows.length === 0) return { data, ranks, needs: new Map() }
   const needs = new Map(rows.map((r) => [r.name, { rank: r.castNowRank, level: r.steps.at(-1)?.level ?? level, motes: r.castNowMotes }] as const))
   const spells = data.spells.map((s) => {
     const need = needs.get(s.name)
-    return need === undefined ? s : { ...s, at: [...rankLoweredPairs(s.at, need.rank, now)] }
+    return need === undefined ? s : { ...s, at: [...rankLoweredPairs(s.at, need.rank)] }
   })
   const raised: ObservedSpellRanksSnap = { ...(own ?? {}) }
   for (const [name, need] of needs) {
@@ -84,18 +79,17 @@ export function moteDownInputs({ data, ranks, classes, level, now }: MoteDownQue
 }
 
 /**
- * The inputs for a suggestion asked with or without the box (`moteDown`, clock `now`, default
- * `eraNow()`): off, the dataset and ranks as given and no needs.
+ * The inputs for a suggestion asked with or without the box (`moteDown`): off, the dataset and ranks as given and no needs.
  */
 export function moteDownFor(
   data: LevelUnlockData,
   classes: readonly ClassAbbr[],
   level: number,
-  q: { moteDown?: boolean; now?: Date; ranks?: ObservedSpellRanksSnap | null }
+  q: { moteDown?: boolean; ranks?: ObservedSpellRanksSnap | null }
 ): MoteDownInputs {
   const ranks = q.ranks ?? null
   if (q.moteDown !== true) return { data, ranks, needs: new Map() }
-  return moteDownInputs({ data, ranks, classes, level, now: q.now ?? eraNow() })
+  return moteDownInputs({ data, ranks, classes, level })
 }
 
 /** A gem the box let in, as the solvers named it: the needed rank is not a rank the log saw. */

@@ -13,7 +13,7 @@
 import { useMemo } from 'react'
 import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
-import { eraNow, levelCapNow } from '@shared/eraScope'
+import { levelCapNow } from '@shared/eraScope'
 import type { LevelUnlockData } from '@shared/levelUnlocks'
 import type { SpellSetFiles } from '@shared/spellSetsFile'
 import { moteDownInputs } from '@shared/spellMoteDown'
@@ -81,7 +81,7 @@ export function useSpellSetSuggestInputs(classes: readonly ClassAbbr[], stacking
   const known = useMemo(() => knownSpells({ log: logSets, ranks, files, me }), [logSets, ranks, files, me])
   const names = useMemo(() => {
     if (!stacking) return []
-    const spells = moteDown ? moteDownInputs({ data, ranks, classes, level, now: eraNow() }).data.spells : data.spells
+    const spells = moteDown ? moteDownInputs({ data, ranks, classes, level }).data.spells : data.spells
     return suggestStackNames(spells, classes, level, party)
   }, [stacking, moteDown, data, ranks, classes, level, party])
   const views = useLoadoutViews(names)

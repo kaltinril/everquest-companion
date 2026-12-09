@@ -11,7 +11,6 @@ import { conversionsFor, deriveChips, type TierModel } from '../src/shared/plann
 import { CAPPED_ATTRIBUTES, defaultBisPrefs, LEGENDS_STAT_CAP, activeSetup, tankResistTargets, withCaps, clampLevel, typedLevel, sanitizeBisPrefs, matchesSaved, sanitizeSaved, withCleared, withLoadedBoard, withPasted, withSavedBoard, withSplit } from '../src/renderer/src/features/gear/bisPrefs'
 import { budgetText, chipHint, chipValueText, compareRows, hasteNote, loadoutTotals, ownedCopies, sourceText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
 import { levelCapNow } from '../src/shared/eraScope'
-import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import { sortValue } from '../src/renderer/src/features/gear/gearFilter'
 import type { GearOwnershipMap } from '../src/renderer/src/features/gear/gearOwnership'
 
@@ -37,28 +36,23 @@ test('stored prefs: anything odd reads as its default; a board must name every c
   assert.equal(p.era, false)
   assert.equal(p.owned, true)
   assert.equal(sanitizeBisPrefs({ step: 3 }).step, 4)
-  assert.equal(clampLevel(Number.NaN), 50)
-  assert.equal(defaultBisPrefs().level, 50, 'characters are level 50 at most (owner, 2026-11-25)')
-  assert.equal(clampLevel(60, new Date(KUNARK_LAUNCH.getTime() - 1000)), 50, 'a stored 60 comes down to 50 before Kunark')
-  assert.equal(clampLevel(60, KUNARK_LAUNCH), 55, 'and to 55 from its launch instant')
-  assert.equal(clampLevel(53, KUNARK_LAUNCH), 53)
+  assert.equal(clampLevel(Number.NaN), 55, 'no number reads as the cap')
+  assert.equal(defaultBisPrefs().level, 55, 'a new board is at the cap: 55 (Rulers of Kunark)')
+  assert.equal(clampLevel(60), 55, 'a stored 60 comes down to 55')
+  assert.equal(clampLevel(53), 53)
   assert.equal(sanitizeBisPrefs({ level: 60 }).level, levelCapNow(), 'clamped on load')
-  assert.equal(defaultBisPrefs(new Date(KUNARK_LAUNCH.getTime() - 1000)).level, 50, 'a new board is at the cap: 50 before Kunark')
-  assert.equal(defaultBisPrefs(KUNARK_LAUNCH).level, 55, 'and 55 from its launch instant')
-  assert.equal(clampLevel(Number.NaN, KUNARK_LAUNCH), 55, 'no number reads as the cap that day')
 })
 
 test('the Level box: emptied to retype, it keeps the stored level instead of putting 1 under the typing (audit 2026-11-27 gear-4)', () => {
-  const before = new Date(2026, 11, 7)
   // What the box stores as the player clears 50 and types 4, then 5.
   let level = 50
-  for (const text of ['5', '', '4', '45']) level = typedLevel(text, before) ?? level
+  for (const text of ['5', '', '4', '45']) level = typedLevel(text) ?? level
   assert.equal(level, 45)
-  assert.equal(typedLevel('', before), undefined, 'an empty box stores nothing')
-  assert.equal(typedLevel('  ', before), undefined)
-  assert.equal(typedLevel('4', before), 4)
-  assert.equal(typedLevel('99', before), 50, 'a number past the cap still comes down to it')
-  assert.equal(typedLevel('0', before), 1)
+  assert.equal(typedLevel(''), undefined, 'an empty box stores nothing')
+  assert.equal(typedLevel('  '), undefined)
+  assert.equal(typedLevel('4'), 4)
+  assert.equal(typedLevel('99'), 55, 'a number past the cap still comes down to it')
+  assert.equal(typedLevel('0'), 1)
 })
 
 test('the board in force follows the classes until the player edits it', () => {

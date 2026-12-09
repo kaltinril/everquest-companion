@@ -78,7 +78,6 @@ test('the flip is at the launch instant: classic up to 13:59:59 UTC Dec 8, Kunar
 
 test("the auto-tick timer's next release is the launch instant, not a midnight", () => {
   // main/ipc/expansions.ts wakes at `nextReleaseAfter` (or within the hour) to record Kunark's one tick.
-  assert.equal(nextReleaseAfter(TEST_DAY), KUNARK_LAUNCH.getTime())
   assert.equal(nextReleaseAfter(DEC_7_LATE), Date.UTC(2026, 11, 8, 14, 0, 0))
   assert.equal(nextReleaseAfter(DEC_8), Infinity, 'nothing dated after Kunark')
 })
@@ -95,9 +94,10 @@ test('an unticked Kunark stays out after its date; the base game cannot be untic
   assert.equal(expansionInPlayAt('classic', DEC_9, { ticked: [], decided: ['classic' as ExpansionId] }), true)
 })
 
-test('the unit tests stand on 2026-11-28 by default: classic', () => {
-  assert.equal(TEST_DAY.getTime(), new Date(2026, 10, 28).getTime())
-  assert.equal(currentEra(), 'classic')
+test('the unit tests stand on 2026-12-09 by default: Kunark is in, ticked by default, and nothing dated is ahead', () => {
+  assert.equal(TEST_DAY.getTime(), new Date(2026, 11, 9).getTime())
+  assert.equal(currentEra(), 'kunark')
+  assert.equal(nextReleaseAfter(TEST_DAY), Infinity)
 })
 
 test('after the flip, Kunark zones, banners, mobs and quests are in era; before it they are out', () => {
@@ -348,12 +348,13 @@ test('the first stored shape migrates without losing a choice', () => {
   const nek = EXPANSIONS.find((x) => x.id === 'nektropos')
   assert.ok(nek)
   assert.equal(expansionTicked(nek, TEST_DAY, old), true)
-  assert.deepEqual(autoTickReleased(old, TEST_DAY), { ticked: ['nektropos'], decided: ['nektropos'] })
+  assert.deepEqual(autoTickReleased(old, TEST_DAY), { ticked: ['nektropos', 'kunark'], decided: ['nektropos', 'kunark'] }, 'Kunark is released too: ticked by default')
 })
 
 test('one current era label names the side content in play', () => {
-  assert.equal(currentEraLabelAt(TEST_DAY, NONE), 'Classic + Nektropos Castle')
-  assert.equal(currentEraLabelAt(TEST_DAY, { ticked: [], decided: ['nektropos'] }), 'Classic')
+  assert.equal(currentEraLabelAt(TEST_DAY, NONE), 'Rulers of Kunark + Nektropos Castle')
+  assert.equal(currentEraLabelAt(TEST_DAY, { ticked: [], decided: ['nektropos'] }), 'Rulers of Kunark')
+  assert.equal(currentEraLabelAt(TEST_DAY, { ticked: [], decided: ['nektropos', 'kunark'] }), 'Classic')
   assert.equal(currentEraLabelAt(DEC_9, NONE), 'Rulers of Kunark + Nektropos Castle')
   assert.equal(currentEraLabelAt(new Date(2026, 9, 1), NONE), 'Classic', 'before Nektropos opened')
   on(DEC_9, [], () => {

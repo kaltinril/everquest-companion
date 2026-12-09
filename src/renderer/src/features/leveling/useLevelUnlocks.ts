@@ -16,7 +16,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { heldPull } from '@shared/heldPull'
 import { EMPTY_UNLOCK_DATA, comboClassesOf, type ComboClasses, type LevelUnlockData } from '@shared/levelUnlocks'
-import { eraNow } from '@shared/eraScope'
 import { liftedUnlocks } from '@shared/spellEra'
 import { OBSERVED_SPELL_RANKS_MODULE_ID, type ObservedSpellRanksSnap } from '@shared/spellRanks'
 import { rankedUnlocks } from '@shared/spellRankLevel'
@@ -42,7 +41,7 @@ const held = heldPull<LevelUnlockData>({
  *  module's snapshot; `shared/spellRankLevel.ts`). Exported for the detector, which needs the data
  *  outside React's render. */
 export function levelUnlocks(ranks: ObservedSpellRanksSnap | null = null): Promise<LevelUnlockData> {
-  return held.get().then((d) => rankedUnlocks(liftedUnlocks(d), ranks, eraNow()))
+  return held.get().then((d) => rankedUnlocks(liftedUnlocks(d), ranks))
 }
 
 /** The dataset, or the empty one until it lands. Never null — an unloaded panel shows empty lists. */
@@ -74,7 +73,7 @@ export function useLevelUnlocks(): LevelUnlockData {
   const ranks = useModule<ObservedSpellRanksSnap>(OBSERVED_SPELL_RANKS_MODULE_ID)
   return useMemo(() => {
     void met
-    return rankedUnlocks(liftedUnlocks(data), ranks, eraNow())
+    return rankedUnlocks(liftedUnlocks(data), ranks)
   }, [data, met, ranks])
 }
 

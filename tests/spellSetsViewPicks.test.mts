@@ -22,7 +22,7 @@ test('stored picks: read back field by field; anything wrong is the default, nev
   assert.deepEqual(parseSpellSetsView('[1,2]').pane, 'lines')
   const good = { pane: 'sets', kind: 'damage', tier: 4, moteDown: true, compare: 'a.ini|3', leftOut: true, sameOpen: true, file: 'a.ini', linesOnly: true, palette: 'all' }
   assert.deepEqual(parseSpellSetsView(JSON.stringify(good)), good)
-  const bad = parseSpellSetsView(JSON.stringify({ pane: 'loadout', kind: 'nukes', tier: 11, moteDown: 'yes', compare: 3, leftOut: 'yes', sameOpen: 'yes', file: '', linesOnly: 1, palette: 'everything' }))
+  const bad = parseSpellSetsView(JSON.stringify({ pane: 'loadout', kind: 'nukes', tier: 12, moteDown: 'yes', compare: 3, leftOut: 'yes', sameOpen: 'yes', file: '', linesOnly: 1, palette: 'everything' }))
   assert.deepEqual(bad, DEFAULT_SPELL_SETS_VIEW)
   assert.equal(parseSpellSetsView(JSON.stringify({ tier: 2.5 })).tier, 0, 'a tier is a whole rank')
   assert.equal(parseSpellSetsView(JSON.stringify({ kind: 'pet' })).kind, 'pet')

@@ -24,18 +24,18 @@ import {
   type ExpansionPrefs
 } from './expansions'
 import type { Era } from './planner/era'
-import { kunarkLiveAt, maxCharacterLevel, maxItemTier, maxSpellRank } from './planner/statCaps'
+import { ITEM_TIER_CAP, LEVEL_CAP, SPELL_RANK_CAP } from './planner/statCaps'
 
 /**
  * THE DAY THE UNIT TESTS STAND ON unless they set one. Under node's test runner (it sets
- * `NODE_TEST_CONTEXT` in every test process) the default clock is fixed at 2026-11-28, the day the
- * hand-flipped constant was replaced, so the hundreds of tests written against a classic server do
- * not all turn red by themselves on 2026-12-08. A test about the flip sets its own day
+ * `NODE_TEST_CONTEXT` in every test process) the default clock is fixed at 2026-12-09, the day after
+ * Rulers of Kunark opened, so a test reads the game as it is (Kunark in era) and does not move by
+ * itself when a later release's date passes. A test about a dated release sets its own day
  * (`setEraClock`). The app (main and renderer) never has the variable, so it always reads the real
  * clock. `globalThis` rather than `process`: the renderer has no `process`. The same variable keeps
  * the wiki ledger out of tests (`scripts/sources/wikiLedger.ts`).
  */
-export const TEST_DAY = new Date(2026, 10, 28)
+export const TEST_DAY = new Date(2026, 11, 9)
 
 function defaultClock(): () => Date {
   const proc = (globalThis as { process?: { env?: Record<string, string | undefined>; versions?: Record<string, string | undefined> } }).process
@@ -101,40 +101,28 @@ export function currentEraLabel(): string {
 }
 
 /**
- * THE LEVEL CAP TODAY: 50, then 55 from Rulers of Kunark (`statCaps.ts KUNARK_LAUNCH`, Dec 8 14:00
- * UTC). Read at use time, never held in a module constant, so a running app flips at that instant; on
- * the app's clock, so the unit tests stand on `TEST_DAY` (50) unless they set a day. It follows the date,
- * not the Expansions boxes: the server's cap does not move because a player unticked Kunark.
+ * THE LEVEL CAP TODAY: 55 (`statCaps.LEVEL_CAP`, Rulers of Kunark; the date flag came out on 2026-12-08,
+ * owner: "no more feature flag around today's date"). Not the Expansions boxes: the server's cap does not
+ * move because a player unticked Kunark. A log line's own day reads `statCaps.levelCapOn`.
  */
 export function levelCapNow(): number {
-  return maxCharacterLevel(clock())
+  return LEVEL_CAP
 }
 
 /**
- * THE ITEM TIER CAP TODAY: +10, then +11 from Rulers of Kunark (`statCaps.ts maxItemTier`). Read at
- * use, on the app's clock, like `levelCapNow` (tests stand on `TEST_DAY`: +10). Merge exp still stops
- * at +10 (`itemStats.ITEM_MERGE_MAX_TIER`); the last step takes the Kunark raid item.
+ * THE ITEM TIER CAP TODAY: +11 (`statCaps.ITEM_TIER_CAP`). Merge exp still stops at +10
+ * (`itemStats.ITEM_MERGE_MAX_TIER`); the last step takes the Kunark raid item.
  */
 export function itemMaxTierNow(): number {
-  return maxItemTier(clock())
+  return ITEM_TIER_CAP
 }
 
 /**
- * THE SPELL AND DISCIPLINE RANK CAP TODAY: X, then XI from Rulers of Kunark (`statCaps.ts maxSpellRank`).
- * Read at use, on the app's clock, like `itemMaxTierNow` (tests stand on `TEST_DAY`: X). Motes still stop
- * at X (`spellUpgrade.SPELL_MOTE_MAX_RANK`); the last rank takes the Kunark raid ingredient.
+ * THE SPELL AND DISCIPLINE RANK CAP TODAY: XI (`statCaps.SPELL_RANK_CAP`). Motes still stop at X
+ * (`spellUpgrade.SPELL_MOTE_MAX_RANK`); the last rank takes the Kunark raid ingredient.
  */
 export function spellMaxRankNow(): number {
-  return maxSpellRank(clock())
-}
-
-/**
- * THE KUNARK FLAG TODAY (`statCaps.kunarkLiveAt` on the app's clock; tests stand on `TEST_DAY`, before
- * launch). The server's date, never the Expansions boxes: the 2026-12-08 patch changes the game for
- * everyone on the day.
- */
-export function kunarkLiveNow(): boolean {
-  return kunarkLiveAt(clock())
+  return SPELL_RANK_CAP
 }
 
 /** Is this release (ladder step or side content) in play today for this player? */

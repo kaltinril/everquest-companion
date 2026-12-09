@@ -98,18 +98,18 @@ test('Best visit: the fastest single visit passing the "Time in zone" pick, no f
 test('Best visit in Major Potential needs 3+ looted in the visit, or the "Potential looted" pick when higher', () => {
   const data: GuideData = {
     ...empty,
-    gold: [['Z', 50, 'G', 3.5, 0, 0]],
-    motes: [['Z', 50, 12, 'G']],
+    gold: [['Z', 55, 'G', 3.5, 0, 0]],
+    motes: [['Z', 55, 12, 'G']],
     visits: {
       levels: [],
       farm: [
-        ['Z', 50, 'G', 0.5, 0, 0, 2, 1], // 4/hr on 2 motes: under 3
-        ['Z', 50, 'G', 1, 0, 0, 4, 2], // 4/hr
-        ['Z', 50, 'G', 2, 0, 0, 6, 3] // 3/hr
+        ['Z', 55, 'G', 0.5, 0, 0, 2, 1], // 4/hr on 2 motes: under 3
+        ['Z', 55, 'G', 1, 0, 0, 4, 2], // 4/hr
+        ['Z', 55, 'G', 2, 0, 0, 6, 3] // 3/hr
       ]
     }
   }
-  const pot = (minDrops?: number) => buildGuide(data, { view: 'potential', pick: 'G', by: 5, kept: true, rateMode: 'best', minDrops }).best.get('50')
+  const pot = (minDrops?: number) => buildGuide(data, { view: 'potential', pick: 'G', by: 5, kept: true, rateMode: 'best', minDrops }).best.get('55')
   assert.deepEqual([pot()?.rate, pot()?.note?.start], [4, 2])
   assert.deepEqual([pot(5)?.rate, pot(5)?.note?.start], [3, 3]) // only the 6-mote visit has 5+
   // no visit has 10: the cell falls back to every visit pooled (12 in 3.5 h) rather than vanishing

@@ -6,7 +6,6 @@
 import type { ClassAbbr, ComboSnap } from '../classCombo'
 import type { PetGearRead, PetSpellCast } from '../characterTypes'
 import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, ownTierNeeds, petBackstab, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
-import { eraNow } from '../eraScope'
 import { effectiveSpellLevel } from '../spellRankLevel'
 import type { PetScoreContext } from './petScore'
 import type { PetWearRule } from './petPlan'
@@ -108,11 +107,11 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
       const rank = petRankOf(cast.rank)
       // The caster is at least the level the spell needs: its stated level, lowered by the cast's own
       // rank from Rulers of Kunark (`spellRankLevel.ts`).
-      const cap = level === null ? null : Math.max(level, effectiveSpellLevel(cast.tier.at, cast.rank, eraNow()))
+      const cap = level === null ? null : Math.max(level, effectiveSpellLevel(cast.tier.at, cast.rank))
       pets.push({ family, tier: cast.tier, rank, rankSeen: true, level: petLevelOf(cast.tier, rank, cap), castAt: cast.ts })
       continue
     }
-    const tier = petTierAt(family, level, ownTierNeeds(rankOf, eraNow()))
+    const tier = petTierAt(family, level, ownTierNeeds(rankOf))
     const seen = rankOf(tier.spell)
     const rank = petRankOf(seen)
     pets.push({ family, tier, rank, rankSeen: seen !== undefined, level: petLevelOf(tier, rank, level) })

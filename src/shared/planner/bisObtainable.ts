@@ -41,7 +41,7 @@
 
 import type { GearRow } from './gear'
 import { itemSourceOutOfEra, type ItemSource } from '../itemSources'
-import { maxCharacterLevel } from './statCaps'
+import { levelCapOn } from './statCaps'
 import { statedLevel } from './zoneLevels'
 
 /** The margin a new player gets: how far above the reach level a source may sit (owner: 3 to 10). */
@@ -173,7 +173,7 @@ export interface LevelHistory {
 export function highestLevelReached({ dings, reincarnations, stated }: LevelHistory): number | null {
   let top = stated ?? -Infinity
   for (const d of dings) top = Math.max(top, d.level)
-  for (const ts of reincarnations) top = Math.max(top, maxCharacterLevel(new Date(ts)))
+  for (const ts of reincarnations) top = Math.max(top, levelCapOn(ts))
   return Number.isFinite(top) ? top : null
 }
 

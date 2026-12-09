@@ -89,25 +89,25 @@ test('the state is full + fraction/2^full, and the label is ten times it', () =>
   }
 })
 
-test('a state normalizes: integer tier 0..10, fraction inside 2^full, zero at both ends', () => {
+test('a state normalizes: integer tier 0..11, fraction inside 2^full, zero at both ends', () => {
   assert.deepEqual(normalizeUpgradeState(at(-3, 5)), at(0))
-  assert.deepEqual(normalizeUpgradeState(at(99, 5)), at(10))
+  assert.deepEqual(normalizeUpgradeState(at(99, 5)), at(11))
   assert.deepEqual(normalizeUpgradeState(at(0, 7)), at(0)) // tier 0 banks nothing
   assert.deepEqual(normalizeUpgradeState(at(10, 7)), at(10)) // and neither does the cap
   assert.deepEqual(normalizeUpgradeState(at(3, 8)), at(3, 7)) // 2^3 - 1
   assert.deepEqual(normalizeUpgradeState(at(3, -2)), at(3, 0))
   assert.deepEqual(normalizeUpgradeState({ full: 2.7, fraction: 1.9 }), at(2, 1))
 
-  // 1024 reachable states: Σ 2^full for full 0..9, plus the single capped tier 10.
+  // 1025 reachable states: Σ 2^full for full 0..9, plus the whole tiers 10 and 11.
   const seen = new Set<string>()
-  for (let full = 0; full <= 10; full++) {
+  for (let full = 0; full <= 11; full++) {
     for (let fraction = 0; fraction < 2 ** full; fraction++) {
       const n = normalizeUpgradeState(at(full, fraction))
       seen.add(`${n.full}/${n.fraction}`)
     }
   }
   assert.equal(seen.size, itemUpgradeStateCount())
-  assert.equal(itemUpgradeStateCount(), 1024) // on TEST_DAY, before Kunark
+  assert.equal(itemUpgradeStateCount(), 1025)
 })
 
 test('the rounding helpers are Excel ROUND/ROUNDUP, not Math.round/Math.ceil', () => {
