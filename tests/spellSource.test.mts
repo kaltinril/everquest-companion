@@ -68,7 +68,7 @@ test('a Kunark drop page is a drop; a quest page a quest; a Related Quests headi
 
 test("the log's merchant is sold, seen by you, first; a wiki vendor the log did not see follows", () => {
   const seen = vendorRowsBySpell([SKY, HATE])
-  const src = spellSourceOf(spellObtainOf(ALTER_PLANE_HATE), seen.get('alter plane: hate'))
+  const src = spellSourceOf(spellObtainOf(ALTER_PLANE_HATE), seen.get(spellNameKey('Alter Plane: Hate')))
   assert.equal(src.kind, 'sold')
   assert.equal(src.sellers.length, 4)
   assert.deepEqual(src.sellers[0], {
@@ -168,4 +168,20 @@ test('the text to paste: the rows alone under an existing table, else the table 
     '{{SpellWhereTable|\n{{SpellWhereRow  | [[New Sebilis Expedition]] | [[Defector Jabitzu]] |  |  }}\n}}'
   )
   assert.equal(spellWhereAddText(spellSourceOf(spellObtainOf(ALTER_PLANE_HATE)), true), '')
+})
+
+test('scroll names match the catalog by rule: quote marks, vs., spaces and hyphens (the owner log\'s 27 misses down to 11)', () => {
+  const pairs: [string, string][] = [
+    ['Garrisons Mighty Mana Shock', "Garrison's Mighty Mana Shock"],
+    ['Invisibility vs. Undead', 'Invisibility versus Undead'],
+    ['Illusion: Half Elf', 'Illusion: Half-Elf'],
+    ['Illusion: Drybone', 'Illusion: Dry Bone'],
+    ['Translocate Stonebrunt', 'Translocate: Stonebrunt'],
+    ['Torbas Acid Blast', "Torbas' Acid Blast"],
+    ['Frost Spiral of Al`Kabor', "Frost Spiral of Al'Kabor"]
+  ]
+  for (const [log, wiki] of pairs) assert.equal(spellNameKey(log), spellNameKey(wiki), log)
+  // Other words are other spells: no guess.
+  assert.notEqual(spellNameKey('Reconstitute'), spellNameKey('Reconstitution'))
+  assert.notEqual(spellNameKey('Beguile Plant'), spellNameKey('Beguile Plants'))
 })
