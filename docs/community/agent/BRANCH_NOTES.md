@@ -2376,9 +2376,11 @@ Laws
   fills: the Tin Box stays a chain). One copy each when the hand-in asks for several (count words,
   "4x", a stated count), else an edge of 0 (other ways to one copy; so is "Or ...", "Alternate",
   "Hard way", optional). The held count is by name: each such step reads held only at the hand-in's
-  whole count (`sameItemNeed`, `questHeldNeed`), never on one copy. Trap: an edge of 0 is still a
-  kid, so ready waits on every way (unchanged); the remainder of a stated count goes on the LAST
-  copy step (Weapons Delivery reads loot ×1, kill ×3).
+  whole count (`sameItemNeed`, `questHeldNeed`), never on one copy. An edge of 0 beside a sibling
+  giving the same item with a count is another way (`questOtherWayKeys`): never counted for ready,
+  `missing` or a lack (coordinator 2026-12-08). Trap: a loot run's 0 edge to its kill (`chainLoose`)
+  has no such sibling and still counts. The remainder of a stated count goes to the last copy step
+  NOT worded as one copy ("the fourth", "another"; Weapons Delivery: loot ×3, kill ×1).
 - A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
   serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
 - FAVORITE = PIN (owner 2026-12-04, "make it so i can make a quest favorite"; the pin was Malkil's "keep them at
