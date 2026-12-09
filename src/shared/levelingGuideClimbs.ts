@@ -17,7 +17,7 @@ import { reincarnationClimbs, reincarnations, type ClimbStatus } from './reincar
 import { climbRankAt, memberCounts, penaltyBook, penaltyLevelsText, penaltyText, reincarnationMultiplier, type PenaltyLoadout, type PenaltyMember } from './reincarnationPenalty'
 import { AA_EFFECT_DEFS } from './aaEffectTable'
 import { levelCapOn } from './planner/statCaps'
-import { TOKEN_JOIN_MS } from './levelingGuideToken'
+import { TOKEN_JOIN_MS, tokenZoneOf } from './levelingGuideToken'
 
 const namesAfter = (prefix: string): string[] =>
   Object.keys(AA_EFFECT_DEFS)
@@ -197,12 +197,29 @@ export interface PlayerCrawls {
   held: number
   /** tokens handed over */
   tokens: number
+  /** the zones (token-list spelling) of the crawls the token task counted since the newest token handed over, in order:
+   *  the running task's progress */
+  toward: string[]
+  /** the newest token task line is a token handed over or an "already have a token" refusal: a token is held */
+  holding: boolean
 }
 
 /** A zone stay's index and name for an instant, or null outside every band. */
 function stayAt(snap: ProgressionSnap, ts: number): { i: number; zone: string } | null {
   const i = stayIndexAt(snap, ts)
   return i < 0 ? null : { i, zone: snap.zoneName[i] ?? '' }
+}
+
+/** The newest token handed over (-Infinity when none), and whether the newest token task line of any kind says a token
+ *  is held (`given` or the `held` refusal). Lines in one second keep their log order: the later one is newer. */
+function tokenTaskEdges(tokenTs: readonly number[], steps: readonly string[]): { given: number; holding: boolean } {
+  let given = -Infinity
+  let newest = -1
+  tokenTs.forEach((t, k) => {
+    if (steps[k] === 'given') given = Math.max(given, t)
+    if (newest < 0 || t >= tokenTs[newest]) newest = k
+  })
+  return { given, holding: newest >= 0 && (steps[newest] === 'given' || steps[newest] === 'held') }
 }
 
 /**
@@ -214,7 +231,7 @@ export function playerCrawls(snap: ProgressionSnap, loot: readonly LootEvent[]):
   const crawls = snap.crawlTs
   if (crawls === undefined) {
     const rows = crawlsFromLog(snap, loot)
-    return { rows, exact: false, runs: rows.reduce((a, r) => a + r[1], 0), counted: 0, held: 0, tokens: 0 }
+    return { rows, exact: false, runs: rows.reduce((a, r) => a + r[1], 0), counted: 0, held: 0, tokens: 0, toward: [], holding: false }
   }
   const tokenTs = snap.tokenTs ?? []
   const steps = snap.tokenStep ?? []
@@ -222,10 +239,15 @@ export function playerCrawls(snap: ProgressionSnap, loot: readonly LootEvent[]):
   const runs = new Map<string, [number, number]>()
   let counted = 0
   let held = 0
+  const { given, holding } = tokenTaskEdges(tokenTs, steps)
+  const toward: string[] = []
   for (const ts of crawls) {
-    if (near(ts, 'updated')) counted++
-    else if (near(ts, 'held')) held++
     const stay = stayAt(snap, ts)
+    if (near(ts, 'updated')) {
+      counted++
+      // the crawl that earns the token completes in the token's own second: it closes that task, not the next one
+      if (ts > given + TOKEN_JOIN_MS && stay !== null) toward.push(tokenZoneOf(stay.zone))
+    } else if (near(ts, 'held')) held++
     if (stay === null) continue
     const r = runs.get(stay.zone) ?? [0, 0]
     runs.set(stay.zone, [r[0] + 1, r[1] + (ts - (snap.zoneStart[stay.i] ?? ts)) / 60_000])
@@ -236,7 +258,9 @@ export function playerCrawls(snap: ProgressionSnap, loot: readonly LootEvent[]):
     runs: crawls.length,
     counted,
     held,
-    tokens: steps.filter((s) => s === 'given').length
+    tokens: steps.filter((s) => s === 'given').length,
+    toward,
+    holding
   }
 }
 

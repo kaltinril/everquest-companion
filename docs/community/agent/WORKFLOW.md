@@ -186,6 +186,10 @@ disagree, RULES.md wins; fix this file.
   - Only the affected unit test files, on Node 24: `grep -lE "<changed basenames, exported names>"
     tests/*.test.mts`, plus the tests that scan the source tree when a file is added or removed.
     Run them with `node --import tsx --test --test-concurrency=4 <files>`.
+  - At below-normal priority while the owner plays: `cmd /c start /belownormal /wait /b <node.exe> ...` with node
+    itself (`node node_modules/eslint/bin/eslint.js <files>` for eslint). Never `start /b npm ...` or `start /b npx
+    ...`: the `.cmd` shim opens `cmd /K`, which finishes the job and then waits at a prompt forever (2026-12-08, a
+    typecheck and an eslint run both hung that way until their `cmd /K` was stopped).
   - Cargo only when `bash scripts/community/engine-changed.sh` prints yes, and then only the cargo
     tests of the crates the change touches ("Cargo tests only when an engine input changed", below).
     Any change to an engine `.rs` file also runs `tests/rustFactoring.test.mts` (or `npm run
