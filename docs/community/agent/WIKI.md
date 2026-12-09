@@ -324,7 +324,8 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
   and player resells cannot be told apart; owner, 2026-10-18).
   Spells are the exception the owner asked for (2026-12-08): a scroll the log saw a merchant quote or
   sell is kept (`spellVendors`) and offered as a `{{SpellWhereRow` to add, marked "from your log, check
-  before saving" (BRANCH_NOTES "Spell sources").
+  before saving" (BRANCH_NOTES "Spell sources"); a pair with no stock evidence (seen once, no class vendor)
+  is held back as a possible player resell (`spellVendorStock.ts`, 2026-12-08).
 
 ## The caches (where each wiki text lives)
 

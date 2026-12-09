@@ -5,10 +5,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spellObtainOf, vendorRowsBySpell } from '../src/shared/spellSource'
 import { spellVendorUpdateKey, spellVendorUpdates } from '../src/shared/spellVendorUpdates'
-import type { SpellVendorRow } from '../src/shared/spellVendors'
+import type { JudgedVendorRow } from '../src/shared/spellVendors'
 import type { UnlockSpell } from '../src/shared/levelUnlocks'
 
-const row = (item: string, merchant: string, zone = 'New Sebilis Expedition'): SpellVendorRow => ({
+// Judged as stock (a class vendor, spellVendorStock.ts); the seen-once test below drops the verdict.
+const row = (item: string, merchant: string, zone = 'New Sebilis Expedition'): JudgedVendorRow => ({
   item,
   merchant,
   zone,
@@ -16,7 +17,8 @@ const row = (item: string, merchant: string, zone = 'New Sebilis Expedition'): S
   quotes: 1,
   bought: 0,
   firstAt: 1,
-  lastAt: 1
+  lastAt: 1,
+  standing: 'class vendor'
 })
 
 const HATE_PAGE = '{{SpellWhereTable|\n{{SpellWhereRowB | [[Erudin]] | [[Qualtis Weslent]] | Library (F3) | (-1108,-253) }}\n}}'

@@ -3,20 +3,25 @@
 // merchant quote or sell that the spell's wiki page does not list, grouped by merchant then spell, Kunark 51+
 // first (shared/spellVendorUpdates.ts). Each entry: the editor link ABOVE the `{{SpellWhereRow` text to paste
 // into the page's `where_to_obtain` (WIKI.md), a copy button and a Done mark that persists
-// (spellVendorDoneStore.ts). Nothing is posted. The log cannot tell a vendor's stock from a player's resell, so
-// the list says "from your log, check before saving".
+// (spellVendorDoneStore.ts). Nothing is posted. A merchant also sells back what players sold it, so a pair with
+// no evidence of standing stock (shared/spellVendorStock.ts) is left out until "Show seen-once" is on, and then
+// marked (owner, 2026-12-08: "sometimes i click on an item and don't realize it's a player sold item into the
+// vendor, so we have to be careful"); the list still says "from your log, check before saving".
 
 import { type JSX, useMemo, useState } from 'react'
 import { Box, Button, Chip, Link, Stack, Typography } from '@mui/material'
 import { wikiEditUrl } from '@shared/gapUrls'
-import { vendorRowsBySpell } from '@shared/spellSource'
 import { spellVendorUpdates, type SpellVendorGroup, type SpellVendorUpdate } from '@shared/spellVendorUpdates'
+import { judgedVendorRowsBySpell } from '@shared/spellVendorStock'
 import { copperText, SPELL_VENDORS_MODULE, type SpellVendorsSnap } from '@shared/spellVendors'
 import { useModule } from '../../lib/useModule'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { CopyButton } from '../combat/CopyButton'
 import { PAGE_EXTRAS } from './useGapsData'
 import { toggleSpellVendorDone, useSpellVendorDone } from './spellVendorDoneStore'
+
+const SEEN_ONCE_TITLE =
+  "Your log saw this merchant offer it on one visit only, and it is no known spell vendor of the spell's classes: it may be a scroll a player sold to it. Check in game before adding."
 
 const PRE = { m: 0, p: 1, flexGrow: 1, fontSize: 12, whiteSpace: 'pre-wrap', bgcolor: 'background.default', borderRadius: 1 } as const
 
@@ -29,6 +34,17 @@ function Entry({ u, done }: { u: SpellVendorUpdate; done: boolean }): JSX.Elemen
           {u.spell}
         </Typography>
         {u.kunark && <Chip size="small" label="51+" variant="outlined" sx={{ height: 18, fontSize: 10 }} />}
+        {u.seenOnce && (
+          <Chip
+            size="small"
+            label="seen once"
+            color="warning"
+            variant="outlined"
+            sx={{ height: 18, fontSize: 10 }}
+            title={SEEN_ONCE_TITLE}
+            data-testid="spell-vendor-seen-once"
+          />
+        )}
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {facts}
         </Typography>
@@ -75,15 +91,16 @@ export default function SpellVendorUpdates(): JSX.Element | null {
   const snap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
   const done = useSpellVendorDone()
   const [showDone, setShowDone] = useState(false)
+  const [showSeenOnce, setShowSeenOnce] = useState(false)
   const [shown, setShown] = useState(false)
   // The open merchant: the first until one is picked; '' when the picked one was closed.
   const [openMerchant, setOpenMerchant] = useState<string | undefined>(undefined)
   const list = useMemo(
-    () => spellVendorUpdates(data.spells, vendorRowsBySpell(Array.isArray(snap) ? snap : []), { done, showDone, wikiZone: PAGE_EXTRAS.zoneName }),
-    [data.spells, snap, done, showDone]
+    () => spellVendorUpdates(data.spells, judgedVendorRowsBySpell(snap, data.spells), { done, showDone, showSeenOnce, wikiZone: PAGE_EXTRAS.zoneName }),
+    [data.spells, snap, done, showDone, showSeenOnce]
   )
-  const { groups, total, kunark } = list
-  if (total === 0 && done.size === 0) return null
+  const { groups, total, kunark, seenOnce } = list
+  if (total === 0 && seenOnce === 0 && done.size === 0) return null
   return (
     <Box sx={{ mb: 1.5 }} data-testid="spell-vendor-updates">
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
@@ -92,6 +109,17 @@ export default function SpellVendorUpdates(): JSX.Element | null {
         </Button>
         {shown && (
           <Chip size="small" label="Show done" color={showDone ? 'primary' : 'default'} variant={showDone ? 'filled' : 'outlined'} onClick={() => setShowDone(!showDone)} />
+        )}
+        {shown && seenOnce > 0 && (
+          <Chip
+            size="small"
+            label={`Show seen-once (${String(seenOnce)})`}
+            color={showSeenOnce ? 'primary' : 'default'}
+            variant={showSeenOnce ? 'filled' : 'outlined'}
+            onClick={() => setShowSeenOnce(!showSeenOnce)}
+            title="Pairs your log saw on one visit only at a merchant that is no known spell vendor of the spell's classes: maybe a scroll a player sold to it."
+            data-testid="spell-vendor-show-seen-once"
+          />
         )}
       </Stack>
       {shown && (

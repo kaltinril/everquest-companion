@@ -1076,6 +1076,26 @@ Traps
 - Names: `spellNameKey` drops quote marks and non-alphanumerics and reads `vs.` as `versus`: 27 unmatched scroll
   names in the owner's log down to 11 (other words, `Reconstitute`; or no wiki page, `Zephyr: Karana`).
 - Not built: the place/loc cells; the price as a wiki field; a page for the 11 scrolls with no spell page.
+- Resell guard (2026-12-08, branch `spell-resell-guard-1208`; owner: "sometimes i click on an item and don't realize
+  it's a player sold item into the vendor, so we have to be careful"): `shared/spellVendorStock.ts judgeSpellVendors`
+  gives each log row a `standing` (stock evidence) or none (seen once). Evidence: first/last sight 12 h apart
+  (`LATER_VISIT_MS`; his history has no gap between 5 min and 12 h), bought twice, or a class vendor (a wiki spell
+  page of one of the spell's classes names the merchant, or the log saw it offer 3+ scrolls of that class and a
+  quarter of its biggest class); the spell page listing it is the fourth (`spellSourceOf`, `SpellSeller.standing`).
+  Seen once: never "Sold by" (`Seen once at X: may be a player resell`, warning colour), the wiki's drop/quest word
+  stands, left out of the spell page's paste text and of the Gaps list until "Show seen-once" (marked "seen once").
+  Every screen reads `judgedVendorRowsBySpell(snap, data.spells)`. No engine change.
+  - His history (archives + .bak + live log, 2026-12-08): 1,098 pairs, 1,091 on one visit (he browses a whole
+    catalogue at once and buys most); verdicts class vendor 1,076, later visit 7, bought again 1, seen once 14 (13
+    scrolls with no spell page). Gaps entries 1,033, seen once 1: Summon Dead at Elesseryl Terussar (Magician
+    vendor); his merchant page does list it, a false alarm.
+  - Checked against the cached merchant pages' `items_sold` (scripts/sources/cache/mobs): 17 of his 20 merchants
+    have one; the pairs off those pages are Kunark 51+ scrolls of the vendor's own class (launch stock the pages
+    lack). mobs.json `sells` keeps `{{:Item}}` only, not the `[[X|Spell: X]]` scroll lines; shipping those would
+    let a merchant's own page confirm a pair (not built).
+  - Not built: the merchant greeting `Have you seen the Spell: X I just got in?` (267 lines in his history, 121 on
+    quoted pairs; it names stock too, e.g. Mana Detonation at Jabitzu 8 times) as a further sighting; a quote after
+    a single purchase (needs the purchase time in the engine row).
 - The 2026-10-18 ruling (a merchant's stock is never generated from the log: resells look the same) still holds
   for item pages; for spells the owner asked for it on 2026-12-08, and every log row is marked "seen by you".
 

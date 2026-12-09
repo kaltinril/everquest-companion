@@ -14,7 +14,7 @@ import {
   spellWhereRowText,
   vendorRowsBySpell
 } from '../src/shared/spellSource'
-import { copperText, mergeSpellVendors, scrollSpellName, type SpellVendorRow } from '../src/shared/spellVendors'
+import { copperText, mergeSpellVendors, scrollSpellName, type JudgedVendorRow, type SpellVendorRow } from '../src/shared/spellVendors'
 import { hasMergeRule } from '../src/shared/logArchive/mergeRules'
 import { CAPTURED_MODULES } from '../src/shared/logArchive/modules'
 import { spellbookCorpus, spellbookRowsOf } from '../src/shared/spellbook'
@@ -43,6 +43,9 @@ const SKY: SpellVendorRow = {
   lastAt: 10_000
 }
 const HATE: SpellVendorRow = { ...SKY, item: 'Spell: Alter Plane: Hate', copper: 36_258, quotes: 0, bought: 1, firstAt: 20_000, lastAt: 20_000 }
+// Jabitzu is the wiki's Wizard spell vendor of New Sebilis (Wizard class page), so both rows judge as stock
+// (spellVendorStock.ts); a row with no verdict is seen once.
+const stock = (r: SpellVendorRow): JudgedVendorRow => ({ ...r, standing: 'class vendor' })
 
 test('the vendor rows of a spell page are read by their link titles', () => {
   const o = spellObtainOf(ALTER_PLANE_HATE)
@@ -67,7 +70,7 @@ test('a Kunark drop page is a drop; a quest page a quest; a Related Quests headi
 })
 
 test("the log's merchant is sold, seen by you, first; a wiki vendor the log did not see follows", () => {
-  const seen = vendorRowsBySpell([SKY, HATE])
+  const seen = vendorRowsBySpell([stock(SKY), stock(HATE)])
   const src = spellSourceOf(spellObtainOf(ALTER_PLANE_HATE), seen.get(spellNameKey('Alter Plane: Hate')))
   assert.equal(src.kind, 'sold')
   assert.equal(src.sellers.length, 4)
@@ -77,7 +80,9 @@ test("the log's merchant is sold, seen by you, first; a wiki vendor the log did 
     copper: 36_258,
     seen: true,
     onWiki: false,
-    lastAt: 20_000
+    lastAt: 20_000,
+    standing: true,
+    evidence: 'class vendor'
   })
   assert.equal(spellSourceText(src), 'Sold by Defector Jabitzu (New Sebilis Expedition), 36p 2g 5s 8c (seen by you) +3 more')
   assert.deepEqual(
@@ -89,7 +94,7 @@ test("the log's merchant is sold, seen by you, first; a wiki vendor the log did 
 test('drop only needs the wiki to say it drops and no vendor anywhere; a log vendor makes it sold', () => {
   const drop = spellObtainOf('* Kunark Level 50+ Mob Drop')
   assert.equal(spellSourceText(spellSourceOf(drop)), 'Drop only')
-  assert.equal(spellSourceOf(drop, [SKY]).kind, 'sold')
+  assert.equal(spellSourceOf(drop, [stock(SKY)]).kind, 'sold')
   assert.equal(spellSourceText(spellSourceOf(undefined)), 'Unknown')
   assert.equal(spellSourceText(spellSourceOf({ quest: true })), 'Quest')
 })
@@ -139,7 +144,7 @@ test('the Spellbook carries the source per row and the Sold / Drop only filter n
     { name: 'Alter Plane: Sky', at: [{ cls: 'WIZ', level: 46 }], obtain: { drop: true } },
     { name: 'Fizzle', at: [{ cls: 'WIZ', level: 1 }] }
   ] as UnlockSpell[]
-  const corpus = spellbookCorpus(spells, 0, undefined, vendorRowsBySpell([SKY]))
+  const corpus = spellbookCorpus(spells, 0, undefined, vendorRowsBySpell([stock(SKY)]))
   const kinds = Object.fromEntries(spellbookRowsOf(corpus, { sort: 'name' }).map((r) => [r.name, r.source.kind]))
   assert.deepEqual(kinds, { 'Alter Plane: Hate': 'sold', 'Alter Plane: Sky': 'sold', Fizzle: 'unknown', 'Ice Comet': 'drop' })
   assert.deepEqual(
@@ -160,9 +165,9 @@ test("the log's backtick reads as the wiki's apostrophe (Fire Spiral of Al`Kabor
 })
 
 test('the text to paste: the rows alone under an existing table, else the table around them; nothing when nothing is missing', () => {
-  const onPage = spellSourceOf(spellObtainOf(ALTER_PLANE_HATE), [HATE])
+  const onPage = spellSourceOf(spellObtainOf(ALTER_PLANE_HATE), [stock(HATE)])
   assert.equal(spellWhereAddText(onPage, true), '{{SpellWhereRow  | [[New Sebilis Expedition]] | [[Defector Jabitzu]] |  |  }}')
-  const dropPage = spellSourceOf({ drop: true }, [SKY])
+  const dropPage = spellSourceOf({ drop: true }, [stock(SKY)])
   assert.equal(
     spellWhereAddText(dropPage, false),
     '{{SpellWhereTable|\n{{SpellWhereRow  | [[New Sebilis Expedition]] | [[Defector Jabitzu]] |  |  }}\n}}'

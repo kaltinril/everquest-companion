@@ -32,6 +32,20 @@ export interface SpellVendorRow {
 /** The `spellVendors` module's published state, first sight first. */
 export type SpellVendorsSnap = SpellVendorRow[]
 
+/**
+ * Why a row counts as the merchant's standing stock, not a player's resell (owner, 2026-12-08: "sometimes i
+ * click on an item and don't realize it's a player sold item into the vendor, so we have to be careful";
+ * `spellVendorStock.ts judgeSpellVendors`): seen again on a later visit, bought twice, or the merchant is a
+ * known spell vendor of one of the spell's classes. The wiki's own spell page listing the merchant is the
+ * fourth reason, read where the page is (`spellSource.ts spellSourceOf`).
+ */
+export type StockEvidence = 'later visit' | 'bought again' | 'class vendor'
+
+/** A log row with its stock verdict; no `standing` = seen once, may be a player's resell. */
+export interface JudgedVendorRow extends SpellVendorRow {
+  standing?: StockEvidence
+}
+
 function isRow(x: unknown): x is SpellVendorRow {
   if (x === null || typeof x !== 'object') return false
   const r = x as Record<string, unknown>
