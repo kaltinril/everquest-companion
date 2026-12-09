@@ -243,3 +243,29 @@ fn a_rebirth_clears_it_all() {
     f.ev(json!({ "kind": "epoch", "ts": 40_000 }));
     assert_eq!(f.state(), json!({ "live": null, "runs": [] }));
 }
+
+/// The live run lists each counted kill (time, name, credit) for the 100% mark; the copy in `runs`
+/// does not, and an NPC pet is never listed.
+#[test]
+fn the_live_run_lists_its_counted_kills() {
+    let mut f = Feed::new();
+    f.create(2_000, "Kedge Keep", 1);
+    f.zone(20_000, "Kedge Keep");
+    f.mine(21_000, "a seahorse");
+    f.by(22_000, "Phinigel Autropos", "Malkil");
+    f.by(23_000, "a seahorse pet", "Primitive");
+    f.done(24_000);
+    f.mine(24_000, "a shark");
+    f.mine(25_000, "a late shark");
+    let live = f.live();
+    assert_eq!(
+        live["kills"],
+        json!([
+            { "t": 21_000, "n": "a seahorse", "c": "you" },
+            { "t": 22_000, "n": "Phinigel Autropos", "c": "group" },
+            { "t": 24_000, "n": "a shark", "c": "you" }
+        ])
+    );
+    assert_eq!(f.state()["runs"][0]["count"], 3);
+    assert!(f.state()["runs"][0].get("kills").is_none());
+}

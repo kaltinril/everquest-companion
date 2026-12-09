@@ -26,7 +26,8 @@ import {
   scalePrimary,
   scaleRange,
   scaleWeight,
-  statsState,
+  normalizeUpgradeState,
+  syntheticVoidSave,
   upgradeStatClass,
   type ItemUpgradeState
 } from '../itemUpgrade'
@@ -81,8 +82,8 @@ export function scaleGearStats(
   state: ItemUpgradeState,
   voidSynth = false
 ): GearStats {
-  // The stat maths' state: a +11 reads +10 (`statsState`), so the SV VOID below says 10, not 11.
-  const s = statsState(state)
+  // Each rule takes a +11 apart itself (itemUpgrade.ts `isPlus11`): the settled stats move on, the rest read +10.
+  const s = normalizeUpgradeState(state)
   const out: GearStats = {}
   // Iterated over the CLOSED key list rather than the object's own keys, so a scaled vector always
   // draws its columns in table order regardless of what order the corpus stated them in.
@@ -91,7 +92,7 @@ export function scaleGearStats(
     if (base === undefined) continue
     out[key] = scaleGearStat(key, base, s)
   }
-  if (voidSynth && s.full > 0) out.SV_VOID = s.full
+  if (voidSynth && s.full > 0) out.SV_VOID = syntheticVoidSave(s)
   return out
 }
 

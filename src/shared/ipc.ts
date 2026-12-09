@@ -1099,6 +1099,12 @@ export const IPC = {
   // renderer -> main: store a layout. Returns what was stored, normalized.
   overviewLayoutSet: 'overviewLayout:set',
 
+  // ---- the Dungeon Crawl 100% marks (shared/crawlMark.ts, main/ipc/crawlMarks.ts) -----------
+  // renderer -> main: the kept marks, newest first. Returns CrawlMark[].
+  crawlMarksGet: 'crawlMarks:get',
+  // renderer -> main: keep one mark. Returns the marks after.
+  crawlMarksPut: 'crawlMarks:put',
+
   // ---- dev restart (JOS-61, JOS-63 — src/main/devRestart.ts) ----------------------------
   //
   // renderer -> main: restart the app. Hand-testing startup performance means restarting it

@@ -20,6 +20,15 @@ export const CRAWL_KILLS_MODULE = 'crawlKills'
 /** How the log showed the instance (`crawl_kills.rs`). */
 export type CrawlEvidence = 'created' | 'invited' | 'group' | 'completion'
 
+/** One counted kill of the live run (`crawl_kills.rs Kill`): for the 100% mark, shared/crawlMark.ts. */
+export interface CrawlKill {
+  t: number
+  /** The slain name as printed. */
+  n: string
+  /** you, pet, group, guards or other. */
+  c: string
+}
+
 /** One instance's count, as the engine publishes it. */
 export interface CrawlRun {
   /** The zone line as printed: zone and tier (`New Sebilis Expedition 4 (Refined)`). */
@@ -39,6 +48,8 @@ export interface CrawlRun {
   other: number
   /** NPC pets slain by a friend: never counted. */
   petsExcluded: number
+  /** Each counted kill, on the live run only (the copies in `runs` drop it). */
+  kills?: CrawlKill[]
 }
 
 /** The newest run, and whether you stand in its instance now. */

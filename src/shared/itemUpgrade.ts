@@ -32,10 +32,31 @@
 // there are exactly 1024 reachable states: Σ(2^full for full 0..9) + 1. It is a COUNT, not a
 // bitmask: a state is stored as `{full, fraction}`, so Kunark's +11 adds one state (1025) and
 // leaves every stored state as it was. +11 banks nothing either: it is bought with the Kunark
-// raid item, not merge exp. ITS STATS ARE NOT EXTRAPOLATED: every stat rule below reads
-// `statsState`, which holds a +11 at +10 (`itemStats.ITEM_STATS_KNOWN_MAX_TIER`) until a real +11
-// item window is read (owner, 2026-11-29: "i have no idea what level 11 gear will be"; plan item 9).
-// The STATE stays +11 (`normalizeUpgradeState`, the slider, the tier row); only the maths stops at +10.
+// raid item (a Void Fragment of the Beyond), not merge exp. ITS STATS ARE NOT EXTRAPOLATED from +1..+10
+// (owner, 2026-11-29: "i have no idea what level 11 gear will be"; plan item 9): every stat rule reads
+// `statsState`, which holds a +11 at +10 (`itemStats.ITEM_STATS_KNOWN_MAX_TIER`), EXCEPT the stats two real
+// +11 windows settle (see +11 BELOW). The STATE stays +11 (`normalizeUpgradeState`, the slider, the tier row).
+//
+// ============================================================================
+// +11 (RULERS OF KUNARK), READ OFF TWO +11 WINDOWS, 2026-12-08
+// ============================================================================
+// Every +11 item carries an Amplification Exaltation of itself (the 12-08 notes: +11 "generates" it), so the
+// window's white numbers ARE the +11 item's; the amplification's heroic stats show apart, in yellow.
+//   Bo Staff of Trorsmang +11, the owner's screenshot of 2026-12-08 (with its +0 and +1 windows): Base Dmg
+//     42 -> 96, STR/STA 10 -> 21 (+2 yellow), SV Void 13, Accuracy +27.5%, Weight 5.0 -> 0.1.
+//   Thornstinger +11 (a real window, someone else's item, 2026-12-08): DMG 12 -> 27, HP 50 -> 115, STR/AGI/DEX
+//     5 -> 16 (+1 yellow), SV Void 13, Accuracy +27.5%, Weight 2.0 -> 0.1, Backstab 12 -> 20.
+// What they settle (`isPlus11`):
+//   DMG and a primary stat over ten take the +10 rule at LEVEL 13 (`PLUS11_CURVE_LEVEL`): DMG needs a level
+//     in [12.857, 13.095) on the staff and [12.5, 13.333) on the dagger, HP [13, 13.2); 13 is the one whole
+//     level, and the same 13 gives the synthetic SV Void (13 on both). Flat "+12 over +10" fits the staff and
+//     misses the dagger (36).
+//   A primary stat of ten or less is base + 11 (5 -> 16, 10 -> 21); Accuracy is 2.5 x 11 = 27.5%.
+//   Weight: 0.1 from a base of 5.0 or less (every ceiled rule that reads 0.1 from 5.0 does). A heavier base is
+//     NOT settled (the +10 curve run on reads 1% of base, 0.2 from 15.0; a fixed 0.1 reads 0.1): held at +10.
+// Still held at +10: Backstab (the dagger's 20 needs a level in [13.33, 15), not 13), Range, the regens,
+// Haste, a STATED SV Void (both windows' Void is the synthetic one), Weight over 5.0, and the window's percent
+// label (`upgradePercent`; a +11 window shows no tier bar).
 //
 // ============================================================================
 // THE ROUNDING (load-bearing — the fixtures fail on any other spelling)
@@ -76,6 +97,20 @@ import type { ItemStat, ItemStatBlock } from './itemStats'
 import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 
+/** Is this state +11 (past `ITEM_STATS_KNOWN_MAX_TIER`), where only the stats the +11 windows settle move on? */
+export function isPlus11(state: ItemUpgradeState): boolean {
+  return normalizeUpgradeState(state).full > ITEM_STATS_KNOWN_MAX_TIER
+}
+
+/** The level a +11 gives the +10 rule for DMG, a primary stat over ten and the synthetic SV Void (+11 above). */
+const PLUS11_CURVE_LEVEL = 13
+
+/** What a primary stat of ten or less gains at +11, and the tiers Accuracy counts at +11 (+11 above). */
+const PLUS11_SMALL_STEP = 11
+
+/** The heaviest base the +11 windows settle the Weight of (+11 above): 0.1 at +11, from 5.0 (Bo Staff) and 2.0. */
+const PLUS11_WEIGHT_SETTLED_MAX = 5.0
+
 // ---- state ---------------------------------------------------------------------
 
 /** The in-game `Tier N   x / y` row: `full` = N, `fraction` = x (and y is always 2^full). */
@@ -109,7 +144,8 @@ export function normalizeUpgradeState(state: ItemUpgradeState, cap: number = ite
 /**
  * The state the STAT MATHS reads: the normalized state, with a tier past the last one whose stats are
  * known (+11 from Kunark) held at +10 (`ITEM_STATS_KNOWN_MAX_TIER`), where no exp is banked. Every
- * scaling rule below reads this, never the raw tier, so nothing extrapolates to +11.
+ * scaling rule below reads this, so nothing extrapolates to +11; only the stats the +11 windows settle
+ * read `isPlus11` first (+11 in the header).
  */
 export function statsState(state: ItemUpgradeState): ItemUpgradeState {
   const s = normalizeUpgradeState(state)
@@ -256,8 +292,9 @@ export function scalePrimary(base: number, state: ItemUpgradeState): number {
   if (base === 0) return 0
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
-  if (base <= 10) return base + s.full
-  const level = mergeCurveLevel(s)
+  const plus11 = isPlus11(state)
+  if (base <= 10) return base + (plus11 ? PLUS11_SMALL_STEP : s.full)
+  const level = plus11 ? PLUS11_CURVE_LEVEL : mergeCurveLevel(s)
   return Math.floor(base + (base * level) / 10)
 }
 
@@ -286,7 +323,7 @@ export function otherReading(key: string, base: number, state: ItemUpgradeState)
 export function scaleDamage(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
   const s = statsState(state)
-  const level = mergeCurveLevel(s)
+  const level = isPlus11(state) ? PLUS11_CURVE_LEVEL : mergeCurveLevel(s)
   return base + Math.floor((base * level) / 10)
 }
 
@@ -328,12 +365,13 @@ export function scaleBackstab(base: number, state: ItemUpgradeState): number {
  * at +0. READ OFF THE GAME (owner, 2026-10-24); the slider has no Accuracy at all. Two weapons with
  * none at +0 (Torturer's Signature, Remnant of the Betrayer) gain it: +2.5% a tier, 25% at +10, and
  * on the weight curve between tiers (tier 1 + 1/2 reads 3.9%, `2.5 * log2(3)` = 3.96; a straight
- * line would read 3.75). Non-weapons are not measured and gain nothing here.
+ * line would read 3.75). Non-weapons are not measured and gain nothing here. At +11, 27.5% (+11 above).
  */
 export function weaponAccuracy(state: ItemUpgradeState): number {
   const s = statsState(state)
   if (s.full === 0) return 0
-  return Math.floor(ACCURACY_PER_TIER * 10 * Math.log2(totalProgression(s)) + 1e-9) / 10
+  const level = isPlus11(state) ? PLUS11_SMALL_STEP : Math.log2(totalProgression(s))
+  return Math.floor(ACCURACY_PER_TIER * 10 * level + 1e-9) / 10
 }
 const ACCURACY_PER_TIER = 2.5
 
@@ -347,13 +385,13 @@ export function scaleFlat(base: number, state: ItemUpgradeState): number {
  * WEIGHT: `max(0, ceilToOneDecimal(base * (1 - 0.09 * log2(totalProgression))))`.
  * The `base <= 0.1` test is an ENTRY GUARD (a feather-light item is never touched at all),
  * NOT an output clamp — the output clamps at 0. The CEILING is load-bearing: 3.0 at tier
- * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2. Kunark's +11 reads
- * +10's weight (`statsState`): the formula is not extrapolated (it would give 1% of base at +11 and go
- * negative from +12; the output clamp stays for safety).
+ * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2. At +11 a base of 5.0 or
+ * less reads 0.1 (two +11 windows); a heavier one reads +10's weight (`statsState`), not settled (+11 above).
  */
 export function scaleWeight(base: number, state: ItemUpgradeState): number {
   const s = statsState(state)
   if (s.full === 0 || base <= 0.1) return base
+  if (isPlus11(state) && base <= PLUS11_WEIGHT_SETTLED_MAX) return 0.1
   if (s.fraction === 0) {
     // Exact: base in hundredths times (100 - 9 * full) percent, ceiled to tenths.
     const hundredths = Math.round(base * 100)
@@ -391,6 +429,11 @@ export function voidTriggered(keys: Iterable<string>): boolean {
     if (VOID_TRIGGER_KEYS.has(k)) seen.add(k)
   }
   return seen.size >= VOID_TRIGGER_MIN
+}
+
+/** The synthetic SV VOID's value at `state`: the tier, and 13 at +11 (+11 above). */
+export function syntheticVoidSave(state: ItemUpgradeState): number {
+  return isPlus11(state) ? PLUS11_CURVE_LEVEL : statsState(state).full
 }
 
 /** Whether an upgraded copy of this block gains the synthetic SV VOID line. */
@@ -479,9 +522,10 @@ function withWeaponAccuracy(block: ItemStatBlock, stats: ItemStat[], state: Item
  * WEAPON gains an `Accuracy` line, both read off the game (`scaleBackstab`, `weaponAccuracy`).
  */
 export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): ItemStatBlock {
-  const s = statsState(state)
+  // Each rule takes the +11 apart itself (`isPlus11`, `statsState`), so the state goes in as it is.
+  const s = normalizeUpgradeState(state)
   const saves = block.saves.map((sv) => scaleStat(sv, s))
-  if (synthesizesVoidSave(block, s)) saves.push({ key: 'SV VOID', value: `+${s.full}` })
+  if (synthesizesVoidSave(block, s)) saves.push({ key: 'SV VOID', value: `+${String(syntheticVoidSave(s))}` })
 
   return {
     ...block,

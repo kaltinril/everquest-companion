@@ -27,7 +27,7 @@
 import type { JSX } from 'react'
 import { Box, Slider, Stack, Typography } from '@mui/material'
 import { itemMaxTierNow } from '@shared/eraScope'
-import { ITEM_MERGE_MAX_TIER, PLUS11_STATS_NOTE, statsHeldAtKnownMax } from '@shared/itemStats'
+import { ITEM_MERGE_MAX_TIER, PLUS11_HOW_TO, PLUS11_STATS_NOTE, statsHeldAtKnownMax } from '@shared/itemStats'
 import { ITEM_UPGRADE_BASE, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
 
 /** The tier ticks — every whole level up to the day's cap (+10, +11 from Kunark), read at render. */
@@ -94,7 +94,14 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
         {max > 0 && ` · ${String(state.fraction)}/${String(max + 1)}`} · {percentLabel(state)}
       </Typography>
 
-      {/* +11 (Kunark) is a real tier, but its stats are unknown: the table and the label read +10's. */}
+      {/* +11 (Kunark): how it is reached, in the app's own sourced words, beside the +11 numbers. */}
+      {statsHeldAtKnownMax(state.full) && (
+        <Typography variant="caption" noWrap title={PLUS11_HOW_TO} data-testid={`${testId}-upgrade-how-to-11`} sx={{ color: 'primary.main', fontWeight: 600, minWidth: 0 }}>
+          {PLUS11_HOW_TO}
+        </Typography>
+      )}
+
+      {/* +11 (Kunark): two +11 windows settle most stats (itemUpgrade.ts "+11"); the note names the ones still read at +10. */}
       {statsHeldAtKnownMax(state.full) && (
         <Typography variant="caption" noWrap title={PLUS11_STATS_NOTE} data-testid={`${testId}-upgrade-stats-note`} sx={{ color: 'text.secondary', minWidth: 0 }}>
           {PLUS11_STATS_NOTE}
