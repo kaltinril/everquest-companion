@@ -524,6 +524,11 @@ export const ITEM_MERGE_MAX_TIER = 10
  *  docs/community/plans/2026-12-08-patch-check.md. */
 export const RAID_ITEM_TIER_TEXT = 'needs a Void Fragment of the Beyond (Kunark raids)'
 
+/** The Simulate upgrade control's "How to reach +11" line at +11 (owner's Q45 "maybe", then players' questions,
+ *  2026-12-08). Only what the app already states: merge exp stops at +10 (`ITEM_MERGE_MAX_TIER`) and
+ *  `RAID_ITEM_TIER_TEXT`. Chat's other routes (void motes, point counts) stay out until a log or window shows them. */
+export const PLUS11_HOW_TO = `How to reach +11: merge it to +10, then Tier 11 ${RAID_ITEM_TIER_TEXT}`
+
 /** Exp needed to go from `tier` to `tier + 1` (the "x / y" denominator). null from +10: no exp buys it. */
 export function expToNextTier(tier: number): number | null {
   if (tier < 0 || tier >= ITEM_MERGE_MAX_TIER) return null
@@ -539,19 +544,19 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
 }
 
 /**
- * The highest tier whose STATS are known: +10. From Kunark an item can be +11 (the tier, the slider, the
- * meter and the +11 exaltation row all read 11), but no +11 item window has been read, so every stat
- * figure (`+N% stats`, each stat's scaling, Weight, SV VOID, Accuracy, BiS scoring) is held at the +10
- * values rather than extrapolated (owner, 2026-11-29: "i have no idea what level 11 gear will be").
- * Raise it, and write the +11 rules into `itemUpgrade.ts`, once a +11 window is read (plan item 9).
+ * The highest tier whose STATS are ALL known: +10. From Kunark an item can be +11 (the tier, the slider, the
+ * meter and the +11 exaltation row all read 11). Two +11 windows (2026-12-08) settle DMG, a primary stat,
+ * the synthetic SV VOID, Accuracy and a Weight of 5.0 or less (`itemUpgrade.ts`, "+11", `isPlus11`); every
+ * other figure (`+N% stats`, Backstab, Range, regens, Haste, a stated SV VOID, a heavier Weight) is held at
+ * +10's rather than extrapolated (owner, 2026-11-29: "i have no idea what level 11 gear will be").
  */
 export const ITEM_STATS_KNOWN_MAX_TIER = 10
 
-/** What a +11 reading says beside its stat figure, which is the +10 one (`ITEM_STATS_KNOWN_MAX_TIER`). A +11
- *  reads only from Rulers of Kunark, so the words never say "until Kunark" (was "unknown until Kunark"). */
-export const PLUS11_STATS_NOTE = '+11 stats not known yet; shown at +10'
+/** What a +11 reading says beside its stat figures: which ones are still the +10 ones (`ITEM_STATS_KNOWN_MAX_TIER`).
+ *  A +11 reads only from Rulers of Kunark, so the words never say "until Kunark" (was "unknown until Kunark"). */
+export const PLUS11_STATS_NOTE = '+11 Backstab, Range, regens, Haste, a stated SV Void and Weight over 5.0 not known yet; shown at +10'
 
-/** Is this tier past the last one whose stats are known (so its stat figures are the +10 ones)? */
+/** Is this tier past the last one whose stats are all known (so some of its stat figures are the +10 ones)? */
 export function statsHeldAtKnownMax(tier: number): boolean {
   return tier > ITEM_STATS_KNOWN_MAX_TIER
 }
@@ -562,7 +567,7 @@ export function statsHeldAtKnownMax(tier: number): boolean {
  * It is NOT the arithmetic any individual stat goes through — that is `itemUpgrade.ts`,
  * the exact port of the wiki's own ItemLevelSlider calculator, where each stat class has
  * its own branch and rounding (JOS-281). Never multiply a stat by this number. Held at +10's 100%
- * past +10 (`ITEM_STATS_KNOWN_MAX_TIER`): +11 stats are not known yet.
+ * past +10 (`ITEM_STATS_KNOWN_MAX_TIER`): a +11 window shows no tier bar or percent.
  */
 export function tierBonusPct(tier: number): number {
   return Math.max(0, Math.min(ITEM_STATS_KNOWN_MAX_TIER, tier)) * 10

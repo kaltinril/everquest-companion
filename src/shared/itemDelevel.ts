@@ -17,7 +17,7 @@
 //   THE PROOF. The +0 block is scaled forward again (`scaleStatBlock`) at the state found and must give
 //   the window's numbers back; a number that does not is left to the player too.
 
-import { otherReading, scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
+import { otherReading, scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, syntheticVoidSave, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
 import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER, PLUS11_STATS_NOTE } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 import { roundTripMisses } from './itemDelevelCheck'
@@ -186,9 +186,10 @@ export function delevel(statsblock: string, tier: number, fraction?: number): De
   // The upgrade's own SV VOID is +full exactly; a native one scales past it (itemUpgrade.ts). An SV VOID
   // of exactly the tier is the upgrade's whatever else the item states (owner, 2026-10-24: Bloodsoaked
   // Gauntlets +1, only AC HP MANA END, read SV VOID 1).
-  // A +11 window is worked back with +10's rules (`itemUpgrade.statsState`): +11 stats are not known yet.
+  // A +11 window is worked back with the forward rules at +11: the stats two +11 windows settle (itemUpgrade.ts
+  // `isPlus11`; the synthetic SV VOID is 13), the rest with +10's, and the note says which.
   const statFull = Math.min(full, ITEM_STATS_KNOWN_MAX_TIER)
-  const voidLine = new RegExp(`(^|\\s)SV VOID: \\+${String(statFull)}(?=\\s|$)`)
+  const voidLine = new RegExp(`(^|\\s)SV VOID: \\+${String(syntheticVoidSave({ full, fraction: 0 }))}(?=\\s|$)`)
   const synthetic = full > 0 && (earnsVoid(lines) || lines.some((l) => voidLine.test(l)))
   const acc = byAccuracy(lines, statesAt(tier, fraction))
   const kept = lines.map((l) => (acc.own ? l.replace(ACCURACY, '') : l)).map((l) => (synthetic ? l.replace(voidLine, '') : l).trim())

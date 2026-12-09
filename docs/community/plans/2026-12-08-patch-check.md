@@ -455,6 +455,12 @@ no code reads or advises listing items. So none of these facts has a place that 
     (32.5). No one level fits HP (13 to 13.2) and Backstab (13.33 to 15) together, so the amplification adds
     something item-specific. +11 still reads +10's numbers (`ITEM_STATS_KNOWN_MAX_TIER`). Settles it: a
     second +11 window, best an item with a stat over ten, DMG and no Backstab, beside its +10 window.
+  - Bo Staff of Trorsmang +0, +1, +11 (the owner's screenshot, 2026-12-08): +1 is the model exactly; +11 DMG 42 ->
+    96, STR/STA 10 -> 21 (+2 yellow), Void 13, Accuracy 27.5%, Weight 5.0 -> 0.1. With Thornstinger: DMG, a primary
+    over ten (level 13), a small primary (+11), synthetic Void 13, Accuracy and Weight up to 5.0 are BUILT (branch
+    `item-plus11-rules-1208`, itemUpgrade.ts "+11"). Still at +10: Backstab (settles: another +11 backstab weapon
+    with its base), Weight over 5.0 (a +11 item whose base weighs more than 5.0, best over 10.0), a stated SV Void
+    (a +11 item whose page states SV Void), Range (+11 arrows or a bow), the regens and Haste (a +11 item stating one).
 - **Q4. Dungeon crawl counts.** Only Plane of Hate is learned again from launch (the one crawl the notes
   say changed). The notes also say each zone now sets its own percentage. Keep the other crawls' learned
   counts until a post-launch run shows a different one, or relearn every crawl from launch ("? (learning)"
