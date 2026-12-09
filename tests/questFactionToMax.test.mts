@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ordinal, questFactionToMax, questLoggedHits, questToMaxSides, toMaxCostWords, toMaxHeadline, toMaxOnTheWay, toMaxPerNote, type ToMaxInput } from '../src/shared/quests/questFactionToMax'
+import { ordinal, questFactionToMax, questLoggedHits, questToMaxSides, toMaxCostWords, toMaxDryLine, toMaxDryNote, toMaxHeadline, toMaxOnTheWay, toMaxPerNote, type ToMaxInput } from '../src/shared/quests/questFactionToMax'
 import { questCountKey } from '../src/shared/quests/questEvidence'
 
 const BAT: ToMaxInput = {
@@ -83,7 +83,9 @@ test("questLoggedHits: the newest trade to the step's NPC that took its item and
     { ts: 6, npc: 'niola impholder', item: 'Bat Wing', count: 4 }
   ]
   const step = { npc: 'Niola Impholder', gives: [{ item: 'Bat Wing', count: 4 }] }
-  assert.deepEqual(questLoggedHits(handIns, step, questCountKey), { ts: 3, factions: f(6) })
+  // ts 6 took the whole step and printed nothing: newer than the hit, so it rides along as dryAt
+  assert.deepEqual(questLoggedHits(handIns, step, questCountKey), { ts: 3, factions: f(6), dryAt: 6 })
+  assert.deepEqual(questLoggedHits(handIns.slice(0, 4), step, questCountKey), { ts: 3, factions: f(6) })
   assert.equal(questLoggedHits([], step, questCountKey), undefined)
   assert.equal(questLoggedHits(handIns, { gives: step.gives }, questCountKey), undefined)
 })
@@ -104,4 +106,52 @@ test("questToMaxSides: the step's changes split, each joined to the export's row
   assert.deepEqual(s.raises.map((r) => [r.faction, r.row?.standing]), [['KeepersoftheArt', -60], ['Nobody', undefined]])
   assert.deepEqual(s.lowers.map((r) => [r.faction, r.amount, r.row?.standing]), [['Dead', -1, 35]])
   assert.equal(questFactionToMax({ ...s, gives: [{ item: 'Bat Wing', count: 4 }] })?.turnIns, 412)
+})
+
+// The owner's log, 2026-12-08, Shaman Epic (eqlog_Drywrought_oggok.txt): "You offered 1 Tiny Gem to Bondl Felligan."
+// at 19:49:12, then "Your faction standing with Truespirit has been adjusted by 100."; the same at 19:58:53 and no
+// faction line. Owner: "also we can't get faction from this again, 2nd time no faction".
+const GEM_STEP = { npc: 'Bondl Felligan', gives: [{ item: 'Tiny Gem', count: 1 }] }
+const AT_1949 = new Date(2026, 11, 8, 19, 49, 12).getTime()
+const AT_1958 = new Date(2026, 11, 8, 19, 58, 53).getTime()
+const TRUESPIRIT = [{ faction: 'Truespirit', up: true, amount: 100 }]
+const GEMS = [
+  { ts: AT_1949, npc: 'bondl felligan', item: 'Tiny Gem', count: 1, factions: TRUESPIRIT },
+  { ts: AT_1958, npc: 'bondl felligan', item: 'Tiny Gem', count: 1 }
+]
+const SPIRIT: ToMaxInput = { raises: [{ faction: 'True Spirit', amount: 100, row: { standing: 100, cap: 2000 } }], lowers: [], gives: GEM_STEP.gives }
+
+test("the owner's two Tiny Gems: the second gave no faction, so no count to max is projected", () => {
+  const logged = questLoggedHits(GEMS, GEM_STEP, questCountKey)
+  assert.deepEqual(logged, { ts: AT_1949, factions: TRUESPIRIT, dryAt: AT_1958 })
+  const p = questFactionToMax({ ...SPIRIT, ...(logged === undefined ? {} : { logged }) })
+  assert.ok(p !== null)
+  assert.equal(p.dryAt, AT_1958)
+  assert.equal(p.perFrom, 'log')
+  const when = (ts: number): string => (ts === AT_1958 ? 'Dec 8 19:58' : 'Dec 8 19:49')
+  assert.equal(toMaxDryLine(p, when), 'Your last turn-in (Dec 8 19:58) gave no faction: repeats may not count')
+  assert.equal(toMaxDryNote(p, when), 'The turn-in before it gave +100 (Dec 8 19:49). No count to max is shown until a later turn-in shows a faction hit.')
+  assert.match(toMaxPerNote(p, when), /^Your last turn-in \(Dec 8 19:58\) gave no faction: repeats may not count\. The turn-in before it gave \+100/)
+  // the first gem alone: the projection stands (19 turn-ins at +100 from 100)
+  const first = questFactionToMax({ ...SPIRIT, logged: questLoggedHits(GEMS.slice(0, 1), GEM_STEP, questCountKey) })
+  assert.equal(first?.dryAt, undefined)
+  assert.equal(first?.turnIns, 19)
+  assert.equal(toMaxDryLine(first!, when), '')
+})
+
+test('a later turn-in that does give faction brings the count back; a partial trade is not a dry turn-in', () => {
+  const later = [...GEMS, { ts: AT_1958 + 600_000, npc: 'bondl felligan', item: 'Tiny Gem', count: 1, factions: TRUESPIRIT }]
+  const back = questLoggedHits(later, GEM_STEP, questCountKey)
+  assert.deepEqual(back, { ts: AT_1958 + 600_000, factions: TRUESPIRIT })
+  assert.equal(questFactionToMax({ ...SPIRIT, logged: back })?.turnIns, 19)
+  // a step of 4 Bat Wing: a 2-wing trade with no faction line is not the whole turn-in
+  const bat = { npc: 'Niola Impholder', gives: [{ item: 'Bat Wing', count: 4 }] }
+  const hit = { ts: 1, npc: 'niola impholder', item: 'Bat Wing', count: 4, factions: [{ faction: 'Keepers of the Art', up: true, amount: 5 }] }
+  assert.equal(questLoggedHits([hit, { ts: 2, npc: 'niola impholder', item: 'Bat Wing', count: 2 }], bat, questCountKey)?.dryAt, undefined)
+  // no hit ever, one whole dry turn-in: the page's +N is not projected either
+  const dryOnly = questLoggedHits([GEMS[1]!], GEM_STEP, questCountKey)
+  assert.deepEqual(dryOnly, { ts: AT_1958, factions: [], dryAt: AT_1958 })
+  const p = questFactionToMax({ ...SPIRIT, logged: dryOnly })
+  assert.equal(p?.perFrom, 'page')
+  assert.equal(toMaxDryNote(p!, () => ''), 'The page says +100 a turn-in. No count to max is shown until a later turn-in shows a faction hit.')
 })

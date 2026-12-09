@@ -126,7 +126,7 @@ function refOf(target: PlannerTarget): FactionQuestRef | undefined {
 function perNote(sides: readonly PlanSide[], faction: string, logged: ToMaxInput['logged']): string {
   const side = plannerSideFor(sides, faction)
   if (side?.each === undefined) return ''
-  return toMaxPerNote({ per: side.each, perFrom: side.fromLog === true ? 'log' : 'page', ...(logged === undefined ? {} : { loggedAt: logged.ts }) }, questConWhen)
+  return toMaxPerNote({ per: side.each, perFrom: side.fromLog === true ? 'log' : 'page', ...(logged === undefined ? {} : { loggedAt: logged.ts }), ...(logged?.dryAt === undefined ? {} : { dryAt: logged.dryAt }) }, questConWhen)
 }
 
 /** The minimap's "Show on map ›" door, when the router handed one over. */
