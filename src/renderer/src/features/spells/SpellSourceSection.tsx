@@ -18,6 +18,9 @@ import { judgedVendorRowsBySpell } from '@shared/spellVendorStock'
 import { copperText, SPELL_VENDORS_MODULE, type SpellVendorsSnap } from '@shared/spellVendors'
 import { useModule } from '../../lib/useModule'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
+import { GOOD_BAD_STANDARD, goodBadVar } from '@shared/goodBad'
+import { lowestStatedLevel } from '@shared/spellVendorUpdates'
+import { useUsableAtRank } from '../../lib/useUsableAtRank'
 import { CopyButton } from '../combat/CopyButton'
 
 function SellerLine({ s }: { s: SpellSeller }): JSX.Element {
@@ -43,6 +46,10 @@ export default function SpellSourceSection({ name }: { name: string }): JSX.Elem
     const seen = judgedVendorRowsBySpell(snap, data.spells).get(spellNameKey(name))
     return spellSourceOf(spell?.obtain, seen)
   }, [snap, data.spells, spell, name])
+  // A scroll above your level that ranks make usable: "usable at 55 at +10" (owner, Q49: "on our tool sure, on
+  // the wiki? no"), from its stated level; drawn only beside sellers, and never in the rows to paste.
+  const stated = lowestStatedLevel(spell)
+  const usable = useUsableAtRank(stated)
   if (name === '') return null
   const add = spellWhereAddText(src, (spell?.obtain?.vendors?.length ?? 0) > 0, zoneBaseName)
   return (
@@ -60,6 +67,11 @@ export default function SpellSourceSection({ name }: { name: string }): JSX.Elem
             <SellerLine key={`${s.merchant}-${s.zone ?? ''}`} s={s} />
           ))}
         </Stack>
+      )}
+      {usable !== null && src.sellers.length > 0 && (
+        <Typography variant="caption" component="div" sx={{ color: goodBadVar('good', GOOD_BAD_STANDARD.good) }} data-testid="spell-source-usable-at">
+          Level {String(stated)} scroll: {usable}
+        </Typography>
       )}
       {add !== '' && (
         <Stack spacing={0.5} sx={{ mt: 1 }} data-testid="spell-source-wiki-add">
