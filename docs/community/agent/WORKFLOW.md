@@ -516,8 +516,12 @@ through a version that requires a reread"). A version change alone no longer re-
 
 - **Kunark is the era; no date flags** (owner, 2026-12-08, after launch: "no more feature flag around today's
   date", "we are in kunark, everything kunark is now in era"). Kunark behavior is unconditional: no code
-  compares today's date with a launch instant (the `KUNARK_LAUNCH` flag and its "remove with the flag"
-  branches are being removed app-wide, engine included), and Kunark content counts as in era. A future
+  compares TODAY's date with a launch instant (removed 2026-12-08, 0962ad7da: `kunarkLiveAt`, `kunarkLiveNow`
+  and every "remove with the flag" branch are gone; the caps are constants, `LEVEL_CAP`, `ITEM_TIER_CAP`,
+  `SPELL_RANK_CAP`), and Kunark content counts as in era. `KUNARK_LAUNCH` stays only to date a LOG LINE (a
+  pre-launch ding, crawl dating, the Firiona rename), and the engine's launch switches stay for the same
+  reason (archived pre-launch logs). `DATA_BUILD_ERA` stays classic, so unticking Kunark in Expansions still
+  hides Kunark content. A future
   expansion is not pre-built behind a date flag without the owner asking for one.
 
 - **Chat is information, never a change** (owner, 2026-12-08, standing: "we shouldn't be doing any item
