@@ -29,6 +29,7 @@ import type { HealSourceView, SegmentView, SourceView } from '@shared/combat'
 // The two row-id readers live beside the pet grouping, which pairs an ally pet with its charmer by
 // the same keys (shared/combatPetGroups.ts); re-exported here for this file's callers and tests.
 import { charmerKeyOf, memberKeyOf } from '../../../../shared/combatPetGroups'
+import { rankByRate } from '../../../../shared/meterRank'
 export { charmerKeyOf, memberKeyOf }
 
 /** The canonical key behind a healer id (`heal:<key>`, or 'you' for your own row). */
@@ -42,9 +43,10 @@ function onRoster(roster: RosterSnap, key: string): boolean {
 }
 
 /**
- * DAMAGE rows for one scope. `pct` is re-based against the surviving maximum, because it is a
+ * DAMAGE rows for one scope. `pct` is re-based against the surviving top rate, because it is a
  * BAR WIDTH: leaving the engine's segment-relative percentages in place after filtering would
- * draw a list whose longest bar stops short for no visible reason.
+ * draw a list whose longest bar stops short for no visible reason. Rows rank by DPS
+ * (shared/meterRank.ts).
  */
 export function scopeSources(rows: SourceView[], scope: MeterScope, roster: RosterSnap): SourceView[] {
   const eff = effectiveScope(scope, roster)
@@ -62,8 +64,7 @@ export function scopeSources(rows: SourceView[], scope: MeterScope, roster: Rost
     return key !== null && onRoster(roster, key)
   })
   if (kept.length === rows.length) return rows
-  const max = Math.max(1, ...kept.map((r) => r.total))
-  return kept.map((r) => ({ ...r, pct: (r.total / max) * 100 }))
+  return rankByRate(kept)
 }
 
 /** The headline figures for a scoped damage list — summed from the visible rows, never carried

@@ -53,6 +53,7 @@
 import { flattenSkills, type SkillRow } from './dashboardData'
 import { combinedRate, petGroupRows, type PetGroupRow } from '../../../../shared/combatPetGroups'
 import { packById, packHolding, packPets, type PackedSources, type PetPackOpts } from '../../../../shared/combatPetPacks'
+import { byRate, rankByRate, rateWidth, topRate } from '../../../../shared/meterRank'
 import type { SourceView } from '@shared/combat'
 
 /** The synthetic line item that stands for ONE pet inside your breakdown. */
@@ -71,12 +72,13 @@ export interface PetRow {
 
 /**
  * One row of the combined "your damage" list: either a real skill lane of YOURS, or the
- * synthetic aggregate for one pet. `total`/`pct` are lifted to the union so the two kinds sort
- * and size against each other without the caller having to know which it is holding.
+ * synthetic aggregate for one pet. `total`/`dps`/`pct` are lifted to the union so the two kinds
+ * sort and size against each other without the caller having to know which it is holding. `dps`
+ * is the rate the row prints: a lane's `laneDps`, a pet's own rate.
  */
 export type OwnRow =
-  | { kind: 'skill'; total: number; pct: number; skill: SkillRow }
-  | { kind: 'pet'; total: number; pct: number; pet: PetRow }
+  | { kind: 'skill'; total: number; dps: number; pct: number; skill: SkillRow }
+  | { kind: 'pet'; total: number; dps: number; pct: number; pet: PetRow }
 
 /** Your own source row. Keyed on `kind`, never on the aggregate's 'you' key — the id is the
  *  engine's business and the kind is the model's. */
@@ -181,7 +183,8 @@ function combinedSelf(self: SourceView, pets: SourceView[]): SourceView {
  *
  * `pct` is re-based over the surviving rows because it is a BAR WIDTH: after the fold your row is
  * usually the longest, and leaving the engine's segment-relative percentages in place would draw
- * a ranking whose top bar stops short for no visible reason.
+ * a ranking whose top bar stops short for no visible reason. Rows rank by DPS and widths are rates
+ * (shared/meterRank.ts; owner, 2026-12-08: "it should not be total damage, it should be by DPS").
  */
 export function meterSources(entities: SourceView[], combine: boolean): SourceView[] {
   if (!combine) return entities
@@ -193,10 +196,7 @@ export function meterSources(entities: SourceView[], combine: boolean): SourceVi
     // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives SourceView. Becomes a view descriptor when the source lands.
     .filter((e) => !petIds.has(e.id))
     .map((e) => (e.id === self.id ? combinedSelf(self, pets) : e))
-    // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives SourceView. Becomes a view descriptor when the source lands.
-    .sort((a, b) => b.total - a.total)
-  const max = Math.max(1, ...kept.map((e) => e.total))
-  return kept.map((e) => ({ ...e, pct: (e.total / max) * 100 }))
+  return rankByRate(kept)
 }
 
 function toPetRow(p: SourceView): PetRow {
@@ -221,19 +221,24 @@ function rowLabel(r: OwnRow): string {
  * Pass no pets and this is exactly `flattenSkills` — which is what a drill into the PET itself
  * (or into any non-self source) uses, so there is one row builder for every level-2 list.
  *
- * Bar widths are re-based on the MERGED maximum — the pet is often the largest row, and a list
+ * RANKED BY THE RATE EACH ROW PRINTS (owner, 2026-12-08: "it should be by DPS"): a lane's
+ * `laneDps` over the segment's `activeSec`, a pet's own rate; the total breaks a tie. The lanes
+ * share one divisor, so among themselves this is the total order it always was; it is the pets
+ * (and a pack's pets, which are the whole list) that move. `activeSec` 0 rates a lane on its total.
+ *
+ * Bar widths are re-based on the MERGED top rate — the pet is often the largest row, and a list
  * where two rows both render full-width would be lying about the ranking. A grouped row's
  * children keep their own (group-relative) pct: that expansion is its own ranking.
  */
-export function nestedRows(source: SourceView | null, pets: SourceView[]): OwnRow[] {
+export function nestedRows(source: SourceView | null, pets: SourceView[], activeSec = 0): OwnRow[] {
   const skills: OwnRow[] = source
-    ? flattenSkills(source).map((s) => ({ kind: 'skill' as const, total: s.total, pct: 0, skill: s }))
+    ? flattenSkills(source).map((s) => ({ kind: 'skill' as const, total: s.total, dps: laneDps(s.total, activeSec), pct: 0, skill: s }))
     : []
-  const petRows: OwnRow[] = pets.map((p) => ({ kind: 'pet' as const, total: p.total, pct: 0, pet: toPetRow(p) }))
-  const merged = [...skills, ...petRows].sort((a, b) => b.total - a.total || rowLabel(a).localeCompare(rowLabel(b)))
-  const max = Math.max(1, ...merged.map((r) => r.total))
+  const petRows: OwnRow[] = pets.map((p) => ({ kind: 'pet' as const, total: p.total, dps: p.dps, pct: 0, pet: toPetRow(p) }))
+  const merged = [...skills, ...petRows].sort((a, b) => byRate(a, b) || rowLabel(a).localeCompare(rowLabel(b)))
+  const top = topRate(merged)
   return merged.map((r) => {
-    const pct = (r.total / max) * 100
+    const pct = rateWidth(r.dps, top)
     return r.kind === 'skill' ? { ...r, pct, skill: { ...r.skill, pct } } : { ...r, pct }
   })
 }
@@ -399,6 +404,14 @@ export function groupedPanel(panel: MeterPanel, on: boolean): MeterPanel {
   return on && panel.level === 1 ? { ...panel, groups: petGroupRows(panel.sources) } : panel
 }
 
+/** What a panel is built with beyond the rows, the layout and the drill. */
+export interface PanelOpts {
+  /** the "<Owner>'s Pets" switch; null or absent is off. */
+  pack?: PetPackOpts | null
+  /** the segment's active seconds; 0 or absent rates a drill's lanes on their totals. */
+  activeSec?: number
+}
+
 /**
  * `pack` is the "<Owner>'s Pets" switch (shared/combatPetPacks.ts): null is off, and off builds
  * exactly what this built before it existed. On, each owner with two or more pets in the list has
@@ -409,24 +422,27 @@ export function groupedPanel(panel: MeterPanel, on: boolean): MeterPanel {
  *   - Its own bar: one "Malkil's Pets" bar instead of a bar per pet.
  *   - With its owner (`groupedPanel` over this): the pair's second line is "Malkil's Pets".
  * A pack's drill lists its pets (`members`), and a pet opened from there has the pack as its parent.
+ * `activeSec` is the segment's active seconds, the divisor of a drill's lane rates (`nestedRows`).
  */
-export function meterPanel(
-  entities: SourceView[],
-  combine: boolean,
-  drill: MeterDrill | null,
-  pack: PetPackOpts | null = null
-): MeterPanel {
+export function meterPanel(entities: SourceView[], combine: boolean, drill: MeterDrill | null, opts: PanelOpts = {}): MeterPanel {
+  const { pack = null, activeSec = 0 } = opts
   const packed = packPets(entities, pack)
   const findable = packed.packs.length > 0 ? [...entities, ...packed.packs.map((p) => p.source)] : entities
   const subject = drill ? resolveSubject(findable, drill) : undefined
   // Level 1 folds your pets into your bar FIRST, so your bar sums the pets themselves; packing then
   // finds only the pets still standing as rows of their own.
-  if (!subject) return { level: 1, sources: packPets(meterSources(entities, combine), pack).sources }
-  return drilledPanel(entities, packed, combine, subject)
+  // Ranked by DPS last: with nothing folded or packed the list is the engine's, in total order.
+  if (!subject) return { level: 1, sources: rankByRate(packPets(meterSources(entities, combine), pack).sources) }
+  return drilledPanel(entities, packed, subject, { combine, activeSec })
 }
 
 /** Level 2: one source's list, or one pack's pets. */
-function drilledPanel(entities: SourceView[], packed: PackedSources, combine: boolean, subject: SourceView): MeterPanel {
+function drilledPanel(
+  entities: SourceView[],
+  packed: PackedSources,
+  subject: SourceView,
+  { combine, activeSec }: { combine: boolean; activeSec: number }
+): MeterPanel {
   // Pets nest into YOUR row only: a pet inside a pet would be a fiction, and an enemy's row in
   // the Incoming direction has no pets of yours in it at all.
   const nestable = combine ? petSources(packed.sources) : []
@@ -434,10 +450,10 @@ function drilledPanel(entities: SourceView[], packed: PackedSources, combine: bo
   const own = packById(packed, subject.id)
   if (own) {
     const parent = inYours ? selfSource(entities) : null
-    return { level: 2, subject, parent, pets: [], members: own.members, rows: nestedRows(subject, own.members) }
+    return { level: 2, subject, parent, pets: [], members: own.members, rows: nestedRows(subject, own.members, activeSec) }
   }
   const pets = subject.kind === 'you' ? nestable : []
   const holder = packHolding(packed, subject.id)
   const parent = holder ? holder.source : subject.kind === 'pet' && inYours ? selfSource(entities) : null
-  return { level: 2, subject, parent, pets, rows: nestedRows(subject, pets) }
+  return { level: 2, subject, parent, pets, rows: nestedRows(subject, pets, activeSec) }
 }

@@ -28,6 +28,7 @@
 
 import type { SegmentView, SourceView } from '@shared/combat'
 import { isPetPackId, petGroupPrintLines, type PetGroupPrintLine, type PetGroupRow } from '../../../../shared/combatPetGroups'
+import { rankByRate } from '../../../../shared/meterRank'
 import { flattenSkills, type MobBreakdown, type SkillRow, type TargetDetail } from './dashboardData'
 import { defenseHeadlineParts, defenseRowText, defenseRows, riposteLine, ripostesTakenLine } from './defenseRows'
 import { landEvidence } from './landEvidence'
@@ -87,11 +88,11 @@ export interface ShownSources {
   groups?: PetGroupRow[]
 }
 
-/** The whole direction, unscoped: what a caller with no panel pastes. */
+/** The whole direction, unscoped: what a caller with no panel pastes, ranked by DPS as a panel is. */
 function wholeSegment(seg: SegmentView, mode: 'out' | 'in'): ShownSources {
   return mode === 'out'
-    ? { rows: seg.entities, total: seg.outTotal, dps: seg.outDps, activeDps: seg.activeDps }
-    : { rows: seg.incoming, total: seg.inTotal, dps: seg.inDps, activeDps: seg.inDps }
+    ? { rows: rankByRate(seg.entities), total: seg.outTotal, dps: seg.outDps, activeDps: seg.activeDps }
+    : { rows: rankByRate(seg.incoming), total: seg.inTotal, dps: seg.inDps, activeDps: seg.inDps }
 }
 
 /**
@@ -378,7 +379,7 @@ function entityBlock(
   pets: SourceView[],
   head: { selfLabel: string | null; lead: string[]; stats: string[] }
 ): string {
-  const rows = pets.length > 0 ? nestedRows(entity, pets) : null
+  const rows = pets.length > 0 ? nestedRows(entity, pets, seg.activeSec) : null
   const skills = flattenSkills(entity)
   const out = [subjectLine(sourceName(entity, head.selfLabel), seg), ...head.lead, ...statLines(head.stats)]
   if (skills.length === 0 && !rows) {

@@ -409,9 +409,10 @@ export function MeterBars({
   // "With its owner" regroups level 1 over the separate list (petRows.groupedPanel).
   // "<Owner>'s Pets" rides on every layout (combatPrefs.PETS_TOGETHER_KEY), the same key again.
   const pack = usePetPack(selfName)
+  const activeSec = seg?.activeSec ?? 0
   const panel = useMemo(
-    () => groupedPanel(meterPanel(entities, petLayout === 'nested', drill, pack), petLayout === 'grouped'),
-    [entities, petLayout, drill, pack]
+    () => groupedPanel(meterPanel(entities, petLayout === 'nested', drill, { pack, activeSec }), petLayout === 'grouped'),
+    [entities, petLayout, drill, pack, activeSec]
   )
   const dur = fmtDur(seg?.durationSec ?? 0)
 
