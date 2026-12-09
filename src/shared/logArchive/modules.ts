@@ -35,5 +35,6 @@ export const CAPTURED_MODULES: readonly string[] = [
   'achievementLog',
   'npcTalk',
   'voidlings',
+  'spellVendors',
   'eventFeed'
 ]

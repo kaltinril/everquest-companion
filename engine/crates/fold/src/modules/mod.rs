@@ -89,6 +89,8 @@ pub mod gaps_suggest;
 pub mod gaps_trade;
 /// `hails`: each mob the player hailed and when, for the Zone & loot overlay's Interaction sort.
 pub mod hails;
+/// `spellVendors`: each spell scroll a merchant offered or sold the player, with zone, price and time.
+pub mod spell_vendors;
 pub mod item_tiers;
 pub mod kills;
 pub mod leveling;

@@ -96,6 +96,7 @@ function FilterRow({
   const worth = query.payoffMagnitudeOnly === true
   const newest = query.newestOnly === true
   const inEra = query.inEraOnly === true
+  const source = query.source
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
       <TextField
@@ -162,6 +163,26 @@ function FilterRow({
         color={worth ? 'primary' : 'default'}
         variant={worth ? 'filled' : 'outlined'}
         onClick={() => onQuery({ ...query, payoffMagnitudeOnly: worth ? undefined : true })}
+      />
+      {/* THE OWNER'S KUNARK QUESTION (2026-12-08): which spells are sold and where, which only drop. The
+          Source column says it per row; these two narrow to one answer. */}
+      <Chip
+        size="small"
+        label="Sold"
+        title="Only spells a vendor sells: the wiki's spell page lists one, or your log saw a merchant offer or sell the scroll."
+        data-testid="spellbook-source-sold"
+        color={source === 'sold' ? 'primary' : 'default'}
+        variant={source === 'sold' ? 'filled' : 'outlined'}
+        onClick={() => onQuery({ ...query, source: source === 'sold' ? undefined : 'sold' })}
+      />
+      <Chip
+        size="small"
+        label="Drop only"
+        title="Only spells the wiki says drop, with no vendor known from the wiki or from your log."
+        data-testid="spellbook-source-drop"
+        color={source === 'drop' ? 'primary' : 'default'}
+        variant={source === 'drop' ? 'filled' : 'outlined'}
+        onClick={() => onQuery({ ...query, source: source === 'drop' ? undefined : 'drop' })}
       />
     </Stack>
   )

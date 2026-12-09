@@ -52,6 +52,8 @@ import { baseLevelOf } from './spellRankLevel'
 import { levelCapNow } from './eraScope'
 import { clampSpellRank } from './spellScale'
 import { compareStatKeys, spellStatText, type SpellStatGrant } from './spellStats'
+import { spellSourceOf, spellSourceText, type SpellSource } from './spellSource'
+import type { SpellVendorRow } from './spellVendors'
 import {
   UPGRADE_CATEGORY_LABEL,
   UPGRADE_RATES,
@@ -143,6 +145,8 @@ export interface SpellbookRow {
   heal?: number
   /** The wiki's era verdict, `true` or absent - never false (law 1, the sidecar's own rule). */
   outOfEra?: boolean
+  /** Where it is sold or drops: the wiki's vendor rows and the log's merchants (`shared/spellSource.ts`). */
+  source: SpellSource
   /** The tier every figure above was read at, so a row can never be read at the wrong one. */
   tier: number
 }
@@ -161,6 +165,7 @@ export type SpellbookSort =
   | 'line'
   | 'grants'
   | 'upgrade'
+  | 'source'
 
 /** What the view asks for. Every field is AND-ed; an absent one filters nothing. */
 export interface SpellbookQuery {
@@ -202,6 +207,8 @@ export interface SpellbookQuery {
    * would make the list lie about what to use (`supersededNames`).
    */
   newestOnly?: boolean
+  /** Only spells a vendor sells (`sold`) or that only drop (`drop`), by `SpellbookRow.source` (owner, 2026-12-08). */
+  source?: 'sold' | 'drop'
   sort?: SpellbookSort
   /** Descending, when the column reads better that way. Name always reads ascending. */
   desc?: boolean
@@ -328,7 +335,7 @@ function lineFields(s: UnlockSpell): Pick<SpellbookRow, 'iconId' | 'line' | 'rep
   }
 }
 
-export function spellbookRow(s: UnlockSpell, tier: number): SpellbookRow {
+export function spellbookRow(s: UnlockSpell, tier: number, seen?: readonly SpellVendorRow[]): SpellbookRow {
   // THE TIER IS CLAMPED, NOT FOLDED. `normalizeSpellRank` reads an OBSERVED 1 as base, because the
   // log cannot tell `Clarity I` from `Clarity` - an evidence rule, and the right one for a rank the
   // log reported. The slider's rung I is not evidence of anything: it is one mote spent, and
@@ -349,6 +356,7 @@ export function spellbookRow(s: UnlockSpell, tier: number): SpellbookRow {
     // the same way. Copied before sorting - `s.grants` belongs to the shared dataset.
     grants: [...(s.grants ?? [])].sort((a, b) => compareStatKeys(a.key, b.key)),
     payoff: upgradePayoff(base),
+    source: spellSourceOf(s.obtain, seen),
     tier: t
   }
   Object.assign(row, lineFields(s))
@@ -480,7 +488,8 @@ const SORT_VALUE: Readonly<Record<SpellbookSort, (row: SpellbookRow) => number |
   kind: (r) => UPGRADE_CATEGORY_LABEL[r.category].toLowerCase(),
   line: (r) => r.line?.toLowerCase() ?? null,
   grants: (r) => (r.grants.length === 0 ? null : r.grants.map(spellStatText).join(', ').toLowerCase()),
-  upgrade: (r) => PAYOFF_MARKS.filter((m) => r.payoff[m.key] === true).length
+  upgrade: (r) => PAYOFF_MARKS.filter((m) => r.payoff[m.key] === true).length,
+  source: (r) => (r.source.kind === 'unknown' ? null : spellSourceText(r.source).toLowerCase())
 }
 
 function sortValue(row: SpellbookRow, by: SpellbookSort): number | string | null {
@@ -514,11 +523,12 @@ export interface SpellAtTier {
 export function spellbookCorpus(
   spells: readonly UnlockSpell[],
   tier: number,
-  classes?: readonly ClassAbbr[]
+  classes?: readonly ClassAbbr[],
+  seen?: ReadonlyMap<string, SpellVendorRow[]>
 ): SpellAtTier[] {
   const picked = classes !== undefined && classes.length > 0 ? new Set(classes) : null
   return spells.map((spell) => {
-    const row = spellbookRow(spell, tier)
+    const row = spellbookRow(spell, tier, seen?.get(spell.name.toLowerCase()))
     narrowClasses(row, picked)
     return { spell, row }
   })
@@ -560,6 +570,7 @@ export function spellbookRowsOf(corpus: readonly SpellAtTier[], q: SpellbookQuer
     if (q.payoffMagnitudeOnly !== undefined && row.payoff.magnitude !== q.payoffMagnitudeOnly) {
       continue
     }
+    if (q.source !== undefined && row.source.kind !== q.source) continue
     kept.push(row)
   }
   const out = uniqueKeys(kept)
