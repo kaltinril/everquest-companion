@@ -81,7 +81,12 @@ fn joined_or_listed(text: &str) -> Option<&str> {
 /// The speaker must look like a name (`gaps_speaker::is_speaker_name`): an NPC emote that runs into its speech
 /// (`Taralani Rahnta removes a satchel ... The Bartender says, '...'`, Paineel 2026-12-04) is no name
 /// (owner, 2026-12-06: "what in the world is this MOB name?"); `gaps_speaker::emote_speaker_of` reads that one.
+/// An emote head ending in ` and` (`Froham the Forgotten sighs heavily and says, '...'`, owner 2026-12-08)
+/// is cut at its first emote word (`gaps_speaker::emote_say_name`): `Froham the Forgotten`.
 pub fn speaker_of(text: &str) -> Option<&str> {
+    if let Some(head) = crate::modules::gaps_speaker::emote_say_head(text) {
+        return crate::modules::gaps_speaker::emote_say_name(head);
+    }
     let (name, _) = text.split_once(" says, '")?;
     let name = name.strip_suffix("'s corpse").unwrap_or(name);
     (name != "You" && crate::modules::gaps_speaker::is_speaker_name(name) && !name.contains("'s "))

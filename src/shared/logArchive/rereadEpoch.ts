@@ -14,10 +14,13 @@
 //   1  2026-12-06  progression `voidTs` (void motes given), `got*` (given, placed in your inventory, parcel, bought
 //                  with a currency) and `spend*` (a currency buy's cost). Before this file every version change
 //                  re-read every archive; an archive written then carries no epoch and reads as 0.
+//   2  2026-12-08  an NPC emote run into its say (`Froham the Forgotten sighs heavily and says, '...'`) names the NPC
+//                  (gaps_speaker.rs `emote_say_name`): an archive folded before carries a Mobs row named by the
+//                  emote's head and misses the NPC's reply in npcTalk.
 
 import type { Segment } from './segment'
 
-export const ARCHIVE_REREAD_EPOCH = 1
+export const ARCHIVE_REREAD_EPOCH = 2
 
 /** The epoch an archive was folded at: 0 for one written before the epoch existed. */
 export function segmentEpoch(s: Pick<Segment, 'producedBy'>): number {

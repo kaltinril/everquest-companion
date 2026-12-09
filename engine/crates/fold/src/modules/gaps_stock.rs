@@ -91,12 +91,7 @@ const SHOP_GREETINGS: [(&str, &str); 4] = [
 /// `Konro Strongfoot says, 'Aye, ...'` from `Konro Strongfoot` → `Aye, ...`; None for another speaker,
 /// a shop window's greeting or a faction's stock reply (`gaps_players.rs faction_reply`).
 fn said_by<'a>(text: &'a str, name: &str) -> Option<&'a str> {
-    let head = text
-        .get(..name.len())
-        .filter(|h| h.eq_ignore_ascii_case(name))?;
-    let said = text[head.len()..]
-        .strip_prefix(" says, '")?
-        .strip_suffix('\'')?;
+    let said = crate::modules::gaps_speaker::said_by_speaker(text, name)?;
     let shop = SHOP_GREETINGS
         .iter()
         .any(|(open, within)| said.starts_with(open) && said.contains(within));

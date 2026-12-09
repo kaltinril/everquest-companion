@@ -1,6 +1,6 @@
 //! The speaker-name rule on the owner's own line and on ordinary say lines.
 
-use super::{emote_speaker_of, is_speaker_name};
+use super::{emote_speaker_of, is_speaker_name, known_prefix, said_by_speaker, speaker_known};
 use crate::modules::gaps_players::speaker_of;
 
 /// The owner's line, Paineel, Fri Dec 04 23:06:14 2026 (log prefix off).
@@ -51,4 +51,94 @@ fn a_tail_that_is_no_name_is_no_candidate() {
     assert_eq!(emote_speaker_of("He bows. You says, 'x'"), None);
     assert_eq!(emote_speaker_of("He bows. Xober's warder says, 'x'"), None);
     assert_eq!(emote_speaker_of("He bows and smiles says, 'x'"), None);
+}
+
+/// Emotes run into a say, from the owner's log and archives (2026-12-06 to 2026-12-08, log prefix off).
+const EMOTE_SAYS: [(&str, &str); 9] = [
+    ("Froham the Forgotten sighs heavily and says, 'Looks like it's not comin'. You know, Abe told me of a great treasure a ways away from here.'", "Froham the Forgotten"),
+    ("Froham the Forgotten obviously has trouble communicating.  He shifts uncomfortably and says, 'Well I'm not sure, but it's real important.'", "Froham the Forgotten"),
+    ("Srafen the Soaked looks around frantically a moment then laughs and says, 'Ohhh, them!  Hehehe!'", "Srafen the Soaked"),
+    ("Bondl Felligan suddenly becomes completely sober and says, 'Very well, shaman, please come with me.'", "Bondl Felligan"),
+    ("Bondl Felligan burps loudly in your face and says, 'Bah! Leave me be, <hic> fool!'", "Bondl Felligan"),
+    ("Kargek Redblade looks up from his forge and says, 'Hello there. Can I help you?'", "Kargek Redblade"),
+    ("Erudite traveler clears his throat and says, 'ahh yes, hail... I am busy.'", "Erudite traveler"),
+    ("Guard Sheg smacks the flat of his blade against the palm of his hand and says, 'Move along.'", "Guard Sheg"),
+    ("Captain Vekeros grins and says, 'Aye.'", "Captain Vekeros"),
+];
+
+#[test]
+fn an_emote_run_into_a_say_names_its_npc() {
+    for (line, name) in EMOTE_SAYS {
+        assert_eq!(speaker_of(line), Some(name), "{line}");
+        assert_eq!(emote_speaker_of(line), None, "{line}");
+    }
+}
+
+#[test]
+fn a_name_with_lowercase_words_stays_whole() {
+    for (line, name) in [
+        (
+            "a lesser spirit says, 'Did you take this person's life, shaman?'",
+            "a lesser spirit",
+        ),
+        (
+            "Abe the Abandoned says, 'Nothing is hidden.'",
+            "Abe the Abandoned",
+        ),
+        (
+            "Dillon the Drowned says, 'Hey Srafen.'",
+            "Dillon the Drowned",
+        ),
+        ("Froglok ilis knight says, 'Die!'", "Froglok ilis knight"),
+        ("A dry bones skeleton says, 'Die!'", "A dry bones skeleton"),
+        (
+            "Froglok ilis knight growls and says, 'Die!'",
+            "Froglok ilis knight",
+        ),
+        (
+            "a lesser spirit sighs and says, 'So be it.'",
+            "a lesser spirit",
+        ),
+    ] {
+        assert_eq!(speaker_of(line), Some(name), "{line}");
+    }
+}
+
+#[test]
+fn the_wikis_longest_name_wins_over_the_cut() {
+    let known = |n: &str| ["A dry bones skeleton", "A dry"].contains(&n);
+    let line = "A dry bones skeleton rattles and says, 'Die!'";
+    assert_eq!(speaker_known(line, &known), Some("A dry bones skeleton"));
+    assert_eq!(
+        known_prefix("Froham the Forgotten sighs heavily and", &|n| n
+            == "Froham the Forgotten"),
+        Some("Froham the Forgotten")
+    );
+    assert_eq!(
+        speaker_known(EMOTE_SAYS[0].0, &|_| false),
+        Some("Froham the Forgotten")
+    );
+    // an ordinary say is read whole whatever the wiki knows
+    assert_eq!(
+        speaker_known("Abe the Abandoned says, 'x'", &|n| n == "Abe"),
+        Some("Abe the Abandoned")
+    );
+}
+
+#[test]
+fn an_emote_reply_is_its_npcs_words() {
+    assert_eq!(
+        said_by_speaker(EMOTE_SAYS[3].0, "Bondl Felligan"),
+        Some("Very well, shaman, please come with me.")
+    );
+    assert_eq!(
+        said_by_speaker("Vira says, 'I will.'", "vira"),
+        Some("I will.")
+    );
+    assert_eq!(
+        said_by_speaker("Vira's corpse says, 'Curse you!'", "Vira"),
+        None
+    );
+    assert_eq!(said_by_speaker("Viran says, 'x'", "Vira"), None);
+    assert_eq!(said_by_speaker("Vira the Old says, 'x'", "Vira"), None);
 }

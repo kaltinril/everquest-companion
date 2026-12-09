@@ -65,7 +65,14 @@ impl GapsModule {
             return self.met(name, true, ev);
         }
         // `A fallen froglok says, '...'` (owner, 2026-10-19): a mob-shaped name speaking is an NPC met.
-        if let Some(name) = speaker_of(text) {
+        // An emote run into the say (`Froham the Forgotten sighs heavily and says`, owner 2026-12-08):
+        // the wiki's longest name the head opens with, else the words before its first emote word.
+        let spoke = {
+            let knowledge = self.installed.knowledge.as_deref();
+            let known = |n: &str| knowledge.is_some_and(|k| self.filed_as(k, n).0);
+            speaker_known(text, &known)
+        };
+        if let Some(name) = spoke {
             if self.npc_met(Some(name), "spoke", ev) {
                 return true;
             }
