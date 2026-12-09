@@ -15,6 +15,7 @@ import { wikiPageUrl } from '@shared/wiki'
 import { viewOnWikiLabel } from '@shared/quests/questWikiPage'
 import { CellLink } from '../../lib/CellLink'
 import { QuestItemCard } from './QuestItemText'
+import { ZoneRoutesTooltip } from '../maps/TravelRoutes'
 
 export type MiniTone = 'epic' | 'lock' | 'plain'
 
@@ -222,6 +223,18 @@ export function WitnessNote({ row }: { row: Pick<QuestItemSourceRow, 'witness'> 
 export function NameLink({ text, onOpen }: { text: string; onOpen?: () => void }): JSX.Element {
   if (onOpen === undefined) return <>{text}</>
   return <CellLink text={text} onOpen={onOpen} />
+}
+
+/** A zone's name, as NameLink, with the "How to get there" card on hover: the top routes into the zone from the Maps
+ *  tab's Closest port search (owner, 2026-12-08: "somehow put it on the quests page ... when you hover over a zone name"). */
+export function ZoneNameLink({ zone, onOpen }: { zone: string; onOpen?: () => void }): JSX.Element {
+  return (
+    <ZoneRoutesTooltip zone={zone}>
+      <Box component="span" data-testid="quest-zone-name">
+        <NameLink text={zone} onOpen={onOpen} />
+      </Box>
+    </ZoneRoutesTooltip>
+  )
 }
 
 /** A titled card, as the quest page lays its facts out. */

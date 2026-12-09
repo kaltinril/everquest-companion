@@ -14,7 +14,7 @@ import { CopyLoc } from '../../components/CopyLoc'
 import { questLocNumbers } from '@shared/quests/questPageView'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
-import { NameLink, QuestCard, QuestItemButton, bandText } from './questUi'
+import { bandText, NameLink, QuestCard, QuestItemButton, ZoneNameLink } from './questUi'
 
 const dim = { color: 'text.secondary', fontSize: 12 }
 
@@ -129,7 +129,7 @@ export function QuestStartCard({ quest, detail, data, links, heard = [] }: { que
     <QuestCard title="Start here" testId="quests-start">
       <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0,1fr)', gap: '4px 12px', m: 0 }}>
         <Term label="Zone">
-          {start.zone === undefined ? <Box component="span" sx={dim}>Not stated</Box> : <NameLink text={start.zone} onOpen={() => links.onOpenZone(start.zone ?? '')} />}
+          {start.zone === undefined ? <Box component="span" sx={dim}>Not stated</Box> : <ZoneNameLink zone={start.zone} onOpen={() => links.onOpenZone(start.zone ?? '')} />}
           {band !== '' && <Box component="span" sx={{ ...dim, ml: 0.75 }}>{band}</Box>}
           {canMap && (
             <Box component="span" sx={{ ml: 0.75, fontSize: 12 }}>
