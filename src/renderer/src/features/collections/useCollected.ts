@@ -4,6 +4,7 @@
 //   - the book, from main (`collectionsCatalogue`: the install's Resources/Collection*.txt), asked once per
 //     window and kept (main re-reads the files only when one moved, so a remount repaints at once);
 //   - which pages are done, from the achievements export OR the log (`pageDoneOf`);
+//   - which pieces the log says Auto-collect stored in the book (the `collectionLog` module), in at once;
 //   - the export's own rows, so a piece taken back out (it shows in the export again) is not in the book.
 // `useGearOwnership` reads it and adds the pieces as `collection` rows (`withCollection`), so Gear, BiS, Plan,
 // Effects, Gaps and Collections all see them; Pets adds them as a carry lane (`collectionCarryRows`).
@@ -13,6 +14,7 @@ import { EMPTY_CATALOGUE, type CollectionsPayload } from '@shared/collections/ca
 import { heldByItemFromEntries } from '@shared/collections/held'
 import { collectedItems, pageDoneOf, type CollectedItem } from '@shared/collections/view'
 import { ACHIEVEMENT_LOG_MODULE, type AchievementLogSnap } from '@shared/achievementLog'
+import { COLLECTION_LOG_MODULE, loggedCollected, type CollectionLogSnap } from '@shared/collectionLog'
 import type { OwnershipPayload } from '@shared/planner/ownership'
 import { tiersFromStorages } from '@shared/collections/tierSeen'
 import { useHeldProgress } from '../posky/progressStore'
@@ -57,6 +59,11 @@ export function useCollectedItems(own: OwnershipPayload): CollectedItem[] {
   const [progress] = useHeldProgress()
   const storages = progress?.inventoryStorages
   const seen = useMemo(() => tiersFromStorages(storages), [storages])
+  const stored = useModule<CollectionLogSnap>(COLLECTION_LOG_MODULE)
+  const autoCollected = useMemo(() => loggedCollected(stored), [stored])
   const pageDone = useMemo(() => pageDoneOf(payload.catalogue.pages, book, logged), [payload, book, logged])
-  return useMemo(() => collectedItems(payload.catalogue, heldByItemFromEntries(payload.catalogue, own.entries), pageDone, seen), [payload, own, pageDone, seen])
+  return useMemo(
+    () => collectedItems(payload.catalogue, heldByItemFromEntries(payload.catalogue, own.entries), pageDone, { tiers: seen, logged: autoCollected }),
+    [payload, own, pageDone, seen, autoCollected]
+  )
 }

@@ -393,7 +393,8 @@ export interface LootEvent {
   zone?: string
   /**
    * Auto-disposition (Tasks #40/#47) for looted-and-routed lines — currency/hoard/depot
-   * are kept (held), sold is gone, combined is net-zero (consumed into `created`). The
+   * are kept (held), sold is gone, collection went to the Collections book (a drop, never in the
+   * bags), combined is net-zero (consumed into `created`). The
    * ONE held-count rule lives in computeHeldCounts (features/posky/heldCounts.ts).
    * Undefined for ordinary kept loot.
    */

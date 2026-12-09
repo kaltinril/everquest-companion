@@ -27,9 +27,9 @@ export function heldExportState(loaded: boolean, lootedSince: number): HeldExpor
   return lootedSince > 0 ? 'looted-since' : 'fresh'
 }
 
-/** Loot lines whose item is no longer in your bags by the line itself (sold, combined, destroyed), or
- *  is a currency-tab item no export holds (the log counts those). */
-const NOT_KEPT: ReadonlySet<string> = new Set(['sold', 'combined', 'destroyed', 'currency'])
+/** Loot lines whose item is no longer in your bags by the line itself (sold, auto-collected into the
+ *  Collections book, combined, destroyed), or is a currency-tab item no export holds (the log counts those). */
+const NOT_KEPT: ReadonlySet<string> = new Set(['sold', 'collection', 'combined', 'destroyed', 'currency'])
 
 /** An item that reached the bags by another road than loot, and when it last did. */
 export interface AcquiredRow {
