@@ -170,6 +170,7 @@ import {
   DEFAULT_GEAR_FILTERS,
   derivedOpts,
   filterGearRows,
+  gearSearchFix,
   queryOf,
   readsDerivedOpts,
   scaleAll,
@@ -220,6 +221,8 @@ interface TableState {
   hiddenByOwned: number
   /** …and for the class picks, which since JOS-302 REMOVE rows instead of chipping them */
   hiddenByClasses: number
+  /** the typed text and the corrected one the rows match, when the typed text matched nothing (`gearSearchFix`) */
+  searchedInstead: { typed: string; text: string } | null
   /** how many rows the pipeline answered — `rows.length` once `settled`, the count line's number before */
   count: number
   /**
@@ -272,6 +275,10 @@ function useTableRows(
     [scaled, JSON.stringify(filters), filters.eraOnly ? deps.eraHidden : null, filters.ownedOnly ? deps.ownedOrLooted : null],
     () => filterGearRows(scaled, filters, deps)
   )
+  // THE TYPO-FORGIVING SEARCH (owner, 2026-12-08): only when the typed text matched nothing, the
+  // same filters with its misspelt words corrected to item-name words (`gearSearchFix`).
+  const fix = useMemo(() => (filtered.length > 0 ? null : gearSearchFix(scaled, filters, deps)), [filtered, scaled, filters, deps])
+  const shown = fix?.rows ?? filtered
   const columns = useMemo(() => columnsFor(chosen, sort), [chosen, sort])
   const inForce = useMemo(() => sortWithin(sort, columns, showDrops), [sort, columns, showDrops])
   // The worn haste rides in `deps` beside the two injected verdicts - the same seam, for the same
@@ -281,7 +288,7 @@ function useTableRows(
   const knobs = readsDerivedOpts(inForce.key) ? [derived.ignoreHaste, derived.ownedHaste, derived.classes?.join(' '), derived.tier] : []
   // The Wish list and Owned sorts read the host's answers, so those join the key only under them.
   const marked = inForce.key === 'wish' ? [marks.wished] : inForce.key === 'owned' ? [marks.ownedText] : []
-  const sorted = kept(SORTED, [filtered, inForce.key, inForce.dir, ...knobs, ...marked], () => sortGearRows(filtered, inForce, derived, marks))
+  const sorted = kept(SORTED, [shown, inForce.key, inForce.dir, ...knobs, ...marked], () => sortGearRows(shown, inForce, derived, marks))
   // WHY THE LIST IS EMPTY, when it is (the JOS-67 law: a filter that can hide everything must be
   // able to admit it). THREE filters can do it without the user having chosen them in the moment:
   // the era one, which is on by DEFAULT rather than by choice; the Owned one, which is one click
@@ -306,7 +313,8 @@ function useTableRows(
   useEffect(() => {
     startTransition(() => setSettled(true))
   }, [])
-  return { rows: settled ? sorted : NO_ROWS, columns, sort: inForce, count: sorted.length, settled, ...hidden }
+  const searchedInstead = fix === null ? null : { typed: fix.typed, text: fix.text }
+  return { rows: settled ? sorted : NO_ROWS, columns, sort: inForce, count: sorted.length, settled, searchedInstead, ...hidden }
 }
 
 /**
@@ -420,19 +428,26 @@ function CountLine({
   scrapedAt,
   ownership,
   prefs,
-  columns
+  columns,
+  searchedInstead
 }: {
   counts: { shown: number; total: number }
   scrapedAt: string | null
   ownership: { readAt: number | null }
   prefs: GearPrefs
   columns: readonly GearColumn[]
+  searchedInstead: { typed: string; text: string } | null
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', mb: 0.5, flexShrink: 0 }}>
       <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="gear-count">
         {counts.shown.toLocaleString()} of {counts.total.toLocaleString()} items
       </Typography>
+      {searchedInstead !== null && (
+        <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="gear-searched-instead">
+          · No match for "{searchedInstead.typed}"; showing results for "{searchedInstead.text}" instead
+        </Typography>
+      )}
       {/* WHEN the data is from, never when the index was built — the corpus's own `scrapedAt`. */}
       {scrapedAt !== null && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -675,6 +690,7 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
         ownership={ownership}
         prefs={prefs}
         columns={table.columns}
+        searchedInstead={table.searchedInstead}
       />
 
       {/* THE TABLE IS THE WHOLE BODY NOW. Until JOS-325 this was a `nowrap` ROW — the list on the
