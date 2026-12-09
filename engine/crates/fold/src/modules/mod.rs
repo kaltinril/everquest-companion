@@ -125,3 +125,5 @@ pub mod roster_who;
 pub mod skills;
 pub mod spell_sets;
 pub mod turnins;
+/// `voidlings`: where the log met a voidling (zone, `/loc`, the raid it opened), for the Maps tab.
+pub mod voidlings;

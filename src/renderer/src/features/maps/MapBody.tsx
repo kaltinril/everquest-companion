@@ -48,6 +48,7 @@ import type { MapViewport } from './useMapViewport'
 import { Tooltip } from '../../lib/Tooltip'
 import UnreleasedSlayerMap from '../../unreleasedSlayerMap'
 import MapZoneSize from './MapZoneSize'
+import { MapVoidlingMark } from './MapVoidlingMark'
 
 /** How long the jump-to marker stays on screen. Long enough to find, short enough to forget. */
 const MARKER_MS = 2600
@@ -284,6 +285,8 @@ function MapSurface({
       {/* THE ONE SEAM, AGAIN: the typed reading reaches the screen through `mapFromLoc` and then
           the same `project` every other mark uses. Nothing here knows which way north is. */}
       {locMarker != null && <MapLocMarker at={mapFromLoc(locMarker)} loc={locMarker} vp={vp} heading={locHeading} />}
+      {/* A raid voidling in this zone: a pin at its /loc, else a badge (shared/voidlings.ts). */}
+      <MapVoidlingMark zone={data.zone} vp={vp} />
       {/* The picked Slayer counters, shaded where their mobs spawn. */}
       <UnreleasedSlayerMap zone={data.zone} vp={vp} />
     </Box>

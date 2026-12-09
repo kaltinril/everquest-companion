@@ -650,6 +650,26 @@ Traps
   pack chunks (the World view reads the plan), which the Zone view alone never did.
 - Painted draws ~860k pixels once per layout and style change; finished rasters are kept (6), so a style switch back is instant.
 
+## Voidlings (2026-12-08; requirements voidlings.md)
+
+- ONE SOURCE OF SIGHTINGS, the engine (`voidlings.rs`, module `voidlings`): a voidling's own `says` line, the
+  player's `Hail, voidling`, a con. Never chat (owner's rule) and never another player's say. One row per visit
+  (one zone, no gap over 10 min); `/loc` nearest in time within 2 min; the raid from `You have been assigned the
+  task 'Potential of the Void - <Boss> - Weekly'.` and the instance from `<X> is now available to you.` within
+  3 min after the last line (first wins); `inside` for `[leave]` or a `- Group/Solo/Raid` zone. A rebirth keeps
+  the rows. Captured and merged across archives (`mergeVoidlings.ts`, keyed zone + first ts). A new module, so
+  no re-read epoch raise (`lacksModules` re-reads archives for it).
+- ONE DERIVATION for every view: `shared/voidlings.ts voidlingSpots` (per zone, inside visits left out, the
+  wiki notes `VOIDLING_WIKI_NOTES` joined) through `maps/useVoidlings.ts`. World map: the V mark (layer
+  `voidlings`, ON by default, hollow when only the wiki names it); zone map: `MapVoidlingMark` (pin at the
+  `/loc`, else the badge); Maps > Voidlings list and the wiki export (`voidlingWikiTable`, edit link to the
+  Voidling page). Wiki notes quote the page and cite it; never a coordinate the page did not write.
+- Measured 2026-12-08 on the owner's log and archives (2026-08-17 to 2026-12-08): no `/loc` was ever typed within
+  2 min of a voidling, so no spot has a pin yet. Zones and raids: Paineel (Master Yael, Ruins of Old Paineel),
+  The Oasis of Marr (Innoruuk, Plane of Hate), The Feerrott (Cazic Thule, Plane of Fear), Nagafen's Lair (Lord
+  Nagafen), Permafrost Keep (Lady Vox, Permafrost Caverns), Kedge Keep (instance only), The Field of Bone and The
+  Dreadlands (Kunark day, no expedition yet: "There is no expedition currently available for you.").
+
 ## Map waypoints and the Map pins overlay (was map-waypoints)
 
 - `/waypoint` is the game's command (`eqstr_us.txt` 8326: "Usage: /waypoint x, y, z"). Written in

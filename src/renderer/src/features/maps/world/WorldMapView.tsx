@@ -53,6 +53,8 @@ import { WorldZones } from './WorldZones'
 import { WorldSheetWords, WorldZoneWords } from './WorldSheet'
 import { WorldControls } from './WorldControls'
 import { WorldSide } from './WorldSide'
+import { useVoidlingsByStem } from '../useVoidlings'
+import type { VoidlingSpot } from '@shared/voidlings'
 
 export interface WorldMapProps {
   /** open the Zone view on this zone (a map stem) */
@@ -88,13 +90,14 @@ function useParkedPlan(): void {
 }
 
 /** The figure's corner furniture: the caption (bottom left) and the zoom buttons (bottom right). */
-function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean; items: boolean; portLegs: boolean } }): JSX.Element {
+function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean; items: boolean; portLegs: boolean; voidlings: boolean } }): JSX.Element {
   return (
     <>
       <Typography variant="caption" data-world-ui sx={{ position: 'absolute', left: 10, bottom: 8, px: 1, py: 0.25, borderRadius: 1, bgcolor: theme.light ? 'rgba(247,240,224,.85)' : 'rgba(15,17,21,.75)', color: theme.light ? '#4a3b26' : 'text.secondary' }}>
         Approximate map, not to scale · dashed: dock or portal{legend.ports ? ' · D: druid port, W: wizard port' : ''}
         {legend.items ? ' · C: clickable item, P: potion or other used-up item, gold ring: you have it' : ''}
         {legend.portLegs ? ' · dotted with a mark: the route takes a port' : ''}
+        {legend.voidlings ? ' · V: a raid voidling stands here (hover for when and what it opens)' : ''}
         {legend.ringsAt !== null ? ` · rings: your level ${String(legend.ringsAt)}` : ''}
       </Typography>
       <Box data-world-ui sx={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
@@ -126,6 +129,7 @@ interface LayerData {
   level?: WorldLayers['level']
   ports?: ReadonlyMap<string, PortsHere>
   items?: ReadonlyMap<string, ItemPortsHere>
+  voidlings?: ReadonlyMap<string, VoidlingSpot>
 }
 
 /** The layers' data, worked out while the layer or its filter is on (`data`: the filters and the side panel
@@ -136,14 +140,15 @@ function useLayerMarks(prefs: WorldViewPrefs, net: WorldNet, owned: (item: strin
   const routePorts = prefs.plan && prefs.route && prefs.myPorts
   const { spells: ports, items, rows } = useWorldPorts(prefs.ports || prefs.clicks || prefs.consumables || f.ports.length > 0 || routePorts, net, owned)
   const { wish, level } = layers
+  const voidlings = useVoidlingsByStem()
   const data = useMemo(
     () => ({ ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }), ...(items === undefined ? {} : { items }) }),
     [wish, level, ports, items]
   )
   const marks = useMemo(() => {
     const shown = shownItemPorts(items, { click: prefs.clicks, consumable: prefs.consumables })
-    return { ...(prefs.wish && wish !== undefined ? { wish } : {}), ...(prefs.level && level !== undefined ? { level } : {}), ...(prefs.ports && ports !== undefined ? { ports } : {}), ...(shown === undefined ? {} : { items: shown }) }
-  }, [prefs.wish, prefs.level, prefs.ports, prefs.clicks, prefs.consumables, wish, level, ports, items])
+    return { ...(prefs.wish && wish !== undefined ? { wish } : {}), ...(prefs.level && level !== undefined ? { level } : {}), ...(prefs.ports && ports !== undefined ? { ports } : {}), ...(shown === undefined ? {} : { items: shown }), ...(prefs.voidlings && voidlings.size > 0 ? { voidlings } : {}) }
+  }, [prefs.wish, prefs.level, prefs.ports, prefs.clicks, prefs.consumables, prefs.voidlings, wish, level, ports, items, voidlings])
   return { levelOf: layers.levelOf, data, marks, ...(rows === undefined ? {} : { rows }) }
 }
 
@@ -245,7 +250,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
               <WorldZoneWords texts={labels.texts} leaders={labels.leaders} theme={theme} k={k} hovering={hover !== null} />
             </g>
           </svg>
-          <FigureUi theme={theme} vp={vp} fit={fit} legend={{ ringsAt: marks.level !== undefined ? levelOf : null, ports: marks.ports !== undefined, items: marks.items !== undefined, portLegs: drawn.ports.length > 0 }} />
+          <FigureUi theme={theme} vp={vp} fit={fit} legend={{ ringsAt: marks.level !== undefined ? levelOf : null, ports: marks.ports !== undefined, items: marks.items !== undefined, portLegs: drawn.ports.length > 0, voidlings: marks.voidlings !== undefined }} />
         </Paper>
         <Paper variant="outlined" sx={{ overflow: 'auto', p: 1.75, minHeight: 0, maxHeight: { md: '100%' } }} aria-live="polite">
           <WorldSide

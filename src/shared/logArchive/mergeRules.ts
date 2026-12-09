@@ -31,6 +31,7 @@ import { mergeSkills } from './mergeSkills'
 import { mergeSpellRanks } from './mergeSpellRanks'
 import { mergeSpellSets } from './mergeSpellSets'
 import { mergeClassUnlocks, mergeTurnIns } from './mergeUnlocksTurnIns'
+import { mergeVoidlings } from './mergeVoidlings'
 
 /** Older then newer, or null when the two cannot be merged (that segment is left out). */
 export type MergeRule = (older: unknown, newer: unknown) => unknown
@@ -60,6 +61,7 @@ export const MERGE_RULES: Readonly<Record<string, MergeRule>> = {
   questReads: mergeQuestReads,
   achievementLog: mergeAchievementLog,
   npcTalk: mergeNpcTalk,
+  voidlings: mergeVoidlings,
   // No history of its own, only the present: zone, level and bind carry across a rotation (carryOver.ts).
   character: carryOverRule('character')
 }

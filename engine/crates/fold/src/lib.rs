@@ -367,6 +367,8 @@ pub const WIRING_ORDER: &[&str] = &[
     "achievementLog",
     // What NPCs said back to the player, by NPC, for the Quests tab's talk steps (`npc_talk.rs`).
     "npcTalk",
+    // Where the log met a voidling: zone, `/loc`, the raid it opened (`voidlings.rs`).
+    "voidlings",
     // Every chat message, for the Chat tab (`chat.rs`).
     "chat",
     "eventFeed",
@@ -1017,6 +1019,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::quest_reads::QuestReadsModule::new()));
     r.register(Box::new(modules::achievement_log::AchievementLogModule::new()));
     r.register(Box::new(modules::npc_talk::NpcTalkModule::new()));
+    r.register(Box::new(modules::voidlings::VoidlingsModule::new()));
     r.register(Box::new(modules::chat::ChatModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(
         mark_slot,

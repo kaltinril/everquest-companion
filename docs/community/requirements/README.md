@@ -112,6 +112,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | timers-clear-all.md | Timers: Clear all | `timers` |
 | unlocks-tab.md | Unlocks tab | `unlocks` |
 | unreleased-gate.md | The UNRELEASED gate | - (shell) |
+| voidlings.md | Maps: where the voidlings are (log and wiki), the wiki export | `maps` |
 | whats-new.md | What's new page | `whatsnew` |
 | wiki-scraper-fixes.md | Wiki scraper corrections | - (scripts) |
 | wiki-traffic.md | The app never reads the wiki on its own | - (main) |

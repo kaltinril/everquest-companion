@@ -23,7 +23,10 @@
 // "show me this zone" - and leaving the reader on the list with the map hidden behind it would
 // make the click look like it did nothing.
 //
-// THE FOURTH TAB ONLY POINTS AT THE LEVELING GUIDE (owner, 2026-11-28: "just have a link that says
+// VOIDLINGS (owner, 2026-12-08): where the raid voidlings stand, from the log and the wiki, and the wiki export
+// (MapVoidlings.tsx). A zone picked there opens its map, as the advice list does.
+//
+// THE FIFTH TAB ONLY POINTS AT THE LEVELING GUIDE (owner, 2026-11-28: "just have a link that says
 // Moved to Leveling > Guide ... with a note (tab will be removed in a later version)"). It replaced
 // "Your best zones" (MapZoneHistory), which files a restarted climb under its loadout's highest level
 // and so recommended Befallen at 44. MapZoneHistory.tsx is kept, unmounted, until the tab is removed;
@@ -36,6 +39,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useBackTarget } from '../../appBack'
 import { useRestored, useViewPart } from '../../lib/useViewHistory'
 import MapZoneAdvice from './MapZoneAdvice'
+import MapVoidlings from './MapVoidlings'
 import { openGuideNext } from '../leveling/LevelingTabs'
 import { takeMapsView, type MapsTab } from './mapsSubView'
 
@@ -81,7 +85,7 @@ interface Parked {
   fromWorld: boolean
 }
 
-const TABS: readonly MapsTab[] = ['world', 'map', 'advice', 'guide']
+const TABS: readonly MapsTab[] = ['world', 'map', 'advice', 'voidlings', 'guide']
 
 /** The view a Back (or Forward) brought this tab back to (lib/viewHistory.ts), else the arrival's (mapsSubView.ts). */
 function firstView(back: Partial<Parked> | undefined): Parked {
@@ -123,11 +127,20 @@ export default function MapsTabs({ onPick, onOpenLeveling, onOpenStep, onOpenLoo
         <Tab value="world" label="World" data-testid="maps-tab-world" />
         <Tab value="map" label="Zone" data-testid="maps-tab-map" />
         <Tab value="advice" label="Where to level" data-testid="maps-tab-advice" />
+        <Tab value="voidlings" label="Voidlings" data-testid="maps-tab-voidlings" />
         <Tab value="guide" label="Leveling guide" data-testid="maps-tab-guide" />
       </Tabs>
       {tab === 'guide' && <Guide onOpenLeveling={onOpenLeveling} />}
       {tab === 'advice' && (
         <MapZoneAdvice
+          onPick={(zone) => {
+            onPick(zone)
+            setTab('map')
+          }}
+        />
+      )}
+      {tab === 'voidlings' && (
+        <MapVoidlings
           onPick={(zone) => {
             onPick(zone)
             setTab('map')

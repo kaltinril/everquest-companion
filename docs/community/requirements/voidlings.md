@@ -1,0 +1,12 @@
+# voidlings: what was asked for
+
+Every request this feature has taken, newest at the bottom. Read it before changing the feature;
+nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19).
+
+| Date | Asked by | The ask | Status |
+| --- | --- | --- | --- |
+| 2026-12-08 | owner (Kunark launch; voidlings are the most-asked "where is it" of the day) | "lets do it, do we have the locations or do we need to somehow gather and add to wiki?" Show where voidlings are (the dark NPC whose hail opens a raid instance). The wiki has no location list (the Voidling page names no zone). | built (branch `voidlings`), rows below |
+| 2026-12-08 | owner | From his own log: each time the log shows the player hailing or being spoken to by a voidling, record the zone, the nearest `/loc` within about 2 minutes before or after, and the time; persisted like other learned facts; the whole history (archives and live logs, both alias logs). Never from chat. | built (branch `voidlings`): engine module `voidlings` (`voidlings.rs`), one row per visit (lines in one zone, no gap over 10 min), the raid task and instance the game opened after `danger`; captured and merged across archives (`mergeVoidlings.ts`); alias logs come through the engine's stitch |
+| 2026-12-08 | owner | Seed from the wiki's free text where a boss page names its voidling's spot, as a text note with the page cited, never invented coordinates. | built: `shared/voidlings.ts VOIDLING_WIKI_NOTES` (Lord Nagafen, Phinigel Autropos, Master Yael pages; Potential of the Void's start zones) |
+| 2026-12-08 | owner | Show voidlings on the World map and the zone map (a marker at the `/loc` if known, else a zone-level badge "voidling here (seen <date>)") and in a small list (zone, loc, source: your log / wiki, last seen); Kunark zones too, era-aware. | built (branch `voidlings`), not yet seen on screen: World map layer Voidlings (a V per zone, on by default, hover: when, loc, what it opens, the wiki's words); zone map `MapVoidlingMark` (pin at the `/loc`, else the badge "Voidling here (seen <date>)"); Maps > Voidlings (sortable: zone, location, opens, source, last seen; a Kunark chip from the zone table's era) |
+| 2026-12-08 | owner | A "for the wiki" export: wikitext for a "Voidling locations" table (zone, loc, which raids it opens if the log shows it, the source) to paste into the wiki, with the edit link above it; the app never writes to the wiki. | built: `voidlingWikiTable`, edit link `VOIDLING_WIKI_EDIT` (the Voidling page) |

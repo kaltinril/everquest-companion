@@ -7,6 +7,7 @@ import { CONTINENT_LABELS, ISLES, LAKES, LAND, PATCHES, REGIONS, SEAS, type Isle
 import { terrainOf, type Placed, type WorldLayout } from './layout'
 import type { LevelHere, WishHere } from './layers'
 import type { PortsHere } from './ports'
+import type { VoidlingSpot } from '../voidlings'
 import type { ItemPortsHere } from './itemPorts'
 import type { WorldLink, WorldNet, WorldZone } from './net'
 import type { Route, RouteStop } from './route'
@@ -52,6 +53,8 @@ export interface ZoneDraw {
   ports?: PortsHere
   /** the Clickables and Consumables layers: the item ports that land here (the kinds whose chip is on) */
   items?: ItemPortsHere
+  /** the Voidlings layer: the raid voidling that stands here */
+  voidling?: VoidlingSpot
 }
 
 export interface BigLabel {
@@ -85,6 +88,7 @@ export interface SceneInput {
   level?: ReadonlyMap<string, LevelHere>
   ports?: ReadonlyMap<string, PortsHere>
   items?: ReadonlyMap<string, ItemPortsHere>
+  voidlings?: ReadonlyMap<string, VoidlingSpot>
 }
 
 export interface Scene {
@@ -110,12 +114,13 @@ function routeZones(route: Route | null): { on: Set<string>; stops: Map<string, 
 }
 
 /** The optional layers' marks a zone wears. */
-function marksOf(id: string, inp: SceneInput): Pick<ZoneDraw, 'wish' | 'level' | 'ports' | 'items'> {
+function marksOf(id: string, inp: SceneInput): Pick<ZoneDraw, 'wish' | 'level' | 'ports' | 'items' | 'voidling'> {
   const wish = inp.wish?.get(id)
   const level = inp.level?.get(id)
   const ports = inp.ports?.get(id)
   const items = inp.items?.get(id)
-  return { ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }), ...(items === undefined ? {} : { items }) }
+  const voidling = inp.voidlings?.get(id)
+  return { ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }), ...(items === undefined ? {} : { items }), ...(voidling === undefined ? {} : { voidling }) }
 }
 
 function draw(z: WorldZone, inp: SceneInput, x: { on: ReadonlySet<string>; stops: ReadonlyMap<string, number[]>; near: ReadonlySet<string> }): ZoneDraw {
