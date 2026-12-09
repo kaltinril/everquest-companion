@@ -27,6 +27,7 @@ import { useQuestMarkColors } from './questMarkColors'
 import { useGraphMarks } from './questMarksUi'
 import { QuestRowMarks } from './QuestNodeMarks'
 import { QuestSayCommands } from './QuestSayCommands'
+import { QuestRaidMark } from './QuestRaidMark'
 import { zoneBandFor } from './questPlaces'
 import { PlanDotRow } from './QuestStepsParts'
 import { QUEST_GUIDE_FOCUS_SX, useQuestGuideRing } from './questGuideFocus'
@@ -90,6 +91,7 @@ function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number
             {`${QUEST_AFTER_GIVE_TITLE}: ${n.afterLead}`}
           </Box>
         )}
+        <QuestRaidMark n={n} inline />
         <QuestRowMarks marks={marks} colors={p.m} />
       </Box>
       <QuestSayCommands lines={questNodeSays(n)} npc={n.npc} />

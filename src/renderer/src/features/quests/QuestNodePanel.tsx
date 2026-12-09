@@ -46,6 +46,7 @@ import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton, QuestWikiLink, ZoneNameLink } from './questUi'
 import { QuestSpawnLine } from './QuestSpawnLine'
+import { QuestRaidMark } from './QuestRaidMark'
 import { GameCommand } from '../../lib/GameCommand'
 
 export interface QuestNodePanelCtx {
@@ -476,6 +477,7 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
   return (
     <Box data-testid="quest-node-panel" data-key={n.key} data-state={n.state}>
       <QuestFocusBlock n={n} graph={ctx.graph} standings={ctx.evidence.standings} data={data} links={links} done={<Done {...b} />} />
+      <QuestRaidMark n={n} />
       <TicksFull {...b} />
       <Details {...b} />
     </Box>
