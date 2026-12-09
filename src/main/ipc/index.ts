@@ -55,6 +55,7 @@ import { registerSoundsIpc } from './sounds'
 import { registerSpeechIpc } from './speech'
 import { registerUiScaleIpc } from './uiScale'
 import { registerOverviewLayoutIpc } from './overviewLayout'
+import { registerCrawlMarksIpc } from './crawlMarks'
 import { registerGapVerdictsIpc } from './gapVerdicts'
 import { registerGapsCharactersIpc } from '../gapsCharacters'
 import { registerShotIpc } from './shotIpc'
@@ -146,6 +147,7 @@ export function registerIpc(): void {
   registerWikiDropsIpc()
   registerUiScaleIpc()
   registerOverviewLayoutIpc()
+  registerCrawlMarksIpc()
   registerGapVerdictsIpc()
   registerGapsCharactersIpc()
   registerShotIpc()

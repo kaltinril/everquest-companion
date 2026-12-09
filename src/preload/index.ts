@@ -93,6 +93,7 @@ import { updatesBridge } from './updates'
 import { uiScaleBridge } from './uiScale'
 // …and the Overview's card layout (./overviewLayout.ts), likewise.
 import { overviewLayoutBridge } from './overviewLayout'
+import { crawlMarksBridge } from './crawlMarks'
 // …and the overlay-snapping preference (./overlaySnap.ts), likewise (JOS-217).
 import { overlaySnapBridge } from './overlaySnap'
 // The dev-only restart button's one method (JOS-61), split out for the same file-mass reason.
@@ -218,6 +219,8 @@ const api = {
   ...uiScaleBridge,
   // …and the Overview's card layout (./overviewLayout.ts), likewise.
   ...overviewLayoutBridge,
+  // …and the Dungeon Crawl 100% marks (./crawlMarks.ts).
+  ...crawlMarksBridge,
   // …and the overlay-snapping switch (./overlaySnap.ts), likewise.
   ...overlaySnapBridge,
   // …and `restartApp` (./dev.ts), whose handler refuses in a packaged build.
