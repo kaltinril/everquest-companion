@@ -187,11 +187,5 @@ export const REGIONS: readonly { name: string; color: string; seeds: readonly st
   { name: 'The planes', color: '#b39ddb', seeds: ['airplane', 'fearplane', 'hateplane'] }
 ]
 
-/**
- * Seams the packs label that are no zone line in EQ Legends. Timorous Deep's map writes a `to_` for
- * every old boat stop (Halas, Rivervale, Erudin...): only its Butcherblock and East Freeport docks and
- * its Overthere and Firiona shores are kept. Veeshan's Peak's "to East Freeport" is a click-out.
- */
-export const TIMOROUS_KEEP: ReadonlySet<string> = new Set(['overthere', 'firiona', 'butcher', 'freporte'])
-export const TIMOROUS_DOCKS: ReadonlySet<string> = new Set(['butcher', 'freporte'])
-export const DROPPED_SEAMS: readonly (readonly [string, string])[] = [['veeshan', 'freporte']]
+// Timorous Deep's dock rules and the dropped seams live in shared/seamFixes.ts since 2026-12-08: the
+// route search (zoneTravel) and this map read the one table.
