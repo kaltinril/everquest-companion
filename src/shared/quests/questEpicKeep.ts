@@ -263,3 +263,59 @@ export function epicKeepSummary(rows: readonly EpicKeepRow[], prefs: EpicKeepPre
   const items = on.reduce((n, r) => n + r.kept, 0)
   return `${String(on.length)} of ${String(rows.length)} epics, ${String(items)} ${items === 1 ? 'item' : 'items'}`
 }
+
+// ---- which epics an item belongs to (the Loot tab's epic chip) -------------------------------------
+//
+// IDENTIFICATION, NOT A WARNING (owner, 2026-12-09: a player wants to loot everything and see at a
+// glance, in the Loot window, which pickups are part of an epic and which epic). So the whole list,
+// whatever the keep choice and the plan say: those decide what the item warning speaks for, not what
+// an item is.
+
+export interface EpicOwner {
+  /** the quest page */
+  page: string
+  /** the chip's words: the page name without a trailing "Quest" / "Quests" */
+  short: string
+  /** the most one step (or the hand-in list) asks for */
+  count: number
+}
+
+/** Each item key (own or alias) to the epics that take it, catalog order. */
+export type EpicOwnersIndex = ReadonlyMap<string, readonly EpicOwner[]>
+
+/** "Magician Epic Quest" → "Magician Epic"; "Scaled Mystic Armor Quests" → "Scaled Mystic Armor". */
+export function epicShortName(name: string): string {
+  const short = name.replace(/\s+quests?$/i, '').trim()
+  return short === '' ? name : short
+}
+
+/**
+ * Every epic's items to their epics, keyed as the item warning keys them (`questCountKey`, plus the
+ * pack's page spelling as an alias where no item of any epic is named that way itself).
+ */
+export function epicOwnersIndex(list: readonly EpicKeepEpic[]): EpicOwnersIndex {
+  const own = new Map<string, EpicOwner[]>()
+  const aliases: [string, string][] = []
+  for (const e of list) {
+    const short = epicShortName(e.name)
+    for (const it of e.items) {
+      const owners = own.get(it.key) ?? []
+      if (!owners.some((o) => o.page === e.page)) owners.push({ page: e.page, short, count: it.count })
+      own.set(it.key, owners)
+      if (it.alias !== undefined) aliases.push([it.alias, it.key])
+    }
+  }
+  const out = new Map<string, readonly EpicOwner[]>(own)
+  for (const [alias, key] of aliases) {
+    if (own.has(alias)) continue
+    const merged = [...(out.get(alias) ?? [])]
+    for (const o of own.get(key) ?? []) if (!merged.some((m) => m.page === o.page)) merged.push(o)
+    out.set(alias, merged)
+  }
+  return out
+}
+
+/** The epics that take this item, by any of its spellings the game writes; empty when none. */
+export function epicOwnersOf(index: EpicOwnersIndex, item: string): readonly EpicOwner[] {
+  return index.get(questCountKey(item)) ?? []
+}

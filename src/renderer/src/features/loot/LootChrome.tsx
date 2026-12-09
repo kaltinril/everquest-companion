@@ -50,6 +50,7 @@ import { LOOT_RATE_TITLE, lootRateText } from './lootRateText'
 import { DEFAULT_LOOT_SORT, isLootSortKey, naturalDir, nextLootSort, type LootSort, type LootSortKey } from './lootSort'
 import { useLootServed } from './useLootHistory'
 import { useAliasAware } from '../../lib/activeAliases'
+import { useFilterState } from '../../lib/useViewHistory'
 
 // The grouped table's order survives restarts, the way the Quests tab's does (useQuestList's
 // `eq.questSort`). An unknown stored key falls back to the default rather than sorting by nothing;
@@ -90,6 +91,21 @@ export function useGroupByItem(): [boolean, (on: boolean) => void] {
   const flags = useMemo(() => readCharacterFlags(text), [text])
   const set = useCallback((on: boolean) => setText(JSON.stringify(withCharacterFlag(flags, me, on))), [flags, me, setText])
   return [characterFlag(flags, me, true), set]
+}
+
+/** The toolbar's two kind switches, Plane of Sky items and epic items: each rides the history entry a
+ *  link leaves and is remembered like the search (lib/useViewHistory.ts). */
+export interface LootKindSwitches {
+  questOnly: boolean
+  setQuestOnly: (v: boolean) => void
+  epicOnly: boolean
+  setEpicOnly: (v: boolean) => void
+}
+
+export function useLootKindSwitches(): LootKindSwitches {
+  const [questOnly, setQuestOnly] = useFilterState('loot', 'questOnly', false)
+  const [epicOnly, setEpicOnly] = useFilterState('loot', 'epicOnly', false)
+  return { questOnly, setQuestOnly, epicOnly, setEpicOnly }
 }
 
 /** When main's chokidar watch last re-read the `*-Inventory.txt` underneath us — surfaced quietly
@@ -151,14 +167,12 @@ export function LootSourceToggle({
   )
 }
 
-export interface LootToolbarProps {
+export interface LootToolbarProps extends LootKindSwitches {
   /** The search box: its chips, the text still in it, and Any / All (components/ChipTermSearch). */
   search: TermSearch
   setSearch: (v: TermSearch) => void
   groupByItem: boolean
   setGroupByItem: (v: boolean) => void
-  questOnly: boolean
-  setQuestOnly: (v: boolean) => void
   invOnlyCount: number
   showInventoryOnly: boolean
   onToggleInventoryOnly: () => void
@@ -178,6 +192,8 @@ export function LootToolbar({
   setGroupByItem,
   questOnly,
   setQuestOnly,
+  epicOnly,
+  setEpicOnly,
   invOnlyCount,
   showInventoryOnly,
   onToggleInventoryOnly,
@@ -209,6 +225,10 @@ export function LootToolbar({
       <FormControlLabel
         control={<Switch checked={questOnly} onChange={(e) => setQuestOnly(e.target.checked)} />}
         label="Only Plane of Sky items"
+      />
+      <FormControlLabel
+        control={<Switch checked={epicOnly} onChange={(e) => setEpicOnly(e.target.checked)} data-testid="loot-epic-only" />}
+        label="Only epic items"
       />
       {groupByItem && invOnlyCount > 0 && (
         <Chip

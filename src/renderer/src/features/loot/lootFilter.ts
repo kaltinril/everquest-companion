@@ -1,4 +1,5 @@
-// lootFilter.ts — the flat Loot ledger's filters: the Plane of Sky switch and the search box.
+// lootFilter.ts — the flat Loot ledger's filters: the Plane of Sky switch, the epic switch and the
+// search box.
 //
 // Out of lootGrouping.ts for the reason ownedItems.ts and lootSort.ts are: that module cannot be
 // loaded by node (`lootItemData` → `data/index` → a `@shared/profiles` value import the bundler
@@ -16,17 +17,24 @@ export function filterKeyedLoot({
   keyed,
   questOnly,
   match,
-  isQuestItem
+  isQuestItem,
+  epicOnly = false,
+  isEpicItem
 }: {
   keyed: KeyedLoot[]
   questOnly: boolean
   match: NameMatch | null
   /** Is this COUNTING KEY required by a Sky quest? */
   isQuestItem: (countKey: string) => boolean
+  /** Only items an epic takes (the "Only epic items" switch). */
+  epicOnly?: boolean
+  /** Does an epic take this item (by its NAME: the epic list keys its own way)? */
+  isEpicItem?: (item: string) => boolean
 }): KeyedLoot[] {
   let list: KeyedLoot[] = keyed
+  const epic = epicOnly ? isEpicItem : undefined
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
-  if (questOnly) list = list.filter((e) => isQuestItem(e.countKey))
+  if (questOnly || epic) list = list.filter((e) => (!questOnly || isQuestItem(e.countKey)) && (!epic || epic(e.item)))
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
   if (match !== null) list = list.filter((e) => match(e.itemKey))
   return newestFirst(list)
