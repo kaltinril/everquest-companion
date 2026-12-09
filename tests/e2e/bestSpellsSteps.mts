@@ -44,7 +44,7 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { ARTIFACTS, check, countOf, note, settle } from './appHarness.mjs'
-import { maxSpellRank } from '../../src/shared/planner/statCaps'
+import { SPELL_RANK_CAP } from '../../src/shared/planner/statCaps'
 import { romanRank } from '../../src/shared/spellLines'
 // JOS-450's half, split off for the same max-lines reason this file was split off leveling.e2e.mts.
 // The order stays here: the search runs after the simulator and hands the box back empty.
@@ -324,11 +324,9 @@ async function stepSimulate(page: Page): Promise<void> {
   await selectTab(page, damage.tab)
   const before = (await columnValues(page, 'damage')).join(',')
 
-  // THE TOP OF THE LADDER IS TODAY'S CAP: X, then XI from Rulers of Kunark (`statCaps.maxSpellRank`,
-  // values pinned in tests/spellRankKunark.test.mts). The app reads the real clock, so the spec asks the same
-  // function at the real date (an explicit `new Date()`, never eraScope's test-day default) rather
-  // than a written-in rank that went stale at launch (2026-12-08: it said 10 and the app said 11).
-  const top = String(maxSpellRank(new Date()))
+  // THE TOP OF THE LADDER IS THE CAP: XI (`statCaps.SPELL_RANK_CAP`, tests/spellRankKunark.test.mts), read
+  // from the constant rather than written in (2026-12-08: a written-in 10 went stale at launch).
+  const top = String(SPELL_RANK_CAP)
   await driveRank(page, ['Home', 'End'])
   const lifted = await settle(() => simulationOf(page).then((s) => s.rank), (r) => r === top, { timeoutMs: 8_000 })
   check(`driving it to the top of the ladder takes (today's cap, ${top})`, lifted === top, lifted)
