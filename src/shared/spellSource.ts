@@ -192,3 +192,14 @@ export function spellWhereRowText(seller: SpellSeller, wikiZone: (raw: string) =
   const zone = seller.zone !== undefined ? wikiZoneLink(wikiZone(seller.zone)) : '[[?]]'
   return `{{SpellWhereRow  | ${zone} | [[${seller.merchant}]] |  |  }}`
 }
+
+/**
+ * What to paste into the spell page's `|where_to_obtain` for the vendors the log saw that it lacks: the rows
+ * alone when the page already has a `{{SpellWhereTable|`, else the table around them (WIKI.md, the page's own
+ * layout). Empty when nothing is missing.
+ */
+export function spellWhereAddText(src: SpellSource, pageHasTable: boolean, wikiZone?: (raw: string) => string): string {
+  const rows = missingWikiVendors(src).map((s) => spellWhereRowText(s, wikiZone))
+  if (rows.length === 0) return ''
+  return pageHasTable ? rows.join('\n') : ['{{SpellWhereTable|', ...rows, '}}'].join('\n')
+}

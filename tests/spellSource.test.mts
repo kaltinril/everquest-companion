@@ -9,6 +9,7 @@ import {
   spellObtainOf,
   spellSourceOf,
   spellSourceText,
+  spellWhereAddText,
   spellWhereRowText,
   vendorRowsBySpell
 } from '../src/shared/spellSource'
@@ -150,4 +151,15 @@ test('the Spellbook carries the source per row and the Sold / Drop only filter n
   )
   // Every column sorts; an unknown source trails.
   assert.equal(spellbookRowsOf(corpus, { sort: 'source' }).at(-1)?.name, 'Fizzle')
+})
+
+test('the text to paste: the rows alone under an existing table, else the table around them; nothing when nothing is missing', () => {
+  const onPage = spellSourceOf(spellObtainOf(ALTER_PLANE_HATE), [HATE])
+  assert.equal(spellWhereAddText(onPage, true), '{{SpellWhereRow  | [[New Sebilis Expedition]] | [[Defector Jabitzu]] |  |  }}')
+  const dropPage = spellSourceOf({ drop: true }, [SKY])
+  assert.equal(
+    spellWhereAddText(dropPage, false),
+    '{{SpellWhereTable|\n{{SpellWhereRow  | [[New Sebilis Expedition]] | [[Defector Jabitzu]] |  |  }}\n}}'
+  )
+  assert.equal(spellWhereAddText(spellSourceOf(spellObtainOf(ALTER_PLANE_HATE)), true), '')
 })
