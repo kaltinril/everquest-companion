@@ -102,6 +102,8 @@ export interface MobEntry {
   noImage?: true
   /** the quest pages `|related_quests` links, as linked; absent when the field is empty or `* None` */
   relatedQuests?: string[]
+  /** the page's own wikitext files it under `[[Category:Raid Encounters]]`: a raid target (owner Q50, 2026-12-08) */
+  raidTarget?: true
   // ---- From the wiki's GitHub data pack (scripts/eoz-import.mts; owner, 2026-11-28) -------------
   // Taken only when the pack holds this page at our revision or a later one, so a delta that reads
   // a newer edit drops them with the record until a pack that has the edit (sources/eozImport.ts).
