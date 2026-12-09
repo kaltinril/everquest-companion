@@ -138,6 +138,9 @@ test("KUNARK'S NEW CLASS AAS (2026-12-08) are unsplit Warrior/Monk/Shaman rows: 
     assert.equal(aaStartLevel(find(board, key)), 51, key)
     assert.deepEqual([aaWithinLevel(find(board, key), 50), aaWithinLevel(find(board, key), 51)], [false, true], key)
   }
+  // Strikethrough at 1/3: rank 2 costs 3 and gives +15% (the window); rank 3 unknown.
+  const st = find(aaBoard(ranked({ Strikethrough: 1 }), own), 'Strikethrough')
+  assert.deepEqual([st.r.rank, st.max, st.cost?.next, st.effect.values], [1, 3, 3, ['+10%', '+15%', '?']])
   // Raised tops read as the window shows them, never maxed short of the Max.
   const raised = aaBoard(ranked({ 'Burst of Power': 3, 'Innate Eminence': 5 }), own)
   assert.deepEqual([find(raised, 'Burst of Power').max, find(raised, 'Burst of Power').buyable, find(raised, 'Burst of Power').cost?.next], [12, true, 11])

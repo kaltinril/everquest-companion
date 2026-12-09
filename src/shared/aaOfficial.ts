@@ -183,15 +183,16 @@ const firstCost = (cost: number, ranks: number): string => [String(cost), ...Arr
 
 /** Rank 1's level on every new Kunark AA, per rank `?` past it: the window's Next Rank panel says Level 51
  *  (owner, 2026-12-08: "the current level say 1 incorrectly, the next says 51"). */
-const kunarkLevels = (ranks: number): string => `Requirements: Level ${['51', ...Array.from({ length: ranks - 1 }, () => '?')].join('/')}.`
+const kunarkLevels = (ranks: number): string => ['51', ...Array.from({ length: ranks - 1 }, () => '?')].join('/')
 
 /** A new row of the Kunark patch: the list's rank-1 text, the window's Max and Cost, its Timer as the game's `Ability Timer(s)`, rank 1's level. */
-type KunarkRow = readonly [section: AaTableRow['section'], name: string, ranks: number, cost: number, text: string, timer?: number]
+/** A row of the table; a known later rank's price and level as a whole Cost cell and level list (`2/3/?`, `51/53/?`). */
+type KunarkRow = readonly [section: AaTableRow['section'], name: string, ranks: number, cost: number | string, text: string, timer?: number, levels?: string]
 
-const kunarkRow = ([section, name, ranks, cost, text, timer]: KunarkRow): AaCorrection => {
-  const words = `${timer === undefined ? text : `${text} Ability Timer(s): ${String(timer)}.`} ${kunarkLevels(ranks)}`
+const kunarkRow = ([section, name, ranks, cost, text, timer, levels]: KunarkRow): AaCorrection => {
+  const words = `${timer === undefined ? text : `${text} Ability Timer(s): ${String(timer)}.`} Requirements: Level ${levels ?? kunarkLevels(ranks)}.`
   const cls = section === 'class' ? { class: KUNARK_UNSPLIT_CLASS } : {}
-  return { name, ...cls, source: ALT_LIST_1208, tip: `In the game's /alt list and AA window, not the wiki: ${name}.`, add: { section, ...cls, name, ranks, cost: firstCost(cost, ranks), text: words } }
+  return { name, ...cls, source: ALT_LIST_1208, tip: `In the game's /alt list and AA window, not the wiki: ${name}.`, add: { section, ...cls, name, ranks, cost: typeof cost === 'string' ? cost : firstCost(cost, ranks), text: words } }
 }
 
 // The level is the Next Rank panel's 51 (owner's AA window, 2026-12-08), never the current-rank panel's
@@ -202,7 +203,8 @@ const KUNARK_ROWS: readonly AaCorrection[] = ([
   ['general', 'Planar Power', 5, 2, 'This passive ability increases the maximum that your strength, stamina, agility, dexterity, wisdom, intelligence, and charisma can be raised to by 5 points.'],
   ['archetype', 'Innate Enlightenment', 5, 5, 'Those who have meditated extensively find themselves able to expand their capacity of both Insight and Intellect. This passive ability increases the maximum that your wisdom and intelligence can be raised to by 10 points.'],
   ['archetype', 'Radiant Cure', 3, 2, 'This ability, when activated, cures all group members within a 100 foot radius of 9 poison, disease, and curse counters and has a 95% chance to remove 1 detrimental effect.', 8],
-  ['archetype', 'Strikethrough', 3, 2, "This passive ability increases the chance you will strike through your opponent's active defenses, such as dodge, block, parry, and riposte by 10%."],
+  // Ranks 1 and 2 from the window's rank panels (owner's AA window, 2026-12-08): 10% at 51 for 2, then 15% at 53 for 3.
+  ['archetype', 'Strikethrough', 3, '2/3/?', "This passive ability increases the chance you will strike through your opponent's active defenses, such as dodge, block, parry, and riposte by 10/15/?%.", undefined, '51/53/?'],
   ['class', 'Rabid Bear', 4, 5, 'Rabid Bear I, when activated, blesses you with Rabid Bear Form, transforming you into a Rabid Bear, grants your melee attacks a chance (with a 25% bonus) to trigger Feral Bite I, increases melee speed by 99%, attack power by 200 points, chance to double attack by 100%, cold and disease resistance by 50 points, and your current and maximum strength and dexterity by 100 points for 0:05:00. Feral Bite I deals 285 damage.', 3],
   ['class', 'Virulent Paralysis', 3, 3, 'This ability, when activated, pushes your target backwards then roots them in place for up to 1 minute 12 seconds with a 10 point resist modifier and a 2 second cast time.', 124],
   ['class', 'Living Shield', 2, 2, 'This passive ability extends the duration of your /shield ability by 12 seconds.'],

@@ -270,11 +270,16 @@ test("KUNARK (2026-12-08): 26 higher tops and 10 new rows from the owner's AA wi
   assert.match(bear.text, /Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\. Requirements: Level 51\/\?\/\?\/\?\.$/)
   assert.equal(row('Distant Strike').cost, '2', 'one rank')
   assert.match(row('Distant Strike').text, / Requirements: Level 51\.$/)
+  // Strikethrough's ranks 1 and 2 from the window (10% at 51 for 2, 15% at 53 for 3); rank 3 unknown.
+  const st = row('Strikethrough')
+  assert.equal(st.cost, '2/3/?')
+  assert.match(st.text, /riposte by 10\/15\/\?%\. Requirements: Level 51\/53\/\?\.$/)
+  assert.deepEqual(aaRequirements(st)?.levels.slice(0, 2), [51, 53])
   // Rank 1 at 51 (the Next Rank panel; owner, 2026-12-08), never the current-rank panel's "Level: 1"; higher ranks unknown.
   for (const r of added) {
     const req = aaRequirements(r)
     assert.equal(req?.levels[0], 51, r.name)
-    assert.ok(req?.levels.slice(1).every((l) => Number.isNaN(l)), r.name)
+    if (r.name !== 'Strikethrough') assert.ok(req?.levels.slice(1).every((l) => Number.isNaN(l)), r.name)
   }
   assert.equal(aaMarks(row('First Aid'), 'ranks')[0].tip, "The game's AA window shows First Aid at 6/8, rank 7 costing 12.")
 })
