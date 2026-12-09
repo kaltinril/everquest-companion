@@ -33,6 +33,7 @@ pub struct WorldRes {
     loot_currency: Regex,
     loot_sold: Regex,
     loot_stored: Regex,
+    loot_merged: Regex,
     loot_combine: Regex,
     destroy: Regex,
     zone: Regex,
@@ -91,6 +92,14 @@ impl WorldRes {
             // Collections book (2026-12-08); it never reaches the bags.
             loot_stored: Regex::new(
                 r"^You looted (?:([0-9]+) |an? )?(.+?) from (.+?)(?: corpse)? and stored it in your (Dragon Hoard|tradeskill depot|collections)\.?$",
+            )
+            .unwrap(),
+            // Auto-collect when the book already holds the piece (Rulers of Kunark, 2026-12-08): the
+            // new copy merges into the book's and raises its tier, `... and merged it in your
+            // collections to create a <item> +N`. Ahead of `loot_combine`, whose ` to create ` would
+            // take `<corpse> and merged it in your collections` for the source.
+            loot_merged: Regex::new(
+                r"^You looted (?:([0-9]+) |an? )?(.+?) from (.+?)(?: corpse)? and merged it in your collections to create (?:an? )?(.+?)\.?$",
             )
             .unwrap(),
             loot_combine: Regex::new(
@@ -345,6 +354,12 @@ pub fn classify_loot(r: &WorldRes, a: &AcquireRes, c: &Ctx, out: &mut Ev) -> boo
     }
     if let Some(m) = r.loot_stored.captures(text) {
         loot_match(c, out, &m, Some(stored_disposition(&m[4])));
+        return true;
+    }
+    if let Some(m) = r.loot_merged.captures(text) {
+        loot_match(c, out, &m, Some("collection"));
+        // `created` is the book's copy at its new tier (`collection_log.rs` files that tier).
+        out.s(Key::Created, js_trim(&m[4]));
         return true;
     }
     if let Some(m) = r.loot_combine.captures(text) {

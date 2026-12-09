@@ -17,7 +17,7 @@
 
 import type { CarryRow } from './carryAll'
 import type { CollectedItem } from './collections/view'
-import { seenExportWords } from './collections/tierSeen'
+import { seenExportWords, seenLogWords } from './collections/tierSeen'
 import { parseItemName } from './outputs/inventory'
 import type { HeldCounts, ProgressState } from './types'
 import { ownershipKey, type OwnershipEntry, type OwnershipPayload, type OwnershipRow } from './planner/ownership'
@@ -50,21 +50,22 @@ const COLLECTION_NOTE: OwnedNote = {
 /** The words for a place (an `OwnershipPlace` or a carry lane); null for the export's own places, which say
  *  where they are already. Every screen that recommends an owned piece reads this, so they all say the same.
  *  `copy`, when given, is the piece's row: its +N and the older export that stated it go into the hover. */
-export function ownedNote(place: string, copy?: { tier?: number; tierSeenAt?: string }): OwnedNote | null {
+export function ownedNote(place: string, copy?: { tier?: number; tierSeenAt?: string; tierFromLog?: true }): OwnedNote | null {
   if (place !== 'collection' && place !== COLLECTION_LANE) return null
   if (copy === undefined) return COLLECTION_NOTE
   return { ...COLLECTION_NOTE, why: `${COLLECTION_NOTE.why} ${tierSentence(copy)}` }
 }
 
 /** The hover line for a piece whose first copy is in the book (Collections tab): its +N and where it is from. */
-export function collectionCopyLine(copies: readonly { place: string; tier?: number; tierSeenAt?: string }[] | undefined): string | null {
+export function collectionCopyLine(copies: readonly { place: string; tier?: number; tierSeenAt?: string; tierFromLog?: true }[] | undefined): string | null {
   const first = copies?.[0]
   return first?.place === 'collection' ? tierSentence(first) : null
 }
 
 /** "Its +8 is from your inventory export of ..., the last that listed it." or "Its +N is unknown: ...". */
-export function tierSentence(copy: { tier?: number; tierSeenAt?: string }): string {
+export function tierSentence(copy: { tier?: number; tierSeenAt?: string; tierFromLog?: true }): string {
   if (copy.tierSeenAt === undefined || copy.tier === undefined) return 'Its +N is unknown: no inventory export this app read listed it.'
+  if (copy.tierFromLog === true) return `Its +${String(copy.tier)} is from your log of ${seenLogWords(copy.tierSeenAt)}, when it went into the collection.`
   return `Its +${String(copy.tier)} is from ${seenExportWords(copy.tierSeenAt)}, the last that listed it.`
 }
 
@@ -88,7 +89,8 @@ export function collectionRow(c: CollectedItem): OwnershipRow {
     itemId: c.itemId,
     line: 0,
     ...(c.tier === undefined ? {} : { tier: c.tier }),
-    ...(c.tierSeenAt === undefined ? {} : { tierSeenAt: c.tierSeenAt })
+    ...(c.tierSeenAt === undefined ? {} : { tierSeenAt: c.tierSeenAt }),
+    ...(c.tierFromLog === true ? { tierFromLog: true as const } : {})
   }
 }
 
@@ -108,9 +110,9 @@ export function withCollection(payload: OwnershipPayload, collected: readonly Co
 }
 
 /** A `collection` lane carry row's +N and its export, for `ownedNote`: the +N rides the name (` +8`). */
-export function carryCopy(c: CarryRow): { tier?: number; tierSeenAt?: string } {
+export function carryCopy(c: CarryRow): { tier?: number; tierSeenAt?: string; tierFromLog?: true } {
   if (c.tierSeenAt === undefined) return {}
-  return { tier: parseItemName(c.name).tier ?? 0, tierSeenAt: c.tierSeenAt }
+  return { tier: parseItemName(c.name).tier ?? 0, tierSeenAt: c.tierSeenAt, ...(c.tierFromLog === true ? { tierFromLog: true as const } : {}) }
 }
 
 /** The held counts' key for a collected piece: the export's spelling, lowercased, with its remembered ` +N`. */
@@ -139,7 +141,7 @@ export function collectionCarryRows(entries: readonly OwnershipEntry[]): CarryRo
     for (const r of rows) {
       if (r.place !== 'collection') continue
       const name = r.tier === undefined || r.tier === 0 ? r.name : `${r.name} +${String(r.tier)}`
-      out.push({ name, searchKey: name.toLowerCase(), location: r.location, count: r.count, lane: COLLECTION_LANE, line: -(out.length + 1), ...(r.tierSeenAt === undefined ? {} : { tierSeenAt: r.tierSeenAt }) })
+      out.push({ name, searchKey: name.toLowerCase(), location: r.location, count: r.count, lane: COLLECTION_LANE, line: -(out.length + 1), ...(r.tierSeenAt === undefined ? {} : { tierSeenAt: r.tierSeenAt }), ...(r.tierFromLog === true ? { tierFromLog: true as const } : {}) })
     }
   }
   return out

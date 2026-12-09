@@ -164,6 +164,8 @@ export interface CarryRow {
   line: number
   /** a `collection` lane row only (shared/owned.ts): the older export its ` +N` is from; absent: +N unknown */
   tierSeenAt?: string
+  /** a `collection` lane row only: its ` +N` is the log's (`collectionLog`), `tierSeenAt` the line's time */
+  tierFromLog?: true
 }
 
 /** One filter chip: what it is called, and how many rows it holds. */

@@ -83,3 +83,34 @@ fn only_the_characters_own_line_is_a_loot() {
     );
     assert!(!out.contains(r#""disposition":"collection""#), "{out}");
 }
+
+/// Auto-collect into a piece the book already holds: `merged it in your collections to create` the
+/// next tier (the owner's log of 2026-12-08, verbatim). The source is the corpse, the disposition
+/// `collection`, and `created` names the book's copy; `loot_combine` never takes it.
+#[test]
+fn a_merge_into_the_book_is_a_collection_loot_with_the_tier_created() {
+    let p = bare();
+    let cases = [
+        (
+            "[Tue Dec 08 21:42:00 2026] You looted a Jaundiced Bone Vambraces from a necrosis scarab's corpse and merged it in your collections to create a Jaundiced Bone Vambraces +1",
+            r#""item":"Jaundiced Bone Vambraces","source":"a necrosis scarab","disposition":"collection","created":"Jaundiced Bone Vambraces +1"}"#,
+        ),
+        (
+            "[Tue Dec 08 22:19:01 2026] You looted a Deepwater Bracer from frenzied pox scarab's corpse and merged it in your collections to create a Deepwater Bracer +1",
+            r#""item":"Deepwater Bracer","source":"frenzied pox scarab","disposition":"collection","created":"Deepwater Bracer +1"}"#,
+        ),
+        (
+            "[Tue Dec 08 22:25:37 2026] You looted a Jaundiced Bone Vambraces +1 from a necrosis scarab's corpse and merged it in your collections to create a Jaundiced Bone Vambraces +2",
+            r#""item":"Jaundiced Bone Vambraces +1","source":"a necrosis scarab","disposition":"collection","created":"Jaundiced Bone Vambraces +2"}"#,
+        ),
+        (
+            "[Tue Dec 08 22:32:18 2026] You looted a Tolan's Darkwood Vambraces from blood of chottal's corpse and merged it in your collections to create a Tolan's Darkwood Vambraces +1",
+            r#""item":"Tolan's Darkwood Vambraces","source":"blood of chottal","disposition":"collection","created":"Tolan's Darkwood Vambraces +1"}"#,
+        ),
+    ];
+    for (line, tail) in cases {
+        let out = parse_one(&p, line);
+        assert!(out.starts_with(r#"{"kind":"loot""#), "{out}");
+        assert!(out.ends_with(tail), "{out}");
+    }
+}

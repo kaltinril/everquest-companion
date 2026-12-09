@@ -101,3 +101,17 @@ fn a_checkpoint_round_trips() {
     loot(&mut back, 3, 3_000, "Coif of Wrath", Some("collection"));
     assert_eq!(rows(&back)[1]["ts"], 3_000);
 }
+
+/// A merge into the book's copy (`created` set) files the created tier, and a later merge moves the row up.
+#[test]
+fn a_merge_into_the_book_files_the_created_tier() {
+    let mut m = CollectionLogModule::new();
+    let merge = |m: &mut CollectionLogModule, seq: i64, ts: i64, item: &str, created: &str| {
+        let ev = json!({ "kind": "loot", "seq": seq, "ts": ts, "raw": "l", "item": item, "source": "a necrosis scarab", "disposition": "collection", "created": created });
+        m.on_event(&Event::from_json(&ev.to_string()).expect("object"), false);
+    };
+    merge(&mut m, 1, 1_000, "Jaundiced Bone Vambraces", "Jaundiced Bone Vambraces +1");
+    assert_eq!(rows(&m), json!([{ "ts": 1_000, "item": "Jaundiced Bone Vambraces", "tier": 1 }]));
+    merge(&mut m, 2, 2_000, "Jaundiced Bone Vambraces +1", "Jaundiced Bone Vambraces +2");
+    assert_eq!(rows(&m), json!([{ "ts": 2_000, "item": "Jaundiced Bone Vambraces", "tier": 2 }]));
+}

@@ -14,7 +14,7 @@ import { EMPTY_CATALOGUE, type CollectionsPayload } from '@shared/collections/ca
 import { heldByItemFromEntries } from '@shared/collections/held'
 import { collectedItems, pageDoneOf, type CollectedItem } from '@shared/collections/view'
 import { ACHIEVEMENT_LOG_MODULE, type AchievementLogSnap } from '@shared/achievementLog'
-import { COLLECTION_LOG_MODULE, loggedCollected, type CollectionLogSnap } from '@shared/collectionLog'
+import { COLLECTION_LOG_MODULE, loggedCollected, loggedTiers, type CollectionLogSnap } from '@shared/collectionLog'
 import type { OwnershipPayload } from '@shared/planner/ownership'
 import { tiersFromStorages } from '@shared/collections/tierSeen'
 import { useHeldProgress } from '../posky/progressStore'
@@ -61,9 +61,10 @@ export function useCollectedItems(own: OwnershipPayload): CollectedItem[] {
   const seen = useMemo(() => tiersFromStorages(storages), [storages])
   const stored = useModule<CollectionLogSnap>(COLLECTION_LOG_MODULE)
   const autoCollected = useMemo(() => loggedCollected(stored), [stored])
+  const autoTiers = useMemo(() => loggedTiers(stored), [stored])
   const pageDone = useMemo(() => pageDoneOf(payload.catalogue.pages, book, logged), [payload, book, logged])
   return useMemo(
-    () => collectedItems(payload.catalogue, heldByItemFromEntries(payload.catalogue, own.entries), pageDone, { tiers: seen, logged: autoCollected }),
-    [payload, own, pageDone, seen, autoCollected]
+    () => collectedItems(payload.catalogue, heldByItemFromEntries(payload.catalogue, own.entries), pageDone, { tiers: seen, logged: autoCollected, loggedTiers: autoTiers }),
+    [payload, own, pageDone, seen, autoCollected, autoTiers]
   )
 }

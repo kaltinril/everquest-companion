@@ -77,3 +77,31 @@ fn an_auto_collected_piece_is_still_a_loot_row_from_its_source() {
     assert_eq!(rows[4]["item"], "Elder Spiritist's Bracer +1");
     assert_eq!(rows[4]["source"], "Reward Chest");
 }
+
+/// The owner's merge lines (2026-12-08 21:42-22:32): each piece files at the created tier, from the
+/// corpse, and a second merge of the vambraces moves its row to +2.
+#[test]
+fn the_owners_merge_lines_file_each_piece_at_the_tier_created() {
+    let lines = [
+        "[Tue Dec 08 21:42:00 2026] You looted a Jaundiced Bone Vambraces from a necrosis scarab's corpse and merged it in your collections to create a Jaundiced Bone Vambraces +1",
+        "[Tue Dec 08 22:19:01 2026] You looted a Deepwater Bracer from frenzied pox scarab's corpse and merged it in your collections to create a Deepwater Bracer +1",
+        "[Tue Dec 08 22:25:37 2026] You looted a Jaundiced Bone Vambraces +1 from a necrosis scarab's corpse and merged it in your collections to create a Jaundiced Bone Vambraces +2",
+        "[Tue Dec 08 22:32:18 2026] You looted a Tolan's Darkwood Vambraces from blood of chottal's corpse and merged it in your collections to create a Tolan's Darkwood Vambraces +1",
+    ];
+    let (collected, loot) = fold(&lines);
+    let filed: Vec<(&str, i64)> = (collected.as_array().expect("rows").iter())
+        .map(|r| (r["item"].as_str().expect("item"), r["tier"].as_i64().expect("tier")))
+        .collect();
+    assert_eq!(
+        filed,
+        [
+            ("Deepwater Bracer", 1),
+            ("Jaundiced Bone Vambraces", 2),
+            ("Tolan's Darkwood Vambraces", 1)
+        ]
+    );
+    let rows = loot.as_array().expect("rows");
+    assert_eq!(rows.len(), 4);
+    assert_eq!(rows[0]["source"], "a necrosis scarab");
+    assert_eq!(rows[0]["disposition"], "collection");
+}

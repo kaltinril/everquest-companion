@@ -316,7 +316,7 @@ export function useGearOwnership(): GearOwnershipState {
   // collected items "can be take out and put back in at will"): every reader of this hook sees it as a
   // `collection` row (shared/owned.ts). Keyed by the pieces' ids, so every instance shares one payload.
   const collected = useCollectedItems(payload)
-  const collectedKey = collected.map((c) => `${String(c.itemId)}:${String(c.tier ?? '')}:${c.tierSeenAt ?? ''}`).join(',')
+  const collectedKey = collected.map((c) => `${String(c.itemId)}:${String(c.tier ?? '')}:${c.tierSeenAt ?? ''}:${c.tierFromLog === true ? 'log' : ''}`).join(',')
   const owned = kept(WITH_COLLECTION, [payload, collectedKey, characterEpoch()], () => withCollection(payload, collected))
 
   const map = kept(OWNERSHIP_MAP, [owned.entries, lootedNames, characterEpoch()], () => {
