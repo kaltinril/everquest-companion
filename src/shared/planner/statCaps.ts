@@ -51,38 +51,32 @@ export function countedAmount(total: number, cap: StatCap | undefined): number {
 export const KUNARK_LAUNCH = new Date(Date.UTC(2026, 11, 8, 14, 0, 0))
 
 /**
- * THE KUNARK FLAG: is Rulers of Kunark live at `at` (a date or epoch ms)? The one gate the 2026-12-08 patch's
- * rules read (plans/2026-12-08-patch-check.md), so a build shipped before launch behaves as it always did
- * and changes over by itself. Owner, 2026-12-07: "eventually in a future release we'll remove the flag and
- * it will just be the way": each rule calls this once, and its pre-Kunark branch is marked to go with it.
+ * THE KUNARK CAPS ARE THE GAME (owner, 2026-12-08, after launch: "no more feature flag around today's date").
+ * Rulers of Kunark is live, so the caps today are constants: level 55, +11, rank XI. `KUNARK_LAUNCH` above
+ * stays for HISTORY only: a log line's own date (a ding at the cap before launch was 50, `levelCapOn`), never
+ * today's clock.
  */
-export function kunarkLiveAt(at: Date | number): boolean {
-  return (typeof at === 'number' ? at : at.getTime()) >= KUNARK_LAUNCH.getTime()
+export const LEVEL_CAP = 55
+
+/** The highest item tier: +11. The step from +10 to +11 is not bought with merge exp (copies, motes): it takes
+ *  the item Kunark raids hand out weekly (sources.md, Producer's Letter). */
+export const ITEM_TIER_CAP = 11
+
+/** The highest spell and discipline rank: XI (the 2026-12-08 notes: "+11 Spells, Disciplines and Gear are now
+ *  available"). Like gear, motes stop at X (`spellUpgrade.SPELL_MOTE_MAX_RANK`). */
+export const SPELL_RANK_CAP = 11
+
+/** The level cap ON A LOG LINE'S OWN DATE (history, not a flag): 50 before the Kunark launch, 55 from it. A
+ *  ding or a reincarnation in an archived log is judged by the cap of its day (owner, 2026-11-25: *"Characters
+ *  should be level 50 at most"* was the rule then). */
+export function levelCapOn(at: Date | number): number {
+  return (typeof at === 'number' ? at : at.getTime()) >= KUNARK_LAUNCH.getTime() ? LEVEL_CAP : 50
 }
 
-/** The highest level a character can be on `now` (owner, 2026-11-25: *"Characters should be level 50 at most"*). */
-export function maxCharacterLevel(now: Date = new Date()): number {
-  return kunarkLiveAt(now) ? 55 : 50
-}
-
-/**
- * The highest item tier on `now`: +10, then +11 from Rulers of Kunark. The step from +10 to +11 is not
- * bought with merge exp (copies, motes): it takes the item Kunark raids hand out weekly (sources.md,
- * Producer's Letter: "Item for +10 -> +11 upgrade point available weekly from raid content").
- */
-export function maxItemTier(now: Date = new Date()): number {
-  return kunarkLiveAt(now) ? 11 : 10
-}
-
-/**
- * The highest spell and discipline rank on `now`: X, then XI from Rulers of Kunark (the 2026-12-08 notes:
- * "+11 Spells, Disciplines and Gear are now available"). Like gear, motes stop at X
- * (`spellUpgrade.SPELL_MOTE_MAX_RANK`): "Completing Kunark raids provides the ingredient that allows you
- * to cross the +11 threshold." Every spell surface reads the cap through `eraScope.spellMaxRankNow`.
- */
-export function maxSpellRank(now: Date = new Date()): number {
-  if (!kunarkLiveAt(now)) return 10 // pre-Kunark, remove with the flag
-  return 11
+/** Was a log line at `at` (epoch ms) written after the Kunark launch? History only (a crawl recounted at
+ *  launch keeps its two sides apart, `crawlKills.ts`); never asked of today's clock. */
+export function afterKunarkLaunch(at: number): boolean {
+  return at >= KUNARK_LAUNCH.getTime()
 }
 
 /** The total haste cap at a level: level + 25 up to 50, 85 at 51-59, 100 from 60 (agent/MEASURED.md). */

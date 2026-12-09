@@ -1,5 +1,6 @@
 // spellRankLevel.ts — A SPELL'S UPGRADES LOWER THE LEVEL IT NEEDS: the Rulers of Kunark rule
-// (2026-12-08 patch notes, "Spells and Abilities"), behind the Kunark flag (`statCaps.kunarkLiveAt`).
+// (2026-12-08 patch notes, "Spells and Abilities"). Unconditional since the flag came out (owner,
+// 2026-12-08, after launch: "no more feature flag around today's date").
 //
 // The notes: "Spell upgrades lower the required level by 1 for every 2 ranks (rank 10 is 5 levels
 // lower). Applies to casting, memorizing, spell sets, loadouts, combat abilities and disciplines. The
@@ -11,12 +12,6 @@
 // +4), so floor(rank / 2) is the drop: ranks 0 and 1 nothing, 10 and 11 five. Unknown is rank 0, so a
 // spell the log never showed upgraded keeps its stated level.
 //
-// BEFORE LAUNCH NOTHING CHANGES (owner ruling 2026-12-01): a build shipped before Dec 8 reads every
-// level as it always did and changes over by itself at the launch instant (14:00 UTC, the downtime's start). THE ONLY BRANCH ON THE FLAG IS
-// IN `spellRankLevelDrop` (owner, 2026-12-07: "eventually in a future release we'll remove the flag and
-// it will just be the way"): removing it is that one line. `rankedUnlocks` also reads the flag, as a
-// memo key only, so its cache turns over at the launch instant; it goes with the flag too.
-//
 // ONE PLACE FOR THE CATALOG: `rankLoweredUnlocks` lowers the unlock dataset's (class, level) pairs
 // once, so every "can I cast it at my level" reader (Leveling, Best spells, Spellbook, Spell sets,
 // Loadout, Upgrades, the ding toast) follows with no change of its own. Each lowered pair keeps the
@@ -25,27 +20,25 @@
 //
 // Pure, relative imports: the renderer and the node test runner load it.
 
-import { kunarkLiveAt } from './planner/statCaps'
 import type { LevelUnlockData, UnlockSkill, UnlockSpell } from './levelUnlocks'
 import { normalizeObservedRanks, observedRankRow, type ObservedSpellRanksSnap } from './spellRanks'
 
 /** The highest spell rank the rule reads (+11 from Rulers of Kunark); a higher number is a bad read. */
 const MAX_RULE_RANK = 11
 
-/** How many levels `rank` takes off on `now`: floor(rank / 2) from launch, 0 before or for a bad rank. */
-export function spellRankLevelDrop(rank: number, now: Date): number {
-  if (!kunarkLiveAt(now)) return 0 // pre-Kunark, remove with the flag
+/** How many levels `rank` takes off: floor(rank / 2), 0 for a bad rank. */
+export function spellRankLevelDrop(rank: number): number {
   if (!Number.isFinite(rank)) return 0
   const r = Math.max(0, Math.min(MAX_RULE_RANK, Math.trunc(rank)))
   return Math.floor(r / 2)
 }
 
 /**
- * The level a spell (or discipline) stated at `baseLevel` needs at `rank` on `now`:
- * max(1, baseLevel - floor(rank / 2)) once Kunark is live (`kunarkLiveAt`), `baseLevel` before it.
+ * The level a spell (or discipline) stated at `baseLevel` needs at `rank`:
+ * max(1, baseLevel - floor(rank / 2)).
  */
-export function effectiveSpellLevel(baseLevel: number, rank: number, now: Date): number {
-  const drop = spellRankLevelDrop(rank, now)
+export function effectiveSpellLevel(baseLevel: number, rank: number): number {
+  const drop = spellRankLevelDrop(rank)
   return drop === 0 ? baseLevel : Math.max(1, baseLevel - drop)
 }
 
@@ -101,11 +94,11 @@ interface ClassLevelPair {
 }
 
 /** Pairs lowered by `rank`, every other field kept; null when none moved. */
-function lowerPairs<P extends ClassLevelPair>(at: readonly P[], rank: number, now: Date): P[] | null {
+function lowerPairs<P extends ClassLevelPair>(at: readonly P[], rank: number): P[] | null {
   let moved = false
   const out = at.map((p): P => {
     const base = baseLevelOf(p)
-    const level = effectiveSpellLevel(base, rank, now)
+    const level = effectiveSpellLevel(base, rank)
     if (level === p.level) return p
     moved = true
     const { baseLevel: _stated, ...rest } = p
@@ -115,33 +108,33 @@ function lowerPairs<P extends ClassLevelPair>(at: readonly P[], rank: number, no
 }
 
 /**
- * One spell's (class, level) pairs lowered by the player's `rank` on `now`, for a reader that holds
+ * One spell's (class, level) pairs lowered by the player's `rank`, for a reader that holds
  * one spell rather than the dataset (the spell page and hover card, whose detail main builds). The
  * same array when nothing moves.
  */
-export function rankLoweredPairs<P extends ClassLevelPair>(at: readonly P[], rank: number, now: Date): readonly P[] {
-  return lowerPairs(at, rank, now) ?? at
+export function rankLoweredPairs<P extends ClassLevelPair>(at: readonly P[], rank: number): readonly P[] {
+  return lowerPairs(at, rank) ?? at
 }
 
 /** A discipline row lowered by its rank; skills, innates and AAs are not upgraded spells. */
-function lowerSkill(s: UnlockSkill, rank: number, now: Date): UnlockSkill {
+function lowerSkill(s: UnlockSkill, rank: number): UnlockSkill {
   if (s.kind !== 'disc') return s
   const base = s.baseLevel ?? s.level
-  const level = effectiveSpellLevel(base, rank, now)
+  const level = effectiveSpellLevel(base, rank)
   return level === base ? s : { ...s, level, baseLevel: base }
 }
 
 /**
  * The unlock dataset with every spell's (class, level) pairs, and every discipline's level, lowered
- * by the player's own rank (`rankOf`, 0 when unknown) on `now`. The SAME object when nothing moves
- * (before launch, or no upgraded spell), and an unmoved row is the same object, so memos keep keys.
+ * by the player's own rank (`rankOf`, 0 when unknown). The SAME object when nothing moves
+ * (no upgraded spell), and an unmoved row is the same object, so memos keep keys.
  */
-export function rankLoweredUnlocks(data: LevelUnlockData, rankOf: (name: string) => number, now: Date): LevelUnlockData {
+export function rankLoweredUnlocks(data: LevelUnlockData, rankOf: (name: string) => number): LevelUnlockData {
   let moved = false
   const spells = data.spells.map((s): UnlockSpell => {
     const rank = rankOf(s.name)
     if (rank < 2) return s
-    const at = lowerPairs(s.at, rank, now)
+    const at = lowerPairs(s.at, rank)
     if (at === null) return s
     moved = true
     return { ...s, at }
@@ -149,25 +142,23 @@ export function rankLoweredUnlocks(data: LevelUnlockData, rankOf: (name: string)
   const skills: LevelUnlockData['skills'] = {}
   for (const [cls, rows] of Object.entries(data.skills) as [keyof LevelUnlockData['skills'], UnlockSkill[] | undefined][]) {
     if (rows === undefined) continue
-    const next = rows.map((r) => (r.kind === 'disc' ? lowerSkill(r, rankOf(r.name), now) : r))
+    const next = rows.map((r) => (r.kind === 'disc' ? lowerSkill(r, rankOf(r.name)) : r))
     if (next.some((r, i) => r !== rows[i])) moved = true
     skills[cls] = next
   }
   return moved ? { ...data, spells, skills } : data
 }
 
-let memo: { raw: LevelUnlockData; ranks: ObservedSpellRanksSnap | null; on: boolean; data: LevelUnlockData } | null = null
+let memo: { raw: LevelUnlockData; ranks: ObservedSpellRanksSnap | null; data: LevelUnlockData } | null = null
 
 /**
  * `rankLoweredUnlocks` over the observed-rank module's snapshot (raw, as the module serves it), kept
- * until the dataset, the snapshot or the flag's state moves (so the memo turns over at the launch
- * instant), so every reader shares one object.
+ * until the dataset or the snapshot moves, so every reader shares one object.
  */
-export function rankedUnlocks(raw: LevelUnlockData, ranks: ObservedSpellRanksSnap | null, now: Date): LevelUnlockData {
-  const on = kunarkLiveAt(now) // the memo's key only; goes with the flag
-  if (memo?.raw !== raw || memo.ranks !== ranks || memo.on !== on) {
+export function rankedUnlocks(raw: LevelUnlockData, ranks: ObservedSpellRanksSnap | null): LevelUnlockData {
+  if (memo?.raw !== raw || memo.ranks !== ranks) {
     const own = ranks === null ? null : normalizeObservedRanks(ranks)
-    memo = { raw, ranks, on, data: own === null ? raw : rankLoweredUnlocks(raw, (name) => ownRankOf(own, name), now) }
+    memo = { raw, ranks, data: own === null ? raw : rankLoweredUnlocks(raw, (name) => ownRankOf(own, name)) }
   }
   return memo.data
 }

@@ -15,13 +15,20 @@
 //
 // No Electron, no fixtures, no game directory ⇒ this suite never skips.
 
-import { test } from 'node:test'
+import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import itemsJson from '../src/main/data/items.json'
 import type { ItemDbFile } from '../src/main/itemsDb'
 import { buildGearIndex } from '../src/main/planner/gearIndex'
 // The SHIPPED era join, reached the way the Gear tab reaches it.
 import { donorEra, eraChip, eraHides } from '../src/renderer/src/features/planner/plannerData'
+import { setExpansionPrefs as setKunarkScope } from '../src/shared/eraScope'
+
+// KUNARK_UNTICKED_SCOPE: these era rules are asked with Kunark unticked in Preferences > Expansions, the
+// classic scope (the date flag came out on 2026-12-08, so the default is Kunark). The hooks make the unit
+// runner give this file its own process.
+before(() => setKunarkScope({ excluded: ['kunark'] }))
+after(() => setKunarkScope({ excluded: [] }))
 
 const file = itemsJson as unknown as ItemDbFile
 const index = buildGearIndex(file)

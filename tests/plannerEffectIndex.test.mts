@@ -26,7 +26,7 @@
 // The identities are the interesting half: one row per (key, effect, socket) with NO duplicates,
 // and every slot token canonical. Both are properties the UI depends on and neither is a count.
 
-import { test } from 'node:test'
+import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import itemsJson from '../src/main/data/items.json'
 import type { ItemDbFile } from '../src/main/itemsDb'
@@ -47,6 +47,13 @@ import {
   knowledgeWithResearch,
   type ItemResearchFile
 } from '../src/main/itemsResearch'
+import { setExpansionPrefs as setKunarkScope } from '../src/shared/eraScope'
+
+// KUNARK_UNTICKED_SCOPE: these era rules are asked with Kunark unticked in Preferences > Expansions, the
+// classic scope (the date flag came out on 2026-12-08, so the default is Kunark). The hooks make the unit
+// runner give this file its own process.
+before(() => setKunarkScope({ excluded: ['kunark'] }))
+after(() => setKunarkScope({ excluded: [] }))
 
 const file = itemsJson as unknown as ItemDbFile
 const index = buildPlannerIndex(file)

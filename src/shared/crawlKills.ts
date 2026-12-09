@@ -11,7 +11,7 @@
 //
 // Pure, relative imports; tests/crawlKills.test.mts.
 
-import { kunarkLiveAt } from './planner/statCaps'
+import { afterKunarkLaunch } from './planner/statCaps'
 import { sortByColumn, type ColumnSort } from './tableSort'
 import { zoneBaseName } from './zones'
 
@@ -106,20 +106,20 @@ export const CRAWLS_RECOUNTED_AT_KUNARK: ReadonlySet<string> = new Set(['The Pla
 /** Does a run at `at` in `zone` count only runs finished on its own side of launch? */
 function recountedAt(zone: string, at: number | undefined): 'before' | 'after' | null {
   if (at === undefined || !CRAWLS_RECOUNTED_AT_KUNARK.has(crawlPlace(zone).zone)) return null
-  return kunarkLiveAt(at) ? 'after' : 'before'
+  return afterKunarkLaunch(at) ? 'after' : 'before'
 }
 
 /** The completion counts known for one zone line: the measured ones and the player's own later. */
 function countsFor(zone: string, runs: readonly CrawlRun[], at: number | undefined): Map<number, number> {
   const side = recountedAt(zone, at)
-  // pre-Kunark measured counts: dropped after launch in a recounted crawl (remove with the flag)
+  // the measured counts predate launch: a run after it in a recounted crawl rests on post-launch runs only (history)
   const measured = side === 'after' ? undefined : MEASURED_CRAWLS[zone]
   const counts = new Map<number, number>()
   for (const [count, n] of Object.entries(measured ?? {})) counts.set(Number(count), n)
   for (const r of runs) {
     if (r.zone !== zone || r.doneTs === undefined) continue
     if (measured && r.doneTs < MEASURED_CRAWLS_THROUGH_MS) continue
-    if (side !== null && (side === 'after') !== kunarkLiveAt(r.doneTs)) continue
+    if (side !== null && (side === 'after') !== afterKunarkLaunch(r.doneTs)) continue
     counts.set(r.count, (counts.get(r.count) ?? 0) + 1)
   }
   return counts
@@ -278,7 +278,7 @@ export function crawlRunRows(runs: readonly CrawlRun[]): CrawlRunRow[] {
   const rows: CrawlRunRow[] = []
   for (const r of runs) {
     if (r.doneTs === undefined) continue
-    const side = `${r.zone}|${String(kunarkLiveAt(r.doneTs))}`
+    const side = `${r.zone}|${String(afterKunarkLaunch(r.doneTs))}`
     if (!needs.has(side)) needs.set(side, crawlNeed(r.zone, runs, r.doneTs).required)
     const p = crawlPlace(r.zone)
     rows.push({

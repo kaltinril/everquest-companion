@@ -13,7 +13,6 @@
 // the one repair is Weight's decimal, which the game always prints and OCR loses (3 windows of 3).
 
 import { delevel, tierBarFraction, windowFixNote } from './itemDelevel'
-import { kunarkLiveNow } from './eraScope'
 import { effectText, petIllusionLine, petIllusionOf } from './itemEffects'
 import { bestLoreLine, withSplitCapital } from './itemLore'
 import { isTabRow, tabRowAt } from './itemTabRow'
@@ -581,8 +580,8 @@ function tierParts(tier: number | undefined, statsblock: string, raw: readonly s
     ? ' "Use the +0 stats" takes every number back by the upgrade rules, each checked by scaling it up again.'
     : ` "Use the +0 stats" takes back all but ${back.inexact.join(', ')}, left as ? for you to fill.`
   const head = `This window is +${String(tier)}: its numbers are the upgraded item's, not the page's.${why}`
-  // Kunark flag: from launch the game's window shows the fixed numbers (before it, nothing to say; remove with the flag)
-  const oneLower = kunarkLiveNow() ? back.oneLower : []
+  // the game's window shows the fixed numbers since the Kunark patch
+  const oneLower = back.oneLower
   const fixed = oneLower.length > 0
   const notes = [head, ...(fixed ? [windowFixNote(oneLower)] : []), ...(bar.note === undefined ? [] : [bar.note]), ...back.notes]
   return { tier, ...(back.block === undefined ? {} : { baseStatsblock: back.block }), ...(fixed ? { oneLower } : {}), checks: notes }

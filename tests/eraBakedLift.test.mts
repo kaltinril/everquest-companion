@@ -43,6 +43,8 @@ function on<T>(day: Date, excluded: ExpansionId[], fn: () => T): T {
   }
 }
 const launched = <T,>(fn: () => T): T => on(DEC_8, [], fn)
+/** Kunark unticked in Preferences > Expansions: the classic scope, the only way back to it since the date flag came out. */
+const unticked = <T,>(fn: () => T): T => on(DEC_8, ['kunark'], fn)
 
 const MOBS = (mobsJson as unknown as { mobs: MobEntry[] }).mobs
 const mob = (name: string): MobEntry => {
@@ -67,15 +69,17 @@ test('the shipped pack: the Rhino Hoof rhino row carries its Kunark banner besid
   assert.deepEqual(back?.sources.map((r) => r.eraTag), info.sources.map((r) => r.eraTag))
 })
 
-test('Rhino Hoof: before launch the rhino is out; after launch it is in, ranked first, and the Expansions box still holds', () => {
+test('Rhino Hoof: with Kunark unticked the rhino is out; by default it is in, ranked first, and the Expansions box still holds', () => {
   const info = HOOF_INFO()
   const rhino = info.sources.find((r) => r.from === RHINO)
   assert.ok(rhino)
   const dropped = (): (string | undefined)[] => questItemSourceGroups(info).find((g) => g.kind === 'dropped')?.rows.map((r) => r.from) ?? []
 
-  assert.equal(questRowOutOfEra(rhino), true, 'classic on TEST_DAY')
-  assert.deepEqual(dropped(), ['a thorny succulent', RHINO], 'out of era last')
-  assert.deepEqual(questListedDrops(info).filter((r) => !questRowOutOfEra(r)).map((r) => r.from), ['a thorny succulent'])
+  unticked(() => {
+    assert.equal(questRowOutOfEra(rhino), true, 'Kunark unticked: classic')
+    assert.deepEqual(dropped(), ['a thorny succulent', RHINO], 'out of era last')
+    assert.deepEqual(questListedDrops(info).filter((r) => !questRowOutOfEra(r)).map((r) => r.from), ['a thorny succulent'])
+  })
 
   launched(() => {
     assert.equal(questRowOutOfEra(rhino), false, 'Dec 8: the Kunark banner no longer overrules')
@@ -87,7 +91,7 @@ test('Rhino Hoof: before launch the rhino is out; after launch it is in, ranked 
   on(DEC_8, ['kunark'], () => assert.equal(questRowOutOfEra(rhino), true, 'Kunark unticked: out again'))
 })
 
-test('Captain Rottgrime: out before launch, in after, on the catalog row and on every row copied off it', () => {
+test('Captain Rottgrime: out with Kunark unticked, in by default, on the catalog row and on every row copied off it', () => {
   const rott = mob('Captain Rottgrime')
   assert.deepEqual([rott.outOfEra, rott.eraTag], [true, 'Kunark'])
   const source = (buildSourceIndex(MOBS).get(sourceItemKey('Tears of Erollisi')) ?? []).find((s) => s.mob === 'Captain Rottgrime')
@@ -97,9 +101,11 @@ test('Captain Rottgrime: out before launch, in after, on the catalog row and on 
   const sold = itemSellers(sellers, ['Tears of Erollisi'])[0]
   assert.equal(sold?.eraTag, 'Kunark', 'and so does a merchant row')
 
-  assert.equal(mobOutOfEra(rott), true)
-  assert.equal(itemSourceOutOfEra(source), true)
-  assert.equal(catalogDrops([source], true), undefined, 'era-only: no dropper left')
+  unticked(() => {
+    assert.equal(mobOutOfEra(rott), true)
+    assert.equal(itemSourceOutOfEra(source), true)
+    assert.equal(catalogDrops([source], true), undefined, 'era-only: no dropper left')
+  })
   launched(() => {
     assert.equal(mobOutOfEra(rott), false)
     assert.equal(itemSourceOutOfEra(source), false)
@@ -120,14 +126,14 @@ test('a Velious mob stays out after the Kunark launch, wherever its flag was cop
   })
 })
 
-test('one direction, and the log outranks: no banner flags an unflagged row; a met mob is in before launch', () => {
+test('one direction, and the log outranks: no banner flags an unflagged row; a met mob is in with Kunark unticked', () => {
   launched(() => {
     assert.equal(questRowOutOfEra({ from: 'a cave bat', eraTag: 'Velious' }), false, 'unflagged stays in')
     assert.equal(questRowOutOfEra({ from: 'a zone-flagged mob', outOfEra: true }), true, 'no banner: the flag stands')
   })
   try {
     setMet('mobs', ['a kunark rhino'])
-    assert.equal(questRowOutOfEra({ from: RHINO, outOfEra: true, eraTag: 'Kunark' }), false, 'met in the log')
+    unticked(() => assert.equal(questRowOutOfEra({ from: RHINO, outOfEra: true, eraTag: 'Kunark' }), false, 'met in the log'))
   } finally {
     setMet('mobs', [])
   }
@@ -140,7 +146,7 @@ test('questRankRows: the build ranks on its raw flag; a reader re-ranks at today
     { from: 'velious both', outOfEra: true as const, eraTag: 'Velious', witness: 'both' as const }
   ]
   const raw = (r: { outOfEra?: true }): boolean => r.outOfEra === true
-  assert.deepEqual(questRankRows(rows).map((r) => r.from), ['one-sided', 'kunark both', 'velious both'])
+  unticked(() => assert.deepEqual(questRankRows(rows).map((r) => r.from), ['one-sided', 'kunark both', 'velious both']))
   launched(() => {
     assert.deepEqual(questRankRows(rows, raw).map((r) => r.from), ['one-sided', 'kunark both', 'velious both'], 'the build flag never moves')
     assert.deepEqual(questRankRows(rows).map((r) => r.from), ['kunark both', 'one-sided', 'velious both'])
@@ -154,7 +160,7 @@ test('soleDroppers: a Kunark mob that alone drops a piece counts once Kunark is 
     { name: 'Velious Lord', page: 'Velious Lord', drops: ['Velious Gem'], outOfEra: true, eraTag: 'Velious' }
   ]
   const items = [item('Kunark Gem', 'Kunark Lord'), item('Velious Gem', 'Velious Lord')]
-  assert.equal(soleDroppers(items, mobs).has('kunark lord'), false, 'classic: out of era, no sole dropper')
+  unticked(() => assert.equal(soleDroppers(items, mobs).has('kunark lord'), false, 'classic: out of era, no sole dropper'))
   launched(() => {
     const set = soleDroppers(items, mobs)
     assert.equal(set.has('kunark lord'), true)
@@ -170,7 +176,7 @@ test('the pack cut is per era: Amber keeps its Kunark dropper behind five classi
   const brute = info.sources.find((r) => r.from === 'A Skulking Brute')
   assert.deepEqual([brute?.outOfEra, brute?.eraTag, brute?.witness], [true, 'Kunark', 'both'])
   assert.equal(info.sources.filter((r) => r.kind === 'dropped' && r.outOfEra !== true).length, 5, 'the classic quota is full')
-  assert.ok(brute !== undefined && questRowOutOfEra(brute), 'out on TEST_DAY')
+  unticked(() => assert.ok(brute !== undefined && questRowOutOfEra(brute), 'out with Kunark unticked'))
   launched(() => {
     assert.ok(!questRowOutOfEra(brute))
     assert.ok(questListedDrops(info).some((r) => r.from === 'A Skulking Brute'), 'in the Dropped by list')

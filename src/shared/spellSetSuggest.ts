@@ -215,12 +215,10 @@ export interface SuggestQuery {
   seen?: SeenConflicts
   /** The group-mates, for the buff set (`readParty`). Absent or empty: solo. */
   party?: readonly PartyMember[]
-  /** Simulate upgrade, 0..10 (11 from Rulers of Kunark): figures and totals read every spell at least at this rank. Picks do not move. */
+  /** Simulate upgrade, 0..11: figures and totals read every spell at least at this rank. Picks do not move. */
   simulate?: number
   /** "Mote up higher spells": a spell an upgrade makes usable now competes as if upgraded. Default off. */
   moteDown?: boolean
-  /** The clock for `moteDown` (the Kunark rule's flag); default `eraNow()`. */
-  now?: Date
 }
 
 // ---- the picks (ranks and the Undead box: the header) ------------------------------------------

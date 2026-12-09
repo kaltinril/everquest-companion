@@ -16,7 +16,7 @@ import { stayIndexAt } from './progressionAt'
 import { reincarnationClimbs, reincarnations, type ClimbStatus } from './reincarnationClimbs'
 import { climbRankAt, memberCounts, penaltyBook, penaltyLevelsText, penaltyText, reincarnationMultiplier, type PenaltyLoadout, type PenaltyMember } from './reincarnationPenalty'
 import { AA_EFFECT_DEFS } from './aaEffectTable'
-import { maxCharacterLevel } from './planner/statCaps'
+import { levelCapOn } from './planner/statCaps'
 import { TOKEN_JOIN_MS } from './levelingGuideToken'
 
 const namesAfter = (prefix: string): string[] =>
@@ -93,10 +93,10 @@ function beforeBasis(done: number, firstRank: number | null | undefined): string
   return `${String(done)} reincarnation${done === 1 ? '' : 's'} before the log's first one, from the rank its lines state (${String(firstRank)})`
 }
 
-/** The last ding to the cap, each judged by the cap on its own day (`maxCharacterLevel` of the ding,
+/** The last ding to the cap, each judged by the cap on its own day (`levelCapOn` of the ding,
  *  as `reincarnationClimbs.capAt`): a 50 ding before Rulers of Kunark reached the cap, one after it did not. */
 const lastAtCap = (dings: readonly LevelEvent[]): number | null =>
-  dings.reduce<number | null>((t, d) => (d.level >= maxCharacterLevel(new Date(d.ts)) && (t === null || d.ts > t) ? d.ts : t), null)
+  dings.reduce<number | null>((t, d) => (d.level >= levelCapOn(d.ts) && (t === null || d.ts > t) ? d.ts : t), null)
 
 /** One row per reincarnation climb, newest first, then the time before the first one. */
 export function guideClimbs(input: ClimbInput, edits: Readonly<Record<string, number>>): GuideClimb[] {

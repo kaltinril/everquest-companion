@@ -2,7 +2,7 @@
 // `{{Kunark Era}}` page whose droppers (a frenzied pox scarab, a pox scarab in Old Sebilis) the wiki's
 // `eqlmetadata` answered `outOfEra: true` at ITS era (classic), so layer 3's definitive `drop-mob` edge kept the
 // row hidden after launch. The edge now lifts a dropper whose own banner names an opened expansion (the
-// `mobOutOfEra` rule): before launch hidden, after launch shown, Kunark unticked hidden again, Velious still out.
+// `mobOutOfEra` rule): shown, Kunark unticked hidden, Velious still out.
 // Asked through `buildGearIndex` and `eraHides`, the two calls the Gear tab makes. Every test puts the clock back.
 
 import { test } from 'node:test'
@@ -43,8 +43,7 @@ function hiddenOn(day: Date | null, key: string, excluded: ExpansionId[] = []): 
   }
 }
 
-test('Imbued Fighters Staff: hidden by Current era before launch, shown after, hidden again with Kunark unticked', () => {
-  assert.equal(hiddenOn(null, 'imbued fighters staff'), true, 'classic on TEST_DAY')
+test('Imbued Fighters Staff: shown under Current era, hidden with Kunark unticked', () => {
   const after = rowsOn(DEC_8).get('imbued fighters staff')
   assert.equal(after?.eraDerived, undefined, 'the scarab edge is lifted, so no derivation speaks')
   assert.equal(hiddenOn(DEC_8, 'imbued fighters staff'), false, 'Kunark is live: in era')

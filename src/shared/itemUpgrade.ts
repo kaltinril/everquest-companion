@@ -57,8 +57,7 @@
 //     Mana and End 95 -> 174. The straight line gives 31.1, 238.0, 173.9: no rounding of it reads both
 //     HP 239 and AC 31. The curve gives 31.3, 239.0, 174.7, and only the floor of it reads all four.
 // At a whole tier log2(totalProgression) is the tier, so the rule there is the floor above, unchanged.
-// Before launch the straight line stays (owner, 2026-12-07: from launch only, "not incorrect data
-// today", on `eraScope.kunarkLiveNow`). WEAPON DMG TAKES THE SAME FIX (`scaleDamage`), read off three
+// (Unconditional since the date flag came out, 2026-12-08.) WEAPON DMG TAKES THE SAME FIX (`scaleDamage`), read off three
 // more post-launch windows; no rounding fits them all:
 //   Blood's Unity +5 at 13/32, DMG 11 -> 17: the line's floor says 16 (5.95); the curve's floor 17 (6.04).
 //   Mithril Champion Arrows +4 at 8/16, DMG 11 -> 16: the line's floor 15 (4.95); the curve's floor 16 (5.04).
@@ -75,7 +74,7 @@
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
 import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER } from './itemStats'
-import { itemMaxTierNow, kunarkLiveNow } from './eraScope'
+import { itemMaxTierNow } from './eraScope'
 
 // ---- state ---------------------------------------------------------------------
 
@@ -228,8 +227,8 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
   if (FLAT_KEYS.has(k)) return 'flat'
   // A STATED SV VOID is +1 a tier, like the synthetic one (`synthesizesVoidSave`), not a primary stat. Read off
   // the game after the Kunark patch (2026-12-08): Blood's Unity, SV Void 30 at +0, 35 at +5 (13/32), 40 at +10;
-  // the primary rule says 46 and 60. Pre-Kunark, remove with the flag: no window before launch measured one.
-  if (k === 'SV_VOID' && kunarkLiveNow()) return 'flat'
+  // the primary rule says 46 and 60.
+  if (k === 'SV_VOID') return 'flat'
   if (PRIMARY_KEYS.has(k) || k.startsWith('SV_')) return 'primary'
   return 'unchanged'
 }
@@ -258,8 +257,7 @@ export function scalePrimary(base: number, state: ItemUpgradeState): number {
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
   if (base <= 10) return base + s.full
-  // pre-Kunark, remove with the flag: the old item window drew the fraction on a straight line
-  const level = kunarkLiveNow() ? mergeCurveLevel(s) : effectiveLevel(s)
+  const level = mergeCurveLevel(s)
   return Math.floor(base + (base * level) / 10)
 }
 
@@ -288,8 +286,7 @@ export function otherReading(key: string, base: number, state: ItemUpgradeState)
 export function scaleDamage(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
   const s = statsState(state)
-  // pre-Kunark, remove with the flag: the old item window drew the fraction on a straight line
-  const level = kunarkLiveNow() ? mergeCurveLevel(s) : effectiveLevel(s)
+  const level = mergeCurveLevel(s)
   return base + Math.floor((base * level) / 10)
 }
 

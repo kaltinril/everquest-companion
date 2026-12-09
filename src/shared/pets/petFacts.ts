@@ -243,8 +243,8 @@ export function petTierAt(family: PetFamily, level: number | null, needs: (t: Pe
 }
 
 /** A tier's `needs` for `petTierAt`: its spell's stated level lowered by your observed rank of it. */
-export function ownTierNeeds(rankOf: (spell: string) => number | undefined, now: Date): (t: PetTier) => number {
-  return (t) => effectiveSpellLevel(t.at, rankOf(t.spell) ?? 0, now)
+export function ownTierNeeds(rankOf: (spell: string) => number | undefined): (t: PetTier) => number {
+  return (t) => effectiveSpellLevel(t.at, rankOf(t.spell) ?? 0)
 }
 
 /** A pet summon read back from its cast line: the family, the tier, the rank number the line printed (0 for none) and when. */

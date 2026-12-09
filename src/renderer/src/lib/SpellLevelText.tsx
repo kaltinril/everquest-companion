@@ -7,7 +7,6 @@
 // (`shared/goodBad.ts goodBadVar`: theme.ts `success.main`, and the colorblind look's good while on).
 
 import type { JSX } from 'react'
-import { eraNow } from '@shared/eraScope'
 import { GOOD_BAD_STANDARD, goodBadVar } from '@shared/goodBad'
 import { gainPair, ownRankOf, rankLoweredPairs, type GainLevels } from '@shared/spellRankLevel'
 import { useObservedSpellRanks } from './useObservedSpellRanks'
@@ -38,7 +37,7 @@ export function GainLevelText({ gain }: { gain: GainLevels }): JSX.Element {
  */
 export function useOwnSpellLevels<P extends { level: number; baseLevel?: number }>(name: string, pairs: readonly P[]): readonly (P & { baseLevel?: number })[] {
   const ranks = useObservedSpellRanks()
-  return rankLoweredPairs(pairs, ownRankOf(ranks, name), eraNow())
+  return rankLoweredPairs(pairs, ownRankOf(ranks, name))
 }
 
 /** A whole class line, `CLR 24 · PAL 30`, each lowered level drawn the game's way. */

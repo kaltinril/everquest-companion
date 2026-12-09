@@ -7,7 +7,7 @@
 import { memo, useMemo, type JSX } from 'react'
 import { Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { formatGuideHours, zoneKind, type CrawlRow } from '@shared/levelingGuide'
-import { KUNARK_TOKEN_CRAWL_ZONES, TOKEN_CRAWLS, tokenCrawlZones, tokenRulesText, tokenZones, type TokenZone } from '@shared/levelingGuideToken'
+import { TOKEN_CRAWLS, tokenCrawlZones, tokenRulesText, tokenZones, type TokenZone } from '@shared/levelingGuideToken'
 import { isHiddenZone } from '@shared/levelingGuideZones'
 import type { PlayerCrawls } from '@shared/levelingGuideClimbs'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
@@ -78,7 +78,6 @@ function GuideTokenCard({
   const isHidden = (zone: string): boolean => isHiddenZone(zone, hidden)
   // Today's eight, read at render so the card moves over at the launch instant (Dec 8, 14:00 UTC) (a new array then).
   const list = tokenCrawlZones()
-  const kunark = list === KUNARK_TOKEN_CRAWL_ZONES
   const { zones: listed, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc, (z) => isHiddenZone(z, hidden), list), [dc, hidden, list])
   const sortState = useColumnSort(TABLE_SORT_KEYS.guideTokens, TOKEN_SORT)
   const zones = useMemo(() => sortByColumn(listed, sortState.sort, tokenValue, (z) => z.zone), [listed, sortState.sort])
@@ -89,10 +88,10 @@ function GuideTokenCard({
     <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1, minWidth: 0 }} data-testid="guide-token-card">
       <Box>
         <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-          Reincarnation token: {TOKEN_CRAWLS} Dungeon Crawls in these {list.length} {kunark ? 'Kunark ' : ''}zones
+          Reincarnation token: {TOKEN_CRAWLS} Dungeon Crawls in these {list.length} Kunark zones
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-token-rules">
-          {tokenRulesText(kunark)}
+          {tokenRulesText()}
         </Typography>
       </Box>
       <Box sx={{ overflowX: 'auto' }}>

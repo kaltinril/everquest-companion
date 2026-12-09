@@ -22,8 +22,7 @@ import {
   type TierSetup,
   type TierStep
 } from '../../../../shared/planner/tierChips'
-import { ATTRIBUTE_HARD_CAP, maxCharacterLevel } from '../../../../shared/planner/statCaps'
-import { eraNow } from '../../../../shared/eraScope'
+import { ATTRIBUTE_HARD_CAP, LEVEL_CAP } from '../../../../shared/planner/statCaps'
 import { TIER_PRESETS, defaultBoard, type TierPreset } from '../../../../shared/planner/tierDefaults'
 import { OBTAINABLE_MARGIN, clampObtainableMargin } from '../../../../shared/planner/bisObtainable'
 
@@ -68,12 +67,10 @@ export interface BisPrefs {
 export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
 
 /**
- * The board as a new player gets it, on `now` (the app's clock). The level is the cap that day: 50,
- * 55 from Rulers of Kunark (owner, 2026-11-25: *"Characters should be level 50 at most"*; Kunark plan
- * item 6). A function, not a constant, so a running app's default moves at the launch instant.
+ * The board as a new player gets it. The level is the cap, 55 (Rulers of Kunark; Kunark plan item 6).
  */
-export function defaultBisPrefs(now: Date = eraNow()): BisPrefs {
-  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: maxCharacterLevel(now), era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN }
+export function defaultBisPrefs(): BisPrefs {
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -99,9 +96,9 @@ function sanitizeCaps(raw: unknown): Partial<Record<TierChip, number>> {
   return caps
 }
 
-/** 1 to the level cap on `now` (50, 55 from Rulers of Kunark); a stored level above it comes down. */
-export function clampLevel(n: number, now: Date = eraNow()): number {
-  return Number.isFinite(n) ? Math.min(maxCharacterLevel(now), Math.max(1, Math.round(n))) : maxCharacterLevel(now)
+/** 1 to the level cap (55); a stored level above it comes down. */
+export function clampLevel(n: number): number {
+  return Number.isFinite(n) ? Math.min(LEVEL_CAP, Math.max(1, Math.round(n))) : LEVEL_CAP
 }
 
 /**
@@ -109,9 +106,9 @@ export function clampLevel(n: number, now: Date = eraNow()): number {
  * box is empty (or not a number), so clearing it to retype keeps the stored level and does not put a 1
  * under the digits typed next (audit 2026-11-27 gear-4).
  */
-export function typedLevel(text: string, now: Date = eraNow()): number | undefined {
+export function typedLevel(text: string): number | undefined {
   const n = Number(text)
-  return text.trim() === '' || !Number.isFinite(n) ? undefined : clampLevel(n, now)
+  return text.trim() === '' || !Number.isFinite(n) ? undefined : clampLevel(n)
 }
 
 /** A spell haste percent, 0 to 100, whole; anything odd is 0. */

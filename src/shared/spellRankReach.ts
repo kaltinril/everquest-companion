@@ -8,12 +8,10 @@
 // further 2 ranks bring, the rank the log has seen, and the motes.
 //
 // THE RULE IS NOT RESTATED HERE. Every level is `effectiveSpellLevel`, so the window (how far above the
-// level a spell can be and still be reached) is `spellRankLevelDrop` at today's top rank: 5 levels from
-// launch (+10 and +11 both take 5 off), 0 before it. THE ONE PRE-KUNARK BRANCH STAYS IN
-// `spellRankLevelDrop` (owner, 2026-12-07: "eventually in a future release we'll remove the flag and it
-// will just be the way"): before launch the window is 0 and this answers empty, with no branch of its own.
+// level a spell can be and still be reached) is `spellRankLevelDrop` at the top rank: 5 levels (+10 and
+// +11 both take 5 off).
 //
-// THE TOP RANK TODAY is `statCaps.maxSpellRank` (X before launch, XI after; the patch notes: "+11
+// THE TOP RANK is `statCaps.SPELL_RANK_CAP` (XI; the patch notes: "+11
 // Spells, Disciplines and Gear are now available"), the spell cap every spell surface reads. The rank that
 // casts a spell now is always even (2 x levels above), so at most +10, and +11 (which takes the Kunark
 // raid ingredient, not motes) is never the answer: it takes no further level off.
@@ -37,7 +35,7 @@
 
 import type { ClassAbbr } from './classCombo'
 import type { LevelUnlockData, UnlockSpell } from './levelUnlocks'
-import { maxSpellRank } from './planner/statCaps'
+import { SPELL_RANK_CAP } from './planner/statCaps'
 import { observedRankRow, type ObservedSpellRanksSnap } from './spellRanks'
 import { baseLevelOf, effectiveSpellLevel, ownRankOf, spellRankLevelDrop } from './spellRankLevel'
 import { motesBetween } from './spellUpgradePlan'
@@ -112,18 +110,17 @@ interface ReachContext {
   ranks: ObservedSpellRanksSnap | null
   charLevel: number
   topRank: number
-  now: Date
 }
 
 /** One candidate's row, or null when it is not above the level, out of reach, or already reachable. */
-function reachOf(c: Candidate, { ranks, charLevel, topRank, now }: ReachContext): RankReach | null {
+function reachOf(c: Candidate, { ranks, charLevel, topRank }: ReachContext): RankReach | null {
   const rank = ownRankOf(ranks, c.name)
-  const neededLevel = effectiveSpellLevel(c.statedLevel, rank, now)
+  const neededLevel = effectiveSpellLevel(c.statedLevel, rank)
   if (neededLevel <= charLevel) return null
   const steps: RankReachStep[] = []
   let level = neededLevel
   for (let r = rank + 1; r <= topRank; r++) {
-    const at = effectiveSpellLevel(c.statedLevel, r, now)
+    const at = effectiveSpellLevel(c.statedLevel, r)
     if (at >= level) continue
     level = at
     steps.push({ rank: r, level: at, motes: motesBetween(rank, r) })
@@ -153,7 +150,6 @@ export interface RankReachQuery {
   ranks: ObservedSpellRanksSnap | null
   classes: readonly ClassAbbr[]
   charLevel: number | null | undefined
-  now: Date
 }
 
 /**
@@ -161,10 +157,10 @@ export interface RankReachQuery {
  * the loadout's `classes` cast and a rank within the cap makes usable now, cheapest first. Empty before
  * Rulers of Kunark, for no class, or for no level.
  */
-export function rankReach({ data, ranks, classes, charLevel, now }: RankReachQuery): RankReach[] {
+export function rankReach({ data, ranks, classes, charLevel }: RankReachQuery): RankReach[] {
   if (charLevel === null || charLevel === undefined || !(charLevel >= 1) || classes.length === 0) return []
-  const topRank = maxSpellRank(now)
-  const window = spellRankLevelDrop(topRank, now)
+  const topRank = SPELL_RANK_CAP
+  const window = spellRankLevelDrop(topRank)
   const inWindow = (c: Candidate): boolean => c.statedLevel > charLevel && c.statedLevel - charLevel <= window
   const loadout = new Set(classes)
   const candidates: Candidate[] = []
@@ -176,7 +172,7 @@ export function rankReach({ data, ranks, classes, charLevel, now }: RankReachQue
   for (const c of discCandidates(data, classes)) if (inWindow(c)) candidates.push(c)
   const out: RankReach[] = []
   for (const c of candidates) {
-    const row = reachOf(c, { ranks, charLevel, topRank, now })
+    const row = reachOf(c, { ranks, charLevel, topRank })
     if (row !== null) out.push(row)
   }
   return out.sort((a, b) => a.castNowMotes - b.castNowMotes || b.statedLevel - a.statedLevel || a.name.localeCompare(b.name))

@@ -61,7 +61,6 @@ import { casterChipSx, paintOf } from './partyPaint'
 import SuggestedSave, { SuggestedSaveBar } from './SuggestedSave'
 import { useSpellSetSuggestInputs } from './useSpellSetSuggestInputs'
 import { PetsLink } from '../../lib/petsLink'
-import { eraNow } from '@shared/eraScope'
 
 /** One gem: its number, icon, name, level, why it is here, its line, and a cast gem's figures. */
 function GemRow({ g, n, level, paint }: { g: SuggestedGem; n: number; level: number; paint?: (caster: string) => string }): JSX.Element {
@@ -228,7 +227,7 @@ export default function SuggestedSpellSet({ classes }: { classes: readonly Class
   const hasPermanent = useMemo(() => hasPermanentBuffs(data.spells, classes, level, query.views), [data.spells, classes, level, query.views])
   const kind = (picked === 'pet' && !hasPet) || (picked === 'permanent' && !hasPermanent) ? null : picked
   const set = useMemo(
-    () => (kind === null ? null : suggestSpellSet(data, classes, level, { ...query, kind, simulate: tier, moteDown, now: eraNow() })),
+    () => (kind === null ? null : suggestSpellSet(data, classes, level, { ...query, kind, simulate: tier, moteDown })),
     [data, classes, level, kind, query, tier, moteDown]
   )
   return (

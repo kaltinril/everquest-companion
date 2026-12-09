@@ -254,12 +254,12 @@ const CHANGED: Record<string, (ocr: ItemShot, font: ItemShot) => 'whole' | undef
     assert.ok(o.read.checks?.some((c) => c.startsWith('DMG read as 920')))
     assert.ok(!f.read.checks?.some((c) => c.startsWith('DMG read as')), JSON.stringify(f.read.checks))
   },
-  // OCR read `Wisdom: SI` (+51, which no +0 value gives at +8); the font reads 17, and the base 9.
-  // The rest of the two pages is the same once that one number is set right.
+  // OCR read `Wisdom: SI` (+51; on the merge curve, the Kunark patch's window fix, a +0 of 28 gives it at +8 43/256);
+  // the font reads 17, and the base 9. The rest of the two pages is the same once that one number is set right.
   'bloodstar-pendant-8.png': (o, f) => {
     assert.ok(o.read.statsblock.includes('WIS: +51'), o.read.statsblock)
     assert.equal(f.read.statsblock, o.read.statsblock.replace('WIS: +51', 'WIS: +17'))
-    assert.equal(f.read.baseStatsblock, o.read.baseStatsblock?.replace('WIS: ?', 'WIS: +9'))
+    assert.equal(f.read.baseStatsblock, o.read.baseStatsblock?.replace('WIS: +28', 'WIS: +9'))
     assert.deepEqual([f.read.name, f.read.lore, f.read.unread], [o.read.name, o.read.lore, o.read.unread])
     assert.ok(f.read.baseStatsblock?.includes('STR: +9  WIS: +9  INT: +9  CHA: +9<br>'), f.read.baseStatsblock)
     assert.deepEqual(f.read.checks, [

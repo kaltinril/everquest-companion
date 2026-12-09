@@ -202,7 +202,7 @@ test('A ROLE FROM THE TARGET LINE IS THE PAGE CLASS, AND A MERCHANT TAKES THE ME
   assert.equal(roleClass(undefined), undefined)
   const mob = (role: string): GapRow => ({ domain: 'mob', name: 'Neuven F`Lok', kinds: ['considered'], count: 1, first: '', last: '', details: { samples: [] }, role }) as unknown as GapRow
   assert.match(wikiPageText(mob('Banker'), [], {}), /\| class {13}= \[\[Banker\]\]/)
-  assert.match(wikiPageText(mob('Banker'), [], {}), /^\{\{Classic Era\}\}\n\{\{Namedmobpage/)
+  assert.match(wikiPageText(mob('Banker'), [], {}), /^\{\{Kunark Era\}\}\n\{\{Namedmobpage/)
   assert.match(wikiPageText(mob('Merchant'), [], {}), /\{\{MerchantPage[\s\S]*\| class {13}= \[\[Merchant\]\]/)
   assert.deepEqual(rowFactLines(mob('Banker')), ["Role: Banker (the client's target line)"])
 })
