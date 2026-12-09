@@ -507,9 +507,19 @@ where one exists.
 
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 
+Zone graph corrections (2026-12-08)
+- `src/shared/seamFixes.ts` is the one table of seams the packs get wrong: Timorous Deep keeps only
+  Butcherblock, Oasis and Field of Bone (dock translocators) and Overthere, Firiona (zone lines); its
+  other `to_` labels are old boat stops. It adds docks the packs write in the unparsed slash form
+  (`to_Butcherblock/Field_of_Bone_(translocator)`, `to_Butcherblock/Ocean_of_Tears/Qeynos`). Every row
+  cites a map label, wiki page revision or the owner's log. `main/zoneGraph.ts` applies it
+  (`withSeamFixes`), so the travel cards, quest hops and the World map share it; `net.ts` reads
+  `seamRule` too. `tests/kunarkTravel.test.mts` checks the Kunark top routes and, with the owner's
+  maps, that every Kunark zone is reachable from North Freeport.
+
 Where things are
 - Pure: `src/shared/worldMap/` — `data.ts` (poster-space spots POSTER / AREA / OFFSHORE / BESIDE, hand
-  coasts, lakes, seas, terrain table, regions, Timorous dock rules), `net.ts` (zones in era + links off
+  coasts, lakes, seas, terrain table, regions), `net.ts` (zones in era + links off
   the app's zone graph; directed `adj` for the route, one link per pair for the drawing), `layout.ts`
   (homes, label-aware spread, fit, regions, terrain), `route.ts` (the route builder), `steps.ts` (the
   plan's open steps: Ready is `questStepReady`, the overlay's test; `blockers` = unfinished kids that
