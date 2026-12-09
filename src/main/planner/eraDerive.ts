@@ -213,6 +213,7 @@ import { runSteps, type Steps } from '../yieldingSteps'
 import {
   currentEra,
   eraBadge,
+  eraBadgeOverrides,
   eraRank,
   eraVerdict,
   layeredVerdict,
@@ -256,6 +257,9 @@ export interface EraDeriveCatalogs {
   catalogDroppers: ReadonlyMap<string, readonly string[]>
   /** the committed verdicts for the pages and mobs the item corpus cannot hold (`pageEraDb.ts`) */
   pageEra: PageEraFile
+  /** `pageEraKey(mob)` → the mob's page banner (`buildCatalogMobTags`), the lift for `pageEra.mobs`'
+   *  classic-era booleans. Absent (hand-built test catalogs): no lift, the old reading. */
+  catalogMobTags?: ReadonlyMap<string, string>
 }
 
 // ---- the two committed catalogs ---------------------------------------------------------------
@@ -337,9 +341,28 @@ export function committedCatalogs(): EraDeriveCatalogs {
     questByName: buildQuestIndex(questsJson),
     catalogZones: buildCatalogZones(readCorpus('mobs') as MobData),
     catalogDroppers: buildCatalogDroppers(readCorpus('mobs') as MobData),
+    catalogMobTags: buildCatalogMobTags(readCorpus('mobs') as MobData),
     pageEra: readCorpus('pageEra') as PageEraFile
   }
   return COMMITTED
+}
+
+/**
+ * `pageEraKey(mob name or page)` → the banner token the mob catalog read off that mob's page. The
+ * dropper table (`PageEraFile.mobs`) is a bare boolean the wiki answered against ITS era (classic),
+ * so every `{{Kunark Era}}` scarab reads `true` there forever. This is the banner beside it, so the
+ * dropper edge can lift a mob whose banner no longer overrules today's era (`droppersOut`).
+ */
+export function buildCatalogMobTags(catalog: MobData): Map<string, string> {
+  const m = new Map<string, string>()
+  for (const mob of catalog.mobs) {
+    if (mob.eraTag === undefined || mob.eraTag === '') continue
+    for (const spelling of [mob.name, mob.page]) {
+      const key = pageEraKey(spelling)
+      if (key !== '' && !m.has(key)) m.set(key, mob.eraTag)
+    }
+  }
+  return m
 }
 
 // ---- resolving ONE edge target ----------------------------------------------------------------
@@ -349,9 +372,15 @@ function pageZones(entry: ItemDbEntry): string[] {
   return (entry.dropsFrom ?? []).flatMap((s) => (s.zone === undefined ? [] : [s.zone]))
 }
 
-/** Would the wiki draw the pill on a link to this page? The register, and nothing else. */
+/**
+ * Does this page's banner still wall it off TODAY? The register's `out`, and only while the
+ * expansion the token names has not opened (`eraBadgeOverrides` at `currentEra()`, the item's own
+ * banner rule): a `{{Kunark Era}}` component stops walling its recipe the day Kunark ships, and a
+ * token that names no expansion (`Epics`, `FearHateRevamp`) keeps walling. (2026-12-08: this read
+ * the bare register, so every Kunark-bannered link stayed out after launch.)
+ */
 function badgedOut(entry: ItemDbEntry | undefined): entry is ItemDbEntry & { eraTag: string } {
-  return entry?.eraTag !== undefined && entry.eraTag !== '' && eraBadge(entry.eraTag) === 'out'
+  return entry?.eraTag !== undefined && entry.eraTag !== '' && eraBadgeOverrides(entry.eraTag, currentEra())
 }
 
 /** Is this expansion one the server has not opened? `null` (nothing resolved) is never a yes. */
@@ -521,10 +550,15 @@ function pageEdges(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDerivati
   for (const title of catalogs.pageEra.refs[itemKey(entry.page)] ?? []) {
     const target = catalogs.pageEra.pages[pageEraKey(title)]
     if (target === undefined) continue
-    if (target.outOfEra) {
-      edges.push({ basis: 'page', verdict: 'out-of-era', target: title, detail: target.eraTag ?? 'out of era' })
-    } else if (target.eraTag !== undefined && eraBadge(target.eraTag) === 'in') {
-      edges.push({ basis: 'page', verdict: 'in-era', target: title, detail: target.eraTag })
+    const tag = target.eraTag
+    // THE RUNTIME LIFT (2026-12-08): `outOfEra` is the wiki's answer at ITS era (classic). A page whose
+    // banner names an expansion that has since opened (`{{Kunark Era}}` after launch, unless unticked)
+    // no longer walls anything, and its token is then a claim of being in era, like an `in` badge.
+    const lifted = target.outOfEra && tag !== undefined && eraBadge(tag) === 'out' && !eraBadgeOverrides(tag, currentEra())
+    if (target.outOfEra && !lifted) {
+      edges.push({ basis: 'page', verdict: 'out-of-era', target: title, detail: tag ?? 'out of era' })
+    } else if (tag !== undefined && (lifted || eraBadge(tag) === 'in')) {
+      edges.push({ basis: 'page', verdict: 'in-era', target: title, detail: tag })
     }
   }
   return edges
@@ -563,6 +597,22 @@ function nameList(names: readonly string[]): string {
  * the fetch enumerates today's corpus, so a rescrape can add a mob before the next fetch runs —
  * and silence is not `false`. A page whose `|dropsfrom` names nobody has no edge at all.
  */
+/**
+ * Is this dropper out of era TODAY? The wiki's boolean (asked at ITS era, classic) and then the
+ * runtime lift `shared/mobEra.ts mobOutOfEra` makes for a catalog row: a mob whose own banner no
+ * longer overrules `currentEra()` (a `{{Kunark Era}}` scarab once Kunark ships, unless the player
+ * unticked Kunark in Preferences > Expansions) is in. ONE DIRECTION: the banner never flags a mob
+ * the wiki left in. (Owner 2026-12-08, Imbued Fighters Staff hidden under Current era after launch.)
+ */
+function dropperOut(name: string, catalogs: EraDeriveCatalogs): boolean {
+  const key = pageEraKey(name)
+  // `?? false` and not `=== true`: a mob ABSENT from the table was never asked about, and law 1
+  // makes that silence rather than a `false` the edge could read past.
+  if (!(catalogs.pageEra.mobs[key] ?? false)) return false
+  const tag = catalogs.catalogMobTags?.get(key)
+  return tag === undefined || eraBadgeOverrides(tag, currentEra())
+}
+
 function dropMobEdge(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDerivation | null {
   const names = [
     ...new Set([
@@ -571,9 +621,7 @@ function dropMobEdge(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDeriva
     ])
   ]
   if (names.length === 0) return null
-  // `?? false` and not `=== true`: a mob ABSENT from the table was never asked about, and law 1
-  // makes that silence rather than a `false` the edge could read past.
-  if (!names.every((n) => catalogs.pageEra.mobs[pageEraKey(n)] ?? false)) return null
+  if (!names.every((n) => dropperOut(n, catalogs))) return null
   return { basis: 'drop-mob', verdict: 'out-of-era', definitive: true, target: names[0], detail: nameList(names) }
 }
 
