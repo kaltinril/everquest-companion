@@ -7,8 +7,9 @@ import type { BodySpot, CollectionBook, CollectionCatalogue, CollectionChapter, 
 import { itemsOfPage, placePage } from './catalogue'
 import { hasSpare, heldPlace, type HeldCopy, type HeldPlace } from './held'
 import { chapterAchievementName } from './search'
-import type { TierSeen } from './tierSeen'
+import type { TierSeen, TierSeenEntry } from './tierSeen'
 import { loggedAchievements, type AchievementLogRow } from '../achievementLog'
+import type { LoggedTier } from '../collectionLog'
 import type { AchievementBook } from '../outputs/achievementBook'
 import { achievementKey } from '../outputs/slayer'
 import { ownershipKey } from '../planner/ownership'
@@ -155,8 +156,10 @@ export interface CollectedItem {
   pageTitle: string
   /** the +N the newest older export that named it stated (`tierSeen.ts`); absent when none did: unknown */
   tier?: number
-  /** that export's own time */
+  /** that export's own time, or the log line's when `tierFromLog` */
   tierSeenAt?: string
+  /** the +N is the log's (`collectionLog`: Auto-collect stored or merged it at that tier), newer than any export */
+  tierFromLog?: true
 }
 
 /** What else `collectedItems` reads: the +N history (`tierSeen.ts`), and the pieces the log says Auto-collect
@@ -164,6 +167,16 @@ export interface CollectedItem {
 export interface CollectedFrom {
   tiers?: TierSeen
   logged?: ReadonlySet<string>
+  /** the +N the log stated when it filed a piece (`loggedTiers`), by `ownershipKey`; it wins over an older export's */
+  loggedTiers?: ReadonlyMap<string, LoggedTier>
+}
+
+/** A collected piece's +N: the log's when it stated one after the newest export that named the piece (the export
+ *  stays the authority when it is newer), else that export's, else none (unknown). */
+function tierOf(seen: TierSeenEntry | undefined, log: LoggedTier | undefined): Pick<CollectedItem, 'tier' | 'tierSeenAt' | 'tierFromLog'> {
+  const seenAt = seen === undefined ? Number.NEGATIVE_INFINITY : Date.parse(seen.at)
+  if (log !== undefined && !(log.ts <= seenAt)) return { tier: log.tier, tierSeenAt: new Date(log.ts).toISOString(), tierFromLog: true }
+  return seen === undefined ? {} : { tier: seen.tier, tierSeenAt: seen.at }
 }
 
 /** Every piece in the book: each item of a done page, or that the log says Auto-collect stored in the book
@@ -175,7 +188,7 @@ export interface CollectedFrom {
  *  bank, hoard, key ring, depot), so a copy in the dump means it is out of the book. One entry per item id.
  *  The one rule `withCollected` (this tab) and shared/owned.ts (every other screen) both read. */
 export function collectedItems(catalogue: CollectionCatalogue, held: Held, pageDone: ReadonlyMap<number, boolean>, from: CollectedFrom = {}): CollectedItem[] {
-  const { tiers = {}, logged = NO_LOGGED } = from
+  const { tiers = {}, logged = NO_LOGGED, loggedTiers } = from
   const title = new Map(catalogue.pages.map((p) => [p.id, p.title]))
   const seen = new Set<number>()
   const out: CollectedItem[] = []
@@ -183,8 +196,8 @@ export function collectedItems(catalogue: CollectionCatalogue, held: Held, pageD
     if (seen.has(i.itemId) || (pageDone.get(i.pageId) !== true && !logged.has(ownershipKey(i.name)))) continue
     if ((held.get(i.itemId)?.length ?? 0) > 0) continue
     seen.add(i.itemId)
-    const was = tiers[ownershipKey(i.name)]
-    out.push({ itemId: i.itemId, name: i.name, pageId: i.pageId, pageTitle: title.get(i.pageId) ?? '', ...(was === undefined ? {} : { tier: was.tier, tierSeenAt: was.at }) })
+    const key = ownershipKey(i.name)
+    out.push({ itemId: i.itemId, name: i.name, pageId: i.pageId, pageTitle: title.get(i.pageId) ?? '', ...tierOf(tiers[key], loggedTiers?.get(key)) })
   }
   return out
 }

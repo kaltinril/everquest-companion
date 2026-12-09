@@ -109,6 +109,9 @@ pub mod move_speeds;
 pub mod npc_talk;
 pub mod observed_spell_ranks;
 pub mod output_files;
+/// `ownedLog`: spells scribed, keys put on the key ring and personal depot moves the log saw, for
+/// the readers that move between exports.
+pub mod owned_log;
 /// `/pet inventory check`: the pet's equipped items, published on `character`.
 pub mod pet_gear;
 pub mod pet_summons;

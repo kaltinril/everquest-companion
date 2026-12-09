@@ -401,7 +401,8 @@ export interface LootEvent {
   disposition?: LootDisposition
   /** Stack size when the line names one (`2 Bone Chips`); undefined = 1 (Task #47). */
   count?: number
-  /** The upgraded item a 'combined' loot created (`… to create a <item> +N`). */
+  /** The upgraded item a 'combined' loot created (`… to create a <item> +N`), or the book's copy a 'collection'
+   *  loot merged into (`… and merged it in your collections to create a <item> +N`, 2026-12-08). */
   created?: string
 }
 

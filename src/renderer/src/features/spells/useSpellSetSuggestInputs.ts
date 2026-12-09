@@ -18,6 +18,7 @@ import type { LevelUnlockData } from '@shared/levelUnlocks'
 import type { SpellSetFiles } from '@shared/spellSetsFile'
 import { moteDownInputs } from '@shared/spellMoteDown'
 import { knownSpells, suggestStackNames, type SuggestQuery } from '@shared/spellSetSuggest'
+import { OWNED_LOG_MODULE, scribedSince, type OwnedLogSnap } from '@shared/ownedLog'
 import { useModule } from '../../lib/useModule'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
@@ -78,7 +79,9 @@ export function useSpellSetSuggestInputs(classes: readonly ClassAbbr[], stacking
   const logSets = useSpellSets()
   const ranks = useObservedSpellRanks()
   // What the log and your own saved sets show you have: a gem with no such evidence is flagged.
-  const known = useMemo(() => knownSpells({ log: logSets, ranks, files, me }), [logSets, ranks, files, me])
+  const owned = useModule<OwnedLogSnap>(OWNED_LOG_MODULE)
+  const scribed = useMemo(() => scribedSince(owned), [owned])
+  const known = useMemo(() => knownSpells({ log: logSets, ranks, files, me, scribed }), [logSets, ranks, files, me, scribed])
   const names = useMemo(() => {
     if (!stacking) return []
     const spells = moteDown ? moteDownInputs({ data, ranks, classes, level }).data.spells : data.spells

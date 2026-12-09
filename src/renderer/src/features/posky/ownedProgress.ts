@@ -9,6 +9,8 @@
 
 import type { ProgressState } from '@shared/types'
 import { withCollectionHeld } from '@shared/owned'
+import { OWNED_LOG_MODULE, withLoggedStorages, type OwnedLogSnap } from '@shared/ownedLog'
+import { useModule } from '../../lib/useModule'
 import { useGearOwnership } from '../gear/gearData'
 import { type Kept, kept } from '../../lib/kept'
 import { useHeldProgress } from './progressStore'
@@ -16,10 +18,19 @@ import { useHeldProgress } from './progressStore'
 /** One merged copy per (progress, pieces): every reader shares it, so nothing downstream moves for nothing. */
 const OWNED: Kept<ProgressState | null> = { last: null }
 
+/** The progress with its per-storage counts moved by the log's lines after each storage's export. */
+function withLoggedMoves(p: ProgressState, moved: OwnedLogSnap | null): ProgressState {
+  const storages = withLoggedStorages(p.inventoryStorages, moved, p.inventorySource?.generatedAt)
+  return storages === p.inventoryStorages || storages === undefined ? p : { ...p, inventoryStorages: storages }
+}
+
 export function useOwnedProgress(): [ProgressState | null, (p: ProgressState) => void] {
   const [progress, set] = useHeldProgress()
   const { collected } = useGearOwnership()
   const key = collected.map((c) => `${String(c.itemId)}:${String(c.tier ?? '')}`).join(',')
-  const owned = kept(OWNED, [progress, key], () => (progress === null ? null : withCollectionHeld(progress, collected)))
+  // The log's personal depot moves and key ring adds after each storage's export (shared/ownedLog.ts): the "where"
+  // hovers say the depot holds what was deposited since, and the key on the key ring. Totals do not change: a move.
+  const moved = useModule<OwnedLogSnap>(OWNED_LOG_MODULE)
+  const owned = kept(OWNED, [progress, key, moved], () => (progress === null ? null : withLoggedMoves(withCollectionHeld(progress, collected), moved)))
   return [owned, set]
 }

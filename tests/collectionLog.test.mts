@@ -10,12 +10,12 @@ import assert from 'node:assert/strict'
 import { parseCollectionCatalogue, type CollectionFiles } from '../src/shared/collections/catalogue'
 import { heldByItem } from '../src/shared/collections/held'
 import { collectedItems, withCollected } from '../src/shared/collections/view'
-import { loggedCollected, type CollectionLogSnap } from '../src/shared/collectionLog'
+import { loggedCollected, loggedTiers, type CollectionLogSnap } from '../src/shared/collectionLog'
 import { mergeCollectionLog } from '../src/shared/logArchive/mergeCollectionLog'
 import { hasMergeRule, mergeModule } from '../src/shared/logArchive/mergeRules'
 import { CAPTURED_MODULES } from '../src/shared/logArchive/modules'
 import { ownershipIndexFrom, NO_OWNERSHIP, type OwnershipRow } from '../src/shared/planner/ownership'
-import { IN_COLLECTION, ownedNote, withCollection } from '../src/shared/owned'
+import { IN_COLLECTION, ownedNote, tierSentence, withCollection } from '../src/shared/owned'
 import { isAcquisition, isKept, skippedBags } from '../src/shared/lootDisposition'
 import { computeHeldCounts, computeLastLootedAt } from '../src/renderer/src/features/posky/heldCounts'
 import { heldSince } from '../src/shared/gapHeld'
@@ -124,4 +124,24 @@ test('an auto-collected loot is a drop, never bag loot', () => {
   assert.deepEqual(heldSince(LOOT, 0).loot, { 'bone chips': 1 })
   assert.deepEqual(lootedSinceExport(LOOT, 0), ['Bone Chips'], 'not "looted since the export": it is not in the bags')
   assert.equal(lootCounts(LOOT).size, 4, "the zone's loot counts keep every drop")
+})
+
+// A merge into the book's copy (`... and merged it in your collections to create a Deepwater Bracer +1`, the owner's
+// log 2026-12-08 22:19:01): the fold files the created tier; the app says that +N, from the log, unless an export
+// that named the piece is newer (the export stays the authority then).
+test('a merge into the book files the piece at the created tier, the log winning over an older export only', () => {
+  const merged: CollectionLogSnap = [{ ts: Date.parse('2026-12-08T22:19:01Z'), item: 'Deepwater Bracer', tier: 1 }]
+  const logged = loggedCollected(merged)
+  const tiers = loggedTiers(merged)
+  assert.deepEqual([...tiers], [['deepwater bracer', { tier: 1, ts: merged[0].ts }]])
+  const older = { 'deepwater bracer': { tier: 0, at: '2026-12-08T10:00:00.000Z' } }
+  const [fromLog] = collectedItems(cat, new Map(), NOT_DONE, { logged, loggedTiers: tiers, tiers: older })
+  assert.equal(fromLog.tier, 1)
+  assert.equal(fromLog.tierFromLog, true)
+  assert.match(tierSentence(fromLog), /^Its \+1 is from your log of 2026-12-08 \d\d:\d\d, when it went into the collection\.$/)
+  const newer = { 'deepwater bracer': { tier: 3, at: '2026-12-09T10:00:00.000Z' } }
+  const [fromExport] = collectedItems(cat, new Map(), NOT_DONE, { logged, loggedTiers: tiers, tiers: newer })
+  assert.equal(fromExport.tier, 3)
+  assert.equal(fromExport.tierFromLog, undefined)
+  assert.equal(withCollection(NO_OWNERSHIP, [fromLog]).entries[0][1][0].tierFromLog, true)
 })
