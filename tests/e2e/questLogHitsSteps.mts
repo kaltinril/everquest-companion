@@ -27,13 +27,14 @@ export async function stepHandInFactions(page: Page, log: FixtureLog): Promise<v
   // owner 2026-12-07, "can we list our current faction next to this?": each raise / lower line carries "yours ..."
   const yours = await page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-node-marks-panel"] [data-testid="quest-faction-yours"]')].map((e) => `${e.textContent ?? ''}|${e.getAttribute('title') ?? ''}`))
   check('each raise / lower line shows your standing with a hover', yours.length > 0 && yours.every((y) => /^yours (max|min|\?|-?\d+ \/ -?\d+)\|.+/.test(y)), yours.join(' ; '))
-  // the "To max" box (drawn only when the export holds the raised faction below its cap): it counts the hit the
-  // log just showed for this hand-in, not the page's
+  // the "To max" box (drawn only when the export holds the raised faction below its cap) reads the hit the log just
+  // showed for this hand-in, not the page's. One logged hit is no proof the turn-in repeats (2026-12-08), so it
+  // draws no count: it says what the hit gave and "No sign it repeats." (the count itself: tests/questFactionToMax)
   const toMax = await page.evaluate(() => {
     const box = document.querySelector('[data-testid="quest-node-marks-panel"] [data-testid="quest-tomax"]')
-    return box === null ? null : { head: box.querySelector('[data-testid="quest-tomax-headline"]')?.textContent ?? '', from: box.querySelector('[data-testid="quest-tomax-note"]')?.getAttribute('data-per-from') ?? '' }
+    return box === null ? null : { head: box.querySelector('[data-testid="quest-tomax-headline"]')?.textContent ?? '', from: box.querySelector('[data-testid="quest-tomax-note"]')?.getAttribute('data-per-from') ?? '', text: box.textContent ?? '' }
   })
-  if (toMax !== null) check('the To max box counts turn-ins and items from the logged hit', /^[\d,]+ turn-ins? · [\d,]+ /.test(toMax.head) && toMax.from === 'log', JSON.stringify(toMax))
+  if (toMax !== null) check('the To max box reads the logged hit and, with one hit, draws no count', toMax.head === '' && toMax.from === 'log' && toMax.text.includes('No sign it repeats.'), JSON.stringify(toMax))
   const links = await page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-node-panel"] a[data-testid="quest-wiki-link"], [data-testid="quest-node-panel"] a[data-testid="quest-no-source-wiki"]')].map((a) => a.getAttribute('href') ?? ''))
   check('the panel carries wiki doors, each an eqlwiki page link', links.length > 0 && links.every((h) => h.startsWith('https://eqlwiki.com/')), links.join(' '))
   await page.keyboard.press('Escape')

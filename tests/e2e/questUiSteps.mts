@@ -273,8 +273,10 @@ async function setKunark(page: Page, on: boolean): Promise<string> {
 
 /** Each banner phase has its own remembered close. Since Kunark went live (2026-12-08) the list opens on the
  *  reminder, which stepEpicsBanner closed; so untick Kunark: the "get ready" banner shows, its own close not yet
- *  used. Tick it again: the reminder stays closed, and the Kunark quests list. Then Warrior Pike Quests: one item
- *  the page names twice in a give reads "Froglok Head ×2". */
+ *  used. Tick it again: the reminder stays closed, and the Kunark quests list. Then Warrior Pike Quests: the give
+ *  names the head twice and lists it once, counted. Since 2026-12-08 (questSameItem.ts) the hand-in takes one copy
+ *  from each step getting it: Footman Moglok's note, the froglok outlander and the rare one, "Froglok Head ×3", as
+ *  the page's "Turn in the three heads" says. */
 export async function stepKunarkGiveMerge(page: Page): Promise<void> {
   const off = await setKunark(page, false)
   check('with Kunark unticked the banner turns to its "get ready" words, its own close not yet used', off === 'before', off)
@@ -289,7 +291,7 @@ export async function stepKunarkGiveMerge(page: Page): Promise<void> {
   if (!check('the turn-in to Warlord Hikyg is listed', await row.waitFor({ timeout: 15_000 }).then(() => true).catch(() => false))) return
   await row.click()
   const inputs = await settle(() => page.evaluate(() => [...document.querySelectorAll('[data-testid="quests-panel"] [data-testid="quest-focus-input"]')].map((e) => e.textContent ?? '')), (l) => l.length > 0, { timeoutMs: 5_000 })
-  check('the same item named twice in the give reads "Froglok Head ×2", listed once', inputs.filter((t) => t.includes('Froglok Head')).length === 1 && inputs.some((t) => t.includes('Froglok Head ×2')), inputs.join(' | '))
+  check('the head the give names twice is listed once, one copy from each of its three steps: "Froglok Head ×3"', inputs.filter((t) => t.includes('Froglok Head')).length === 1 && inputs.some((t) => t.includes('Froglok Head ×3')), inputs.join(' | '))
   await page.mouse.move(0, 0)
   await shoot(page, 'give-merge-panel', '[data-testid="quests-view"]')
   await page.keyboard.press('Escape')
