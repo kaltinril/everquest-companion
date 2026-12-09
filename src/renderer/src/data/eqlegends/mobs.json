@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-08T20:18:34.484Z",
+  "scrapedAt": "2026-12-09T09:12:23.642Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -3294,7 +3294,6 @@
       ],
       "outOfEra": true,
       "image": "npc_a_carrion_beetle_hatchling.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -16598,25 +16597,29 @@
     {
       "page": "A forbidden scribe",
       "name": "a forbidden scribe",
-      "level": "30",
+      "level": "50",
       "zones": [
-        "West Cabilis"
+        "Cabilis"
       ],
       "loc": [
         {
-          "ns": -393,
-          "ew": -31
+          "ns": -101,
+          "ew": 638
         }
       ],
       "merchant": true,
-      "image": "npc_a_forbidden_scribe.png",
       "sells": [
         "Mixxy's Delicacies Vol 1",
         "The Crusade of 1312 A.G.",
-        "Forbidden Tome"
+        "Forbidden Tome",
+        "Teachings: Anchored Invocation",
+        "Teachings: Bifurcation Invocation",
+        "Teachings: Weapon Affinity Stance",
+        "Treatise on the Summoner Arte",
+        "Treatise on the Triumvirate Arte",
+        "Treatise on the Unyielding Arte"
       ],
-      "noImage": true,
-      "class": "Merchant"
+      "image": "npc_a_forbidden_scribe.png"
     },
     {
       "page": "A Forest Giant",
@@ -23625,21 +23628,22 @@
       "page": "A giant swamp leech",
       "eraTag": "Kunark",
       "name": "a giant swamp leech",
-      "level": "3",
+      "level": "3-5",
       "zones": [
         "Swamp of No Hope",
-        "East Cabilis"
+        "Cabilis (sewers)"
       ],
       "drops": [
         "Giant Blood Sac",
-        "Leech Husk"
+        "Leech Husk",
+        "Red Globule"
       ],
       "outOfEra": true,
       "image": "npc_a_giant_swamp_leech.png",
       "relatedQuests": [
-        "Curscale Shield"
+        "Curscale Shield",
+        "Claw of the Spiritual Elder Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -30458,6 +30462,24 @@
       ],
       "image": "npc_a_greater_sphinx.png",
       "class": "Enchanter"
+    },
+    {
+      "page": "A greater spirit",
+      "eraTag": "Kunark",
+      "name": "a greater spirit",
+      "level": "1",
+      "zones": [
+        "Erud's Crossing",
+        "North Freeport"
+      ],
+      "loc": [
+        {
+          "ns": -1583,
+          "ew": 4174
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_a_greater_spirit.png"
     },
     {
       "page": "A greater zombie",
@@ -40385,13 +40407,12 @@
       "page": "A Marsh Leech",
       "eraTag": "Kunark",
       "name": "a marsh leech",
-      "level": "6",
+      "level": "5-6",
       "zones": [
         "Swamp of No Hope"
       ],
       "outOfEra": true,
       "image": "npc_a_marsh_leech.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -55884,6 +55905,7 @@
       ],
       "drops": [
         "Shield of Kurn",
+        "Bone-Covered Plate Arms",
         "Fine Steel Long Sword"
       ],
       "loc": [
@@ -55899,8 +55921,7 @@
       "relatedQuests": [
         "Mirgon Dower's Head"
       ],
-      "noImage": true,
-      "class": "Warrior"
+      "noImage": true
     },
     {
       "page": "A skeletal excavator",
@@ -57754,6 +57775,29 @@
       "image": "npc_a_spectral_beguiler.png",
       "noImage": true,
       "class": "Enchanter"
+    },
+    {
+      "page": "A spectral courier",
+      "eraTag": "Kunark",
+      "name": "A spectral courier",
+      "level": "34",
+      "zones": [
+        "City of Mist"
+      ],
+      "drops": [
+        "Student's Log"
+      ],
+      "loc": [
+        {
+          "ns": -157,
+          "ew": -519.7,
+          "z": 5.37
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "A Spectral Crusader",
@@ -59967,7 +60011,8 @@
       "name": "a swamp leech",
       "level": "1",
       "zones": [
-        "Swamp of No Hope"
+        "Swamp of No Hope",
+        "Cabilis"
       ],
       "drops": [
         "Leech Husk"
@@ -59975,9 +60020,9 @@
       "outOfEra": true,
       "image": "npc_a_swamp_leech.png",
       "relatedQuests": [
-        "Sparring Armor"
+        "Sparring Armor",
+        "Claw of the Spiritual Elder Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -65691,7 +65736,6 @@
       ],
       "outOfEra": true,
       "image": "npc_a_wraith.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -66910,6 +66954,24 @@
       "image": "npc_abbis.png",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Abe the Abandoned",
+      "eraTag": "Kunark",
+      "name": "Abe the Abandoned",
+      "level": "20",
+      "zones": [
+        "Erud's Crossing"
+      ],
+      "loc": [
+        {
+          "ns": -1583,
+          "ew": 4170
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_abe_the_abandoned.png",
+      "noImage": true
     },
     {
       "page": "Abigail",
@@ -78528,16 +78590,14 @@
         "Goblins of Mountain Death"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "10"
+        "-5",
+        "-5",
+        "5"
       ],
       "image": "npc_an_iksar_trustee.png",
       "commonDrops": [
         "Tribal War Mask"
-      ],
-      "noImage": true,
-      "class": "Warrior"
+      ]
     },
     {
       "page": "An imp familiar",
@@ -87589,7 +87649,6 @@
         "10"
       ],
       "image": "npc_barrith_the_brave.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -99992,17 +100051,10 @@
       "name": "Captain Rottgrime",
       "level": "55",
       "zones": [
-        "The Overthere"
+        "Karnor's Castle"
       ],
       "drops": [
         "Tears of Erollisi"
-      ],
-      "loc": [
-        {
-          "ns": 2452,
-          "ew": 2162,
-          "pct": 100
-        }
       ],
       "outOfEra": true,
       "factions": [
@@ -100016,8 +100068,7 @@
         "Magician Epic Quest",
         "Protect the Shipyard"
       ],
-      "noImage": true,
-      "class": "Warrior"
+      "noImage": true
     },
     {
       "page": "Captain Shralok",
@@ -102522,7 +102573,6 @@
       "relatedQuests": [
         "Necromancer Skullcap Quests"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -108690,7 +108740,8 @@
       "relatedQuests": [
         "Gnoll Paws",
         "Jagged Pine Crook Staff"
-      ]
+      ],
+      "class": "Druid"
     },
     {
       "page": "Corundium",
@@ -116776,6 +116827,24 @@
       "class": "GM Ranger"
     },
     {
+      "page": "Dillon the Drowned",
+      "eraTag": "Kunark",
+      "name": "Dillon the Drowned",
+      "level": "20",
+      "zones": [
+        "Erud's Crossing"
+      ],
+      "loc": [
+        {
+          "ns": -1562,
+          "ew": 4179
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_dillon_the_drowned.png",
+      "noImage": true
+    },
+    {
       "page": "Dimlore Stormhammer",
       "name": "Dimlore Stormhammer",
       "level": "8",
@@ -123184,6 +123253,21 @@
       "class": "Cleric"
     },
     {
+      "page": "Elder Patriarch Ixthal",
+      "eraTag": "Kunark",
+      "name": "Elder Patriarch Ixthal",
+      "level": "70",
+      "zones": [
+        "Cabilis"
+      ],
+      "outOfEra": true,
+      "image": "npc_elder_patriarch_Ixthal.png",
+      "relatedQuests": [
+        "Claw of the Spiritual Elder Quest"
+      ],
+      "class": "Beastlord"
+    },
+    {
       "page": "Elder Reevis",
       "eraTag": "Velious",
       "name": "Elder Reevis",
@@ -124498,7 +124582,6 @@
         "Rune of Scale Quest",
         "Trakanon Idol"
       ],
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -124782,7 +124865,7 @@
     },
     {
       "page": "Enraged ravener",
-      "eraTag": "Epics",
+      "eraTag": "Kunark",
       "name": "enraged ravener",
       "level": "36",
       "zones": [
@@ -130049,25 +130132,24 @@
         "a Sarnak Underboss"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Foreman Mirt'akk"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
         "Goblins of Mountain Death"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "10"
+        "-5",
+        "-5",
+        "5"
       ],
       "image": "npc_foreman_mirt`akk.jpg",
       "commonDrops": [
         "Sarnak Bracer of Honor"
       ],
-      "noImage": true,
-      "class": "Warrior"
+      "otherNames": [
+        "Foreman Mirt'akk"
+      ],
+      "noImage": true
     },
     {
       "page": "Foreman Rixact",
@@ -133235,6 +133317,23 @@
       "image": "npc_froglok_zol_knight.png",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Froham the Forgotten",
+      "eraTag": "Kunark",
+      "name": "Froham the Forgotten",
+      "level": "20",
+      "zones": [
+        "Erud's Crossing"
+      ],
+      "loc": [
+        {
+          "ns": -1564,
+          "ew": 4171
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_froham_the_forgotten.png"
     },
     {
       "page": "Froon",
@@ -171648,9 +171747,9 @@
       "class": "Druid"
     },
     {
-      "page": "Jahsohn Aksot",
+      "page": "Jahsohn Ak`sot",
       "eraTag": "Kunark",
-      "name": "Jahsohn Aksot",
+      "name": "Jahsohn Ak`sot",
       "level": "29",
       "zones": [
         "West Commonlands"
@@ -171667,7 +171766,9 @@
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
+      "otherNames": [
+        "Jahsohn Aksot"
+      ],
       "class": "Magician"
     },
     {
@@ -175992,6 +176093,57 @@
         }
       ],
       "merchant": true,
+      "sells": [
+        "Boot Pattern",
+        "Cap Pattern",
+        "Glove Pattern",
+        "Gorget Pattern",
+        "How to Sew: Small Sizes",
+        "Small Leather Belt",
+        "Small Leather Boots",
+        "Small Leather Cloak",
+        "Small Leather Gloves",
+        "Small Leather Gorget",
+        "Small Leather Leggings",
+        "Small Leather Mask",
+        "Small Leather Shoulderpads",
+        "Small Leather Sleeves",
+        "Small Leather Tunic",
+        "Small Leather Wristbands",
+        "Leather Belt Template Pattern",
+        "Leather Boots Template Pattern",
+        "Leather Cloak Template Pattern",
+        "Leather Gloves Template Pattern",
+        "Leather Gorget Template Pattern",
+        "Leather Leggings Template Pattern",
+        "Leather Mask Template Pattern",
+        "Leather Shoulderpads Template Pattern",
+        "Leather Skullcap Template Pattern",
+        "Leather Sleeves Template Pattern",
+        "Leather Tunic Template Pattern",
+        "Leather Wristbands Template Pattern",
+        "Pant Pattern",
+        "Silk Belt Template Pattern",
+        "Silk Boot Template Pattern",
+        "Silk Cap Template Pattern",
+        "Silk Cloak Template Pattern",
+        "Silk Curing Chemicals",
+        "Silk Glove Template Pattern",
+        "Silk Gorget Template Pattern",
+        "Silk Mask Template Pattern",
+        "Silk Pant Template Pattern",
+        "Silk Robe Template Pattern",
+        "Silk Shoulderpad Template Pattern",
+        "Silk Sleeve Template Pattern",
+        "Silk Tunic Template Pattern",
+        "Silk Wristband Template Pattern",
+        "Simple Sewing Needle",
+        "Sleeve Pattern",
+        "Small Leather Skullcap",
+        "Small Sewing Kit",
+        "Tanning Chemicals",
+        "Tunic Pattern"
+      ],
       "factions": [
         "Merchants of Kaladim"
       ],
@@ -176001,22 +176153,7 @@
       "image": "npc_kalameky_darkfoam.png",
       "relatedQuests": [
         "Taskmaster Earring - Dwarf Female"
-      ],
-      "sells": [
-        "Leather Belt",
-        "Leather Boots",
-        "Leather Cloak",
-        "Leather Gloves",
-        "Leather Gorget",
-        "Leather Leggings",
-        "Leather Mask",
-        "Leather Shoulderpads",
-        "Leather Sleeves",
-        "Leather Tunic",
-        "Leather Wristbands"
-      ],
-      "noImage": true,
-      "class": "Merchant"
+      ]
     },
     {
       "page": "Kalamin Norkhitter",
@@ -179320,7 +179457,7 @@
     },
     {
       "page": "Kihun Solstin",
-      "eraTag": "Epics",
+      "eraTag": "Kunark",
       "name": "Kihun Solstin",
       "level": "61",
       "zones": [
@@ -179331,7 +179468,6 @@
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Magician"
     },
     {
@@ -198540,7 +198676,7 @@
     },
     {
       "page": "Master of Elements",
-      "eraTag": "Epics",
+      "eraTag": "Kunark",
       "name": "Master of Elements",
       "level": "60",
       "zones": [
@@ -198551,7 +198687,6 @@
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Magician"
     },
     {
@@ -206284,20 +206419,19 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Fungus king"
-      ],
       "factions": [
         "Trakanon",
         "Legion of Cabilis"
       ],
       "factionAmounts": [
-        "-30",
-        "10"
+        "-7",
+        "5"
       ],
       "image": "npc_myconid_spore_king.png",
-      "noImage": true,
-      "class": "Paladin"
+      "otherNames": [
+        "Fungus king"
+      ],
+      "noImage": true
     },
     {
       "page": "Myconid Warrior",
@@ -217497,6 +217631,29 @@
       "class": "Warrior"
     },
     {
+      "page": "Plaguebone Warlord",
+      "eraTag": "Kunark",
+      "name": "Plaguebone Warlord",
+      "level": "48",
+      "zones": [
+        "City of Mist"
+      ],
+      "drops": [
+        "Ornate Rune Blade",
+        "Ornate Rune Shield"
+      ],
+      "loc": [
+        {
+          "ns": -237.87,
+          "ew": -595.85,
+          "z": 5.37
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true
+    },
+    {
       "page": "Plagus Ladeson",
       "eraTag": "Classic",
       "name": "Plagus Ladeson",
@@ -219150,6 +219307,21 @@
       ],
       "noImage": true,
       "class": "GM Shaman"
+    },
+    {
+      "page": "Prime Patriarch Vuzx",
+      "eraTag": "Kunark",
+      "name": "Prime Patriarch Vuzx",
+      "level": "70",
+      "zones": [
+        "Cabilis"
+      ],
+      "outOfEra": true,
+      "image": "npc_prime_patriarch_vuzx.png",
+      "relatedQuests": [
+        "Claw of the Spiritual Elder Quest"
+      ],
+      "class": "Beastlord"
     },
     {
       "page": "Prince Bragnar",
@@ -225089,8 +225261,8 @@
       ],
       "loc": [
         {
-          "ns": -1146,
-          "ew": 1046
+          "ns": -1700,
+          "ew": -15
         }
       ],
       "outOfEra": true,
@@ -227145,7 +227317,6 @@
         }
       ],
       "merchant": true,
-      "image": "npc_roule.png",
       "sells": [
         "Broad Sword",
         "Combine Dagger",
@@ -227159,6 +227330,7 @@
         "Short Sword",
         "Throwing Knife"
       ],
+      "image": "npc_roule.png",
       "noImage": true,
       "class": "Merchant"
     },
@@ -246209,7 +246381,8 @@
       "drops": [
         "Granite Face Grinder",
         "Jarsath Battle Sword",
-        "Rune of Rathe"
+        "Rune of Rathe",
+        "Blood Ember Bracer"
       ],
       "factions": [
         "Trakanon",
@@ -246220,8 +246393,7 @@
         "10"
       ],
       "image": "npc_spectral_duke.jpg",
-      "noImage": true,
-      "class": "Shadow Knight"
+      "noImage": true
     },
     {
       "page": "Spectral footman",
@@ -247399,6 +247571,23 @@
       ],
       "noImage": true,
       "class": "Cleric"
+    },
+    {
+      "page": "Srafen the Soaked",
+      "eraTag": "Kunark",
+      "name": "Srafen the Soaked",
+      "zones": [
+        "Erud's Crossing"
+      ],
+      "loc": [
+        {
+          "ns": -1577,
+          "ew": 4165
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_srafen_the_soaked.png",
+      "noImage": true
     },
     {
       "page": "Sragg Bloodheart",
@@ -253463,9 +253652,9 @@
       ],
       "loc": [
         {
-          "ns": -1765,
-          "ew": -6000,
-          "z": 388,
+          "ns": -3249,
+          "ew": -7480,
+          "z": 3,
           "pct": 100
         }
       ],
@@ -254110,6 +254299,30 @@
       "raidZones": [
         "Plane of Fear"
       ]
+    },
+    {
+      "page": "Terror Wraith",
+      "eraTag": "Kunark",
+      "name": "Terror Wraith",
+      "level": "49",
+      "zones": [
+        "City of Mist"
+      ],
+      "drops": [
+        "Ornate Rune Shield",
+        "Ornate Rune Falchion"
+      ],
+      "loc": [
+        {
+          "ns": -235.28,
+          "ew": -494,
+          "z": 5.35
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "Terrorantula",
@@ -257436,14 +257649,7 @@
       "name": "Tiblner Milnik",
       "level": "61",
       "zones": [
-        "Firiona Vie"
-      ],
-      "loc": [
-        {
-          "ns": -1675,
-          "ew": 2252,
-          "pct": 100
-        }
+        "The Overthere"
       ],
       "outOfEra": true,
       "image": "npc_tiblner_milnik.png",
@@ -257451,7 +257657,10 @@
         "Magician Epic Quest"
       ],
       "noImage": true,
-      "class": "Magician"
+      "class": "Magician",
+      "categoryZones": [
+        "Firiona Vie"
+      ]
     },
     {
       "page": "Tibrinn Ember",
@@ -264535,12 +264744,6 @@
       "drops": [
         "Bronze Short Sword"
       ],
-      "loc": [
-        {
-          "ns": -2559,
-          "ew": 3565
-        }
-      ],
       "outOfEra": true,
       "factions": [
         "Crusaders of Greenmist",
@@ -264554,7 +264757,6 @@
       "relatedQuests": [
         "Bone Chips (Cabilis)"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -274968,15 +275170,11 @@
     },
     {
       "page": "Walnan",
+      "eraTag": "Kunark",
       "name": "Walnan",
       "level": "47",
       "zones": [
         "Butcherblock Mountains"
-      ],
-      "drops": [
-        "Purple Sr Apprentice Robe*",
-        "High Elf Parts",
-        "Elven Blood"
       ],
       "loc": [
         {
@@ -274984,11 +275182,11 @@
           "ew": -252
         }
       ],
+      "outOfEra": true,
       "image": "npc_walnan.png",
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Magician"
     },
     {

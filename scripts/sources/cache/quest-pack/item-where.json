@@ -1,6 +1,6 @@
 {
 "note": "Vendor rows (|soldby) and ground-spawn sentences of the item pages, extracted from the item cache by scripts/build-quest-pack.mts. soldBy rows are [vendor, zone, area, y, x, z]. Do not edit: re-run the script where the item cache exists.",
-"pages": 11791,
+"pages": 11798,
 "soldBy": {
 "A Bowyers Guide": [["Klok Gogon","East Cabilis","",143,-204],["Fugla","The Feerrott","",975,1267],["Jessica Winter","Firiona Vie","",-3426,3310],["Winsa Tanner","East Freeport","",38,-539],["Timor Strongbranch","North Freeport","",-104,-57],["Merchant Sylnis","Greater Faydark","",-409,-519],["Sojan the Sleepless","Iceclad Ocean","",4539,1269],["Dianax C`Luzz","Neriak Commons","",-147,-1064],["Klok Nylsi","New Sebilis Expedition","",238,-131],["Tonsia","Surefall Glade","",125,-111],["Gerb Jinklebelly","Rivervale","",-211,-77],["Argash","Thurgadin","",-203,-298]],
 "A Mancatcher Crown": [["Weaponsmith Grugl","East Cabilis","",-432,-33]],
@@ -1348,7 +1348,7 @@
 "Sarcoscypha Fungus": {"text":"Groundspawns in Faerie Village in Lesser Faydark","links":["Lesser Faydark"]},
 "Scepter": {"text":"Scepter of Tears is a ground spawn in Lower Guk at (1648, -475), in the waterfall room at the extreme north of the zone.","links":["Lower Guk"],"loc":{"y":1648,"x":-475}},
 "Scroll in a Bottle": {"text":"Ground spawn underwater in the sea bed at +4230, +4220 in the NW corner of Warsliks Woods.","links":["Warsliks Woods"],"loc":{"y":4230,"x":4220}},
-"Severely Damaged Dragon Head Hilt": {"text":"Groundspawn on the chessboard in Timorous Deep at loc (-6450,+2834) behind white's king piece.","links":["Timorous Deep"],"loc":{"y":-6450,"x":2834}},
+"Severely Damaged Dragon Head Hilt": {"text":"Groundspawn on the chessboard in Timorous Deep at loc (-6322.34, 2831.42, 6.82) behind black's king piece.","links":["Timorous Deep"],"loc":{"y":-6322.34,"x":2831.42,"z":6.82}},
 "Skin of Slush Water": {"text":"Ground spawn in Iceclad Ocean at #3 on the wiki map.","links":["Iceclad Ocean"]},
 "Skull-engraved Coin": {"text":"Ground Spawn in Howling Stones (-240, 390), room past trap, west wing.","links":["Howling Stones"],"loc":{"y":-240,"x":390}},
 "Taste of Enticement": {"text":"Ground spawn on a table in the tower where Garton Viswin spawns.","links":["Garton Viswin"]},

@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-08T20:18:34.493Z",
+ "updatedAt": "2026-12-09T09:12:23.651Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -9260,6 +9260,10 @@
   {
    "from": "Jaelen`s Katana",
    "to": "Jaelen's Katana"
+  },
+  {
+   "from": "Jahsohn Aksot",
+   "to": "Jahsohn Ak`sot"
   },
   {
    "from": "Jaled Dar's Shade",
