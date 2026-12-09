@@ -62,6 +62,10 @@ export interface OwnedRowsInput {
   match: NameMatch | null
   /** Is this COUNTING KEY required by a Sky quest? Injected so this module stays node-loadable. */
   isQuestItem: (countKey: string) => boolean
+  /** Restrict to items an epic takes (the "Only epic items" switch). */
+  epicOnly?: boolean
+  /** Does an epic take this item, by its name? Injected like `isQuestItem`. */
+  isEpicItem?: (item: string) => boolean
 }
 
 /**
@@ -81,10 +85,13 @@ export function buildOwnedRows({
   source,
   questOnly,
   match,
-  isQuestItem
+  isQuestItem,
+  epicOnly = false,
+  isEpicItem
 }: OwnedRowsInput): GroupRow[] {
   let list: readonly InventoryRow[] = source
   if (questOnly) list = list.filter((r) => isQuestItem(r.key))
+  if (epicOnly && isEpicItem) list = list.filter((r) => isEpicItem(r.name))
   if (match !== null) list = list.filter((r) => match(r.name.toLowerCase()))
   return list.map((r) => ({
     key: `inv:${r.key}`,

@@ -8,26 +8,44 @@
 // instead of `quest`, so the two kinds of "it is for something" stay apart. That chip is a link
 // into the Tradeskills section where the app published the door (lib/tradeskillLink): the first
 // tradeskill the item's recipes name, on the recipe that makes or first uses the item.
+//
+// An item an epic takes gets an EPIC chip naming the epic ("Magician Epic", "+1" when more take it;
+// the hover lists each with its count), and that chip stands in for `quest` (owner, 2026-12-09: see at
+// a glance which pickups are part of an epic, and which). It reads the whole epic list, not the keep
+// choice (shared/quests/questEpicKeep.ts epicOwnersIndex), and shows before the marks have loaded.
 
 import type { JSX } from 'react'
 import { Chip, Stack } from '@mui/material'
 import type { ItemMarks } from '@shared/itemKnowledge'
+import { epicOwnersOf, type EpicOwner } from '../../../../shared/quests/questEpicKeep'
 import type { Tradeskill } from '@shared/tradeskills'
 import { useItemMarks } from '../../lib/itemMarks'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
+import { useEpicOwners } from '../quests/questEpicKeepData'
 
 interface BadgeFlags {
   showQuest: boolean
   showTradeskill: boolean
 }
 
-function badgeFlags(m: ItemMarks, isPosky: boolean): BadgeFlags {
+function badgeFlags(m: ItemMarks, isPosky: boolean, isEpic: boolean): BadgeFlags {
   const hasQuests = m.questUses > 0
-  const tradeskillOnly = m.recipes > 0 && !hasQuests
+  const tradeskillOnly = m.recipes > 0 && !hasQuests && !isEpic
   return {
-    showQuest: (m.quest || hasQuests) && !isPosky && !tradeskillOnly,
+    showQuest: (m.quest || hasQuests) && !isPosky && !tradeskillOnly && !isEpic,
     showTradeskill: tradeskillOnly && !isPosky
   }
+}
+
+/** The epic chip's words: the first epic, "+N" for the rest. */
+export function epicChipLabel(owners: readonly EpicOwner[]): string {
+  const first = owners[0]?.short ?? ''
+  return owners.length > 1 ? `${first} +${String(owners.length - 1)}` : first
+}
+
+/** Its hover: every epic and how many it asks for. */
+export function epicChipTitle(owners: readonly EpicOwner[]): string {
+  return `Part of an epic, keep it:\n${owners.map((o) => `${o.short}: needs ${String(o.count)}`).join('\n')}`
 }
 
 const BADGE_SX = { height: 18, fontSize: 10 } as const
@@ -61,16 +79,27 @@ function TradeskillChip({ name, tradeskill }: { name: string; tradeskill: Trades
 
 export function KnowledgeBadge({ name, isPosky }: { name: string; isPosky: boolean }): JSX.Element | null {
   const m = useItemMarks(name)
-  if (!m) return null
-  const flags = badgeFlags(m, isPosky)
-  if (!m.lore && !flags.showQuest && !flags.showTradeskill) return null
+  const epics = epicOwnersOf(useEpicOwners(), name)
+  const isEpic = epics.length > 0
+  const flags = m ? badgeFlags(m, isPosky, isEpic) : { showQuest: false, showTradeskill: false }
+  if (!m?.lore && !isEpic && !flags.showQuest && !flags.showTradeskill) return null
   return (
     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} component="span">
-      {m.lore && <Chip size="small" color="warning" variant="outlined" label="LORE" sx={{ height: 18, fontSize: 10 }} />}
+      {m?.lore && <Chip size="small" color="warning" variant="outlined" label="LORE" sx={{ height: 18, fontSize: 10 }} />}
+      {isEpic && (
+        <Chip
+          size="small"
+          color="success"
+          label={epicChipLabel(epics)}
+          title={epicChipTitle(epics)}
+          data-testid="loot-epic-badge"
+          sx={BADGE_SX}
+        />
+      )}
       {flags.showQuest && (
         <Chip size="small" color="secondary" variant="outlined" label="quest" sx={{ height: 18, fontSize: 10 }} />
       )}
-      {flags.showTradeskill && <TradeskillChip name={name} tradeskill={m.tradeskills[0]} />}
+      {flags.showTradeskill && m && <TradeskillChip name={name} tradeskill={m.tradeskills[0]} />}
     </Stack>
   )
 }

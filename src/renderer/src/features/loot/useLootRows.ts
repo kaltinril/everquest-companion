@@ -1,5 +1,7 @@
 import { useDeferredValue, useMemo } from 'react'
 import type { LootEvent } from '@shared/types'
+import { epicOwnersOf } from '../../../../shared/quests/questEpicKeep'
+import { useEpicOwners } from '../quests/questEpicKeepData'
 import { matchWords, searchWords, type NameMatch, type TermSearch } from '@shared/searchTerms'
 import { itemCountKey } from '../../lib/itemName'
 import { kept, type Kept } from '../../lib/kept'
@@ -16,6 +18,8 @@ export interface LootRowsInput {
    *  never blocks on the filter. */
   search: TermSearch
   questOnly: boolean
+  /** Only items an epic takes: the whole epic list (`useEpicOwners`), nothing until the quest data loads. */
+  epicOnly: boolean
   showInventoryOnly: boolean
   /** Which order the GROUPED table is in (lootSort.ts). The flat ledger is a chronological
    *  ledger and stays newest-first whatever this says — see the toolbar's gate. */
@@ -64,6 +68,7 @@ export function useLootRows({
   inventoryRows,
   search,
   questOnly,
+  epicOnly,
   showInventoryOnly,
   sort
 }: LootRowsInput): LootRows {
@@ -99,7 +104,11 @@ export function useLootRows({
     selectInvOnly(inventoryRows, lootCountKeys)
   )
 
-  const events = kept(eventsSlot, [keyed, searchKey, questOnly], () => filterLootEvents({ keyed, questOnly, match }))
+  const epicOwners = useEpicOwners()
+  const isEpicItem = useMemo(() => (item: string): boolean => epicOwnersOf(epicOwners, item).length > 0, [epicOwners])
+  const events = kept(eventsSlot, [keyed, searchKey, questOnly, epicOnly, epicOwners], () =>
+    filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem })
+  )
   // Re-sorting is the ONLY thing a sort change costs: the filter above it is memoized on the
   // query, so switching to "last looted" never re-runs the per-keystroke work.
   // The In-inventory column sorts on the same `net` its cell draws, joined by counting key.
@@ -114,9 +123,9 @@ export function useLootRows({
   const invOnlyRows = useMemo<GroupRow[]>(
     () =>
       showsInvOnly(showInventoryOnly, match)
-        ? buildInvOnlyRows({ source: invOnlySource, questOnly, match })
+        ? buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem })
         : [],
-    [showInventoryOnly, invOnlySource, questOnly, match]
+    [showInventoryOnly, invOnlySource, questOnly, match, epicOnly, isEpicItem]
   )
 
   const groupRows = useMemo(

@@ -50,7 +50,7 @@ import { LootTable, type LootTableContext } from './LootTables'
 // The chrome around the table — the toolbar, the caption and the notices — plus the two pieces of
 // view state that belong to them. JOS-160 moved it out when this file crossed its measured line
 // ceiling; nothing changed in the move.
-import { LootNotices, LootSourceToggle, LootSummary, LootToolbar, useGroupByItem, useLootSort, type LootSource } from './LootChrome'
+import { LootNotices, LootSourceToggle, LootSummary, LootToolbar, useGroupByItem, useLootKindSwitches, useLootSort, type LootSource } from './LootChrome'
 // THE DATA-SERVER SURFACE (JOS-484). The context is READ DIRECTLY rather than through
 // `useEngineClient`, and that is the whole gate: it holds null on every launch without a live engine
 // — which is every launch a user makes — so the toggle below never renders and the engine ledger is
@@ -387,7 +387,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   // The search and the two toggles ride the history entry a link leaves (lib/viewHistory.ts).
   const [search, setSearch] = useFilterState<TermSearch>('loot', 'search', EMPTY_TERM_SEARCH)
   const [groupByItem, setGroupByItem] = useGroupByItem()
-  const [questOnly, setQuestOnly] = useFilterState('loot', 'questOnly', false)
+  const kinds = useLootKindSwitches()
   const [sort, onSort] = useLootSort()
   const [showInventoryOnly, setShowInventoryOnly] = useFilterState('loot', 'inventoryOnly', false)
   const [toast, setToast] = useState<string | null>(null)
@@ -421,7 +421,8 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     history: sliced,
     inventoryRows,
     search,
-    questOnly,
+    questOnly: kinds.questOnly,
+    epicOnly: kinds.epicOnly,
     showInventoryOnly,
     sort
   })
@@ -460,8 +461,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         setSearch={setSearch}
         groupByItem={groupByItem}
         setGroupByItem={setGroupByItem}
-        questOnly={questOnly}
-        setQuestOnly={setQuestOnly}
+        {...kinds}
         invOnlyCount={invOnlySource.length}
         showInventoryOnly={showInventoryOnly}
         onToggleInventoryOnly={() => setShowInventoryOnly((v) => !v)}
