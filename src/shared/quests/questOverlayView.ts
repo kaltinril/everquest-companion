@@ -114,6 +114,19 @@ export function questOverlayLackTag(row: Pick<QuestOverlayRow, 'lacks'> & Partia
   return rest.length > 0 ? `${lackWords(first)} +${String(rest.length)}` : lackWords(first)
 }
 
+/**
+ * The row's say lines as visible text under its words (owner, 2026-12-08, the Shaman Epic's lesser spirit: "why doesn't
+ * our quest step say these?"; no tooltips on overlays, JOS-358): `say: "Hail, a lesser spirit" › "Yes" › "He
+ * threatened my life"`, in the order the NPC wants them. '' when the row says nothing, or its words already show every
+ * line (`Talk to Brother Balatin (say "I follow ...")`).
+ */
+export function questOverlaySayLine(row: Pick<QuestOverlayRow, 'verb'> & Partial<Pick<QuestOverlayRow, 'says'>>): string {
+  const says = row.says ?? []
+  const verb = row.verb.toLowerCase()
+  if (says.length === 0 || says.every((s) => verb.includes(s.toLowerCase()))) return ''
+  return `say: ${says.map((s) => `"${s}"`).join(' › ')}`
+}
+
 /** The loud stripe down a row's left: a danger (dashed) beats a faction lowered (solid); else none. */
 export function questOverlayStripe(marks: QuestNodeMarks): 'danger' | 'hurts' | null {
   if (!marksLoud(marks)) return null

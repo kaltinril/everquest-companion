@@ -239,9 +239,9 @@ function addKillSources(nodes: readonly QuestGraphNode[], input: QuestGraphInput
   }
 }
 
-/** A talk's sub-quests it starts and NPCs it hails (questTalk.ts), when it has them. */
-function talkFields(t: TNode): Pick<QuestGraphNode, 'starts' | 'hails'> {
-  return { ...(t.starts === undefined ? {} : { starts: t.starts }), ...(t.hails === undefined ? {} : { hails: t.hails }) }
+/** A talk's sub-quests it starts, NPCs it hails (questTalk.ts) and the page's say lines (questSayChain.ts), when it has them. */
+function talkFields(t: TNode): Pick<QuestGraphNode, 'starts' | 'hails' | 'sayChain'> {
+  return { ...(t.starts === undefined ? {} : { starts: t.starts }), ...(t.hails === undefined ? {} : { hails: t.hails }), ...(t.sayChain === undefined ? {} : { sayChain: t.sayChain }) }
 }
 
 function toNode(a: Acc, w: Walker): QuestGraphNode {

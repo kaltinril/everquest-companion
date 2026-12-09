@@ -9,6 +9,7 @@ import { questItemShownName, questNodeItems } from './questItemCard'
 import { itemSourceLine } from './questText'
 import { zoneDisplay } from './questZone'
 import { questFetchWords } from './questAway'
+import { questNodeSays } from './questSay'
 import type { QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
 
 export type QuestNextLabel = 'Hand in' | 'Kill' | 'Combine' | 'Talk' | 'Quest first' | 'Get' | 'Faction' | 'Coin' | 'Do'
@@ -28,8 +29,8 @@ export interface QuestNextTile {
   /** an NPC tile whose `where` ends in the NPC's loc: the zone part and the loc apart, so the loc can be
    *  drawn as a click that copies its /waypoint (`where` is `${zone} (${y}, ${x})`) */
   at?: { zone: string; loc: QuestLoc; who: string }
-  /** a step with words to say: the words and whom to target (the tile's `/say` copy, questSay.ts) */
-  say?: { text: string; npc?: string }
+  /** a step with words to say: the say lines in order and whom to target (the tile's `/say` copies, questSay.ts) */
+  say?: { lines: string[]; npc?: string }
   /** a ready step one of whose inputs is held but not on you: "Get from bank first: Block of Permafrost" (questAway.ts),
    *  ranked after the truly ready steps and ahead of anything missing */
   fetch?: string
@@ -71,8 +72,14 @@ const tile = (n: QuestGraphNode, label: QuestNextLabel, rank: number, lines: [st
   rank,
   qs: n.qs,
   items: questNodeItems(n),
-  ...(n.say === undefined || n.say.trim() === '' ? {} : { say: { text: n.say, ...(n.npc === undefined ? {} : { npc: n.npc }) } })
+  ...sayOf(n)
 })
+
+/** The tile's say lines: the step's own words, else the page's say lines to its NPC (questNodeSays). */
+function sayOf(n: QuestGraphNode): Pick<QuestNextTile, 'say'> {
+  const lines = questNodeSays(n)
+  return lines.length === 0 ? {} : { say: { lines, ...(n.npc === undefined ? {} : { npc: n.npc }) } }
+}
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
 

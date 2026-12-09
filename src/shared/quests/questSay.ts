@@ -58,6 +58,18 @@ export function questSayTip(npc: string | undefined): string {
 
 /** A step's say text as copies, one per say line it holds; [] when it says nothing. */
 export function questSayCopies(say: string | undefined, npc?: string): QuestSayCopy[] {
+  return questSayCopiesOf(questSayPhrases(say), npc)
+}
+
+/** Say lines already split (a step's `questNodeSays`) as copies, one each. */
+export function questSayCopiesOf(phrases: readonly string[], npc?: string): QuestSayCopy[] {
   const tip = questSayTip(npc)
-  return questSayPhrases(say).map((phrase) => ({ phrase, command: `/say ${phrase}`, tip }))
+  return phrases.map((phrase) => ({ phrase, command: `/say ${phrase}`, tip }))
+}
+
+/** What a step says, in order: its own words when its line gives them, else the walkthrough's say lines to its NPC
+ *  (`sayChain`, questSayChain.ts: the Shaman Epic's "Hail, a lesser spirit", "Yes", "He threatened my life" ...). */
+export function questNodeSays(n: { say?: string | undefined; sayChain?: readonly string[] | undefined }): string[] {
+  const own = questSayPhrases(n.say)
+  return own.length > 0 ? own : [...(n.sayChain ?? [])]
 }

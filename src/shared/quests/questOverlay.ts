@@ -30,7 +30,7 @@ import { questAwayTag } from './questAway'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
-import { questSayPhrases } from './questSay'
+import { questNodeSays } from './questSay'
 
 export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
 export const QUEST_OVERLAY_TICK_KEY = 'eq.questOverlay.tick'
@@ -197,7 +197,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   const set = questConcurrentKey(n)
   const inHand = questInHand(n)
   const { focus, ...fetch } = focusOf(n, x)
-  const says = questSayPhrases(n.say)
+  const says = questNodeSays(n)
   return {
     key: n.key,
     verb: n.verb,

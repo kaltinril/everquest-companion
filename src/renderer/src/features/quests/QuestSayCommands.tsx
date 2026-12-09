@@ -6,11 +6,12 @@
 
 import type { JSX } from 'react'
 import { Box } from '@mui/material'
-import { questSayCopies } from '@shared/quests/questSay'
+import { questSayCopiesOf } from '@shared/quests/questSay'
 import { GameCommand } from '../../lib/GameCommand'
 
-export function QuestSayCommands({ say, npc }: { say: string | undefined; npc?: string | undefined }): JSX.Element | null {
-  const copies = questSayCopies(say, npc)
+/** `lines`: the step's say lines in order (`questNodeSays`: its own words, else the page's say lines to its NPC). */
+export function QuestSayCommands({ lines, npc }: { lines: readonly string[]; npc?: string | undefined }): JSX.Element | null {
+  const copies = questSayCopiesOf(lines, npc)
   if (copies.length === 0) return null
   const several = copies.length > 1
   return (
