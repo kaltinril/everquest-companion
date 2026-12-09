@@ -18,7 +18,7 @@ import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
 import { questSpawnFirstLine, type QuestLack } from '@shared/quests/questReady'
 import { QUEST_FACTION_NOTE_SHORT } from '@shared/quests/questFactionCon'
-import { questOverlayAfterLine, questOverlayLackTag, questOverlayRowReady, questOverlaySayLine, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
+import { questOverlayAfterLine, questOverlayWarnLine, questOverlayLackTag, questOverlayRowReady, questOverlaySayLine, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
 import { ICONS, RowIcon } from './zoneLootIcons'
@@ -226,9 +226,16 @@ function SayLine({ row }: { row: QuestOverlayRow }): JSX.Element | null {
   const say = row.state === 'done' ? '' : questOverlaySayLine(row)
   // a hand-in's follow-up: what to do before the say, visible (owner 2026-12-08, Bondl Felligan)
   const after = row.state === 'done' ? '' : questOverlayAfterLine(row)
-  if (say === '' && after === '') return null
+  // the walkthrough's warnings, one short line in the danger colour (owner 2026-12-08, Ooglyn's wait spot)
+  const warn = row.state === 'done' ? '' : questOverlayWarnLine(row)
+  if (say === '' && after === '' && warn === '') return null
   return (
     <>
+      {warn !== '' && (
+        <span data-testid="quest-overlay-warn" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 9.5, color: AWAY, fontWeight: 600 }}>
+          {warn}
+        </span>
+      )}
       {after !== '' && (
         <span data-testid="quest-overlay-after" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 9.5, color: TEXT }}>
           {after}

@@ -24,6 +24,7 @@ import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestRaiseFold } from './QuestRaiseFold'
 import { useQuestMarkColors } from './questMarkColors'
 import { QuestAwayTag } from './QuestAwayTag'
+import { questWarnLines } from '@shared/quests/questPageWarns'
 import { NameLink, QuestWikiLink, ZoneNameLink } from './questUi'
 
 const dim = { color: 'text.secondary' }
@@ -244,6 +245,24 @@ function CautionLines({ f }: { f: QuestFocus }): JSX.Element | null {
   )
 }
 
+/** The walkthrough's warnings for the step (questPageWarns.ts, owner 2026-12-08: he left Ooglyn's wait spot because no step
+ *  said not to): each in the danger style, never folded, never hidden. */
+function PageWarnLines({ warns }: { warns: readonly string[] | undefined }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  const lines = questWarnLines(warns)
+  if (lines.length === 0) return null
+  return (
+    <>
+      {lines.map((w, i) => (
+        <Box key={`${String(i)}:${w}`} data-testid="quest-focus-page-warn" sx={{ mt: 0.75, fontSize: 13, color: m.danger, display: 'flex', gap: 0.75, alignItems: 'baseline', fontWeight: i === 0 ? 600 : 400 }}>
+          <QuestMarkIcon kind="danger" color={m.danger} size={13} />
+          <span>{w}</span>
+        </Box>
+      ))}
+    </>
+  )
+}
+
 /** The step's danger in the page's words, with the danger mark: never folded, never hidden. */
 function DangerLine({ warn }: { warn: string | undefined }): JSX.Element | null {
   const m = useQuestMarkColors()
@@ -275,7 +294,7 @@ export function QuestFocusBlock({ n, graph, standings, data, links, done }: Ques
       data-testid="quest-focus"
       data-kind={n.kind}
       data-tone={f.status.tone}
-      sx={{ bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1.25, mt: 0.5, ...(n.warn === undefined ? {} : { borderLeft: `3px dashed ${m.danger}` }) }}
+      sx={{ bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1.25, mt: 0.5, ...(n.warn === undefined && n.pageWarns === undefined ? {} : { borderLeft: `3px dashed ${m.danger}` }) }}
     >
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -289,6 +308,7 @@ export function QuestFocusBlock({ n, graph, standings, data, links, done }: Ques
       <SpawnLines f={f} />
       <FactionLines f={f} />
       <DangerLine warn={n.warn} />
+      <PageWarnLines warns={n.pageWarns} />
       <CautionLines f={f} />
       {(f.raise ?? []).map((faction) => (
         <QuestRaiseFold key={faction} faction={faction} byKey={graph.byKey} standings={standings} links={links} />

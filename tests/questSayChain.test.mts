@@ -16,10 +16,12 @@ import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
 import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questNodeSays, questSayCopiesOf } from '../src/shared/quests/questSay'
-import { questAfterGives, questSayChains, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
-import { questOverlayAfterLine, questOverlaySayLine } from '../src/shared/quests/questOverlayView'
+import { questAfterGives, questGoLead, questLeadLoc, questSayChains, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
+import { QUEST_WARN_LURE, questWarnLines } from '../src/shared/quests/questPageWarns'
+import { questBeforeStepWords, questFocusBefore } from '../src/shared/quests/questFocus'
+import { questOverlayAfterLine, questOverlaySayLine, questOverlayWarnLine } from '../src/shared/quests/questOverlayView'
 import type { QuestSayLine, QuestStep } from '../src/shared/quests/types'
-import { parseSayLines } from '../scripts/sources/questSay'
+import { parseSayLines, warningsOf } from '../scripts/sources/questSay'
 import type { QuestEntry } from '../src/shared/types'
 
 /** The Shaman Epic page's talk with a lesser spirit, as the parser reads it (page 15208, lines 113-131). */
@@ -213,5 +215,111 @@ test('Warrior, Magician, Wizard and Bard Reports gain no follow-up step', () => 
       [],
       page
     )
+  }
+})
+
+// ---- travel and wait in prose, and the walkthrough's warnings (owner, 2026-12-08, Shaman Epic's Opaque Gem to Ooglyn: "our
+// steps a bit lacking, no?"; then he followed Ooglyn back toward shore and left the wait spot: "again our steps are lacking
+// important information and warnings") --------------------------------------------------------------------------------
+
+const OOGLYN_PAGE = [
+  "You say, 'I will walk the path of the Heyokah.'",
+  '',
+  ": a greater spirit says 'That is good. ... Give Ooglyn the gem and do what she asks.",
+  '',
+  '=== Part 3 - The Test of Patience ===',
+  '',
+  'Head to [[Erud\'s Crossing]]. Find [[Ooglyn]], a female ogre shaman, on the island (location -900, +1600).',
+  "'''NOTE: Watch out for a killer shark, it cannot be rooted and chain dispels. It will path near the NPCs you have to speak with underwater.'''  Also, some of the wait times listed below are inaccurate.",
+  '',
+  " 'Hail, Ooglyn'",
+  '',
+  '        Ooglyn says \'Ooooh, it you, shaman . Me\'s been waitin for you cuz our frenz say you comin an need da test. So\'s I gib you',
+  '',
+  'Give her the gem.',
+  '',
+  "        Ooglyn says 'Ahhh, tank you, now me can...OH LOOK!! DA SIGN!!!! Follow me...'",
+  '',
+  "<div class='facblock'>",
+  'Your faction standing with [[True Spirit]] got better.',
+  '</div>',
+  '{{YouGainExperience}}',
+  '',
+  'Follow Ooglyn. She will swim past a ruined boat and eventually end up at the bottom of the ocean at location -1600, +4200. If you accidentally lose her, just go to the location. She might be waiting there for you and she might not. Either way, it doesn\'t matter.',
+  '',
+  "'''Neither strategy is necessary as long as you stay on the sea floor at the location.'''",
+  '',
+  'Also worth mentioning: Some of the following NPC\'s will tell you to follow them, and then swim away. DO NOT. They are trying to trick you into leaving your spot in your "Test of Patience."',
+  '',
+  'During the course of this event many NPC\'s will spawn, asking you to follow them. Do NOT move from this spot or you will have to start over. You do not actually have to talk to any of the NPC\'s, you just have to wait. Four minutes later, Srafen the Soaked will appear.',
+  '',
+  "You say, 'Hail, Srafen the Soaked'",
+  '',
+  "        Srafen the Soaked says 'Why hello there!'",
+  '',
+  "You say, 'Where is here?'"
+].join('\n')
+const OOGLYN_GO = 'Follow Ooglyn. She will swim past a ruined boat and eventually end up at the bottom of the ocean at location -1600, +4200. If you accidentally lose her, just go to the location.'
+const SHARK = 'NOTE: Watch out for a killer shark, it cannot be rooted and chain dispels. It will path near the NPCs you have to speak with underwater.'
+const LURE = "Also worth mentioning: Some of the following NPC's will tell you to follow them, and then swim away. DO NOT."
+const STAY = 'Do NOT move from this spot or you will have to start over.'
+
+test("the parser keeps the prose instruction after a hand-in (its first sentences, the location) and each warning with the step it belongs to", () => {
+  const srafen = parseSayLines(OOGLYN_PAGE, ['Ooglyn']).sayLines.find((l) => l.say === 'Hail, Srafen the Soaked')
+  assert.equal(srafen?.gave, 'Give her the gem.')
+  assert.equal(srafen?.go, OOGLYN_GO)
+  // after the hand-in line: the follow-up's; after the heading and before it: the hand-in's own
+  assert.deepEqual(srafen?.warn, [LURE, STAY])
+  assert.deepEqual(srafen?.giveWarn, [SHARK])
+  assert.deepEqual(warningsOf('WARNING: DO NOT say the following line until you have received the gem. The next line will cause the spirit to immediately disappear.'), ['WARNING: DO NOT say the following line until you have received the gem. The next line will cause the spirit to immediately disappear.'])
+  assert.deepEqual(warningsOf('>>>>NOTE: DO NOT give the scale to the Spirit Sentinel near CoM, this is NOT the right npc.<<<'), ['NOTE: DO NOT give the scale to the Spirit Sentinel near CoM, this is NOT the right npc.'])
+  assert.deepEqual(warningsOf('Do not worry, note that he paths.'), [], 'lower-case words are prose, not a warning')
+})
+
+test('a guide who can lose you reads "She leaves after; stay at the spot."; a lead-in location is read in /loc order', () => {
+  assert.equal(questGoLead(OOGLYN_GO), `${OOGLYN_GO} She leaves after; stay at the spot.`)
+  assert.equal(questGoLead('Head to the Rathe Mountains.'), 'Head to the Rathe Mountains.')
+  assert.deepEqual(questLeadLoc(OOGLYN_GO), { y: -1600, x: 4200 })
+  assert.equal(questLeadLoc('Wait for him.'), undefined)
+})
+
+test('Shaman Epic Quest (shipped data): after the Opaque Gem, the talk with Srafen the Soaked with the swim and the wait as its lead-in and the warnings on it', () => {
+  const g = real('Shaman Epic Quest')
+  const ooglyn = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Ooglyn')
+  const srafen = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'Srafen the Soaked')
+  assert.ok(ooglyn && srafen, 'the hand-in and the talk with Srafen')
+  assert.ok(srafen.kids.includes(ooglyn.key), 'the talk comes after the hand-in')
+  assert.equal(srafen.step?.id, '408fc66a~after')
+  assert.deepEqual(questNodeSays(srafen), ['Hail, Srafen the Soaked', 'Where is here?', 'What do we wait for?', 'What about us?', 'Who else?'])
+  assert.equal(srafen.afterLead, `${OOGLYN_GO} She leaves after; stay at the spot.`)
+  assert.deepEqual(questLeadLoc(srafen.afterLead), { y: -1600, x: 4200 })
+  assert.deepEqual(srafen.pageWarns, [LURE, STAY])
+  assert.deepEqual(questWarnLines(srafen.pageWarns), [QUEST_WARN_LURE, LURE, STAY])
+  assert.equal(questOverlayWarnLine({ warns: srafen.pageWarns }), "⚠ Don't move: NPCs will try to lure you away (+2 more)")
+  assert.deepEqual(ooglyn.pageWarns, [SHARK])
+  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit')
+  assert.match(greater?.pageWarns?.[0] ?? '', /^WARNING: DO NOT say the following line until you have received the gem\./)
+  // Bondl's follow-up is unchanged
+  const bondl = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'Bondl Felligan')
+  assert.equal(bondl?.afterLead, BONDL_LEAD)
+  assert.equal(bondl?.pageWarns, undefined)
+})
+
+test('"Before that" on the Ooglyn hand-in names whose step it is, never a bare say line of another NPC', () => {
+  const g = real('Shaman Epic Quest')
+  const ooglyn = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Ooglyn')
+  assert.ok(ooglyn)
+  const rows = questFocusBefore(ooglyn, g.byKey).map(([k]) => questBeforeStepWords(k))
+  assert.ok(rows.length > 0)
+  for (const r of rows) assert.ok(!/^"/.test(r), r)
+  assert.ok(rows.includes('Talk to Bondl Felligan · North Freeport'), rows.join(' | '))
+  assert.equal(questBeforeStepWords({ kind: 'hand', lines: ['Give to Spirit Sentinel', 'Take gem to Spirit Sentinel in Emerald Jungle.', ''], npc: 'Spirit Sentinel' }), 'Take gem to Spirit Sentinel in Emerald Jungle.')
+  assert.equal(questBeforeStepWords({ kind: 'kill', lines: ['Kill an advisor', 'Kill one in the library', ''], npc: 'an advisor' }), 'Kill one in the library (an advisor)')
+})
+
+test('Warrior, Magician, Wizard and Bard Reports keep their talk steps; none gains a lead-in or a warning', () => {
+  for (const page of ['Warrior Epic Quest', 'Magician Epic Quest', 'Wizard Epic Quest', 'Bard Reports']) {
+    const nodes = real(page).nodes
+    assert.deepEqual(nodes.filter((x) => x.afterLead !== undefined || x.pageWarns !== undefined).map((x) => x.verb), [], page)
   }
 })

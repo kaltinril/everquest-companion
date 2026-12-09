@@ -20,6 +20,7 @@
 
 import { caredHurts, marksLoud, type QuestNodeMarks } from './questMarks'
 import type { QuestOverlayRow } from './questOverlay'
+import { questWarnShort } from './questPageWarns'
 import { questStepReady, type QuestLack } from './questReady'
 
 export type QuestOverlaySort = 'next' | 'zone'
@@ -134,6 +135,13 @@ export function questOverlaySayLine(row: Pick<QuestOverlayRow, 'verb'> & Partial
  */
 export function questOverlayAfterLine(row: Partial<Pick<QuestOverlayRow, 'after'>>): string {
   return row.after === undefined || row.after.trim() === '' ? '' : `${QUEST_AFTER_GIVE_TITLE}: ${row.after}`
+}
+
+/** The step's walkthrough warnings as one short visible line (owner 2026-12-08: he left Ooglyn's wait spot because no step
+ *  said not to; no tooltips on overlays): `⚠ Don't move: NPCs will try to lure you away (+2 more)`. '' when none. */
+export function questOverlayWarnLine(row: Partial<Pick<QuestOverlayRow, 'warns'>>): string {
+  const short = questWarnShort(row.warns)
+  return short === '' ? '' : `⚠ ${short}`
 }
 
 /** The heading of a hand-in's follow-up lead-in, on the step panel, the step list and the overlay. */

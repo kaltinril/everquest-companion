@@ -75,6 +75,8 @@ export interface TNode {
   sayChain?: string[]
   /** a hand-in's follow-up talk: the walkthrough's short lead-in between the hand-in and the say (questSayChain.ts) */
   afterLead?: string
+  /** the walkthrough's WARNING / NOTE / DO NOT sentences that belong to this step (questPageWarns.ts) */
+  pageWarns?: string[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

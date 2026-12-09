@@ -149,6 +149,9 @@ export interface QuestGraphNode {
    *  owner 2026-12-08: Bondl Felligan's "You can buy booze."): the walkthrough's short lead-in between the hand-in and
    *  the say ("Wait for him to move and follow him out of the sewers. ..."), shown as visible text */
   afterLead?: string
+  /** the walkthrough's WARNING / NOTE / DO NOT sentences nearest after this step's NPC or action in page order
+   *  (questPageWarns.ts, owner 2026-12-08: he left Ooglyn's wait spot because no step said not to). Shown visibly. */
+  pageWarns?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean
