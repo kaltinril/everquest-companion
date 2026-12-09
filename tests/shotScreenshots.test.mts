@@ -324,7 +324,7 @@ test("PETAMORPH WAND: MUMMY (THE OWNER'S, 2026-10-23): THE WINDOW AND ITS LORE T
   assert.equal(
     page,
     [
-      '{{Kunark Era}}', // no drop zone: the page takes the era in play (Rulers of Kunark)
+      '{{Classic Era}}', // no drop zone: Classic, the editor corrects it (owner, 2026-12-08)
       '<onlyinclude>{{Itempage',
       '|itemname = Petamorph Wand: Mummy',
       '|lucy_img_ID = 1282',
