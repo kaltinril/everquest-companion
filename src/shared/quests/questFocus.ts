@@ -27,6 +27,7 @@
 // secondary text under the status, never a step of its own.
 
 import type { QuestGraphNode } from './questGraphTypes'
+import { questHeldNeed } from './questHeld'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questItemShownName } from './questItemCard'
 import { itemStepSource } from './questItemFallback'
@@ -156,7 +157,8 @@ function sourceOf(k: QuestGraphNode, ctx: QuestFocusCtx): string | undefined {
  *  before an export). */
 function tallyOf(k: QuestGraphNode, item: string | undefined = k.item): string {
   const have = questYieldHave(k, item)
-  return questNodeFinished(k.state) && have < k.need ? 'done' : `${String(Math.min(have, k.need))} of ${String(k.need)}`
+  const need = item === k.item ? questHeldNeed(k) : k.need
+  return questNodeFinished(k.state) && have < need ? 'done' : `${String(Math.min(have, need))} of ${String(need)}`
 }
 
 /** One input of a step: a coin (no count: the app cannot see coin), an item (have / need, from), else its
@@ -175,12 +177,15 @@ function inputOf(k: QuestGraphNode, count: number, item: string | undefined, ctx
 function mergedInput(rows: readonly QuestBringRow[], ctx: QuestFocusCtx): QuestFocusInput {
   const [k0, , item0] = rows[0]
   if (rows.length === 1 || item0 === undefined) return inputOf(k0, rows[0][1], item0, ctx)
-  const count = rows.reduce((t, [, c]) => t + c, 0)
-  const need = rows.reduce((t, [k]) => t + k.need, 0)
-  const have = rows.reduce((t, [k, , item]) => t + Math.min(questYieldHave(k, item), k.need), 0)
-  const done = rows.every(([k, , item]) => questInputDone(k, item))
+  const count = Math.max(1, rows.reduce((t, [, c]) => t + c, 0))
+  // the steps a hand-in takes the SAME item from share one held count (`sameItemNeed`: the two Metal Pipes, "1 of 2")
+  const shared = rows.every(([k, , item]) => k.sameItemNeed !== undefined && item?.toLowerCase() === k.item?.toLowerCase())
+  const need = shared ? Math.max(...rows.map(([k]) => questHeldNeed(k))) : rows.reduce((t, [k]) => t + k.need, 0)
+  const have = shared ? Math.min(need, Math.max(...rows.map(([k, , item]) => questYieldHave(k, item)))) : rows.reduce((t, [k, , item]) => t + Math.min(questYieldHave(k, item), k.need), 0)
+  const covered = rows.reduce((t, [k, c, item]) => t + (questInputDone(k, item) ? Math.max(1, c) : 0), 0)
+  const done = shared ? covered >= count : rows.every(([k, , item]) => questInputDone(k, item))
   const from = [...new Set(done ? [] : rows.flatMap(([k, , item]) => (questInputDone(k, item) ? [] : (sourceOf(k, ctx) ?? []))))].join('; ')
-  return { name: shownItem(ctx.items, item0) + ` ×${String(count)}`, item: item0, count, tally: `${String(have)} of ${String(need)}`, done, ...(from === '' ? {} : { from }) }
+  return { name: shownItem(ctx.items, item0) + (count > 1 ? ` ×${String(count)}` : ''), item: item0, count, tally: `${String(have)} of ${String(need)}`, done, ...(from === '' ? {} : { from }) }
 }
 
 /** What a step hands over (or a combine uses): its coin and `gives`; a combine with no `gives`, its item kids. */

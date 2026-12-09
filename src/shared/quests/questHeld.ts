@@ -109,12 +109,18 @@ export function questExportLine(inv: QuestInventoryExport | undefined, date: (ms
   return `Have counts your inventory export${when}${what} and your log.`
 }
 
+/** How many of a node's item must be held for it to read held: its need, or, for one of several steps a hand-in takes
+ *  the same item from (`sameItemNeed`: the two Metal Pipes), the hand-in's whole count (one pipe proves neither kill). */
+export const questHeldNeed = (n: { need: number; sameItemNeed?: number }): number => Math.max(n.need, n.sameItemNeed ?? 0)
+
 /** A graph node's "have / need" ("2 / 4"), only where it says something: a count is needed or some is held.
- *  A step yielding several items counts the one held least (its hover names each, `questYieldsLine`). */
-export function questNodeHave(n: { have: number; need: number; item?: string; kind: string; state: string; yields?: string[]; yieldsHave?: number[] }): string {
+ *  A step yielding several items counts the one held least (its hover names each, `questYieldsLine`). One of several
+ *  steps giving a hand-in the same item counts against the hand-in's whole count ("1 / 2" pipes). */
+export function questNodeHave(n: { have: number; need: number; sameItemNeed?: number; item?: string; kind: string; state: string; yields?: string[]; yieldsHave?: number[] }): string {
   // a done step's items may be handed in already: "0 / 4" there would read as missing
   if (n.item === undefined || n.state === 'done' || n.kind === 'quest' || n.kind === 'gate' || n.kind === 'coin') return ''
   const have = n.yields !== undefined && n.yields.length > 1 ? Math.min(n.have, ...n.yields.slice(1).map((_, i) => n.yieldsHave?.[i + 1] ?? 0)) : n.have
-  if (n.need <= 1 && have <= 0) return ''
-  return `${String(have)} / ${String(n.need)}`
+  const need = questHeldNeed(n)
+  if (need <= 1 && have <= 0) return ''
+  return `${String(have)} / ${String(need)}`
 }

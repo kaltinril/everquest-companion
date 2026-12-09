@@ -22,6 +22,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
+import { questMadeSince, questSameItemCounts, questStepsLinked } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpelling } from './questSubQuest'
@@ -32,16 +33,6 @@ const lower = (s: string): string => s.toLowerCase()
 
 /** Node kinds no quest root is: a shared faction gate, another quest's node. */
 const NO_ROOT = new Set(['gate', 'quest'])
-
-const itemsOf = (s: QuestStep): string[] =>
-  [...(s.receives ?? []), ...(s.gives ?? []).map((g) => g.item), ...(s.needs ?? []).map((g) => g.item)].map(lower)
-
-/** Two steps belong in one chain: the same NPC, or an item one names that the other names too. */
-function linked(a: QuestStep, b: QuestStep): boolean {
-  if (a.npc && b.npc && lower(a.npc) === lower(b.npc)) return true
-  const mine = new Set(itemsOf(a))
-  return itemsOf(b).some((i) => mine.has(i))
-}
 
 /** The step's faction changes, danger (plan D20) and quiet note, only when stated. */
 function stepMarks(s: QuestStep): Pick<TNode, 'factions' | 'warn' | 'note'> {
@@ -207,6 +198,22 @@ class StepTree {
   }
 
   /**
+   * Every source of X for a consumer, with how many each gives it: two or more steps getting X are side by side, each a
+   * copy or another way to the one copy (questSameItem.ts); one source is `source`'s, as before.
+   */
+  sources(item: string, consumer: QuestStep, n: number): [TNode, number][] {
+    const made = questMadeSince(this.steps, item, consumer, (s) => this.nodes.has(s.id) && this.nodes.get(s.id)?.kind !== 'gate')
+    if (made.length < 2) return [[this.source(item, consumer), n]]
+    const counts = questSameItemCounts(made, consumer, n)
+    return made.flatMap((p, i): [TNode, number][] => {
+      const node = this.nodes.get(p.id)
+      if (node === undefined) return []
+      this.parented.add(p.id)
+      return [[node, counts[i]]]
+    })
+  }
+
+  /**
    * An earlier step hands X over after X was last made (or no step makes it): the NPC handed it back (Burning Soul of the Pious
    * goes to Lord Grimrot, comes back, goes to Luxio). That earlier hand-in is X's producer, so X is
    * needed once, not once per hand-in.
@@ -223,10 +230,11 @@ class StepTree {
     if (!node || node.kind === 'gate') return
     const given = new Set((s.gives ?? []).map((g) => lower(g.item)))
     const link = (item: string, n: number): void => {
-      const src = this.source(item, s)
-      // a step yielding two items (a kill dropping both) is one kid, not one per item
-      addEdge(node, src, n, !(src.yields && src.yields.length > 1))
-      noteYieldEdge(node, src, item, n)
+      for (const [src, m] of this.sources(item, s, n)) {
+        // a step yielding two items (a kill dropping both) is one kid, not one per item
+        addEdge(node, src, m, !(src.yields && src.yields.length > 1))
+        noteYieldEdge(node, src, item, m)
+      }
     }
     for (const g of s.gives ?? []) link(g.item, g.count ?? 1)
     for (const g of s.needs ?? []) if (!given.has(lower(g.item))) link(g.item, g.count ?? 1)
@@ -308,7 +316,7 @@ class StepTree {
       if (!node || node === root || this.parented.has(s.id)) continue
       this.parented.add(s.id)
       const { placed, loots } = this.pagePlace(s, node, root)
-      const at = placed.length ? placed : [this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, consumes) ?? root]
+      const at = placed.length ? placed : [this.nextInPart(s, (t) => questStepsLinked(s, t)) ?? this.nextInPart(s, consumes) ?? root]
       // one kill for the whole run of loots: the loots after the first wait on it with a count of 0 (no "Kill ×2")
       for (const t of at) addEdge(t, node, loots.indexOf(t) > 0 ? 0 : 1)
       this.placedAt.set(node, at)
@@ -407,7 +415,7 @@ class StepTree {
    * order). After the part's last real step: beside that step, under what it feeds.
    */
   actionTargets(s: QuestStep, root: TNode): TNode[] {
-    const next = this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, (t) => this.real(t))
+    const next = this.nextInPart(s, (t) => questStepsLinked(s, t)) ?? this.nextInPart(s, (t) => this.real(t))
     if (next) return [next]
     const before = this.steps.filter((t) => t.order < s.order && t.part === s.part && this.real(t))
     const prev = before.length ? this.nodes.get(before[before.length - 1].id) : undefined

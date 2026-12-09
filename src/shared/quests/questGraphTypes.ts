@@ -142,6 +142,10 @@ export interface QuestGraphNode {
   col: number
   /** summed over every parent edge (SoulFire x2 in a plan of Fiery Avenger + Torrid Corruptor) */
   need: number
+  /** one of two or more steps a hand-in takes the SAME item from (Monk Epic Quest: A Metal Pipe from an iksar betrayer
+   *  and from a drolvarg pawbuster, two pipes): the hand-in's whole count of it. The held count cannot tell the copies
+   *  apart, so each such step reads held only once this many are held (`questHeldNeed`) */
+  sameItemNeed?: number
   /** held count of the item (items and producers), from evidence */
   have: number
   zone?: string

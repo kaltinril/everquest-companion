@@ -145,7 +145,16 @@ function handLines(n: QuestGraphNode, ctx: TextCtx): Lines {
 const killName = (n: QuestGraphNode, items: QuestItemIndex): string =>
   n.yields && n.yields.length > 1 ? shortTitle(n.yields.map((y) => shownIn(items, y)).join(' + ')) + times(n.need) : nameOf(n, items)
 
-const nameOf = (n: QuestGraphNode, items: QuestItemIndex): string => shortTitle(shownOr(items, n.item) ?? n.text ?? '') + times(n.need)
+/** One of several steps a hand-in takes the same item from: the short mark the step's own line puts right after the
+ *  item ("loot A Metal Pipe (Fi)", "(Zan)"), the only thing telling the copies apart; '' otherwise. */
+export function sameItemTag(n: Pick<QuestGraphNode, 'item' | 'text' | 'sameItemNeed'>): string {
+  if (n.sameItemNeed === undefined || n.item === undefined || n.text === undefined) return ''
+  const at = n.text.toLowerCase().indexOf(n.item.toLowerCase() + ' (')
+  const tag = at < 0 ? undefined : /^\(([^()]{1,12})\)/.exec(n.text.slice(at + n.item.length + 1))?.[1]
+  return tag === undefined ? '' : ` (${tag})`
+}
+
+const nameOf = (n: QuestGraphNode, items: QuestItemIndex): string => shortTitle((shownOr(items, n.item) ?? n.text ?? '') + sameItemTag(n)) + times(n.need)
 
 /** A kill's kind line: its NPC (else the first mob the item's data names), and "· N more" when others drop its item
  *  (questKillSources.ts: never the whole list on the node). */
@@ -202,7 +211,7 @@ type Verb = (n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readon
 const VERBS: Record<QuestNodeKind, Verb> = {
   hand: giveVerb,
   talk: talkVerb,
-  kill: (n, _k, _p, items) => (n.npc ? 'Kill ' + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.map((y) => shownIn(items, y)).join(' + ') : n.item ? ' for ' + shownIn(items, n.item) : ''),
+  kill: (n, _k, _p, items) => (n.npc ? 'Kill ' + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.map((y) => shownIn(items, y)).join(' + ') : n.item ? ' for ' + shownIn(items, n.item) + sameItemTag(n) : ''),
   combine: (n, _k, _p, items) => 'Combine' + (n.container ? ' in ' + n.container : '') + ' → ' + shownIn(items, n.item ?? ''),
   gate: (n) => 'Raise ' + (n.faction ?? 'the faction') + ' to ' + (n.standing ?? ''),
   coin: (n, _kids, parents, items) => 'Bring ' + (n.coin ?? '') + coinFor(parents, items),

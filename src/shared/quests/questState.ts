@@ -13,6 +13,7 @@ import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
 import { mobKey } from '../mobKey'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
 import { questItemShownName } from './questItemCard'
+import { questHeldNeed } from './questHeld'
 import { rewardProvesQuest } from './questItemTags'
 import { questGateEvidence, questGateNpcs, questGateReading, type QuestGateReading } from './questFactionCon'
 import { questSameNpc } from './questSpawn'
@@ -179,7 +180,7 @@ function rootHeldProves(n: QuestGraphNode, parents: readonly QuestGraphNode[], c
 
 /** Enough of the node's item held; a step yielding several items (Miragul's Robe and Head) needs every one of them. */
 function allYieldsHeld(n: QuestGraphNode): boolean {
-  if (n.have < n.need) return false
+  if (n.have < questHeldNeed(n)) return false
   return (n.yields ?? []).every((_, i) => i === 0 || (n.yieldsHave?.[i] ?? 0) >= n.need)
 }
 
@@ -291,7 +292,7 @@ const subQuestVerdict = (n: QuestGraphNode, ctx: StateCtx): Verdict | undefined 
  * or used). A trigger kill (`questKillTriggers`) is for its spawn: the log's kill still does it. Each by its real name.
  */
 export function questKillWants(
-  n: Pick<QuestGraphNode, 'kind' | 'item' | 'yields' | 'yieldsHave' | 'have' | 'need' | 'spawns'>,
+  n: Pick<QuestGraphNode, 'kind' | 'item' | 'yields' | 'yieldsHave' | 'have' | 'need' | 'sameItemNeed' | 'spawns'>,
   parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state'>[],
   items: QuestItemIndex = {}
 ): string[] | undefined {
@@ -299,7 +300,7 @@ export function questKillWants(
   const shown = (item: string): string => questItemShownName(item, items[item])
   if (n.item !== undefined) {
     const all = n.yields ?? [n.item]
-    const short = all.filter((y, i) => (i === 0 ? n.have : (n.yieldsHave?.[i] ?? 0)) < n.need)
+    const short = all.filter((y, i) => (i === 0 ? n.have : (n.yieldsHave?.[i] ?? 0)) < (i === 0 ? questHeldNeed(n) : n.need))
     return (short.length > 0 ? short : [n.item]).map(shown)
   }
   if (questKillTriggers(n) || parents.length === 0 || !parents.every((p) => p.kind === 'item' && p.item !== undefined)) return undefined

@@ -314,6 +314,31 @@ function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<stri
   }
 }
 
+/**
+ * Two or more steps a hand-in takes the same item from (Monk Epic Quest: Brother Balatin takes A Metal Pipe from the
+ * iksar betrayer's kill and from the drolvarg pawbuster's, owner 2026-12-08): the held count is by name and cannot tell
+ * the copies apart, so each of those steps reads held only at the hand-in's whole count (`sameItemNeed`). An edge of 0
+ * (another way to the one copy, questStepTree `sources`) adds no copy.
+ */
+function shareSameItem(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>): void {
+  for (const p of nodes) {
+    const given = new Set((p.gives ?? []).map((g) => g.item.toLowerCase()))
+    if (given.size === 0) continue
+    const by = new Map<string, { k: QuestGraphNode; n: number }[]>()
+    p.kids.forEach((key, i) => {
+      const k = byKey.get(key)
+      const item = k?.item?.toLowerCase()
+      if (k === undefined || item === undefined || k.kind === 'coin' || k.kind === 'gate' || !given.has(item)) return
+      by.set(item, [...(by.get(item) ?? []), { k, n: (p.kidCounts[i] ?? 1) * p.need }])
+    })
+    for (const list of by.values()) {
+      if (list.length < 2) continue
+      const total = list.reduce((t, e) => t + e.n, 0)
+      for (const { k } of list) k.sameItemNeed = Math.max(k.sameItemNeed ?? 0, total)
+    }
+  }
+}
+
 /** Depth, columns, quests served, states (parents first), then ready (kids first). */
 function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: Walker, sc: StateCtx): number {
   const order = w.input.quests.map((q) => q.page)
@@ -380,6 +405,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const nodes = order.map((a) => toNode(a, w))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
   multiplyNeeds(nodes, byKey)
+  shareSameItem(nodes, byKey)
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
   const sc = makeStateCtx({
     ticks: progress.ticks,
