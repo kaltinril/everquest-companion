@@ -12,6 +12,7 @@ import { sourceItemKey } from './itemSources'
 import type { ItemStatBlock } from './itemStats'
 import type { MobEntry, MobLoc } from './types'
 import { isNamed, mobKey } from './planner/itemSupply'
+import { mobSpawnNote, mobSpawnNoteText } from './mobSpawnNote'
 import { zoneKey, zoneSpellingsFor } from './zones'
 import type { ZoneLootDrop, ZoneLootMob, ZoneLootPack, ZoneLootSection, ZoneLootStat } from './zoneLoot'
 
@@ -193,6 +194,14 @@ function onePerMob(mobs: readonly MobEntry[]): MobEntry[] {
   return [...by.values()]
 }
 
+/** The page's own placeholders and the shared spawn line's words (shared/mobSpawnNote.ts), when it has them. */
+function withSpawnFacts(mob: ZoneLootMob, m: MobEntry): ZoneLootMob {
+  if (m.placeholders !== undefined && m.placeholders.length > 0) mob.placeholders = m.placeholders
+  const spawn = mobSpawnNote(m)
+  if (spawn !== null) mob.spawn = mobSpawnNoteText(spawn)
+  return mob
+}
+
 /** The pack for one zone: every mob of it, sectioned, with its drops. */
 export function buildZoneLootPack(zoneRaw: string, zoneMobs: readonly MobEntry[], src: ZoneLootSources): ZoneLootPack {
   const mobs = onePerMob(zoneMobs)
@@ -225,7 +234,7 @@ export function buildZoneLootPack(zoneRaw: string, zoneMobs: readonly MobEntry[]
     else if (r && r.text !== '') mob.respawnText = r.text
     if (m.loc?.[0]) mob.loc = m.loc[0]
     if (m.merchant === true) mob.merchant = true
-    return mob
+    return withSpawnFacts(mob, m)
   })
   return { zone: zoneRaw, mobs: out }
 }

@@ -8544,6 +8544,17 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   first e2e run of the crawl overlay sat at 37 / 37 while the main window read 2 / 37).
 - e2e `dungeon-crawl.e2e.mts`: the fixture's run reaches the overlay (37 / 37) and the runs dialog;
   a crawl appended live moves the overlay and the strip (2 / 37).
+- Rares list (2026-12-08, `shared/crawlRares.ts`, overlay `CrawlRaresList.tsx`, Overview
+  `useCrawlRares.ts`): the zone's Zone & loot pack (main `zoneLootPack`, saved rare cons marked, the
+  session's consider ring joined) filtered to `rareSpawn` (a con said "a rare creature") or
+  `placeholders` (the mob's own wiki page). Law: never a wiki named alone (guards, hub NPCs). Tick =
+  the kills module's `lastTs` >= the run's `startTs` and kills in the run's exact zone line
+  (`KillInfo.zones`). Law: match on `planner/itemSupply.ts mobKey` (article dropped), the pack's key,
+  not `shared/mobKey.ts` (keeps the article: `A Vitrified Skeleton` never ticked). The pack now carries
+  `placeholders` and `spawn` (`mobSpawnNoteText`). Overlay default size 260 x 300 (was 250 x 156).
+  The main window got `getZoneLoot` (preload `zoneLootBridge`). Not built: a rare total from the log
+  (none printed); a con-rare mob that is not in the zone's catalog is not listed (the pack is the
+  catalog's).
 
 ## Chat tab (2026-12-06, branches `chat-engine-1206`, `chat-tab-1206`; requirements/chat-tab.md)
 

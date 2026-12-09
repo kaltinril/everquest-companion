@@ -1301,6 +1301,25 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
     from your personal depot.` 19:47, Water Flask 957 to 952 at 19:55). 954 and 957 are also
     Malkil's instances in today's `/who`, so those runs may be from Malkil's log, which is not on
     this PC. The rule (guards count, NPC pets do not, 37 for New Sebilis 4) holds on the owner's 39.
+- **Dungeon Crawl rares** (2026-12-08, owner's log and archives 2026-08-12 to 2026-12-08; ask "which
+  rare am I missing"):
+  - The log prints no crawl progress and no rare count, before or after the Kunark patch: only the
+    completion line (`You have completed the Dungeon Crawl and earned reward loot!`, then `You gained
+    reward experience from the Dungeon Crawl!`). The in-game tracker ("Task Overlay window", wiki page
+    Dungeon Crawl) shows the general-kill percentage and the rare count; none of it reaches the log.
+  - The only rare marker in the log is the con: `<mob> - a rare creature - <faction> -- ...`. Rare cons
+    seen in crawl zones: New Sebilis Expedition (any tier) A Vitrified Skeleton, Abomination of Ro,
+    Flaming Wraith, Spirit of Dessication; The City of Mist Wraith of Jaxion; The Castle of Mistmoore 4
+    (Refined) A cloaked dhampyre, A dark librarian, A fallen noble, A glyphed ghoul, An imp familiar,
+    An undead knight, Enynti, Lasna Cheroon, Princess Cherista, Xicotl.
+  - The wiki's mob pages give placeholders for exactly the same four New Sebilis rares (mobs.json
+    `placeholders`); Lord Ghiosk (a black reaver) in City of Mist. The wiki's "named" list is not a rare
+    list: New Sebilis holds its guards (Trooper Axyl ...) and hub NPCs (the Kloks).
+  - New Sebilis 4 (Refined), 39 runs: those four are the only named mobs killed (guard and player deaths aside), and the runs
+    completed with all four slain in 14, three in 16, two in 8, one in 1, so a placeholder rare is not
+    up in every instance (the crawl asks only for the rares that spawned). City of Mist (2026-12-08, one run): Lord Ghiosk, Lord Rak`Ashiir, Lhranc, Wraith of
+    Jaxion slain once each; Captain of the Guard 13 times (a common mob); Lhranc and Lord Rak`Ashiir
+    have neither a rare con nor a wiki placeholder yet, so the list cannot name them until a con does.
 - **Leveling rate per zone (method behind the Leveling-zones mockup):** active time = gaps of 10
   minutes or less between combat lines; each ding's level is split across zones by the XP percent
   earned in each. The owner's fastest zone per level, at base rate, merged where neighbours share
