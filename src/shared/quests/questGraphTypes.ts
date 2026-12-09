@@ -122,6 +122,8 @@ export interface QuestGraphNode {
   splitInto?: string[]
   /** a kill yielding one item: the mobs that drop it, the page's own first, capped (questKillSources.ts) */
   sources?: QuestKillSources
+  /** the raid targets the step fights, by the wiki's Raid Encounters category (questRaidMark.ts; owner Q50, 2026-12-08) */
+  raid?: string[]
   /** the standing changes the step causes (plan D20): marks via questMarks.ts; a catalog hit this
    *  player's log tied to the step is added with `from: 'log'` (questLogHits.ts) */
   factions?: QuestNodeFaction[]

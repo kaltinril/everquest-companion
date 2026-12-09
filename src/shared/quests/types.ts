@@ -289,6 +289,8 @@ export interface QuestNpcInfo {
   /** the mob page the name stands for when the quest spells it otherwise (`barkeep`, `gnolls`: a
    *  leading article or a plural, scripts/sources/questResolve.ts). Link to this. */
   page?: string
+  /** the mob page is in the wiki's Raid Encounters category (`MobEntry.raidTarget`): a raid target (owner Q50, 2026-12-08) */
+  raid?: true
 }
 
 /** questNpcs.json: keyed by the NPC name as quest pages write it. */

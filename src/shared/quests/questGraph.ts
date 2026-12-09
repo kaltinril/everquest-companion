@@ -14,6 +14,7 @@ import { markAway, markFetch } from './questAway'
 import { gateReading, heldCount, makeStateCtx, nodeVerdict, readyPass, type StateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
 import { questKillSources } from './questKillSources'
+import { questRaidMobs } from './questRaidMark'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { itemSourceWords, nodeLines, nodeVerb } from './questText'
@@ -231,11 +232,14 @@ function yieldSplitFields(t: TNode): Pick<QuestGraphNode, 'tickWith' | 'splitOf'
   }
 }
 
-/** Each one-item kill's droppers (questKillSources.ts), once the nodes' zones are known. */
+/** Each one-item kill's droppers (questKillSources.ts), once the nodes' zones are known; then the raid targets the
+ *  step fights (questRaidMark.ts), which read those droppers. */
 function addKillSources(nodes: readonly QuestGraphNode[], input: QuestGraphInput): void {
   for (const n of nodes) {
     const sources = questKillSources(n, input.items, input.npcs)
     if (sources !== undefined) n.sources = sources
+    const raid = questRaidMobs(n, input.npcs)
+    if (raid.length > 0) n.raid = raid
   }
 }
 
