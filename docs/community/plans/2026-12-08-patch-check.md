@@ -77,7 +77,8 @@ What breaks if it does, because the app's character IS the log file's name and s
 **Status 2026-12-08: Q1 answered** (owner: "well crap, we need to add in alias's to the app, all
 characters on the same server should share the same items etc, and we just need to stitch the logs
 togther it appears...."). **Slice A BUILT** (`aliases-1208`, merged a47ad871a); **slice B BUILT** on
-`aliases-stitch-1208` (below).
+`aliases-stitch-1208` (below); **archiving a several-name character BUILT** on `alias-archive-1208` (below:
+each name's log archived on its own).
 
 Launch-day facts (owner's install, read only): the alias wrote its own log
 (`eqlog_Kaltinril_oggok.txt`, first line 11:15:52; `eqlog_Drywrought_oggok.txt` stops at 11:15:21,
@@ -129,13 +130,63 @@ As built (slice B, stitch the logs), on `aliases-stitch-1208`:
   card, every time (no once-per-session memory); the "another character's log is active" card never
   offers a name of the attached group. Two characters (another server, or a name no account lists
   there) still get the card, as ruled 2026-08-21.
-- **Archive, the safe route**: a character whose attach folds prior logs is never captured. The
-  card shows the blocker (`MERGED_LOGS_NOT_ARCHIVED`), `captureSegment` refuses before asking the
-  engine anything (Back up and Archive now), and the automatic archive logs why and skips. Archived
-  segments are still SHOWN: eligibility rules 2 and 3 now read every log the engine folds
-  (`eligible.ts alsoFolded`, `history.ts`), so an archive held in any of them is never shown twice.
-- Still open: archiving a multi-name character (fold the moved log alone in a second engine,
-  `refold.ts`, instead of capturing the running one); the Gaps "All characters" saved file keeps only
+- **Archive, the safe route** (slice B): a character whose attach folds prior logs is never captured
+  off the running engine: `captureSegment` refuses before asking it anything (`MERGED_LOGS_NOT_ARCHIVED`,
+  kept as that capture's own refusal). Archived segments are still SHOWN: eligibility rule 2 reads every
+  log the engine folds (`eligible.ts alsoFolded`, `history.ts`), so an archive held in any of them is
+  never shown twice.
+
+As built (archiving a several-name character), on `alias-archive-1208`, the owner's ask of 2026-12-08:
+"automatic archiving needs to remain in effect somehow":
+
+- **Design: each name's log on its own, never a merged read** (`main/logArchive/aliasArchive.ts`). For
+  each log of the group: its length N now; bytes [0, N) of that ONE file copied into a temp install
+  under its own name and folded ALONE in a second engine (`refold.ts foldLogAlone`, `capture.ts
+  captureLogAlone`); the segment is built from that fold, so it describes exactly the bytes the move takes
+  out of that file. While that engine still runs, the log must still be N bytes long (`sameLength`) and
+  is moved at once by the single-name rotation (`rotate.ts rotateLog`: journal, rename, verified copy,
+  seal, launch recovery, Put back), so the file becomes `eqlog_<Name>_<server>_<from>_to_<to>.log.gz`.
+  The window the game has to write meanwhile is the fold's time (0.6 s for Kaltinril's 8.6 KB, about 2 s
+  for Drywrought's 9.7 MB, measured on copies of the owner's logs with the real engine); a log written to
+  in it is left untouched for a quiet moment ("the game wrote to it while it was being read"), since those
+  lines would be in the archive but in no total.
+- **Order and choice**: the other names' logs first (the game is not writing them), the name in play
+  last. Archive now: every log of the group with lines. Automatic archive: the same 100 MB limit, per
+  name's log; a log the player put back still waits for Archive now. One log failing never stops the
+  others, except an archive interrupted after its move (the journal names one archive at a time). The
+  "one archive per run" and "too large" rules belong to the running engine's capture and do not apply.
+  A one-name character's archive, triggers, thresholds and card are unchanged.
+- **Resist and message buckets**: the running engine's bucket holds every name's lines and cannot be
+  split, so the second engine gets a temp state folder of its own (`stateDir` + `characterKey` on its
+  attach) and its first write (the 60th live beat, about 70 s after the attach) is read after the move
+  and kept as `<id>.buckets.json`, placed at the next launch like any archive's (`keepBucketStash`). A
+  log with no resist or learned-message lines keeps none.
+- **Shown once** (`eligible.ts`): an archive sealed now is held back while this attach runs (the engine
+  still holds its lines) and shown from the next attach (a launch, or the silent follow's switch), when the
+  engine folds what is left of every name's log. Rule 2 (the log begins with the archive) holds against
+  every name's log; rules 3 (the log starts before the archive ended) and 5 (two archives overlap in time)
+  compare only a segment's OWN name's log and archives (`segmentLogName`, read off the archive's file
+  name), because the names' logs interleave in time (the owner's Drywrought log runs Dec 6 to 18:18 around
+  Kaltinril's 11:15 to 11:19). Tested: two names archived on one cycle, or one name while the other's log
+  overlapping it in time stays, show every line exactly once.
+- **Put back**: only the newest archive of a name, joined in front of that name's own log
+  (`putBackTarget`; before this, a Put back for a several-name character joined the newest archive in front
+  of the attached log, whatever name it came from).
+- **Back up** (with Keep history): the attached log read on its own the same way, no buckets.
+- **What the owner sees**: the card has no "several names" blocker any more; Archive now and Back up
+  are offered. The reply says each name's outcome ("Kaltinril's log was archived to …. Drywrought's log
+  was not archived: the game wrote to it while it was being read, so it is left for a quiet moment.").
+  The automatic archive's lines in the error log: "log archive (automatic): this character has several
+  names, so each name's log over the limit is archived on its own (Drywrought)", then that reply; "…'s log
+  was put back, so it is left until Archive now" per such log. An archive takes about a minute and a
+  quarter per log (the fold, then the bucket write); the card shows it busy meanwhile.
+- Known limit: the archived stretches of two names overlap in time, and the merge rules join stretches
+  oldest first (by first line), so rows of one name's archive come before the other's in a joined list
+  even where their times interleave. Every count is exact (no line twice, none lost); only the row ORDER
+  across names inside the overlap, and a zone carried from the stretch before (`carryZone.ts`) at that
+  seam, can be off.
+- Still open: a several-name log whose second read keeps failing (a module missing, as a too-large
+  snapshot would) is tried again at each launch, with no "too large" memory; the Gaps "All characters" saved file keeps only
   the live log's head for eligibility (`gapsCharacters.ts logIdentity`), so an archive still held in
   an other name's log could show there (only after a Put back into that log); the launch-day
   `kaltinril_oggok` resist/overlay bucket (4 minutes of lines) stays pooled.
@@ -144,7 +195,11 @@ As built (slice B, stitch the logs), on `aliases-stitch-1208`:
   (over the wire: every log folded, the mark is the live log's, only the live log tailed),
   `tests/aliasStitch.test.mts` (follow, siblings, back-and-forth, the archive refusals),
   `tests/logArchive.test.mts` (eligibility over every folded log), `tests/characterAliases.test.mts`
-  (`priorLogsOf`).
+  (`priorLogsOf`), `tests/logArchiveAliases.test.mts` (the archive of each name's log: order, the
+  capture of one log alone and its refusals, a log written to mid-cut, an interrupted move, every line
+  once after archiving two names, rules 3 and 5 per name, Put back per name). The second engine's state
+  folder and the whole archive were also run on copies of the owner's two oggok logs with the release
+  engine (scratch script, not committed): both archived, Drywrought's buckets kept, 145 s in all.
 
 Proposed design (Q1, before the owner's answer; points 2 and 5 superseded above):
 
@@ -164,7 +219,7 @@ Proposed design (Q1, before the owner's answer; points 2 and 5 superseded above)
 
 | Game change (each bullet of section 1) | App | Action |
 | --- | --- | --- |
-| A character can have several names, switched at Character Select. | Identity is the log's name and server (above). | Q1 answered 2026-12-08; logs seen (own log and exports per alias, ini files under the original). **BUILT** slice A (identity) and slice B (stitch the logs, `aliases-stitch-1208`); archiving a multi-name character is off until it can fold one log alone. |
+| A character can have several names, switched at Character Select. | Identity is the log's name and server (above). | Q1 answered 2026-12-08; logs seen (own log and exports per alias, ini files under the original). **BUILT** slice A (identity), slice B (stitch the logs, `aliases-stitch-1208`) and the archive of each name's log on its own (`alias-archive-1208`). |
 | Alias Slots shared per account and server; none to start, 1 in Deluxe, up to 6 bought. | Nothing models slots. | **NO APP CHANGE** (a purchase count, no app use). |
 | "Create Alias"; names follow character rules, unique on the server. | `parseLogName` already takes any legal name. | **NO APP CHANGE**. |
 | Own surname, guild, logout location, last loadout; a new alias copies loadout and location, no guild. | Loadout labels and guild-by-name readers are per log already. | Part of Q1 (what stays per alias). |
@@ -548,3 +603,7 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   the flag" branch removed, caps are constants; `KUNARK_LAUNCH` and the engine's switches stay only to date
   log lines (archived pre-launch logs); `DATA_BUILD_ERA` stays classic (unticking Kunark still hides it). Every
   row above that says "behind the Kunark flag" is now plain behavior. WORKFLOW owner rulings has the rule.
+- 2026-12-08: archiving a several-name character built on `alias-archive-1208` (owner: "automatic archiving needs to
+  remain in effect somehow"): each name's log folded alone in a second engine and moved by the existing rotation,
+  the other names' first; rules 3 and 5 per name; Put back per name. Section 1, "As built (archiving a several-name
+  character)".
