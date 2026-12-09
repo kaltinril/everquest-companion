@@ -61,6 +61,7 @@ import { skillModPercent } from '../../../../shared/planner/skillMod'
 import type { EquipSlot, SocketType } from '../../../../shared/planner/types'
 import type { ZoneShort } from '../../../../shared/maps'
 import { gearZoneOf } from './gearZones'
+import { correctWords, wordCounts } from '../../../../shared/fuzzy'
 
 // ---- the filter model ---------------------------------------------------------------------
 
@@ -285,12 +286,10 @@ export function parseGearQuery(text: string): GearQuery {
       run = []
     }
   }
-  for (const token of text.trim().toLowerCase().split(/\s+/)) {
-    if (token === '') continue
-    const m = THRESHOLD_TOKEN.exec(token)
-    const key = m === null ? undefined : THRESHOLD_KEYS.get(m[1])
-    if (m !== null && key !== undefined) {
-      thresholds.push({ key, op: m[2] as StatThreshold['op'], value: Number(m[3]) })
+  for (const token of queryTokens(text)) {
+    const t = thresholdOf(token)
+    if (t !== undefined) {
+      thresholds.push(t)
       flush()
     } else {
       run.push(token)
@@ -298,6 +297,39 @@ export function parseGearQuery(text: string): GearQuery {
   }
   flush()
   return { needles, thresholds }
+}
+
+/** The search text's tokens, lowercased, blanks dropped. */
+function queryTokens(text: string): string[] {
+  return text.trim().toLowerCase().split(/\s+/).filter((t) => t !== '')
+}
+
+/** A token as a threshold, or `undefined` when it is a word (a known key is what makes it one). */
+function thresholdOf(token: string): StatThreshold | undefined {
+  const m = THRESHOLD_TOKEN.exec(token)
+  const key = m === null ? undefined : THRESHOLD_KEYS.get(m[1])
+  return m === null || key === undefined ? undefined : { key, op: m[2] as StatThreshold['op'], value: Number(m[3]) }
+}
+
+/**
+ * THE TYPO-FORGIVING SEARCH (owner, 2026-12-08: "sure, with a 'searched for <> instead'"): the
+ * search text with its misspelt words swapped for the nearest word of an item NAME (`vocab`, from
+ * `wordCounts` over the names), thresholds kept as typed, or `null` when no word changed. A word
+ * `known` already matches (it is in some row's search key: a zone, a mob, a slot) is never
+ * changed. The view asks only when the typed text matched nothing, so exact results always win.
+ */
+export function correctedGearText(text: string, vocab: ReadonlyMap<string, number>, known: (word: string) => boolean): string | null {
+  const tokens = queryTokens(text)
+  const wordAt = tokens.flatMap((t, i) => (thresholdOf(t) === undefined ? [i] : []))
+  const fixed = correctWords(
+    wordAt.map((i) => tokens[i]),
+    vocab,
+    known
+  )
+  if (fixed === null) return null
+  const out = [...tokens]
+  wordAt.forEach((at, n) => (out[at] = fixed[n]))
+  return out.join(' ')
 }
 
 // ONE-ENTRY CACHE, not a memo library: the filter asks the same question 6,814 times per keystroke
@@ -484,6 +516,39 @@ export function filterGearRows<T extends GearRow>(
   deps: GearFilterDeps = {}
 ): T[] {
   return rows.filter((r) => matchesGear(r, filters, deps))
+}
+
+/** The rows the typo-forgiving search found, and the text it searched for instead. */
+export interface GearSearchFix<T extends GearRow> {
+  /** the text as typed, trimmed */
+  typed: string
+  /** the corrected text the rows match */
+  text: string
+  rows: T[]
+}
+
+/** Item-name words → how many names hold them, once per row array (the index changes per data load). */
+const NAME_WORDS = new WeakMap<readonly GearRow[], Map<string, number>>()
+function nameWords(rows: readonly GearRow[]): Map<string, number> {
+  let words = NAME_WORDS.get(rows)
+  if (words === undefined) {
+    words = wordCounts(rows.map((r) => r.name))
+    NAME_WORDS.set(rows, words)
+  }
+  return words
+}
+
+/**
+ * The rows under the same filters with the search's misspelt words corrected (`correctedGearText`),
+ * or `null` when the text has no words, nothing was corrected, or the corrected text matches
+ * nothing either. The caller asks only when the typed text matched nothing: exact results win.
+ */
+export function gearSearchFix<T extends GearRow>(rows: readonly T[], filters: GearFilters, deps: GearFilterDeps = {}): GearSearchFix<T> | null {
+  if (queryOf(filters.text).needles.length === 0) return null
+  const text = correctedGearText(filters.text, nameWords(rows), (w) => rows.some((r) => r.searchKey.includes(w)))
+  if (text === null) return null
+  const hit = filterGearRows(rows, { ...filters, text }, deps)
+  return hit.length > 0 ? { typed: filters.text.trim(), text, rows: hit } : null
 }
 
 // ---- the sort ------------------------------------------------------------------------------
