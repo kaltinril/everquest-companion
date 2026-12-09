@@ -1537,6 +1537,21 @@ Traps
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
+- 2026-12-08 AN NPC EMOTE RUN INTO ITS SAY NAMES THE NPC (owner's screenshot: a Mobs row `Froham the Forgotten sighs
+  heavily and`, needs level, location, factions, image). Branch `npc-emote-speaker-1208`. Every emote-say head in the
+  owner's log and archives ends in ` and` (`... sighs heavily and says`, `... then laughs and says`, `... burps loudly
+  in your face and says`, `... obviously has trouble communicating.  He shifts uncomfortably and says`); no name does.
+  `gaps_speaker.rs`: `emote_say_head` spots one; `speaker_of` cuts it at the first emote word (`emote_say_name`: a
+  lowercase word of 3+ letters ending in `ly`, or in `s` but not `is`/`ss`, so `Erudite traveler`, `Froglok ilis
+  knight`, `a lesser spirit` stay whole); `speaker_known` (Gaps mobs, quest log) prefers the longest leading run of
+  words the wiki or the log knows (`known_prefix`, for a plural in a name: `A dry bones skeleton`);
+  `said_by_speaker` is the quote for npcTalk replies and the dialogue, so an emote reply is a talk answer (Shaman
+  Epic: `Bondl Felligan suddenly becomes completely sober and says, 'Very well, shaman, please come with me.'`).
+  `mumbles, '` is still no say line. Old rows: `ARCHIVE_REREAD_EPOCH` 2 re-reads archives once; `mergeGaps.ts
+  emoteHeadSpeaker` renames a saved or archived Mobs row named by an emote head to its NPC (joins that row) or drops
+  it. Tests: cargo `gaps_speaker_tests.rs`, `npc_talk_tests.rs an_emote_reply_is_filed_under_its_npc`;
+  `tests/mergeGaps.test.mts`.
+
 - A CAPTURED WINDOW OF A KNOWN ITEM IS COMPARED, NOT IGNORED (owner 2026-12-06, AH1: "a normal copy should just copy,
   but they need a <> compare"). CaptureBar `fileKnown`: a window capture (never a Lore tab or an icon alone) of an item
   `gapUnknownItems` does not list is looked up (`lookupItem`) and compared (shared/itemWindowDiff.ts). Laws: only the
@@ -3037,7 +3052,8 @@ Laws
   evidence `{ ts, npc, talked, talkTo, reply? }`, panel "Hailed A and B (seen in your log)" ("Talked to" when the line
   says talk). Some heard: a todo verdict with `talked`, panel "1 of 2 hailed: A (seen in your log); still to hail B,
   or tick it yourself". A say that is only a hail ("Hail, X") also takes the `hails` row (an NPC answering in an emote,
-  `Kargek Redblade looks up from his forge and says, '...'`, is no `npcTalk` row: speaker_of wants `X says, '`); on a
+  `Kargek Redblade looks up from his forge and says, '...'`, was no `npcTalk` row before 2026-12-08's emote-head read,
+  Gaps tab notes); on a
   tie the answer wins, and a Start card chip proven only by the hail says "you hailed X". Measured on the 2026-12-08
   pack: 44 talk steps become tracked (one names two NPCs), 114 stay untracked. Tests: `tests/questTalk.test.mts`.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named

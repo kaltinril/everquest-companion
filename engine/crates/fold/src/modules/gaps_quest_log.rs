@@ -35,7 +35,8 @@ use crate::message_overlay::message_text_of;
 use crate::modules::achievement_log::achievement_of;
 use crate::modules::consider::mob_key;
 use crate::modules::gaps_details::stamp_of;
-use crate::modules::gaps_players::{hail_of, speaker_of};
+use crate::modules::gaps_players::hail_of;
+use crate::modules::gaps_speaker::speaker_known;
 use crate::modules::gaps_trade::faction_of;
 use crate::modules::resist::world::is_player_shaped_name;
 use regex::Regex;
@@ -359,7 +360,7 @@ impl QuestLogs {
                 self.talks.say(&s, ts);
             }
             self.heard.push_back((ts, None, s));
-        } else if let Some(name) = speaker_of(text) {
+        } else if let Some(name) = speaker_known(text, known) {
             let said = text
                 .split_once(" says, '")
                 .map_or(text, |(_, s)| s.strip_suffix('\'').unwrap_or(s));
