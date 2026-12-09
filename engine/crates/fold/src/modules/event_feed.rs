@@ -298,11 +298,12 @@ impl EventFeedModule {
                 .unwrap_or(item)
                 .to_owned()
         };
-        // Sold on loot: gone before a screenshot, so the mark says to keep the next one.
-        let sold = if ev.str("disposition") == Some("sold") {
-            "auto-sold "
-        } else {
-            ""
+        // Sold on loot: gone before a screenshot, so the mark says to keep the next one. Collected on
+        // loot: in the Collections book, not the bags.
+        let sold = match ev.str("disposition") {
+            Some("sold") => "auto-sold ",
+            Some("collection") => "auto-collected ",
+            _ => "",
         };
         let detail = if destroyed {
             Some("destroyed".to_owned())
