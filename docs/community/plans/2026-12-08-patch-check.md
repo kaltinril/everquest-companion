@@ -543,3 +543,7 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   pin was needed. Gate: leveling 198, spell-card 39, quests-ui 32, tradeskills 57, tradeskills-log 148,
   tradeskill-wish-star 14 checks, all green one at a time after merging main_community; typecheck, eslint on the
   changed files, 70 unit tests (placement, the source scans, spell rank) green.
+- 2026-12-08 17:14: owner ruling, "no more feature flag around today's date" and "we are in kunark, everything kunark
+  is now in era". The Kunark launch flag (`KUNARK_LAUNCH`, `kunarkLiveAt`, `kunarkLiveNow`, the engine's launch
+  switches) is being removed app-wide and `DATA_BUILD_ERA` moved to Kunark (the coordinator chat's helper). Every
+  row above that says "behind the Kunark flag" is now plain behavior. WORKFLOW owner rulings has the rule.
