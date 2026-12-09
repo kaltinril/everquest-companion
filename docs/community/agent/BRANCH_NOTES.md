@@ -8296,7 +8296,7 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   its line ceiling). An engine "drain" stretch with "read 1 lines" at the same second as a main stall is
   the same starvation, not a slow log read. To re-check,
   run a 100 ms `setInterval` lateness probe at `os.setPriority(0, PRIORITY_BELOW_NORMAL)`
-  and one at normal beside `typeperf "Processor(_Total)% Processor Time" -si 1`.
+  and one at normal beside `typeperf "\Processor(_Total)\% Processor Time" -si 1`.
 - Kills with history on: a capped live progression (windowStart past 0) can never give its first
   zone line, so `liveZoneAsk.ts` stops asking until the turn moves (`bumpGen`); "no zone line yet"
   is still asked again.
