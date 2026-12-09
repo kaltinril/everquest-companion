@@ -380,7 +380,7 @@ export function SegmentBody({
   const pack = usePetPack(selfName)
   const out = mode === 'out'
   const panel = groupedPanel(
-    meterPanel(scoped, out && petLayout === 'nested', meterDrill(drill), pack),
+    meterPanel(scoped, out && petLayout === 'nested', meterDrill(drill), { pack, activeSec: seg.activeSec }),
     out && petLayout === 'grouped'
   )
   // …and the SAME panel decides the header's figures, so the number over the rows can never

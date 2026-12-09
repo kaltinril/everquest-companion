@@ -111,8 +111,9 @@ test('You scope keeps you and your pets, and nothing else', () => {
 test('Group scope keeps the members the roster names, and drops the ones it does not', () => {
   // Dranix left the group (or the user removed him). His damage is still RECORDED — it is
   // simply not in this scope's answer, and Everyone below still shows it.
+  // A filtered list comes back ranked by DPS (shared/meterRank.ts), so Rykkerr's 60 is above the pet's 40.
   const kept = scopeSources(ROWS, 'group', roster('rykkerr'))
-  assert.deepEqual(kept.map((r) => r.id), ['you', 'pet:fluffy#1', 'member:rykkerr'])
+  assert.deepEqual(kept.map((r) => r.id), ['you', 'member:rykkerr', 'pet:fluffy#1'])
 })
 
 test('Everyone keeps every recorded source, including ex-members', () => {

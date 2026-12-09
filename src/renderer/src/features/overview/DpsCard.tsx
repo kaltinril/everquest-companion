@@ -98,6 +98,8 @@ interface ScopedView {
   total: number
   dps: number
   activeDps: number
+  /** the segment's active seconds, the divisor of a drill's lane rates (`petRows.nestedRows`). */
+  activeSec: number
 }
 
 function scopedView(seg: SegmentView, scope: MeterScope, roster: RosterSnap): ScopedView {
@@ -105,7 +107,7 @@ function scopedView(seg: SegmentView, scope: MeterScope, roster: RosterSnap): Sc
   const share = scopeTotals(seg.entities, rows, seg.outTotal, seg.outDps)
   const { dps: activeDps } = scopeTotals(seg.entities, rows, seg.outTotal, seg.activeDps)
   // Under You the rate is over your own clock, as your row's is (meterScope.scopeRate).
-  return { rows, total: share.total, dps: scopeRate(seg, scope, roster, share), activeDps }
+  return { rows, total: share.total, dps: scopeRate(seg, scope, roster, share), activeDps, activeSec: seg.activeSec }
 }
 
 /**
@@ -131,10 +133,10 @@ interface RowLook {
 
 function cardBody(v: ScopedView, combine: boolean, drill: Drill | null, look: RowLook): CardBody {
   const rows = withSelfLabel(v.rows, look.selfLabel)
-  const panel = meterPanel(rows, combine, meterDrill(drill), look.pack)
+  const panel = meterPanel(rows, combine, meterDrill(drill), { pack: look.pack, activeSec: v.activeSec })
   const { total } = panelTotals(panel, v.total, v.dps)
   const dps = panelRate(panel, v.dps)
-  return { panel, view: { rows, total, dps, activeDps: panelTotals(panel, v.total, v.activeDps).dps } }
+  return { panel, view: { rows, total, dps, activeDps: panelTotals(panel, v.total, v.activeDps).dps, activeSec: v.activeSec } }
 }
 
 function OpenInCombat({ onOpenCombat }: { onOpenCombat: (f: CombatFocus) => void }): JSX.Element {

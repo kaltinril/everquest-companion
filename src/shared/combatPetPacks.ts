@@ -20,6 +20,7 @@
 
 import type { SourceView } from './combat'
 import { OWN_PETS_ID, allyPetsId, charmerKeyOf, memberKeyOf } from './combatPetGroups'
+import { byRate, rankByRate } from './meterRank'
 
 /** The switch's state as the row builder takes it: on, and whose name your own pets go under. */
 export interface PetPackOpts {
@@ -138,8 +139,9 @@ export function packHolding(packed: PackedSources, id: string): PetPack | undefi
 /**
  * The list with each owner's pets taken together. `opts` null (the switch off), or no owner with
  * two pets in the list, hands back the input by reference with no packs, so the switch off builds
- * exactly the rows it built before. A pack ranks by its summed total; every bar width is re-based
- * on the top row, as `petRows.meterSources` does after its fold.
+ * exactly the rows it built before. A pack ranks by its summed DPS like any row, and its pets by
+ * their own (shared/meterRank.ts); every bar width is re-based on the top row's rate, as
+ * `petRows.meterSources` does after its fold.
  */
 export function packPets(sources: SourceView[], opts: PetPackOpts | null): PackedSources {
   if (!opts) return { sources, packs: [] }
@@ -155,12 +157,10 @@ export function packPets(sources: SourceView[], opts: PetPackOpts | null): Packe
   if (groups.length === 0) return { sources, packs: [] }
   const packed = new Set(groups.flatMap((g) => g.members.map((m) => m.id)))
   const made = groups.map((g) => {
-    const members = [...g.members].sort((a, b) => b.total - a.total)
+    const members = [...g.members].sort(byRate)
     return { source: packSource(g.owner, members[0].kind, members), members }
   })
-  const kept = [...sources.filter((s) => !packed.has(s.id)), ...made.map((p) => p.source)].sort((a, b) => b.total - a.total)
-  const max = Math.max(1, ...kept.map((s) => s.total))
-  const rebased = kept.map((s) => ({ ...s, pct: (s.total / max) * 100 }))
+  const rebased = rankByRate([...sources.filter((s) => !packed.has(s.id)), ...made.map((p) => p.source)])
   const byId = new Map(rebased.map((s) => [s.id, s]))
   return { sources: rebased, packs: made.map((p) => ({ source: byId.get(p.source.id) ?? p.source, members: p.members })) }
 }

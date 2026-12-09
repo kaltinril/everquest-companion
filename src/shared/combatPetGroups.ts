@@ -4,7 +4,8 @@
 // pair's length. Everything else stays a row of one.
 //
 // A LEVEL-1 PRESENTATION over the separate source list (`petRows.meterPanel` with combine off). It
-// regroups rows the engine already attributed and re-ranks the groups; it never moves a point of
+// regroups rows the engine already attributed and re-ranks the groups by DPS (shared/meterRank.ts);
+// it never moves a point of
 // damage between sources, so every number a row shows is the number that source already had.
 //
 // IN SHARED, NOT THE RENDERER, because pairing and ranking is list derivation over domain rows, which
@@ -12,6 +13,7 @@
 // rows to pixels.
 
 import type { SourceView } from './combat'
+import { byRate, rateWidth, topRate } from './meterRank'
 
 /** The canonical roster key behind a `member:<key>` source id, or null for any other row. Both the
  *  `'member'` and the `'other'` kind carry this id shape (JOS-430) — one person, one row, whether
@@ -57,20 +59,20 @@ export interface PetGroupLine {
   source: SourceView
   /** the source's name, or a paired ally pet's own name without the `Pet (…) - Owner` wrapper. */
   label: string
-  /** this source's total against the top ROW's total, as a bar width (0..100). */
+  /** this source's rate against the top ROW's rate, as a bar width (0..100). */
   pct: number
 }
 
-/** One level-1 row: the master (or a lone source) first, its pets beneath, ranked by damage. */
+/** One level-1 row: the master (or a lone source) first, its pets beneath, ranked by DPS. */
 export interface PetGroupRow {
   /** the first line's source id. */
   id: string
   lines: PetGroupLine[]
-  /** every line's damage; the row ranks on this. */
+  /** every line's damage; it breaks a tie in `dps`. */
   total: number
-  /** summed: every source in a segment divides by the same elapsed time, so the sum is exact. */
+  /** every line's rate summed (each over its own attacking time); the row ranks on this. */
   dps: number
-  /** the shared bar's width: this row's total against the top row's (0..100). */
+  /** the shared bar's width: this row's rate against the top row's (0..100). */
   pct: number
 }
 
@@ -128,7 +130,9 @@ export function petGroupPrintLines(groups: readonly PetGroupRow[]): PetGroupPrin
 /**
  * The grouped level-1 list. A pet joins its master only when the master has a row in this list: an
  * unbound pet, or one whose master dealt nothing (or was scoped out), stays a row of its own with
- * its full name. Rows rank by their combined total; every bar width is against the top row.
+ * its full name. Rows rank by their combined DPS, the combined total breaking a tie, and a row's pets
+ * rank the same way (owner, 2026-12-08: "it should not be total damage, it should be by DPS"); every
+ * bar width is a rate against the top row's, so the longest bar is the first row.
  */
 export function petGroupRows(sources: SourceView[]): PetGroupRow[] {
   const selfId = sources.find((s) => s.kind === 'you')?.id ?? null
@@ -143,7 +147,7 @@ export function petGroupRows(sources: SourceView[]): PetGroupRow[] {
   const rows = sources
     .filter((s) => !paired.has(s.id))
     .map((lead) => {
-      const pets = [...(petsOf.get(lead.id) ?? [])].sort((a, b) => b.total - a.total)
+      const pets = [...(petsOf.get(lead.id) ?? [])].sort(byRate)
       const all = [lead, ...pets]
       return {
         lead,
@@ -152,17 +156,17 @@ export function petGroupRows(sources: SourceView[]): PetGroupRow[] {
         dps: all.reduce((n, s) => n + s.dps, 0)
       }
     })
-    .sort((a, b) => b.total - a.total)
-  const top = Math.max(1, ...rows.map((r) => r.total))
-  const width = (n: number): number => (n / top) * 100
+    .sort(byRate)
+  const top = topRate(rows)
+  const width = (dps: number): number => rateWidth(dps, top)
   return rows.map((r) => ({
     id: r.lead.id,
     lines: [
-      { source: r.lead, label: r.lead.name, pct: width(r.lead.total) },
-      ...r.pets.map((p) => ({ source: p, label: pairedPetLabel(p, r.lead), pct: width(p.total) }))
+      { source: r.lead, label: r.lead.name, pct: width(r.lead.dps) },
+      ...r.pets.map((p) => ({ source: p, label: pairedPetLabel(p, r.lead), pct: width(p.dps) }))
     ],
     total: r.total,
     dps: r.dps,
-    pct: width(r.total)
+    pct: width(r.dps)
   }))
 }

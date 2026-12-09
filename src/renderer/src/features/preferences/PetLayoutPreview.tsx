@@ -51,8 +51,8 @@ const CAPTION = { color: 'text.secondary', display: 'block', mb: 0.5 } as const
 
 export function PetLayoutPreview({ layout, pack }: { layout: PetLayout; pack: PetPackOpts | null }): JSX.Element {
   const nested = layout === 'nested'
-  const panel = groupedPanel(meterPanel(SAMPLE, nested, null, pack), layout === 'grouped')
-  const opened = nested ? meterPanel(SAMPLE, true, { entityId: 'you' }, pack) : null
+  const panel = groupedPanel(meterPanel(SAMPLE, nested, null, { pack, activeSec: 60 }), layout === 'grouped')
+  const opened = nested ? meterPanel(SAMPLE, true, { entityId: 'you' }, { pack, activeSec: 60 }) : null
   return (
     <Box data-testid="pref-pet-layout-preview" sx={{ maxWidth: 380, pointerEvents: 'none' }}>
       <Typography variant="caption" sx={CAPTION}>

@@ -16,6 +16,7 @@ import assert from 'node:assert/strict'
 import { cat, skill, source, PET, YOU, ENTITIES } from './combatMeterFixture.mts'
 import { OWN_PETS_ID, allyPetsId, isPetPackId } from '../src/shared/combatPetGroups'
 import { packPets, petsLabel, type PetPackOpts } from '../src/shared/combatPetPacks'
+import { rankByRate } from '../src/shared/meterRank'
 import {
   groupedPanel,
   meterPanel,
@@ -67,14 +68,15 @@ const LAYOUTS = [
 type Layout = (typeof LAYOUTS)[number]
 
 function panel(list: SourceView[], l: Layout, drill: string | null, pack: PetPackOpts | null): MeterPanel {
-  return groupedPanel(meterPanel(list, l.combine, drill === null ? null : { entityId: drill }, pack), l.grouped)
+  return groupedPanel(meterPanel(list, l.combine, drill === null ? null : { entityId: drill }, { pack }), l.grouped)
 }
 
 /** `meterPanel` as it was before the switch (main_community 2026-12-02), frozen here so "off is
- *  today" is checked against today's code rather than against the new code with `null` passed. */
+ *  today" is checked against today's code rather than against the new code with `null` passed.
+ *  Level 1 takes the DPS ranking of 2026-12-08 (shared/meterRank.ts), which is not the switch's. */
 function builtBefore(entities: SourceView[], combine: boolean, drill: string | null): MeterPanel {
   const subject = drill === null ? undefined : entities.find((e) => e.id === drill)
-  if (!subject) return { level: 1, sources: meterSources(entities, combine) }
+  if (!subject) return { level: 1, sources: rankByRate(meterSources(entities, combine)) }
   const nestable = combine ? petSources(entities) : []
   const pets = subject.kind === 'you' ? nestable : []
   const parent = subject.kind === 'pet' && nestable.some((p) => p.id === subject.id) ? selfSource(entities) : null
