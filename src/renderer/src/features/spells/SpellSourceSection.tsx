@@ -11,7 +11,7 @@ import { type JSX, useMemo } from 'react'
 import { Box, Link, Stack, Typography } from '@mui/material'
 import { wikiEditUrl } from '@shared/gapUrls'
 import { zoneBaseName } from '@shared/gapWikiZone'
-import { spellSourceOf, spellSourceText, spellWhereAddText, vendorRowsBySpell, type SpellSeller } from '@shared/spellSource'
+import { spellNameKey, spellSourceOf, spellSourceText, spellWhereAddText, vendorRowsBySpell, type SpellSeller } from '@shared/spellSource'
 import { copperText, SPELL_VENDORS_MODULE, type SpellVendorsSnap } from '@shared/spellVendors'
 import { useModule } from '../../lib/useModule'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
@@ -36,9 +36,9 @@ function SellerLine({ s }: { s: SpellSeller }): JSX.Element {
 export default function SpellSourceSection({ name }: { name: string }): JSX.Element | null {
   const data = useLevelUnlocks()
   const snap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
-  const spell = useMemo(() => data.spells.find((s) => s.name.toLowerCase() === name.toLowerCase()), [data.spells, name])
+  const spell = useMemo(() => data.spells.find((s) => spellNameKey(s.name) === spellNameKey(name)), [data.spells, name])
   const src = useMemo(() => {
-    const seen = vendorRowsBySpell(Array.isArray(snap) ? snap : []).get(name.toLowerCase())
+    const seen = vendorRowsBySpell(Array.isArray(snap) ? snap : []).get(spellNameKey(name))
     return spellSourceOf(spell?.obtain, seen)
   }, [snap, spell, name])
   if (name === '') return null

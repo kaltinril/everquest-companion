@@ -9,6 +9,7 @@ import {
   spellObtainOf,
   spellSourceOf,
   spellSourceText,
+  spellNameKey,
   spellWhereAddText,
   spellWhereRowText,
   vendorRowsBySpell
@@ -151,6 +152,11 @@ test('the Spellbook carries the source per row and the Sold / Drop only filter n
   )
   // Every column sorts; an unknown source trails.
   assert.equal(spellbookRowsOf(corpus, { sort: 'source' }).at(-1)?.name, 'Fizzle')
+})
+
+test("the log's backtick reads as the wiki's apostrophe (Fire Spiral of Al`Kabor, the owner's log)", () => {
+  const row: SpellVendorRow = { ...SKY, item: 'Spell: Fire Spiral of Al`Kabor' }
+  assert.equal(vendorRowsBySpell([row]).get(spellNameKey("Fire Spiral of Al'Kabor"))?.length, 1)
 })
 
 test('the text to paste: the rows alone under an existing table, else the table around them; nothing when nothing is missing', () => {

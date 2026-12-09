@@ -121,13 +121,19 @@ export interface SpellSource {
   sellers: SpellSeller[]
 }
 
-/** The log's rows grouped by spell name, lower-cased: built once per module move, read per spell. */
+/** A spell name as both sides are matched on: lower-cased, the log's backtick and curly quote read as the
+ *  wiki's apostrophe (`Fire Spiral of Al`Kabor` in the log, `Al'Kabor` on the page). */
+export function spellNameKey(name: string): string {
+  return name.trim().toLowerCase().replace(/[`’´]/g, "'")
+}
+
+/** The log's rows grouped by `spellNameKey`: built once per module move, read per spell. */
 export function vendorRowsBySpell(rows: readonly SpellVendorRow[]): Map<string, SpellVendorRow[]> {
   const out = new Map<string, SpellVendorRow[]>()
   for (const r of rows) {
     const name = scrollSpellName(r.item)
     if (name === null) continue
-    const key = name.toLowerCase()
+    const key = spellNameKey(name)
     const list = out.get(key)
     if (list === undefined) out.set(key, [r])
     else list.push(r)

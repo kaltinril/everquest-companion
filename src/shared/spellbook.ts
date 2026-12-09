@@ -52,7 +52,7 @@ import { baseLevelOf } from './spellRankLevel'
 import { levelCapNow } from './eraScope'
 import { clampSpellRank } from './spellScale'
 import { compareStatKeys, spellStatText, type SpellStatGrant } from './spellStats'
-import { spellSourceOf, spellSourceText, type SpellSource } from './spellSource'
+import { spellNameKey, spellSourceOf, spellSourceText, type SpellSource } from './spellSource'
 import type { SpellVendorRow } from './spellVendors'
 import {
   UPGRADE_CATEGORY_LABEL,
@@ -528,7 +528,7 @@ export function spellbookCorpus(
 ): SpellAtTier[] {
   const picked = classes !== undefined && classes.length > 0 ? new Set(classes) : null
   return spells.map((spell) => {
-    const row = spellbookRow(spell, tier, seen?.get(spell.name.toLowerCase()))
+    const row = spellbookRow(spell, tier, seen?.get(spellNameKey(spell.name)))
     narrowClasses(row, picked)
     return { spell, row }
   })
