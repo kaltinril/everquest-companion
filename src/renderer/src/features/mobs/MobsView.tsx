@@ -307,7 +307,8 @@ function MobDrill({
   nav,
   onClose,
   onOpenLoot,
-  onOpenMapZone
+  onOpenMapZone,
+  onOpenMob
 }: {
   target: MobTarget
   kills: KillMap
@@ -317,6 +318,8 @@ function MobDrill({
   onOpenLoot?: (item: string) => void
   /** the page's zone line's route to the Maps tab — MobPage passes it through the same way */
   onOpenMapZone?: (zone: ZoneShort) => void
+  /** a placeholder link on the page's spawn line: that mob's page, in this drill */
+  onOpenMob: (t: MobTarget) => void
 }): JSX.Element {
   // ONE expression, read by TWO things (JOS-201): the button below, and the mouse's Back button,
   // which registers it for as long as this page is on screen. The browse surface behind it
@@ -341,6 +344,7 @@ function MobDrill({
           kills={kills}
           onOpenLoot={onOpenLoot}
           onOpenMapZone={onOpenMapZone}
+          onOpenMob={onOpenMob}
         />
       </Box>
     </Stack>
@@ -441,6 +445,7 @@ export default function MobsView({
         onClose={() => setDrill(null)}
         onOpenLoot={onOpenLoot}
         onOpenMapZone={onOpenMapZone}
+        onOpenMob={setDrill}
       />
     )
 

@@ -61,6 +61,7 @@ import { ItemDrillDown, type OpenItem } from './MobDropRow'
 // the sections that had to invent it, and the quest/kill sections below borrow the one definition.
 import { AlsoLootedSection, DropsSection, dropSections, Quiet } from './MobDropsSection'
 import { knowledgeFromEntry } from './mobSearch'
+import { MobSpawnLine } from './MobSpawnLine'
 // The wiki drop database's figures beside our own (requirements/drop-db-submit.md, 2026-11-29).
 import { useWikiDrops, WikiDropsCaption, WikiOnlySection } from './MobWikiDrops'
 // The Resists card (JOS-382). Its own feature directory, not this one, because the con-tooltip
@@ -279,6 +280,12 @@ function WikiLevelZone({
   )
 }
 
+/** The spawn line under the zone line (owner, 2026-12-08): a placeholder opens its own page here. */
+function PageSpawnLine({ mob, entry, data, onOpenMob }: { mob: string; entry: MobEntry | undefined; data: MobKnowledge | null | undefined; onOpenMob: ((t: MobTarget) => void) | undefined }): JSX.Element | null {
+  const open = onOpenMob === undefined ? undefined : (name: string, e?: MobEntry): void => onOpenMob({ mob: name, ...(e === undefined ? {} : { entry: e }) })
+  return <MobSpawnLine name={mob} entry={entry} page={data?.page} onOpenMob={open} sx={{ mt: -1, mb: 1.5 }} />
+}
+
 /** ---- 3. QUESTS ---- */
 function QuestsSection({ name, quests }: { name: string; quests: MobQuestUse[] }): JSX.Element {
   // What the mob is on the way to: a Sky quest it gives, or a quest naming it that is an unlock's
@@ -391,7 +398,8 @@ export function MobPage({
   target,
   kills,
   onOpenLoot,
-  onOpenMapZone
+  onOpenMapZone,
+  onOpenMob
 }: {
   target: MobTarget
   kills: KillMap
@@ -399,6 +407,8 @@ export function MobPage({
   onOpenLoot?: (item: string) => void
   /** the zone line's route to the Maps tab; absent, the zone stays the plain caption it was */
   onOpenMapZone?: (zone: ZoneShort) => void
+  /** the spawn line's placeholder links to their own page; absent, they stay plain names */
+  onOpenMob?: (t: MobTarget) => void
 }): JSX.Element {
   const { mob, seed, entry, con } = target
   const kill = target.kill ?? killsFor(kills, mob)
@@ -428,6 +438,7 @@ export function MobPage({
         kill={kill}
       />
       <WikiLevelZone zone={data?.zone} levelText={data?.levelText} onOpenMapZone={onOpenMapZone} />
+      <PageSpawnLine mob={mob} entry={entry} data={data} onOpenMob={onOpenMob} />
       <DropsSection
         wiki={wiki}
         outOfEra={outOfEra}

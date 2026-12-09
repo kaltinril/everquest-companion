@@ -499,6 +499,14 @@ page's copy-pasted `|spellname = Greater Healing`). After a spell re-derive, the
 in `spellCorrectionsList.ts` and `engine/crates/eqlog/data/spell-overlay.json`
 (`npm run gen:engine-spell-overlay`) follow in the same change.
 
+`mobs.json` spawn facts (`placeholders`, `respawn`, `despawn`; since 2026-12-08, owner on Brother
+Balatin: "why doesn't our info say there is a Placeholder?"): the delta writes them through
+`parseMobPage` (`sources/mobSpawnFacts.ts`). After a change to that parser, re-derive them alone with
+`npx tsx scripts/gen-mob-spawn.mts <main clone>/scripts/sources/cache/items <main clone>/scripts/sources/cache/mobs`
+(zero requests; only the three keys move; a record whose cached page gives other spawn points is kept
+and counted), then `npm run gen:data-weight`. 2026-12-08: 108 mobs with a placeholder, 143 with a
+respawn (kept only on a record that draws the spawn line), 12 with a despawn timer.
+
 The General AAs table (since 2026-11-20): `npx tsx scripts/gen-tradeskill-aas.mts` writes
 `src/shared/tradeskillAaTable.generated.ts`, the table the Tradeskills section reads (name, ranks,
 cost and description of every row) and the Tradeskills page's line that links to the AA page. It

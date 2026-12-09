@@ -38,6 +38,7 @@ import { useQuestStepView } from './questStepContext'
 import { questNpcPin } from './questNpcPin'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
 import { ItemTag, NameLink, QuestViewOnWiki, WitnessNote } from './questUi'
+import { QuestSpawnLine } from './QuestSpawnLine'
 import { DockModeButtons, DockPanel } from '../../lib/DockPanel'
 import { setQuestDock, useQuestViewPrefs } from './questViewPrefs'
 import type { QuestDockKind } from '@shared/quests/questViewPrefs'
@@ -120,6 +121,7 @@ function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: Ques
       <SourceExtra row={row} />
       <WitnessNote row={row} />
       {out && <Box component="span" sx={dim}> · out of era</Box>}
+      {from !== undefined && kind === 'dropped' && <QuestSpawnLine name={from} data={p.data} links={p.links} />}
     </Box>
   )
 }
@@ -276,6 +278,7 @@ function NpcBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Ele
   return (
     <>
       {rows.length > 0 ? <Facts rows={rows} /> : <Typography variant="body2" sx={dim}>{none}</Typography>}
+      <QuestSpawnLine name={name} data={p.data} links={p.links} sx={{ mt: 0.5 }} />
       <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
         <NpcMapButton name={name} info={info} links={p.links} />
         {p.links.onOpenMob !== undefined && <Button size="small" variant="outlined" onClick={() => p.links.onOpenMob?.(name)}>Open in Mobs</Button>}

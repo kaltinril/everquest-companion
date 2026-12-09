@@ -43,6 +43,7 @@ import { QuestPlanToggle } from './QuestPlanButton'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton, QuestWikiLink } from './questUi'
+import { QuestSpawnLine } from './QuestSpawnLine'
 import { GameCommand } from '../../lib/GameCommand'
 
 export interface QuestNodePanelCtx {
@@ -174,6 +175,7 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
           </CopyLoc>
         </Box>
       )}
+      <QuestSpawnLine name={npc} data={data} links={links} />
     </Section>
   )
 }

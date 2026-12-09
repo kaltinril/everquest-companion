@@ -79,6 +79,15 @@ export interface MobEntry {
    * — which is the honest answer for the ~20% that say "Various" or "?" (world-model law 1).
    */
   loc?: MobLoc[]
+  /**
+   * The mobs the page names as this one's placeholder, as linked (`|placeholder`, or "Its placeholder
+   * is [[a plaguebone skeleton]]"); never an unlinked name (scripts/sources/mobSpawnFacts.ts).
+   */
+  placeholders?: string[]
+  /** `|respawn_time` verbatim, kept only on a record with a spawn line (a share below 100%, a placeholder, a despawn) */
+  respawn?: string
+  /** a despawn timer the page states for this mob ("despawn after exactly 10 minutes if not aggroed") */
+  despawn?: { minutes: number; unaggroed?: true }
   /** the page is a `{{MerchantPage}}`: a vendor NPC */
   merchant?: true
   /** a merchant page's `|items_sold`: the item page titles it transcludes (`{{:Item}}`), page order, deduped */

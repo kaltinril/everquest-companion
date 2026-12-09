@@ -225,6 +225,7 @@ function MobPlanner({ target, rows, raise, doors }: BodyProps): JSX.Element {
         kills={kills}
         {...(doors.onOpenLoot === undefined ? {} : { onOpenLoot: doors.onOpenLoot })}
         {...(doors.onOpenMapZone === undefined ? {} : { onOpenMapZone: doors.onOpenMapZone })}
+        {...(doors.onOpenMob === undefined ? {} : { onOpenMob: doors.onOpenMob })}
       />
     </>
   )
