@@ -195,6 +195,8 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
 
 - **Era banner** first: `{{Classic Era}}` (also Kunark, Velious, Luclin, revamps, Epics). `{{Sky
   Era}}` was retired 2026-09. The banner decides a page's era (`mobs.json eraTag`).
+  A page the app writes opens `{{Kunark Era}}` when any zone it knows is a Kunark zone, else
+  `{{Classic Era}}`, no zone included (owner, 2026-12-08; `planner/era.ts pageEra`).
 - **Does Not Exist banner**: `{{:Does Not Exist}}` above an item's template (a transclusion of the
   main-namespace page, as `{{:Item}}` is) says no player can have the item; the Oakwynd page pairs it
   with "Obtained during a GM event." and `|gmitem`. 28 cached item pages, 2026-11-25 (27

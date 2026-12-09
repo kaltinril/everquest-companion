@@ -37,6 +37,7 @@ export const AA_STAT_DEFS: readonly AaStatDef[] = [
   def('Resists', 'Fire damage taken', '%', [[RACE('Dark Elf'), -1]]),
   def('Resists', 'Magic damage taken', '%', [[RACE('High Elf'), -1]]),
   def('Health and regen', 'Base HP', '%', [['Natural Durability']]),
+  def('Health and regen', 'Max HP', '%', [['Reincarnation: Race Completionist']]),
   def('Health and regen', 'HP regen', '', [['Innate Regeneration'], [RACE('Iksar')], [RACE('Troll')], [RACE('Froglok')]]),
   def('Health and regen', 'HP regen, share of max HP a tick', '%', [["Warrior's Endurance"]]),
   def('Health and regen', 'Endurance regen', '', [['Circular Breathing'], [RACE('Kerran')]]),

@@ -150,3 +150,23 @@ test('a graph is rebuilt when only the storages moved (bank to bags, same held c
   assert.equal(sameGraphEvidence(read, { ...same, handIns: read.handIns, standings: read.standings, inventory: { ...same.inventory, counted: true, counts: HELD, where: read.where } }), true)
   assert.equal(sameGraphEvidence(read, { ...same, handIns: read.handIns, standings: read.standings, inventory: { counted: true, counts: HELD, where: ALL_ON_YOU } }), false)
 })
+
+test('an item only on the Equipment key ring is not in hand: yellow "On key ring: take it out" and not Ready, like the bank (owner, 2026-12-08)', async () => {
+  const { parseInventoryDump } = await import('../src/main/outputs/inventoryParse.ts')
+  const { countsByStorage, mergeStorageSnapshots } = await import('../src/shared/outputs/storageSnapshots.ts')
+  const { heldWhereIndex } = await import('../src/shared/outputs/heldWhere.ts')
+  // The export: bags hold the keg and rebreathers, the Equipment key ring holds the Block of Permafrost.
+  const dump = parseInventoryDump(['Location\tName\tID\tCount\tSlots', 'General 1\tKeg of Vox Tail Ale\t1\t1\t0', 'General 2\tRebreather\t1\t2\t0', '', 'KeyRing\tName\tID', 'Equipment\tBlock of Permafrost\t2'].join('\n'))
+  const { counts } = countsByStorage(dump)
+  assert.deepEqual(counts.keyring, { 'block of permafrost': 1 }, 'the key ring is its own storage')
+  assert.equal(counts.carried?.['block of permafrost'], undefined, 'not in Bags and worn')
+  const w = heldWhereIndex(mergeStorageSnapshots(undefined, dump, AT), (n) => n)
+  const g = build(w)
+  const n = must(g.byKey, HAND)
+  assert.equal(n.fetch, 'keyring', 'not Ready')
+  assert.equal(questInHand(n), '2 of 3 in hand · 1 on key ring')
+  const own = questFocus(must(g.byKey, 'i:block of permafrost'), ctxOf(g))
+  assert.equal(own.status.tone, 'fetch')
+  assert.equal(own.status.text, 'On key ring: take it out of the Equipment key ring')
+  assert.equal(questFocus(n, ctxOf(g)).status.text, 'Take off key ring first: Block of Permafrost')
+})

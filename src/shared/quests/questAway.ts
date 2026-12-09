@@ -1,5 +1,5 @@
 // shared/quests/questAway.ts — a held item that is NOT ON YOU: in the bank, the shared bank, the Tradeskill Depot, the
-// Dragon's Hoard (or probably moved there) or the collection book. Pure.
+// Dragon's Hoard (or probably moved there), the Equipment key ring or the collection book. Pure.
 //
 // Owner, 2026-12-08, on Ancient Sword Blade's "TURN IN · 3 OF 3 IN HAND" and "Ready" while Block of Permafrost sat in
 // Bank 4-6: "this is lying!!!! It's not in my hand it's in my bank!!!! fix it!!!!", and on the look: "make it like
@@ -32,6 +32,7 @@ export interface QuestAway {
 
 /** "in bank", "in Dragon's Hoard": the short place words after a count ("1 in bank"). */
 const PLACE_IN: Record<QuestAwayPlace, string> = {
+  keyring: 'on key ring',
   bank: 'in bank',
   sharedBank: 'in shared bank',
   personalDepot: 'in Tradeskill Depot',
@@ -42,6 +43,7 @@ const PLACE_IN: Record<QuestAwayPlace, string> = {
 
 /** "Get from bank first": the hand-in's status when every input is held but one is stored. */
 const PLACE_FETCH: Record<QuestAwayPlace, string> = {
+  keyring: 'Take off key ring first',
   bank: 'Get from bank first',
   sharedBank: 'Get from shared bank first',
   personalDepot: 'Get from Tradeskill Depot first',
@@ -52,6 +54,8 @@ const PLACE_FETCH: Record<QuestAwayPlace, string> = {
 
 /** "take it out": what to do, after the place. */
 const PLACE_ACT: Record<QuestAwayPlace, string> = {
+  // owner, 2026-12-08: a key ring item must be moved out by hand (Add All skips the key ring too)
+  keyring: 'take it out of the Equipment key ring',
   bank: 'take it out of the bank',
   sharedBank: 'take it out of the shared bank',
   personalDepot: 'take it out of the Tradeskill Depot',
@@ -61,7 +65,7 @@ const PLACE_ACT: Record<QuestAwayPlace, string> = {
 }
 
 /** The graph node's short badge word in place of "held" / "ready" (it has 34 px). */
-const PLACE_BADGE: Record<QuestAwayPlace, string> = { bank: 'bank', sharedBank: 'shared', personalDepot: 'depot', hoard: 'hoard', moved: 'stored', collection: 'book' }
+const PLACE_BADGE: Record<QuestAwayPlace, string> = { keyring: 'ring', bank: 'bank', sharedBank: 'shared', personalDepot: 'depot', hoard: 'hoard', moved: 'stored', collection: 'book' }
 
 /** The badge word of a node held but not on you, or ready with an input not on you; undefined otherwise. */
 export function questAwayBadge(n: Pick<QuestGraphNode, 'away' | 'fetch'>): string | undefined {

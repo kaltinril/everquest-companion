@@ -102,6 +102,7 @@ export interface AaSpecialLayout {
   races: { race: string; rank: number }[]
 }
 
+const RACE_COMPLETIONIST = 'Reincarnation: Race Completionist'
 const isClassLine = (b: AaBoardRow): boolean => b.r.key.startsWith('Class Reincarnation: ')
 const isRaceLine = (b: AaBoardRow): boolean => b.r.key.startsWith('Race Reincarnation: ')
 
@@ -115,7 +116,8 @@ export function aaSpecialLayout(board: readonly AaBoardRow[], classes: readonly 
   const done = classAll.filter((b) => b.r.rank >= LINE_TOP).length
   const next = classAll.filter((b) => b.r.rank === LINE_TOP - 1 && names.has(b.r.key.slice('Class Reincarnation: '.length))).length
   const classLines = lines.filter((b) => b.r.rank === 0 && isClassLine(b))
-  const raceLines = lines.filter((b) => b.r.rank === 0 && isRaceLine(b))
+  // Race Completionist ranks up with the race lines (the game's text), so it waits among them.
+  const raceLines = lines.filter((b) => b.r.rank === 0 && (isRaceLine(b) || b.r.key === RACE_COMPLETIONIST))
   const rest: AaListGroup[] = [
     { title: 'Class lines', kind: 'mine' as const, rows: classLines },
     { title: 'Race lines', kind: 'mine' as const, rows: raceLines }
@@ -155,5 +157,6 @@ export const REINCARNATION_FACTS: readonly AaRebirthFact[] = [
   { text: 'A three-class loadout at max level and a Token of Reincarnation (from any Voidling, outside instances) reset the race and all three classes to level 1.', source: "Daybreak's 2026-11-10 notes" },
   { text: "Each reincarnation adds a rank to that race's line and to each of the three class lines, 3 ranks a line; the log prints them as cost-0 AA purchases.", source: "Daybreak's 2026-11-10 notes and the log" },
   { text: 'Rank 3 of a class line adds its activated ability; the lines share ability timer 90, refresh 2 minutes.', source: "the game's AA window" },
-  { text: 'Reincarnation: Class Completionist ranks up by completing all Class Reincarnations; its rank 3 adds Improved Ranger Gate.', source: "the game's AA window" }
+  { text: 'Reincarnation: Class Completionist ranks up by completing all Class Reincarnations; its rank 3 adds Improved Ranger Gate.', source: "the game's AA window" },
+  { text: 'Reincarnation: Race Completionist (3 ranks, rank 1 +1% max HP) ranks up by completing all Race Reincarnations.', source: "the game's AA window" }
 ]

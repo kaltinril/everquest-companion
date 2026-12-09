@@ -358,6 +358,9 @@ const ENTRIES: readonly AaCorrection[] = [
   ...windowTimers(),
   ...kunarkRaises(),
   ...KUNARK_ROWS,
+  // #26203 beside it, from the owner's window (Special tab, 2026-12-08): 0/3, rank 1 +1% max HP, ranks 2 and 3 unknown.
+  // Its "Level: 1" is the real requirement: an earned cost-0 AA, unlike the bought Kunark rows' current-rank panel.
+  { name: 'Reincarnation: Race Completionist', source: WINDOW_1208, tip: "The owner's AA window shows Reincarnation: Race Completionist at 0/3; the wiki lacks it.", add: { section: 'special', name: 'Reincarnation: Race Completionist', ranks: 3, cost: '', values: ['1', '?', '?'], text: 'This passive ability increases your maximum hitpoints by 1%. You can raise your rank in this ability by completing all Race Reincarnations. Requirements: Level 1.' } },
   // The same ability (#26200) under a new name; the list adds #26203 Race Completionist beside it.
   { name: 'Reincarnation: Completionist', source: ALT_LIST_1208, tip: "The game's /alt list (#26200) names it Reincarnation: Class Completionist since the Kunark patch.", rename: 'Reincarnation: Class Completionist' }
 ]
