@@ -1,0 +1,52 @@
+{
+  "keys": [
+    {
+      "zone": "Howling Stones",
+      "stem": "charasis",
+      "key": "Key to Charasis",
+      "quests": [
+        {
+          "page": "Key to Charasis Quest",
+          "catalog": true
+        }
+      ],
+      "soldBy": []
+    },
+    {
+      "zone": "Old Sebilis",
+      "stem": "sebilis",
+      "key": "Trakanon Idol",
+      "quests": [
+        {
+          "page": "Sebilis and Veeshan's Peak Key Quest",
+          "catalog": true
+        }
+      ],
+      "soldBy": []
+    },
+    {
+      "zone": "The Hole",
+      "stem": "hole",
+      "key": "Hole Key",
+      "quests": [],
+      "soldBy": [
+        {
+          "merchant": "Rallia Hapera",
+          "zone": "Paineel"
+        }
+      ]
+    },
+    {
+      "zone": "Veeshan's Peak",
+      "stem": "veeshan",
+      "key": "Key of Veeshan",
+      "quests": [
+        {
+          "page": "Sebilis and Veeshan's Peak Key Quest",
+          "catalog": true
+        }
+      ],
+      "soldBy": []
+    }
+  ]
+}

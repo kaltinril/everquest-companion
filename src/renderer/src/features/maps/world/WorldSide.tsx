@@ -18,6 +18,7 @@ import { formatDate } from '../../../lib/formatDate'
 import { worldLeftovers, worldZoneSteps, type WorldStep } from '@shared/worldMap/steps'
 import { Heading, LevelHereLine, PLAN_COLORS, StepRows, StopCards, WishList, ZoneHeader, ZoneLists } from './WorldPanel'
 import type { WorldBind } from './useWorldData'
+import { ZoneKeyLine } from '../ZoneKeyLine'
 
 export interface SideProps {
   net: WorldNet
@@ -296,7 +297,8 @@ function PortsHereLines({ ports, items, onOpenItem }: { ports?: PortsHere; items
   )
 }
 
-/** A zone panel's head: its name and map, then its plan count (Plan quests on) or where you are, and leveling. */
+/** A zone panel's head: its name and map, the key it needs, then its plan count (Plan quests on) or where you
+ *  are, and leveling. */
 function ZoneTop({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
   const z = p.net.byId.get(zone)
   const sub = `${REGIONS[p.regions.get(zone) ?? 3].name}${z?.city === true ? ' · city' : ''}`
@@ -304,6 +306,9 @@ function ZoneTop({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
   return (
     <>
       <ZoneHeader name={z?.name ?? zone} sub={sub} onJump={() => p.onJump(zone)} onBack={() => p.onSel(null)} back={p.planOn ? 'Route' : 'Close'} />
+      <Box sx={{ mt: 1 }}>
+        <ZoneKeyLine stem={zone} onOpenItem={p.onOpenItem} />
+      </Box>
       {p.planOn ? <ZoneCount p={p} zone={zone} /> : zone === p.here && <HereLine p={p} zone={zone} />}
       <BindHere bind={p.bind} zone={zone} />
       {p.planOn && <FilterNote p={p} />}

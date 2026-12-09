@@ -38,6 +38,7 @@ nowhere, and closes with any wiki-derived file it left stale and the command tha
 | `cache/files/files.json`, `mobs.json` `noImage` | always | `scrape-wiki-files.ts --fresh <changed File: titles>` (50 a request), else `--offline`; re-marks every mob whose page names no image or one the wiki lacks |
 | `cache/pages/`, `src/main/data/wikiPages.json` | always | every read page no DB takes is kept raw; the index is rebuilt from the caches, zero requests (next section) |
 | `questDetails.json`, `questItems.json`, `questNpcs.json` (Quests tab), `questReads.json` (engine input), `cache/quest-pack/item-where.json` | always | `build-quest-pack.mts`, zero requests ("The quest pack" below); `wiki-delta.sh` runs it once more after the second pack import |
+| `src/shared/zoneKeys.json` (zones that need a key: the key, its quests or merchant) | always | `gen-zone-keys.mts` over the item cache (`--item-cache=<dir>` from a worktree), zero requests; run by `wiki-delta.sh` after the quest pack |
 
 A script missing from the checkout it runs in is named stale.
 
