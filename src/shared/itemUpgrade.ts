@@ -57,6 +57,8 @@
 // Still held at +10: Backstab (the dagger's 20 needs a level in [13.33, 15), not 13), Range, the regens,
 // Haste, a STATED SV Void (both windows' Void is the synthetic one), Weight over 5.0, and the window's percent
 // label (`upgradePercent`; a +11 window shows no tier bar).
+// Every other window of the owner's 2026-12-08 screenshots is +10 or lower and settles none of these (re-read on
+// branch `item-plus11-evidence-1208`; plans/2026-12-08-patch-check.md Q3).
 //
 // ============================================================================
 // THE ROUNDING (load-bearing — the fixtures fail on any other spelling)
