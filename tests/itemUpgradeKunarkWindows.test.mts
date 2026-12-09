@@ -196,25 +196,39 @@ test('FUNGUS COVERED SCALE TUNIC +2 (NO TIER BAR SHOWN): ONLY 3/4 FITS, AND THE 
   assert.deepEqual(['STR', 'INT', 'AGI', 'DEX', 'SV VOID'].map((k) => statOf(s, k)), ['+4', '+4', '-8', '-8', '+2'])
 })
 
-test('THORNSTINGER +11, THE FIRST +11 WINDOW: RECORDED, NOT BUILT (ONE AMPLIFIED ITEM CANNOT SAY WHICH RULE)', () => {
-  // The window (no tier bar): HP 115, Accuracy +27.5%, Base Dmg 27, Backstab 20, Delay 19, Ratio 1.421, STR/AGI/DEX
-  // 16 (each with a yellow +1, the amplification's heroic stat), SV Void 13, Weight 0.1. Its Amplification
-  // Exaltation is Thornstinger itself. Base (page, rogue Backstab default): DMG 12, Backstab 12, HP 50, STR/AGI/DEX 5.
-  // Candidates (plans/2026-12-08-patch-check.md Q3):
-  //   tier 11 on the +10 rules: STR 16, Accuracy 27.5, Weight 0.1 fit; HP 105, DMG 25, Backstab 18, Void 11 miss.
-  //   +11 worth 13 levels to a percentage stat: HP 115, DMG 27, Void 13 fit; Backstab 19, STR 18, Accuracy 32.5 miss.
-  //   No one level fits HP (13 to 13.2) and Backstab (13.33 to 15) together, so something item-specific adds
-  //   (the amplification), and one window cannot part the +11 from it. Until then +11 reads +10's numbers:
+test('THORNSTINGER +11, THE FIRST +11 WINDOW: EVERY NUMBER BUT BACKSTAB IS THE +11 RULE; BACKSTAB STAYS AT +10', () => {
+  // The window (no tier bar, someone else's item, 2026-12-08): HP 115, Accuracy +27.5%, Base Dmg 27, Backstab 20,
+  // Delay 19, Ratio 1.421, STR/AGI/DEX 16 (each with a yellow +1, the amplification's heroic stat), SV Void 13,
+  // Weight 0.1. Its Amplification Exaltation is Thornstinger itself. Base (page, rogue Backstab default): DMG 12,
+  // Backstab 12, HP 50, STR/AGI/DEX 5. With the Bo Staff below it settles the +11 rules (itemUpgrade.ts "+11"):
+  // DMG and HP at level 13, a small stat +11, Void 13, Accuracy 27.5%, Weight 0.1. Backstab 20 needs a level in
+  // [13.33, 15) on the +10 rule, not 13 (19): not settled, so it reads +10's 18 until another +11 backstab weapon.
   const thorn = wikiDefaultBackstab(
     parseStatsBlock("MAGIC ITEM LORE ITEM NO DROP\n\nSlot: PRIMARY SECONDARY\n\nSkill: Piercing Atk Delay: 19\n\nDMG: 12 \n\nSTR: +5 DEX: +5 AGI: +5 HP: +50\n\nEffect: [[Rampage]] (Combat, Casting Time: Instant) at Level 45\n\nWT: 2.0 Size: SMALL\n\nClass: ROG\n\nRace: ALL")
   )
-  const s = (scaleStatBlock(thorn, at(11)))
-  assert.deepEqual(s, (scaleStatBlock(thorn, at(10))), '+11 holds at +10 (ITEM_STATS_KNOWN_MAX_TIER)')
-  const window: [string, string | number | undefined, string | number][] = [
-    ['DMG', s.dmg, 27], ['Backstab', s.backstab, 20], ['HP', statOf(s, 'HP'), '+115'], ['STR', statOf(s, 'STR'), '+16'],
-    ['SV VOID', statOf(s, 'SV VOID'), '+13'], ['Accuracy', statOf(s, 'ACCURACY'), '+27.5%'], ['WT', s.weight, '0.1']
-  ]
-  // Every number the window shows differs from what the app shows at +11 today.
-  assert.deepEqual(window.filter(([, app, game]) => app === game).map(([k]) => k), [])
-  assert.deepEqual([s.dmg, s.backstab, statOf(s, 'HP'), statOf(s, 'SV VOID')], [24, 18, '+100', '+10'])
+  const s = scaleStatBlock(thorn, at(11))
+  assert.deepEqual([s.dmg, Number(damageRatio(s.dmg!, s.atkDelay!).toFixed(3))], [27, 1.421])
+  assert.deepEqual(['HP', 'STR', 'AGI', 'DEX', 'SV VOID', 'ACCURACY'].map((k) => statOf(s, k)), ['+115', '+16', '+16', '+16', '+13', '+27.5%'])
+  assert.equal(s.weight, '0.1')
+  assert.equal(s.backstab, scaleStatBlock(thorn, at(10)).backstab, 'Backstab held at +10')
+  assert.equal(s.backstab, 18, 'the window reads 20: a second +11 backstab weapon settles it')
+})
+
+test("BO STAFF OF TRORSMANG +0, +1 AND +11 (THE OWNER'S SCREENSHOT, 2026-12-08): +1 IS THE MODEL, +11 IS THE +11 RULE", () => {
+  // Three windows of the same item, one screenshot. +0: Base Dmg 42, Delay 35, Dmg Bon 28, Ratio 1.2, STR 10,
+  // STA 10, Weight 5.0. +1: Base Dmg 46, Ratio 1.314, Accuracy +2.5%, STR 11, STA 11, SV Void 1, Weight 4.6.
+  // +11 (Augmented: Amplification Exaltation Bo Staff of Trorsmang (Exaltation)): Base Dmg 96, Dmg Bon 49,
+  // Ratio 2.743, Accuracy +27.5%, STR 21 +2, STA 21 +2 (the yellow +2 is the amplification's heroic stat, not
+  // the tier), SV Void 13, Weight 0.1. The model at +10 reads DMG 84, STR/STA 20, Void 10, Accuracy 25%, Weight
+  // 0.5. Dmg Bon is not a tier stat (the windows may be different characters); the page lacks it (wiki gap).
+  const staff = parseStatsBlock('MAGIC ITEM LORE ITEM NO DROP\n\nSlot: PRIMARY\n\nSkill: 2H Blunt Atk Delay: 35\n\nDMG: 42 \n\nSTR: +10 STA: +10\n\nWT: 5.0 Size: MEDIUM\n\nClass: MNK\n\nRace: ALL')
+  const read = (t: number): unknown[] => {
+    const s = scaleStatBlock(staff, at(t))
+    return [s.dmg, s.atkDelay, Number(damageRatio(s.dmg!, s.atkDelay!).toFixed(3)), ...['ACCURACY', 'STR', 'STA', 'SV VOID'].map((k) => statOf(s, k)), s.weight]
+  }
+  assert.deepEqual(read(0), [42, 35, 1.2, undefined, '+10', '+10', undefined, '5.0'])
+  assert.deepEqual(read(1), [46, 35, 1.314, '+2.5%', '+11', '+11', '+1', '4.6'])
+  assert.deepEqual(read(10), [84, 35, 2.4, '+25%', '+20', '+20', '+10', '0.5'])
+  assert.deepEqual(read(11), [96, 35, 2.743, '+27.5%', '+21', '+21', '+13', '0.1'])
+  assert.equal(scaleStatBlock(staff, at(11)).dmgBonus, undefined, 'Dmg Bon is not scaled or invented')
 })

@@ -9,6 +9,7 @@ import { delevel, statesAt } from '../src/shared/itemDelevel'
 import {
   ITEM_MERGE_MAX_TIER,
   ITEM_STATS_KNOWN_MAX_TIER,
+  PLUS11_HOW_TO,
   PLUS11_STATS_NOTE,
   RAID_ITEM_TIER_TEXT,
   expToNextTier,
@@ -62,39 +63,46 @@ test('+10 to +11 is the raid item, never priced as 2^10 motes', () => {
   assert.equal(nextTierNeedsRaidItem(9, 11), false, '+9 to +10 is still merge exp')
   assert.equal(nextTierNeedsRaidItem(11, 11), false, '+11 is the cap')
   assert.equal(RAID_ITEM_TIER_TEXT, 'needs a Void Fragment of the Beyond (Kunark raids)', 'the owner holds one and crossed +11 with it (2026-12-08)')
+  assert.equal(PLUS11_HOW_TO, 'How to reach +11: merge it to +10, then Tier 11 needs a Void Fragment of the Beyond (Kunark raids)', 'only what the app states; no chat routes')
 })
 
-// Owner, 2026-11-29: "i have no idea what level 11 gear will be". An item may read +11 after launch, but
-// every stat figure is held at +10's until a real +11 item window is read: nothing is extrapolated.
-test('stats at +11 are held at +10 (not extrapolated); the tier itself stays +11', () => {
+// Owner, 2026-11-29: "i have no idea what level 11 gear will be". Nothing is extrapolated from +1..+10: a +11
+// moves only the stats two real +11 windows settle (2026-12-08, itemUpgrade.ts "+11"; the windows themselves are
+// pinned in itemUpgradeKunarkWindows.test.mts); every other figure is held at +10's.
+test('stats at +11: the settled ones move on, the rest are held at +10; the tier itself stays +11', () => {
   assert.equal(ITEM_STATS_KNOWN_MAX_TIER, 10)
   assert.equal(tierBonusPct(10), 100)
-  assert.equal(tierBonusPct(11), 100, "+11 shows +10's percent")
+  assert.equal(tierBonusPct(11), 100, "+11 shows +10's percent (a +11 window has no tier bar)")
   assert.equal(statsHeldAtKnownMax(10), false)
   assert.equal(statsHeldAtKnownMax(11), true)
-  assert.equal(PLUS11_STATS_NOTE, '+11 stats not known yet; shown at +10')
+  assert.equal(PLUS11_STATS_NOTE, '+11 Backstab, Range, regens, Haste, a stated SV Void and Weight over 5.0 not known yet; shown at +10')
   assert.doesNotMatch(PLUS11_STATS_NOTE, /until Kunark/, 'a +11 reads only after launch, so the note never says "until Kunark"')
   const s10 = { full: 10, fraction: 0 }
   const s11 = { full: 11, fraction: 0 }
   assert.deepEqual(normalizeUpgradeState(s11), s11, 'the state is still +11')
-  assert.deepEqual(statsState(s11), s10, 'the maths reads +10')
+  assert.deepEqual(statsState(s11), s10, 'the unsettled maths reads +10')
   assert.equal(effectiveLevel(s11), 10)
   assert.equal(totalProgression(s11), totalProgression(s10))
   assert.equal(percentLabel(s11), '+100%')
-  assert.equal(scalePrimary(30, s11), scalePrimary(30, s10))
-  assert.equal(scalePrimary(30, s11), 60)
-  assert.equal(scalePrimary(5, s11), 15)
+  // Settled: a primary over ten and DMG at level 13, a primary of ten or less +11, Accuracy 27.5%, Weight 0.1 from 5.0 or less.
+  assert.equal(scalePrimary(30, s11), 69)
+  assert.equal(scalePrimary(5, s11), 16)
+  assert.equal(scalePrimary(-35, s11), 0, 'a penalty is gone at +10 already')
+  assert.equal(weaponAccuracy(s11), 27.5)
+  assert.equal(scaleWeight(4.0, s11), 0.1)
+  assert.equal(scaleWeight(5.0, s11), 0.1)
+  // Held at +10: a stated flat stat, Range, a Weight over 5.0.
   assert.equal(scaleFlat(3, s11), 13)
   assert.equal(scaleRange(150, s11), 250)
-  assert.equal(weaponAccuracy(s11), weaponAccuracy(s10))
-  assert.equal(scaleWeight(4.0, s11), scaleWeight(4.0, s10), 'the Weight formula is not run past +10')
-  assert.equal(scaleWeight(4.0, s11), 0.4)
+  assert.equal(scaleWeight(8.0, s11), scaleWeight(8.0, s10), 'a Weight over 5.0 is not settled at +11')
+  assert.equal(scaleWeight(8.0, s11), 0.8)
   const block = parseStatsBlock('AC: 20 STR: +5 STA: +5<br>\nWT: 2.0')
-  assert.deepEqual(scaleStatBlock(block, s11), scaleStatBlock(block, s10), 'the item window at +11 reads +10')
-  assert.deepEqual(scaleGearStats({ AC: 30, STR: 5 }, s11, true), scaleGearStats({ AC: 30, STR: 5 }, s10, true), 'BiS and the gear table read +10')
-  assert.equal(scaleGearStats({ AC: 30, STR: 5 }, s11, true).SV_VOID, 10, 'the synthetic SV VOID is +10')
-  const back = delevel('AC: 60<br>', 11)
-  assert.match(back.block ?? '', /AC: 30/, "a +11 window is worked back with +10's rules")
+  const w = scaleStatBlock(block, s11)
+  assert.deepEqual([w.ac, w.weight, w.stats.map((x) => x.value), w.saves.map((x) => x.value)], [46, '0.1', ['+16', '+16'], ['+13']])
+  const g = scaleGearStats({ AC: 30, STR: 5, HP_REGEN: 3 }, s11, true)
+  assert.deepEqual(g, { AC: 69, STR: 16, HP_REGEN: 13, SV_VOID: 13 }, 'BiS and the gear table read the same +11')
+  const back = delevel('AC: 69<br>', 11)
+  assert.match(back.block ?? '', /AC: 30/, 'a +11 window is worked back with the +11 rules')
   assert.ok(back.notes.includes(PLUS11_STATS_NOTE))
 })
 
