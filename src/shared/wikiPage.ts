@@ -14,7 +14,7 @@
 // game's to show and the player's to type, so `statsblock` opens with the blueprint's last lines,
 // empty, to type into (STATS_SKELETON; owner, 2026-10-20).
 
-import { pageEra } from './planner/era'
+import { pageEraBanner } from './planner/era'
 import type { KillMap } from './kills'
 import { killsFor } from './kills'
 import { derivedPrices, factionMob, factionOf, npcOnlySpell, type ClientSpellFacts, type GapDomain, type GapRow, type GapTally, type MobCoin } from './gaps'
@@ -59,16 +59,10 @@ export { STATS_SKELETON, wikiCoin, type ItemPageShot } from './itemPageShot'
 
 // ---- the parts ---------------------------------------------------------------------------------
 
-/** `{{Classic Era}}`: the PAGE's own era (owner, 2026-11-28: after Kunark opens, a classic page must
- *  not be stamped Kunark): the earliest era the page's zones state (`planner/era.ts pageEra`), or the
- *  current era when none does. */
-export function eraBanner(era: string = pageEra([])): string {
-  return `{{${era.charAt(0).toUpperCase()}${era.slice(1)} Era}}`
-}
-
-/** The banner for a page about these zones. */
+/** The banner for a page about these zones: `{{Kunark Era}}` when one is a Kunark zone, else
+ *  `{{Classic Era}}`, a page with no zone included (owner, 2026-12-08; `planner/era.ts pageEra`). */
 export function eraBannerFor(zones: readonly string[]): string {
-  return eraBanner(pageEra(zones))
+  return pageEraBanner(zones)
 }
 
 export const wikiLink = (page: string): string => `[[${page}]]`

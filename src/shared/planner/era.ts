@@ -350,21 +350,26 @@ function leftAnswers(): Map<string, boolean> {
 }
 
 /**
- * THE ERA A PAGE THE APP WRITES SHOULD BE BANNERED WITH: the page's own era, never the player's.
- * The earliest era the ZONE TABLE gives any of its zones (not `zoneEra`, which answers "in era for
- * this player" from the log), side content by its release's banner era (Nektropos pages are
- * `{{Classic Era}}`). With no zone that states one (a spell page, an unknown zone) it is
- * `currentEra()`, the old behaviour, and the editor checks it.
+ * THE ERA A PAGE THE APP WRITES SHOULD BE BANNERED WITH: the page's own era, never the player's,
+ * and never today's date (owner, 2026-12-08: "for now lets do Kunark Era if it's in the new zones,
+ * Classic otherwise, and someone else can correct it"). `kunark` when any of its zones is a Kunark
+ * zone in the ZONE TABLE (not `zoneEra`, which answers "in era for this player" from the log; side
+ * content by its release's banner era, Nektropos pages are Classic); `classic` otherwise, including
+ * a page with no zone (a spell page, an unknown zone). The editor corrects a page that is neither.
  */
 export function pageEra(zoneNames: readonly string[]): Era {
-  let best: Era | null = null
   for (const name of zoneNames) {
     const key = zoneKey(name)
     if (key === '') continue
-    const era = index().get(key)?.era ?? sideExpansionOf(name)?.bannerEra ?? null
-    if (era !== null && (best === null || eraRank(era) < eraRank(best))) best = era
+    if ((index().get(key)?.era ?? sideExpansionOf(name)?.bannerEra) === 'kunark') return 'kunark'
   }
-  return best ?? currentEra()
+  return 'classic'
+}
+
+/** `{{Kunark Era}}` / `{{Classic Era}}`: the banner line for a page about these zones (`pageEra`). */
+export function pageEraBanner(zoneNames: readonly string[]): string {
+  const era = pageEra(zoneNames)
+  return `{{${era.charAt(0).toUpperCase()}${era.slice(1)} Era}}`
 }
 
 /** `eraVerdictAt` against what the server actually ships today. The call sites use this one. */
