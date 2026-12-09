@@ -28,6 +28,156 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.68",
+    "date": "2026-12-08",
+    "title": "Kunark is live, collections count as owned, quest steps you can follow",
+    "groups": [
+      {
+        "heading": "Kunark",
+        "items": [
+          {
+            "text": "Kunark is simply how the app works now: level cap 55, +11 items and spell rank 11, and Kunark items, mobs and drops count as Current era on Gear, Quests and the rest."
+          },
+          {
+            "text": "Travel covers Kunark: boats and docks to Timorous Deep, and sensible routes to Chardok and Cabilis. Tomar's Terrorfields routes again."
+          },
+          {
+            "text": "Zones that need a key show the key and its quest; an item a key quest needs says which key it is a piece of."
+          },
+          {
+            "text": "Where to level, the World map and achievements know the Kunark zones."
+          },
+          {
+            "text": "AA tab: the new Kunark AAs and higher ranks, read from the game's AA window ahead of the wiki."
+          },
+          {
+            "text": "Voidlings: where they stand, from your log and the wiki, on the World map, zone maps and a Maps list."
+          }
+        ]
+      },
+      {
+        "heading": "Items and spells",
+        "items": [
+          {
+            "text": "+11 stats where real +11 windows settle them, and a \"How to reach +11\" line. Upgrade stats and weapon damage round the game's new way."
+          },
+          {
+            "text": "Spell sets: a \"Mote up higher spells\" box lets a higher spell an upgrade makes usable compete."
+          },
+          {
+            "text": "Spellbook: which spells are sold and where, and which only drop. Vendor listings mark a scroll you can use after upgrades, and hold back one seen only once (likely a player resale)."
+          },
+          {
+            "text": "Self buffs the Kunark client made permanent read as permanent."
+          },
+          {
+            "text": "Gear search forgives typos."
+          }
+        ]
+      },
+      {
+        "heading": "Collections",
+        "items": [
+          {
+            "text": "A page completed as an achievement reads complete, its pieces In collection. Completed pages and chapters hide until Show completed."
+          },
+          {
+            "text": "Collected pieces count as owned on every screen (Gear, Pets, Plan, Quests, Gaps), with a note to take them out of the collection window."
+          },
+          {
+            "text": "A piece held elsewhere says where it is and how to move it in. Missing hides full pages, Have it empty ones."
+          },
+          {
+            "text": "Auto-collected loot and Kunark merge loot go straight to In collection."
+          }
+        ]
+      },
+      {
+        "heading": "Quests",
+        "items": [
+          {
+            "text": "Talk steps show the walkthrough's say lines in order, each with a /say copy. A hand-in's follow-up talk is its own step, and long talks (Shaman Test of Patience) are one step per NPC with a time warning."
+          },
+          {
+            "text": "Hail steps tick from your hails, and an NPC's emote names the NPC."
+          },
+          {
+            "text": "An item in the bank, hoard, depot, key ring or collection shows in yellow, and its hand-in says \"Get from bank first\" instead of Ready."
+          },
+          {
+            "text": "Walkthrough warnings and travel notes sit on the step they name; raid targets say so."
+          },
+          {
+            "text": "This zone filter on the plan page and every quest page; [Graph | List] and [Group by zone | This zone] as joined pairs."
+          },
+          {
+            "text": "Mob steps show placeholder, respawn and despawn, and name a dropper both wiki pages agree on."
+          },
+          {
+            "text": "The Wiki guide panel draws a checklist for every quest guide, not only epics."
+          },
+          {
+            "text": "One item needed by several steps sits side by side; \"other way\" sources never block a hand-in; To max stops at a turn-in that gave no faction."
+          },
+          {
+            "text": "The quest overlay no longer waits on \"Loading your quests...\"."
+          }
+        ]
+      },
+      {
+        "heading": "Dungeon Crawl",
+        "items": [
+          {
+            "text": "The zone's rares, ticked once slain this run."
+          },
+          {
+            "text": "The reincarnation token card lists the crawls the running task counted, N of 5 left."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "A character with several names on one server is one character: its logs read as one history and archive as one."
+          },
+          {
+            "text": "Scribed spells, key ring additions and depot deposits keep counts up between exports."
+          },
+          {
+            "text": "Damage meters rank by DPS, not total."
+          },
+          {
+            "text": "Maps: Closest port rows read as a trip with caster levels; Quests tab zone names open How to get there."
+          },
+          {
+            "text": "Pets: never offered a Range or Ammo item; a weapon's Backstab counts for the water pet."
+          },
+          {
+            "text": "Wiki pages the app writes say Kunark Era for Kunark zones, Classic otherwise."
+          },
+          {
+            "text": "Fixes: bane weapon item windows, Kunark AA and export reading."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "At +11, backstab, range, regen, haste, a stated SV Void and weight over 5.0 still show the +10 value until a real +11 window settles them."
+          },
+          {
+            "text": "Quest steps lean on the wiki's walkthroughs, which may differ on EQL."
+          },
+          {
+            "text": "Higher ranks of most new Kunark AAs are not known yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.67",
     "date": "2026-12-07",
     "title": "ready for Kunark, a Faction Planner, a friendlier Factions tab, macro buttons you drag in",
