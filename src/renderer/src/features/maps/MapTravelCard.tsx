@@ -68,6 +68,8 @@ import { SpellTooltip } from '../../lib/SpellCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { EraWarning } from '../../components/EraWarning'
 import { currentEraLabel } from '@shared/eraScope'
+import { zoneKeyFor } from '@shared/zoneKeys'
+import { ZoneKeyLine } from './ZoneKeyLine'
 
 const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
 
@@ -302,10 +304,12 @@ const SHOWN = 3
 /** Everything under the "Closest port" head: the crossings, the landings, and the honest empties. */
 function TravelBody({
   travel,
+  zone,
   onPick,
   onOpenItem
 }: {
   travel: ZoneTravel
+  zone?: string | null
   onPick?: (zone: string) => void
   onOpenItem?: OpenItem
 }): JSX.Element {
@@ -315,6 +319,8 @@ function TravelBody({
   const shown = ready ? landings.slice(0, SHOWN) : []
   return (
     <Stack spacing={0.5} data-testid="map-travel-body">
+      {/* The key the zone needs to enter, first: no port or walk gets you in without it (owner, 2026-12-08). */}
+      <ZoneKeyLine stem={zone} onOpenItem={onOpenItem} fontSize="0.75rem" />
       {/* The crossings somebody built, read as arrivals - what the ask called the "boat". */}
       {rides.map((ride) => (
         <Stack key={`${ride.kind}-${ride.zone}`} direction="row" spacing={0.75} sx={{ alignItems: 'center' }} data-testid="map-travel-ride">
@@ -347,10 +353,13 @@ function TravelBody({
 /** The "Closest port" head: the fold, the name, the era gate, and the nearest landing when folded. */
 function TravelHead({
   travel,
+  keyName,
   open,
   onOpen
 }: {
   travel: ZoneTravel
+  /** the key this zone needs, shown on the head while the row is folded */
+  keyName: string | null
   open: boolean
   onOpen: (next: boolean) => void
 }): JSX.Element {
@@ -397,6 +406,9 @@ function TravelHead({
         sx={{ ...TINY, flexShrink: 0 }}
       />
       <EraWarning />
+      {!open && keyName !== null && (
+        <Chip size="small" variant="outlined" color="warning" label={`Key: ${keyName}`} data-testid="map-travel-key" sx={{ ...TINY, flexShrink: 0 }} />
+      )}
       {!open && landings.length > 0 && (
         <Typography variant="caption" noWrap sx={{ color: 'text.disabled', minWidth: 0 }}>
           {`${landings[0].zoneName}${landings.length > 1 ? ` and ${String(landings.length - 1)} more` : ''}`}
@@ -408,11 +420,14 @@ function TravelHead({
 
 export default function MapTravelCard({
   travel,
+  zone,
   onPick,
   onOpenItem,
   fixed = false
 }: {
   travel: ZoneTravel
+  /** the zone's map stem: its key, when the wiki states one (`shared/zoneKeys`) */
+  zone?: string | null
   /** open a zone's map by stem - the view's own `pick`; absent, the zone names are plain text */
   onPick?: (zone: string) => void
   /** open an item's page - the app's `openLoot` deep link; absent, the item names are hover-only */
@@ -422,7 +437,8 @@ export default function MapTravelCard({
 }): JSX.Element | null {
   const { band, exits, landings } = travel
   const [open, setOpen] = useState(loadTravelOpen)
-  const empty = band === null && exits.length === 0 && landings.length === 0
+  const keyName = zoneKeyFor(zone)?.key ?? null
+  const empty = band === null && exits.length === 0 && landings.length === 0 && keyName === null
   if (empty && !fixed) return null
   // Held, not shown: an empty row keeps the map where it will be once the facts arrive.
   const hidden = empty ? { visibility: 'hidden' } : {}
@@ -436,6 +452,7 @@ export default function MapTravelCard({
       <Stack spacing={0.5}>
         <TravelHead
           travel={travel}
+          keyName={keyName}
           open={open}
           onOpen={(next) => {
             setOpen(next)
@@ -444,7 +461,7 @@ export default function MapTravelCard({
         />
         {open && (
           <Box sx={fixed ? { height: BODY_H, overflow: 'auto' } : undefined} data-testid="map-travel-scroll">
-            <TravelBody travel={travel} onPick={onPick} onOpenItem={onOpenItem} />
+            <TravelBody travel={travel} zone={zone} onPick={onPick} onOpenItem={onOpenItem} />
           </Box>
         )}
       </Stack>

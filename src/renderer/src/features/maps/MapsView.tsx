@@ -438,7 +438,7 @@ function MapTab({
   // drawn, its height fixed by the fold alone so the facts arriving late never move the map
   // (JOS-205; MapTravelCard `fixed`). With no map files at all, the no-map panel carries the card in
   // its own scroll box instead. Draws nothing when nothing is known.
-  const travelAt = travelSlots(reserve, <TravelMemo travel={travel} onPick={pick} onOpenItem={onOpenLoot} fixed={reserve} />)
+  const travelAt = travelSlots(reserve, <TravelMemo travel={travel} zone={zone} onPick={pick} onOpenItem={onOpenLoot} fixed={reserve} />)
 
   return (
     <>
