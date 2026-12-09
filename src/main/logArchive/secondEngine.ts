@@ -6,8 +6,8 @@
 // stdin is the shutdown), folds one log, reads every module's snapshot and stops it. Nothing here
 // touches the app's engine, its client or its files.
 //
-// NO STATE FOLDER. The attach carries no `stateDir`, so the second engine reads and writes neither
-// the resist ledger nor the message register (the schema's "absent means no persistence").
+// NO STATE FOLDER BY DEFAULT. The attach carries no `stateDir`, so the second engine reads and writes
+// neither the resist ledger nor the message register (the schema's "absent means no persistence").
 //
 // THE APP'S KNOWLEDGE GOES FIRST, as the app's own client does it (`pushAllDefines`): alert
 // definitions, buff trust, respawn watches and the character's combo and roster edits change what a
@@ -19,6 +19,10 @@
 // RESPAWN HISTORY (step 4.14): asked for, the fold's learned respawn rows of every remembered mob
 // are read after the modules, as the capture reads them (`respawnHistory.ts`). This engine is
 // thrown away, so there is no watch list to put back.
+//
+// A STATE FOLDER ONLY WHEN ASKED (2026-12-08, aliases): the archive of one name's log gives this engine a
+// temp state folder of its own and reads its resist and message buckets after its first write
+// (`stateDir`, `beforeStop`); that folder is the temp install's, never the app's `userData`.
 //
 // Electron-free: the caller names the binary and the defines, and hands in the spawn, which is
 // `engineHost.ts spawnEngineProcess` (the one module that launches the engine).
@@ -73,6 +77,14 @@ export interface SecondFoldRequest {
   respawnHistory?: boolean
   /** Also read every fight's summary (step 4.15). */
   fights?: boolean
+  /** A state folder of its own (the attach's `stateDir`), its buckets filed under `characterKey`: the
+   *  archive of one name's log takes that log's resist and message buckets from it (refold.ts
+   *  `foldLogAlone`). Absent: no state folder, nothing read or written, as before. */
+  stateDir?: string
+  characterKey?: string
+  /** Awaited with what was read, while the engine still runs (refold.ts `foldLogAlone`: the archive's move, then
+   *  its first state write). */
+  beforeStop?: (fold: SecondFold) => Promise<unknown>
 }
 
 export interface SecondFold {
@@ -166,13 +178,15 @@ async function foldOn(client: EngineClient, req: SecondFoldRequest): Promise<Sec
     }
   }
   const began = Date.now()
-  await client.request('session.attach', { logPath: req.logPath, clock: req.clock })
+  const state = req.stateDir === undefined ? {} : { stateDir: req.stateDir, ...(req.characterKey === undefined ? {} : { characterKey: req.characterKey }) }
+  await client.request('session.attach', { logPath: req.logPath, clock: req.clock, ...state })
   const h = await waitLive(client, req, began)
   const foldMs = Date.now() - began
   const modules = await snapshotAll(client, req.modules)
   const out: SecondFold = { modules, foldMs, events: h.events ?? 0 }
   if (req.fights === true) out.fights = await foldFights(client)
   if (req.respawnHistory === true) out.respawnHistory = await foldRespawnHistory(client, modules)
+  await req.beforeStop?.(out)
   return out
 }
 

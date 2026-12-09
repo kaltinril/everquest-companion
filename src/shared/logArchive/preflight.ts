@@ -59,17 +59,16 @@ export interface PreflightInput {
   putBackUnfinished?: boolean
   /** The archive already refused this log as too large (tooLarge.ts). */
   tooLarge?: boolean
-  /**
-   * The character has several names (Rulers of Kunark aliases) and the engine folds all of their
-   * logs as one history (`priorLogs`). A capture of the running engine would then hold the other
-   * names' lines too, and must never be written as this one log's segment.
-   */
-  mergedLogs?: boolean
 }
 
-/** Why a character with several names is not archived (`mergedLogs`). */
+/**
+ * Why the running engine is never captured for a character with several names (Rulers of Kunark
+ * aliases): it folds all of their logs as one history (`priorLogs`), so its capture would hold the
+ * other names' lines too. Each name's log is archived on its own instead (main/logArchive/aliasArchive.ts);
+ * this is the capture's own refusal, which no button reaches.
+ */
 export const MERGED_LOGS_NOT_ARCHIVED =
-  'This character has several names, and the app reads all of their logs as one history. Archiving is off for it until the archive can take the log of one name on its own.'
+  'This character has several names, and the app reads all of their logs as one history, so it is not captured from that read. Each name’s log is archived on its own instead.'
 
 /** A restart finishes an archive the last run died in. One this run already failed to finish
  *  gets its reason instead: a restart may meet the same fault, and then the launch recovery puts
@@ -86,7 +85,6 @@ function runBlockers(p: PreflightInput): string[] {
   if (p.archivedThisRun === true) out.push('Your log was already archived since the app started. It can be archived again after a restart.')
   if (p.putBackUnfinished === true) out.push('A put back did not finish. Press Put back on the newest archive to finish it first.')
   if (p.tooLarge === true) out.push(TOO_LARGE_TO_ARCHIVE)
-  if (p.mergedLogs === true) out.push(MERGED_LOGS_NOT_ARCHIVED)
   return out
 }
 
