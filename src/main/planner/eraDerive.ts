@@ -260,6 +260,9 @@ export interface EraDeriveCatalogs {
   /** `pageEraKey(mob)` → the mob's page banner (`buildCatalogMobTags`), the lift for `pageEra.mobs`'
    *  classic-era booleans. Absent (hand-built test catalogs): no lift, the old reading. */
   catalogMobTags?: ReadonlyMap<string, string>
+  /** `pageEraKey(mob)` → the zones the catalog places it in (`buildCatalogMobZones`), the lift for a flagged
+   *  dropper with no banner. Absent (hand-built test catalogs): no lift. */
+  catalogMobZones?: ReadonlyMap<string, readonly string[]>
 }
 
 // ---- the two committed catalogs ---------------------------------------------------------------
@@ -342,9 +345,24 @@ export function committedCatalogs(): EraDeriveCatalogs {
     catalogZones: buildCatalogZones(readCorpus('mobs') as MobData),
     catalogDroppers: buildCatalogDroppers(readCorpus('mobs') as MobData),
     catalogMobTags: buildCatalogMobTags(readCorpus('mobs') as MobData),
+    catalogMobZones: buildCatalogMobZones(readCorpus('mobs') as MobData),
     pageEra: readCorpus('pageEra') as PageEraFile
   }
   return COMMITTED
+}
+
+/** `pageEraKey(mob name or page)` → the zones the mob catalog places that mob in (first writer wins). */
+export function buildCatalogMobZones(catalog: MobData): Map<string, readonly string[]> {
+  const m = new Map<string, readonly string[]>()
+  for (const mob of catalog.mobs) {
+    const zones = mob.zones ?? []
+    if (zones.length === 0) continue
+    for (const spelling of [mob.name, mob.page]) {
+      const key = pageEraKey(spelling)
+      if (key !== '' && !m.has(key)) m.set(key, zones)
+    }
+  }
+  return m
 }
 
 /**
@@ -610,7 +628,19 @@ function dropperOut(name: string, catalogs: EraDeriveCatalogs): boolean {
   // makes that silence rather than a `false` the edge could read past.
   if (!(catalogs.pageEra.mobs[key] ?? false)) return false
   const tag = catalogs.catalogMobTags?.get(key)
-  return tag === undefined || eraBadgeOverrides(tag, currentEra())
+  if (tag !== undefined) return eraBadgeOverrides(tag, currentEra())
+  return !kunarkZonesOnly(catalogs.catalogMobZones?.get(key))
+}
+
+/**
+ * A FLAGGED DROPPER WITH NO BANNER, LIFTED BY ITS ZONES (owner, 2026-12-08: "everything Kunark is in era"):
+ * every zone the catalog places it in is a Kunark zone (`zones.ts` era `kunark`) and Kunark is open today
+ * (`currentEra()`, so an unticked Kunark keeps it out). Korocust stands only in Chardok. A mob with a classic
+ * zone (a revamp the wiki flags) or a Velious one is not lifted, and no zone list means no lift.
+ */
+function kunarkZonesOnly(zones: readonly string[] | undefined): boolean {
+  if (zones === undefined || zones.length === 0 || eraRank('kunark') > eraRank(currentEra())) return false
+  return zones.every((z) => zoneEra(z) === 'kunark')
 }
 
 function dropMobEdge(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDerivation | null {
