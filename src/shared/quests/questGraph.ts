@@ -238,6 +238,11 @@ function addKillSources(nodes: readonly QuestGraphNode[], input: QuestGraphInput
   }
 }
 
+/** A talk's sub-quests it starts and NPCs it hails (questTalk.ts), when it has them. */
+function talkFields(t: TNode): Pick<QuestGraphNode, 'starts' | 'hails'> {
+  return { ...(t.starts === undefined ? {} : { starts: t.starts }), ...(t.hails === undefined ? {} : { hails: t.hails }) }
+}
+
 function toNode(a: Acc, w: Walker): QuestGraphNode {
   const t = a.t
   const recipe = t.kind === 'item' && !!t.item && !!w.input.items[t.item]?.recipe?.ingredients.length
@@ -265,7 +270,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     ...(t.note === undefined ? {} : { note: t.note }),
     ...(t.group === undefined ? {} : { group: t.group }),
     ...spawnFields(t),
-    ...(t.starts === undefined ? {} : { starts: t.starts }),
+    ...talkFields(t),
     step: t.stepId ? { page: t.page, id: t.stepId } : undefined,
     optional: t.optional,
     state: 'todo',

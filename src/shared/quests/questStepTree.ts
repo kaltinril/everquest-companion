@@ -26,6 +26,7 @@ import { questMadeSince, questSameItemCounts, questStepsLinked } from './questSa
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpelling } from './questSubQuest'
+import { questHailNpcs } from './questTalk'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from './types'
 
@@ -59,6 +60,20 @@ class StepTree {
     readonly notes: ReadonlyMap<string, string[]> = new Map()
   ) {}
 
+  /** the NPCs the page's say lines speak to: with its steps' NPCs, whom a hail line can name (`hailsOf`) */
+  sayNpcs: readonly string[] = []
+
+  #npcNames: string[] | undefined
+
+  /** A talk with no words, item or sub-quest whose line only says to hail or talk to NPCs: every NPC it names, among
+   *  the quest's (questTalk.ts `questHailNpcs`, owner 2026-12-08). */
+  hailsOf(s: QuestStep, kind: TNode['kind'], starts: readonly string[] | undefined): Pick<TNode, 'hails'> {
+    if (kind !== 'talk' || s.npc === undefined || (s.say ?? '').trim() !== '' || (s.receives?.length ?? 0) > 0 || (starts?.length ?? 0) > 0) return {}
+    this.#npcNames ??= [...new Set([...this.steps.flatMap((x) => x.npc ?? []), ...this.sayNpcs])]
+    const hails = questHailNpcs(s.text, s.npc, this.#npcNames)
+    return hails === undefined ? {} : { hails }
+  }
+
   makeNodes(): void {
     const used = new Set<string>()
     for (const s of this.steps) {
@@ -82,6 +97,7 @@ class StepTree {
     if (used.has(key)) key = 's:' + this.page + ':' + s.id
     used.add(key)
     const meta = kind === 'item' ? leafMetaFrom(s) : { zone: s.zone }
+    const optional = this.optionalOf(s, kind)
     return {
       kind,
       key,
@@ -91,7 +107,8 @@ class StepTree {
       say: s.say,
       text: s.text,
       stepId: s.id,
-      ...this.optionalOf(s, kind),
+      ...optional,
+      ...this.hailsOf(s, kind, optional.starts),
       container: s.container,
       gives: s.gives,
       ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}),
@@ -522,6 +539,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   const folded = foldAdvice(prose.steps, prose.notes)
   if (!folded.steps.length) return sparseTemplate(q, detail, ctx)
   const tree = new StepTree(q.page, folded.steps, ctx, folded.notes)
+  tree.sayNpcs = (detail?.sayLines ?? []).flatMap((l) => l.npc ?? [])
   tree.makeNodes()
   for (const s of folded.steps) tree.wireKids(s)
   const { pieces, rootStep } = tree.pickRoots(new Set((q.rewards ?? []).map((r) => lower(r.name))))

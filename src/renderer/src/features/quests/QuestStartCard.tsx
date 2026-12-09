@@ -36,7 +36,7 @@ function Term({ label, children }: { label: string; children: ReactNode }): JSX.
 }
 
 /** One say line as a monospace chip; a click copies the game command. `heard`: the NPC's answer the log shows (a ✓). */
-export function SayChip({ line, heard }: { line: QuestSayLine; heard?: Pick<NpcTalkRow, 'npc' | 'ts'> | undefined }): JSX.Element {
+export function SayChip({ line, heard }: { line: QuestSayLine; heard?: Pick<NpcTalkRow, 'npc' | 'ts'> & Partial<Pick<NpcTalkRow, 'text'>> | undefined }): JSX.Element {
   const [copied, setCopied] = useState(false)
   const copy = (): void => {
     void copyText(questSayCommand(line.say)).then((ok) => {
@@ -45,7 +45,9 @@ export function SayChip({ line, heard }: { line: QuestSayLine; heard?: Pick<NpcT
       setTimeout(() => setCopied(false), 1500)
     })
   }
-  const said = heard === undefined ? '' : `Done: ${heard.npc} answered you on ${new Date(heard.ts).toLocaleString()} (seen in your log). `
+  // a hail the NPC answered in an emote is only the player's hail (questTalk.ts, owner 2026-12-08): its text is ''
+  const did = heard?.text === '' ? `you hailed ${heard.npc}` : `${heard?.npc ?? ''} answered you`
+  const said = heard === undefined ? '' : `Done: ${did} on ${new Date(heard.ts).toLocaleString()} (seen in your log). `
   return (
     <Box
       component="button"

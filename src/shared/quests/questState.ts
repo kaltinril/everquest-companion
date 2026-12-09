@@ -340,9 +340,9 @@ export function nodeVerdict(
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, parents, ctx) ?? { state: 'todo' }
   const handIn = n.kind === 'hand' ? handInVerdict(n, gives, ctx) : undefined
-  // a kill, or a talk the NPC's answer shows (questTalk.ts, owner 2026-12-06)
+  // a kill, or a talk the NPC's answer shows (questTalk.ts, owner 2026-12-06), or a hail step's hails (owner 2026-12-08)
   const logged = (): Verdict | undefined =>
-    killStepVerdict(n, parents, ctx) ?? talkVerdict(n, { talks: ctx.evidence.talks, linesOf: ctx.talkLines, after: sinceOf(n.own, ctx) })
+    killStepVerdict(n, parents, ctx) ?? talkVerdict(n, { talks: ctx.evidence.talks, hails: ctx.evidence.hails, linesOf: ctx.talkLines, after: sinceOf(n.own, ctx) })
   return handIn ?? readVerdict(n, ctx) ?? heldVerdict(n, parents, ctx) ?? logged() ?? { state: 'todo' }
 }
 

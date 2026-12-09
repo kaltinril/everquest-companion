@@ -69,6 +69,8 @@ export interface TNode {
   spawnedBy?: TNode[]
   /** a talk that starts sub-quests: their pages (questSubQuest.ts `startedSubQuests`) */
   starts?: string[]
+  /** a hail step: every NPC it names (questTalk.ts `questHailNpcs`) */
+  hails?: string[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

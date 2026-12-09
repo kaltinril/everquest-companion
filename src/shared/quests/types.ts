@@ -10,6 +10,7 @@
 import type { ConsiderFaction } from '../considerFaction'
 import type { QuestReadRow } from '../questReads'
 import type { NpcTalkRow } from '../npcTalk'
+import type { HailRow } from '../hails'
 import type { WhereIndex } from '../outputs/heldWhere'
 import type { DropWitness } from '../itemSources'
 
@@ -373,6 +374,9 @@ export interface QuestEvidence {
   /** each NPC line that answered the player's say (the engine's `npcTalk`, oldest first): a talk ticks itself from
    *  the NPC's answer (questTalk.ts, owner 2026-12-06) */
   talks?: readonly NpcTalkRow[]
+  /** each NPC the player hailed, its newest hail (the engine's `hails`, oldest first): a hail step ticks itself from
+   *  it (questTalk.ts, owner 2026-12-08) */
+  hails?: readonly HailRow[]
 }
 
 /** One /con of an NPC from the log (the consider ring, one row per NPC, the newest con wins). */
