@@ -28,6 +28,7 @@
 import type { QuestSayLine } from '../../src/shared/quests/types'
 import { stripMarkup, titleKey } from './questPage'
 import { questGiveTo } from '../../src/shared/quests/questPageWarns'
+import { questIsWait } from '../../src/shared/quests/questWaitTime'
 
 /** The longest reply kept; the page has the rest. */
 export const MAX_REPLY = 140
@@ -383,6 +384,53 @@ function newSayLine(lines: readonly string[], i: number, say: string, c: SayCtx)
   return out
 }
 
+type Timing = Pick<QuestSayLine, 'wait' | 'left' | 'greet'>
+
+/** Two stretches' timed waits, in page order; the later greeting. */
+function mergeTiming(a: Timing, b: Timing): Timing {
+  const wait = [...(a.wait ?? []), ...(b.wait ?? [])]
+  const left = [...(a.left ?? []), ...(b.left ?? [])]
+  const greet = b.greet ?? a.greet
+  return { ...(wait.length === 0 ? {} : { wait }), ...(left.length === 0 ? {} : { left }), ...(greet === undefined ? {} : { greet }) }
+}
+
+/** A repeat "Hail X" not kept: whom it greets, so the lines after it are X's (questSayChain.ts `lineKeys`). */
+function greetOf(say: string): Timing {
+  const who = /^hail,?\s+(.+?)[.!]?$/i.exec(say.trim())?.[1]
+  return who === undefined ? {} : { greet: who }
+}
+
+/** An NPC asking you along as it leaves: `Come with me, shaman`, `Follow me Shaman!`, `Why don't ye come with me`. */
+const LURE_RE = /\b(?:come with me|follow me)\b/i
+/** A wait sentence about an NPC leaving: `3 minutes after Srafen speaks, he will say this and depart:`. */
+const LEAVE_RE = /\b(?:depart|departs|leave|leaves|despawns?)\b/i
+
+/**
+ * The walkthrough's timed waits between two say lines (owner, 2026-12-08, Shaman Epic's Test of Patience: "a sort of step
+ * for each interaction"): each sentence that times a wait (questWaitTime.ts `questIsWait`), as the say line's `wait`
+ * (`Three minutes after Srafen appears, Dillon the Drowned will appear.`), or, when it says an NPC leaves and that NPC's
+ * words then ask you along, as its `left` (`3 minutes after Srafen speaks, he will say this and depart.`).
+ */
+function timingOf(lines: readonly string[], from: number, to: number): Timing {
+  const wait: string[] = []
+  const left: string[] = []
+  let leaving: string | undefined
+  for (let j = from + 1; j < to; j++) {
+    const line = lines[j]
+    if (HEADING_RE.test(line) || bare(line) === '') continue
+    const prose = spokenOf(line) === undefined ? proseOf(line) : undefined
+    if (prose === undefined) {
+      if (leaving !== undefined && LURE_RE.test(stripMarkup(bare(line)))) [left[left.length], leaving] = [leaving, undefined]
+      continue
+    }
+    for (const sentence of prose.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).filter(questIsWait)) {
+      if (LEAVE_RE.test(sentence)) leaving = sentence.replace(/[\s:]+$/, '.')
+      else wait.push(sentence)
+    }
+  }
+  return { ...(wait.length === 0 ? {} : { wait }), ...(left.length === 0 ? {} : { left }) }
+}
+
 /**
  * The page's say lines, in page order, each once. `npcs` are the names the page's header gives
  * (giver, related NPCs) and `isNpc` knows the mob pages: a speaker or a greeted name is kept only
@@ -395,16 +443,20 @@ export function parseSayLines(wikitext: string, npcs: readonly string[], isNpc: 
   const warns: WarnsOf = new Map()
   const seen = new Set<string>()
   let prev = -1
+  let carry: Timing = {}
   lines.forEach((line, i) => {
     const say = sayOf(line)
     if (say === undefined) return
     // the first say line has the page's header before it, no hand-in of the walkthrough
     const after = prev < 0 ? undefined : afterGive(lines, prev, i)
+    // a repeat line not kept hands its timed waits and its greeting to the next line kept
+    const timing = mergeTiming(carry, prev < 0 ? {} : timingOf(lines, prev, i))
     prev = i
     // the warnings before any heading or hand-in are the step of the line before's (the last one kept)
     addWarns(warns, sayLines.at(-1), after?.prevWarn)
     const out = sayLines.length >= MAX_SAY_LINES ? undefined : newSayLine(lines, i, say, { known, isNpc, seen })
-    if (out !== undefined) sayLines.push(withAfter(out, after))
+    if (out !== undefined) sayLines.push({ ...withAfter(out, after), ...timing })
+    carry = out === undefined ? { ...timing, ...greetOf(say) } : {}
     // a line not kept (the cap, the same words again) leaves its warnings on the line before: never dropped
     addWarns(warns, sayLines.at(-1), after?.warn, after?.giveWarn)
   })

@@ -264,6 +264,17 @@ input (`quest_reads.rs` embeds it): a refresh that changes it runs the fold crat
   (`sources/deltaFollow.ts`, before the byte ledger) and `wiki-delta.sh` again after the second pack
   import, which puts an NPC's `class` back on `mobs.json`. After `scrape:quests -- --offline`, a
   parser change or `eoz-import.mts` run by hand: run it by hand.
+- **The owner's observations store** (since 2026-12-08, owner: "this needs to not get erased by updates to the wiki
+  unless someone puts it on the wiki"): `scripts/sources/quest-observations/<pageId>.json`, what the owner saw in his own
+  log that the wiki does not say (a measured time for a timed run, an EQL difference such as "answer no to are you an
+  illusion?"), each entry keyed to its step by NPC, kind and item (never a line index or the wiki revision), with its
+  `source` and a `retireWhen` (text, or `/regex/flags`). `build-quest-pack.mts` packs every entry whose `retireWhen` the
+  cached page does not hold into the quest's `observed` (shown on the step, `shared/quests/questPageWarns.ts`
+  `questAddObserved`; outside the review's hash) and prints "owner observation retired, the wiki says it now" and "owner
+  observation whose step matches nothing on the page (kept)". Nothing in the delta, the pack build or the quest review
+  deletes or rewrites an entry: after a delta, read those two kinds of line in the `wiki-delta.sh` output; remove a retired
+  entry by hand, and re-key an unmatched one. Unlike the AI overrides (`quest-review/`, keyed to the revision, stale on
+  an edit), an entry survives any page edit (`tests/questTalkRun.test.mts`). Reader: `scripts/sources/questObservations.ts`.
 - `tests/questPackData.test.mts` fails while the committed files are not what the committed inputs
   build to; `validate-data.mts` checks keys, step ids, kinds and source order on the hydrated form.
 - `npx tsx scripts/quest-unresolved.mts`: the item, NPC, zone and faction names the pack does not

@@ -155,9 +155,30 @@ export interface QuestSayLine {
    *  part's heading, the one it comes before), else its own paragraph (`You receive a booklet ... (NOTE: ...)`);
    *  questPageWarns.ts reads the item or NPC it names */
   near?: string[]
+  /** the walkthrough's timed waits before this line (`Three minutes after Srafen appears, Dillon the Drowned will
+   *  appear.`): a talk split there is a new step, and they sum to the run's time (questWaitTime.ts) */
+  wait?: string[]
+  /** timed waits before this line where an NPC leaves asking you along (`3 minutes after Srafen speaks, he will say this
+   *  and depart.`): a "DON'T follow" on the step before */
+  left?: string[]
+  /** the NPC a repeat "Hail" just before this line greeted (the parser keeps that line once, so it is not here) */
+  greet?: string
 }
 
 /** Everything the tab shows for one quest page beyond its `QuestEntry`. Every field optional. */
+/** What the owner saw in his own log, on the step it is about (scripts/sources/quest-observations/, questPageWarns.ts `questAddObserved`):
+ *  kept through wiki updates until the wiki page says it. */
+export interface QuestObservation {
+  /** the step, stable across wiki edits: its NPC, and its kind and item when the NPC has several steps */
+  step: { npc: string; kind?: string; item?: string }
+  /** what to show on the step (`On EQL, answer "no" to "are you an illusion?"`) */
+  note?: string
+  /** a measured time for the step's timed run, minutes */
+  minutes?: number
+  /** where it was seen (`owner log 2026-12-08 20:13:57-21:12:44`) */
+  source: string
+}
+
 export interface QuestDetail {
   /** the wiki's page id: the stable key for stored progress (a page rename keeps it) */
   pageId?: number
@@ -168,6 +189,8 @@ export interface QuestDetail {
   /** the giver's position when the infobox or the page states one */
   giverLoc?: QuestLoc
   sayLines?: QuestSayLine[]
+  /** the owner's observations from his log (scripts/sources/questObservations.ts): outside the review's hash */
+  observed?: QuestObservation[]
   /** the NPC's bracketed `[keywords]`, shown apart as "the NPC reacts to" */
   keywords?: string[]
   /** quest-wide gates (the infobox's Required / Minimum Faction rows) */

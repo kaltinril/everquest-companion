@@ -9,6 +9,7 @@
 import type { QuestEntry } from '../types'
 import { questItemKinds } from './questItemTags'
 import type { QuestNodeHow, QuestNodeKind } from './questGraphTypes'
+import type { QuestTakes } from './questWaitTime'
 import type { QuestDetail, QuestFactionGate, QuestItemIndex, QuestItemNeed, QuestStep, QuestStepFaction } from './types'
 
 export interface TEdge {
@@ -77,6 +78,10 @@ export interface TNode {
   afterLead?: string
   /** the walkthrough's WARNING / NOTE / DO NOT sentences that belong to this step (questPageWarns.ts) */
   pageWarns?: string[]
+  /** the first talk of a timed run: the walkthrough's minutes and the run's steps (questWaitTime.ts) */
+  waitRun?: QuestTakes
+  /** the owner's observations for this step (questPageWarns.ts `questAddObserved`) */
+  observed?: { note: string; source: string }[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

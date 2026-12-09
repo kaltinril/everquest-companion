@@ -14,15 +14,15 @@
 // behind a fold or a hover. A travel instruction after a hand-in whose say line another step already owns becomes that
 // step's lead-in. Pure.
 
-import { gaveStep, lineKeys, questAfterGiveId, questGoLead, wordsKey } from './questSayChain'
+import { gaveStep, lineKeys, questGoLead, questIsAfterGiveId, wordsKey } from './questSayChain'
 import { questTalkNpcKey } from './questTalk'
 import { questNodeSays } from './questSay'
 import type { TNode } from './questTemplate'
-import type { QuestSayLine, QuestStep } from './types'
+import type { QuestDetail, QuestObservation, QuestSayLine, QuestStep } from './types'
 
 /** The short line for a wait the walkthrough warns NPCs will try to pull you off ("Do NOT move from this spot", "Some of
  *  the following NPC's will tell you to follow them ... DO NOT."). */
-export const QUEST_WARN_LURE = "Don't move: NPCs will try to lure you away"
+export const QUEST_WARN_LURE = "Stand completely still the whole time: any movement can reset it. Don't follow anyone."
 
 const MOVE_RE = /\b(?:do not|don't)\s+(?:move|leave)\b/i
 const FOLLOW_RE = /\bnpc'?s?\b[^.]*\bfollow\b|\bfollow\b[^.]*\bnpc'?s?\b/i
@@ -178,7 +178,7 @@ export function questStepPageWarns(steps: readonly QuestStep[], saysOf: (id: str
     if (id === undefined || xs === undefined) return
     warns.set(id, [...new Set([...(warns.get(id) ?? []), ...xs])])
   }
-  const after = new Set(steps.map((s) => s.id).filter((id) => id.endsWith(questAfterGiveId(''))))
+  const after = new Set(steps.map((s) => s.id).filter((id) => questIsAfterGiveId(id)))
   const orderOf = new Map(steps.map((s) => [s.id, s.order]))
   // a line no step says: the first step to its NPC at or after the step of the last line one did say (page order), else
   // the first whose words name that NPC ("quickly talk to agitated snowfang"), else the nearest step of any NPC
@@ -224,5 +224,33 @@ export function questAddPageWarns(steps: readonly QuestStep[], nodes: ReadonlyMa
   for (const [id, lead] of leads) {
     const n = ownNode(nodes, id)
     if (n !== undefined && n.afterLead === undefined) n.afterLead = lead
+  }
+}
+
+// WHAT THE OWNER SAW IN HIS OWN LOG, ON THE STEP IT IS ABOUT (owner, 2026-12-08: "this
+// needs to not get erased by updates to the wiki unless someone puts it on the wiki"). The store is
+// scripts/sources/quest-observations/<pageId>.json (scripts/sources/questObservations.ts reads it and packs it into the
+// quest's detail as `observed`, dropping an entry only once the wiki page holds its `retireWhen` text). Here each packed
+// entry goes to the first step node its key names: the NPC (questTalk.ts key), and its kind and item when given. An
+// entry's measured minutes lengthen a timed run's "This step takes about ..." (questWaitTime.ts). Pure apart from the nodes.
+
+/** Whether node `n` is the step an observation's key names. */
+function isStep(n: TNode, o: QuestObservation): boolean {
+  if (n.npc === undefined || questTalkNpcKey(n.npc) !== questTalkNpcKey(o.step.npc)) return false
+  if (o.step.kind !== undefined && n.kind !== o.step.kind) return false
+  const item = o.step.item?.toLowerCase()
+  return item === undefined || [n.item, ...(n.gives ?? []).map((g) => g.item)].some((x) => x?.toLowerCase() === item)
+}
+
+/** Each observation onto its step (`observed`), in step order; a measured time onto that step's timed run. */
+export function questAddObserved(nodes: Iterable<TNode>, detail: Pick<QuestDetail, 'observed'> | undefined): void {
+  const observed = detail?.observed ?? []
+  if (observed.length === 0) return
+  const all = [...nodes]
+  for (const o of observed) {
+    const n = all.find((x) => isStep(x, o))
+    if (n === undefined) continue
+    if (o.note !== undefined) n.observed = [...(n.observed ?? []), { note: o.note, source: o.source }]
+    if (o.minutes !== undefined && n.waitRun !== undefined) n.waitRun = { ...n.waitRun, observed: Math.max(n.waitRun.observed ?? 0, o.minutes) }
   }
 }

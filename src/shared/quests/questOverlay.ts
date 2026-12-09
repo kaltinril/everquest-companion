@@ -31,6 +31,7 @@ import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
 import { questNodeSays } from './questSay'
+import { questTakesLines } from './questWaitTime'
 
 export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
 export const QUEST_OVERLAY_TICK_KEY = 'eq.questOverlay.tick'
@@ -89,6 +90,8 @@ export interface QuestOverlayRow {
   /** the walkthrough's warnings for the step (questPageWarns.ts), shown as one short visible line
    *  (questOverlayView.ts `questOverlayWarnLine`) */
   warns?: string[]
+  /** the first talk of a timed run: how long it takes, short (`~1 hour`, questWaitTime.ts), before the warnings */
+  waitShort?: string
   /** the raid targets the step fights (questRaidMark.ts, owner Q50 2026-12-08): a short visible line, `questRaidShort` */
   raid?: string[]
 }
@@ -199,12 +202,13 @@ function focusOf(n: QuestGraphNode, x: QuestOverlayRowsInput): { focus: QuestOve
 }
 
 /** The row's say lines and whom they go to, and a hand-in's follow-up lead-in (questSayChain.ts). */
-function sayOf(n: QuestGraphNode): Pick<QuestOverlayRow, 'says' | 'sayTo' | 'after' | 'warns'> {
+function sayOf(n: QuestGraphNode, x: QuestOverlayRowsInput): Pick<QuestOverlayRow, 'says' | 'sayTo' | 'after' | 'warns' | 'waitShort'> {
   const says = questNodeSays(n)
   return {
     ...(says.length === 0 ? {} : { says, ...(n.npc === undefined ? {} : { sayTo: n.npc }) }),
     ...(n.afterLead === undefined ? {} : { after: n.afterLead }),
-    ...(n.pageWarns === undefined || n.pageWarns.length === 0 ? {} : { warns: n.pageWarns })
+    ...(n.pageWarns === undefined || n.pageWarns.length === 0 ? {} : { warns: n.pageWarns }),
+    ...(n.waitRun === undefined ? {} : { waitShort: questTakesLines(n.waitRun, x.graph.byKey.values()).short })
   }
 }
 
@@ -230,7 +234,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(set === undefined ? {} : { set }),
     ...forOf(n, x.graph),
     ...(x.gone !== undefined && n.qs.some((q) => x.gone?.has(q) === true) ? { gone: true as const } : {}),
-    ...sayOf(n),
+    ...sayOf(n, x),
     ...(n.raid === undefined ? {} : { raid: n.raid }),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
@@ -347,6 +351,7 @@ function withSays(row: QuestOverlayRow, v: Record<string, unknown>): QuestOverla
   if (typeof v.after === 'string' && v.after.trim() !== '') row.after = v.after
   const warns = strs(v.warns).filter((s) => s.trim() !== '')
   if (warns.length > 0) row.warns = warns
+  if (typeof v.waitShort === 'string' && v.waitShort.trim() !== '') row.waitShort = v.waitShort
   return row
 }
 

@@ -16,7 +16,7 @@ import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
 import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questNodeSays, questSayCopiesOf } from '../src/shared/quests/questSay'
-import { questAfterGives, questGoLead, questLeadLoc, questSayChains, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
+import { questAfterGives, questGoLead, questIsAfterGiveId, questLeadLoc, questSayChains, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
 import { QUEST_WARN_LURE, questWarnLines } from '../src/shared/quests/questPageWarns'
 import { questBeforeStepWords, questFocusBefore } from '../src/shared/quests/questFocus'
 import { questOverlayAfterLine, questOverlaySayLine, questOverlayWarnLine } from '../src/shared/quests/questOverlayView'
@@ -204,7 +204,8 @@ test("Shaman Epic Quest (shipped data): Bondl's follow-up waits on the Tiny Gem 
   assert.deepEqual(questNodeSays(after), ['You can buy booze.'])
   assert.equal(after.afterLead, BONDL_LEAD)
   assert.equal(questOverlayAfterLine({ after: after.afterLead }), `After the hand-in: ${BONDL_LEAD}`)
-  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit')
+  // Part 2's greater spirit, not the Test of Patience's last talk (questTalkRun.test.mts)
+  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit' && !questIsAfterGiveId(x.step?.id ?? ''))
   assert.deepEqual(questNodeSays(greater ?? {}).slice(0, 2), ['Hail a greater spirit', 'I follow justice.'])
 })
 
@@ -291,14 +292,14 @@ test('Shaman Epic Quest (shipped data): after the Opaque Gem, the talk with Sraf
   assert.ok(srafen.kids.includes(ooglyn.key), 'the talk comes after the hand-in')
   assert.equal(srafen.step?.id, '408fc66a~after')
   assert.deepEqual(questNodeSays(srafen), ['Hail, Srafen the Soaked', 'Where is here?', 'What do we wait for?', 'What about us?', 'Who else?'])
-  assert.equal(srafen.afterLead, `${OOGLYN_GO} She leaves after; stay at the spot.`)
+  assert.equal(srafen.afterLead, `${OOGLYN_GO} She leaves after; stay at the spot. Four minutes later, Srafen the Soaked will appear.`)
   assert.deepEqual(questLeadLoc(srafen.afterLead), { y: -1600, x: 4200 })
-  // "Do NOT follow him." (Froham's leaving) sat on a say line the parser skipped as a repeat; never dropped since 2026-12-08
-  assert.deepEqual(srafen.pageWarns, [LURE, STAY, 'Do NOT follow him.'])
-  assert.deepEqual(questWarnLines(srafen.pageWarns), [QUEST_WARN_LURE, LURE, STAY, 'Do NOT follow him.'])
-  assert.equal(questOverlayWarnLine({ warns: srafen.pageWarns }), "⚠ Don't move: NPCs will try to lure you away (+3 more)")
+  // "Do NOT follow him." (Abe's leaving) is on Abe's own step since the Test of Patience is one step per talk
+  assert.deepEqual(srafen.pageWarns, [LURE, STAY])
+  assert.deepEqual(questWarnLines(srafen.pageWarns), [QUEST_WARN_LURE, LURE, STAY])
+  assert.equal(questOverlayWarnLine({ warns: srafen.pageWarns }), `⚠ ${QUEST_WARN_LURE} (+2 more)`)
   assert.deepEqual(ooglyn.pageWarns, [SHARK])
-  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit')
+  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit' && !questIsAfterGiveId(x.step?.id ?? ''))
   assert.match(greater?.pageWarns?.[0] ?? '', /^WARNING: DO NOT say the following line until you have received the gem\./)
   // Bondl's follow-up is unchanged
   const bondl = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'Bondl Felligan')

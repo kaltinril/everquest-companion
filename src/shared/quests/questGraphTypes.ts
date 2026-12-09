@@ -4,6 +4,7 @@
 import type { QuestEntry } from '../types'
 import type { QuestKillSources } from './questKillSources'
 import type { QuestAway, QuestAwayPlace } from './questAway'
+import type { QuestTakes } from './questWaitTime'
 import type {
   QuestCon,
   QuestDetailIndex,
@@ -154,6 +155,11 @@ export interface QuestGraphNode {
   /** the walkthrough's WARNING / NOTE / DO NOT sentences nearest after this step's NPC or action in page order
    *  (questPageWarns.ts, owner 2026-12-08: he left Ooglyn's wait spot because no step said not to). Shown visibly. */
   pageWarns?: string[]
+  /** the first talk of a timed run (the Shaman Epic's Test of Patience): the walkthrough's minutes for the whole run and
+   *  its steps, the starting hand-in first; shown as "WARNING: This step takes about ..." (questWaitTime.ts) */
+  waitRun?: QuestTakes
+  /** what the owner saw in his own log on this step, with where (questPageWarns.ts `questAddObserved`; kept until the wiki says it) */
+  observed?: { note: string; source: string }[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

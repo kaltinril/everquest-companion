@@ -139,8 +139,9 @@ export function questOverlayAfterLine(row: Partial<Pick<QuestOverlayRow, 'after'
 
 /** The step's walkthrough warnings as one short visible line (owner 2026-12-08: he left Ooglyn's wait spot because no step
  *  said not to; no tooltips on overlays): `⚠ Don't move: NPCs will try to lure you away (+2 more)`. '' when none. */
-export function questOverlayWarnLine(row: Partial<Pick<QuestOverlayRow, 'warns'>>): string {
-  const short = questWarnShort(row.warns)
+export function questOverlayWarnLine(row: Partial<Pick<QuestOverlayRow, 'warns' | 'waitShort'>>): string {
+  // a timed run's length first, inline (`⚠ ~1 hour · Stand completely still ...`, owner 2026-12-08)
+  const short = [row.waitShort ?? '', questWarnShort(row.warns)].filter((x) => x !== '').join(' · ')
   return short === '' ? '' : `⚠ ${short}`
 }
 
