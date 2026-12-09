@@ -56,3 +56,11 @@ test('a Velious item stays hidden after the Kunark launch', () => {
   assert.equal(giant?.eraDerived?.basis, 'drop-mob', 'its storm giants are still walled')
   assert.equal(hiddenOn(DEC_8, "a giant's broom"), true)
 })
+
+test("Korocust's drops: a flagged dropper with no banner whose only zone is Kunark's (Chardok) is in era; unticked, out", () => {
+  for (const key of ['incarnadine greaves', 'jade inlaid crescent axe', 'worn crescent axe']) {
+    assert.equal(rowsOn(DEC_8).get(key)?.eraDerived?.basis === 'drop-mob', false, `${key}: the Korocust wall is lifted`)
+    assert.equal(hiddenOn(DEC_8, key), false, `${key}: shown under Current era`)
+    assert.equal(hiddenOn(DEC_8, key, ['kunark']), true, `${key}: Kunark unticked hides it`)
+  }
+})
