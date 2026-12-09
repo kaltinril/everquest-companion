@@ -26,6 +26,7 @@ import { GEAR_INDEX_VERSION, type GearBuildStats, type GearRow } from '@shared/p
 import { skillModSearchText } from '@shared/planner/skillMod'
 import { NO_OWNERSHIP, type OwnershipPayload } from '@shared/planner/ownership'
 import { withCollection } from '@shared/owned'
+import { OWNED_LOG_MODULE, withLoggedKeys, type OwnedLogSnap } from '@shared/ownedLog'
 import { useCollectedItems } from '../collections/useCollected'
 import type { CollectedItem } from '@shared/collections/view'
 import { isKept } from '@shared/lootDisposition'
@@ -243,6 +244,8 @@ const sameNames = (a: readonly string[], b: readonly string[]): boolean => a.len
 const OWNERSHIP_MAP: Kept<GearOwnershipMap | null> = { last: null }
 /** The export's payload with the collection book's pieces added (shared/owned.ts), kept across instances by content. */
 const WITH_COLLECTION: Kept<OwnershipPayload> = { last: null }
+/** The export's payload with the keys the log put on the key ring after it (shared/ownedLog.ts), kept across instances. */
+const WITH_LOGGED_KEYS: Kept<OwnershipPayload> = { last: null }
 
 /** The same dump (path and mtime) as the held one: keep the held object, so nothing downstream moves. */
 const sameDump = (a: OwnershipPayload, b: OwnershipPayload): boolean => a.path === b.path && a.loadedAt === b.loadedAt
@@ -315,9 +318,13 @@ export function useGearOwnership(): GearOwnershipState {
   // A piece on a completed collection page is owned though the export never names it (owner, 2026-12-08:
   // collected items "can be take out and put back in at will"): every reader of this hook sees it as a
   // `collection` row (shared/owned.ts). Keyed by the pieces' ids, so every instance shares one payload.
-  const collected = useCollectedItems(payload)
+  // A key the log put on the key ring after the export (`<item> has been added to your key ring.`) is on the key ring
+  // now: its bag row moves there, or a key ring row is added (shared/ownedLog.ts; the export stays the authority when newer).
+  const keyRing = useModule<OwnedLogSnap>(OWNED_LOG_MODULE)?.keyRing
+  const exported = kept(WITH_LOGGED_KEYS, [payload, keyRing, characterEpoch()], () => withLoggedKeys(payload, keyRing === undefined ? null : { scribed: [], keyRing, depot: [] }))
+  const collected = useCollectedItems(exported)
   const collectedKey = collected.map((c) => `${String(c.itemId)}:${String(c.tier ?? '')}:${c.tierSeenAt ?? ''}:${c.tierFromLog === true ? 'log' : ''}`).join(',')
-  const owned = kept(WITH_COLLECTION, [payload, collectedKey, characterEpoch()], () => withCollection(payload, collected))
+  const owned = kept(WITH_COLLECTION, [exported, collectedKey, characterEpoch()], () => withCollection(exported, collected))
 
   const map = kept(OWNERSHIP_MAP, [owned.entries, lootedNames, characterEpoch()], () => {
     if (owned.entries.length === 0 && lootedNames.length === 0) return null

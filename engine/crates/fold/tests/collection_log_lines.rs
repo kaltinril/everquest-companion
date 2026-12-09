@@ -90,7 +90,12 @@ fn the_owners_merge_lines_file_each_piece_at_the_tier_created() {
     ];
     let (collected, loot) = fold(&lines);
     let filed: Vec<(&str, i64)> = (collected.as_array().expect("rows").iter())
-        .map(|r| (r["item"].as_str().expect("item"), r["tier"].as_i64().expect("tier")))
+        .map(|r| {
+            (
+                r["item"].as_str().expect("item"),
+                r["tier"].as_i64().expect("tier"),
+            )
+        })
         .collect();
     assert_eq!(
         filed,
