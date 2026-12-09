@@ -309,7 +309,7 @@ function ReadyDot({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX
   if (row.state !== 'ready') return null
   if (row.fetch !== undefined) {
     return (
-      <span data-testid="quest-overlay-fetch" aria-label={row.fetch} title={row.fetch} style={{ color: AWAY, fontSize: 9, flexShrink: 0, whiteSpace: 'nowrap' }}>
+      <span data-testid="quest-overlay-fetch" aria-label={row.fetch} style={{ color: AWAY, fontSize: 9, flexShrink: 0, whiteSpace: 'nowrap' }}>
         {`▲ ${row.fetch.split(' first')[0].toLowerCase()}`}
       </span>
     )
