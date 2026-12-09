@@ -157,7 +157,8 @@ const find = (g: QuestGraph, pred: (n: QuestGraphNode) => boolean, what: string)
 
 test('Magician Epic Quest: "Quest for Broom of Trilon / Shovel of Ponz" are the sub-quests, Akksstaff takes only the torn pages, Talk to Vira is optional', () => {
   const g = real('Magician Epic Quest')
-  for (const [page, text] of [['Broom Of Trilon Quest', 'Quest for Broom of Trilon.'], ['Shovel Of Ponz Quest', 'Quest for Shovel of Ponz.']]) {
+  // the 2026-12-09 review's override writes the lines without their full stop, and has them receive their item
+  for (const [page, text] of [['Broom Of Trilon Quest', 'Quest for Broom of Trilon'], ['Shovel Of Ponz Quest', 'Quest for Shovel of Ponz']]) {
     const n = must(g.byKey, `q:${page}`)
     assert.equal(n.text, text)
     assert.equal(n.need, 1)

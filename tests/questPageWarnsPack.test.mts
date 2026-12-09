@@ -51,13 +51,22 @@ const BOOKS = 'NOTE: DO NOT give the 3 books to the Spirit Sentinel near CoM, th
 test('Shaman Epic Quest (shipped data): each NOTE on the step it is about, none on "Give Sparkling Gem"', () => {
   const g = real('Shaman Epic Quest')
   const on = (w: string | RegExp): string[] =>
-    g.nodes.filter((n) => (n.pageWarns ?? []).some((x) => (typeof w === 'string' ? x === w : w.test(x)))).map((n) => n.step?.id ?? n.key)
-  assert.deepEqual(on(BOOKLET), ['93ea93ef'], 'the booklet hand-in')
-  assert.deepEqual(on(FACTION), ['5ba5f4fe'], 'the turn-in it follows: the Icon to High Scale Kirn')
-  assert.deepEqual(on(SCALE), ['6f7b1afd'], 'the Iksar Scale hand-in')
-  assert.deepEqual(on(BOOKS), ['a93cea41'], 'the books to the Spirit Sentinel, after Lord Ghiosk')
-  assert.deepEqual(on(/^If by this point you DON'T have max ally/), ['45a81c35'], 'the ring to Neh`Ashiir, the paragraph it sits in')
-  const gem = g.nodes.find((n) => n.step?.id === 'efb22a7d')
+    g.nodes.filter((n) => (n.pageWarns ?? []).some((x) => (typeof w === 'string' ? x === w : w.test(x)))).map((n) => n.key)
+  // each step by its NPC and what it hands in, never by step id (the review's override of 2026-12-09 renamed several)
+  const hand = (npc: string, item: string): string => {
+    const n = g.nodes.find((x) => x.kind === 'hand' && x.npc === npc && (x.gives ?? []).some((i) => i.item === item))
+    assert.ok(n, `${item} to ${npc}`)
+    return n.key
+  }
+  const ghiosk = g.nodes.find((x) => x.kind === 'kill' && x.npc === 'Lord Ghiosk')
+  const books = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Spirit Sentinel' && ghiosk !== undefined && x.kids.includes(ghiosk.key))
+  assert.ok(books, 'the books to the Spirit Sentinel, after Lord Ghiosk')
+  assert.deepEqual(on(BOOKLET), [hand('Spirit Sentinel', 'booklet')], 'the booklet hand-in')
+  assert.deepEqual(on(FACTION), [hand('High Scale Kirn', 'Icon of the High Scale')], 'the turn-in it follows: the Icon to High Scale Kirn')
+  assert.deepEqual(on(SCALE), [hand('Spirit Sentinel', 'Iksar Scale')], 'the Iksar Scale hand-in')
+  assert.deepEqual(on(BOOKS), [books.key], 'the books to the Spirit Sentinel, after Lord Ghiosk')
+  assert.deepEqual(on(/^If by this point you DON'T have max ally/), [hand('Neh`Ashiir', 'Engraved Ring')], 'the ring to Neh`Ashiir, the paragraph it sits in')
+  const gem = g.nodes.find((n) => n.key === hand('Spirit Sentinel', 'Sparkling Gem'))
   assert.equal(gem?.pageWarns, undefined)
 })
 

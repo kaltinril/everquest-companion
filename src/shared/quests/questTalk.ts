@@ -105,10 +105,11 @@ export function questReplyMatches(quote: string, text: string): boolean {
   return inOrder(q, head) >= QUOTE_SHARE * q.length
 }
 
-/** The player's say holds one of the talk's keywords. A list ("not, haven't seen, feed") is one keyword each; a hail is one. */
+/** The player's say holds one of the talk's keywords. A list ("not, haven't seen, feed") is one keyword each; a hail is one;
+ *  a `; ` list (the review reader's "Hail, a lesser spirit; Yes; ...", questSay.ts `questSayPhrases`) is one line each. */
 export function questSaidMatches(say: string, said: string): boolean {
   const got = new Set(questTalkWords(said))
-  const keys = /^\s*hail\b/i.test(say) ? [say] : say.split(/,|"|\band\b|\bthen\b/i)
+  const keys = say.split(';').flatMap((line) => (/^\s*hail\b/i.test(line) ? [line] : line.split(/,|"|\band\b|\bthen\b/i)))
   return keys.some((k) => {
     const all = questTalkWords(k)
     const words = all.filter((w) => !FILLER.has(w))

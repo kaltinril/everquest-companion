@@ -3523,6 +3523,15 @@ Traps
   plugin file, delete `out-e2e`.
 - A test that reads the three files goes through the loader and is a property (no pinned record or
   count): the files change at every wiki refresh.
+- Step ids move with every AI override or wiki edit (2026-12-09: Shaman Epic's Ooglyn hand-in 408fc66a to 931fa621).
+  Rules and shipped-data tests find a step by NPC + kind + item, never by id (observations store, `questSayChain.ts`
+  THE RUN KEEPS ITS STEPS, `questPageWarnsPack.test.mts`). An override's own talk step that is a talk of a timed run is
+  moved into the run, id kept. A reader's `say` may be a `; ` list (`questSayPhrases`, `questSaidMatches` split it).
+  A "Quest for X" line receiving only X is still the sub-quest (`subQuestStep`).
+- Open (owner's call): `questReviewCompare.ts pairSteps` breaks equal-likeness ties by raw index distance, so a reading
+  with extra steps at the top mispairs. Shaman Epic 2026-12-09: the Sparkling Gem hand-in carries the diary's rule
+  text and id ("Turn in the diary to Spirit Sentinel ..."), ahead of the advisor kill. Tie-break by relative place
+  fixes it but a `redecide` then moves step ids on 13 other pages, and Shaman itself needs a fresh read.
 - The item, mob and EoZ caches are gitignored; `|soldby` and ground-spawn text ride in the committed
   extract `scripts/sources/cache/quest-pack/item-where.json`, rewritten when a tree has the cache.
 

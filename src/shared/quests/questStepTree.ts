@@ -163,11 +163,11 @@ class StepTree {
    * the item already draws, so the line links the sub-quest and reads done when its reward is held or it is done. Only
    * when a step of the quest takes the item and another quest's reward is its only way in. The node's key stays
    * `q:<sub-quest>`; a tick stored on the line's old `s:` node is an Old step. Its page place stays an order
-   * (`orderSubQuests`, a count of 0: "Quest for the Soulfire first" still comes before Kill Hayle).
-   */
+   * (`orderSubQuests`, a count of 0: "Quest for the Soulfire first" still comes before Kill Hayle). Receiving only its
+   * item is the same line (2026-12-09, Magician Epic's override). */
   subQuestStep(s: QuestStep): TNode | undefined {
-    const name = stepNodeKind(s) === 'other' ? questForName(s.text) : undefined
-    const item = name === undefined ? undefined : takenSpelling(name, this.taken())
+    const named = ['other', 'item'].includes(stepNodeKind(s) ?? '') ? questForName(s.text) : undefined
+    const item = named !== undefined && (s.receives ?? []).every((r) => takenSpelling(r, [named]) !== undefined) ? takenSpelling(named, this.taken()) : undefined
     if (item === undefined || rewardQuestOf(item, this.page, this.ctx) === undefined) return undefined
     const n = this.leaf(item)
     Object.assign(n, { text: s.text, stepId: s.id, ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}), ...stepMarks(s) })

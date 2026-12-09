@@ -71,7 +71,8 @@ test("the line's rows are replaced in place, and only on such a line", () => {
   // in-place repair itself is pinned on the fixed block above).
   assert.deepEqual(
     knowledgeFromDb(axe).stats?.stats.map((s) => `${s.key}=${s.value}`).sort(),
-    ['STR=+15', 'DEX=+15', 'STA=+20', 'HP=+125', 'ENDUR=+100', 'ATTACK=+40', 'HASTE=40%'].sort()
+    // its page since the 2026-12-09 delta: STR +20, STA +15, HP +100, no Haste line
+    ['STR=+20', 'DEX=+15', 'STA=+15', 'HP=+100', 'ENDUR=+100', 'ATTACK=+40'].sort()
   )
   // New Sebilisian Bindings' one regen is ENDURANCE: the bare REGEN had folded it to HP regen.
   assert.deepEqual(knowledgeFromDb(entry('New Sebilisian Bindings')).stats?.stats, [{ key: 'END REGEN', value: '2' }])

@@ -15,8 +15,8 @@ import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
 import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
-import { questNodeSays, questSayCopiesOf } from '../src/shared/quests/questSay'
-import { questAfterGives, questGoLead, questIsAfterGiveId, questLeadLoc, questSayChains, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
+import { questNodeSays, questSayCopiesOf, questSayPhrases } from '../src/shared/quests/questSay'
+import { questAfterGiveId, questAfterGives, questGoLead, questLeadLoc, questSayChains, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
 import { QUEST_WARN_LURE, questWarnLines } from '../src/shared/quests/questPageWarns'
 import { questBeforeStepWords, questFocusBefore } from '../src/shared/quests/questFocus'
 import { questOverlayAfterLine, questOverlaySayLine, questOverlayWarnLine } from '../src/shared/quests/questOverlayView'
@@ -97,8 +97,12 @@ function real(page: string): QuestGraph {
 test("Shaman Epic Quest: the Tiny Gem step shows the owner's five lines to a lesser spirit, in order", () => {
   const n = real('Shaman Epic Quest').nodes.find((x) => x.kind === 'talk' && x.npc === 'a lesser spirit')
   assert.ok(n, 'the lesser spirit step')
-  assert.equal(n.say, undefined, "the talk rule still reads the step's own words")
+  // since 2026-12-09 the page's checklist line names the five lines itself and the review's reader gives them as the step's
+  // own words, a `; ` list: one say line each, for the copies and for the talk rule
+  assert.deepEqual(questSayPhrases(n.say), OWNER_LINES)
   assert.deepEqual(questNodeSays(n), OWNER_LINES)
+  assert.deepEqual(questSayPhrases('"Hail" then "Yes"'), ['Hail', 'Yes'], 'quoted phrases as before')
+  assert.deepEqual(questSayPhrases('what favor'), ['what favor'])
 })
 
 test('Warrior Epic Quest: the hail step stays a hail step, the "what favor" step keeps its own words', () => {
@@ -204,8 +208,8 @@ test("Shaman Epic Quest (shipped data): Bondl's follow-up waits on the Tiny Gem 
   assert.deepEqual(questNodeSays(after), ['You can buy booze.'])
   assert.equal(after.afterLead, BONDL_LEAD)
   assert.equal(questOverlayAfterLine({ after: after.afterLead }), `After the hand-in: ${BONDL_LEAD}`)
-  // Part 2's greater spirit, not the Test of Patience's last talk (questTalkRun.test.mts)
-  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit' && !questIsAfterGiveId(x.step?.id ?? ''))
+  // Part 2's greater spirit, not the Test of Patience's last talk (questTalkRun.test.mts: a talk of the run has its lead-in)
+  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit' && x.afterLead === undefined)
   assert.deepEqual(questNodeSays(greater ?? {}).slice(0, 2), ['Hail a greater spirit', 'I follow justice.'])
 })
 
@@ -286,11 +290,13 @@ test('a guide who can lose you reads "She leaves after; stay at the spot."; a le
 
 test('Shaman Epic Quest (shipped data): after the Opaque Gem, the talk with Srafen the Soaked with the swim and the wait as its lead-in and the warnings on it', () => {
   const g = real('Shaman Epic Quest')
-  const ooglyn = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Ooglyn')
-  const srafen = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'Srafen the Soaked')
+  // by NPC, kind and item, never by step id (the review's override of 2026-12-09 renamed the hand-in)
+  const ooglyn = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Ooglyn' && (x.gives ?? []).some((i) => i.item === 'Opaque Gem'))
+  const srafen = g.nodes.find((x) => x.step !== undefined && x.step.id === questAfterGiveId(ooglyn?.step?.id ?? ''))
   assert.ok(ooglyn && srafen, 'the hand-in and the talk with Srafen')
+  assert.equal(srafen.kind, 'talk')
+  assert.equal(srafen.npc, 'Srafen the Soaked')
   assert.ok(srafen.kids.includes(ooglyn.key), 'the talk comes after the hand-in')
-  assert.equal(srafen.step?.id, '408fc66a~after')
   assert.deepEqual(questNodeSays(srafen), ['Hail, Srafen the Soaked', 'Where is here?', 'What do we wait for?', 'What about us?', 'Who else?'])
   assert.equal(srafen.afterLead, `${OOGLYN_GO} She leaves after; stay at the spot. Four minutes later, Srafen the Soaked will appear.`)
   assert.deepEqual(questLeadLoc(srafen.afterLead), { y: -1600, x: 4200 })
@@ -299,7 +305,7 @@ test('Shaman Epic Quest (shipped data): after the Opaque Gem, the talk with Sraf
   assert.deepEqual(questWarnLines(srafen.pageWarns), [QUEST_WARN_LURE, LURE, STAY])
   assert.equal(questOverlayWarnLine({ warns: srafen.pageWarns }), `⚠ ${QUEST_WARN_LURE} (+2 more)`)
   assert.deepEqual(ooglyn.pageWarns, [SHARK])
-  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit' && !questIsAfterGiveId(x.step?.id ?? ''))
+  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit' && x.afterLead === undefined)
   assert.match(greater?.pageWarns?.[0] ?? '', /^WARNING: DO NOT say the following line until you have received the gem\./)
   // Bondl's follow-up is unchanged
   const bondl = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'Bondl Felligan')
@@ -307,11 +313,11 @@ test('Shaman Epic Quest (shipped data): after the Opaque Gem, the talk with Sraf
   assert.equal(bondl?.pageWarns, undefined)
 })
 
-test('"Before that" on the Ooglyn hand-in names whose step it is, never a bare say line of another NPC', () => {
+test('"Before that" names whose step it is, never a bare say line of another NPC', () => {
+  // over every step of the Shaman Epic: the Ooglyn hand-in's own row went with the 2026-12-09 override, which reads the
+  // Opaque Gem as its only input
   const g = real('Shaman Epic Quest')
-  const ooglyn = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Ooglyn')
-  assert.ok(ooglyn)
-  const rows = questFocusBefore(ooglyn, g.byKey).map(([k]) => questBeforeStepWords(k))
+  const rows = g.nodes.flatMap((n) => questFocusBefore(n, g.byKey).map(([k]) => questBeforeStepWords(k)))
   assert.ok(rows.length > 0)
   for (const r of rows) assert.ok(!/^"/.test(r), r)
   assert.ok(rows.includes('Talk to Bondl Felligan · North Freeport'), rows.join(' | '))

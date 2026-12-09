@@ -36,13 +36,17 @@ function unquoted(text: string): string {
   }
 }
 
-/** The say lines in a step's say text: each quoted phrase when it quotes several, else the whole text unquoted. */
+/** The say lines in a step's say text: each quoted phrase when it quotes several, else each of a `; ` list (the AI
+ *  review's reader writes a talk's lines that way: Shaman Epic's "Hail, a lesser spirit; Yes; He threatened my life; ...",
+ *  2026-12-09; no say line of the pack holds a `;` of its own), else the whole text unquoted. */
 export function questSayPhrases(say: string | undefined): string[] {
   if (say === undefined) return []
   const quoted = [...say.matchAll(QUOTED)].map((m) => (m[1] ?? '').trim()).filter((p) => p !== '')
   if (quoted.length > 1) return quoted
-  const one = unquoted(say)
-  return one === '' ? [] : [one]
+  return say
+    .split(/\s*;\s*/)
+    .map(unquoted)
+    .filter((p) => p !== '')
 }
 
 /** What a say line copies: `/say I follow the brotherhood of the Lost Circle.` (no quotes, punctuation kept). */

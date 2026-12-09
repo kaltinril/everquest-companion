@@ -3218,7 +3218,34 @@
       "requiredItems": [
         "Bone Chips"
       ],
-      "expReward": true
+      "expReward": true,
+      "factions": [
+        {
+          "name": "Legion of Cabilis",
+          "up": true,
+          "amount": 5
+        },
+        {
+          "name": "Cabilis Residents",
+          "up": true,
+          "amount": 5
+        },
+        {
+          "name": "Scaled Mystics",
+          "up": true,
+          "amount": 5
+        },
+        {
+          "name": "Crusaders Of Greenmist",
+          "up": true,
+          "amount": 5
+        },
+        {
+          "name": "Swift Tails",
+          "up": true,
+          "amount": 5
+        }
+      ]
     },
     {
       "name": "Bone Chips Grobb",
