@@ -194,6 +194,7 @@ export const AA_EFFECT_DEFS: Readonly<Record<string, AaEffectDef>> = {
   // Special
   Banestrike: ['offense', 'Damage and healing'],
   'Reincarnation: Class Completionist': ['offense', 'Melee damage'],
+  'Reincarnation: Race Completionist': ['health', 'Max HP'],
   'Class Reincarnation: Bard': ['utility', 'Movement speed'],
   'Class Reincarnation: Beastlord': ['pet', "Pet's attack delay"],
   'Class Reincarnation: Berserker': ['offense', 'Endurance costs'],
