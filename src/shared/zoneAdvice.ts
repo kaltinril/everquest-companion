@@ -46,7 +46,8 @@
 //
 //   NOT IN THIS ERA. *"some of these recommendations are not in the current era"*. The catalog
 //   documents Kunark and Velious wholesale; `zoneInEra` is the one rule that says what EQ Legends
-//   has, and the same "Current era" switch the Closest-port card wears lifts it here. A zone the
+//   has, and the same "Current era" switch the Closest-port card wears lifts it here (since
+//   2026-12-09 the Where to level tab picks expansions with its chips instead: `eras`). A zone the
 //   table places but gives NO era (New Sebilis Expedition, EQL-new) is kept - it is in the game,
 //   and calling it out of era would be a lie - and so is a spelling the table cannot place at
 //   all: unknown reads as unknown, never as out of era (`zones.ts`, the `ZoneEra` rule).
@@ -61,10 +62,11 @@
 //   LOCKED BELOW YOUR LEVEL. *"plane of fear is locked to level 45"*. A door that will not open is
 //   not deadly, it is absent - so this holds for the wish list too, the one goal that keeps deadly.
 
-import { zoneEntryFromCatalog, zoneRetiredSpelling } from './zones'
-import { eraNow } from './eraScope'
+import { zoneEntryFromCatalog, zoneRetiredSpelling, type ZoneEntry } from './zones'
+import { currentEra, eraNow } from './eraScope'
+import { EXPANSIONS } from './expansions'
 import { zoneInEra } from './zoneTravel'
-import { zoneLeftOut } from './planner/era'
+import { eraRank, sideExpansionOf, zoneLeftOut, type Era } from './planner/era'
 import { zoneFit, type ZoneFit, type ZoneLevelBand } from './zoneLevels'
 
 /** Why you are asking. */
@@ -111,6 +113,53 @@ export interface RankOptions {
   /** keep only zones EQ Legends has now - ON unless the caller lifts it, the Closest-port rule.
    *  The caller builds `bands` and `wished` under the same switch (`maps/zoneBands`). */
   eraOnly?: boolean
+  /** the Where to level tab's expansion chips (`adviceEraChoices`): keep only zones of these eras.
+   *  Set, it replaces `eraOnly`; absent, `eraOnly` decides as before. */
+  eras?: ReadonlySet<Era>
+}
+
+// ---- the expansion chips (owner, 2026-12-09) -------------------------------------------------
+//
+// *"switch the Current Era toggle to two separate toggles, Classic and Kunark. If only one is toggled
+// on, it will show zones only from that set. If both are toggled on, it will show zones from both
+// sets. More toggle buttons can be added when new expansions are released."* One chip per ladder
+// release in play (`EXPANSIONS` with an `era`, up to `currentEra()`), so Velious gets its chip by
+// itself the day it is in play. Side content (Nektropos) has no chip: its zones go with its banner
+// era's chip (Classic). A zone the table gives no era at all (New Sebilis Expedition, PoK) is
+// unknown, and unknown is kept under every choice, as the old switch kept it.
+
+/** The eras the Where to level tab offers a chip for, release order. */
+export function adviceEraChoices(): Era[] {
+  const now = eraRank(currentEra())
+  const out: Era[] = []
+  for (const x of EXPANSIONS) if (x.era !== undefined && eraRank(x.era) <= now && !out.includes(x.era)) out.push(x.era)
+  return out
+}
+
+/** A chip's word: the era's own name ("Classic", "Kunark"). */
+export function adviceEraLabel(era: Era): string {
+  return era.charAt(0).toUpperCase() + era.slice(1)
+}
+
+/** The eras picked: the choices less the ones the player took off. Never empty (all, if it would be). */
+export function adviceErasPicked(choices: readonly Era[], off: readonly Era[]): Set<Era> {
+  const picked = choices.filter((e) => !off.includes(e))
+  return new Set(picked.length === 0 ? choices : picked)
+}
+
+/** The off-list after one chip click. The last chip on does not go off: the list is never empty. */
+export function toggleAdviceEra(choices: readonly Era[], off: readonly Era[], era: Era): Era[] {
+  const picked = adviceErasPicked(choices, off)
+  if (picked.has(era)) {
+    if (picked.size <= 1) return [...off]
+    return [...off.filter((e) => e !== era), era]
+  }
+  return off.filter((e) => e !== era)
+}
+
+/** The era a zone row answers to: the table's, else its side content's banner era; undefined = unknown. */
+function adviceZoneEra(entry: ZoneEntry): Era | undefined {
+  return entry.era ?? sideExpansionOf(entry.name)?.bannerEra
 }
 
 /** Best first for experience: even, then a reach, then green. `deadly` is never experience advice. */
@@ -131,13 +180,19 @@ function admits(goal: ZoneGoal, fit: ZoneFit, wished: number): boolean {
  * zone table through the catalog's own spelling, because the bands are keyed by it; a spelling
  * the table does not hold is unknown, and unknown is kept.
  */
-function huntable(zone: string, level: number, eraOnly: boolean): boolean {
+function huntable(zone: string, level: number, eraOnly: boolean, eras?: ReadonlySet<Era>): boolean {
   const entry = zoneEntryFromCatalog(zone)
   if (entry === null) return true
   if (entry.city === true) return false
   // A rebuilt zone's old name (Firiona Vie): its wiki mobs and levels went with the old content.
   if (zoneRetiredSpelling(zone, eraNow())) return false
   if (entry.minLevel !== undefined && level < entry.minLevel) return false
+  if (eras !== undefined) {
+    if (zoneLeftOut(entry.name)) return false
+    const era = adviceZoneEra(entry)
+    if (era === undefined) return true
+    return eras.has(era) && (entry.era === undefined || zoneInEra(entry))
+  }
   // A zone with no era claim stays (unknown is kept), unless it is side content the player unticked.
   if (!eraOnly) return true
   return entry.era === undefined ? !zoneLeftOut(entry.name) : zoneInEra(entry)
@@ -188,7 +243,7 @@ export function rankZones(
   const eraOnly = opts.eraOnly ?? true
   const out: ZoneAdvice[] = []
   for (const [zone, band] of bands) {
-    if (!huntable(zone, level, eraOnly)) continue
+    if (!huntable(zone, level, eraOnly, opts.eras)) continue
     const fit = zoneFit(band, level)
     const wished = opts.wished?.get(zone) ?? 0
     if (!admits(goal, fit, wished) || !keeps(zone, band, fit, opts)) continue

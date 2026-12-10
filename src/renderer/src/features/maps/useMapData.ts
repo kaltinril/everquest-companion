@@ -37,6 +37,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { MapData, MapPackInfo, MapPackPrefs, ZoneShort } from '@shared/maps'
+import type { Era } from '@shared/planner/era'
 
 /** Per-layer pack preference — `{geometry?, labels?}`, JSON. Absent/corrupt ⇒ `{}` (auto). */
 export const PACK_PREFS_KEY = 'eq.maps.packs'
@@ -284,9 +285,10 @@ export function useMapData(zone: ZoneShort | null, prefs: MapPackPrefs): MapLoad
  * lifted state is stored, so a cleared key means the default.
  *
  * ONE LIVE VALUE, not a copy per surface. The Closest-port card's hook stays mounted above the
- * tabs while Where to level shows the same switch, and each used to copy the stored value into its
- * own state, so a flip in one left the other on the old value until restart. Both now read
- * `useTravelEra`, and a save tells every reader.
+ * tabs while the map's mob pane reads the same switch, and each used to copy the stored value into
+ * its own state, so a flip in one left the other on the old value until restart. All now read
+ * `useTravelEra`, and a save tells every reader. Where to level showed it too until 2026-12-09; it
+ * now has one chip per expansion (`ADVICE_ERAS_OFF_KEY` below).
  */
 export const TRAVEL_ERA_KEY = 'eq.maps.travelEra'
 
@@ -324,4 +326,53 @@ export function subscribeTravelEra(listener: () => void): () => void {
 /** The era switch, live: every surface that shows it reads this and writes `saveTravelEra`. */
 export function useTravelEra(): boolean {
   return useSyncExternalStore(subscribeTravelEra, loadTravelEra)
+}
+
+/**
+ * The Where to level tab's expansion chips (owner, 2026-12-09: one toggle per expansion instead of
+ * "Current era"): stored as the eras taken OFF, so a release that comes into play later (Velious)
+ * is on until the player says otherwise. Absent = every chip on. Its own key: the Closest-port card
+ * and the mob pane keep the "Current era" switch (`TRAVEL_ERA_KEY`). Nothing to migrate: the old
+ * switch on meant every era in play, and off (every zone, the unreleased too) has no chip
+ * equivalent, so both start with every chip on.
+ */
+export const ADVICE_ERAS_OFF_KEY = 'eq.maps.adviceErasOff'
+
+// An unknown word in storage is harmless: `adviceErasPicked` reads it against the chips on offer.
+let adviceErasOff: Era[] | null = null
+const adviceErasListeners = new Set<() => void>()
+const NO_ERAS: Era[] = []
+
+export function loadAdviceErasOff(): Era[] {
+  if (adviceErasOff !== null) return adviceErasOff
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(ADVICE_ERAS_OFF_KEY) ?? '[]')
+    adviceErasOff = Array.isArray(raw) ? raw.filter((e): e is Era => typeof e === 'string') : NO_ERAS
+  } catch {
+    adviceErasOff = NO_ERAS
+  }
+  return adviceErasOff
+}
+
+export function saveAdviceErasOff(off: readonly Era[]): void {
+  adviceErasOff = [...off]
+  try {
+    if (off.length === 0) localStorage.removeItem(ADVICE_ERAS_OFF_KEY)
+    else localStorage.setItem(ADVICE_ERAS_OFF_KEY, JSON.stringify(off))
+  } catch {
+    // Storage refused: the chips still work for this session.
+  }
+  for (const listener of adviceErasListeners) listener()
+}
+
+function subscribeAdviceEras(listener: () => void): () => void {
+  adviceErasListeners.add(listener)
+  return () => {
+    adviceErasListeners.delete(listener)
+  }
+}
+
+/** The eras taken off the Where to level list, live. */
+export function useAdviceErasOff(): Era[] {
+  return useSyncExternalStore(subscribeAdviceEras, loadAdviceErasOff)
 }
