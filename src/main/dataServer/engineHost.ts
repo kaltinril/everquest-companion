@@ -122,6 +122,8 @@ function resolveEngineBinary(): string | null {
     appPath: app.getAppPath(),
     resourcesPath: process.resourcesPath ?? '',
     cwd: process.cwd(),
+    // An installed app runs the engine it shipped with, never a checkout's cargo build.
+    packaged: app.isPackaged,
     // THE HARNESS NAMES ITS OWN BINARY (JOS-501), and only the harness: read under `EQ_E2E=1`
     // alone, the same standing the staged EQ install has. The suite pays for a release build and
     // must assert against the binary it paid for rather than against whatever the resolver's
