@@ -5,6 +5,45 @@ The latest patch notes can always be found on the EverQuest Legends official dis
 = Rulers of Kunark Era Patch Notes =
 EverQuest Legends: Rulers of Kunark launched on December 8, 2026, increasing the level cap to 55.  This is what the wiki calls the "Kunark Era". 
 
+== 2026-12-10 - Hotfix ==
+These patch notes are from the Official EverQuest Legends discord, posted on December 10, 2026
+
+=== General === 
+* Increased the maximum number of spells a player may have scribed in their spellbook.
+* Players should no longer be blocked from getting 'Fragment of the Void' tasks if they have two 'Void Fragment of the Beyond' in their inventory.
+* [[Void Fragment of the Beyond]] now also functions like a [[Void Touched Potential]], but can also break the Tier 11 barrier.
+* [[Dragon Punch]] / [[Tail Rake]] ability tooltips will now properly show [[Dragon Punch]] or [[Tail Rake]] based on the player's current race.
+* Fixed an issue where mouse looking would eat mouse clicks when panning the camera.
+* Various [[Cabilis]] factions have had their reaction to [[Kerrans]] adjusted.
+* Fixed an issue where items with three-digit stats would overlap other labels on the Item Display and Item Compare windows.
+* Addressed a client stability issue.
+
+=== Veeshan's Peak === 
+* [[Commander Grimsnarl]] should now properly let players know why their Drolvarg Illusion has worn off.
+* The Drolvarg Disguise should now properly work against the Skeletons in [[Veeshans Peak]].
+
+=== Karnor's Castle === 
+* The door near Venril's former lair is no longer locked.
+
+=== City of Mist === 
+* The [[Torsis lift key]] is no longer required to activate the Torsis lift.
+* [[The Stone Key]] now respects earned achievements, and will allow you to activate the locked Palace of Ghiosk door.
+
+=== Epic Quests === 
+* The 'presence' for the [[Monk epic]] should no longer eat your items and fail to spawn [[Gwen]] in [[Plane of Sky]] instances.
+* The trigger phrase should no longer fail to spawn relevant creatures for the Magician Epic or the [[Paladin Epic]] in [[Plane of Sky]] instances.
+* [[The Broken Golem]] for the [[Wizard Epic]] should no longer fail to spawn.
+* [[Keras]] will now respond to non-primary Berserkers on his later Hail dialogues.
+* The [[Magician Epic]] should now check to ensure you have room in your spell book before accepting your items for the quest.
+
+
+== 2026-12-09 - Hotfix ==
+These patch notes are from the Official EverQuest Legends discord, posted on December 9, 2026
+
+* Fixed an issue where the rewards for [[Collection]] Books were not being awarded.
+* Fixed an issue where the [[Berserker Epic]] required a [[Berserker]] primary class for a few steps.
+* Fixed several client stability issues.
+
 == 2026-12-08 - Patch Notes ==
 These patch notes are from the Official EverQuest Legends discord, posted on December 8, 2026
 

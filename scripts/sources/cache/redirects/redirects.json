@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-10T09:13:58.078Z",
+ "updatedAt": "2026-12-10T17:51:34.519Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -2614,12 +2614,12 @@
    "to": "A Sarnak Extremist"
   },
   {
-   "from": "A sarnak flunkie",
+   "from": "A Sarnak flunkie",
    "to": "A Sarnak Flunkie"
   },
   {
-   "from": "A Sarnak flunkie",
-   "to": "A Sarnak Flunkie"
+   "from": "A Sarnak Flunkie",
+   "to": ":a sarnak flunkie"
   },
   {
    "from": "A Sarnak hatchling",
@@ -2676,6 +2676,10 @@
   {
    "from": "A sarnak warlord",
    "to": "A Sarnak Warlord"
+  },
+  {
+   "from": "A Sarnak youth",
+   "to": "a sarnak youth"
   },
   {
    "from": "A sarnak zealot",

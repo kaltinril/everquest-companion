@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-10T09:13:58.070Z",
+  "scrapedAt": "2026-12-10T17:51:34.510Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -19804,8 +19804,7 @@
       "name": "a froglok tuk warrior",
       "level": "11 - 13",
       "zones": [
-        "Upper Guk",
-        "Swamp of No Hope"
+        "Upper Guk"
       ],
       "drops": [
         "Woven Cap",
@@ -19841,8 +19840,23 @@
       "factionAmounts": [
         "-30"
       ],
-      "image": "npc_a_froglok_tuk_warrior.png",
-      "class": "Warrior"
+      "image": "npc_a_froglok_tuk_warrior.png"
+    },
+    {
+      "page": "A froglok tuk warrior (Swamp of No Hope)",
+      "name": "a froglok tuk warrior",
+      "level": "11 - 13",
+      "zones": [
+        "Swamp of No Hope"
+      ],
+      "factions": [
+        "Frogloks of Kunark"
+      ],
+      "factionAmounts": [
+        "-3?"
+      ],
+      "image": "npc_froglok_tuk_warrior_sonh.png",
+      "noImage": true
     },
     {
       "page": "A Froglok Urd Shaman",
@@ -23643,9 +23657,8 @@
       "image": "npc_a_giant_swamp_leech.png",
       "relatedQuests": [
         "Curscale Shield",
-        "Claw of the Spiritual Elder Quest"
-      ],
-      "class": "Warrior"
+        "Beastlord Patriarch Tests"
+      ]
     },
     {
       "page": "A giant thicket rat",
@@ -27285,7 +27298,8 @@
       ],
       "image": "npc_a_goblin_hunter.png",
       "relatedQuests": [
-        "Warrior Pike Quests"
+        "Warrior Pike Quests",
+        "Beastlord Patriarch Tests"
       ]
     },
     {
@@ -29275,9 +29289,8 @@
         "Cures",
         "Goblin Raiders",
         "Watcher Torches",
-        "Patriarch Armor Quest"
-      ],
-      "class": "Warrior"
+        "Beastlord Patriarch Tests"
+      ]
     },
     {
       "page": "A Goblin Whelp",
@@ -49608,7 +49621,10 @@
         "-30",
         "10"
       ],
-      "image": "a_sarnak_broodling.png"
+      "image": "a_sarnak_broodling.png",
+      "relatedQuests": [
+        "Beastlord Patriarch Tests"
+      ]
     },
     {
       "page": "A sarnak caedosaur",
@@ -49776,9 +49792,6 @@
         "A Greater Skeleton"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Sarnak Courier"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -49793,8 +49806,9 @@
       "relatedQuests": [
         "Monk Shackle Quests"
       ],
-      "noImage": true,
-      "class": "Warrior"
+      "otherNames": [
+        "Sarnak Courier"
+      ]
     },
     {
       "page": "A Sarnak Dog Handler",
@@ -49951,9 +49965,9 @@
       "class": "Shaman"
     },
     {
-      "page": "A Sarnak Flunkie",
+      "page": "A sarnak flunkie",
       "eraTag": "Kunark",
-      "name": "a Sarnak flunkie",
+      "name": "a sarnak flunkie",
       "level": "16",
       "zones": [
         "Lake of Ill Omen",
@@ -49961,24 +49975,8 @@
       ],
       "drops": [
         "Sarnak Liberator",
-        "Part of Tasarin's Grimoire Pg. 23 (Left)",
         "Sarnak Blood",
-        "Words of Eradication",
-        "Rune of Proximity",
-        "Rune of Al'Kabor",
         "Engraved Sarnak Koatchet"
-      ],
-      "loc": [
-        {
-          "ns": 2453,
-          "ew": 2611,
-          "pct": 100
-        },
-        {
-          "ns": 2559,
-          "ew": 2456,
-          "pct": 100
-        }
       ],
       "outOfEra": true,
       "factions": [
@@ -49987,13 +49985,11 @@
         "Legion of Cabilis"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "10"
+        "-2",
+        "-2",
+        "5"
       ],
-      "image": "npc_a_sarnak_flunkie.png",
-      "noImage": true,
-      "class": "Warrior"
+      "image": "npc_a_sarnak_flunkie.png"
     },
     {
       "page": "A Sarnak Foreman",
@@ -50941,7 +50937,7 @@
       "class": "Warrior"
     },
     {
-      "page": "A Sarnak youth",
+      "page": "A sarnak youth",
       "eraTag": "Kunark",
       "name": "a Sarnak youth",
       "level": "10",
@@ -50951,17 +50947,6 @@
       "drops": [
         "Sarnak Blood"
       ],
-      "loc": [
-        {
-          "ns": 2014,
-          "ew": -1365,
-          "pct": 100
-        },
-        {
-          "ns": 2479,
-          "ew": -288
-        }
-      ],
       "outOfEra": true,
       "factions": [
         "Brood of Di`Zok",
@@ -50969,13 +50954,11 @@
         "Legion of Cabilis"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "10"
+        "-2",
+        "-2",
+        "5"
       ],
-      "image": "npc_a_sarnak_youth.png",
-      "noImage": true,
-      "class": "Warrior"
+      "image": "npc_a_sarnak_youth.png"
     },
     {
       "page": "A Sarnak Zealot",
@@ -51809,7 +51792,7 @@
       "page": "A scourgewing mosquito",
       "eraTag": "Kunark",
       "name": "a scourgewing mosquito",
-      "level": "22",
+      "level": "22 - 25",
       "zones": [
         "Swamp of No Hope"
       ],
@@ -51824,9 +51807,7 @@
         }
       ],
       "outOfEra": true,
-      "image": "npc_a_scourgewing_mosquito.png",
-      "noImage": true,
-      "class": "Warrior"
+      "image": "npc_a_scourgewing_mosquito.png"
     },
     {
       "page": "A scout from zanivar",
@@ -58025,14 +58006,8 @@
         "Bug Collection",
         "Emerald Warriors' Items",
         "Spiderling Silks",
-        "Trueshot Longbow Quest"
-      ],
-      "class": "Warrior",
-      "categoryZones": [
-        "Toxxulia Forest",
-        "Nektulos Forest",
-        "Steamfont Mountains",
-        "Misty Thicket"
+        "Trueshot Longbow Quest",
+        "Beastlord Patriarch Tests"
       ]
     },
     {
@@ -60027,9 +60002,8 @@
       "image": "npc_a_swamp_leech.png",
       "relatedQuests": [
         "Sparring Armor",
-        "Claw of the Spiritual Elder Quest"
-      ],
-      "class": "Warrior"
+        "Beastlord Patriarch Tests"
+      ]
     },
     {
       "page": "A swampwater crocodile",
@@ -78012,13 +77986,20 @@
       "zones": [
         "East Cabilis"
       ],
+      "loc": [
+        {
+          "ns": 1010,
+          "ew": -113,
+          "z": -22,
+          "pct": 100
+        }
+      ],
       "outOfEra": true,
       "image": "Npc_an_iksar_crusader.jpg",
       "relatedQuests": [
         "Crusader's Tests"
       ],
-      "noImage": true,
-      "class": "Warrior"
+      "noImage": true
     },
     {
       "page": "An iksar footpad",
@@ -123254,14 +123235,8 @@
       "outOfEra": true,
       "image": "npc_elder_patriarch_Ixthal.png",
       "relatedQuests": [
-        "Claw of the Spiritual Elder Quest",
-        "Trooper Mozo",
-        "cracked femur",
-        "creeper cabbage",
-        "lichenclover",
-        "claw of the cub"
-      ],
-      "class": "Beastlord"
+        "Claw of the Spiritual Elder Quest"
+      ]
     },
     {
       "page": "Elder Reevis",
@@ -129851,12 +129826,12 @@
       "name": "Foloal Stormforest",
       "level": "50",
       "zones": [
-        "Firiona Vie"
+        "Tomar's Terrorfields"
       ],
       "loc": [
         {
-          "ns": -3390,
-          "ew": 3482
+          "ns": 277,
+          "ew": 5768
         }
       ],
       "outOfEra": true,
@@ -129865,8 +129840,7 @@
         "Druid Epic Quest",
         "Ranger Epic Quest"
       ],
-      "noImage": true,
-      "class": "Druid"
+      "noImage": true
     },
     {
       "page": "Fomgrut Borkel",
@@ -162136,11 +162110,7 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
-      "raidTarget": true,
-      "class": "Warrior",
-      "raidZones": [
-        "Plane of Hate"
-      ]
+      "raidTarget": true
     },
     {
       "page": "Handaaf Orcslicer",
@@ -196209,7 +196179,6 @@
       "drops": [
         "Evensong",
         "Eye of Innoruuk",
-        "Hand of the Maestro",
         "Kelin`s Seven Stringed Lute",
         "Mempo of Likato",
         "Shield of the Stalwart Seas",
@@ -196229,16 +196198,12 @@
         "-30"
       ],
       "image": "Maestro of Rancor.png",
-      "otherNames": [
-        "Maestro"
-      ],
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
       "raidTarget": true,
-      "class": "Warrior",
-      "raidZones": [
-        "Plane of Hate"
+      "otherNames": [
+        "Maestro"
       ]
     },
     {
@@ -196984,45 +196949,13 @@
         "Creeper Cabbage",
         "Shrub Lettuce"
       ],
-      "loc": [
-        {
-          "ns": 410,
-          "ew": -975,
-          "pct": 100
-        },
-        {
-          "ns": -2337,
-          "ew": 2716
-        },
-        {
-          "ns": 1790,
-          "ew": 1250
-        },
-        {
-          "ns": 202,
-          "ew": -1231
-        },
-        {
-          "ns": 709,
-          "ew": 1856
-        },
-        {
-          "ns": -1817,
-          "ew": 2941
-        },
-        {
-          "ns": 1700,
-          "ew": -1129
-        }
-      ],
       "outOfEra": true,
       "image": "Man_Eating_Creeper.jpeg",
       "relatedQuests": [
         "Necromancer Skullcap Quests",
-        "Catfish Croak Sandwich Quest"
-      ],
-      "noImage": true,
-      "class": "Warrior"
+        "Catfish Croak Sandwich Quest",
+        "Claw of the Spiritual Elder Quest"
+      ]
     },
     {
       "page": "Man eating fern",
@@ -219311,9 +219244,9 @@
       "outOfEra": true,
       "image": "npc_prime_patriarch_vuzx.png",
       "relatedQuests": [
+        "Beastlord Patriarch Tests",
         "Claw of the Spiritual Elder Quest"
-      ],
-      "class": "Beastlord"
+      ]
     },
     {
       "page": "Prince Bragnar",
@@ -229598,18 +229531,6 @@
       "drops": [
         "Sarnak Raider Brain"
       ],
-      "loc": [
-        {
-          "ns": 2016,
-          "ew": -498,
-          "pct": 50
-        },
-        {
-          "ns": 1766,
-          "ew": 2035,
-          "pct": 50
-        }
-      ],
       "outOfEra": true,
       "factions": [
         "Brood of Di`Zok",
@@ -229617,16 +229538,15 @@
         "Legion of Cabilis"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "10"
+        "-2",
+        "-2",
+        "5"
       ],
       "image": "npc_sarnak_crypt_raider.png",
       "relatedQuests": [
-        "Necromancer Skullcap Quests"
-      ],
-      "noImage": true,
-      "class": "Warrior"
+        "Necromancer Skullcap Quests",
+        "Claw of the Spiritual Elder Quest"
+      ]
     },
     {
       "page": "Saronia Asher",
@@ -268777,7 +268697,6 @@
       "relatedQuests": [
         "Druid Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
