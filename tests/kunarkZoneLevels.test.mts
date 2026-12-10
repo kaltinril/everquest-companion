@@ -56,7 +56,8 @@ test("the committed bestiary: Tomar's Terrorfields is no Where to level row, cap
     }
   })
   on(BEFORE, () => {
-    assert.ok((zoneBands(false).get(TOMAR)?.n ?? 0) > 100, 'before launch the Firiona Vie mobs are the zone')
+    // About 90 since 2026-12-09: its 31 merchants, 7 guildmasters and 2 bankers no longer count toward a band.
+    assert.ok((zoneBands(false).get(TOMAR)?.n ?? 0) > 80, 'before launch the Firiona Vie mobs are the zone')
   })
 })
 
@@ -74,10 +75,13 @@ test('a drop from a mob filed only under the old name is no reason to go, on the
 
 test('after launch the Kunark dungeons the wiki levels are suggested at 45 to 55; before launch none are', () => {
   const kunark: Readonly<Record<number, readonly string[]>> = {
+    // Skyfire Mountains is 40-48 since 2026-12-09 (owner: outliers out): its hunting mobs are 39-52 and
+    // its four 60-61s (a guardian wurm, an ancient wyvern, Talendor, Jennus Lyklobar) left the band, so
+    // it is on level at 45 and no longer at 50 to 55, where only those four had put it.
     45: ['Old Sebilis', 'Chardok', 'Howling Stones', 'Skyfire Mountains', "Karnor's Castle", 'The Burning Wood', "Trakanon's Teeth", 'City of Mist'],
-    50: ['Old Sebilis', 'Chardok', 'Howling Stones', 'Skyfire Mountains', "Karnor's Castle", 'The Burning Wood', "Trakanon's Teeth"],
-    52: ['Old Sebilis', 'Chardok', 'Howling Stones', 'Skyfire Mountains', "Karnor's Castle", 'City of Mist'],
-    55: ['Old Sebilis', 'Chardok', 'Skyfire Mountains']
+    50: ['Old Sebilis', 'Chardok', 'Howling Stones', "Karnor's Castle", 'The Burning Wood', "Trakanon's Teeth"],
+    52: ['Old Sebilis', 'Chardok', 'Howling Stones', "Karnor's Castle", 'City of Mist'],
+    55: ['Old Sebilis', 'Chardok']
   }
   for (const [lvl, zones] of Object.entries(kunark)) {
     const level = Number(lvl)
