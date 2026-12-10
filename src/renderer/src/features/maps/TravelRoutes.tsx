@@ -124,20 +124,48 @@ function ItemChip({ ports, held, onOpenItem, plain }: { ports: readonly ZonePort
   )
 }
 
-/** "Wizard L19/28/37": the class, then each cast's level, each a hover onto its spell. */
+/** Each porting class its own colour, so the casters read apart from the zone names (owner, 2026-12-09:
+ *  "the wiz/dru and levels need some difference in color or text"). Theme colours, not new hex values. */
+const CASTER_COLOR = { Wizard: 'info.light', Druid: 'secondary.light' } as const
+
+/**
+ * "Wizard L19·28·37" as a small pill in the class's colour: the class, then each cast's level (dimmer,
+ * tabular), each a hover onto its spell. The pill replaces the old "(Wizard L19/28/37, ...)" parentheses.
+ */
 function Casts({ cls, ports, plain }: { cls: 'Wizard' | 'Druid'; ports: readonly ZonePort[]; plain?: boolean }): JSX.Element {
   return (
-    <Box component="span" data-testid="map-travel-caster" title={ports.map((p) => castTitle(cls, p)).join(', ')}>
-      {`${cls} L`}
-      {ports.map((p, i) => {
-        const level = <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>{p.level ?? '?'}</Box>
-        return (
-          <span key={p.spell}>
-            {i > 0 && '/'}
-            {plain === true ? level : <SpellTooltip name={p.spell}>{level}</SpellTooltip>}
-          </span>
-        )
-      })}
+    <Box
+      component="span"
+      data-testid="map-travel-caster"
+      title={ports.map((p) => castTitle(cls, p)).join(', ')}
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'baseline',
+        gap: 0.4,
+        mx: 0.4,
+        px: 0.6,
+        border: 1,
+        borderColor: CASTER_COLOR[cls],
+        borderRadius: 999,
+        lineHeight: 1.5,
+        whiteSpace: 'nowrap'
+      }}
+    >
+      <Box component="span" sx={{ color: CASTER_COLOR[cls], fontWeight: 600 }}>
+        {cls}
+      </Box>
+      <Box component="span" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
+        L
+        {ports.map((p, i) => {
+          const level = <span>{p.level ?? '?'}</span>
+          return (
+            <span key={p.spell}>
+              {i > 0 && '·'}
+              {plain === true ? level : <SpellTooltip name={p.spell}>{level}</SpellTooltip>}
+            </span>
+          )
+        })}
+      </Box>
     </Box>
   )
 }
@@ -182,14 +210,10 @@ export function RouteRow({
         </Box>
         {casts.length > 0 && (
           <>
-            {' ('}
+            {' '}
             {casts.map((c, i) => (
-              <span key={i}>
-                {i > 0 && ', '}
-                {c}
-              </span>
+              <span key={i}>{c}</span>
             ))}
-            {')'}
           </>
         )}
         {landing.path.map((step) => (
