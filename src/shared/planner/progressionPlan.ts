@@ -813,11 +813,13 @@ export type PlanScope = Pick<PlanInputs, 'classes' | 'role' | 'eraOnly' | 'survi
  * would wear it in.
  */
 function scoresOf(row: GearRow, value: RoleValuer, ownedHaste: readonly OwnedHaste[] | undefined): { best: number; bySlot: number[] } {
+  // The row's skill mods ride along (roleWeights SKILL_MOD_WEIGHTS: empty until a weight is ruled, so 0 today).
+  const skillMods = row.skillMods
   if ((row.stats.HASTE === undefined && row.stats.DMG === undefined) || row.slots.length === 0) {
-    const one = value(row.stats)
+    const one = value(row.stats, { skillMods })
     return { best: one, bySlot: row.slots.map(() => one) }
   }
-  const bySlot = row.slots.map((slot) => value(row.stats, { slot, ownedHaste: ownedHasteOutside(ownedHaste, slot) }))
+  const bySlot = row.slots.map((slot) => value(row.stats, { slot, ownedHaste: ownedHasteOutside(ownedHaste, slot), skillMods }))
   return { best: Math.max(...bySlot), bySlot }
 }
 

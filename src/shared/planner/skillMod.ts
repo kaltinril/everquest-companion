@@ -60,3 +60,21 @@ export function skillModPercent(mods: readonly SkillMod[] | undefined): number |
 export function skillModSearchText(mods: readonly SkillMod[] | undefined): string {
   return (mods ?? []).map((m) => `skill mod ${m.skill}`).join(' ').toLowerCase()
 }
+
+const SKILL_MOD_FLAG = /^\s*Skill\s*Mod\s*:/i
+
+/**
+ * The item window's split (owner, 2026-12-09, Pawbusting Gloves `Skill Mod: Offense 5 %`): the game draws a
+ * skill mod on its own line under the saves, while the stat block parser leaves it among the flags. A flag
+ * that IS a readable skill mod comes out as a mod; everything else, `Skill Mod: ?` included, stays a flag.
+ */
+export function splitSkillModFlags(flags: readonly string[]): { flags: string[]; mods: SkillMod[] } {
+  const kept: string[] = []
+  const mods: SkillMod[] = []
+  for (const flag of flags) {
+    const read = SKILL_MOD_FLAG.test(flag) ? parseSkillMods([flag]) : []
+    if (read.length > 0) mods.push(...read)
+    else kept.push(flag)
+  }
+  return { flags: kept, mods }
+}

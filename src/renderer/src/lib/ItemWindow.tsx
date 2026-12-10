@@ -34,6 +34,7 @@ import {
 import { itemMaxTierNow } from '@shared/eraScope'
 import { scaleStatBlock, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { itemDisplayName } from '@shared/itemDisplayName'
+import { skillModsTitle, splitSkillModFlags } from '@shared/planner/skillMod'
 import { tierReading } from './itemTierReading'
 import { Tooltip } from './Tooltip'
 
@@ -298,9 +299,11 @@ function IdentityLines({
   compact?: boolean
 }): JSX.Element | null {
   if (!block) return null
+  // A skill mod is drawn on its own line under the saves (`SkillModLines`), as the game does.
+  const { flags } = splitSkillModFlags(block.flags)
   return (
     <>
-      {block.flags.length > 0 && <Line compact={compact}>{block.flags.join(', ')}</Line>}
+      {flags.length > 0 && <Line compact={compact}>{flags.join(', ')}</Line>}
       {block.classes && <Line compact={compact}>Class: {block.classes.join(' ')}</Line>}
       {block.races && <Line compact={compact}>Race: {block.races.join(' ')}</Line>}
       {block.slot && <Line compact={compact}>{titleSlot(block.slot)}</Line>}
@@ -455,6 +458,21 @@ function ExtrasBlock({
   )
 }
 
+/** `Skill Mod: Offense +5%`, one line per mod, under the saves where the game window prints it (Pawbusting Gloves, 2026-12-09). */
+function SkillModLines({ block, compact }: { block?: ItemStatBlock; compact?: boolean }): JSX.Element | null {
+  const mods = block ? splitSkillModFlags(block.flags).mods : []
+  if (mods.length === 0) return null
+  return (
+    <Box sx={{ mt: 0.6 }}>
+      {mods.map((m, i) => (
+        <Line key={i} compact={compact}>
+          Skill Mod: {skillModsTitle([m])}
+        </Line>
+      ))}
+    </Box>
+  )
+}
+
 /**
  * Draw an item the way the game's item description window does. Renders nothing but the
  * name when there's no stat data at all (an honest "we only know the name").
@@ -495,6 +513,7 @@ export function ItemWindow({
       <StatGrid block={block} compact={compact} />
       <StatPairs rows={attrs} compact={compact} />
       <StatPairs rows={block?.saves ?? []} compact={compact} />
+      <SkillModLines block={block} compact={compact} />
 
       <EffectsBlock block={block} timing={timing} compact={compact} />
       <ExaltationBlock block={block} compact={compact} />
