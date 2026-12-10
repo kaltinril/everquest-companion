@@ -270,6 +270,7 @@ test('percentage mode states percentages that FIT the pane, with the item column
     const stated =
       count * Number(layout.numeric.replace('%', '')) +
       Number(layout.wish.replace('%', '')) +
+      Number(layout.source.replace('%', '')) +
       Number(layout.slot.replace('%', '')) +
       Number(layout.classes.replace('%', '')) +
       Number(layout.zone.replace('%', '')) +
@@ -319,7 +320,7 @@ test('the pixel floor is the SUM of what is drawn - the trio and the Owned colum
   assert.equal(numeric, px(wide.numeric))
   assert.equal(
     wide.minWidth,
-    px(wide.name!) + px(wide.wish) + px(wide.slot) + px(wide.classes) + trio + n * numeric + owned,
+    px(wide.name!) + px(wide.wish) + px(wide.source) + px(wide.slot) + px(wide.classes) + trio + n * numeric + owned,
     'and the floor is every stated column, summed - nothing is priced twice or left out'
   )
 })
@@ -341,7 +342,7 @@ test('with the drop trio OFF the numeric columns get its share back - and nine f
   for (const count of [1, 4, maxPercentColumns(false)]) {
     const layout = gearTableLayout(count, true, false)
     const pct = (s: string): number => Number(s.replace('%', ''))
-    const stated = count * pct(layout.numeric) + pct(layout.wish) + pct(layout.slot) + pct(layout.classes) + pct(layout.owned)
+    const stated = count * pct(layout.numeric) + pct(layout.wish) + pct(layout.source) + pct(layout.slot) + pct(layout.classes) + pct(layout.owned)
     assert.ok(stated <= 85, `${String(count)} columns without the trio state ${String(stated)}% - the name keeps the rest`)
   }
   // Past the wider line it is pixels again, and the trio is not in that sum either.
@@ -354,9 +355,9 @@ test('with the drop trio OFF the numeric columns get its share back - and nine f
 
 test('gearColumnIds is the roster in draw order, and the trio and Owned come and go as one each', () => {
   const two = columnsFor(['STR', 'CHA'], DEFAULT_GEAR_SORT)
-  assert.deepEqual(gearColumnIds(two, true, true), ['name', 'wish', 'owned', 'slot', 'classes', 'zone', 'zoneLevel', 'mob', 'STR', 'CHA'])
-  assert.deepEqual(gearColumnIds(two, false, false), ['name', 'wish', 'slot', 'classes', 'STR', 'CHA'])
-  assert.deepEqual(gearColumnIds([], true, false), ['name', 'wish', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
+  assert.deepEqual(gearColumnIds(two, true, true), ['name', 'wish', 'owned', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob', 'STR', 'CHA'])
+  assert.deepEqual(gearColumnIds(two, false, false), ['name', 'wish', 'source', 'slot', 'classes', 'STR', 'CHA'])
+  assert.deepEqual(gearColumnIds([], true, false), ['name', 'wish', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
   // Every id is unique, so a width map and a `data-col` handle name exactly one column.
   const all = gearColumnIds(columnsFor(null, DEFAULT_GEAR_SORT), true, true)
   assert.equal(new Set(all).size, all.length)

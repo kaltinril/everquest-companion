@@ -299,6 +299,8 @@ export const GearHead = memo(function GearHead({
         {hasOwned && (
           <SortHeader column={{ key: 'owned', label: 'Owned' }} sort={sort} width={w('owned', layout.owned)} title={ownedHint} testId="gear-owned-header" onSort={onSort} onWidths={onWidths} />
         )}
+        {/* How you get it (owner, 2026-12-09): EPIC, DROP or QUEST, blank when no road is stated. */}
+        <SortHeader column={{ key: 'source', label: 'Source' }} sort={sort} width={w('source', layout.source)} title="How you get it: EPIC (an epic quest rewards it), DROP (a mob drops it), QUEST (a quest rewards it); blank when the wiki names no road" testId="gear-source-header" onSort={onSort} onWidths={onWidths} />
         <SortHeader column={{ key: 'slot', label: 'Slot' }} sort={sort} width={w('slot', layout.slot)} onSort={onSort} onWidths={onWidths} />
         <SortHeader column={{ key: 'classes', label: 'Classes' }} sort={sort} width={w('classes', layout.classes)} onSort={onSort} onWidths={onWidths} />
         {/* The three drop columns (fork decision, kaltinril 2026-08-15): where it drops, from whom, and the

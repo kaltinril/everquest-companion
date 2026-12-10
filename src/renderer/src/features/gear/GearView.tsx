@@ -197,7 +197,7 @@ function parseStateKey(key: string): ItemUpgradeState {
  *  Names read A→Z — the item's, the zone's and the mob's alike; every number reads best-first,
  *  which for WEIGHT and DELAY is still "most" — this table states what an item HAS, and inverting
  *  two columns' defaults would be a preference the user can express in one click anyway. */
-const GEAR_NATURAL = namesUpNumbersDown<GearSortKey>(['name', 'zone', 'mob', 'slot', 'classes', 'owned'])
+const GEAR_NATURAL = namesUpNumbersDown<GearSortKey>(['name', 'zone', 'mob', 'source', 'slot', 'classes', 'owned'])
 function nextSort(sort: GearSort, key: GearSortKey): GearSort {
   return nextColumnSort<GearSortKey>(sort, key, GEAR_NATURAL)
 }

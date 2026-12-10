@@ -199,6 +199,8 @@ export interface RewardPart {
 /** A quest that hands the item out. */
 export interface RewardRoad {
   quest: string
+  /** the quest is an epic (`questBrowse.isEpicQuest`): the Gear tab's Source column reads EPIC */
+  epic?: true
   parts: readonly RewardPart[]
 }
 
