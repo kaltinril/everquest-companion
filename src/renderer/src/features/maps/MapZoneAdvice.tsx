@@ -27,7 +27,7 @@
 
 import { useMemo, useRef, useState, type JSX } from 'react'
 import { Paper, Typography } from '@mui/material'
-import { nextAdviceSort, rankZones, sortAdvice, type AdviceSort, type ZoneGoal } from '@shared/zoneAdvice'
+import { adviceEraChoices, adviceErasPicked, nextAdviceSort, rankZones, sortAdvice, type AdviceSort, type ZoneGoal } from '@shared/zoneAdvice'
 import { metVersion } from '@shared/metInLog'
 import type { ProgressionSnap } from '@shared/types'
 import { useModule } from '../../lib/useModule'
@@ -37,7 +37,7 @@ import { useStatedLevel } from '../leveling/useStatedLevel'
 import { useWishlist } from '../wishlist/useWishlist'
 import MapZoneAdviceBar, { DEFAULT_QUERY, type AdviceQuery } from './MapZoneAdviceBar'
 import MapZoneAdviceTable, { ROW_HEIGHT } from './MapZoneAdviceTable'
-import { saveTravelEra, useTravelEra } from './useMapData'
+import { saveAdviceErasOff, useAdviceErasOff } from './useMapData'
 import { wishedByZone, zoneBands } from './zoneBands'
 import { GOALS } from './zoneAdviceUi'
 
@@ -63,10 +63,10 @@ function emptyText(goal: ZoneGoal, level: number, haveWishes: boolean, narrowed:
 }
 
 export default function MapZoneAdvice({ onPick }: { onPick?: (zone: string) => void }): JSX.Element {
-  // The era switch is the Closest-port card's, read live from the one value both surfaces share
-  // (`useTravelEra`) rather than copied here, so the two cannot disagree about what EQ Legends has.
+  // The expansion chips (owner, 2026-12-09) are this tab's own, stored live (`useAdviceErasOff`):
+  // the Closest-port card keeps its "Current era" switch.
   const [stored, setQueryState] = useState<AdviceQuery>(DEFAULT_QUERY)
-  const eraOnly = useTravelEra()
+  const erasOff = useAdviceErasOff()
   // THE LEVEL STARTS AS YOURS (owner, 2026-09-14: *"why does it not default the LEVEL to my
   // current character's level"*) - the stated level the Leveling tab and the identity chip read,
   // so it follows a ding - and becomes the typed one the moment a different number is typed. The
@@ -76,9 +76,9 @@ export default function MapZoneAdvice({ onPick }: { onPick?: (zone: string) => v
   // level at whatever it showed.
   const [typed, setTyped] = useState(false)
   const stated = useStatedLevel(useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION).level
-  const query: AdviceQuery = { ...(typed || stated === null ? stored : { ...stored, level: String(stated) }), eraOnly }
+  const query: AdviceQuery = { ...(typed || stated === null ? stored : { ...stored, level: String(stated) }), erasOff }
   const setQuery = (next: AdviceQuery): void => {
-    if (next.eraOnly !== query.eraOnly) saveTravelEra(next.eraOnly)
+    if (next.erasOff !== query.erasOff) saveAdviceErasOff(next.erasOff)
     if (next.level !== query.level) setTyped(true)
     setQueryState(next)
   }
@@ -91,25 +91,31 @@ export default function MapZoneAdvice({ onPick }: { onPick?: (zone: string) => v
   // evidence (`met`: a flagged mob the player met counts again) changes.
   const wishlist = useWishlist().list
   const met = metVersion()
+  // `met` moves with the expansion choices and the release dates too (`eraScope.scopeGeneration`).
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys what is in play
+  const eraChoices = useMemo(() => adviceEraChoices(), [met])
+  const eras = useMemo(() => adviceErasPicked(eraChoices, query.erasOff), [eraChoices, query.erasOff])
   const wished = useMemo(
-    () => wishedByZone(new Set(wishlist.entries.map((e) => e.itemKey)), query.eraOnly),
+    () => wishedByZone(new Set(wishlist.entries.map((e) => e.itemKey)), true),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys the era verdicts the walk reads through mobOutOfEra
-    [wishlist.entries, query.eraOnly, met]
+    [wishlist.entries, met]
   )
 
   const rows = useMemo(() => {
     if (!Number.isFinite(level) || level <= 0) return []
-    const ranked = rankZones(zoneBands(query.eraOnly), level, {
+    // Out-of-era MOBS stay out under every chip choice (the Fear/Hate revamp's Plane of Hate pages):
+    // the chips pick zones, not whether flagged mobs count.
+    const ranked = rankZones(zoneBands(true), level, {
       goal: query.goal,
       min: MIN_EVIDENCE,
       wished,
       fits: query.fits,
       search: query.search,
-      eraOnly: query.eraOnly
+      eras
     })
     return sort === null ? ranked : sortAdvice(ranked, sort)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys `zoneBands`' cache of era verdicts
-  }, [level, query.goal, query.fits, query.search, query.eraOnly, wished, sort, met])
+  }, [level, query.goal, query.fits, query.search, eras, wished, sort, met])
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const win = useWindowedRows({ count: rows.length, rowHeight: ROW_HEIGHT, scrollRef })
@@ -121,7 +127,7 @@ export default function MapZoneAdvice({ onPick }: { onPick?: (zone: string) => v
       data-testid="zone-advice"
       sx={{ p: 1, display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 }}
     >
-      <MapZoneAdviceBar query={query} onChange={setQuery} count={rows.length} />
+      <MapZoneAdviceBar query={query} onChange={setQuery} count={rows.length} eraChoices={eraChoices} />
       {rows.length === 0 ? (
         <Typography variant="body2" data-testid="zone-advice-empty" sx={{ color: 'text.disabled', p: 2 }}>
           {emptyText(query.goal, level, wishlist.entries.length > 0, narrowed)}
