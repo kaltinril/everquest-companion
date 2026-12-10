@@ -270,6 +270,14 @@ disagree, RULES.md wins; fix this file.
   37 s wall (the copy and checks 0.4 s; 28 MB of `engine/target`); a fresh tree that builds 75 s
   (cargo 41 s; 322 MB); a `.rs` comment edit in the copying tree rebuilt (cargo 37 s), and after
   the revert the next run copied again. The fresh check costs about 70 ms per spec.
+- **`npm run dev` / `npm start` check the engine first** (2026-12-10, `scripts/ensure-engine.mts`
+  as `predev`/`prestart`; a contributor's stale `engined.exe` refused the log file). Fresh by the
+  same stamp proof; a stat key (size + mtime of the stamp, binary and listed inputs) in
+  `engine/target/release/.engine-check-cache` skips the hashing while nothing moved (about 0.35 s
+  for the whole tsx run, 15 ms of it the check; 0.1 s more when it hashes). Not fresh: a worktree
+  copies the main clone's binary when its stamp proves the same inputs, else cargo builds it as
+  `npm run build:engine` does; with no cargo it prints the rustup.rs hint and exits 1, so the app
+  does not start. `EQC_SKIP_ENGINE_CHECK=1` skips it. e2e and CI never run these two scripts.
 - **Make all the changes, then gate once** (owner, 2026-10-21: "why run it on every change, make
   all the changes, run it once"; 2026-10-23: "test at the end so we don't waste time waiting for
   agents to test"; said a third time 2026-11-20: "don't waste time building and testing so often
