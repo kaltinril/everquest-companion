@@ -1,7 +1,9 @@
-import { useDeferredValue, useMemo } from 'react'
+import { useDeferredValue, useEffect, useMemo } from 'react'
 import type { LootEvent } from '@shared/types'
 import { epicOwnersOf } from '../../../../shared/quests/questEpicKeep'
 import { useEpicOwners } from '../quests/questEpicKeepData'
+import { eraRowFilter, type EraFilter } from '../../../../shared/itemEra'
+import { fetchItemMarks, useItemMarksReader } from '../../lib/itemMarks'
 import { matchWords, searchWords, type NameMatch, type TermSearch } from '@shared/searchTerms'
 import { itemCountKey } from '../../lib/itemName'
 import { kept, type Kept } from '../../lib/kept'
@@ -20,6 +22,9 @@ export interface LootRowsInput {
   questOnly: boolean
   /** Only items an epic takes: the whole epic list (`useEpicOwners`), nothing until the quest data loads. */
   epicOnly: boolean
+  /** The era filter (shared/itemEra.ts), read off the item marks it asks for every listed name while
+   *  it is on; a name whose marks have not landed yet, or that names no era, is left out. */
+  era: EraFilter
   showInventoryOnly: boolean
   /** Which order the GROUPED table is in (lootSort.ts). The flat ledger is a chronological
    *  ledger and stays newest-first whatever this says — see the toolbar's gate. */
@@ -69,6 +74,7 @@ export function useLootRows({
   search,
   questOnly,
   epicOnly,
+  era,
   showInventoryOnly,
   sort
 }: LootRowsInput): LootRows {
@@ -106,8 +112,17 @@ export function useLootRows({
 
   const epicOwners = useEpicOwners()
   const isEpicItem = useMemo(() => (item: string): boolean => epicOwnersOf(epicOwners, item).length > 0, [epicOwners])
-  const events = kept(eventsSlot, [keyed, searchKey, questOnly, epicOnly, epicOwners], () =>
-    filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem })
+  const readMarks = useItemMarksReader()
+  const eraNames = useMemo(
+    () => (era === 'all' ? [] : [...new Set([...keyed.map((e) => e.item), ...invOnlySource.map((r) => r.name)])]),
+    [era, keyed, invOnlySource]
+  )
+  useEffect(() => {
+    if (eraNames.length > 0) void fetchItemMarks(eraNames)
+  }, [eraNames])
+  const inEra = useMemo(() => eraRowFilter(era, (item) => readMarks(item)?.eras), [era, readMarks])
+  const events = kept(eventsSlot, [keyed, searchKey, questOnly, epicOnly, epicOwners, inEra], () =>
+    filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem, inEra })
   )
   // Re-sorting is the ONLY thing a sort change costs: the filter above it is memoized on the
   // query, so switching to "last looted" never re-runs the per-keystroke work.
@@ -119,13 +134,14 @@ export function useLootRows({
 
   // The inventory-only tail is kept OUT of the default BROWSE so the Loot table stays a loot
   // table (the toolbar chip says how many are hiding) — but a SEARCH always reaches it, because a
-  // search asks whether the app knows this item at all (JOS-160, `showsInvOnly`).
+  // search asks whether the app knows this item at all (JOS-160, `showsInvOnly`). So does the era
+  // filter: "which Kunark items do I have" means the held ones too.
   const invOnlyRows = useMemo<GroupRow[]>(
     () =>
-      showsInvOnly(showInventoryOnly, match)
-        ? buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem })
+      showsInvOnly(showInventoryOnly, match) || inEra !== undefined
+        ? buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra })
         : [],
-    [showInventoryOnly, invOnlySource, questOnly, match, epicOnly, isEpicItem]
+    [showInventoryOnly, invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra]
   )
 
   const groupRows = useMemo(

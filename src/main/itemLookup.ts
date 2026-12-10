@@ -51,6 +51,9 @@ import type { HeldCounts, ItemKnowledge, ItemQuestUse, PoskyData, QuestData } fr
 import { questKey } from '../shared/poskyKey'
 import { markCatalogUses } from '../shared/questCatalogUses'
 import { boughtIngredientKeys, marksOf, type ItemMarks } from '../shared/itemKnowledge'
+import { itemEra, type ItemEra, type ItemEraSource } from '../shared/itemEra'
+import { sourceItemKey } from '../shared/itemSources'
+import { committedSources } from './committedItemSources'
 
 export { normalizeItemName, parseItemWikitext }
 // The COMMITTED wiki item database — the PRIMARY source (see the design note above). A file
@@ -219,9 +222,19 @@ export function itemMarks(names: readonly string[]): Record<string, ItemMarks> {
     const fromDb = dbKnowledge(key, normalizeItemName(name))
     if (!fromDb) continue
     const marks = marksOf(mergeLocal(fromDb, localKnowledge(name)))
-    out[name] = boughtKeys().has(key) ? { ...marks, bought: true } : marks
+    const era = eraOfRecord(name, fromDb)
+    out[name] = { ...marks, ...(boughtKeys().has(key) ? { bought: true as const } : {}), ...(era === undefined ? {} : { eras: era.eras }) }
   }
   return out
+}
+
+/** The item's expansions (shared/itemEra.ts): its page banner, else the catalog's droppers and the page's own drop list. */
+function eraOfRecord(name: string, k: Omit<ItemKnowledge, 'cached'>): ItemEra | undefined {
+  const catalog = committedSources()
+  const keys = new Set([sourceItemKey(name), ...(k.page === undefined ? [] : [sourceItemKey(k.page)])])
+  const sources: ItemEraSource[] = [...keys].flatMap((key) => catalog.get(key) ?? []).map((s) => ({ zones: s.zones, ...(s.eraTag === undefined ? {} : { eraTag: s.eraTag }) }))
+  for (const d of k.dropsFrom ?? []) sources.push({ zones: d.zone === undefined ? [] : [d.zone] })
+  return itemEra(k.eraTag, sources)
 }
 
 let BOUGHT_KEYS: Set<string> | null = null

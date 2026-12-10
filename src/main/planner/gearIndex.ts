@@ -72,9 +72,8 @@ import type { ItemUpgradeState } from '../../shared/itemUpgrade'
 // beside this file reads too, one held copy (a file read on first use, data/corpusFiles.ts); the
 // inversion is `shared/itemSources.buildSourceIndex`, the exact fold the renderer's own singleton
 // runs, so the Loot drill-down and a Gear row can never disagree about who drops what.
-import { readCorpus } from '../data/corpusFiles'
-import type { MobData } from '../../shared/types'
-import { buildSourceIndex, dropDetails, mergeItemSources, type SourceIndex } from '../../shared/itemSources'
+import { committedSources } from '../committedItemSources'
+import { dropDetails, mergeItemSources, type SourceIndex } from '../../shared/itemSources'
 import { isShieldLike } from '../../shared/planner/shield'
 import { parseSkillMods } from '../../shared/planner/skillMod'
 import { itemSupply, type SupplyContext } from '../../shared/planner/itemSupply'
@@ -473,14 +472,6 @@ function addPage(acc: Acc, entry: ItemDbEntry, deps: BuildDeps): void {
   remember(acc, entry, row)
 }
 
-/** The committed catalog's inversion, built on the first index build and kept for the process. */
-let COMMITTED_SOURCES: SourceIndex | null = null
-function committedSources(): SourceIndex {
-  // Read through `unknown`: the JSON's inferred type changes with the data (a refreshed catalog's rows infer as any[]), and this reads the same either way.
-  const mobsRaw: unknown = readCorpus('mobs')
-  COMMITTED_SOURCES ??= buildSourceIndex((mobsRaw as MobData).mobs)
-  return COMMITTED_SOURCES
-}
 
 /**
  * The committed file → the served payload. The curated layer, the spell join and the mob

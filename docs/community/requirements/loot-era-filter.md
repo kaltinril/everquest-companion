@@ -1,0 +1,11 @@
+# loot-era-filter: what was asked for
+
+Every request this feature has taken, newest at the bottom. Read it before changing the feature;
+nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19).
+
+The Loot tab's era filter and era chip: which expansion a looted (or held) item belongs to, so the
+Kunark items can be told from the classic ones. Related: loot-epic-items.md (the same toolbar).
+
+| Date | Asked by | The ask | Status |
+| --- | --- | --- | --- |
+| 2026-12-09 | the owner ("we need more filters and searches or whatever. He wants to optionally limit by era"), after a player (Null, Discord) asked for "some way to know what items are Kunark drops and what items are not", to find the Kunark items he stuffed in Equipment storage and evaluate them later | an optional era limit on what you looted and hold | built (`loot-era-filter`): an "Era" select on the Loot toolbar (All eras, then each expansion in play that opens an era: Classic, Kunark; Velious only once ticked under Preferences > Expansions; hidden while only one is in play), default All, remembered like the other Loot filters. It filters the flat ledger, the grouped table and the owned-only tail, and while it is on, the owned-only tail shows without clicking its chip (held items count, as they do for a search). Rows of a later expansion than classic carry an outlined era chip ("Kunark"; the hover names every expansion the item belongs to). THE RULE (shared/itemEra.ts): the item page's era banner when it names an expansion; a banner that names none but is out of era (FearHateRevamp, HoleVP, Unknown) leaves it unknown; else every expansion its drop sources' zones belong to by the zone table (not the log's "met" lift), the dropper's own banner for a source whose zones name none; else unknown. An item of several expansions (drops in a classic and a Kunark zone) is under each. Unknown and items the DB does not know show only under All. Measured on the owner's history 2026-12-09 (live log, .bak and archives; the Drywrought inventory dump): 2,236 distinct looted, 1,995 classic only, 151 Kunark (36 of them also classic or Velious), 20 Velious or Luclin only or with classic, 2 unknown, 68 not in the item DB; 1,159 distinct held, 867 classic only, 100 Kunark, 20 Velious or Luclin, 38 unknown, 134 not in the item DB |

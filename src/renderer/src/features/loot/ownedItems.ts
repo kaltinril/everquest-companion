@@ -66,6 +66,8 @@ export interface OwnedRowsInput {
   epicOnly?: boolean
   /** Does an epic take this item, by its name? Injected like `isQuestItem`. */
   isEpicItem?: (item: string) => boolean
+  /** The era filter as a predicate on the item name; absent keeps every era. */
+  inEra?: (item: string) => boolean
 }
 
 /**
@@ -87,11 +89,13 @@ export function buildOwnedRows({
   match,
   isQuestItem,
   epicOnly = false,
-  isEpicItem
+  isEpicItem,
+  inEra
 }: OwnedRowsInput): GroupRow[] {
   let list: readonly InventoryRow[] = source
   if (questOnly) list = list.filter((r) => isQuestItem(r.key))
   if (epicOnly && isEpicItem) list = list.filter((r) => isEpicItem(r.name))
+  if (inEra) list = list.filter((r) => inEra(r.name))
   if (match !== null) list = list.filter((r) => match(r.name.toLowerCase()))
   return list.map((r) => ({
     key: `inv:${r.key}`,

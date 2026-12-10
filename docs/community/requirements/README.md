@@ -74,6 +74,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | log-archive.md | Log archive | `preferences` |
 | loot-currencies.md | Loot tab Currencies section: the currency window, tokens, void motes; no log guess for motes | `loot` |
 | loot-epic-items.md | Loot tab epic chip (which epic takes a looted item) and the Only epic items switch | `loot` |
+| loot-era-filter.md | Loot tab era filter and era chip (Kunark items apart from classic ones) | `loot` |
 | loot-search.md | Loot search: several words as chips, Any / All (Loot tab and the Overview widget) | `loot`, `overview` |
 | loot-sort-headers.md | Sortable Loot columns | `loot` |
 | macro-editor.md | Macros tab | `macros` |
