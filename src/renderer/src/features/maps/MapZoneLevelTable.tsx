@@ -90,7 +90,9 @@ export default function MapZoneLevelTable({
   const picked = stepIndex(steps, level)
   return (
     <Box sx={{ overflow: 'auto', flexGrow: 1, minHeight: 0 }}>
-      <Table size="small" stickyHeader data-testid="zone-advice-table" sx={{ '& td, & th': { borderColor: 'divider' } }}>
+      {/* As wide as its content, not the pane (owner, 2026-12-10: "why is there such a huge empty width on the
+          zone name?"): a 100%-wide table handed the spare width to the Zone column. */}
+      <Table size="small" stickyHeader data-testid="zone-advice-table" sx={{ width: 'auto', '& td, & th': { borderColor: 'divider' } }}>
         <TableHead>
           <TableRow>
             <TableCell sx={{ ...CELL, ...STICKY, zIndex: 3 }}>Zone</TableCell>
