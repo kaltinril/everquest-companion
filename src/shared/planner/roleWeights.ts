@@ -18,6 +18,7 @@ import { gearEffectiveHp, gearEffectiveRatio } from './gearScale'
 // fold is what keeps the Gear tab's weapon filter and this policy answering the same question.
 import { WEAPON_CATEGORY_MEMBERS, weaponTypeOf } from './weaponType'
 import { isShieldLike } from './shield'
+import type { SkillMod } from './skillMod'
 
 // =================================================================================================
 // ROLE WEIGHTS — two layers: what the FOCUS values, and what the CLASS can even use
@@ -545,6 +546,23 @@ export interface RoleContext {
   /** the slot the item would be WORN in; absent is "any slot" and reads the weapon block wherever
    *  it is stated (the Gear tab's slot-free score) */
   slot?: EquipSlot
+  /** the row's skill mods (`GearRow.skillMods`), priced by `SKILL_MOD_WEIGHTS`; absent prices nothing */
+  skillMods?: readonly SkillMod[]
+}
+
+/**
+ * WHAT ONE PERCENT OF A SKILL MOD IS WORTH, by skill, lower case (owner, 2026-12-09: Pawbusting Gloves'
+ * `Skill Mod: Offense 5 %`, "make sure our app can ... recommend"). EMPTY ON PURPOSE: no measurement in
+ * this repo says what a point of Offense or Defense skill buys in Legends, and law 1 forbids a guessed
+ * number. A skill named here adds `percent * weight` to the score's garnish; every other skill adds 0.
+ */
+export const SKILL_MOD_WEIGHTS: Readonly<Record<string, number>> = {}
+
+/** The skill mods' share of a score: each mod's percent times its skill's weight, 0 for an unweighted skill. */
+export function skillModCredit(mods: readonly SkillMod[] | undefined, weights: Readonly<Record<string, number>> = SKILL_MOD_WEIGHTS): number {
+  let sum = 0
+  for (const m of mods ?? []) sum += m.percent * (weights[m.skill.toLowerCase()] ?? 0)
+  return sum
 }
 
 /**
@@ -595,7 +613,7 @@ export function roleValue(stats: GearStats, role: GearRole, ctx: RoleContext = {
 }
 
 /** What a score reads per item beside the focus: the slot it would be worn in, the haste still owned outside it. */
-export type RoleAt = Pick<RoleContext, 'slot' | 'ownedHaste'>
+export type RoleAt = Pick<RoleContext, 'slot' | 'ownedHaste' | 'skillMods'>
 
 /**
  * `roleValue` with the focus and the class gate resolved ONCE (whole-app review 2026-11-06: the
@@ -632,7 +650,8 @@ function valueOf(stats: GearStats, { weights, gate, keys }: Scorer, at: RoleAt):
   const garnish =
     statedTotal(stats, keys, weights, gate) +
     manaTotal(stats, weights, gate) +
-    derivedTotal(stats, weights)
+    derivedTotal(stats, weights) +
+    skillModCredit(at.skillMods)
   // The weapon-garnish damp (see `RoleWeights.weaponGarnish`): damage terms in full, always;
   // everything else at the focus's stated fraction when the row IS a weapon.
   const damp = ratio === undefined ? 1 : (weights.weaponGarnish ?? 1)

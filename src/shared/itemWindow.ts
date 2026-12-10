@@ -20,6 +20,7 @@ import { CLASS_CODES, codeWords, deityText, editDistance, FLAG_WORDS, isDeityLin
 export { slotOf } from './itemVocab'
 import { statValue, weaponValue, weightValue } from './itemWindowNumbers'
 export { weightValue } from './itemWindowNumbers'
+import { parseSkillMods, skillModsTitle } from './planner/skillMod'
 
 export interface ItemWindowRead {
   /** The coloured name line, a `+N` tier dropped. OCR may run words together; the caller's name wins. */
@@ -77,7 +78,7 @@ export interface ItemShotReply {
 const FLAG_RE = new RegExp(`\\b(${[...FLAG_WORDS].sort((a, b) => b.length - a.length).map((f) => f.replace(/ /g, '\\s+')).join('|')})\\b`, 'gi')
 
 /** Window label -> the wiki's key. `kind` decides the line it lands on. */
-type Kind = 'attr' | 'save' | 'ac' | 'weapon' | 'wt' | 'size' | 'value' | 'line' | 'bag' | 'effect' | 'effectInfo' | 'skip'
+type Kind = 'attr' | 'save' | 'ac' | 'weapon' | 'wt' | 'size' | 'value' | 'line' | 'bag' | 'effect' | 'effectInfo' | 'skillMod' | 'skip'
 // The window's own labels are the client's strings (eqstr_us.txt 12999-13045: `Weight:`, `End:`,
 // `Dmg Bon:`, `Rec Level:`, `Req Level:` ...). `line` kinds are written as the wiki's pages write them.
 const LABELS: readonly (readonly [string, string, Kind])[] = [
@@ -96,6 +97,9 @@ const LABELS: readonly (readonly [string, string, Kind])[] = [
   ['AC', 'AC', 'ac'],
   ['Base Dmg', 'DMG', 'weapon'], ['Bane Dmg', 'Bane DMG', 'weapon'], ['Backstab Dmg', 'BACKSTAB', 'weapon'], ['Backstab', 'BACKSTAB', 'weapon'], ['Delay', 'Atk Delay', 'weapon'],
   ['Skill', 'Skill', 'weapon'], ['Range', 'Range', 'weapon'], ['Ratio', 'Ratio', 'weapon'], ['Dmg Bon', 'Dmg Bon', 'weapon'],
+  // `Skill Mod: Offense 5 %` (owner's Pawbusting Gloves, 2026-12-09): its own label, longer than `Skill`, so the
+  // weapon's Skill line no longer swallows it ("Skill: Mod: Offense 5"). Written as the pages write it (`skillModLine`).
+  ['Skill Mod', 'Skill Mod', 'skillMod'],
   ['Weight', 'WT', 'wt'], ['Size', 'Size', 'size'], ['Value', 'Value', 'value'], ['Charges', 'Charges', 'line'],
   ['Rec Level', 'Recommended level', 'line'], ['Req Level', 'Required level', 'line'],
   // A mote or fragment of potential (window seen 2026-11-26, Fragment of Grand Potential): the item
@@ -135,6 +139,8 @@ const NOT_ITEM = /\b(Exaltation|O\w{0,2}amentation|Unmodified|Modified|Merge|Pla
 export function cleanLine(raw: string, name = false): string {
   return raw
     .replace(/\s+/g, ' ')
+    // the window spaces a percent off its number (`Skill Mod: Offense 5 %`): joined first, or the junk rule below drops it
+    .replace(/(\d) %/g, '$1%')
     // leading tokens with no two letters or digits in a row: `++`, `8`, `S—`, `|`; on the name line, no letter or digit
     .replace(name ? /^(?:[^\sA-Za-z0-9]+\s+)+/ : /^(?:(?![^\s]*[A-Za-z0-9]{2})[^\s]+\s+)+/, '')
     // a trailing lone mark, a lone lower-case letter, or any lone character after a number
@@ -229,7 +235,10 @@ export function pairsOf(raw: string): Pair[] {
     // An effect's name runs to the line's end, its cast time and cooldown aside: `Focus Effect Mana
     // Preservation lll` (the colon unread) is no MANA stat (owner, 2026-10-24: Signet Ring of Lord Everling).
     const inEffect = hits.some((h) => h.def[2] === 'effect')
-    if (def !== undefined && (!inEffect || def[2] === 'effectInfo')) hits.push({ def, from, to: (m.index ?? 0) + m[0].length })
+    // A skill mod's skill runs to its `%`: `Skill Mod: Backstab 5 %` names a skill, not a BACKSTAB number.
+    const mod = hits.find((h) => h.def[2] === 'skillMod')
+    const inSkillMod = mod !== undefined && !line.slice(mod.to, from).includes('%')
+    if (def !== undefined && !inSkillMod && (!inEffect || def[2] === 'effectInfo')) hits.push({ def, from, to: (m.index ?? 0) + m[0].length })
   }
   return hits.map((h, i) => ({
     key: h.def[1],
@@ -253,6 +262,8 @@ interface Gathered {
   lines: string[]
   /** A container's Capacity, Size Capacity, Weight Reduction. */
   bag: Map<string, string>
+  /** `Skill Mod: Offense +5%` lines, as the pages write them, under the weapon lines. */
+  skillMods: string[]
   deity?: string
   effects: string[]
   focus?: string
@@ -304,6 +315,18 @@ function effectInfo(effect: Effect | null | undefined, key: string, value: strin
 /** `Rec Level: 10` -> `Recommended level of 10.` (the pages' words); `Charges: 5` as it stands. */
 const wikiLine = (p: Pair): string => (p.key.endsWith('level') ? `${p.key} of ${p.value.replace(/\.$/, '')}.` : `${p.key}: ${p.value}`)
 
+/**
+ * The window's `Offense 5 %` as the pages write a skill mod: `Skill Mod: Offense +5%`, a cap as `(10 Max)`
+ * (planner/skillMod.ts, the reader the Gear tab uses). A value that does not read as a skill and a percent is
+ * kept as read, and the player is told.
+ */
+function skillModLine(g: Gathered, value: string): string {
+  const mods = parseSkillMods([`Skill Mod: ${value}`])
+  if (mods.length > 0) return `Skill Mod: ${skillModsTitle(mods)}`
+  g.notes.push(`Skill Mod read "${value}": check it against the window before saving.`)
+  return `Skill Mod: ${value}`
+}
+
 /** Each kind's place in the gathered lines. */
 const PLACE: Record<Kind, (g: Gathered, p: Pair, lastEffect: Effect | null) => void> = {
   attr: (g, p) => g.attrs.push(`${p.key}: ${noted(g, statValue(p.key, p.value))}`),
@@ -324,6 +347,7 @@ const PLACE: Record<Kind, (g: Gathered, p: Pair, lastEffect: Effect | null) => v
   line: (g, p) => g.lines.push(wikiLine(p)),
   bag: (g, p) => g.bag.set(p.key, p.key === 'Size Capacity' ? noted(g, snap(p.value.split(/\s+/)[0] ?? '', SIZES, 'Size Capacity')) : p.value),
   effectInfo: (_g, p, lastEffect) => effectInfo(lastEffect, p.key, p.value.replace(/\s+seconds?$/i, '')),
+  skillMod: (g, p) => g.skillMods.push(skillModLine(g, p.value)),
   effect: () => undefined,
   skip: () => undefined
 }
@@ -368,7 +392,7 @@ function gatherLine(g: Gathered, effects: Effect[], line: string): void {
 
 /** The stats region, line by line: pairs placed, effects gathered with the info lines under them. */
 function gather(lines: readonly string[]): Gathered {
-  const g: Gathered = { attrs: [], saves: [], weapon: new Map(), lines: [], bag: new Map(), effects: [], unread: [], notes: [], exalts: new Map() }
+  const g: Gathered = { attrs: [], saves: [], weapon: new Map(), lines: [], bag: new Map(), skillMods: [], effects: [], unread: [], notes: [], exalts: new Map() }
   const effects: Effect[] = []
   for (const line of lines) gatherLine(g, effects, line)
   for (const e of effects) {
@@ -455,6 +479,8 @@ function statsLines(h: Head, g: Gathered): string[] {
   if (flags.length > 0) out.push(flags.join(', '))
   if (g.slot !== undefined) out.push(`Slot: ${g.slot}`)
   out.push(...weaponLines(g.weapon))
+  // Under the slot and weapon lines, above the stats, where the pages put it (Worn Corpse Chopper, Collapsible Fishing Pole).
+  out.push(...g.skillMods)
   if (g.ac !== undefined) out.push(`AC: ${g.ac}`)
   if (g.attrs.length > 0) out.push(byAttrOrder(g.attrs).join('  '))
   if (g.saves.length > 0) out.push(g.saves.join('  '))
