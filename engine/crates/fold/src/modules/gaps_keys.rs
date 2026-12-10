@@ -14,7 +14,9 @@
 //!   * ` from Reward Chest`: the eqlog loot parser leaves the chest in the item name on a
 //!     `--You have looted X from Reward Chest.--` line, because its source capture wants a
 //!     corpse. The honest fix is in that parser (creator code); this strip is the gaps module's
-//!     own guard, keyed by the base and displayed whole only when the base is unknown.
+//!     own guard, keyed by the base and displayed whole only when the base is unknown. Since
+//!     2026-12-09 the parser names both chests (`Reward Chest`, and the Kunark raid chest's
+//!     `from Chest .`); the guard also strips ` from Chest` for names an older parse stored.
 //!   * ` (Exaltation)`: the socket suffix, keyed away like ` +N` is.
 //!
 //! AND A LOOSE FOLD, tried only when the exact key misses (owner ask, 2026-10-11): apostrophes
@@ -47,11 +49,14 @@ pub fn item_gap_key(name: &str) -> String {
     fold_quotes(&item_tier_key(item_base(name)))
 }
 
-/// The name without ` (Exaltation)` and without ` from Reward Chest` — see the module header.
+/// The name without ` (Exaltation)` and without a chest source (` from Reward Chest`, the raid
+/// chest's ` from Chest`) — see the module header. The parser now takes both chests out of the
+/// name; this guard stays for names an older parse already stored.
 fn item_base(name: &str) -> &str {
     let n = js_trim(name);
     let n = n.strip_suffix(" (Exaltation)").unwrap_or(n);
-    n.strip_suffix(" from Reward Chest").unwrap_or(n)
+    let n = n.strip_suffix(" from Reward Chest").unwrap_or(n);
+    n.strip_suffix(" from Chest").unwrap_or(n)
 }
 
 /// The spell a scroll's item name carries: `Spell: X` / `Song: X` → `X`.
@@ -293,6 +298,30 @@ impl ItemIndex {
         }
         let page = self.redirects.get(&loose_key(&item_gap_key(name)))?;
         (!same_name(&item_gap_key(name), page)).then(|| page.clone())
+    }
+}
+
+#[cfg(test)]
+mod chest_tests {
+    use super::item_gap_key;
+
+    #[test]
+    fn a_chest_left_in_an_item_name_keys_as_the_bare_item() {
+        // The Kunark raid chest (2026-12-09): an older parse stored `X from Chest`.
+        assert_eq!(
+            item_gap_key("Orb of Tishan from Chest"),
+            item_gap_key("Orb of Tishan")
+        );
+        assert_eq!(
+            item_gap_key("Shield of the Red Dragon +1 from Chest"),
+            item_gap_key("Shield of the Red Dragon +1")
+        );
+        assert_eq!(
+            item_gap_key("Ivory from Reward Chest"),
+            item_gap_key("Ivory")
+        );
+        // An item whose own name ends in a chest word is left alone.
+        assert_ne!(item_gap_key("Iron Chest"), item_gap_key("Iron"));
     }
 }
 
