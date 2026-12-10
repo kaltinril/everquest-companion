@@ -50,6 +50,7 @@
 {"pageid":34056,"title":"Firiona Vie"},
 {"pageid":34069,"title":"Ak'Anon"},
 {"pageid":34074,"title":"Grobb"},
+{"pageid":34076,"title":"Timorous Deep"},
 {"pageid":34077,"title":"Kaladim"},
 {"pageid":34078,"title":"Qeynos"},
 {"pageid":34080,"title":"Steamfont Mountains"},
@@ -758,5 +759,7 @@
 {"pageid":73591,"title":"Mote corpse rows"},
 {"pageid":73629,"title":"Jahson Ak`sot"},
 {"pageid":73632,"title":"Claw of the Spiritual Elder Quest"},
-{"pageid":73642,"title":"Patriarch Armor Quest"}
+{"pageid":73642,"title":"Patriarch Armor Quest"},
+{"pageid":73678,"title":"Manifest Elements Summon"},
+{"pageid":73685,"title":"Claw of the Savage Spirit"}
 ]

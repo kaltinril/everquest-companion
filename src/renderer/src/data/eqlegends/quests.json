@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-09T09:12:23.642Z",
+  "scrapedAt": "2026-12-10T09:13:58.070Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -1303,7 +1303,6 @@
     {
       "name": "Bard Epic Quest",
       "page": "Bard Epic Quest",
-      "eraTag": "Epics",
       "startZone": "Dreadlands",
       "giver": "Baldric Slezaf",
       "classes": [
@@ -8871,7 +8870,6 @@
     {
       "name": "Druid Epic Quest",
       "page": "Druid Epic Quest",
-      "eraTag": "Epics",
       "startZone": "Burning Woods",
       "giver": "Telin Darkforest",
       "classes": [
@@ -9543,7 +9541,7 @@
     {
       "name": "Enchanter Epic Quest",
       "page": "Enchanter Epic Quest",
-      "eraTag": "Epics",
+      "eraTag": "Kunark",
       "startZone": "Erudin",
       "giver": "Stofo Olan",
       "classes": [
@@ -23744,6 +23742,7 @@
     {
       "name": "Necromancer Skullcap Quests",
       "page": "Necromancer Skullcap Quests",
+      "eraTag": "Kunark",
       "startZone": "West Cabilis",
       "giver": "Master Xydoz and others",
       "minLevel": 4,
@@ -27696,7 +27695,6 @@
         "Silver Chained Locket",
         "Ancient Longsword",
         "Softly glowing stone",
-        "Summoned: Firefly Globe",
         "Warmly Glowing Stone",
         "Refined Ancient Sword",
         "Refined Mithril Blade",
@@ -30721,37 +30719,19 @@
       "eraTag": "Kunark",
       "startZone": "Trakanon's Teeth",
       "giver": "Emperor Ganak",
-      "minLevel": 1,
+      "minLevel": 25,
       "classes": [
         "All"
       ],
       "relatedZones": [
-        "Burning Woods",
-        "Chardok",
-        "Dreadlands",
-        "Firiona Vie",
-        "Kaesora",
         "Karnor's Castle",
-        "Lake of Ill Omen",
+        "Tomar's Terrorfields",
         "Old Sebilis",
-        "Swamp of No Hope",
-        "Timorous Deep",
-        "Warsliks Woods"
+        "Trakanon's Teeth"
       ],
       "relatedNpcs": [
-        "A Bloodgill Marauder",
-        "An Ancient Jarsath",
-        "Niblek",
-        "Pained Soul",
-        "Professor Akabao",
-        "Rotting skeleton",
-        "Slixin Klex",
-        "Ssolet Dnaas",
         "Trakanon",
-        "Verix Kyloxs Remains",
-        "Xiblin Fizzlebik",
-        "froglok forager",
-        "froglok hunter"
+        "Drusilla Sathir"
       ],
       "rewards": [
         {
@@ -30764,11 +30744,7 @@
       "requiredItems": [
         "Trakanon's Tooth",
         "Medallion of the Kunzar",
-        "Medallion of the Nathsar",
-        "Medallion of the Jarsath",
-        "Medallion of the Obulus",
-        "Medallion of the Kylong",
-        "Piece of a medallion"
+        "Medallion of the Nathsar"
       ]
     },
     {
@@ -40948,7 +40924,6 @@
     {
       "name": "Warrior Epic Quest",
       "page": "Warrior Epic Quest",
-      "eraTag": "Epics",
       "startZone": "East Freeport",
       "giver": "Kargek Redblade, Wenden Blackhammer",
       "classes": [
@@ -41908,7 +41883,7 @@
     {
       "name": "Wizard Epic Quest",
       "page": "Wizard Epic Quest",
-      "eraTag": "Epics",
+      "eraTag": "Kunark",
       "startZone": "Temple of Solusek Ro",
       "giver": "Solomen",
       "classes": [

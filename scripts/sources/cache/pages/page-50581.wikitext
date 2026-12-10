@@ -771,6 +771,24 @@ Enchanter pets all require [[Tiny Dagger|Tiny Daggers]] to summon.
 |style="text-align: center;"|[[Greater Conjuration: Water Summon|Water]]
 |style="text-align: center;"|4410
 |}
+{| class="wikitable"
+|+Manifest Elements<br>(Level 50 Primal Elemental)
+!Character Level
+!Elemental
+!Hit Points
+!Damage
+!Delay
+!Bonus Damage
+!Dual Wield
+|-
+|style="text-align: center;"|50
+|style="text-align: center;"|[[Manifest Elements|Primal Elemental]]
+|style="text-align: center;"|7178
+|style="text-align: center;"| 31
+|style="text-align: center;"| 28
+|style="text-align: center;"| +17
+|style="text-align: center;"| 70%+?
+|}
 
 ==== Reagents ====
 Magician pets all require a [[Malachite]] to summon.

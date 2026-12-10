@@ -21,6 +21,9 @@ Class epic quests were introduced shortly after the release of Kunark, modeled a
 | [[Bard Epic Quest]]
 | [[File:Item_882.png|28px|link=|alt=Singing Short Sword]] {{:Singing Short Sword}}
 |-
+| [[Beastlord Epic Quest]]
+| [[File:Item_2839.png|28px|link=|alt=Claw of the Savage Spirit]] {{:Claw of the Savage Spirit (Claw 1)}} and {{:Claw of the Savage Spirit (Claw 2)}}
+|-
 | [[Berserker Epic Quest]]
 | [[File:Item_1455.png|28px|link=|alt=Kerasian Axe of Ire]] {{:Kerasian Axe of Ire}}
 |-

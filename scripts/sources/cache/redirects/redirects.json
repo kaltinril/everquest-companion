@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T09:12:23.651Z",
+ "updatedAt": "2026-12-10T09:13:58.078Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -1822,6 +1822,10 @@
    "to": "A Kly Invoker"
   },
   {
+   "from": "A Koada'Dal Blood Doll",
+   "to": "Koada'Dal Blood Doll"
+  },
+  {
    "from": "A koalindl",
    "to": "A Koalindl"
   },
@@ -2068,6 +2072,10 @@
   {
    "from": "A man-eating plant",
    "to": "Man Eating Plant"
+  },
+  {
+   "from": "A Mandible",
+   "to": "Mandible"
   },
   {
    "from": "A mangy rat",
@@ -9556,10 +9564,6 @@
   {
    "from": "Knight of sathir",
    "to": "Knight of Sathir"
-  },
-  {
-   "from": "Koada'Dal Blood Doll",
-   "to": "A Koada'Dal Blood Doll"
   },
   {
    "from": "Koada`dal Forge",
