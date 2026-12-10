@@ -221,9 +221,12 @@ async function stepPick(page: Page): Promise<boolean> {
   // The chip says the choice is now the user's, not the app's. The drop trio's headers are
   // sortable too (2026-08-18) but they are the Drop-columns chip's, not this one's — so they, the
   // name header and the identity headers (Wish list, Slot, Classes, Owned: sortable since
-  // 2026-12-03) come off the sortable-header count before it must match the chip.
+  // 2026-12-03; Source since 2026-12-09) come off the sortable-header count before it must match the chip.
   const trio = (await countOf(page, '[data-testid="gear-sort-zone"]')) * 3
-  const identity = await countOf(page, '[data-testid="gear-sort-wish"], [data-testid="gear-sort-slot"], [data-testid="gear-sort-classes"], [data-testid="gear-sort-owned"]')
+  const identity = await countOf(
+    page,
+    '[data-testid="gear-sort-wish"], [data-testid="gear-sort-slot"], [data-testid="gear-sort-classes"], [data-testid="gear-sort-owned"], [data-testid="gear-sort-source"]'
+  )
   check(
     'the Columns chip counts what is drawn',
     (await textOf(page, COLUMNS_TOGGLE)).includes(String(after - 1 - trio - identity)),
