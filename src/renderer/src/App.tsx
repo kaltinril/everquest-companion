@@ -99,6 +99,7 @@ import { WhatsNewTeaser } from './features/whatsnew/WhatsNewTeaser'
 import { useLiveDot } from './lib/useLiveDot'
 import { relistOnFocus, showsNoLogs } from './lib/noLogs'
 import { MetInLogFeed } from './lib/useMetInLog'
+import { FindBar } from './components/FindBar'
 
 /**
  * The views the router reaches with at most ONE callback — split out of `ViewContent` purely as
@@ -633,6 +634,9 @@ export default function App(): JSX.Element {
       {/* The bottom edge: the what's-new teaser (JOS-73), a slim bar rather than a modal, which
           renders nothing most launches. See BottomStrips above. */}
       <BottomStrips prefs={prefsRouting} />
+
+      {/* Ctrl+F: find text on the page (owner, 2026-12-09). The app window only; overlays have their own root. */}
+      <FindBar />
     </Box>
   )
 }
