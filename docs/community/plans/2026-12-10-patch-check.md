@@ -15,3 +15,15 @@ Patch notes: pasted by the owner 2026-12-10 (not kept word for word here).
 | 6 | `dbstr_us.txt` +1 id 74154: the Drolvarg disguise description (notes: VP Drolvarg illusion fixes). | Not read. | None. |
 | 7 | Notes: Dragon Punch / Tail Rake tooltip by race. | The engine names the special from the log's own "You will now use ..." line (`combat/others.rs`), not the tooltip. | None. |
 | 8 | Notes: Fragment of the Void task gating, mouse look, three-digit stats on the item window, client stability, Karnor door, City of Mist keys, epic fixes (Monk, Magician, Paladin, Wizard, Berserker; Magician spellbook-room check). | Nothing in the app depends on these. | None. Wiki edits for the quest pages are the owner's (keys no longer needed in City of Mist, Karnor door unlocked). |
+
+## Quest review skipped for release 0.1.70 (owner, 2026-12-10: "don't run the quest changes ... we don't have time or tokens")
+
+The delta of 2026-12-10 (`e931f8975`) changed these quest pages; the AI quest review did not run on them
+before 0.1.70. Run it tonight or tomorrow (`quest-review` skill): it finds them by itself (`pageChanged`,
+the page's revision moved since its stored review), so nothing is lost; until then they show their rule-read version.
+
+- page 15188: Master Xydoz (Kunark era)
+- page 15202: Rogue Epic
+- page 15440: Emperor Ganak (Kunark era)
+- page 56658: Shadowknight Epic
+- page 7: the quest listing page (index, not a quest)
