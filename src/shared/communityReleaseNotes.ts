@@ -28,6 +28,110 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.69",
+    "date": "2026-12-10",
+    "title": "Where to level rebuilt, epic and era on Loot, Ctrl+F find",
+    "groups": [
+      {
+        "heading": "Where to level",
+        "items": [
+          {
+            "text": "Maps > Where to level is now one table drawn like the wiki's Recommended Levels page: zone, region, type, level range, zone experience bonus (ZEM), and a dot for every level step from 1 to 55. Your level's column is shaded; hover a row for the details."
+          },
+          {
+            "text": "Zones are ranked by how many mobs you can hunt at your level, times the zone's ZEM. You do not have to kill everything in a zone, so one good camp is enough."
+          },
+          {
+            "text": "ZEM for Kedge Keep, the Plane of Hate, Old Paineel and Mistmoore is measured from players' logs; the rest come from the wiki, or an estimate where the wiki has none."
+          },
+          {
+            "text": "Merchants, guild masters, odd outliers and raid-only bosses no longer count toward a zone's levels. Cities are never listed."
+          },
+          {
+            "text": "Classic and Kunark chips pick which expansions' zones to show."
+          },
+          {
+            "text": "Leveling has a Where to level tab that opens it."
+          }
+        ]
+      },
+      {
+        "heading": "Loot",
+        "items": [
+          {
+            "text": "An epic chip names the epic a looted item belongs to, and \"Only epic items\" lists just those."
+          },
+          {
+            "text": "An Era filter (All, Classic, Kunark) and a Kunark chip on Kunark items."
+          },
+          {
+            "text": "Raid chest loot no longer shows as \"missing\" in the Event log and Wiki Gaps."
+          }
+        ]
+      },
+      {
+        "heading": "Gear",
+        "items": [
+          {
+            "text": "Owned sits next to Wish list."
+          },
+          {
+            "text": "A Source column says how you get an item: EPIC, DROP, QUEST or CRAFTED."
+          },
+          {
+            "text": "Combat skill mods (Skill Mod: Offense +5%) show on the item window and in search."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Ctrl+F finds text on the page you are looking at."
+          },
+          {
+            "text": "Pets: Manifest Elements, the Magician epic pet (Warrior, Monk and Rogue). Its damage and delay show as unknown until measured."
+          },
+          {
+            "text": "Factions: the standing legend is one arrow, and a done race unlock opens again with a click."
+          },
+          {
+            "text": "Quests: ten class epics and four other quests were refreshed from the wiki's latest edits."
+          },
+          {
+            "text": "Quests: the Monk Epic no longer lists the Metal Pipe steps twice when The Lost Circle is also in your plan."
+          },
+          {
+            "text": "Maps: Wizard and Druid ports read as coloured tags beside the zone names."
+          },
+          {
+            "text": "Wiki Gaps writes a skill mod the way the wiki does."
+          },
+          {
+            "text": "The app asks the wiki more gently: one request a second for everything, and it backs off together when the wiki is busy."
+          },
+          {
+            "text": "Windows: the taskbar button should show the app's icon."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Skill mods do not count in gear scores yet."
+          },
+          {
+            "text": "Zones the wiki has not marked get their level dots from mob levels, which may differ in play."
+          },
+          {
+            "text": "Quest steps lean on the wiki's walkthroughs, which may differ on EQL."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.68",
     "date": "2026-12-08",
     "title": "Kunark is live, collections count as owned, quest steps you can follow",
