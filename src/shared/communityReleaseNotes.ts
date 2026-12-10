@@ -28,6 +28,43 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.70",
+    "date": "2026-12-10",
+    "title": "loot to the wiki no longer re-sends after an alias switch",
+    "groups": [
+      {
+        "heading": "Loot to the wiki",
+        "items": [
+          {
+            "text": "Switching to an alias (or back) no longer sends your whole loot and kill history to the wiki again. A report is now tied to your server and the loot line itself, not the name you logged in with."
+          },
+          {
+            "text": "Reports already sent under any of your character's names are recognized and not sent again."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Void motes: the hint now says a Void Fragment of the Beyond also lifts an item a tier and can take it from +10 to +11 (December 10 patch)."
+          },
+          {
+            "text": "Wiki data refreshed."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Reports that were sent twice before this fix stay on the wiki; this build only stops new ones."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.69",
     "date": "2026-12-10",
     "title": "Where to level rebuilt, epic and era on Loot, Ctrl+F find",
