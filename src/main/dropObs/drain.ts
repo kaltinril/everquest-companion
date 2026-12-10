@@ -37,7 +37,7 @@
 // as it was. Only accepted and duplicates count as delivered; conflicts and rejections are kept with
 // their codes. A batch refused whole (`eoz-invalid-batch`, `eoz-batch-conflict`) is kept whole.
 
-import { nextBatch, type ObsEvent, type ObservationBatch } from './events'
+import { legacyIdsOf, nextBatch, type ObsEvent, type ObservationBatch } from './events'
 import { WikiRefusal, WikiUncertain, type Account, type ObsClient, type ObsLimits, type StatusReply, type SubmitReply } from './client'
 import type { BatchStamp, KeptEvent, ObsState } from './state'
 
@@ -142,11 +142,13 @@ export function bookedIds(state: ObsState): ReadonlySet<string> {
   return ids
 }
 
-/** The events not yet booked. */
+/** The events not yet booked, under their ID or any of their legacy IDs (events.ts `legacyIdsOf`:
+ *  an ID once hashed the character's name, so a report sent before 2026-12-10 is booked under that). */
 export function readyEvents(state: ObsState, events: readonly ObsEvent[]): ObsEvent[] {
   const booked = bookedIds(state)
   const inFlight = new Set(state.inFlight?.events.map((e) => e.id) ?? [])
-  return events.filter((e) => !booked.has(e.id) && !inFlight.has(e.id))
+  const taken = (id: string): boolean => booked.has(id) || inFlight.has(id)
+  return events.filter((e) => !taken(e.id) && !legacyIdsOf(e).some(taken))
 }
 
 /** The wiki's hourly allowance: the announced `hourlyBatches` (a whole number, at least 1, as the

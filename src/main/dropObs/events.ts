@@ -17,7 +17,10 @@
 // under the raw name and would give every tier its own entry.
 //
 // IDS ARE DETERMINISTIC, so a resend after a reinstall is the same report on the wiki's side, never a
-// second one: `eqc-` (loot) or `eqck-` (kill) + the first 40 hex of sha256 over the row's own facts
+// second one. Since 2026-12-10 the ID holds the server, never the character's name: aliases stitch one
+// character's logs, and hashing the attached name made an alias switch re-send the whole history. The
+// old name-based IDs ride beside each event (`legacyIdsOf`), never sent, so what was booked under one
+// is not sent again. `eqc-` (loot) or `eqck-` (kill) + the first 40 hex of sha256 over the row's own facts
 // and its place among identical rows at the same instant (EQ stamps to the second; three bone chips
 // off one rat are three rows at one ts). A kill's key also starts with `kill`, so a kill ID can never
 // be a loot ID. The ID hashes the row only: the wiki titles and the catalog version ride beside it
@@ -91,7 +94,13 @@ export interface ObservationBatch {
 /** Who the rows belong to, and the names that are players rather than NPCs. */
 export interface EventContext {
   server: string
+  /** The name of the attached log. Not in a new ID (2026-12-10: since aliases stitch one
+   *  character's logs, a name switch re-IDed the whole history and sent it all again); kept for the
+   *  legacy IDs only (`legacyIdsOf`). */
   character: string
+  /** Every name of the character (aliases, the primary included): the names a report may have been
+   *  sent under before IDs dropped the name. Absent: `character` alone. */
+  names?: readonly string[]
   /** Lower-cased: the player's own characters and anyone else the app knows is a player. */
   players: ReadonlySet<string>
   /** Epoch ms. A row stamped past this (plus a minute) is refused by the wiki; it is left out. */
@@ -195,12 +204,13 @@ export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number):
   if (npc === null || zone === '' || item === '' || quantity === null || server === '') return null
   if (!Number.isFinite(row.ts) || row.ts <= 0 || row.ts > ctx.now + FUTURE_SLACK_MS) return null
   if ([npc, zone, item].some((s) => s.length > LIMITS.name) || server.length > LIMITS.server) return null
-  // The ID's key is the row's own facts, as it was before titles existed: a loot ID never changes.
-  const key = JSON.stringify([server, ctx.character, row.ts, item, npc, quantity, occurrence])
+  // The ID's key is the server and the row's own facts, no name: EQL allows one character per
+  // server, and an alias switch must never make the same row a new report (2026-12-10).
+  const facts = [row.ts, item, npc, quantity, occurrence]
   const tier = itemTier(item)
   const t = titlesOf(ctx)
-  return admitted({
-    id: `eqc-${sha(key).slice(0, 40)}`,
+  return withLegacy(admitted({
+    id: `eqc-${sha(JSON.stringify(['v2', server, ...facts])).slice(0, 40)}`,
     kind: 'loot',
     observedAt: new Date(row.ts).toISOString(),
     server,
@@ -217,7 +227,7 @@ export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number):
     instance: instanceOf(zoneLine),
     sourceKind: 'explicit-corpse',
     ...optional('catalogVersion', catalogVersionOf(ctx))
-  })
+  }), ctx, (name) => `eqc-${sha(JSON.stringify([server, name, ...facts])).slice(0, 40)}`)
 }
 
 /** No titles: every field left off. */
@@ -244,11 +254,10 @@ export function killEvent(row: KillRowIn, ctx: EventContext, occurrence: number)
   if (ctx.players.has(npc.toLowerCase())) return null
   if (!Number.isFinite(row.ts) || row.ts <= 0 || row.ts > ctx.now + FUTURE_SLACK_MS) return null
   if (npc.length > LIMITS.name || zone.length > LIMITS.name || server.length > LIMITS.server) return null
-  // `kill` first: a kill's key can never be a loot row's, whatever the names.
-  const key = JSON.stringify(['kill', server, ctx.character, row.ts, npc, occurrence])
+  // `kill` first: a kill's key can never be a loot row's. No name, as for loot.
   const t = titlesOf(ctx)
-  return admitted({
-    id: `${KILL_ID_PREFIX}${sha(key).slice(0, 40)}`,
+  return withLegacy(admitted({
+    id: `${KILL_ID_PREFIX}${sha(JSON.stringify(['kill-v2', server, row.ts, npc, occurrence])).slice(0, 40)}`,
     kind: 'kill',
     observedAt: new Date(row.ts).toISOString(),
     server,
@@ -260,7 +269,24 @@ export function killEvent(row: KillRowIn, ctx: EventContext, occurrence: number)
     instance: instanceOf(zoneLine),
     sourceKind: 'kill-line',
     ...optional('catalogVersion', catalogVersionOf(ctx))
-  })
+  }), ctx, (name) => `${KILL_ID_PREFIX}${sha(JSON.stringify(['kill', server, name, row.ts, npc, occurrence])).slice(0, 40)}`)
+}
+
+/** An event's IDs from before 2026-12-10, one per name of the character: the ID hashed the attached
+ *  log's name then. Held on the event under a non-enumerable symbol, never sent; `readyEvents` skips an event any of them is
+ *  booked under, so nothing delivered before the change goes again. */
+const LEGACY_IDS = Symbol.for('everquest-companion.dropObs.legacyIds')
+
+export function legacyIdsOf(event: ObsEvent): readonly string[] {
+  return ((event as unknown as Record<symbol, unknown>)[LEGACY_IDS] as readonly string[] | undefined) ?? []
+}
+
+function withLegacy<E extends ObsEvent>(event: E | null, ctx: EventContext, idFor: (name: string) => string): E | null {
+  if (event === null) return null
+  const names = new Set([ctx.character, ...(ctx.names ?? [])].filter((n) => n !== ''))
+  // A symbol, not enumerable: never in the JSON that is sent, never in a batch ID, never a key.
+  Object.defineProperty(event, LEGACY_IDS, { value: [...names].map(idFor), enumerable: false })
+  return event
 }
 
 /** Identical rows already seen, by their facts: a row's `occurrence` (its place among them). */

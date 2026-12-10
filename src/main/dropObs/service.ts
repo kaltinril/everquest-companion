@@ -177,7 +177,7 @@ async function readEvents(): Promise<ObsEvent[] | null> {
   if (snap === null || !Array.isArray(snap.state)) return null
   const rows = (snap.state as unknown[]).filter(isRow)
   const kills = await readKills()
-  const ctx = { server: ch.server, character: ch.name, players: await playerNames(), now: Date.now(), titles: titleResolver(), catalogVersion: catalogVersion() }
+  const ctx = { server: ch.server, character: ch.name, names: ch.aliases ?? [], players: await playerNames(), now: Date.now(), titles: titleResolver(), catalogVersion: catalogVersion() }
   return eventCache.events(rows, ctx, kills)
 }
 
