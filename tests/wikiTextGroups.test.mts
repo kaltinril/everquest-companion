@@ -103,17 +103,18 @@ test('bold steps are steps: the Wizard epic (every step bold) and The Lost Map (
 })
 
 test('every class epic: its checklist section, the group headings and the rows it shows', () => {
-  // [page id, checklist section titles, headings in them, rows]; measured 2026-12-08 on the committed cache
+  // [page id, checklist section titles, headings in them, rows]; measured 2026-12-08 on the committed cache (Cleric 23 and
+  // Ranger 66 rows since the 2026-12-10 delta: the wiki edited both checklists)
   const EPICS: [string, number, string, number, number][] = [
     ['Bard', 15165, 'Checklist', 8, 31],
-    ['Cleric', 15166, 'Checklist', 4, 20],
+    ['Cleric', 15166, 'Checklist', 4, 23],
     ['Druid', 15164, 'Checklist', 6, 60],
     ['Enchanter', 15167, 'Checklist', 6, 46],
     ['Magician', 15194, 'Checklist', 10, 36],
     ['Monk', 15741, 'Short Walkthrough/Checklist', 9, 26],
     ['Necromancer', 15171, 'Checklist', 6, 30],
     ['Paladin', 15195, 'Checklist', 6, 13],
-    ['Ranger', 15200, 'Highlights/Making the Hardened Mixture/Making the Runecrested Bowl/Making Swiftwind/Making Refined Mithril Blade/Making Earthcaller', 4, 70],
+    ['Ranger', 15200, 'Highlights/Making the Hardened Mixture/Making the Runecrested Bowl/Making Swiftwind/Making Refined Mithril Blade/Making Earthcaller', 4, 66],
     ['Rogue', 15202, 'High-level Checklist', 7, 25],
     ['Shadow Knight', 56658, 'Checklist', 5, 34],
     ['Shaman', 15208, 'Checklist', 0, 21],

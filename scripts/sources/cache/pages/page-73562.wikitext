@@ -635,6 +635,10 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Speak to the spawned spirit to obtain the [[Tiny Gem]].
   ** This is a quest-triggered item, not a normal mob drop.
 
+* '''Beastlord —  | Starting encounter'''
+  ** speak to Captain Necin, he should offer to take you to a camp. Follow his dialogue and say “ready to go“. He will then walk off to one of the 10 camps. Follow him. Upon arrival say “ready to fight” then kill all of the mobs at the camp. You may get a named to spawn (Bloodguard Kavgisin my case). If you do, kill it and you may get Copper Medal of War.
+
+
 {{End}}
 
 === Firiona Vie ===

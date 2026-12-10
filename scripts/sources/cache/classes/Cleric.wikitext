@@ -3554,7 +3554,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Heals
 |targ=Group
 |mana=1100
-|effects=1: Increase Hitpoints by 7,500
+|effects=1: Increase Hitpoints by 2,500
 |duration=Instant
 |school=Alteration
 |location=

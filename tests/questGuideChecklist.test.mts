@@ -62,7 +62,8 @@ test('The Torrid Corruptor: 29 of 34 lines tied, by their own words, the gates a
 
 test('Magician Epic Quest: every one of its 36 lines tied; the torn-page line stands for its four pages', () => {
   const rate = questGuideMatchRate(MAGE.blocks, MAGE.graph.nodes)
-  assert.deepEqual(rate, { tied: 36, lines: 36, byRule: { line: 32, faction: 0, kill: 0, give: 0, item: 4 } })
+  // 31 by line, 5 by item since the 2026-12-10 delta (the page's revision 202462 and its new reviewed steps); every line still ties
+  assert.deepEqual(rate, { tied: 36, lines: 36, byRule: { line: 31, faction: 0, kill: 0, give: 0, item: 5 } })
   const t = ties(MAGE.blocks, MAGE.graph)
   const pages = t.find(([w]) => w.startsWith('Kill A Magician and A Goblin'))
   assert.deepEqual(pages?.[1].split(',').sort(), ['i:torn page of mastery earth', 'i:torn page of mastery fire', 'i:torn page of mastery water', 'i:torn page of mastery wind'])

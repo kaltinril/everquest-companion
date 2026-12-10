@@ -1,8 +1,8 @@
 {
-  "scrapedAt": "2026-12-09T09:12:23.642Z",
+  "scrapedAt": "2026-12-10T09:13:58.070Z",
   "schema": 3,
-  "count": 2025,
-  "withEffects": 2020,
+  "count": 2029,
+  "withEffects": 2024,
   "spells": [
     {
       "name": "Aanya's Animation",
@@ -672,6 +672,7 @@
     },
     {
       "name": "Air Elemental Attack",
+      "eraTag": "Classic",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 0,
@@ -1875,6 +1876,24 @@
       "effects": [
         "Increase AGI by 3 (L1) to 25 (L12)",
         "Increase Fire Resist by 3 (L1) to 25 (L12)"
+      ]
+    },
+    {
+      "name": "Aura of Elemental Mastery",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 0,
+      "targetType": "Single",
+      "spellType": "Beneficial",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnOther": "Someone begins to radiate with an aura of Elemental Mastery.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Increase Damage Shield by 2 (L1) to 56 (L55)",
+        "Increase Fire Resist by 5"
       ]
     },
     {
@@ -11793,6 +11812,43 @@
       "effects": [
         "Decrease Hitpoints by 250",
         "Decrease Hitpoints by 70 per tick"
+      ]
+    },
+    {
+      "name": "Elemental Mastery Blast",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 6000,
+      "targetType": "Single",
+      "spellType": "Direct Damage",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "You are slashed by shards of elemental power.",
+      "msgCastOnOther": "Someone is slashed by shards of elemental power.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Decrease Hitpoints by 155 (L55)"
+      ]
+    },
+    {
+      "name": "Elemental Mastery Strike",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 12000,
+      "targetType": "Single",
+      "spellType": "Stun",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "You are stunned by a gust of pure elemental magic.",
+      "msgCastOnOther": "Someone is stunned a gust of pure elemental magic.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Stun for 3.00s",
+        "Decrease Hitpoints by 90 (L55)"
       ]
     },
     {
@@ -26303,16 +26359,20 @@
       "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
-      "castTimeMs": 0,
+      "castTimeMs": 8000,
       "recastMs": 0,
       "targetType": "Self",
       "spellType": "Pet",
-      "classes": "This spell is cast by NPCs only.",
+      "classes": "* Magician - Level 50",
+      "msgCastOnYou": "By your will the elements begin to take shape.",
       "illusion": false,
-      "mana": 0,
+      "mana": 500,
       "effects": [
         "Summon Pet: SumMageMultiElement"
-      ]
+      ],
+      "obtain": {
+        "quest": true
+      }
     },
     {
       "name": "Manticore Poison",
@@ -33223,7 +33283,7 @@
     },
     {
       "name": "Ring of the Combines",
-      "eraTag": "Velious",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 7000,
@@ -33242,6 +33302,10 @@
           {
             "zone": "Greater Faydark",
             "vendor": "Srendon Gladetender"
+          },
+          {
+            "zone": "Cabilis",
+            "vendor": "Scribe Traxiss"
           }
         ]
       }
@@ -34835,6 +34899,27 @@
       "effects": [
         "Decrease Melee Haste by 40%",
         "Increase Disease Counter by 12"
+      ]
+    },
+    {
+      "name": "Sha's Vengeance",
+      "eraTag": "Kunark",
+      "durationText": "120 minutes",
+      "durationMs": 7200000,
+      "castTimeMs": 0,
+      "recastMs": 0,
+      "targetType": "Single",
+      "spellType": "Slow",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "You are wracked by the vengeance of Sha.",
+      "msgCastOnOther": "Someone is wracked by the vengeance of Sha.",
+      "msgWearsOff": "The pain subsides.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Slows Attack Speed by 55% (L55)",
+        "Increase Disease Counters by 9",
+        "Reduces Hit Points by -23 per tick"
       ]
     },
     {
@@ -37705,10 +37790,9 @@
       "illusion": false,
       "mana": 0,
       "effects": [
-        "Increase Attack Speed by 66%",
+        "Increase Attack Speed by 75% (L55)",
         "Increase AGI by 40",
-        "Decrease Stamina Loss by 3",
-        "Increase AC by 12"
+        "Increase AC by 10"
       ],
       "otherNames": [
         "SOS"
@@ -43529,7 +43613,7 @@
     },
     {
       "name": "Translocate: Combine",
-      "eraTag": "Velious",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 10000,
@@ -43548,6 +43632,10 @@
           {
             "zone": "Temple of Solusek Ro",
             "vendor": "Terblyn Zelbus"
+          },
+          {
+            "zone": "Cabilis",
+            "vendor": "Scribe Traxiss"
           }
         ]
       }
@@ -46823,7 +46911,7 @@
       "illusion": false,
       "mana": 1100,
       "effects": [
-        "Increase Hitpoints by 10000"
+        "Increase Hitpoints by 2500"
       ],
       "obtain": {
         "drop": true

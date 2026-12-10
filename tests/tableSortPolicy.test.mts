@@ -30,7 +30,8 @@ const SORTABLE_HEADS: Readonly<Record<string, string>> = {
 /** Tables left unsorted on purpose, each with its reason. */
 const EXEMPT: Readonly<Record<string, string>> = {
   'features/macros/GameFileSend.tsx': 'the Send confirmation: a headerless list of the buttons a send changes, in page and button order',
-  'features/gaps/WindowCompare.tsx': 'the <> Compare dialog: the few fields that differ, wiki against game, in the order the item window lists them'
+  'features/gaps/WindowCompare.tsx': 'the <> Compare dialog: the few fields that differ, wiki against game, in the order the item window lists them',
+  'features/maps/MapZoneLevelTable.tsx': 'Where to level: the order IS the ranking (fit at your level x ZEM, owner 2026-12-09), drawn like the wiki page; re-sorting by a column would hide the answer'
 }
 
 function tsxFiles(dir: string): string[] {

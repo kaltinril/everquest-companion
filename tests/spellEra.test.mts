@@ -66,8 +66,8 @@ const combo = (...resolved: ClassAbbr[]): ComboClasses => ({ resolved, candidate
 test('the spells table is the same fetch as the pages and mobs beside it', () => {
   // One file, one `eraRevision` — the citation the item corpus already stands on. A spells table
   // fetched at a different revision of `Template:PageEra` would be a second opinion.
-  // 202116 since the 2026-12-09 delta re-fetched the whole sidecar after the wiki's Kunark switch (156232 before)
-  assert.equal(SIDECAR.eraRevision, 202116)
+  // 202481 since the 2026-12-10 delta (202116 on 2026-12-09, 156232 before the wiki's Kunark switch)
+  assert.equal(SIDECAR.eraRevision, 202481)
   const size = Object.keys(SIDECAR.spells).length
   assertCorpusFloor(size, 2104, 'spell pages with a verdict')
   // Every value is a BOOLEAN. The mobs table's shape, for the mobs table's reason: only the OUT
@@ -84,7 +84,9 @@ test('the spells table is the same fetch as the pages and mobs beside it', () =>
 })
 
 test('the ticket sanity rows: Sloths Healing out, Snails Healing in', () => {
-  assert.equal(verdict('Sloths Healing'), true)
+  // Sloths Healing is Kunark content: since the 2026-12-10 delta the wiki itself files it in era
+  // (151 spells moved in with the Kunark launch), so its boolean now reads false like its siblings.
+  assert.equal(verdict('Sloths Healing'), false)
   assert.equal(verdict('Snails Healing'), false)
   // Its third sibling too — the three shaman heal-over-times differ ONLY in era, which is why the
   // report was about the panel rather than about one page.

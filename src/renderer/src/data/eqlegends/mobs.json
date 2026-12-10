@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-09T09:12:23.642Z",
+  "scrapedAt": "2026-12-10T09:13:58.070Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -16619,7 +16619,8 @@
         "Treatise on the Triumvirate Arte",
         "Treatise on the Unyielding Arte"
       ],
-      "image": "npc_a_forbidden_scribe.png"
+      "image": "npc_a_forbidden_scribe.png",
+      "class": "Merchant"
     },
     {
       "page": "A Forest Giant",
@@ -27271,7 +27272,7 @@
       "name": "A goblin hunter",
       "level": "8-10",
       "zones": [
-        "Lake of Ill Omen"
+        "Lake of Ill Omen - near Cabilis"
       ],
       "drops": [
         "Goblin Hunter Javelin"
@@ -27285,8 +27286,7 @@
       "image": "npc_a_goblin_hunter.png",
       "relatedQuests": [
         "Warrior Pike Quests"
-      ],
-      "noImage": true
+      ]
     },
     {
       "page": "A goblin interrogator",
@@ -29262,21 +29262,21 @@
         "Goblins of Cleaving Tooth",
         "Goblins of Mountain Death",
         "Legion of Cabilis",
-        "Inhabitants of Firiona Vie"
+        "Foreign Quarter Inhabitants"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "10",
-        "10"
+        "-1",
+        "-1",
+        "5",
+        "5"
       ],
       "image": "npc_a_goblin_watcher.png",
       "relatedQuests": [
         "Cures",
         "Goblin Raiders",
-        "Watcher Torches"
+        "Watcher Torches",
+        "Patriarch Armor Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -30479,7 +30479,8 @@
         }
       ],
       "outOfEra": true,
-      "image": "npc_a_greater_spirit.png"
+      "image": "npc_a_greater_spirit.png",
+      "class": "Warrior"
     },
     {
       "page": "A greater zombie",
@@ -47659,6 +47660,7 @@
     },
     {
       "page": "A rogue shaman",
+      "eraTag": "Kunark",
       "name": "a rogue shaman",
       "level": "8-9",
       "zones": [
@@ -47666,7 +47668,7 @@
         "Warslik's Woods"
       ],
       "drops": [
-        "A Mandible",
+        "Mandible",
         "Jawless Skull"
       ],
       "loc": [
@@ -47679,6 +47681,7 @@
           "ew": -3420
         }
       ],
+      "outOfEra": true,
       "factions": [
         "The Forsaken",
         "Brood of Kotiz"
@@ -47687,11 +47690,11 @@
         "-",
         "+"
       ],
-      "image": "id4448.png",
+      "image": "npc_a_rogue_shaman.png",
       "relatedQuests": [
-        "Shaman Skull Quests"
+        "Shaman Skull Quests",
+        "Claw of the Spiritual Elder Quest"
       ],
-      "noImage": true,
       "class": "Shaman"
     },
     {
@@ -47934,6 +47937,21 @@
         "Lock of Zombie Hair"
       ],
       "image": "npc_a_rotting_citizen.png",
+      "class": "Warrior"
+    },
+    {
+      "page": "A rotting flesh hunter",
+      "eraTag": "Kunark",
+      "name": "a rotting flesh hunter",
+      "level": "16",
+      "zones": [
+        "Field of Bone"
+      ],
+      "drops": [
+        "Zombie Flesh"
+      ],
+      "outOfEra": true,
+      "image": "npc_a_rotting_flesh_hunter.png",
       "class": "Warrior"
     },
     {
@@ -49590,9 +49608,7 @@
         "-30",
         "10"
       ],
-      "image": "a_sarnak_broodling.png",
-      "noImage": true,
-      "class": "Warrior"
+      "image": "a_sarnak_broodling.png"
     },
     {
       "page": "A sarnak caedosaur",
@@ -51218,29 +51234,18 @@
       ],
       "drops": [
         "Scaled Prowler Cloak",
-        "Scaled Prowler Belt"
-      ],
-      "loc": [
-        {
-          "ns": 1287,
-          "ew": 3407,
-          "pct": 5
-        },
-        {
-          "ns": 1272,
-          "ew": 3304
-        }
+        "Scaled Prowler Belt",
+        "Loose Scale"
       ],
       "placeholders": [
         "a scaled wolf",
         "a scaled wolf hunter"
       ],
       "outOfEra": true,
+      "image": "ScaledProwlerXebekil_Side.png",
       "otherNames": [
         "Scaled Prowler"
       ],
-      "image": "ScaledProwlerXebekil_Side.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -55921,7 +55926,8 @@
       "relatedQuests": [
         "Mirgon Dower's Head"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "A skeletal excavator",
@@ -70509,7 +70515,6 @@
         "Druid Epic Quest",
         "Ranger Epic Quest"
       ],
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -77904,24 +77909,24 @@
         "Iksar Bandit Mask"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Iksar bandit"
-      ],
       "factions": [
         "The Forsaken",
         "Brood of Kotiz",
         "Legion of Cabilis"
       ],
       "factionAmounts": [
-        "-30",
-        "1",
-        "1"
+        "-1",
+        "5",
+        "5"
       ],
       "image": "npc_an_iksar_bandit.png",
       "relatedQuests": [
-        "Monk Shackle Quests"
+        "Monk Shackle Quests",
+        "Claw of the Spiritual Elder Quest"
       ],
-      "noImage": true,
+      "otherNames": [
+        "Iksar bandit"
+      ],
       "class": "Rogue"
     },
     {
@@ -77969,22 +77974,6 @@
         "Warslik's Woods",
         "Swamp of No Hope"
       ],
-      "drops": [
-        "Iksar Targ Shield",
-        "Tarnished Fer`Esh",
-        "Tarnished Sheer Blade",
-        "Golden Earring",
-        "Silver Earring",
-        "Carnelian",
-        "Star Rose Quartz",
-        "Onyx",
-        "Silver Ring",
-        "Bloodstone Ring",
-        "Rusty Shan`Tok",
-        "Tarnished Shan`Tok",
-        "Rusty Fer`Esh",
-        "Rusty Sheer Blade"
-      ],
       "outOfEra": true,
       "factions": [
         "The Forsaken",
@@ -77993,11 +77982,10 @@
       ],
       "factionAmounts": [
         "-1",
-        "1",
-        "1"
+        "5",
+        "5"
       ],
-      "image": "An iksar brigand.png",
-      "noImage": true,
+      "image": "npc_an_iksar_brigand.png",
       "class": "Warrior"
     },
     {
@@ -78225,14 +78213,13 @@
       ],
       "factionAmounts": [
         "-1",
-        "1",
-        "1"
+        "5",
+        "5"
       ],
       "image": "npc_an_iksar_marauder.png",
       "relatedQuests": [
         "Marauder Armor"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -78597,7 +78584,8 @@
       "image": "npc_an_iksar_trustee.png",
       "commonDrops": [
         "Tribal War Mask"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "An imp familiar",
@@ -85046,8 +85034,8 @@
       ],
       "loc": [
         {
-          "ns": -1913,
-          "ew": -952,
+          "ns": -806,
+          "ew": -542,
           "pct": 100
         }
       ],
@@ -85055,9 +85043,7 @@
       "image": "npc_astral_projection_loio.png",
       "relatedQuests": [
         "Monk Epic Quest"
-      ],
-      "noImage": true,
-      "class": "Monk"
+      ]
     },
     {
       "page": "Astral Projection (Overthere)",
@@ -85171,9 +85157,7 @@
       "relatedQuests": [
         "Entalon's Quest",
         "Shaman Skull Quests"
-      ],
-      "noImage": true,
-      "class": "Shaman"
+      ]
     },
     {
       "page": "Atpaev",
@@ -100056,6 +100040,13 @@
       "drops": [
         "Tears of Erollisi"
       ],
+      "loc": [
+        {
+          "ns": 164,
+          "ew": -43,
+          "z": 34
+        }
+      ],
       "outOfEra": true,
       "factions": [
         "Venril Sathir"
@@ -100068,7 +100059,8 @@
         "Magician Epic Quest",
         "Protect the Shipyard"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "Captain Shralok",
@@ -120983,8 +120975,8 @@
       ],
       "loc": [
         {
-          "ns": 411,
-          "ew": -4023
+          "ns": -265,
+          "ew": -1777
         }
       ],
       "outOfEra": true,
@@ -120998,7 +120990,6 @@
       "relatedQuests": [
         "Key to Charasis Quest"
       ],
-      "noImage": true,
       "class": "Necromancer"
     },
     {
@@ -123263,7 +123254,12 @@
       "outOfEra": true,
       "image": "npc_elder_patriarch_Ixthal.png",
       "relatedQuests": [
-        "Claw of the Spiritual Elder Quest"
+        "Claw of the Spiritual Elder Quest",
+        "Trooper Mozo",
+        "cracked femur",
+        "creeper cabbage",
+        "lichenclover",
+        "claw of the cub"
       ],
       "class": "Beastlord"
     },
@@ -130149,7 +130145,8 @@
       "otherNames": [
         "Foreman Mirt'akk"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "Foreman Rixact",
@@ -133333,7 +133330,8 @@
         }
       ],
       "outOfEra": true,
-      "image": "npc_froham_the_forgotten.png"
+      "image": "npc_froham_the_forgotten.png",
+      "class": "Warrior"
     },
     {
       "page": "Froon",
@@ -140219,7 +140217,6 @@
         "White Dragonscale Cloak Quest"
       ],
       "raidTarget": true,
-      "noImage": true,
       "class": "Cleric",
       "raidZones": [
         "Dreadlands"
@@ -173800,7 +173797,6 @@
     },
     {
       "page": "Jinalis Andir",
-      "eraTag": "Epics",
       "name": "Jinalis Andir",
       "level": "61",
       "zones": [
@@ -173813,7 +173809,6 @@
           "pct": 50
         }
       ],
-      "outOfEra": true,
       "factions": [
         "Craftkeepers",
         "High Council of Erudin",
@@ -176153,7 +176148,8 @@
       "image": "npc_kalameky_darkfoam.png",
       "relatedQuests": [
         "Taskmaster Earring - Dwarf Female"
-      ]
+      ],
+      "class": "Merchant"
     },
     {
       "page": "Kalamin Norkhitter",
@@ -189733,7 +189729,7 @@
       "page": "Lhranc",
       "eraTag": "EpicQuests",
       "name": "Lhranc",
-      "level": "60",
+      "level": "70 *triggered form/60",
       "zones": [
         "City of Mist"
       ],
@@ -198900,7 +198896,7 @@
       "page": "Master Xydoz",
       "eraTag": "Kunark",
       "name": "Master Xydoz",
-      "level": "61",
+      "level": "70",
       "zones": [
         "West Cabilis"
       ],
@@ -198915,9 +198911,7 @@
       "relatedQuests": [
         "Necromancer Skullcap Quests",
         "Trooper Scale Armor Quests"
-      ],
-      "noImage": true,
-      "class": "GM Necromancer"
+      ]
     },
     {
       "page": "Master Yael",
@@ -206431,7 +206425,8 @@
       "otherNames": [
         "Fungus king"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Paladin"
     },
     {
       "page": "Myconid Warrior",
@@ -208767,7 +208762,6 @@
     },
     {
       "page": "Nezekezena",
-      "eraTag": "Epics",
       "name": "Nezekezena",
       "level": "51",
       "zones": [
@@ -208784,7 +208778,6 @@
           "ew": -3772
         }
       ],
-      "outOfEra": true,
       "factions": [
         "Minions of Scale",
         "Ring of Scale"
@@ -216990,7 +216983,6 @@
     },
     {
       "page": "Phurzikon",
-      "eraTag": "EpicQuests",
       "name": "Phurzikon",
       "level": "47",
       "zones": [
@@ -217008,7 +217000,6 @@
           "ew": -3781
         }
       ],
-      "outOfEra": true,
       "factions": [
         "Minions of Scale",
         "Ring of Scale"
@@ -217651,7 +217642,8 @@
       ],
       "outOfEra": true,
       "image": "?",
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "Plagus Ladeson",
@@ -230547,6 +230539,31 @@
       "class": "Merchant"
     },
     {
+      "page": "Scribe Traxiss",
+      "eraTag": "Kunark",
+      "name": "Scribe Traxiss",
+      "level": "50",
+      "zones": [
+        "Cabilis"
+      ],
+      "loc": [
+        {
+          "ns": -105,
+          "ew": 490
+        }
+      ],
+      "outOfEra": true,
+      "merchant": true,
+      "factions": [
+        "Brood of Kotiz"
+      ],
+      "factionAmounts": [
+        "-"
+      ],
+      "image": "npc_scribe_traxiss.png",
+      "class": "Merchant"
+    },
+    {
       "page": "Scribe Vordangl",
       "eraTag": "Classic",
       "name": "Scribe Vordangl",
@@ -238791,7 +238808,6 @@
         "Warrior Epic Quest"
       ],
       "raidTarget": true,
-      "noImage": true,
       "class": "Shaman",
       "raidZones": [
         "Emerald Jungle"
@@ -243386,7 +243402,8 @@
         "Opal",
         "Pearl",
         "Peridot",
-        "Topaz"
+        "Topaz",
+        "Skeletal Leg"
       ],
       "image": "npc_skeleton_infantry.png",
       "noImage": true,
@@ -246393,7 +246410,8 @@
         "10"
       ],
       "image": "npc_spectral_duke.jpg",
-      "noImage": true
+      "noImage": true,
+      "class": "Shadow Knight"
     },
     {
       "page": "Spectral footman",
@@ -251200,7 +251218,6 @@
         "Warrior Epic Quest"
       ],
       "raidTarget": true,
-      "noImage": true,
       "class": "Warrior",
       "raidZones": [
         "Skyfire Mountains"
@@ -257650,6 +257667,13 @@
       "level": "61",
       "zones": [
         "The Overthere"
+      ],
+      "loc": [
+        {
+          "ns": 885,
+          "ew": -135,
+          "z": -206
+        }
       ],
       "outOfEra": true,
       "image": "npc_tiblner_milnik.png",
@@ -280824,6 +280848,25 @@
       ],
       "noImage": true,
       "class": "Druid"
+    },
+    {
+      "page": "Wurm",
+      "eraTag": "Kunark",
+      "name": "Wurm",
+      "level": "40",
+      "zones": [
+        "The Burning Woods"
+      ],
+      "loc": [
+        {
+          "ns": 1920.69,
+          "ew": -2682.19,
+          "z": -356.64
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true
     },
     {
       "page": "Wyle Bimlin",

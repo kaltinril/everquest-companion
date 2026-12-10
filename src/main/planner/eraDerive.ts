@@ -572,8 +572,14 @@ function pageEdges(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDerivati
     // THE RUNTIME LIFT (2026-12-08): `outOfEra` is the wiki's answer at ITS era (classic). A page whose
     // banner names an expansion that has since opened (`{{Kunark Era}}` after launch, unless unticked)
     // no longer walls anything, and its token is then a claim of being in era, like an `in` badge.
-    const lifted = target.outOfEra && tag !== undefined && eraBadge(tag) === 'out' && !eraBadgeOverrides(tag, currentEra())
-    if (target.outOfEra && !lifted) {
+    // The lift reads the BANNER, not the wiki's boolean (2026-12-10): once the wiki itself moved its
+    // Epics pages in era (`outOfEra` false, banner still `Epics`), the old `target.outOfEra &&` guard
+    // left those pages with no edge at all, so the cultural armour lost its era verdict.
+    // The same banner still walls the page while its expansion is NOT open (a classic-era view), whatever
+    // the wiki's boolean, which now answers at the wiki's own (Kunark) era.
+    const banner = tag !== undefined && eraBadge(tag) === 'out'
+    const lifted = banner && !eraBadgeOverrides(tag, currentEra())
+    if ((target.outOfEra || banner) && !lifted) {
       edges.push({ basis: 'page', verdict: 'out-of-era', target: title, detail: tag ?? 'out of era' })
     } else if (tag !== undefined && (lifted || eraBadge(tag) === 'in')) {
       edges.push({ basis: 'page', verdict: 'in-era', target: title, detail: tag })

@@ -401,7 +401,8 @@ test('JOS-258 R8c: the roster gate is INVERTED against the charm one, and on pur
   // The castable gate stays ON: no player prints a cast line for an NPC-only spell.
   assert.deepEqual(
     names('summonPet', { castableOnly: false, targetOnly: false }).filter((n) => !names('summonPet', { targetOnly: false }).includes(n)),
-    ['Manifest Elements', 'Mistwalker', 'Summon Golin']
+    // Manifest Elements left 2026-12-10: its wiki page no longer says NPC-only (a Magician casts it at 50)
+    ['Mistwalker', 'Summon Golin']
   )
 })
 

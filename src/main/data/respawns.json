@@ -1,6 +1,6 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-12-09",
+ "scrapedAt": "2026-12-10",
  "rows": [
   {
    "key": "a alchemist`s acolyte",
@@ -3169,6 +3169,11 @@
    "page": "Wuoshi",
    "text": "7 days -/+ 8 hours",
    "seconds": 604800
+  },
+  {
+   "key": "wurm",
+   "page": "Wurm",
+   "text": "?"
   },
   {
    "key": "xalgoz",
