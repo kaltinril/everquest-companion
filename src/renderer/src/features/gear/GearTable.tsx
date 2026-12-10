@@ -11,7 +11,7 @@
 //
 // A ROW'S KEY IS `row.key` — `itemKey(name)`, the corpus join key every other index in this app
 // uses (loot, ownership, donors). That is deliberate and load-bearing beyond React, and phase 4
-// (JOS-285) is what it was for: the OWNED column appends after `visibleColumns`' numerics and its
+// (JOS-285) is what it was for: the OWNED column sits beside Wish list (owner, 2026-12-09) and its
 // cell is one `Map.get(row.key)` — no name matching, no normalising, nothing per row but a lookup.
 // The words in that cell are all decided in `gearOwnership.ts`, which is pure and node-tested; the
 // only judgement made HERE is that no witness at all means no column, because a blank ownership
@@ -385,6 +385,12 @@ const GearLine = memo(function GearLine({
       <TableCell sx={{ px: 0.5 }}>
         {wish !== undefined && <WishButton row={row} wished={wished} onToggleWish={wish} />}
       </TableCell>
+      {/* Owned beside Wish list (owner, 2026-12-09); the header order is gearColumnIds'. */}
+      {owned !== null && (
+        <TableCell data-testid="gear-cell-owned" title={ownedCellTitle(owned)}>
+          {ownedCellText(owned)}
+        </TableCell>
+      )}
       <TableCell title={row.slots.join(' ')}>{row.slots.join(' ')}</TableCell>
       <TableCell title={row.classes.join(' ')}>{classesCellText(row.classes)}</TableCell>
       {showDrops && (
@@ -408,11 +414,6 @@ const GearLine = memo(function GearLine({
           {gearCellText(row, c.key, derived)}
         </TableCell>
       ))}
-      {owned !== null && (
-        <TableCell data-testid="gear-cell-owned" title={ownedCellTitle(owned)}>
-          {ownedCellText(owned)}
-        </TableCell>
-      )}
     </TableRow>
   )
   // THE CARDS HANG OFF THE WHOLE ROW (JOS-338), which is what the owner asked for — you point at a

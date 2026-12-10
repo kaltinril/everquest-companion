@@ -354,7 +354,7 @@ test('with the drop trio OFF the numeric columns get its share back - and nine f
 
 test('gearColumnIds is the roster in draw order, and the trio and Owned come and go as one each', () => {
   const two = columnsFor(['STR', 'CHA'], DEFAULT_GEAR_SORT)
-  assert.deepEqual(gearColumnIds(two, true, true), ['name', 'wish', 'slot', 'classes', 'zone', 'zoneLevel', 'mob', 'STR', 'CHA', 'owned'])
+  assert.deepEqual(gearColumnIds(two, true, true), ['name', 'wish', 'owned', 'slot', 'classes', 'zone', 'zoneLevel', 'mob', 'STR', 'CHA'])
   assert.deepEqual(gearColumnIds(two, false, false), ['name', 'wish', 'slot', 'classes', 'STR', 'CHA'])
   assert.deepEqual(gearColumnIds([], true, false), ['name', 'wish', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
   // Every id is unique, so a width map and a `data-col` handle name exactly one column.
