@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "Kirak Vil is written as 56th level in the checklist and as a level 55 guard in the story. Joshua: the checklist puts him in the bakery at -245, -710; the story says post-revamp he is near the sewer entrance at -250, -700. The Elia the Pure line does not name the item she is given; the story says the Tainted Darksteel Shield. The story calls the Fiery Avenger recommended before starting; the final turn-in needs it, so it is listed as a prerequisite.",
+  "note": "The Fiery Avenger is a separate quest; SoulFire and Ghoulbane appear only inside that one checklist line, with no steps of their own. The peasant woman's spot is -190, -725 on the checklist but -200, -730 in the story. Joshua is in the back of the bakery at -245, -710 on the checklist, but the story puts him near the sewer entrance at -250, -700 (post-revamp). Kirak Vil is 56th level on the checklist and a level 55 guard in the story.",
   "override": {
     "handIns": [
       {
@@ -16,10 +16,10 @@
         "item": "Pure Crystal"
       },
       {
-        "item": "Bucket of Water"
+        "item": "Tainted Darksteel Sword"
       },
       {
-        "item": "Tainted Darksteel Sword"
+        "item": "Bucket of Water"
       },
       {
         "item": "Bucket of Pure Water"
@@ -54,7 +54,7 @@
       {
         "id": "b457d1ec",
         "kind": "other",
-        "note": "includes the quest for SoulFire and camping (or questing) Ghoulbane",
+        "note": "which includes the quest for SoulFire and camping (or questing) Ghoulbane",
         "order": 0,
         "part": "Fiery Avenger",
         "text": "Complete quest for The Fiery Avenger, which includes the quest for SoulFire and camping (or questing) Ghoulbane"
@@ -73,27 +73,27 @@
         "zone": "Plane of Hate"
       },
       {
-        "id": "85b0bacd",
+        "id": "7bab8911",
         "kind": "talk",
         "npc": "Jark",
         "order": 2,
         "part": "Gleaming Crested Breastplate",
         "say": "I will get your dinner",
-        "text": "Find Jark in North Kaladim and tell him you will get his dinner",
+        "text": "Find Jark in North Kaladim and tell him I will get your dinner",
         "zone": "North Kaladim"
       },
       {
-        "id": "4c7521f9",
+        "id": "5ab125af",
         "kind": "talk",
-        "note": "She is spawned by talking to Jark.",
+        "note": "she spawns in the temple area after you talk to Jark",
         "npc": "Nella Stonebraids",
         "order": 3,
         "part": "Gleaming Crested Breastplate",
         "receives": [
           "Cold Plate of Beef and Bread"
         ],
-        "say": "Do you have Jark's dinner?",
-        "text": "Ask Nella Stonebraids for Jark's dinner",
+        "say": "Do you have Jark's Dinner?",
+        "text": "Tell Nella Stonebraids do you have Jark's dinner",
         "zone": "North Kaladim"
       },
       {
@@ -110,7 +110,8 @@
         "receives": [
           "Pure Crystal"
         ],
-        "text": "Give Cold Plate of Beef and Bread to Jark Receive: Pure Crystal."
+        "text": "Give Cold Plate of Beef and Bread to Jark Receive: Pure Crystal.",
+        "zone": "North Kaladim"
       },
       {
         "gives": [
@@ -135,7 +136,7 @@
       {
         "id": "6bad5f80",
         "kind": "kill",
-        "note": "The spawn time can be 7-10 days long",
+        "note": "the spawn time can be 7-10 days long",
         "npc": "Keeper of the Tombs",
         "order": 6,
         "part": "Gleaming Crested Sword",
@@ -148,6 +149,7 @@
       {
         "id": "8488f375",
         "kind": "talk",
+        "note": "at -190, -725",
         "npc": "a peasant woman",
         "order": 7,
         "part": "Gleaming Crested Sword",
@@ -166,7 +168,7 @@
         ],
         "id": "43b3b194",
         "kind": "give",
-        "note": "at -245, -710 in the back of the bakery",
+        "note": "in the back of the bakery at -245, -710",
         "npc": "Joshua",
         "order": 8,
         "part": "Gleaming Crested Sword",
@@ -199,7 +201,7 @@
       {
         "id": "c00c5318",
         "kind": "kill",
-        "note": "56th level",
+        "note": "his spawn time is 7-10 days",
         "npc": "Kirak Vil",
         "order": 10,
         "part": "Gleaming Crested Shield",
@@ -218,7 +220,6 @@
         ],
         "id": "799f5c53",
         "kind": "give",
-        "note": "by the water just before you enter the inner city zone",
         "npc": "Elia the Pure",
         "order": 11,
         "part": "Gleaming Crested Shield",
@@ -248,7 +249,8 @@
         "receives": [
           "Mark of Atonement"
         ],
-        "text": "Turn in the three purified items (Gleaming Crested Shield, Gleaming Crested Breastplate, and Gleaming Crested Sword) to Reklon Gnallen for the Mark of Atonement."
+        "text": "Turn in the three purified items (Gleaming Crested Shield, Gleaming Crested Breastplate, and Gleaming Crested Sword) to Reklon Gnallen for the Mark of Atonement.",
+        "zone": "Erudin"
       },
       {
         "gives": [
@@ -273,7 +275,7 @@
     ]
   },
   "page": "Paladin Epic Quest",
-  "pageRev": 202225,
+  "pageRev": 202385,
   "pageid": 15195,
   "reading": {
     "factionGates": [],
@@ -288,10 +290,10 @@
         "item": "Pure Crystal"
       },
       {
-        "item": "Bucket of Water"
+        "item": "Tainted Darksteel Sword"
       },
       {
-        "item": "Tainted Darksteel Sword"
+        "item": "Bucket of Water"
       },
       {
         "item": "Bucket of Pure Water"
@@ -316,15 +318,15 @@
       }
     ],
     "page": "Paladin Epic Quest",
-    "pageRev": 202225,
+    "pageRev": 202385,
     "prereqQuests": [
       "The Fiery Avenger"
     ],
     "problems": [
-      "Kirak Vil is written as 56th level in the checklist and as a level 55 guard in the story.",
-      "Joshua: the checklist puts him in the bakery at -245, -710; the story says post-revamp he is near the sewer entrance at -250, -700.",
-      "The Elia the Pure line does not name the item she is given; the story says the Tainted Darksteel Shield.",
-      "The story calls the Fiery Avenger recommended before starting; the final turn-in needs it, so it is listed as a prerequisite."
+      "The Fiery Avenger is a separate quest; SoulFire and Ghoulbane appear only inside that one checklist line, with no steps of their own.",
+      "The peasant woman's spot is -190, -725 on the checklist but -200, -730 in the story.",
+      "Joshua is in the back of the bakery at -245, -710 on the checklist, but the story puts him near the sewer entrance at -250, -700 (post-revamp).",
+      "Kirak Vil is 56th level on the checklist and a level 55 guard in the story."
     ],
     "spellings": [
       {
@@ -336,7 +338,7 @@
     "steps": [
       {
         "kind": "other",
-        "note": "includes the quest for SoulFire and camping (or questing) Ghoulbane",
+        "note": "which includes the quest for SoulFire and camping (or questing) Ghoulbane",
         "part": "Fiery Avenger",
         "text": "Complete quest for The Fiery Avenger"
       },
@@ -348,7 +350,7 @@
         "receives": [
           "Tainted Darksteel Breastplate"
         ],
-        "text": "Kill thought destroyer for the Tainted Darksteel Breastplate",
+        "text": "Kill thought destroyer in Plane of Hate",
         "zone": "Plane of Hate"
       },
       {
@@ -356,19 +358,19 @@
         "npc": "Jark",
         "part": "Gleaming Crested Breastplate",
         "say": "I will get your dinner",
-        "text": "Find Jark in North Kaladim and tell him you will get his dinner",
+        "text": "Find Jark in North Kaladim and tell him I will get your dinner",
         "zone": "North Kaladim"
       },
       {
         "kind": "talk",
-        "note": "She is spawned by talking to Jark.",
+        "note": "she spawns in the temple area after you talk to Jark",
         "npc": "Nella Stonebraids",
         "part": "Gleaming Crested Breastplate",
         "receives": [
           "Cold Plate of Beef and Bread"
         ],
-        "say": "Do you have Jark's dinner?",
-        "text": "Ask Nella Stonebraids for Jark's dinner",
+        "say": "Do you have Jark's Dinner?",
+        "text": "Tell Nella Stonebraids do you have Jark's dinner",
         "zone": "North Kaladim"
       },
       {
@@ -383,7 +385,8 @@
         "receives": [
           "Pure Crystal"
         ],
-        "text": "Give Cold Plate of Beef and Bread to Jark"
+        "text": "Give Cold Plate of Beef and Bread to Jark",
+        "zone": "North Kaladim"
       },
       {
         "gives": [
@@ -400,29 +403,30 @@
         "receives": [
           "Gleaming Crested Breastplate"
         ],
-        "text": "Give Tainted Darksteel Breastplate and Pure Crystal to Reklon Gnallen",
+        "text": "Give Tainted Darksteel Breastplate and Pure Crystal to Reklon Gnallen in Quellious Temple",
         "zone": "Erudin"
       },
       {
         "kind": "kill",
-        "note": "The spawn time can be 7-10 days long",
+        "note": "the spawn time can be 7-10 days long",
         "npc": "Keeper of the Tombs",
         "part": "Gleaming Crested Sword",
         "receives": [
           "Tainted Darksteel Sword"
         ],
-        "text": "Kill Keeper of the Tombs for the Tainted Darksteel Sword",
+        "text": "Kill Keeper of the Tombs in the Hole",
         "zone": "the Hole"
       },
       {
         "kind": "talk",
+        "note": "at -190, -725",
         "npc": "a peasant woman",
         "part": "Gleaming Crested Sword",
         "receives": [
           "Bucket of Water"
         ],
         "say": "I will take it to him",
-        "text": "Tell a peasant woman at -190, -725 that you will take it to him",
+        "text": "Tell a peasant woman in West Freeport I will take it to him",
         "zone": "West Freeport"
       },
       {
@@ -432,13 +436,13 @@
           }
         ],
         "kind": "give",
-        "note": "at -245, -710 in the back of the bakery",
+        "note": "in the back of the bakery at -245, -710",
         "npc": "Joshua",
         "part": "Gleaming Crested Sword",
         "receives": [
           "Bucket of Pure Water"
         ],
-        "text": "Give the Bucket of Water to Joshua",
+        "text": "Give the Bucket of Water to Joshua in West Freeport",
         "zone": "West Freeport"
       },
       {
@@ -456,19 +460,19 @@
         "receives": [
           "Gleaming Crested Sword"
         ],
-        "text": "Give the Tainted Darksteel Sword and Bucket of Pure Water to Reklon Gnallen",
+        "text": "Give the Tainted Darksteel Sword and Bucket of Pure Water to Reklon Gnallen in Quellious Temple in Erudin",
         "zone": "Erudin"
       },
       {
         "kind": "kill",
-        "note": "56th level",
+        "note": "his spawn time is 7-10 days",
         "npc": "Kirak Vil",
         "part": "Gleaming Crested Shield",
         "receives": [
           "Tainted Darksteel Shield"
         ],
         "say": "I am a Paladin",
-        "text": "Kill Kirak Vil for the Tainted Darksteel Shield",
+        "text": "Kill Kirak Vil in Nektulous Forest",
         "zone": "Nektulous Forest"
       },
       {
@@ -478,13 +482,12 @@
           }
         ],
         "kind": "give",
-        "note": "by the water just before you enter the inner city zone",
         "npc": "Elia the Pure",
         "part": "Gleaming Crested Shield",
         "receives": [
           "Gleaming Crested Shield"
         ],
-        "text": "Give the Tainted Darksteel Shield to Elia the Pure",
+        "text": "Give the Tainted Darksteel Shield to Elia the Pure in Felwithe",
         "zone": "Felwithe"
       },
       {
@@ -505,7 +508,8 @@
         "receives": [
           "Mark of Atonement"
         ],
-        "text": "Turn in the three purified items to Reklon Gnallen"
+        "text": "Turn in Gleaming Crested Shield, Gleaming Crested Breastplate, and Gleaming Crested Sword to Reklon Gnallen",
+        "zone": "Erudin"
       },
       {
         "gives": [
@@ -522,14 +526,14 @@
         "receives": [
           "Fiery Defender"
         ],
-        "text": "Turn in Mark of Atonement and Fiery Avenger to Irak Altil",
+        "text": "Turn in Mark of Atonement and Fiery Avenger to Irak Altil in Plane of Fear",
         "zone": "Plane of Fear"
       }
     ],
-    "wikiFix": "Name the Tainted Darksteel Shield in the Elia the Pure checklist line, and make Joshua's location and Kirak Vil's level match the story."
+    "wikiFix": "Give the Fiery Avenger subquests (SoulFire, Ghoulbane) their own checklist lines or link the page that covers them, and make the peasant woman, Joshua, and Kirak Vil figures match the story."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-09",
+  "reviewedAt": "2026-12-10",
   "rulesHash": "8329051f6dc3",
   "signals": [
     "proseSteps",
@@ -545,5 +549,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name the Tainted Darksteel Shield in the Elia the Pure checklist line, and make Joshua's location and Kirak Vil's level match the story."
+  "wikiFix": "Give the Fiery Avenger subquests (SoulFire, Ghoulbane) their own checklist lines or link the page that covers them, and make the peasant woman, Joshua, and Kirak Vil figures match the story."
 }

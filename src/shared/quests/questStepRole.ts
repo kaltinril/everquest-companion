@@ -287,10 +287,28 @@ function carriesNote(s: QuestStep): boolean {
   return kind !== null && kind !== 'gate'
 }
 
+/** A sentence's words for a containment test: lower case, no end punctuation. */
+const sentenceKey = (s: string): string => s.toLowerCase().replace(/[.!?…:;,\s]+$/u, '').trim()
+
+/** `text` less each sentence `other` already holds whole (a sentence of 3 words or more). */
+function withoutSentencesIn(text: string, other: string): string {
+  if (text === '' || other === '') return text
+  const held = other.toLowerCase()
+  const sentences = text.split(/(?<=[.!?…])\s+/u)
+  const kept = sentences.filter((s) => {
+    const k = sentenceKey(s)
+    return k.split(/\s+/u).length < 3 || !held.includes(k)
+  })
+  return kept.length === sentences.length ? text : kept.join(' ').trim()
+}
+
 /** Two notes as one: a sentence end between them, and a fact one already says (its words, or `restates`) not said twice. */
 export function joinNotes(a: string | undefined, b: string): string {
-  const first = (a ?? '').trim()
   const second = b.trim()
+  // a sentence the other note already holds whole is not said twice (2026-12-10: the Enchanter Epic's "It is
+  // strongly recommended not to kill this" beside the page's "It is strongly recommended not to kill this, see
+  // page for details" made a 252-character note, over NOTE_MAX)
+  const first = withoutSentencesIn((a ?? '').trim(), second)
   if (first === '') return second
   if (second === '' || first.includes(second)) return first
   if (second.includes(first)) return second
