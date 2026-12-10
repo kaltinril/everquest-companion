@@ -17,6 +17,7 @@ import { questKillSources } from './questKillSources'
 import { questRaidMobs } from './questRaidMark'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
+import { parentsNeed, pieceOf, StandIns, takenBy } from './questGraphStandIn'
 import { itemSourceWords, nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
@@ -38,18 +39,15 @@ interface Acc {
   own: Set<string>
   /** `<page>|q:<quest>` tick keys of the sub-quest nodes this planned quest's root stands in for */
   alsoTicks: Set<string>
+  /** parent key -> the page whose step reached this node through a stand-in, and which: a quest node (`mergedRoot`)
+   *  or a copied hand-in (`plannedRootFor`) */
+  mergedFrom: Map<string, { page: string; via: 'quest' | 'hand' }>
   need: number
   more?: QuestNodeMore
 }
 
 const rich = (t: TNode): boolean => t.kind !== 'item' || t.kids.length > 0
 
-/** Of a quest's roots (an armour set has one per piece), the one yielding `item`, else the first. */
-function pieceOf(root: TNode, item: string | undefined): TNode {
-  if (item === undefined) return root
-  const want = item.toLowerCase()
-  return [root, ...(root.alsoRoots ?? [])].find((r) => r.item?.toLowerCase() === want) ?? root
-}
 
 class Walker {
   readonly map = new Map<string, Acc>()
@@ -57,6 +55,7 @@ class Walker {
   readonly templates = new Map<string, TNode | undefined>()
   /** item key -> the step in view yielding that item among others (`collectYieldSteps`) */
   readonly yieldSteps = new Map<string, TNode>()
+  readonly standIns: StandIns
   readonly ctx: TemplateCtx
   readonly open: Partial<Record<string, boolean>>
   readonly inPlan: ReadonlySet<string>
@@ -69,6 +68,7 @@ class Walker {
     this.ctx = { items: input.items, catalog: input.catalog, rewardPages, combine: input.options?.combineYields === true }
     this.open = input.open ?? {}
     this.inPlan = input.inPlan ?? new Set()
+    this.standIns = new StandIns(this.inPlan, (page) => this.template(page))
     this.depthLimit = input.options?.depthLimit ?? DEFAULT_DEPTH_LIMIT
     this.fanOut = input.options?.fanOut ?? DEFAULT_FAN_OUT
   }
@@ -115,6 +115,11 @@ class Walker {
     return root && pieceOf(root, t.item)
   }
 
+  /** The planned quest's own final hand-in a copied hand-in stands for (questGraphStandIn.ts). */
+  plannedRootFor(t: TNode): TNode | undefined {
+    return this.standIns.rootFor(t)
+  }
+
   /** A quest's final hand-in (its tree's root, the piece yielding `item`): what a sub-quest node's log check reads. */
   finalHandIn(page: string, item: string | undefined): Pick<TNode, 'npc' | 'gives'> | undefined {
     const root = this.template(page)
@@ -122,14 +127,51 @@ class Walker {
     return r?.kind === 'hand' ? { npc: r.npc, gives: r.gives } : undefined
   }
 
-  walk(t: TNode, sub: number): Acc | null {
-    const merged = this.mergedRoot(t)
-    if (merged) {
-      // the sub-quest node is gone from the plan graph: its tick (`<page>|q:<quest>`) rides on the root
-      const m = this.walk(merged, sub)
-      m?.alsoTicks.add(questTickKey(t.page, t.key))
-      return m
+  /**
+   * After a copied hand-in gave way to the planned quest's own (`plannedRootFor`), the copy's kids:
+   *  - an item the planned hand-in takes is the planned page's (its name, its step). Named bare there while the
+   *    copy says how to make it, it keeps the copy's steps (the Monk Epic combines the Robe of the Lost Circle;
+   *    the Lost Circle page only names it). A bare kill of the copy is no richer, and its name may be the copy's
+   *    mistake (its "A Metal Pipe (Fi)").
+   *  - anything else (the copying quest's own chain before the hand-in: Armor of Ro's mold asks and faction gates
+   *    hang under its Soil of Underfoot hand-in) is still needed: it hangs under the planned hand-in instead.
+   */
+  adoptCopyKids(copy: TNode, root: Acc, sub: number): void {
+    const taken = takenBy(root.t)
+    for (const e of copy.kids) {
+      const item = e.t.item?.toLowerCase()
+      if (item !== undefined && taken.has(item)) {
+        const known = this.map.get(e.t.key)
+        if (known && !rich(known.t) && e.t.kids.length > 0) this.walk(e.t, sub)
+        continue
+      }
+      const kn = this.walk(e.t, sub)
+      if (!kn || kn === root) continue
+      if (!root.kidKeys.includes(kn.key)) {
+        root.kidKeys.push(kn.key)
+        root.kidCounts.push(e.n)
+        kn.parentKeys.push(root.key)
+      }
+      kn.need += e.n
     }
+  }
+
+  /** A node a planned quest's root stands for, walked as that root; undefined when nothing stands in. */
+  walkStandIn(t: TNode, sub: number): Acc | null | undefined {
+    const asked = this.mergedRoot(t)
+    const stood = asked === undefined ? this.plannedRootFor(t) : undefined
+    const merged = asked ?? stood
+    if (!merged) return undefined
+    // the sub-quest node is gone from the plan graph: its tick (`<page>|q:<quest>`) rides on the root
+    const m = this.walk(merged, sub)
+    m?.alsoTicks.add(questTickKey(t.page, t.key))
+    if (stood && m) this.adoptCopyKids(t, m, sub)
+    return m
+  }
+
+  walk(t: TNode, sub: number): Acc | null {
+    const standIn = this.walkStandIn(t, sub)
+    if (standIn !== undefined) return standIn
     const step = this.yieldStep(t)
     // a leaf the step itself takes (handed over and handed back) stays a leaf: the step is on the path
     const made = step === undefined ? null : this.walk(step, sub)
@@ -138,7 +180,7 @@ class Walker {
     let n = this.map.get(t.key)
     let expand = false
     if (!n) {
-      n = { key: t.key, t, kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), need: 0 }
+      n = { key: t.key, t, kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), mergedFrom: new Map(), need: 0 }
       this.map.set(t.key, n)
       expand = true
     } else if (!rich(n.t) && rich(t)) {
@@ -165,8 +207,10 @@ class Walker {
       list = list.slice(0, this.fanOut)
     }
     for (const e of list) {
+      const via = this.mergedRoot(e.t) !== undefined ? 'quest' : this.plannedRootFor(e.t) !== undefined ? 'hand' : undefined
       const kn = this.walk(e.t, next)
       if (!kn) continue
+      if (via !== undefined) kn.mergedFrom.set(n.key, { page: e.t.page, via })
       if (!n.kidKeys.includes(kn.key)) {
         n.kidKeys.push(kn.key)
         n.kidCounts.push(e.n)
@@ -297,6 +341,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     qs: [],
     own: [...a.own],
     ...(a.alsoTicks.size ? { alsoTicks: [...a.alsoTicks] } : {}),
+    ...(a.mergedFrom.size ? { mergedParents: [...a.mergedFrom].map(([parent, m]) => ({ parent, ...m })) } : {}),
     kids: a.kidKeys,
     kidCounts: a.kidCounts,
     parents: a.parentKeys,
@@ -323,12 +368,8 @@ function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<stri
   for (const n of nodes) {
     // a standing or a coin cost is one requirement however many steps ask for it
     if (!n.parents.length || n.kind === 'gate' || n.kind === 'coin') continue
-    let need = 0
-    for (const pk of n.parents) {
-      const p = must(byKey, pk)
-      need += (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * p.need
-    }
-    n.need = Math.max(1, need)
+    // a quest's link to a planned quest and its copied hand-in ask once (questGraphStandIn.ts parentsNeed)
+    n.need = Math.max(1, parentsNeed(n, byKey))
   }
 }
 

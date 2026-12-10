@@ -190,6 +190,9 @@ export interface QuestGraphNode {
    * (a planned quest merges inline): read and written with the node's own ticks.
    */
   alsoTicks?: string[]
+  /** parents whose edge reached this node through a stand-in (a planned quest's root), with the page whose step it
+   *  was: one page's stand-in edges ask for one completion between them */
+  mergedParents?: { parent: string; page: string; via: 'quest' | 'hand' }[]
   kids: string[]
   /** how many of each kid this node takes, parallel to `kids` (Drom's Champagne x4) */
   kidCounts: number[]
