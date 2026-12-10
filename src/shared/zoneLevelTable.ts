@@ -15,14 +15,24 @@
 //   * The wiki's range leads; the mobs' band stands in where the wiki has no row.
 //   * ZEM: proven or measured from two players' logs replaces the wiki's; else the wiki's; else the
 //     average of the wiki's ZEMs, flagged `est` ("put a known flag or something").
-//   * Raid targets never count for a zone (they spawn only in the raid version: "like Trakanon").
+//   * Raid targets never count for a zone (they spawn only in the raid version: "like Trakanon"), except
+//     the ones the owner named as spawning outside it (raidOnly.ts: Hand of the Maestro).
+//   * HUNT TARGETS, NOT THE WHOLE ZONE ("you don't have to kill ALL mobs in a zone ... Rathe Mountains have
+//     hill giants ... in The Hole I just kill the ghosts at the end instead of the golems"): a level suits
+//     a zone by HOW MANY mobs con light blue to yellow there (`huntTargets`), never by the share of the
+//     zone's mobs that do. The derived dots and the fit score both read that count.
 //   * Cities never list (the wiki's type City; The Rathe Mountains is "City; Hills" and stays).
 //   * Solo only ("EQL is designed to be solo").
 //   * "Only for specific reasons" is never ranked for experience; "not recommended" never for
 //     experience or mote grade.
+// DATE-FREE BAKE: the file holds every expansion's mobs, staged by the era a mob counts from
+// (`ZoneStage`); which stage applies is read at runtime (`currentEra()`), so a release day never
+// changes the committed bytes (only a data refresh does).
 // PURE: no React, node-tested (tests/zoneLevelTable.test.mts).
 
 import DATA from './zoneLevelTable.json'
+import { currentEra } from './eraScope'
+import { eraRank, type Era } from './planner/era'
 
 export type LevelDot = 'efficient' | 'inefficient' | 'notRecommended' | 'special'
 export type ZemSource = 'proven' | 'measured' | 'wiki' | 'est'
@@ -34,6 +44,25 @@ export interface TableSpan {
   max?: number
 }
 
+/** One era's view of a zone's mobs: every mob counted from `era` on (earlier eras' mobs included). */
+export interface ZoneStage {
+  era: Era
+  levels: number[]
+  band?: { lo: number; hi: number; n: number }
+  top?: { name: string; level: number }
+  left: TableZone['left']
+  /** the derived dots at this stage (absent on a zone the wiki marks) */
+  dots?: (LevelDot | null)[]
+}
+
+/** A zone as baked: its era stages, earliest first; `zoneAt` reads the one in play. */
+export interface BakedZone extends Omit<TableZone, 'levels' | 'band' | 'top' | 'left' | 'dots'> {
+  /** the wiki's own marks, one per step; absent on a derived zone (its dots are per stage) */
+  dots?: (LevelDot | null)[]
+  stages: ZoneStage[]
+}
+
+/** A zone as the table judges it at one era. */
 export interface TableZone {
   /** the zone row's name, the bestiary's band key (`zoneBands`), so the wish join lines up */
   zone: string
@@ -70,11 +99,47 @@ export interface LevelTable {
   zemCount: number
   /** the measured ratios are scaled to this zone's wiki ZEM (the logs give ratios only) */
   zemAnchor: { zone: string; pct: number }
-  zones: TableZone[]
+  zones: BakedZone[]
 }
 
 /** The baked table, as committed. */
 export const ZONE_LEVEL_TABLE = DATA as LevelTable
+
+/** A baked zone at one era: the latest stage at or before it (none: no mob counts yet). */
+export function zoneAt(z: BakedZone, era: Era, steps: number): TableZone {
+  const { stages, dots, ...rest } = z
+  const rank = eraRank(era)
+  const stage = [...stages].reverse().find((s) => eraRank(s.era) <= rank)
+  const none = { townsfolk: 0, high: [], highN: 0, low: [], lowN: 0 }
+  return {
+    ...rest,
+    levels: stage?.levels ?? [],
+    ...(stage?.band === undefined ? {} : { band: stage.band }),
+    ...(stage?.top === undefined ? {} : { top: stage.top }),
+    left: stage?.left ?? none,
+    dots: dots ?? stage?.dots ?? new Array<LevelDot | null>(steps).fill(null)
+  }
+}
+
+/** Mobs conning light blue to yellow at a level that make a step "efficient" (measured 2026-12-09: 90% of
+ *  the wiki's own efficient cells have at least 4 such mobs, 85 cells across the 36 zones it marks). */
+export const EFFICIENT_TARGETS = 4
+/** The weighted target count (EXP_BY_CON) a zone's fit saturates at: about the wiki's median efficient cell. */
+export const TARGET_CAP = 6
+
+/** How many of a zone's counted mobs suit a level: `good` con light blue to yellow, `red` above it, `low` gray or green. */
+export function huntTargets(levels: readonly number[], level: number): { good: number; red: number; low: number } {
+  let good = 0
+  let red = 0
+  let low = 0
+  for (const l of levels) {
+    const c = conIndex(level, l)
+    if (c >= 2 && c <= 5) good++
+    else if (c === 6) red++
+    else low++
+  }
+  return { good, red, low }
+}
 
 /** Each mark's weight as a fit (the wiki's mark wins over the range arithmetic at its column). */
 export const DOT_FIT: Readonly<Record<LevelDot, number>> = { efficient: 1, inefficient: 0.55, notRecommended: 0, special: 0.4 }
@@ -143,6 +208,8 @@ export interface TableRow {
   wished: number
   under: number
   over: number
+  /** mobs conning light blue to yellow at the level (`huntTargets`) */
+  good: number
 }
 
 /** The con shares of a zone's counted mob levels at one level, gray .. red (all zero with no mob). */
@@ -152,16 +219,22 @@ export function conShares(levels: readonly number[], level: number): number[] {
   return mix.map((c) => (levels.length > 0 ? c / levels.length : 0))
 }
 
-/** The 0-1 blend a goal ranks by, before the ZEM: the fit, how the mobs con, the evidence weight. */
-function matchOf(goal: TableGoal, fit: number, share: readonly number[], x: { counted: boolean; n: number }): number {
-  const confidence = Math.min(1, 0.55 + (0.45 * Math.min(x.n, 30)) / 30)
-  if (goal === 'motes') {
-    const above = share[5] + share[6] * 0.5
-    const moteRate = x.counted ? share.reduce((a, v, i) => a + v * MOTES_BY_CON[i] * (i === 6 ? 0.4 : 1), 0) / 8.5 : 0.5
-    return (0.4 * fit + 0.35 * moteRate + 0.25 * Math.min(1, above * 2)) * confidence
+/** The weighted count of a zone's hunt targets at a level for a goal, 0-1 once capped. */
+function targetFit(goal: TableGoal, levels: readonly number[], level: number): number {
+  let w = 0
+  for (const l of levels) {
+    const c = conIndex(level, l)
+    if (goal === 'motes') w += c >= 3 ? (MOTES_BY_CON[c] / 8.5) * (c === 6 ? 0.4 : 1) : 0
+    else if (c >= 2 && c <= 5) w += EXP_BY_CON[c]
   }
-  const conExp = x.counted ? share.reduce((a, v, i) => a + v * EXP_BY_CON[i], 0) : 0.5
-  return (0.55 * fit + 0.45 * conExp) * confidence
+  return Math.min(1, w / (goal === 'motes' ? TARGET_CAP * 0.7 : TARGET_CAP))
+}
+
+/** The 0-1 blend a goal ranks by, before the ZEM: the wiki's mark (when it has one) and the hunt targets. */
+function matchOf(goal: TableGoal, fit: number | null, z: TableZone, level: number): number {
+  if (z.levels.length === 0) return 0.55 * (fit ?? 0) + 0.225
+  const targets = targetFit(goal, z.levels, level)
+  return fit === null ? targets : 0.5 * fit + 0.5 * targets
 }
 
 /** One zone judged at one level for one goal (`wished`: the zone's wished-item count). */
@@ -170,12 +243,18 @@ export function judgeZone(t: LevelTable, z: TableZone, q: { level: number; goal:
   if (r === null) return null
   const under = Math.max(0, r.lo - q.level)
   const over = Math.max(0, q.level - r.hi)
-  const dot = z.dotSource === 'wiki' ? (z.dots[stepIndex(t.steps, q.level)] ?? null) : null
-  const fit = dot !== null ? DOT_FIT[dot] : Math.max(0, 1 - under / 5 - over / 4)
+  const marked = z.dotSource === 'wiki'
+  const dot = marked ? (z.dots[stepIndex(t.steps, q.level)] ?? null) : null
+  // The wiki's mark leads. A column the wiki leaves blank on a zone it marks is a fit of 0: the zone
+  // still lists on its hunt targets (Rathe's hill giants), ranked under the zones the wiki marks there.
+  // With no marks, the wiki's range still weighs (High Keep's 40s nobles do not make a 20-30 zone a
+  // level 45 zone); a zone with neither a wiki range nor a mark is judged by its hunt targets alone.
+  const rangeFit = Math.max(0, 1 - under / 5 - over / 4)
+  const fit = dot !== null ? DOT_FIT[dot] : marked && z.levels.length > 0 ? 0 : z.levels.length === 0 || r.src === 'wiki' ? rangeFit : null
   const share = conShares(z.levels, q.level)
-  const match = matchOf(q.goal, fit, share, { counted: z.levels.length > 0, n: z.band?.n ?? 0 })
+  const match = matchOf(q.goal, fit, z, q.level)
   const score = q.goal === 'exp' ? match * (z.zem.pct / 100) : match
-  return { z, lo: r.lo, hi: r.hi, open: r.open, src: r.src, dot, share, match, score, wished: q.wished ?? 0, under, over }
+  return { z, lo: r.lo, hi: r.hi, open: r.open, src: r.src, dot, share, match, score, wished: q.wished ?? 0, under, over, good: huntTargets(z.levels, q.level).good }
 }
 
 export type LeftOutReason = 'city' | 'locked' | 'special' | 'notRecommended' | 'thin' | 'high' | 'low' | 'noWish'
@@ -198,10 +277,17 @@ function markRefusal(row: TableRow, goal: TableGoal): LeftOutReason | null {
   return null
 }
 
-/** With no wiki mark: too little evidence, or a range too far from the level. */
+/** A zone with counted mobs: listed while anything there suits the level (hunt targets, not the whole zone). */
+function targetRefusal(row: TableRow, level: number, goal: TableGoal): LeftOutReason | null {
+  if (row.good === 0) return row.z.levels[0] > level ? 'high' : 'low'
+  return goal === 'motes' && row.share[4] + row.share[5] + row.share[6] === 0 ? 'low' : null
+}
+
+/** With no wiki mark: too little evidence, no hunt target, or a range too far from the level. */
 function rangeRefusal(row: TableRow, level: number, goal: TableGoal): LeftOutReason | null {
   if ((row.z.band?.n ?? 0) < MIN_EVIDENCE && row.src !== 'wiki') return 'thin'
   if (row.dot !== null) return null
+  if (row.z.levels.length > 0) return targetRefusal(row, level, goal)
   if (row.lo > level + 4) return 'high'
   if (1 - row.under / 5 - row.over / 4 <= 0) return row.under > 0 ? 'high' : 'low'
   if (goal === 'motes' && row.hi < level) return 'low'
@@ -230,14 +316,16 @@ export function rankLevelTable(
   t: LevelTable,
   level: number,
   goal: TableGoal,
-  o: { huntable: (zone: string) => boolean; wished?: ReadonlyMap<string, number>; search?: string }
+  o: { huntable: (zone: string) => boolean; wished?: ReadonlyMap<string, number>; search?: string; era?: Era }
 ): TableResult {
+  const era = o.era ?? currentEra()
   const rows: TableRow[] = []
   const leftOut = new Map<LeftOutReason, string[]>()
   const needle = (o.search ?? '').trim().toLowerCase()
-  for (const z of t.zones) {
-    if (!o.huntable(z.zone)) continue
-    if (needle !== '' && !z.zone.toLowerCase().includes(needle)) continue
+  for (const baked of t.zones) {
+    if (!o.huntable(baked.zone)) continue
+    if (needle !== '' && !baked.zone.toLowerCase().includes(needle)) continue
+    const z = zoneAt(baked, era, t.steps.length)
     const row = judgeZone(t, z, { level, goal, wished: o.wished?.get(z.zone) ?? 0 })
     if (row === null) continue
     const a = admitRow(row, level, goal)
@@ -249,7 +337,6 @@ export function rankLevelTable(
   return { rows, leftOut }
 }
 
-const pct = (x: number): number => Math.round(x * 100)
 const plural = (n: number, word: string): string => `${String(n)} ${word}${n === 1 ? '' : 's'}`
 
 /** Where the level sits against the row's range, in words. */
@@ -276,7 +363,7 @@ export function rowReason(row: TableRow, level: number, goal: TableGoal): string
   if (goal === 'wish') out.push(`${plural(row.wished, 'wished item')} drop here`)
   out.push(rangeWords(row, level))
   if (row.z.levels.length > 0) {
-    out.push(goal === 'motes' ? `${String(pct(row.share[5] + row.share[6]))}% of mobs con above you` : `${String(pct(row.share[3] + row.share[4] + row.share[5]))}% of mobs con blue to yellow at ${String(level)}`)
+    out.push(goal === 'motes' ? `${plural(Math.round((row.share[5] + row.share[6]) * row.z.levels.length), 'mob')} con above you` : `${plural(row.good, 'mob')} to hunt at ${String(level)} (con light blue to yellow)`)
   }
   const zem = goal === 'exp' ? zemWords(row.z.zem) : null
   if (zem !== null) out.push(zem)

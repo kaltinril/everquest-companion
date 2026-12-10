@@ -4,8 +4,10 @@
 // WHAT IS PINNED HERE:
 //   1. THE COMMITTED FILE IS TODAY'S BUILD. Building it again from the committed data gives the same text. A
 //      red here after a wiki delta means: run `npx tsx scripts/gen-zone-level-table.mts` and commit the file.
-//   2. THE DERIVED DOTS: inside the range efficient or slow by the con share, slow just outside, not
-//      recommended well under it with most mobs red, never "only for specific reasons".
+//   2. THE DERIVED DOTS AND THE FIT read HUNT TARGETS, not the zone's share (owner, 2026-12-09: "you don't
+//      have to kill ALL mobs in a zone"): 4+ mobs conning light blue to yellow efficient, 1-3 slow, red-only
+//      near it not recommended, never "only for specific reasons".
+//   6. THE BAKE IS DATE-FREE: every era's mobs, staged; another clock builds the same bytes.
 //   3. THE ZEM CHOICE: proven, then measured (scaled to the anchor's wiki ZEM), then the wiki, then the
 //      flagged average.
 //   4. RAID TARGETS never count (band, levels, top); TOWNSFOLK are counted out; a zone string the zone
@@ -16,9 +18,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { setEraClock } from '../src/shared/eraScope'
 import { buildLevelTable, levelTableText } from '../scripts/sources/zoneLevelTableGen'
 import { deriveDot, levelSteps, resolveZem } from '../src/shared/zoneLevelTableBuild'
-import { admitRow, judgeZone, rankLevelTable, rowDetails, type LevelTable, type TableZone } from '../src/shared/zoneLevelTable'
+import { admitRow, judgeZone, rankLevelTable, rowDetails, zoneAt, type BakedZone, type LevelTable, type TableZone } from '../src/shared/zoneLevelTable'
 import type { MobEntry } from '../src/shared/mobTypes'
 
 const MOBS = (JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends/mobs.json', import.meta.url), 'utf8')) as { mobs: MobEntry[] }).mobs
@@ -34,17 +37,29 @@ test('the level steps are the wiki columns up to the cap', () => {
   assert.deepEqual(levelSteps(55), [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55])
 })
 
-test('a derived dot follows the range and the con share, and never says "specific reasons"', () => {
-  const levels = [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]
-  const band = { lo: 31, hi: 39, n: 11 }
-  assert.equal(deriveDot(35, { levels, band, spans: [] }, 55), 'efficient')
-  assert.equal(deriveDot(40, { levels, band, spans: [] }, 55), 'inefficient', 'one over the band: possible but slow')
-  assert.equal(deriveDot(28, { levels, band, spans: [] }, 55), 'inefficient', 'three under the band: possible but slow')
-  assert.equal(deriveDot(25, { levels, band, spans: [] }, 55), 'notRecommended', 'six under with every mob red')
-  assert.equal(deriveDot(10, { levels, band, spans: [] }, 55), null)
-  // A band on fewer than 5 mobs yields to the wiki's span.
-  assert.equal(deriveDot(20, { levels: [40, 41], band: { lo: 40, hi: 41, n: 2 }, spans: [{ min: 15, max: 25 }] }, 55), 'inefficient')
-  for (let s = 1; s <= 55; s++) assert.notEqual(deriveDot(s, { levels, band, spans: [] }, 55), 'special')
+test('another clock builds the same bytes (a release day changes nothing until the data does)', () => {
+  const today = levelTableText(buildLevelTable(MOBS))
+  try {
+    // Before Kunark's launch (classic in play) and long after it: the same file either way.
+    for (const day of [new Date(2026, 10, 1), new Date(2028, 0, 1)]) {
+      setEraClock(() => day)
+      assert.equal(levelTableText(buildLevelTable(MOBS)), today, day.toDateString())
+    }
+  } finally {
+    setEraClock(null)
+  }
+})
+
+test('a derived dot counts hunt targets, not the share of the zone, and never says "specific reasons"', () => {
+  // Four level-45 mobs among forty far above: the four are enough to hunt (The Hole's ghosts, Rathe's giants).
+  const levels = [...[44, 45, 45, 46], ...Array<number>(40).fill(60)]
+  assert.equal(deriveDot(45, levels), 'efficient')
+  assert.equal(deriveDot(45, [44, 45, 60, 60, 60]), 'inefficient', 'two targets: possible but slow')
+  assert.equal(deriveDot(35, [40, 41, 42]), 'notRecommended', 'every mob red and close above')
+  assert.equal(deriveDot(20, [40, 41, 42]), null, 'red and far above: nothing')
+  assert.equal(deriveDot(55, [5, 6, 7]), null, 'only gray: nothing')
+  assert.equal(deriveDot(45, levels, [{ min: 20, max: 30 }]), 'inefficient', 'far past the wiki range: at most slow')
+  for (let st = 1; st <= 55; st++) assert.notEqual(deriveDot(st, levels), 'special')
 })
 
 test('the ZEM: proven, then measured, both scaled to the anchor; then the wiki; then the flagged average', () => {
@@ -61,11 +76,25 @@ test('raid targets and townsfolk do not count; a zone string the table cannot pl
     ...[34, 36, 38, 40, 42, 44, 46, 48, 50].map((l, i) => mob(`a kedge mob ${String(i)}`, l, 'Kedge Keep')),
     mob('Phinigel Autropos', 53, 'Kedge Keep', { raidTarget: true }),
     mob('Merchant Bob', 50, 'Kedge Keep', { class: 'Merchant' }),
-    mob('a wanderer', 20, 'Most starting zones')
+    mob('a wanderer', 20, 'Most starting zones'),
+    mob('a velious drake', 52, 'Kedge Keep', { outOfEra: true, eraTag: 'Velious' }),
+    mob('Hand of the Maestro', 17, 'Plane of Hate', { raidTarget: true }),
+    mob('Innoruuk', 60, 'Plane of Hate', { raidTarget: true }),
+    ...[49, 50, 52, 54].map((l, i) => mob(`a hate mob ${String(i)}`, l, 'Plane of Hate'))
   ]
   const t = buildLevelTable(fixture)
-  const kedge = t.zones.find((z) => z.zone === 'Kedge Keep')
-  assert.ok(kedge !== undefined)
+  const baked = t.zones.find((z) => z.zone === 'Kedge Keep')
+  assert.ok(baked !== undefined)
+  const kedge = zoneAt(baked, 'kunark', t.steps.length)
+  // The Velious drake counts only once Velious is in play: its own stage, read at runtime.
+  assert.ok(!kedge.levels.includes(52))
+  assert.ok(zoneAt(baked, 'velious', t.steps.length).levels.includes(52))
+  // The owner's override: Hand of the Maestro spawns outside the raid and counts; Innoruuk stays raid-only.
+  const hateBaked = t.zones.find((z) => z.zone === 'The Plane of Hate')
+  assert.ok(hateBaked !== undefined)
+  const hate = zoneAt(hateBaked, 'kunark', t.steps.length)
+  assert.ok(hate.levels.includes(17))
+  assert.deepEqual(hate.raid.map((r) => r.name), ['Innoruuk'])
   assert.ok(!kedge.levels.includes(53), 'the raid boss is not a counted level')
   assert.notEqual(kedge.top?.name, 'Phinigel Autropos')
   assert.deepEqual(kedge.raid, [{ name: 'Phinigel Autropos', level: 53 }])
@@ -86,7 +115,12 @@ const zone = (over: Partial<TableZone>): TableZone => ({
   left: { townsfolk: 0, high: [], highN: 0, low: [], lowN: 0 },
   ...over
 })
-const table = (zones: TableZone[]): LevelTable => ({ source: { page: 'p', pageid: 1, revid: 1 }, levelCap: 55, steps: levelSteps(55), zemAverage: 132, zemCount: 1, zemAnchor: { zone: 'x', pct: 114.7 }, zones })
+/** A resolved test zone as the file bakes it: one classic stage. */
+const baked = (z: TableZone): BakedZone => {
+  const { levels, band, top, left, dots, ...rest } = z
+  return { ...rest, ...(z.dotSource === 'wiki' ? { dots } : {}), stages: [{ era: 'classic', levels, ...(band === undefined ? {} : { band }), ...(top === undefined ? {} : { top }), left, ...(z.dotSource === 'wiki' ? {} : { dots }) }] }
+}
+const table = (zones: TableZone[]): LevelTable => ({ source: { page: 'p', pageid: 1, revid: 1 }, levelCap: 55, steps: levelSteps(55), zemAverage: 132, zemCount: 1, zemAnchor: { zone: 'x', pct: 114.7 }, zones: zones.map(baked) })
 
 test('cities never list, "City; Hills" does; the wiki marks keep zones off experience and motes', () => {
   const t = table([])
@@ -102,12 +136,12 @@ test('cities never list, "City; Hills" does; the wiki marks keep zones off exper
 
 test('the experience order is fit x ZEM; the wish order is the wished count first', () => {
   const t = table([zone({ zone: 'Plain', zem: { pct: 100, source: 'wiki' } }), zone({ zone: 'Bonus', zem: { pct: 172, source: 'proven' } })])
-  const exp = rankLevelTable(t, 45, 'exp', { huntable: () => true })
+  const exp = rankLevelTable(t, 45, 'exp', { huntable: () => true, era: 'kunark' })
   assert.deepEqual(exp.rows.map((r) => r.z.zone), ['Bonus', 'Plain'])
   assert.ok(Math.abs(exp.rows[0].score - exp.rows[0].match * 1.72) < 1e-9)
-  const wish = rankLevelTable(t, 45, 'wish', { huntable: () => true, wished: new Map([['Plain', 3], ['Bonus', 1]]) })
+  const wish = rankLevelTable(t, 45, 'wish', { huntable: () => true, era: 'kunark', wished: new Map([['Plain', 3], ['Bonus', 1]]) })
   assert.deepEqual(wish.rows.map((r) => r.z.zone), ['Plain', 'Bonus'])
-  const none = rankLevelTable(t, 45, 'wish', { huntable: () => true })
+  const none = rankLevelTable(t, 45, 'wish', { huntable: () => true, era: 'kunark' })
   assert.equal(none.rows.length, 0)
   assert.equal(none.leftOut.get('noWish')?.length, 2)
 })
@@ -118,4 +152,15 @@ test('the hover names the raid version bosses and the watch-out, not the raid bo
   const lines = rowDetails(judgeZone(t, z, { level: 45, goal: 'exp' })!, 45, 'exp')
   assert.ok(lines.includes('Raid version only: Trakanon (L65)'))
   assert.ok(lines.includes('Watch out: up to L53 (a big one)'))
+})
+
+test('the fit counts hunt targets: a few suitable mobs among many others still rank (owner, 2026-12-09)', () => {
+  const t = table([])
+  const few = zone({ zone: 'Few', levels: [...[44, 45, 45, 46, 47, 45, 44], ...Array<number>(40).fill(62)], band: { lo: 44, hi: 62, n: 47 } })
+  const none = zone({ zone: 'None', levels: Array<number>(40).fill(62), band: { lo: 62, hi: 62, n: 40 } })
+  const r = judgeZone(t, few, { level: 45, goal: 'exp' })!
+  assert.equal(r.good, 7)
+  assert.equal(admitRow(r, 45, 'exp'), 'ok')
+  assert.ok(r.match > 0.9, 'seven targets saturate the fit, whatever the 40 others are')
+  assert.equal(admitRow(judgeZone(t, none, { level: 45, goal: 'exp' })!, 45, 'exp'), 'high')
 })

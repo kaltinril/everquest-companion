@@ -42,6 +42,7 @@ import type { MobEntry } from '@shared/types'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { mobsInZone, sortLevel } from '../mobs/mobZone'
 import { zoneRowsOf } from '../../../../shared/zoneRows'
+import { mobIsRaidOnly } from '../../../../shared/raidOnly'
 // The same two readers the map's own wish-list pins use, so a zone's count and the pins on its map
 // can never disagree about which drops are wished.
 import { sourceItemKey } from '../../lib/itemSources'
@@ -135,6 +136,11 @@ function nameAtLevel(name: string, level: number): string {
   return `${name.trim().toLowerCase()}|${String(level)}`
 }
 
+/** Whether a mob's drops count toward a zone's wish count: in era, and no raid-only boss when asked. */
+function wishMobCounts(mob: MobEntry, eraOnly: boolean, skipRaidOnly: boolean): boolean {
+  return mobCountsInEra(mob, eraOnly) && !(skipRaidOnly && mobIsRaidOnly(mob))
+}
+
 /**
  * Zone row name, as `zoneBands` keys it → how many DISTINCT wished items the bestiary says can
  * drop there (owner ask, 2026-09-12: *"most wishlist items in a single zone"*).
@@ -150,17 +156,21 @@ function nameAtLevel(name: string, level: number): string {
  *
  * `eraOnly` as `zoneBands`: a drop counts only from a mob in era, so an item only an out-of-era mob
  * drops is no reason to go. The item's own era is the Gear tab's business, not this count's.
+ *
+ * `skipRaidOnly`: a raid-only boss's drops are no reason to go to the zone (Where to level, owner
+ * 2026-12-09: raid targets spawn only in the raid version; `raidOnly.mobIsRaidOnly`).
  */
 export function wishedByZone(
   wished: ReadonlySet<string>,
   eraOnly = true,
-  catalog: readonly MobEntry[] = MOB_CATALOG
+  catalog: readonly MobEntry[] = MOB_CATALOG,
+  skipRaidOnly = false
 ): ReadonlyMap<string, number> {
   const out = new Map<string, number>()
   if (wished.size === 0) return out
   const byZone = new Map<string, Set<string>>()
   for (const mob of catalog) {
-    if (!mobCountsInEra(mob, eraOnly)) continue
+    if (!wishMobCounts(mob, eraOnly, skipRaidOnly)) continue
     const drops = wishedDrops(mob, wished)
     if (drops.length === 0) continue
     for (const zone of zoneRowsOf(mob.zones)) {

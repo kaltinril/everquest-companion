@@ -6,13 +6,17 @@
 import { eraNow } from './eraScope'
 import { zoneEntryFromCatalog, zoneKey, zoneRetiredSpelling } from './zones'
 
+/** A day past every rename: a renamed zone's old spelling counts for nothing (the bake's date-free view). */
+export const ALWAYS_RETIRED = new Date(8.64e15)
+
 /** The fold key → the name its row is shown under, filled as the catalog is walked. */
 const ROW_NAME = new Map<string, string>()
 
-/** The rows a mob's zones land in - a set, so two spellings of one zone count the mob once. */
-export function zoneRowsOf(zones: readonly string[] | undefined): Set<string> {
+/** The rows a mob's zones land in - a set, so two spellings of one zone count the mob once. `at`: the day a
+ *  renamed zone's old spelling is judged on (today; the dev-time bake passes `ALWAYS_RETIRED`). */
+export function zoneRowsOf(zones: readonly string[] | undefined, at: Date = eraNow()): Set<string> {
   const out = new Set<string>()
-  const now = eraNow()
+  const now = at
   for (const zone of zones ?? []) {
     if (zoneRetiredSpelling(zone, now)) continue
     const entry = zoneEntryFromCatalog(zone)
