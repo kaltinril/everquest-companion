@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://everquest-companion.local/protocol/messages",
-  "x-protocolVersion": 1,
+  "x-protocolVersion": 2,
   "title": "Data-server protocol — envelopes and handshake",
   "description": "THE MESSAGES, AND NOTHING ABOUT BYTES. Nothing in protocol/schema/ may mention newlines, sockets, ports, framing or lengths: the schema describes MESSAGES so the wire method can be swapped by replacing one transport adapter (owner ruling, JOS-464). The framing lives in exactly two files - src/shared/dataServer/ndjson.ts and engine/crates/protocol/src/transport/ndjson.rs - and a WebSocket transport is a sibling of those, with nothing above them changed. Both are pinned by a round-trip test that runs the same conversation over an in-memory transport with no bytes in it at all.",
   "$defs": {
@@ -164,7 +164,7 @@
           "$ref": "#/$defs/Token"
         },
         "protocolVersion": {
-          "description": "The version the CLIENT was generated against. A mismatch is fatal by ruling: both sides log and the connection closes. Version skew is a build error, not a runtime state to recover from.",
+          "description": "The version the CLIENT was generated against. A mismatch is fatal by ruling: both sides log and the connection closes. Version skew is a build error, not a runtime state to recover from. Bump `x-protocolVersion` on any change an older build cannot read, and adding a field to any request is such a change, because the engine denies unknown fields: an engine built before the field rejects every request that carries it (2026-12-08: `priorLogs` and `characterKey` on `session.attach`, unbumped, made an older source-built engine refuse every attach; version 2 is that bump).",
           "type": "integer"
         }
       },
