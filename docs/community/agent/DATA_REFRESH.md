@@ -39,6 +39,7 @@ nowhere, and closes with any wiki-derived file it left stale and the command tha
 | `cache/pages/`, `src/main/data/wikiPages.json` | always | every read page no DB takes is kept raw; the index is rebuilt from the caches, zero requests (next section) |
 | `questDetails.json`, `questItems.json`, `questNpcs.json` (Quests tab), `questReads.json` (engine input), `cache/quest-pack/item-where.json` | always | `build-quest-pack.mts`, zero requests ("The quest pack" below); `wiki-delta.sh` runs it once more after the second pack import |
 | `src/shared/zoneKeys.json` (zones that need a key: the key, its quests or merchant, and the items its key quests link as its `pieces`) | always | `gen-zone-keys.mts` over the item cache (`--item-cache=<dir>` from a worktree), zero requests; run by `wiki-delta.sh` after the quest pack |
+| `src/shared/zoneRecommended.json` (the wiki's recommended hunting level range and per-level legend marks per zone, from `Recommended Levels and ZEM List`; the ZEM number each zone page states) | always | `gen-zone-recommended.mts` over the committed page cache (the list page, pageid 4) and the item cache's zone pages (`--item-cache=<dir>` from a worktree), zero requests; run by `wiki-delta.sh` after the zone keys. Without the item cache the committed ZEM rows are kept. `tests/zoneRecommended.test.mts` goes red while the committed levels are behind the cached page |
 
 A script missing from the checkout it runs in is named stale.
 
