@@ -57,6 +57,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | faction-tab.md | Faction tab | `factions` |
 | feedback-and-analytics.md | Issue links and analytics | `preferences` |
 | fix-combat-reading-log.md | Combat "Reading log..." and log-loading failures | `combat` |
+| find-in-page.md | Ctrl+F: find text on the page in the app window | - (components, app shell) |
 | fix-engine-read-latency.md | How fast the engine answers reads | - (engine, main) |
 | fix-sky-turnin-undo.md | Sky turn-in undo, reset and crediting | `posky` |
 | fix-spells-us-column-shift.md | `spells_us.txt` column layout | `spells` |
