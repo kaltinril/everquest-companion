@@ -21,7 +21,8 @@ import { readFileSync } from 'node:fs'
 import { setEraClock } from '../src/shared/eraScope'
 import { buildLevelTable, levelTableText } from '../scripts/sources/zoneLevelTableGen'
 import { deriveDot, levelSteps, resolveZem } from '../src/shared/zoneLevelTableBuild'
-import { admitRow, judgeZone, rankLevelTable, rowDetails, zoneAt, type BakedZone, type LevelTable, type TableZone } from '../src/shared/zoneLevelTable'
+import { ZONE_LEVEL_TABLE, admitRow, judgeZone, rankLevelTable, rowDetails, zemFactor, zoneAt, type BakedZone, type LevelTable, type TableZone } from '../src/shared/zoneLevelTable'
+import { adviceEraChoices, zoneHuntable } from '../src/shared/zoneAdvice'
 import type { MobEntry } from '../src/shared/mobTypes'
 
 const MOBS = (JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends/mobs.json', import.meta.url), 'utf8')) as { mobs: MobEntry[] }).mobs
@@ -161,6 +162,59 @@ test('the fit counts hunt targets: a few suitable mobs among many others still r
   const r = judgeZone(t, few, { level: 45, goal: 'exp' })!
   assert.equal(r.good, 7)
   assert.equal(admitRow(r, 45, 'exp'), 'ok')
-  assert.ok(r.match > 0.9, 'seven targets saturate the fit, whatever the 40 others are')
+  assert.ok(r.match > 0.5, 'seven targets rank the zone, whatever the 40 others are')
   assert.equal(admitRow(judgeZone(t, none, { level: 45, goal: 'exp' })!, 45, 'exp'), 'high')
+  // GRADED, NOT CAPPED (2026-12-10): more targets still help, each a little less, so decent zones no longer tie at 1.0
+  const many = zone({ zone: 'Many', levels: Array.from({ length: 40 }, (_, i) => 43 + (i % 5)), band: { lo: 43, hi: 47, n: 40 } })
+  const m = judgeZone(t, many, { level: 45, goal: 'exp' })!
+  assert.ok(m.match > r.match, `forty targets (${m.match.toFixed(2)}) beat seven (${r.match.toFixed(2)})`)
+  assert.ok(m.match < 1.0001)
+})
+
+test('an estimated ZEM lifts a zone at half its bonus; a known one counts in full', () => {
+  assert.ok(Math.abs(zemFactor({ pct: 132, source: 'est' }) - 1.16) < 1e-9)
+  assert.equal(zemFactor({ pct: 172, source: 'proven' }), 1.72)
+  assert.equal(zemFactor({ pct: 125, source: 'wiki' }), 1.25)
+})
+
+// THE COMMITTED TABLE, RANKED THE WAY THE APP RANKS IT (MapZoneAdvice: zoneHuntable with the in-play eras),
+// on a Kunark-era clock: the owner's level 55 list of 2026-12-10 led with a mobs-only zone and listed
+// Butcherblock (1-15) and Everfrost (1-12) in the top 12.
+function appRank(level: number): string[] {
+  setEraClock(() => new Date('2026-12-10T12:00:00Z'))
+  try {
+    const eras = new Set(adviceEraChoices())
+    return rankLevelTable(ZONE_LEVEL_TABLE, level, 'exp', { huntable: (z) => zoneHuntable(z, level, true, eras) }).rows.map((r) => r.z.zone)
+  } finally {
+    setEraClock(null)
+  }
+}
+
+test('at 45 the proven 172% Kedge Keep leads; at 55 the wiki range governs and thin mob data does not lead', () => {
+  assert.equal(appRank(45)[0], 'Kedge Keep')
+  const at55 = appRank(55)
+  const byZone = new Map(ZONE_LEVEL_TABLE.zones.map((z) => [z.zone, z]))
+  for (const name of at55.slice(0, 15)) {
+    const spans = byZone.get(name)?.wiki?.spans ?? []
+    const top = Math.max(...spans.map((s) => s.max ?? 99))
+    assert.ok(spans.length === 0 || top > 30, `${name} (wiki range topping out at ${String(top)}) is not a level 55 zone`)
+  }
+  const at = (name: string): number => (at55.includes(name) ? at55.indexOf(name) : Infinity)
+  for (const thin of ['Nektropos Castle', 'Lake Nerius']) {
+    assert.ok(at(thin) > at('Chardok') && at(thin) > at('Old Sebilis'), `${thin} is under Chardok and Old Sebilis`)
+  }
+  for (const level of [10, 30, 55]) {
+    const rows = appRank(level)
+    for (const city of ['Cabilis', 'Cabilis West', 'Cabilis East', 'Kerra Isle', 'New Sebilis Expedition']) assert.ok(!rows.includes(city), `${city} at ${String(level)}`)
+  }
+})
+
+test("past the wiki table's last column (50) its last mark stands inside the zone's range, not beyond it", () => {
+  const t = ZONE_LEVEL_TABLE
+  const judge = (name: string) => {
+    const baked = t.zones.find((z) => z.zone === name)!
+    return judgeZone(t, zoneAt(baked, 'kunark', t.steps.length), { level: 55, goal: 'exp' })!
+  }
+  assert.equal(judge('The Plane of Hate').dot, 'efficient', 'Hate, 45-55: the 50 mark stands at 55')
+  assert.equal(judge('Kedge Keep').dot, null, 'Kedge Keep, 35-50: no mark past its range')
 })
