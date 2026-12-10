@@ -1757,3 +1757,90 @@ Full tables, method and the rule: [../audits/2026-12-06-mote-drop-rates.md](../a
   shown, and a held-materials route cannot say whether the combines held reach a step's trivial; the faction route
   forecasts nothing because the data holds no faction thresholds.
 
+
+## Zone experience modifiers (ZEM), measured (2026-12-09)
+
+Owner's ask (2026-12-09): "if you can use me AND malkil's data to PROVE a ZEM sure lets do it". He
+doubted the wiki's ZEM list (`src/shared/zoneRecommended.json` `zem`, from "Recommended Levels and
+ZEM List"), e.g. leveling in Kedge Keep at 26. Result in short: the zone does change XP per kill,
+the ratios are exact, and four of the wiki's ratios are off; nothing in the log fixes an absolute
+ZEM, only ratios. Proven values: `src/shared/zemMeasured.json` (read by nothing yet).
+
+- **Data.** The owner's log in time order (Aug 12 - Oct 6 `_2` archive, Oct 6 - 25, Oct 25 - Nov 20,
+  Nov 20 - Dec 6, live log to Dec 9 18:29; 7.94M lines, the `.bak` is a copy of Oct 6 - 17 and was
+  left out) and Malkil's (Aug 7 - Oct 16, Oct 16 - Nov 12, live log to Dec 5; 6.84M lines), deduped
+  at file joins. 27,106 measurable kills: one `You have slain` (or `<mob> has been slain by`) and one
+  solo `You gain experience! (N%)` in the same second, the player's level taken only between two
+  consecutive dings (a reincarnation counts as level 1), `(with a bonus)` divided by the event
+  (x1.25 Sep 3-7, x1.10 from Nov 25). Party XP, multi-kill seconds and `You have entered an area
+  where ...` (not a zone) left out. Ability points are no filter: they arrive at every level (966
+  for the owner, 1,110 for Malkil), apart from the kill lines.
+- **The key: player level + the mob's LEVEL, not its name.** Zones share few mob names, so a kill is
+  keyed by the mob's level from `/con`: a name whose every con in that zone (both players, all tiers)
+  showed one level (1,336 such names) gives that level to all its kills; `both` below adds the con
+  printed for that name in the same zone stay within 5 min before the kill (noisier: a name can span
+  levels). Exact pairs within 0.0015 between two zones on one key, counted on each ratio (this
+  file's "XP per kill" method). Kills at the per-kill CAP were dropped: one percent at one player
+  level in one zone from single-level names of 2+ levels (680 kills). The cap sits at 8.9-9.7% to
+  level 17 (9.36 at 11, 9.54 at 13), so kills from 26 up are not capped.
+- **The con level is the same in every tier**, so the tier is an XP factor of its own (same name,
+  player level and climb, tier against the plain zone): Refined (4) x1.400 (Befallen 9,799 pairs,
+  next 2,772 at x1.600 = 1.4 x 8/7; Old Guk 1,303; Old Paineel 1,267); Fused (3) x1.300 (Befallen 591,
+  but 573 at x1.450; Fused/Refined x1.077 4,176 pairs, next 902); Adaptive (2) x1.200 (Splitpaw 73,
+  next 24); Awakened (1) x1.15 (Old Paineel Refined/Awakened x1.218 91 pairs, next 23, = 1.4 / 1.15;
+  Kedge below). Each kill is divided by its tier before zones are compared.
+- **The penalty divided out, to use the climbs after a reincarnation:** owner Nov 12 x1.10, Nov 25
+  x1.30 (to the Dec 5 22:50 swap, then x1.10; none above 50), Malkil Nov 12 x1.10, Nov 18 x1.20, Nov
+  24 20:22 x1.30. Checked on Kedge Keep, same name and level: Malkil's Awakened Kedge (Oct 16, no
+  penalty) against his Nov 22-23 Kedge x1.380 (139 pairs, next 21) = 1.15 x 1.20, against his Nov 27 -
+  Dec 2 Kedge x1.495 (276, next 27) = 1.15 x 1.30; Nov 27 against Nov 22 x0.923 (670, next 66) = 1.2 /
+  1.3; the owner's Nov 28 Kedge against Malkil's Nov 27 - Dec 2 x1.000 (920). So Malkil's second climb
+  (Erudite 1, Ranger 2) paid x1.20, measured here for the first time on more than 3 pairs. The climbs
+  of the owner's Nov 18 and Malkil's Nov 24 16:53 and Dec 3 reincarnations stay out (not measured).
+- **The x8/7 extra** ("Reincarnation penalty proven", above) comes and goes by the HOUR: in one zone
+  stay Befallen paid plain at 20h and x8/7 from 21h (Sep 21), plain at 21h and x8/7 from 22h (Nov 6
+  and 7); Plane of Hate 13h and 14h differ by 8/7 inside one instance (Nov 4). Hours were levelled per zone
+  (same name, level, climb and tier, hour against hour, 80% of pairs on 1, 8/7 or 7/8) and the higher
+  level divided by 8/7. Most flagged stays had no `creating instance` line before the zone line
+  (open zone); not followed further. It splits a zone pair into r and r x 8/7, so each result says
+  whether this step was needed.
+
+| Zone (log name) | Wiki ZEM | Wiki ratio to Lower Guk (86) | Measured ZEM, Old Guk = 1 | Evidence (pairs on the ratio, next ratio, keys, players) | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| The Ruins of Old Guk | 86 (Lower Guk) | 1.00 | 1.00 (reference) | | reference |
+| The Ruins of Old Paineel | not listed | | 1.00 | through Kedge: Kedge/Old Paineel and Kedge/Old Guk both 1.500 (rows below); direct, 8 pairs only | proven (through Kedge) |
+| Kedge Keep | 139 | 1.62 | 1.50 | vs Old Guk: 154 on 1.500, next 6 (18 keys; Kedge: a frenzied cauldron shark, a seahorse matriarch; Old Guk: a ghoul sentinel, a frenzied ghoul, Hoptor Thaggelum; both players; this one needs the x8/7 step, without it 97 on 1.500 and 57 on 1.312 = 1.5 x 7/8, from Malkil's Oct 19-21 Old Guk hours). vs Old Paineel (no x8/7 step either way): 392 on 1.500, next 23 (17 keys; Kedge: Estrella of Gloomwater, Cauldronboil, Cauldronbubble, Undertow, Auraline; Old Paineel: Commander Yarik, Ulrik the Devout, Niltoth the Unholy, Initiate Sirlis, Rocksoul, Bejeweled Elemental, Ghost of Glohnor; both players) | differs: 7% under the wiki's ratio; proven |
+| The Plane of Hate | 86 | 1.00 | 1.111 | vs Old Paineel: 971 on 1.111, next 6 (6 keys; Hate: a loathling lich, an ashenbone drake, an abhorrent, a revultant rat, a spite golem; Malkil). Kedge/Hate 1.350 = 1.5 / 1.111, 45 pairs, next 0 | differs; proven (without the x8/7 step: the Hate hours level only against each other, and taking out their higher level splits the 971 into 548 and 423 at 7/8) |
+| The Castle of Mistmoore | 97 (Mistmoore Castle) | 1.13 | 1.00 | 158 on 1.000, next 0 (13 keys; Mistmoore: Princess Cherista, Lasna Cheroon only; both players) | differs; proven only with the x8/7 step (without it 97 at 8/7, from the owner's Sep 19-20 hours, and 61 at 1.000) |
+| Nagafen's Lair | 86 | 1.00 | 1.00 | 16, next 0 (3 keys, mostly the owner); with con-joined kills 40, next 8 | matches; not proven (under dozens) |
+| The Plane of Fear | 82.5 | 0.96 | about 1.11 | Fear/Old Paineel 1.112: 67, next 30 (at 7/8 of it); Fear/Hate 1.000: 232, next 65 (con-joined; the owner's Nov 24 - Dec 2 kills at x1.30) | leans differs; not proven |
+| The Lair of the Splitpaw | 128 (Splitpaw Lair) | 1.49 | about 1.00 | 56, next 12 (2 keys, con-joined, the owner) | not enough data |
+| The Rathe Mountains | 100 | 1.16 | about 1.00 | 28, next 16 (con-joined, Malkil) | not enough data |
+| Befallen / The Estate of Unrest | 119 / 113 | 1.05 to each other | Befallen = Unrest (1.000) | 162, next 28 (12 keys) | not proven; no proven link to Old Guk (Befallen/Mistmoore splits 1.094, 1.250, 1.382 over 4-6 keys, most through Baron Telyx V`Zher) |
+| Permafrost Keep | 144 | Befallen/Permafrost 0.83 | Befallen/Permafrost 0.875 | 322, next 116 (con-joined; the owner's one evening, Nov 6, beside the x8/7 hours) | not proven |
+
+- **No absolute ZEM.** The log gives percent of a level, never the experience points, so only ratios
+  come out; no zone is anchored. IF Old Guk is the wiki's 86, Kedge is 129, Hate 95.6, Old Paineel
+  and Mistmoore 86 (a reading, not a measurement). The wiki's own ratios that hold: Nagafen's Lair =
+  Lower Guk (not proven). Those that miss: Kedge 1.62 (measured 1.50), Hate 1.00 (1.11), Mistmoore 1.13 (1.00).
+- **Kedge Keep, the owner's question.** Per kill at one mob level Kedge pays 1.5x Old Guk, Old
+  Paineel and Mistmoore and 1.35x Hate: the highest zone factor measured, a little under the wiki's.
+  A plain Kedge kill (1.5) also beats the same mob level in a Refined Old Guk or Mistmoore (1.4).
+  Levels 26-35, every kill in the zone stay, active time = gaps of 5 min or less, percent per kill
+  with the penalty divided out (so at base rate): owner Kedge 163 kills an active hour, 5.45% a kill
+  (238 kills, 1.5 h); Malkil Kedge 186, 5.48%; against Malkil Befallen 4 169, 1.95%; Mistmoore 4
+  170, 2.33%; Old Guk 4 142, 2.59%; the owner's Mistmoore 4 132, 2.91% (44% of its kills party) and
+  Splitpaw 332, 2.14%. Of Kedge's about 2x per kill over Refined Old Guk, 1.5 / 1.4 is the zone and
+  tier; the rest is the mobs' higher levels for a 26 (cons 40 and up). The owner's Nov 28 Kedge: 856
+  kills, 26 to 46 in 3.8 active hours. Means mix levels inside the band: a pointer, not a ratio.
+- **Gear and AA.** XP per kill does not change with the player: 327 pairs between the two players
+  (two characters, different races and classes) were all x1.00 ("XP per kill", above), and this run's Kedge
+  check (owner against Malkil, 920 pairs at x1.000). So gear and AAs can only change kills an hour
+  (how fast a mob dies, how many are pulled). The log shows kills an hour but not why: pulls,
+  travel, deaths and gear all land in the same number, so it cannot measure a gear effect.
+- **Redo.** The scripts lived in the session's scratchpad (not committed): parse every log of both
+  players in time order (zone line, ding, reincarnation, con, slain + solo XP in one second), keep
+  the kills between consecutive dings, divide the event, the measured penalty and the tier, key by
+  climb + player level + mob level (single-level names, then con-joined), drop capped kills, level
+  the x8/7 hours per zone, and count exact pairs per zone pair (`levelingGuideMeasure.ts` counts the
+  same way for climbs).
