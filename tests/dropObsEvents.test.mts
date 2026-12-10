@@ -13,12 +13,15 @@ import {
   itemTier,
   KILL_ID_PREFIX,
   killEvent,
+  legacyIdsOf,
   nextBatch,
   obsEvent,
   obsEvents,
   type LootRowIn,
   type ObsEvent
 } from '../src/main/dropObs/events'
+import { readyEvents } from '../src/main/dropObs/drain'
+import type { ObsState } from '../src/main/dropObs/state'
 
 const NOW = Date.parse('2026-11-23T12:00:00.000Z')
 const TS = Date.parse('2026-11-20T03:04:05.000Z')
@@ -141,7 +144,26 @@ test('IDS ARE DETERMINISTIC and two identical rows at one instant are two events
   assert.equal(new Set(a.map((e) => e.id)).size, 3)
   for (const e of a) assert.match(e.id, ID)
   const other = obsEvents(rows, { ...ctx, character: 'Drywrought' })
-  assert.notEqual(other[0].id, a[0].id, 'another character on the same server is another report')
+  assert.equal(other[0].id, a[0].id, 'an alias (another name, same server) is the same report: no name in the ID')
+  assert.notEqual(obsEvents(rows, { ...ctx, server: 'oggok' })[0].id, a[0].id, 'another server is another report')
+})
+
+test('ALIAS SWITCH RESENDS NOTHING: a report booked under any name\'s old ID is not ready again', () => {
+  const rows = [row(), row({ item: 'Rat Whiskers' })]
+  const names = ['Primitive', 'Drywrought']
+  const asPrimitive = obsEvents(rows, { ...ctx, names })
+  const asDrywrought = obsEvents(rows, { ...ctx, character: 'Drywrought', names })
+  // The old IDs hashed the attached name: one row has one legacy ID per name.
+  assert.equal(legacyIdsOf(asPrimitive[0]).length, 2)
+  assert.deepEqual([...legacyIdsOf(asPrimitive[0])].sort(), [...legacyIdsOf(asDrywrought[0])].sort())
+  const legacyOf = (name: string, e: ObsEvent): string => legacyIdsOf(obsEvents(rows, { ...ctx, character: name }).find((x) => x.item === e.item)!)[0]
+  // Delivered before the fix while attached as the alias: booked under the alias's old ID.
+  const state = { delivered: asPrimitive.map((e) => legacyOf('Drywrought', e)), kept: {}, inFlight: null } as unknown as ObsState
+  assert.equal(readyEvents(state, asPrimitive).length, 0, 'nothing goes again')
+  assert.equal(readyEvents({ delivered: [], kept: {}, inFlight: null } as unknown as ObsState, asPrimitive).length, 2)
+  const kills = obsEvents([], { ...ctx, names }, [{ ts: TS, npc: 'a bandit', zone: 'The Eastern Plains of Karana' }])
+  assert.equal(legacyIdsOf(kills[0]).length, 2)
+  assert.ok(legacyIdsOf(kills[0]).every((id) => id.startsWith(KILL_ID_PREFIX)))
 })
 
 test('events come newest first', () => {
@@ -184,8 +206,10 @@ test('the zone is the place, never the instance tier: every tier reports under t
 test('A LOOT ID IS THE ONE IT ALWAYS WAS: titles and the catalog version never enter it (pinned from the trunk before kills)', () => {
   const titled = { ...ctx, titles: { zone: () => 'Befallen', npc: () => 'A Rat', item: () => 'Bone Chips' }, catalogVersion: 'everquest-companion-wiki/2026-11-30T00:30:07.147Z' }
   for (const c of [ctx, titled]) {
-    assert.equal(obsEvent(row(), c, 0)?.id, 'eqc-bedfcf84067a4d6839eafdfd2f30278bfef248b2')
-    assert.equal(obsEvent(row({ item: 'Shin Greaves +2', zone: 'Befallen 4 (Refined)', count: 4 }), c, 1)?.id, 'eqc-27770d8e287d5a4f07bdd25d44471c89e1f83c33')
+    // The IDs sent before 2026-12-10 are the legacy IDs now: what was booked under them stays booked.
+    assert.deepEqual(legacyIdsOf(obsEvent(row(), c, 0)!), ['eqc-bedfcf84067a4d6839eafdfd2f30278bfef248b2'])
+    assert.deepEqual(legacyIdsOf(obsEvent(row({ item: 'Shin Greaves +2', zone: 'Befallen 4 (Refined)', count: 4 }), c, 1)!), ['eqc-27770d8e287d5a4f07bdd25d44471c89e1f83c33'])
+    assert.equal(obsEvent(row(), c, 0)?.id, 'eqc-a62d9762d954eb8bc24338c1cdc9b7ed73ee8633')
   }
 })
 
@@ -238,7 +262,7 @@ test('kills follow the zone rule (the place, not the tier), are deterministic, a
   assert.equal(a.length, 3)
   assert.equal(new Set(a.map((e) => e.id)).size, 3)
   assert.deepEqual(a, obsEvents([], ctx, [KILL, KILL, { ...KILL, npc: 'a gnoll' }]))
-  assert.notEqual(obsEvents([], { ...ctx, character: 'Drywrought' }, [KILL])[0].id, a.find((e) => e.npc === 'a bandit')?.id)
+  assert.equal(obsEvents([], { ...ctx, character: 'Drywrought' }, [KILL])[0].id, a.find((e) => e.npc === 'a bandit')?.id, 'an alias is the same kill')
 })
 
 test('loot and kills come back together, newest first', () => {
@@ -332,11 +356,16 @@ test('A COMBINED LOOT (folded into a +N on pickup) is still a drop off the corps
 test('IDS STAY DETERMINISTIC: loot, kill and batch IDs pinned to their values, so a resend after a restart or a reinstall is the same report in the same batch', () => {
   const build = (): ObsEvent[] => obsEvents([row(), row({ item: 'Rat Whiskers' })], ctx, [KILL])
   const ev = build()
+  // Before 2026-12-10 these were the IDs; they are the legacy IDs now (what was sent stays booked).
   assert.deepEqual(
-    ev.map((e) => e.id),
-    ['eqc-0ba57e97ea02499749472f9ea651400cd37b96fb', 'eqc-bedfcf84067a4d6839eafdfd2f30278bfef248b2', 'eqck-75499bec9c544c36508f113859a8c2e580537118']
+    ev.map((e) => [e.id, ...legacyIdsOf(e)]),
+    [
+      ['eqc-a62d9762d954eb8bc24338c1cdc9b7ed73ee8633', 'eqc-bedfcf84067a4d6839eafdfd2f30278bfef248b2'],
+      ['eqc-dbd40de0e2ccb0a5b19040e9fb8f0c24e07ee6c4', 'eqc-0ba57e97ea02499749472f9ea651400cd37b96fb'],
+      ['eqck-7283c581bea6101ac09e114c6cc91d7a8c901f94', 'eqck-75499bec9c544c36508f113859a8c2e580537118']
+    ]
   )
   const b = nextBatch(ev, 'everquest-companion/0.1.64', LIM)
-  assert.equal(b?.batchId, 'eqcb-c78d9e9b077e27bdef33b1611bb8ea8983f81f7e')
+  assert.equal(b?.batchId, 'eqcb-b8432edd9bef0995c89808521db1f47d659be8f5')
   assert.equal(nextBatch(build(), 'everquest-companion/0.1.64', LIM)?.batchId, b?.batchId, 'rebuilt from the same log: the same batch')
 })
