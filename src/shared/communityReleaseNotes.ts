@@ -44,6 +44,17 @@ export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
         ]
       },
       {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Void motes: the hint now says a Void Fragment of the Beyond also lifts an item a tier and can take it from +10 to +11 (December 10 patch)."
+          },
+          {
+            "text": "Wiki data refreshed."
+          }
+        ]
+      },
+      {
         "heading": "Known issues",
         "items": [
           {
