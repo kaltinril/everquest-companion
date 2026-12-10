@@ -180,7 +180,7 @@ function admits(goal: ZoneGoal, fit: ZoneFit, wished: number): boolean {
  * zone table through the catalog's own spelling, because the bands are keyed by it; a spelling
  * the table does not hold is unknown, and unknown is kept.
  */
-function huntable(zone: string, level: number, eraOnly: boolean, eras?: ReadonlySet<Era>): boolean {
+export function zoneHuntable(zone: string, level: number, eraOnly: boolean, eras?: ReadonlySet<Era>): boolean {
   const entry = zoneEntryFromCatalog(zone)
   if (entry === null) return true
   if (entry.city === true) return false
@@ -243,7 +243,7 @@ export function rankZones(
   const eraOnly = opts.eraOnly ?? true
   const out: ZoneAdvice[] = []
   for (const [zone, band] of bands) {
-    if (!huntable(zone, level, eraOnly, opts.eras)) continue
+    if (!zoneHuntable(zone, level, eraOnly, opts.eras)) continue
     const fit = zoneFit(band, level)
     const wished = opts.wished?.get(zone) ?? 0
     if (!admits(goal, fit, wished) || !keeps(zone, band, fit, opts)) continue

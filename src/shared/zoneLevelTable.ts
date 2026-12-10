@@ -1,0 +1,329 @@
+// zoneLevelTable.ts - WHERE TO LEVEL, AS THE WIKI'S OWN TABLE (owner, 2026-12-09: "get rid of the normal
+// view and just make the detailed view it"). One flat table in ranking order: zone, region, type, range,
+// ZEM, and a dot per level step (1, 5 ... the cap) in the wiki's four marks.
+//
+// BAKED AT DEV TIME (owner, 2026-12-09: "we should not recalculate this on the fly, it should be done
+// during DEV TIME and hard coded into the app every release"): `scripts/gen-zone-level-table.mts` writes
+// `zoneLevelTable.json` from the wiki's "Recommended Levels and ZEM List" (zoneRecommended.json), the
+// zone pages' ZEM, the two players' measured ZEM (zemMeasured.json) and the bestiary's mob levels
+// (zoneLevels.ts: townsfolk out, one name at one level once, 2 x IQR fences; raid targets out too).
+// The wiki delta re-runs it. What runs here, per picked level, is only arithmetic on that file: the
+// con mix of the baked mob levels, the fit against the range, the ZEM multiplier, the order. The one
+// live input is the player's wish list (the Wish list goal).
+//
+// THE RULES, each the owner's (2026-12-09):
+//   * The wiki's range leads; the mobs' band stands in where the wiki has no row.
+//   * ZEM: proven or measured from two players' logs replaces the wiki's; else the wiki's; else the
+//     average of the wiki's ZEMs, flagged `est` ("put a known flag or something").
+//   * Raid targets never count for a zone (they spawn only in the raid version: "like Trakanon").
+//   * Cities never list (the wiki's type City; The Rathe Mountains is "City; Hills" and stays).
+//   * Solo only ("EQL is designed to be solo").
+//   * "Only for specific reasons" is never ranked for experience; "not recommended" never for
+//     experience or mote grade.
+// PURE: no React, node-tested (tests/zoneLevelTable.test.mts).
+
+import DATA from './zoneLevelTable.json'
+
+export type LevelDot = 'efficient' | 'inefficient' | 'notRecommended' | 'special'
+export type ZemSource = 'proven' | 'measured' | 'wiki' | 'est'
+export type TableGoal = 'exp' | 'motes' | 'wish'
+
+export interface TableSpan {
+  min: number
+  /** absent for an open top ("60+") */
+  max?: number
+}
+
+export interface TableZone {
+  /** the zone row's name, the bestiary's band key (`zoneBands`), so the wish join lines up */
+  zone: string
+  /** the wiki table's region heading; absent where the wiki has no row */
+  region?: string
+  /** the wiki's Type column (Open / Dungeon / City ...); empty where it has none */
+  type: string[]
+  /** the wiki's range, as written and as numbers; absent where the wiki has no row */
+  wiki?: { text: string; spans: TableSpan[]; note?: string }
+  /** the mob band (townsfolk, raid targets and odd levels out); absent with no levelled mob */
+  band?: { lo: number; hi: number; n: number }
+  /** every counted mob level (townsfolk and raid targets out, one name at one level once), ascending */
+  levels: number[]
+  zem: { pct: number; source: ZemSource; wikiPct?: number }
+  /** one per `steps` entry: the wiki's mark, or the one derived from the mob levels */
+  dots: (LevelDot | null)[]
+  dotSource: 'wiki' | 'derived'
+  /** raid targets the wiki files here (raid version only), with their level when stated */
+  raid: { name: string; level?: number }[]
+  /** the highest counted mob */
+  top?: { name: string; level: number }
+  /** what the band leaves out */
+  left: { townsfolk: number; high: string[]; highN: number; low: string[]; lowN: number }
+  /** the zone's own level gate (Plane of Fear opens at 46) */
+  minLevel?: number
+}
+
+export interface LevelTable {
+  source: { page: string; pageid: number; revid: number }
+  levelCap: number
+  steps: number[]
+  /** the average of the wiki's ZEM percents, the `est` stand-in */
+  zemAverage: number
+  zemCount: number
+  /** the measured ratios are scaled to this zone's wiki ZEM (the logs give ratios only) */
+  zemAnchor: { zone: string; pct: number }
+  zones: TableZone[]
+}
+
+/** The baked table, as committed. */
+export const ZONE_LEVEL_TABLE = DATA as LevelTable
+
+/** Each mark's weight as a fit (the wiki's mark wins over the range arithmetic at its column). */
+export const DOT_FIT: Readonly<Record<LevelDot, number>> = { efficient: 1, inefficient: 0.55, notRecommended: 0, special: 0.4 }
+
+/** Experience by con index (gray .. red), solo: white leads, red costs more than it pays. */
+const EXP_BY_CON = [0, 0.3, 0.55, 0.8, 1, 0.9, 0.25]
+/** Motes per 100 kills by con index, from the owner's logged fights (zoneAdvice.ts). */
+const MOTES_BY_CON = [0, 3.1, 4.2, 4.2, 8.5, 8.5, 8.5]
+
+/**
+ * The con index of a mob level against yours: 0 gray, 1 green, 2 light blue, 3 blue, 4 white,
+ * 5 yellow, 6 red. APPROXIMATE (the classic thresholds, scaled by level): the log states a con's
+ * clause, never the gap, so no measured table exists to replace it.
+ */
+export function conIndex(me: number, mob: number): number {
+  const d = mob - me
+  if (d >= 3) return 6
+  if (d >= 1) return 5
+  if (d === 0) return 4
+  if (d >= -Math.max(2, Math.round(me * 0.09))) return 3
+  if (d >= -Math.max(3, Math.round(me * 0.18))) return 2
+  if (d >= -Math.max(5, Math.round(me * 0.28))) return 1
+  return 0
+}
+
+/** The range the row is judged by: the wiki span nearest the level, else the mob band. */
+export function mainRange(z: TableZone, level: number, cap: number): { lo: number; hi: number; open: boolean; src: 'wiki' | 'mobs' } | null {
+  const spans = z.wiki?.spans ?? []
+  if (spans.length > 0) {
+    let best = spans[0]
+    let gap = Infinity
+    for (const s of spans) {
+      const hi = s.max ?? cap
+      const d = level < s.min ? s.min - level : level > hi ? level - hi : 0
+      if (d < gap) {
+        gap = d
+        best = s
+      }
+    }
+    return { lo: best.min, hi: best.max ?? cap, open: best.max === undefined, src: 'wiki' }
+  }
+  return z.band === undefined ? null : { lo: z.band.lo, hi: z.band.hi, open: false, src: 'mobs' }
+}
+
+/** The step a level reads its dot from: the nearest one (the wiki's columns are 1, 5, 10 ...). */
+export function stepIndex(steps: readonly number[], level: number): number {
+  let best = 0
+  for (let i = 1; i < steps.length; i++) if (Math.abs(steps[i] - level) < Math.abs(steps[best] - level)) best = i
+  return best
+}
+
+export interface TableRow {
+  z: TableZone
+  lo: number
+  hi: number
+  open: boolean
+  src: 'wiki' | 'mobs'
+  /** the dot at the picked level's step, and whether it is the wiki's own */
+  dot: LevelDot | null
+  /** the con shares, gray .. red */
+  share: number[]
+  /** 0-1: the fit and con blend times the evidence weight */
+  match: number
+  /** what the order sorts by: `match` x ZEM for experience */
+  score: number
+  wished: number
+  under: number
+  over: number
+}
+
+/** The con shares of a zone's counted mob levels at one level, gray .. red (all zero with no mob). */
+export function conShares(levels: readonly number[], level: number): number[] {
+  const mix = [0, 0, 0, 0, 0, 0, 0]
+  for (const l of levels) mix[conIndex(level, l)]++
+  return mix.map((c) => (levels.length > 0 ? c / levels.length : 0))
+}
+
+/** The 0-1 blend a goal ranks by, before the ZEM: the fit, how the mobs con, the evidence weight. */
+function matchOf(goal: TableGoal, fit: number, share: readonly number[], x: { counted: boolean; n: number }): number {
+  const confidence = Math.min(1, 0.55 + (0.45 * Math.min(x.n, 30)) / 30)
+  if (goal === 'motes') {
+    const above = share[5] + share[6] * 0.5
+    const moteRate = x.counted ? share.reduce((a, v, i) => a + v * MOTES_BY_CON[i] * (i === 6 ? 0.4 : 1), 0) / 8.5 : 0.5
+    return (0.4 * fit + 0.35 * moteRate + 0.25 * Math.min(1, above * 2)) * confidence
+  }
+  const conExp = x.counted ? share.reduce((a, v, i) => a + v * EXP_BY_CON[i], 0) : 0.5
+  return (0.55 * fit + 0.45 * conExp) * confidence
+}
+
+/** One zone judged at one level for one goal (`wished`: the zone's wished-item count). */
+export function judgeZone(t: LevelTable, z: TableZone, q: { level: number; goal: TableGoal; wished?: number }): TableRow | null {
+  const r = mainRange(z, q.level, t.levelCap)
+  if (r === null) return null
+  const under = Math.max(0, r.lo - q.level)
+  const over = Math.max(0, q.level - r.hi)
+  const dot = z.dotSource === 'wiki' ? (z.dots[stepIndex(t.steps, q.level)] ?? null) : null
+  const fit = dot !== null ? DOT_FIT[dot] : Math.max(0, 1 - under / 5 - over / 4)
+  const share = conShares(z.levels, q.level)
+  const match = matchOf(q.goal, fit, share, { counted: z.levels.length > 0, n: z.band?.n ?? 0 })
+  const score = q.goal === 'exp' ? match * (z.zem.pct / 100) : match
+  return { z, lo: r.lo, hi: r.hi, open: r.open, src: r.src, dot, share, match, score, wished: q.wished ?? 0, under, over }
+}
+
+export type LeftOutReason = 'city' | 'locked' | 'special' | 'notRecommended' | 'thin' | 'high' | 'low' | 'noWish'
+
+/** Zones the bestiary knows through fewer mobs than this, with no wiki range, are held back. */
+export const MIN_EVIDENCE = 8
+
+/** The zone's own refusals, whatever the goal: a town, or a gate above the level. */
+function zoneRefusal(z: TableZone, level: number): LeftOutReason | null {
+  // Typed City and nothing else: The Rathe Mountains is "City; Hills" and stays a hunting zone.
+  if (z.type.length === 1 && z.type[0] === 'City') return 'city'
+  if (z.minLevel !== undefined && level < z.minLevel) return 'locked'
+  return null
+}
+
+/** The wiki's mark at the level, read as a refusal for experience and motes. */
+function markRefusal(row: TableRow, goal: TableGoal): LeftOutReason | null {
+  if (row.dot === 'notRecommended') return 'notRecommended'
+  if (row.dot === 'special' && goal === 'exp') return 'special'
+  return null
+}
+
+/** With no wiki mark: too little evidence, or a range too far from the level. */
+function rangeRefusal(row: TableRow, level: number, goal: TableGoal): LeftOutReason | null {
+  if ((row.z.band?.n ?? 0) < MIN_EVIDENCE && row.src !== 'wiki') return 'thin'
+  if (row.dot !== null) return null
+  if (row.lo > level + 4) return 'high'
+  if (1 - row.under / 5 - row.over / 4 <= 0) return row.under > 0 ? 'high' : 'low'
+  if (goal === 'motes' && row.hi < level) return 'low'
+  return null
+}
+
+/** Whether the row lists for this goal, or the plain reason it does not. */
+export function admitRow(row: TableRow, level: number, goal: TableGoal): 'ok' | LeftOutReason {
+  const refused = zoneRefusal(row.z, level)
+  if (refused !== null) return refused
+  if (goal === 'wish') return row.wished > 0 ? 'ok' : 'noWish'
+  return markRefusal(row, goal) ?? rangeRefusal(row, level, goal) ?? 'ok'
+}
+
+export interface TableResult {
+  rows: TableRow[]
+  /** zones left out, by reason, named */
+  leftOut: Map<LeftOutReason, string[]>
+}
+
+/**
+ * The table for one level and goal: the zones `huntable` lets through (the expansion chips, the era
+ * rules, the zone table's refusals: `zoneAdvice.zoneHuntable`), judged, admitted and ordered.
+ */
+export function rankLevelTable(
+  t: LevelTable,
+  level: number,
+  goal: TableGoal,
+  o: { huntable: (zone: string) => boolean; wished?: ReadonlyMap<string, number>; search?: string }
+): TableResult {
+  const rows: TableRow[] = []
+  const leftOut = new Map<LeftOutReason, string[]>()
+  const needle = (o.search ?? '').trim().toLowerCase()
+  for (const z of t.zones) {
+    if (!o.huntable(z.zone)) continue
+    if (needle !== '' && !z.zone.toLowerCase().includes(needle)) continue
+    const row = judgeZone(t, z, { level, goal, wished: o.wished?.get(z.zone) ?? 0 })
+    if (row === null) continue
+    const a = admitRow(row, level, goal)
+    if (a === 'ok') rows.push(row)
+    else leftOut.set(a, [...(leftOut.get(a) ?? []), z.zone])
+  }
+  if (goal === 'wish') rows.sort((a, b) => b.wished - a.wished || b.score - a.score)
+  else rows.sort((a, b) => b.score - a.score || (b.z.band?.n ?? 0) - (a.z.band?.n ?? 0))
+  return { rows, leftOut }
+}
+
+const pct = (x: number): number => Math.round(x * 100)
+const plural = (n: number, word: string): string => `${String(n)} ${word}${n === 1 ? '' : 's'}`
+
+/** Where the level sits against the row's range, in words. */
+function rangeWords(row: TableRow, level: number): string {
+  const src = row.src === 'wiki' ? "the wiki's" : 'the mob'
+  const range = row.open ? `${String(row.lo)}+` : `${String(row.lo)}-${String(row.hi)}`
+  if (row.under > 0) return `${plural(row.under, 'level')} under ${src} range ${range}`
+  if (row.over > 0) return `${plural(row.over, 'level')} over ${src} range ${range}`
+  const p = (level - row.lo) / Math.max(1, row.hi - row.lo)
+  return `${p < 0.34 ? 'low in' : p > 0.66 ? 'high in' : 'middle of'} ${src} range ${range}`
+}
+
+/** The ZEM, in words, for the experience goal; null when there is nothing worth saying. */
+function zemWords(zem: TableZone['zem']): string | null {
+  if (zem.source === 'proven') return `proven ZEM ${String(zem.pct)}%${zem.wikiPct === undefined ? '' : ` (the wiki says ${String(zem.wikiPct)}%)`}`
+  if (zem.source === 'measured') return `measured ZEM about ${String(zem.pct)}%, not yet proven`
+  if (zem.source === 'est') return `no ZEM known, the ${String(zem.pct)}% average stands in`
+  return zem.pct >= 120 ? `ZEM ${String(zem.pct)}% (wiki)` : null
+}
+
+/** The row's plain reason, the hover's first line. */
+export function rowReason(row: TableRow, level: number, goal: TableGoal): string {
+  const out: string[] = []
+  if (goal === 'wish') out.push(`${plural(row.wished, 'wished item')} drop here`)
+  out.push(rangeWords(row, level))
+  if (row.z.levels.length > 0) {
+    out.push(goal === 'motes' ? `${String(pct(row.share[5] + row.share[6]))}% of mobs con above you` : `${String(pct(row.share[3] + row.share[4] + row.share[5]))}% of mobs con blue to yellow at ${String(level)}`)
+  }
+  const zem = goal === 'exp' ? zemWords(row.z.zem) : null
+  if (zem !== null) out.push(zem)
+  const text = out.join('; ')
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
+}
+
+/** What the mob band leaves out, in words; null when nothing. */
+function leftWords(left: TableZone['left']): string | null {
+  const more = (shown: readonly string[], n: number): string => `${shown.join(', ')}${n > shown.length ? ', ...' : ''}`
+  const parts: string[] = []
+  if (left.townsfolk > 0) parts.push(`${String(left.townsfolk)} townsfolk`)
+  if (left.highN > 0) parts.push(`${String(left.highN)} odd high levels (${more(left.high, left.highN)})`)
+  if (left.lowN > 0) parts.push(`${String(left.lowN)} odd low levels (${more(left.low, left.lowN)})`)
+  return parts.length > 0 ? `Mobs here leaves out: ${parts.join('; ')}` : null
+}
+
+/** The raid version's bosses at or above the range, in words; null when none. */
+function raidWords(z: TableZone, lo: number): string | null {
+  const raid = z.raid.filter((x) => x.level === undefined || x.level >= lo)
+  if (raid.length === 0) return null
+  return `Raid version only: ${raid.map((x) => (x.level === undefined ? x.name : `${x.name} (L${String(x.level)})`)).join(', ')}`
+}
+
+/** The row's hover: the reason, then the mob facts the table does not draw. */
+export function rowDetails(row: TableRow, level: number, goal: TableGoal): string[] {
+  const z = row.z
+  const lines: (string | null)[] = [
+    rowReason(row, level, goal),
+    z.band === undefined ? null : `Mobs here ${String(z.band.lo)}-${String(z.band.hi)} (${plural(z.band.n, 'mob')})`,
+    z.top !== undefined && z.top.level >= level + 5 ? `Watch out: up to L${String(z.top.level)} (${z.top.name})` : null,
+    raidWords(z, row.lo),
+    leftWords(z.left),
+    z.wiki?.note === undefined ? null : `Wiki note: ${z.wiki.note}`,
+    z.dotSource === 'wiki' ? "Dots: the wiki's own marks" : 'Dots: derived from mob levels'
+  ]
+  return lines.filter((x): x is string => x !== null)
+}
+
+/** The plain words for each left-out reason, the "Why aren't other zones listed?" list. */
+export const LEFT_OUT_WORDS: Readonly<Record<LeftOutReason, string>> = {
+  city: 'Cities (the wiki files them as towns)',
+  locked: 'Locked at this level',
+  special: 'The wiki says only for specific reasons at this level',
+  notRecommended: 'The wiki says not recommended at this level',
+  thin: 'Too few mobs known and no wiki range',
+  high: 'Too high for this level',
+  low: 'Too low for this level',
+  noWish: 'Nothing on your wish list drops there'
+}
