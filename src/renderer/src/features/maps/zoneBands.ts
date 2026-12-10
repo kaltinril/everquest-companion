@@ -20,7 +20,8 @@
 // mob is out is `shared/mobEra.mobOutOfEra`, the flag the data build sets from the era rules (a
 // raw page banner alone decides nothing), outranked by the player's own log (a mob they killed,
 // conned or looted from is in era for them); a mob without the flag is in. Every walk here asks
-// it through `shared/zoneLevels.mobCountsInEra`. Lifting the switch counts every documented mob
+// it through `shared/zoneLevels.mobCountsInEra`; a band also leaves out townsfolk (`mobCountsInBand`:
+// vendors, bankers, guildmasters) and counts a name at one level once. Lifting the switch counts every documented mob
 // again, as it lifts the zone rule.
 //
 // THE CACHE IS KEYED BY THE LOG'S EVIDENCE TOO (`metInLog.metVersion()`): the evidence arrives
@@ -35,7 +36,7 @@
 // Relative value imports, as in mobSearch.ts, so the node test runner can load this module.
 import { eraNow } from '../../../../shared/eraScope'
 import { metVersion } from '../../../../shared/metInLog'
-import { mobCountsInEra, zoneLevelBand, type ZoneLevelBand } from '../../../../shared/zoneLevels'
+import { mobCountsInBand, mobCountsInEra, zoneLevelBand, type ZoneLevelBand } from '../../../../shared/zoneLevels'
 import { zoneEntryFor, zoneEntryFromCatalog, zoneKey, zoneOnlyByRetiredSpelling, zoneRetiredSpelling } from '../../../../shared/zones'
 import type { MobEntry } from '@shared/types'
 import { MOB_CATALOG } from '../mobs/mobSearch'
@@ -94,12 +95,17 @@ export function zoneBands(eraOnly = true): ReadonlyMap<string, ZoneLevelBand> {
 /** `zoneBands` over any catalog, uncached - the fold itself, so a test can hand in fixtures. */
 export function zoneBandsOf(catalog: readonly MobEntry[], eraOnly: boolean): ReadonlyMap<string, ZoneLevelBand> {
   const levels = new Map<string, number[]>()
+  const seen = new Set<string>()
   for (const mob of catalog) {
-    if (!mobCountsInEra(mob, eraOnly)) continue
+    if (!mobCountsInBand(mob, eraOnly)) continue
     // The first digit run, as the mob lists read it, so "~19" and "<52" are levels too.
     const level = sortLevel(mob)
     if (level === null) continue
     for (const zone of rowsOf(mob.zones)) {
+      // One name at one level counts once in a zone: two pages for the same mob are one mob.
+      const once = `${zone}\u0000${nameAtLevel(mob.name, level)}`
+      if (seen.has(once)) continue
+      seen.add(once)
       const held = levels.get(zone)
       if (held) held.push(level)
       else levels.set(zone, [level])
@@ -126,9 +132,24 @@ export function zoneBandOf(zoneName: string, eraOnly: boolean, catalog: MobEntry
   const rows = mobsInZone(
     zoneName,
     catalog,
-    (m) => mobCountsInEra(m, eraOnly) && (short === undefined || !zoneOnlyByRetiredSpelling(m.zones, short, now))
+    (m) => mobCountsInBand(m, eraOnly) && (short === undefined || !zoneOnlyByRetiredSpelling(m.zones, short, now))
   )
-  return zoneLevelBand(rows.map((m) => sortLevel(m) ?? Number.NaN))
+  const seen = new Set<string>()
+  const levels: number[] = []
+  for (const m of rows) {
+    const level = sortLevel(m)
+    if (level === null) continue
+    const once = nameAtLevel(m.name, level)
+    if (seen.has(once)) continue
+    seen.add(once)
+    levels.push(level)
+  }
+  return zoneLevelBand(levels)
+}
+
+/** The dedupe key of a mob at a level: the same name twice at the same level is one mob (`zoneLevelBand`). */
+function nameAtLevel(name: string, level: number): string {
+  return `${name.trim().toLowerCase()}|${String(level)}`
 }
 
 /**

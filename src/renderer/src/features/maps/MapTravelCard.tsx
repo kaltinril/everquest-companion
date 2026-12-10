@@ -86,13 +86,13 @@ function LevelLine({ band }: { band: ZoneLevelBand | null }): JSX.Element | null
       variant="caption"
       sx={{ color: 'text.secondary' }}
       data-testid="map-level-band"
-      title={`${String(band.n)} catalog mobs, level ${String(band.min)} to ${String(band.max)} outright. The band is the tenth to ninetieth percentile - what the zone is for, rather than what can wander into it.`}
+      title={`${String(band.n)} catalog mobs (vendors and guildmasters left out). The band is the tenth to ninetieth percentile after ${band.outliers === 1 ? '1 outlier' : `${String(band.outliers)} outliers`} left - what the zone is for. The worst that can walk into you: level ${String(band.max)}.`}
     >
       Levels{' '}
       <Box component="span" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
         {low === high ? low : `${String(low)} to ${String(high)}`}
       </Box>
-      {band.max > high && ` (up to ${String(band.max)})`}
+      {band.max > high && ` · worst ${String(band.max)}`}
     </Typography>
   )
 }
