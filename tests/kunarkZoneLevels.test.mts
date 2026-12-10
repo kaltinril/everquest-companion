@@ -4,11 +4,11 @@
 // Chat of 2026-12-08: players said the game's own zone guide lists no Kunark zones; the owner answered
 // "that's why you gotta use my fork" (requirements leveling-zones.md). Firiona Vie's mobs are out of
 // hunting advice from launch (owner, 2026-12-08): the zone was rebuilt as Tomar's Terrorfields on the
-// same stem, and the wiki has no mobs for the new zone yet.
+// same stem; the wiki files its first mob under the new name from 2026-12-10.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { wishedByZone, zoneBandOf, zoneBands, zoneBandsOf } from '../src/renderer/src/features/maps/zoneBands'
+import { wishedByZone, zoneBands, zoneBandsOf } from '../src/renderer/src/features/maps/zoneBands'
 import { setEraClock } from '../src/shared/eraScope'
 import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import { worldWishes } from '../src/shared/worldMap/layers'
@@ -46,13 +46,15 @@ test("Tomar's Terrorfields takes no band from Firiona Vie's mobs after launch, a
   assert.equal(before?.n, 3)
 })
 
-test("the committed bestiary: Tomar's Terrorfields is no Where to level row, caption or wish source after launch", () => {
+// Since the 2026-12-10 delta the wiki files its first mob under the new name (Foloal Stormforest, 50), so the
+// zone has a band of its own: only the mobs filed under Tomar's Terrorfields, never Firiona Vie's ~90.
+test("the committed bestiary: Tomar's Terrorfields takes no band from Firiona Vie's mobs after launch", () => {
   on(AFTER, () => {
-    assert.equal(zoneBands(true).get(TOMAR), undefined)
-    assert.equal(zoneBands(false).get(TOMAR), undefined, 'the era switch does not bring the old content back')
-    assert.equal(zoneBandOf(TOMAR, true), null, "the map's caption")
-    for (const level of [26, 35, 45, 50]) {
-      assert.ok(!rankZones(zoneBands(true), level, { min: 8 }).some((r) => r.zone === TOMAR), `not advised at ${String(level)}`)
+    const own = zoneBands(true).get(TOMAR)?.n ?? 0
+    assert.ok(own < 10, `only the mobs filed under the new name (${String(own)})`)
+    assert.equal(zoneBands(false).get(TOMAR)?.n ?? 0, own, 'the era switch does not bring the old content back')
+    for (const level of [26, 35]) {
+      assert.ok(!rankZones(zoneBands(true), level, { min: 8 }).some((r) => r.zone === TOMAR), `not advised at ${String(level)} from the old zone's mobs`)
     }
   })
   on(BEFORE, () => {

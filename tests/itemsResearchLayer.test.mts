@@ -196,7 +196,10 @@ const FAMILY_OF: [RegExp, InstrumentFamily][] = [
   [/^(string|stringed)\b/i, 'string'],
   [/^brass\b/i, 'brass'],
   [/^percussion\b/i, 'percussion'],
-  [/^all instrument types$/i, 'all']
+  [/^all instrument types$/i, 'all'],
+  // The all-instrument focus (`Performance Resonance 8`): the Singing Short Sword's page states it beside
+  // "All Instrument Types" since the 2026-12-10 delta.
+  [/^(focus:\s*)?performance resonance\b/i, 'all']
 ]
 const INSTRUMENT_LINE = /resonance|instruments?\b|instrument types/i
 
