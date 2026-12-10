@@ -230,6 +230,10 @@ taken in. Read these in order:
 3. [`AGENTS.md`](AGENTS.md): the code manual, written by the original author. Where it and the
    rules disagree, the rules win.
 
+Building from source: `npm run dev` and `npm start` first check that the data engine
+(`engine/target/release/engined.exe`) was built from the current engine sources and rebuild it
+when it was not, which needs Rust from [rustup.rs](https://rustup.rs).
+
 ## License
 
 The fork's own work is MIT: see [`licenses/LICENSE-MIT`](licenses/LICENSE-MIT). The original code by Josh Moyers
