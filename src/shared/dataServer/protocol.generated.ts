@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:f610710e41930e5061c9ca6b510161d961ee1041c8100ad02eb15c06730c7dcb
+// schema-digest: sha256:230b6b60bd4c3458eace95b664fe7e655c89d35701eedb92a64ef082e88364c5
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -199,7 +199,7 @@ export interface Hello {
   op: 'hello'
   token: Token
   /**
-   * The version the CLIENT was generated against. A mismatch is fatal by ruling: both sides log and the connection closes. Version skew is a build error, not a runtime state to recover from.
+   * The version the CLIENT was generated against. A mismatch is fatal by ruling: both sides log and the connection closes. Version skew is a build error, not a runtime state to recover from. Bump `x-protocolVersion` on any change an older build cannot read, and adding a field to any request is such a change, because the engine denies unknown fields: an engine built before the field rejects every request that carries it (2026-12-08: `priorLogs` and `characterKey` on `session.attach`, unbumped, made an older source-built engine refuse every attach; version 2 is that bump).
    */
   protocolVersion: number
 }
@@ -1667,4 +1667,4 @@ export interface ModuleChangedMessage {
  * build error, not a runtime state to recover from, because both sides generate from this one
  * artifact.
  */
-export const PROTOCOL_VERSION = 1
+export const PROTOCOL_VERSION = 2

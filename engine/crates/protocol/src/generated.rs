@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:f610710e41930e5061c9ca6b510161d961ee1041c8100ad02eb15c06730c7dcb
+//! schema-digest: sha256:230b6b60bd4c3458eace95b664fe7e655c89d35701eedb92a64ef082e88364c5
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -1888,7 +1888,7 @@ impl ::std::convert::TryFrom<::std::string::String> for HealthResultStatus {
 #[serde(deny_unknown_fields)]
 pub struct Hello {
     pub op: HelloOp,
-    ///The version the CLIENT was generated against. A mismatch is fatal by ruling: both sides log and the connection closes. Version skew is a build error, not a runtime state to recover from.
+    ///The version the CLIENT was generated against. A mismatch is fatal by ruling: both sides log and the connection closes. Version skew is a build error, not a runtime state to recover from. Bump `x-protocolVersion` on any change an older build cannot read, and adding a field to any request is such a change, because the engine denies unknown fields: an engine built before the field rejects every request that carries it (2026-12-08: `priorLogs` and `characterKey` on `session.attach`, unbumped, made an older source-built engine refuse every attach; version 2 is that bump).
     #[serde(rename = "protocolVersion")]
     pub protocol_version: i64,
     pub token: Token,
@@ -5535,4 +5535,4 @@ pub mod error {
 /// `HelloReply::protocol_version`. A mismatch is FATAL by ruling - both sides log and the
 /// connection closes. Version skew is a build error, not a runtime state to recover from,
 /// because both sides generate from this one artifact.
-pub const PROTOCOL_VERSION: i64 = 1;
+pub const PROTOCOL_VERSION: i64 = 2;
