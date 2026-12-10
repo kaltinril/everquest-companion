@@ -25,7 +25,7 @@ import { foldProse } from './questProse'
 import { questMadeSince, questSameItemCounts, questStepsLinked } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
-import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpelling } from './questSubQuest'
+import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './questSubQuest'
 import { questStepSayChains, questStepsWithAfterGives, type QuestAfterGive } from './questSayChain'
 import { questAfterNodes, questPlaceAfters, reaches } from './questAfterGivePlace'
 import { questHailNpcs } from './questTalk'
@@ -164,10 +164,9 @@ class StepTree {
    * when a step of the quest takes the item and another quest's reward is its only way in. The node's key stays
    * `q:<sub-quest>`; a tick stored on the line's old `s:` node is an Old step. Its page place stays an order
    * (`orderSubQuests`, a count of 0: "Quest for the Soulfire first" still comes before Kill Hayle). Receiving only its
-   * item is the same line (2026-12-09, Magician Epic's override). */
+   * item, or a get needing only it, is the same line (`questForItem`). */
   subQuestStep(s: QuestStep): TNode | undefined {
-    const named = ['other', 'item'].includes(stepNodeKind(s) ?? '') ? questForName(s.text) : undefined
-    const item = named !== undefined && (s.receives ?? []).every((r) => takenSpelling(r, [named]) !== undefined) ? takenSpelling(named, this.taken()) : undefined
+    const item = questForItem(s, stepNodeKind(s), this.taken())
     if (item === undefined || rewardQuestOf(item, this.page, this.ctx) === undefined) return undefined
     const n = this.leaf(item)
     Object.assign(n, { text: s.text, stepId: s.id, ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}), ...stepMarks(s) })
