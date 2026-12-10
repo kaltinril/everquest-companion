@@ -28,6 +28,7 @@ import { BUNDLE_START_MS } from './bundleStart'
 // (prod / dev / e2e — Task #58) and runs the one-time state seed, before electron-store is
 // constructed (module-level) further down this import list.
 import { CHANNEL, USER_DATA } from './channel'
+import { appUserModelIdFor } from './appUserModelId'
 // SECOND on purpose: installs the uncaughtException/unhandledRejection sinks before any
 // module body below can throw. See crashGuards.ts.
 import './crashGuards'
@@ -91,6 +92,9 @@ import {
 import { watchDisplays } from './windowPlacement'
 import { OVERLAY_KINDS } from '../shared/types'
 import { setWikiUsageFile, wikiUsageSummary } from './wikiUsage'
+
+// --- the taskbar identity: before any window, tray icon or notification exists (appUserModelId.ts) ---
+if (process.platform === 'win32') app.setAppUserModelId(appUserModelIdFor(CHANNEL, process.execPath))
 
 // --- custom schemes: the permanent image cache (eqimg://) and the speech cache (eqspeech://) ---
 // Scheme privileges MUST be declared before the app's `ready` event, so this runs at module
