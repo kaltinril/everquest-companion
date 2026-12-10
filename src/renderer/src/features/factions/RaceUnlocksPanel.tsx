@@ -18,6 +18,11 @@
 // (the bars) keeps the click that shows the best ways, so the two never fight. Folded cards keep their grid width,
 // so a row of folded cards is just shorter. Which races are folded is remembered (`RACE_FOLDED_KEY`), and the header
 // has Collapse all / Expand all beside the counts.
+//
+// AN OPEN RACE OPENS AGAIN ON A CLICK (owner, 2026-12-09: "click a done one to expand it back to a normal panel so i
+// can see what the 3 factions are"): each ✓ name in the Open row is a button that adds that race's card to the grid,
+// after the races to earn, the same card with "open" where the points left go. Several can be open at once; a click
+// on the name again, or on the card's chevron, takes it back to the row. Kept for the session only (module state).
 
 import { type JSX, useMemo, useState } from 'react'
 import { Box, IconButton, LinearProgress, Link, Paper, Stack, Tooltip, Typography } from '@mui/material'
@@ -29,7 +34,7 @@ import type { RaceUnlockClaim } from '@shared/outputs/achievements'
 import type { PlannerTarget } from '@shared/factionPlanner'
 import { lossWords, type FactionWay } from '@shared/factionWays'
 import { useRawPref } from '../combat/useCombatPrefs'
-import { allFolded, bestWay, foldAllRaces, foldedRaces, raceCards, toggleFoldedRace, type RaceCard, type RaceNeed } from './factionBestWays'
+import { allFolded, bestWay, foldAllRaces, foldedRaces, raceCards, toggleFoldedRace, toggleOpenedRace, type RaceCard, type RaceNeed } from './factionBestWays'
 import type { FactionRowVm } from './useFactionRows'
 
 /** Where folding the cards away (the header's arrow) is remembered (a promise to every install: never rename). */
@@ -188,6 +193,26 @@ function BestLines({ card, links }: { card: RaceCard; links: CardLinks }): JSX.E
   )
 }
 
+/** A card's title words: a race to earn (points left, "needs N of M") or an open race shown again ("open"). */
+function cardWords(card: RaceCard, folded: boolean, isOpen: boolean, first: boolean): { right: string; rightColor: string; caption: string; foldLabel: string; foldTitle: string } {
+  if (isOpen) {
+    return {
+      right: '✓ open',
+      rightColor: 'success.main',
+      caption: `opened with ${String(card.needs.length)} factions at max`,
+      foldLabel: `Close ${card.race}`,
+      foldTitle: 'Back to the Open row'
+    }
+  }
+  return {
+    right: card.unknown ? 'points left unknown' : `${card.pointsLeft.toLocaleString('en-US')} pts left`,
+    rightColor: 'warning.main',
+    caption: `needs ${String(card.missing)} of ${String(card.needs.length)} factions${first ? ' · closest' : ''}`,
+    foldLabel: `${folded ? 'Expand' : 'Collapse'} ${card.race}`,
+    foldTitle: folded ? 'Show the factions' : 'Fold to the title row'
+  }
+}
+
 /** One race to earn: a title row (its name and points left, how many factions it still needs) that folds the card,
  *  and, unfolded, a bar per faction; a click on the bars shows the best ways. */
 function RaceCardBox({
@@ -195,17 +220,21 @@ function RaceCardBox({
   first,
   folded,
   onFold,
-  links
+  links,
+  isOpen = false
 }: {
   card: RaceCard
   first: boolean
   folded: boolean
   onFold: () => void
   links: CardLinks
+  /** an open race shown again from the Open row: "open" for the points, and the chevron sends it back */
+  isOpen?: boolean
 }): JSX.Element {
   const [open, setOpen] = useState(false)
   const toggle = (): void => setOpen((v) => !v)
   const best = open && !folded
+  const words = cardWords(card, folded, isOpen, first)
   return (
     <Paper
       variant="outlined"
@@ -220,8 +249,8 @@ function RaceCardBox({
             size="small"
             data-testid="factions-race-fold"
             aria-expanded={!folded}
-            aria-label={`${folded ? 'Expand' : 'Collapse'} ${card.race}`}
-            title={folded ? 'Show the factions' : 'Fold to the title row'}
+            aria-label={words.foldLabel}
+            title={words.foldTitle}
             onClick={(e) => {
               e.stopPropagation()
               onFold()
@@ -233,12 +262,12 @@ function RaceCardBox({
           <Typography variant="subtitle2" sx={{ flexGrow: 1, minWidth: 0 }} noWrap>
             {card.race}
           </Typography>
-          <Typography variant="caption" sx={{ color: 'warning.main', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-            {card.unknown ? 'points left unknown' : `${card.pointsLeft.toLocaleString('en-US')} pts left`}
+          <Typography variant="caption" sx={{ color: words.rightColor, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+            {words.right}
           </Typography>
         </Stack>
         <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: folded ? 0 : 0.75 }}>
-          needs {card.missing} of {card.needs.length} factions{first ? ' · closest' : ''}
+          {words.caption}
         </Typography>
       </Box>
       {!folded && (
@@ -268,8 +297,8 @@ function RaceCardBox({
   )
 }
 
-/** The open races as one compact checked row. */
-function OpenRow({ open }: { open: readonly string[] }): JSX.Element | null {
+/** The open races as one compact checked row; each name opens (or closes) its card. */
+function OpenRow({ open, opened, onToggle }: { open: readonly string[]; opened: ReadonlySet<string>; onToggle: (race: string) => void }): JSX.Element | null {
   if (open.length === 0) return null
   return (
     <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 1 }} data-testid="factions-races-open">
@@ -277,9 +306,20 @@ function OpenRow({ open }: { open: readonly string[] }): JSX.Element | null {
         Open ({open.length})
       </Box>
       {open.map((r) => (
-        <Box key={r} component="span" sx={{ color: 'success.main', mr: 1.25, whiteSpace: 'nowrap' }}>
+        <Link
+          key={r}
+          component="button"
+          variant="caption"
+          underline="hover"
+          aria-pressed={opened.has(r)}
+          title={opened.has(r) ? `Back to the row: ${r}` : `Show ${r}'s factions`}
+          data-testid="factions-race-open-name"
+          data-race={r}
+          onClick={() => onToggle(r)}
+          sx={{ color: 'success.main', mr: 1.25, whiteSpace: 'nowrap', fontWeight: opened.has(r) ? 700 : 400, verticalAlign: 'baseline' }}
+        >
           ✓ {r}
-        </Box>
+        </Link>
       ))}
     </Typography>
   )
@@ -302,6 +342,9 @@ function FoldAllLink({ races, raw, set }: { races: readonly string[]; raw: strin
   )
 }
 
+/** The ✓ races opened again this session: survives a tab switch, not a restart (no stored pref). */
+let sessionOpened: ReadonlySet<string> = new Set()
+
 /** The panel. `races` undefined ⇒ no achievements dump on record ⇒ nothing at all. */
 export default function RaceUnlocksPanel({
   races,
@@ -317,6 +360,11 @@ export default function RaceUnlocksPanel({
   const toggleShown = (): void => setRawHide(shown ? 'off' : null)
   const [rawFolded, setRawFolded] = useRawPref(RACE_FOLDED_KEY)
   const folded = useMemo(() => foldedRaces(rawFolded), [rawFolded])
+  const [opened, setOpened] = useState<ReadonlySet<string>>(sessionOpened)
+  const toggleOpened = (race: string): void => {
+    sessionOpened = toggleOpenedRace(opened, race)
+    setOpened(sessionOpened)
+  }
   if (cards === null || (cards.open.length === 0 && cards.toEarn.length === 0)) return null
   return (
     <Paper variant="outlined" sx={{ px: 1.5, py: 1, mb: 1 }} data-testid="factions-races">
@@ -369,8 +417,13 @@ export default function RaceUnlocksPanel({
                 links={links}
               />
             ))}
+            {cards.openCards
+              .filter((c) => opened.has(c.race))
+              .map((c) => (
+                <RaceCardBox key={c.race} card={c} first={false} folded={false} onFold={() => toggleOpened(c.race)} links={links} isOpen />
+              ))}
           </Box>
-          <OpenRow open={cards.open} />
+          <OpenRow open={cards.open} opened={opened} onToggle={toggleOpened} />
         </>
       )}
     </Paper>
