@@ -117,18 +117,28 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
     pets.push({ family, tier, rank, rankSeen: seen !== undefined, level: petLevelOf(tier, rank, level) })
   }
   const n = Math.max(1, pets.length)
+  // The fist and the off hand average over the pets whose damage a source states: the epic pet's is
+  // unknown, so it neither drags the fist to 0 nor counts; with no such pet the weapon is judged alone.
+  const hits = pets.flatMap((p) => {
+    const hit = petBaseHit(p.tier, p.rank)
+    return hit === null ? [] : [{ p, hit }]
+  })
+  const known = Math.max(1, hits.length)
   const ctx: PetScoreContext = {
-    baseHit: pets.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / n,
-    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level, { rank: p.rank, measured: measuredDw }), 0) / n,
+    baseHit: hits.reduce((a, h) => a + h.hit, 0) / known,
+    dw: hits.reduce((a, h) => a + petDualWield(h.p.family, h.p.tier, h.p.level, { rank: h.p.rank, measured: measuredDw }), 0) / known,
     cleave: pets.length ? pets.reduce((a, p) => a + petCleave(p.level, p.family), 0) / n : PET_CLEAVE_PER_SWING
   }
-  // Backstab: only the picked pets with Rogue in their pair (the water pet); its rate shared over every
-  // picked pet like cleave, its fist the backstabbers' own (a weapon's Backstab counts only above it).
+  // Backstab: only the picked pets with Rogue in their classes (the water pet, the epic pet); its rate
+  // shared over every picked pet like cleave, its fist the backstabbers' own (a weapon's Backstab counts
+  // only above it). A backstabber whose fist is unknown adds no fist; with none known, no backstab is
+  // judged, since a weapon's gain over an unknown fist cannot be told.
   const stabbers = pets.filter((p) => petBackstab(p.family) > 0)
-  if (stabbers.length) {
+  const fists = hits.filter((h) => petBackstab(h.p.family) > 0)
+  if (fists.length) {
     ctx.backstab = {
       perSwing: stabbers.reduce((a, p) => a + petBackstab(p.family), 0) / n,
-      fist: stabbers.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / stabbers.length
+      fist: fists.reduce((a, h) => a + h.hit, 0) / fists.length
     }
   }
   const petLevel = pets.length ? Math.min(...pets.map((p) => p.level)) : null

@@ -26,7 +26,7 @@ function PetPicker({ d }: { d: PetsData }): JSX.Element {
         const on = d.types.includes(f.id)
         const can = d.mine.includes(f.who)
         return (
-          <Tooltip key={f.id} title={on ? 'Click to stop gearing for this pet' : 'Click to gear for this pet too (up to 3 from Kunark)'}>
+          <Tooltip key={f.id} title={`${f.from === undefined ? '' : `${f.from}. `}${on ? 'Click to stop gearing for this pet' : 'Click to gear for this pet too (up to 3 from Kunark)'}`}>
             <Box
               component="button"
               type="button"
