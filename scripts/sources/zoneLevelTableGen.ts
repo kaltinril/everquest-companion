@@ -4,15 +4,21 @@
 // bestiary (mobs.json through the Maps tab's own band fold, zoneBands.ts). No network. Run by
 // scripts/gen-zone-level-table.mts (the wiki delta runs that), and by tests/zoneLevelTable.test.mts to
 // pin that the committed file is what this gives today.
+//
+// DATE-FREE: nothing here reads the clock or the player's expansion choices. Every mob is kept, staged by
+// the era it counts from (its data-build flag and banner, `mobEraRank`: the rule `mobEra.mobOutOfEra`
+// applies, minus the player's log), so a release day changes nothing until the data does.
 
 import { levelCapNow } from '../../src/shared/eraScope'
-import { mobCountsInEra, mobIsTownsfolk, levelFences, zoneLevelBand } from '../../src/shared/zoneLevels'
+import { ERA_ORDER, eraBadge, eraFromTag, eraRank } from '../../src/shared/planner/era'
+import { mobIsRaidOnly } from '../../src/shared/raidOnly'
+import { mobIsTownsfolk, levelFences, zoneLevelBand } from '../../src/shared/zoneLevels'
 import { zoneEntryFromCatalog, zoneEntryFor } from '../../src/shared/zones'
 import { ZONE_RECOMMENDED } from '../../src/shared/zoneRecommended'
 import type { MobEntry } from '../../src/shared/mobTypes'
-import type { LevelTable, TableZone } from '../../src/shared/zoneLevelTable'
+import type { BakedZone, LevelTable, TableSpan, TableZone, ZoneStage } from '../../src/shared/zoneLevelTable'
 import { deriveDot, levelSteps, resolveZem } from '../../src/shared/zoneLevelTableBuild'
-import { zoneRowsOf } from '../../src/shared/zoneRows'
+import { ALWAYS_RETIRED, zoneRowsOf } from '../../src/shared/zoneRows'
 import MEASURED from '../../src/shared/zemMeasured.json'
 
 /** The zone the measured ratios are taken against; its wiki ZEM is the scale (the logs give ratios only). */
@@ -57,17 +63,37 @@ function zemContext(rec: Rec): { wiki: Map<string, number>; average: number; anc
   return { wiki, average, anchorPct, measured }
 }
 
-/** The bestiary by zone row, as the Maps tab folds it (zoneBands.ts): in-era mobs, raid targets apart. */
-function mobsByZone(mobs: readonly MobEntry[]): { byZone: Map<string, MobEntry[]>; raidBy: Map<string, { name: string; level?: number }[]> } {
-  const byZone = new Map<string, MobEntry[]>()
+/**
+ * The era rank a mob counts from, or null when it never counts: `mobEra.mobOutOfEra` read for every era
+ * at once (a mob the build flagged counts from its banner's era; a flagged mob whose banner names no era
+ * never does; an unflagged one always does).
+ */
+export function mobEraRank(m: Pick<MobEntry, 'outOfEra' | 'eraTag'>): number | null {
+  if (m.outOfEra !== true) return 0
+  const tag = m.eraTag
+  if (tag === undefined || tag === '' || eraBadge(tag) !== 'out') return 0
+  const named = eraFromTag(tag)
+  return named === null ? null : eraRank(named)
+}
+
+interface RankedMob {
+  mob: MobEntry
+  rank: number
+}
+
+/** The bestiary by zone row, as the Maps tab folds it (zoneBands.ts): every era, raid-only mobs apart. */
+function mobsByZone(mobs: readonly MobEntry[]): { byZone: Map<string, RankedMob[]>; raidBy: Map<string, { name: string; level?: number }[]> } {
+  const byZone = new Map<string, RankedMob[]>()
   const raidBy = new Map<string, { name: string; level?: number }[]>()
   for (const m of mobs) {
-    if (!mobCountsInEra(m, true)) continue
+    const rank = mobEraRank(m)
+    if (rank === null) continue
     const l = sortLevel(m)
-    for (const z of zoneRowsOf(m.zones)) {
-      // Raid targets spawn only in the raid version (owner, 2026-12-09: "like Trakanon"): never counted.
-      if (m.raidTarget === true) raidBy.set(z, [...(raidBy.get(z) ?? []), l === null ? { name: m.name } : { name: m.name, level: l }])
-      else byZone.set(z, [...(byZone.get(z) ?? []), m])
+    // A renamed zone's old spelling is retired whatever the build day (Firiona Vie is Tomar's Terrorfields).
+    for (const z of zoneRowsOf(m.zones, ALWAYS_RETIRED)) {
+      // Raid-only mobs spawn only in the raid version (owner, 2026-12-09: "like Trakanon"): never counted.
+      if (mobIsRaidOnly(m)) raidBy.set(z, [...(raidBy.get(z) ?? []), l === null ? { name: m.name } : { name: m.name, level: l }])
+      else byZone.set(z, [...(byZone.get(z) ?? []), { mob: m, rank }])
     }
   }
   return { byZone, raidBy }
@@ -110,33 +136,45 @@ interface ZoneInputs {
   name: string
   entry: NonNullable<ReturnType<typeof zoneEntryFromCatalog>>
   wiki: RecRow | undefined
-  mobs: readonly MobEntry[]
+  mobs: readonly RankedMob[]
   raid: readonly { name: string; level?: number }[]
 }
 
-/** One zone's row, or null with neither a levelled mob nor a wiki row. */
-function zoneRow(x: ZoneInputs, steps: readonly number[], cap: number, zem: ReturnType<typeof zemContext>): TableZone | null {
-  const { counted, townsfolk } = countedMobs(x.mobs)
-  const levels = counted.map((c) => c.level).sort((a, b) => a - b)
+/** One era stage of a zone: its mobs counted from that era on. */
+function stageOf(era: ZoneStage['era'], mobs: readonly MobEntry[], steps: readonly number[], derive: { spans: readonly TableSpan[]; cap: number } | null): ZoneStage {
+  const { counted, townsfolk } = countedMobs(mobs)
+  const levels = counted.map((c) => c.level).sort((x, y) => x - y)
   const band = zoneLevelBand(levels)
-  if (band === null && x.wiki === undefined) return null
-  const spans = x.wiki?.levels ?? []
-  const b = band === null ? undefined : { lo: band.typical[0], hi: band.typical[1], n: band.n }
-  const marks = x.wiki?.marks ?? []
-  const dots = steps.map((s) => (marks.length > 0 ? (marks.find((m) => m.level === s)?.fit ?? null) : deriveDot(s, { levels, band: b, spans }, cap)))
   const top = [...counted].sort((p, q) => q.level - p.level || p.name.localeCompare(q.name))[0]
+  return {
+    era,
+    levels,
+    ...(band === null ? {} : { band: { lo: band.typical[0], hi: band.typical[1], n: band.n } }),
+    ...(top === undefined ? {} : { top }),
+    left: leftOf(counted, levels, townsfolk),
+    ...(derive === null ? {} : { dots: steps.map((st) => deriveDot(st, levels, derive.spans, derive.cap)) })
+  }
+}
+
+/** One zone's row, or null with neither a levelled mob in any era nor a wiki row. */
+function zoneRow(x: ZoneInputs, steps: readonly number[], cap: number, zem: ReturnType<typeof zemContext>): BakedZone | null {
+  const marks = x.wiki?.marks ?? []
+  const derive = marks.length === 0 ? { spans: x.wiki?.levels ?? [], cap } : null
+  // One stage per era a mob of the zone counts from, each holding every mob counted by then.
+  const ranks = [...new Set(x.mobs.map((m) => m.rank))].sort((p, q) => p - q)
+  const stages = ranks
+    .map((r) => stageOf(ERA_ORDER[r], x.mobs.filter((m) => m.rank <= r).map((m) => m.mob), steps, derive))
+    .filter((st, i, all) => st.levels.length > 0 && (i === 0 || JSON.stringify({ ...st, era: '' }) !== JSON.stringify({ ...all[i - 1], era: '' })))
+  if (stages.length === 0 && x.wiki === undefined) return null
   return {
     zone: x.name,
     ...wikiFields(x.wiki),
-    ...(b === undefined ? {} : { band: b }),
-    levels,
     zem: zemOf(x.entry.short, zem),
-    dots,
-    dotSource: marks.length > 0 ? 'wiki' : 'derived',
+    ...(derive === null ? { dots: steps.map((s) => marks.find((m) => m.level === s)?.fit ?? null) } : {}),
+    dotSource: derive === null ? 'wiki' : 'derived',
     raid: raidOnce(x.raid),
-    ...(top === undefined ? {} : { top }),
-    left: leftOf(counted, levels, townsfolk),
-    ...(x.entry.minLevel === undefined ? {} : { minLevel: x.entry.minLevel })
+    ...(x.entry.minLevel === undefined ? {} : { minLevel: x.entry.minLevel }),
+    stages
   }
 }
 
@@ -167,7 +205,7 @@ export function buildLevelTable(mobs: readonly MobEntry[]): LevelTable {
     const e = r.stem === null ? null : zoneEntryFor(r.stem)
     if (e !== null) names.add(e.name)
   }
-  const zones: TableZone[] = []
+  const zones: BakedZone[] = []
   for (const name of [...names].sort((a, b) => a.localeCompare(b))) {
     const entry = zoneEntryFromCatalog(name)
     if (entry === null) continue

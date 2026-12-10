@@ -96,7 +96,7 @@ export default function MapZoneAdvice({ onPick }: { onPick?: (zone: string) => v
   const eraChoices = useMemo(() => adviceEraChoices(), [met])
   const eras = useMemo(() => adviceErasPicked(eraChoices, query.erasOff), [eraChoices, query.erasOff])
   const wished = useMemo(
-    () => wishedByZone(new Set(wishlist.entries.map((e) => e.itemKey)), true),
+    () => wishedByZone(new Set(wishlist.entries.map((e) => e.itemKey)), true, undefined, true),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys the era verdicts the walk reads
     [wishlist.entries, met]
   )
