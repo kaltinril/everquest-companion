@@ -79,7 +79,9 @@ import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 /** The command, from the registry that owns its spelling (the hover card's rule). */
 const INVENTORY_COMMAND = outputKind('inventory').command
 
-const HINT = 'Void-Touched Potential: three a week from raids, each skips a whole tier.'
+/** The Fragment line: the 2026-12-10 patch notes ("Void Fragment of the Beyond now also functions like a Void
+ *  Touched Potential, but can also break the Tier 11 barrier"); plans/2026-12-10-patch-check.md row 3. */
+const HINT = 'Void-Touched Potential: three a week from raids, each skips a whole tier. A Void Fragment of the Beyond does the same, and also crosses +10 to +11.'
 
 /** One clause per header (the tooltip diet). */
 const HEAD: readonly { col: MoteCol; label: string; hint: string; align?: 'right' }[] = [
