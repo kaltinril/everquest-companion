@@ -37,10 +37,11 @@
 import { eraNow } from '../../../../shared/eraScope'
 import { metVersion } from '../../../../shared/metInLog'
 import { mobCountsInBand, mobCountsInEra, zoneLevelBand, type ZoneLevelBand } from '../../../../shared/zoneLevels'
-import { zoneEntryFor, zoneEntryFromCatalog, zoneKey, zoneOnlyByRetiredSpelling, zoneRetiredSpelling } from '../../../../shared/zones'
+import { zoneEntryFor, zoneOnlyByRetiredSpelling } from '../../../../shared/zones'
 import type { MobEntry } from '@shared/types'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { mobsInZone, sortLevel } from '../mobs/mobZone'
+import { zoneRowsOf } from '../../../../shared/zoneRows'
 // The same two readers the map's own wish-list pins use, so a zone's count and the pins on its map
 // can never disagree about which drops are wished.
 import { sourceItemKey } from '../../lib/itemSources'
@@ -51,24 +52,6 @@ const CACHE = new Map<boolean, ReadonlyMap<string, ZoneLevelBand>>()
 /** The evidence version the cached answers were taken under; a move empties the cache. */
 let cachedMet = metVersion()
 
-/** The fold key → the name its row is shown under, filled as the catalog is walked. */
-const ROW_NAME = new Map<string, string>()
-
-/** The rows a mob's zones land in - a set, so two spellings of one zone count the mob once. */
-function rowsOf(zones: readonly string[] | undefined): Set<string> {
-  const out = new Set<string>()
-  const now = eraNow()
-  for (const zone of zones ?? []) {
-    if (zoneRetiredSpelling(zone, now)) continue
-    const entry = zoneEntryFromCatalog(zone)
-    // Prefixed so a fold can never land on a stem that happens to read the same.
-    const key = entry === null ? `fold:${zoneKey(zone)}` : `map:${entry.short}`
-    if (key === 'fold:') continue
-    if (!ROW_NAME.has(key)) ROW_NAME.set(key, entry?.name ?? zone)
-    out.add(ROW_NAME.get(key) ?? zone)
-  }
-  return out
-}
 
 /**
  * Zone row name → what its documented inhabitants say about it.
@@ -101,7 +84,7 @@ export function zoneBandsOf(catalog: readonly MobEntry[], eraOnly: boolean): Rea
     // The first digit run, as the mob lists read it, so "~19" and "<52" are levels too.
     const level = sortLevel(mob)
     if (level === null) continue
-    for (const zone of rowsOf(mob.zones)) {
+    for (const zone of zoneRowsOf(mob.zones)) {
       // One name at one level counts once in a zone: two pages for the same mob are one mob.
       const once = `${zone}\u0000${nameAtLevel(mob.name, level)}`
       if (seen.has(once)) continue
@@ -180,7 +163,7 @@ export function wishedByZone(
     if (!mobCountsInEra(mob, eraOnly)) continue
     const drops = wishedDrops(mob, wished)
     if (drops.length === 0) continue
-    for (const zone of rowsOf(mob.zones)) {
+    for (const zone of zoneRowsOf(mob.zones)) {
       let items = byZone.get(zone)
       if (items === undefined) {
         items = new Set()

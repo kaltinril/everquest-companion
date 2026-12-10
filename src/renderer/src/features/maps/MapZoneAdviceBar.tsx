@@ -21,11 +21,9 @@
 
 import type { JSX } from 'react'
 import { Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
-import ChipMultiSelect from '../../components/ChipMultiSelect'
 import { adviceEraLabel, adviceErasPicked, moteGradeCap, toggleAdviceEra, type ZoneGoal } from '@shared/zoneAdvice'
 import type { Era } from '@shared/planner/era'
-import type { ZoneFit } from '@shared/zoneLevels'
-import { FIT, FIT_ORDER, GOALS, GOAL_ORDER } from './zoneAdviceUi'
+import { GOALS, GOAL_ORDER } from './zoneAdviceUi'
 import { EraWarning } from '../../components/EraWarning'
 
 /** Everything the bar edits, as one object so the view holds one state and the bar one prop. */
@@ -34,29 +32,20 @@ export interface AdviceQuery {
   level: string
   goal: ZoneGoal
   search: string
-  /** the fits kept; empty means every fit the goal admits */
-  fits: ReadonlySet<ZoneFit>
   /** the expansion chips taken off (owner, 2026-12-09); empty = every expansion in play listed */
   erasOff: readonly Era[]
 }
 
-export const DEFAULT_QUERY: AdviceQuery = { level: '', goal: 'exp', search: '', fits: new Set(), erasOff: [] }
+export const DEFAULT_QUERY: AdviceQuery = { level: '', goal: 'exp', search: '', erasOff: [] }
 
 const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
-
-/** The fit picker speaks in the words a row wears; these fold a picked word back to its fit. */
-const FIT_WORDS: readonly string[] = FIT_ORDER.map((f) => FIT[f].label)
-function fitsFromWords(words: readonly string[]): Set<ZoneFit> {
-  const out = new Set<ZoneFit>()
-  for (const fit of FIT_ORDER) if (words.includes(FIT[fit].label)) out.add(fit)
-  return out
-}
 
 export default function MapZoneAdviceBar({
   query,
   onChange,
   count,
-  eraChoices
+  eraChoices,
+  levelCap
 }: {
   query: AdviceQuery
   onChange: (next: AdviceQuery) => void
@@ -64,11 +53,11 @@ export default function MapZoneAdviceBar({
   count: number
   /** the expansions in play, one chip each (`adviceEraChoices`) */
   eraChoices: readonly Era[]
+  /** the highest level the picker takes (today's cap) */
+  levelCap: number
 }): JSX.Element {
   const picked = adviceErasPicked(eraChoices, query.erasOff)
   const level = Number.parseInt(query.level, 10)
-  const pickedWords: string[] = []
-  for (const fit of FIT_ORDER) if (query.fits.has(fit)) pickedWords.push(FIT[fit].label)
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
       <TextField
@@ -76,8 +65,10 @@ export default function MapZoneAdviceBar({
         label="Level"
         value={query.level}
         onChange={(e) => {
-          onChange({ ...query, level: e.target.value.replace(/\D/g, '').slice(0, 2) })
+          const typed = e.target.value.replace(/\D/g, '').slice(0, 2)
+          onChange({ ...query, level: Number.parseInt(typed, 10) > levelCap ? String(levelCap) : typed })
         }}
+        title={`Up to ${String(levelCap)}, today's level cap`}
         slotProps={{ htmlInput: { 'data-testid': 'zone-advice-level', inputMode: 'numeric' } }}
         sx={{ width: 80 }}
       />
@@ -109,16 +100,6 @@ export default function MapZoneAdviceBar({
           </MenuItem>
         ))}
       </TextField>
-      <ChipMultiSelect
-        options={FIT_WORDS}
-        value={pickedWords}
-        onChange={(words) => {
-          onChange({ ...query, fits: fitsFromWords(words) })
-        }}
-        label="Fit"
-        placeholder="all"
-        minWidth={170}
-      />
       {/* One chip per expansion in play (owner, 2026-12-09). Both on: zones of both; one: that one
           only. The last chip on stays on: an empty list is no choice. A zone with no stated era
           (New Sebilis Expedition) is listed under every choice. */}
