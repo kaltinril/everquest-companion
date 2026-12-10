@@ -50,9 +50,10 @@ const TICK_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, 
  * `Increase Max Hitpoints` states a bigger HP POOL and `Increase Hitpoints` states hit points
  * arriving, and the only thing telling them apart is the word in between. The `v\d` tail is
  * Torpor's and Celestial Cleansing's spelling (`Increase Hitpoints v2 by 300 per tick`), and the
- * trailing `s` is `Increases hitpoints by 2 per tick` (Extended Regeneration).
+ * trailing `s` is `Increases hitpoints by 2 per tick` (Extended Regeneration). `Reduce` is a
+ * decrease (2026-12-10 delta: Sha's Vengeance, `Reduces Hit Points by -23 per tick`).
  */
-const HP_HEAD_RE = /^(increase|decrease)s?\s+(?:current\s+)?hit\s?points?(?:\s+v\d+)?\b/i
+const HP_HEAD_RE = /^(increase|decrease|reduce)s?\s+(?:current\s+)?hit\s?points?(?:\s+v\d+)?\b/i
 
 /**
  * The MANA pool's head, the same shape one noun over: `Increase Mana by 2 per tick` (Breeze),
