@@ -487,7 +487,9 @@ export default function GearTable({
       data-layout={widths === null ? layout.mode : 'pixel'}
       // `minWidth`, never `width`: a pane wider than the set still fills it, a narrower one scrolls
       // the table sideways inside its own box. 0 in percentage mode means the table IS the pane.
-      sx={{ tableLayout: 'fixed', minWidth: minWidth === 0 ? undefined : minWidth }}
+      // The LAST column clips what overhangs it: since Owned moved beside Wish list (2026-12-09) the last one is a
+      // narrow numeric whose header ("Ratio" plus its arrow) hung 3px past the table's edge and scrolled the list.
+      sx={{ tableLayout: 'fixed', minWidth: minWidth === 0 ? undefined : minWidth, '& th:last-of-type, & td:last-of-type': { overflow: 'hidden' } }}
     >
       <GearHead
         columns={columns}
