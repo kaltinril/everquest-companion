@@ -51,6 +51,10 @@ import { DEFAULT_LOOT_SORT, isLootSortKey, naturalDir, nextLootSort, type LootSo
 import { useLootServed } from './useLootHistory'
 import { useAliasAware } from '../../lib/activeAliases'
 import { useFilterState } from '../../lib/useViewHistory'
+import { useMetVersion } from '../../lib/useMetInLog'
+import { expansionInPlay } from '@shared/eraScope'
+import { ERA_LABEL, type Era } from '@shared/planner/era'
+import { eraFilterChoices, eraFilterOf, type EraFilter } from '@shared/itemEra'
 
 // The grouped table's order survives restarts, the way the Quests tab's does (useQuestList's
 // `eq.questSort`). An unknown stored key falls back to the default rather than sorting by nothing;
@@ -100,12 +104,52 @@ export interface LootKindSwitches {
   setQuestOnly: (v: boolean) => void
   epicOnly: boolean
   setEpicOnly: (v: boolean) => void
+  /** The era filter's value, already checked against the choices (a stored era no longer in play reads as all). */
+  era: EraFilter
+  setEra: (v: EraFilter) => void
+  /** The expansions in play, release order (`eraFilterChoices`). */
+  eraChoices: Era[]
 }
 
 export function useLootKindSwitches(): LootKindSwitches {
   const [questOnly, setQuestOnly] = useFilterState('loot', 'questOnly', false)
   const [epicOnly, setEpicOnly] = useFilterState('loot', 'epicOnly', false)
-  return { questOnly, setQuestOnly, epicOnly, setEpicOnly }
+  const [storedEra, setEra] = useFilterState<EraFilter>('loot', 'era', 'all')
+  // The expansions in play move with Preferences > Expansions: the met version folds that in, so
+  // subscribing to it re-renders here when the choices can have changed (four rows: no memo).
+  useMetVersion()
+  const eraChoices = eraFilterChoices(expansionInPlay)
+  const era = eraFilterOf(storedEra, eraChoices)
+  return { questOnly, setQuestOnly, epicOnly, setEpicOnly, era, setEra, eraChoices }
+}
+
+/** What the row derivation reads off the toolbar's kind switches (useLootRows). */
+export function pickKinds(k: LootKindSwitches): { questOnly: boolean; epicOnly: boolean; era: EraFilter } {
+  return { questOnly: k.questOnly, epicOnly: k.epicOnly, era: k.era }
+}
+
+/** The era filter (shared/itemEra.ts): every era, or the items of one expansion. Hidden while only
+ *  one expansion is in play, since it could only say "all of them". */
+function EraFilterSelect({ era, setEra, eraChoices }: Pick<LootKindSwitches, 'era' | 'setEra' | 'eraChoices'>): JSX.Element | null {
+  if (eraChoices.length < 2) return null
+  return (
+    <TextField
+      select
+      size="small"
+      label="Era"
+      value={era}
+      onChange={(e) => setEra(e.target.value as EraFilter)}
+      sx={{ minWidth: 120 }}
+      slotProps={{ htmlInput: { 'data-testid': 'loot-era' } }}
+    >
+      <MenuItem value="all">All eras</MenuItem>
+      {eraChoices.map((e) => (
+        <MenuItem key={e} value={e} title={`Items whose page or drop zones say ${ERA_LABEL[e]}`}>
+          {ERA_LABEL[e]}
+        </MenuItem>
+      ))}
+    </TextField>
+  )
 }
 
 /** When main's chokidar watch last re-read the `*-Inventory.txt` underneath us — surfaced quietly
@@ -194,6 +238,9 @@ export function LootToolbar({
   setQuestOnly,
   epicOnly,
   setEpicOnly,
+  era,
+  setEra,
+  eraChoices,
   invOnlyCount,
   showInventoryOnly,
   onToggleInventoryOnly,
@@ -230,6 +277,7 @@ export function LootToolbar({
         control={<Switch checked={epicOnly} onChange={(e) => setEpicOnly(e.target.checked)} data-testid="loot-epic-only" />}
         label="Only epic items"
       />
+      <EraFilterSelect era={era} setEra={setEra} eraChoices={eraChoices} />
       {groupByItem && invOnlyCount > 0 && (
         <Chip
           size="small"

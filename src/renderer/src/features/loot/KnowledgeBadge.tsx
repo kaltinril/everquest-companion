@@ -13,6 +13,9 @@
 // the hover lists each with its count), and that chip stands in for `quest` (owner, 2026-12-09: see at
 // a glance which pickups are part of an epic, and which). It reads the whole epic list, not the keep
 // choice (shared/quests/questEpicKeep.ts epicOwnersIndex), and shows before the marks have loaded.
+//
+// An item of a LATER expansion than classic gets an outlined era chip ("Kunark"; shared/itemEra.ts,
+// owner 2026-12-09: tell the Kunark items from the classic ones). Classic and unknown items show none.
 
 import type { JSX } from 'react'
 import { Chip, Stack } from '@mui/material'
@@ -22,6 +25,8 @@ import type { Tradeskill } from '@shared/tradeskills'
 import { useItemMarks } from '../../lib/itemMarks'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
 import { useEpicOwners } from '../quests/questEpicKeepData'
+import { laterEraOf } from '../../../../shared/itemEra'
+import { ERA_LABEL, type Era } from '../../../../shared/planner/era'
 
 interface BadgeFlags {
   showQuest: boolean
@@ -77,12 +82,29 @@ function TradeskillChip({ name, tradeskill }: { name: string; tradeskill: Trades
   )
 }
 
+/** The era chip's hover: the expansions the item belongs to ("A Classic and Kunark item"). */
+function eraChipTitle(eras: readonly Era[]): string {
+  return `A ${eras.map((e) => ERA_LABEL[e]).join(' and ')} item, by its wiki page or where it drops`
+}
+
+/** The era chip: the latest expansion the item belongs to, when that is later than classic. */
+function EraChip({ eras }: { eras: readonly Era[] | undefined }): JSX.Element | null {
+  const later = laterEraOf(eras)
+  if (later === undefined || eras === undefined) return null
+  return <Chip size="small" variant="outlined" label={ERA_LABEL[later]} title={eraChipTitle(eras)} data-testid="loot-era-badge" sx={BADGE_SX} />
+}
+
+/** Does the row have any chip to draw? */
+function showsAny(m: ItemMarks | undefined, isEpic: boolean, flags: BadgeFlags): boolean {
+  return m?.lore === true || isEpic || flags.showQuest || flags.showTradeskill || laterEraOf(m?.eras) !== undefined
+}
+
 export function KnowledgeBadge({ name, isPosky }: { name: string; isPosky: boolean }): JSX.Element | null {
   const m = useItemMarks(name)
   const epics = epicOwnersOf(useEpicOwners(), name)
   const isEpic = epics.length > 0
   const flags = m ? badgeFlags(m, isPosky, isEpic) : { showQuest: false, showTradeskill: false }
-  if (!m?.lore && !isEpic && !flags.showQuest && !flags.showTradeskill) return null
+  if (!showsAny(m, isEpic, flags)) return null
   return (
     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} component="span">
       {m?.lore && <Chip size="small" color="warning" variant="outlined" label="LORE" sx={{ height: 18, fontSize: 10 }} />}
@@ -100,6 +122,7 @@ export function KnowledgeBadge({ name, isPosky }: { name: string; isPosky: boole
         <Chip size="small" color="secondary" variant="outlined" label="quest" sx={{ height: 18, fontSize: 10 }} />
       )}
       {flags.showTradeskill && m && <TradeskillChip name={name} tradeskill={m.tradeskills[0]} />}
+      <EraChip eras={m?.eras} />
     </Stack>
   )
 }
