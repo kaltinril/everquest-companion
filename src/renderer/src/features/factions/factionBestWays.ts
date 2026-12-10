@@ -64,27 +64,48 @@ function needOf(f: RaceUnlockClaim['factions'][number], byKey: ReadonlyMap<strin
   return { name: row?.name ?? f.name, done, ...(row === undefined ? {} : { row }), ...(toGo === undefined ? {} : { toGo }) }
 }
 
-/** The open races (names, the claims' order) and the races to earn as cards, closest first. */
-export function raceCards(races: readonly RaceUnlockClaim[], rows: readonly StandingRow[]): { open: string[]; toEarn: RaceCard[] } {
+function cardOf(c: RaceUnlockClaim, byKey: ReadonlyMap<string, StandingRow>): RaceCard {
+  const needs = c.factions.map((f) => needOf(f, byKey))
+  return {
+    race: c.race,
+    needs,
+    pointsLeft: needs.reduce((s, n) => s + (n.toGo ?? 0), 0),
+    missing: needs.filter((n) => !n.done).length,
+    unknown: needs.some((n) => !n.done && n.toGo === undefined)
+  }
+}
+
+/**
+ * The open races (names, the claims' order), the same races as cards (`openCards`, same order: a click on a ✓
+ * name opens its card; owner, 2026-12-09: "click a done one to expand it back to a normal panel so i can see what
+ * the 3 factions are"), and the races to earn as cards, closest first. Which race is open is the claim's word alone.
+ */
+export function raceCards(
+  races: readonly RaceUnlockClaim[],
+  rows: readonly StandingRow[]
+): { open: string[]; openCards: RaceCard[]; toEarn: RaceCard[] } {
   const byKey = new Map(rows.map((r) => [factionNameKey(r.name), r]))
   const open: string[] = []
+  const openCards: RaceCard[] = []
   const toEarn: RaceCard[] = []
   for (const c of races) {
     if (c.complete) {
       open.push(c.race)
+      openCards.push(cardOf(c, byKey))
       continue
     }
-    const needs = c.factions.map((f) => needOf(f, byKey))
-    toEarn.push({
-      race: c.race,
-      needs,
-      pointsLeft: needs.reduce((s, n) => s + (n.toGo ?? 0), 0),
-      missing: needs.filter((n) => !n.done).length,
-      unknown: needs.some((n) => !n.done && n.toGo === undefined)
-    })
+    toEarn.push(cardOf(c, byKey))
   }
   toEarn.sort((a, b) => Number(a.unknown) - Number(b.unknown) || a.pointsLeft - b.pointsLeft || a.race.localeCompare(b.race))
-  return { open, toEarn }
+  return { open, openCards, toEarn }
+}
+
+/** The ✓ races whose cards are opened this session, after one ✓ name or its card's fold is clicked. */
+export function toggleOpenedRace(opened: ReadonlySet<string>, race: string): Set<string> {
+  const next = new Set(opened)
+  if (next.has(race)) next.delete(race)
+  else next.add(race)
+  return next
 }
 
 /** The races folded to their title row, from the stored pref (a JSON list of names; anything else ⇒ none). */

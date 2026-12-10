@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { allFolded, bestWayLine, foldAllRaces, foldedRaces, quickWins, raceCards, toggleFoldedRace, wayCost, type StandingRow } from '../src/renderer/src/features/factions/factionBestWays'
+import { allFolded, bestWayLine, foldAllRaces, foldedRaces, quickWins, raceCards, toggleFoldedRace, toggleOpenedRace, wayCost, type StandingRow } from '../src/renderer/src/features/factions/factionBestWays'
 import type { FactionWay } from '../src/shared/factionWays'
 import type { RaceUnlockClaim } from '../src/shared/outputs/achievements'
 
@@ -43,6 +43,27 @@ test('race cards: open races apart, the rest closest first by points left', () =
   assert.equal(toEarn[1].pointsLeft, 2954 + 2000)
   assert.equal(toEarn[2].unknown, true)
   assert.equal(toEarn[2].needs[0].toGo, undefined)
+})
+
+test('open races also come as cards, in the claims order, so a click on a done race shows its factions', () => {
+  const rows = [row('Kerra Isle', 2000), row('Dark Ones', 2000), row('Da Bashers', 1990)]
+  const { open, openCards } = raceCards(
+    [claim('Kerran', true, [['Kerra Isle', true]]), claim('Troll', true, [['Dark Ones', true], ['Da Bashers', true]]), claim('Ogre', false, [['Clurg', false]])],
+    rows
+  )
+  assert.deepEqual(open, ['Kerran', 'Troll'])
+  assert.deepEqual(openCards.map((c) => c.race), open, 'one card per open name, same order')
+  assert.deepEqual(openCards[1].needs.map((n) => n.name), ['Dark Ones', 'Da Bashers'], 'the factions the unlock asked for')
+  assert.equal(openCards[1].missing, 0, 'the claim said complete, so each requirement is done')
+})
+
+test('a done race opens and closes again on its name', () => {
+  const one = toggleOpenedRace(new Set(), 'Iksar')
+  assert.deepEqual([...one], ['Iksar'])
+  const two = toggleOpenedRace(one, 'Kerran')
+  assert.deepEqual([...two].sort(), ['Iksar', 'Kerran'], 'several at once')
+  assert.deepEqual([...toggleOpenedRace(two, 'Iksar')], ['Kerran'])
+  assert.deepEqual([...one], ['Iksar'], 'the set handed in is left as it was')
 })
 
 test('a requirement the export marked complete is done whatever the standing', () => {
