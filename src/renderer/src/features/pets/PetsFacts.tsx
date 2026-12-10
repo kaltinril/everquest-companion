@@ -88,7 +88,13 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.family.id} selected={d.types.includes(r.family.id)} sx={{ opacity: r.yours ? 1 : 0.7 }} data-testid="pets-facts-row">
-                <TableCell>{r.family.name}</TableCell>
+                {r.family.from === undefined ? (
+                  <TableCell>{r.family.name}</TableCell>
+                ) : (
+                  <Tooltip title={r.family.from}>
+                    <TableCell>{r.family.name}</TableCell>
+                  </Tooltip>
+                )}
                 <TableCell>{r.family.pair.join('/')}</TableCell>
                 <TableCell sx={{ color: 'text.secondary' }}>
                   <SpellName name={`${r.tier.spell}${r.rank > 0 ? ` ${romanRank(r.rank)}` : ''}`} testId="pets-facts-spell" />
@@ -98,10 +104,10 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
                 <Tooltip title={`Spell pet level ${String(r.tier.petLevel)} + rank ${String(r.rank)}, never above your level`}>
                   <TableCell align="right">{r.petLevel}</TableCell>
                 </Tooltip>
-                <Tooltip title={`Base ${String(r.tier.dmg)} x (1 + ${String(r.rank)}/10), before the weapon`}>
-                  <TableCell align="right">{Math.round(r.damage * 10) / 10}</TableCell>
+                <Tooltip title={r.damage === null ? 'Not known yet: no source states this pet\'s damage' : `Base ${String(r.tier.dmg)} x (1 + ${String(r.rank)}/10), before the weapon`}>
+                  <TableCell align="right">{r.damage === null ? 'unknown' : Math.round(r.damage * 10) / 10}</TableCell>
                 </Tooltip>
-                <TableCell align="right">{`${(r.tier.delay / 10).toFixed(1)} s`}</TableCell>
+                <TableCell align="right">{r.tier.delay === null ? 'unknown' : `${(r.tier.delay / 10).toFixed(1)} s`}</TableCell>
                 <DwCell r={r} measured={d.measuredDw} />
                 <TableCell>{r.dualsYet === 'unknown' ? 'unknown' : r.dualsYet === 'yes' ? 'yes' : `no (from pet level ${String(r.family.dualWieldFrom)})`}</TableCell>
                 <Tooltip title="Cleave hits at the target per main-hand swing, measured for this kind of pet">

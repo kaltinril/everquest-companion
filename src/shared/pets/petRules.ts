@@ -21,8 +21,8 @@ export interface PetFactRow {
   rank: number
   /** spell pet level + rank, capped at the chosen level (your level; owner, 2026-12-06) */
   petLevel: number
-  /** fist damage after the mote modifier, base x (1 + rank/10) */
-  damage: number
+  /** fist damage after the mote modifier, base x (1 + rank/10); null when the base is unknown (the epic pet) */
+  damage: number | null
   dualsYet: DualsYet
   /** off-hand swings per main-hand swing in percent the score reads: the guide's, or the log's when measured is on; null when unknown */
   dw: number | null
