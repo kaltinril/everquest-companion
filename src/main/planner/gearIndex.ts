@@ -379,7 +379,7 @@ function withDrops(row: GearRow, sources: SourceIndex, supplyOf: SupplyContext):
   // How fast copies come in, for the void mote ranking: absent when no page states a road.
   const supply = itemSupply(row, merged, supplyOf)
   // How you get it, one word (the Gear tab's Source column): read off the same two roads.
-  const source = gearSourceOf(supplyOf.rewards(row.key), drops.dropMobs.length)
+  const source = gearSourceOf(supplyOf.rewards(row.key), drops.dropMobs.length, row.playerCrafted)
   return {
     ...row,
     ...(drops.dropMobs.length === 0 ? {} : drops),

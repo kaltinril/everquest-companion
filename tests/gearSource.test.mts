@@ -1,4 +1,4 @@
-// GEAR TAB — the Source column's one word (owner, 2026-12-09): EPIC, then DROP, then QUEST, blank when
+// GEAR TAB — the Source column's one word (owner, 2026-12-09): EPIC, then DROP, then QUEST, then CRAFTED, blank when
 // nothing is stated (`shared/planner/gearSource.ts`), and the epic mark the reward index puts on an
 // epic's roads (`supplyContext.rewardIndex`, the Quests tab's `isEpicQuest` rule).
 
@@ -15,6 +15,9 @@ test('the word: EPIC beats everything, a drop beats a quest, nothing stated is b
   assert.equal(gearSourceOf([], 1), 'DROP')
   assert.equal(gearSourceOf([{}], 0), 'QUEST')
   assert.equal(gearSourceOf([], 0), undefined, 'no road stated: a blank cell, never a guess')
+  assert.equal(gearSourceOf([], 0, true), 'CRAFTED', 'a recipe and no other road')
+  assert.equal(gearSourceOf([], 2, true), 'DROP', 'crafted and dropped: the drop is the road you farm')
+  assert.equal(gearSourceOf([{}], 0, true), 'QUEST', 'crafted and rewarded: the quest outranks the recipe')
 })
 
 test('the reward index marks an epic road by name or by era banner, and only an epic', () => {
