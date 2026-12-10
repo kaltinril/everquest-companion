@@ -40,7 +40,7 @@
 import { logError } from './errorLog'
 // The wiki client and the userData cache are shared with mobLookup.ts as SPELLINGS; each service
 // creates its own instance, so the state (cooldown, queue, file, save latch) stays per-service.
-import { createWikiClient } from './wikiClient'
+import { createWikiClient, onePerKey } from './wikiClient'
 import { createKnowledgeCache } from './knowledgeCache'
 import { normalizeItemName, parseItemWikitext } from './itemLookupParse'
 import { buildQuestItemIndex } from './questItemIndex'
@@ -345,10 +345,12 @@ export function localKnowledge(name: string): ItemQuestUse[] | null {
 
 // ---- wiki client (search → wikitext) ------------------------------------------
 
-/** This service's OWN client — its own Retry-After cooldown and its own serialized, politely
- *  spaced queue (wikiClient.ts; mobLookup.ts's header says why each service keeps its own).
- *  Read only inside `lookupItemOnCopy` (tests/wikiTraffic.test.mts pins that). */
+/** This service's OWN client — its own serialized queue, on the app's shared one-per-second budget
+ *  and cooldown (wikiClient.ts). Read only inside `lookupItemOnCopy` (tests/wikiTraffic.test.mts
+ *  pins that). */
 const wiki = createWikiClient('item copy')
+/** One lookup per item at a time: a second Copy while the first is out shares its answer. */
+const oneLookup = onePerKey<ItemKnowledge>()
 
 /**
  * Resolve an item name to its wiki page title via search. Distinguishes a NETWORK failure
@@ -464,8 +466,9 @@ export async function lookupItemOnCopy(name: string): Promise<ItemKnowledge> {
     return data
   }
 
-  // Serialize wiki requests through this service's queue with polite spacing.
-  const run = wiki.enqueue(async (): Promise<ItemKnowledge> => {
+  // Serialize wiki requests through this service's queue (the shared budget spaces each request);
+  // a lookup of this item already out answers this call too.
+  const run = oneLookup(key, () => wiki.enqueue(async (): Promise<ItemKnowledge> => {
     const res = await resolvePage(display)
     if (res.status === 'offline') return finish({ offline: true }) // network failed — retry soon
     if (res.status === 'none') return finish({ notFound: true }) // zero search hits — real negative
@@ -474,7 +477,7 @@ export async function lookupItemOnCopy(name: string): Promise<ItemKnowledge> {
     if (wt === '') return finish({ notFound: true }) // page missing
     // A page of free text (no {{Itempage}}) is a page all the same: the Gaps tab says fix it, never create another.
     return finish({ page: res.title, ...parseItemWikitext(display, wt), ...(hasItemTemplate(wt) ? {} : { notItemPage: true }) })
-  })
+  }))
 
   try {
     return await run
