@@ -635,3 +635,7 @@ Drywrought's `/outputfile` exports at 10:05 (WAR loadout) and 10:33 (SHD/DRU/WIZ
   remain in effect somehow"): each name's log folded alone in a second engine and moved by the existing rotation,
   the other names' first; rules 3 and 5 per name; Put back per name. Section 1, "As built (archiving a several-name
   character)".
+- 2026-12-09 17:54: patch check after the owner opened the game (snapshot `2026-12-08_2109`, diff from
+  `2026-12-08_0800_0908`): 20 of 21 files unchanged. `eqstr_us.txt` added one id, 17046 `Collections window toggle`
+  (a UI label for a key binding, not a log line), and its header count moved 7319 -> 7320. No layout change, no
+  spells change, no message the engine parses. Nothing to build; no wiki edit.
