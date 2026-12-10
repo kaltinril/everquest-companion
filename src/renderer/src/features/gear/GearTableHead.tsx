@@ -293,6 +293,12 @@ export const GearHead = memo(function GearHead({
         <SortHeader column={{ key: 'name', label: 'Item' }} sort={sort} width={w('name', layout.name)} onSort={onSort} onWidths={onWidths} />
         {/* Every column sorts (owner, 2026-12-03): wished first, then Slot and Classes by their text. */}
         <SortHeader column={{ key: 'wish', label: 'Wish list' }} sort={sort} width={w('wish', layout.wish)} title="Add to or remove from the wish list" onSort={onSort} onWidths={onWidths} />
+        {/* Owned sits beside Wish list (owner, 2026-12-09: "move Owned column to after wishlist"): what you
+            want and what you have, read together. It reports a live file (sorted by its text); the header
+            says that a `+N` is its own copy and which key rings the fold left out. */}
+        {hasOwned && (
+          <SortHeader column={{ key: 'owned', label: 'Owned' }} sort={sort} width={w('owned', layout.owned)} title={ownedHint} testId="gear-owned-header" onSort={onSort} onWidths={onWidths} />
+        )}
         <SortHeader column={{ key: 'slot', label: 'Slot' }} sort={sort} width={w('slot', layout.slot)} onSort={onSort} onWidths={onWidths} />
         <SortHeader column={{ key: 'classes', label: 'Classes' }} sort={sort} width={w('classes', layout.classes)} onSort={onSort} onWidths={onWidths} />
         {/* The three drop columns (fork decision, kaltinril 2026-08-15): where it drops, from whom, and the
@@ -334,13 +340,6 @@ export const GearHead = memo(function GearHead({
         {columns.map((c) => (
           <SortHeader key={c.key} column={c} sort={sort} width={w(c.key, numericColumnWidth(layout, c.key))} align="right" title={c.key === 'BIS' ? BEST_TITLE : undefined} onSort={onSort} onWidths={onWidths} />
         ))}
-        {/* The one column that is not a number: it reports a live file (sorted by its text), and the
-            header carries the two things a reader has to know about it — that a `+N` is its own
-            copy, and which key rings the fold left out. It stays LAST whatever the picker shows
-            (JOS-297): the numerics are what an item reads, this is what you have. */}
-        {hasOwned && (
-          <SortHeader column={{ key: 'owned', label: 'Owned' }} sort={sort} width={w('owned', layout.owned)} title={ownedHint} testId="gear-owned-header" onSort={onSort} onWidths={onWidths} />
-        )}
       </TableRow>
     </TableHead>
   )

@@ -180,11 +180,11 @@ export function gearColumnIds(columns: readonly GearColumn[], showDrops: boolean
   return [
     'name',
     'wish',
+    ...(hasOwned ? ['owned'] : []),
     'slot',
     'classes',
     ...(showDrops ? ['zone', 'zoneLevel', 'mob'] : []),
-    ...columns.map((c) => c.key),
-    ...(hasOwned ? ['owned'] : [])
+    ...columns.map((c) => c.key)
   ]
 }
 
