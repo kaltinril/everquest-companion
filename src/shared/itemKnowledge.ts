@@ -7,6 +7,7 @@
 
 import type { ItemCraftRecipe, ItemKnowledge, ItemRecipeUse, ItemSoldBy } from './types'
 import { tradeskillOf, type Tradeskill } from './tradeskills'
+import type { Era } from './planner/era'
 
 /** Is a knowledge record "notable" (worth flagging / listing)? Lore, quest-flagged, or used
  *  by at least one known quest. Everything else is ordinary vendor trash.
@@ -44,6 +45,8 @@ export interface ItemMarks {
   soldBy?: ItemSoldBy[]
   /** Some recipe in the item data sources it "Bought" (not "Bought + Enchanted"): `boughtIngredientKeys`. */
   bought?: true
+  /** The expansions it belongs to (`shared/itemEra.ts`), release order; absent when nothing names one (the Loot tab's era filter). */
+  eras?: Era[]
 }
 
 const NO_TRADE = new Set(['no drop', 'no trade', 'nodrop'])

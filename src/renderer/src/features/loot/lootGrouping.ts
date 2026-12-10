@@ -41,15 +41,17 @@ export function filterLootEvents({
   questOnly,
   match,
   epicOnly,
-  isEpicItem
+  isEpicItem,
+  inEra
 }: {
   keyed: KeyedLoot[]
   questOnly: boolean
   match: NameMatch | null
   epicOnly: boolean
   isEpicItem: (item: string) => boolean
+  inEra?: (item: string) => boolean
 }): KeyedLoot[] {
-  return filterKeyedLoot({ keyed, questOnly, match, isQuestItem: (k) => questItemNames.has(k), epicOnly, isEpicItem })
+  return filterKeyedLoot({ keyed, questOnly, match, isQuestItem: (k) => questItemNames.has(k), epicOnly, isEpicItem, inEra })
 }
 
 interface Group {
@@ -148,13 +150,15 @@ export function buildInvOnlyRows({
   questOnly,
   match,
   epicOnly,
-  isEpicItem
+  isEpicItem,
+  inEra
 }: {
   source: InventoryRow[]
   questOnly: boolean
   match: NameMatch | null
   epicOnly: boolean
   isEpicItem: (item: string) => boolean
+  inEra?: (item: string) => boolean
 }): GroupRow[] {
-  return buildOwnedRows({ source, questOnly, match, isQuestItem: (k) => questItemNames.has(k), epicOnly, isEpicItem })
+  return buildOwnedRows({ source, questOnly, match, isQuestItem: (k) => questItemNames.has(k), epicOnly, isEpicItem, inEra })
 }
