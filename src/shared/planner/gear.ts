@@ -38,6 +38,7 @@ import type { ClassAbbr } from '../classCombo'
 import type { ItemEffectKind } from '../itemStats'
 import type { EffectFacts } from './effectText'
 import type { EraDerivation } from './era'
+import type { GearSource } from './gearSource'
 import type { ItemSupply } from './itemSupply'
 import type { SkillMod } from './skillMod'
 import type { EquipSlot, ExtractTier, SocketType } from './types'
@@ -209,6 +210,12 @@ export interface GearRow {
   flags: string[]
   quest: boolean
   playerCrafted: boolean
+  /**
+   * HOW YOU GET IT, one word, answered at build (`planner/gearSource.ts`): EPIC (an epic quest rewards it),
+   * DROP (a mob drops it), QUEST (a quest rewards it). ABSENT when no road is stated (law 1): the Gear tab's
+   * Source cell is blank.
+   */
+  source?: GearSource
   /** weapon skill as written ("1H Slashing", "Archery"); absent on non-weapons */
   skill?: string
   /** `Range:` verbatim when it is NOT a single number ("50 / 75 / 100", 30 arrow pages) */

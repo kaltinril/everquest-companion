@@ -568,10 +568,10 @@ export function gearSearchFix<T extends GearRow>(rows: readonly T[], filters: Ge
 export type GearSortKey = 'name' | GearDropSortKey | GearListSortKey | 'RATIO' | 'EFF_HP' | 'EFF_DMG' | 'BIS' | 'SKILL_MOD' | GearStatKey
 
 /** The identity columns between Item and the numbers, sortable since 2026-12-03 (owner: every column sorts). */
-export type GearListSortKey = 'wish' | 'slot' | 'classes' | 'owned'
+export type GearListSortKey = 'wish' | 'source' | 'slot' | 'classes' | 'owned'
 
 export function isListSortKey(key: GearSortKey): key is GearListSortKey {
-  return key === 'wish' || key === 'slot' || key === 'classes' || key === 'owned'
+  return key === 'wish' || key === 'source' || key === 'slot' || key === 'classes' || key === 'owned'
 }
 
 /** Sixteen classes is `Class: ALL`, and sixteen chips would be the widest cell in the table. */
@@ -671,6 +671,7 @@ export function sortGearRows<T extends GearRow & DropSortFields>(
   const sign = sort.dir === 'asc' ? 1 : -1
   if (sort.key === 'name') return [...rows].sort((a, b) => sign * a.name.localeCompare(b.name))
   if (sort.key === 'zone' || sort.key === 'mob') return sortByText(rows, (r) => (sort.key === 'zone' ? r.dropZones?.[0] : r.dropMobs?.[0]), sign)
+  if (sort.key === 'source') return sortByText(rows, (r) => r.source, sign)
   if (sort.key === 'slot') return sortByText(rows, (r) => r.slots.join(' '), sign)
   if (sort.key === 'classes') return sortByText(rows, (r) => classesCellText(r.classes), sign)
   if (sort.key === 'owned') return sortByText(rows, (r) => marks.ownedText?.(r), sign)

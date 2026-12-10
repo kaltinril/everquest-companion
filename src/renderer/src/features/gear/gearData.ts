@@ -106,6 +106,8 @@ function toRow(row: GearRow): GearViewRow {
     dropMobs.join(' '),
     dropZones.join(' '),
     row.shield === true ? 'shield' : '',
+    // The Source word (EPIC / DROP / QUEST), so typing `epic` finds the epic rewards.
+    row.source ?? '',
     skillModSearchText(row.skillMods)
   ]
   return {

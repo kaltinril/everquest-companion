@@ -78,6 +78,7 @@ import { isShieldLike } from '../../shared/planner/shield'
 import { parseSkillMods } from '../../shared/planner/skillMod'
 import { itemSupply, type SupplyContext } from '../../shared/planner/itemSupply'
 import { committedSupplyContext } from './gearSupply'
+import { gearSourceOf } from '../../shared/planner/gearSource'
 
 /** Tier 1 — any upgraded state answers the SV VOID question identically (phase 0: it reads `full > 0`). */
 const ANY_UPGRADED: ItemUpgradeState = { full: 1, fraction: 0 }
@@ -377,9 +378,12 @@ function withDrops(row: GearRow, sources: SourceIndex, supplyOf: SupplyContext):
   const drops = dropDetails(merged)
   // How fast copies come in, for the void mote ranking: absent when no page states a road.
   const supply = itemSupply(row, merged, supplyOf)
+  // How you get it, one word (the Gear tab's Source column): read off the same two roads.
+  const source = gearSourceOf(supplyOf.rewards(row.key), drops.dropMobs.length)
   return {
     ...row,
     ...(drops.dropMobs.length === 0 ? {} : drops),
+    ...(source === undefined ? {} : { source }),
     ...(supply.roads === 0 ? {} : { supply }),
     ...(isShieldLike(row) ? { shield: true as const } : {})
   }

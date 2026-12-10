@@ -391,6 +391,7 @@ const GearLine = memo(function GearLine({
           {ownedCellText(owned)}
         </TableCell>
       )}
+      <TableCell data-testid="gear-cell-source">{row.source ?? ''}</TableCell>
       <TableCell title={row.slots.join(' ')}>{row.slots.join(' ')}</TableCell>
       <TableCell title={row.classes.join(' ')}>{classesCellText(row.classes)}</TableCell>
       {showDrops && (

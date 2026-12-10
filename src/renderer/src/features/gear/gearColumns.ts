@@ -87,7 +87,7 @@ export const MAX_DERIVED_COLUMNS = 1
  * is the whole story: every stated width below plus this budget must leave the ITEM column — the
  * one column that states NO width and absorbs the slack — a legible share. It was 52 when the
  * identity columns cost 24% + 15% owned (leaving the name ≥ 9%); with zone/level/mob the identity
- * set costs 47% + 11%, so 26 is what keeps the worst percent-mode case at 84% and the name at 16%.
+ * set costs 47% + 11% (49% + 9% since the Source column, 2026-12-09: the same 58), so 26 is what keeps the worst percent-mode case at 84% and the name at 16%.
  * OVERFLOWING THIS SUM DOES NOT SCROLL — `tableLayout: fixed` squeezes the unstated column to
  * ZERO, which deletes the item name, its click-through and the wish control from the screen (found
  * the hard way, 2026-08-15). The percentage-fit test in gearColumnPrefs.test.mts now sums every
@@ -98,7 +98,7 @@ export const MAX_DERIVED_COLUMNS = 1
  * the numeric set at the same 26% with 21% of the table lying empty beside it — and worse, the
  * percent floor still admitted only five columns where main (no trio, 52%) served ten, so a
  * six-column pick fell into pixel mode and scrolled a table that had room to spare. 47 is the
- * trio's 21 handed back plus the same 26: the identity set without it costs 26% + 11%, so the
+ * trio's 21 handed back plus the same 26: the identity set without it costs 26% + 11% (28% + 9% with Source), so the
  * worst case is again 84% and the name keeps 16% - and `MAX_PERCENT_COLUMNS` reads nine.
  */
 function numericBudget(hasDrops: boolean): number {
@@ -140,7 +140,7 @@ export const MAX_PERCENT_COLUMNS = maxPercentColumns(true)
  * holds a name that ellipsises. Their SUM is what makes the table wider than the pane, which is
  * what makes the pane scroll it.
  */
-const PX = { name: 280, wish: 90, slot: 110, classes: 100, zone: 130, zoneLevel: 90, mob: 180, numeric: 78, owned: 150 } as const
+const PX = { name: 280, wish: 90, source: 70, slot: 110, classes: 100, zone: 130, zoneLevel: 90, mob: 180, numeric: 78, owned: 150 } as const
 
 /**
  * The numeric cells' shared padding — the other half of `MAX_NUMERIC_WIDTH`'s bargain above. The
@@ -181,6 +181,7 @@ export function gearColumnIds(columns: readonly GearColumn[], showDrops: boolean
     'name',
     'wish',
     ...(hasOwned ? ['owned'] : []),
+    'source',
     'slot',
     'classes',
     ...(showDrops ? ['zone', 'zoneLevel', 'mob'] : []),
@@ -192,8 +193,11 @@ export function gearColumnIds(columns: readonly GearColumn[], showDrops: boolean
  *  what keeps the compact "Remove" clickable at the 900px window minimum — a button clipped past
  *  its cell edge hit-tests as the NEIGHBOUR cell (caught by gearCompareSteps' reachability pass). */
 export const WISH_COLUMN_WIDTH = '6%'
-export const SLOT_COLUMN_WIDTH = '11%'
-export const CLASS_COLUMN_WIDTH = '9%'
+/** How you get it (owner, 2026-12-09): one word, EPIC / DROP / QUEST. Its 5% came out of Slot (11 to 9),
+ *  Classes (9 to 8) and Owned (11 to 9), so the identity set costs what it did and the name keeps its share. */
+export const SOURCE_COLUMN_WIDTH = '5%'
+export const SLOT_COLUMN_WIDTH = '9%'
+export const CLASS_COLUMN_WIDTH = '8%'
 export const ZONE_COLUMN_WIDTH = '7%'
 export const ZONE_LEVEL_COLUMN_WIDTH = '5%'
 export const MOB_COLUMN_WIDTH = '9%'
@@ -214,7 +218,7 @@ export const MOB_COLUMN_WIDTH = '9%'
  * the difference either. So the column is absent and the `/outputfile` freshness line beside the
  * count says why (GearView). Either witness alone is enough to draw it.
  */
-export const OWNED_COLUMN_WIDTH = '11%'
+export const OWNED_COLUMN_WIDTH = '9%'
 
 export interface GearColumn {
   key: GearSortKey
@@ -386,6 +390,7 @@ export interface GearTableLayout {
   /** `undefined` in percentage mode: the item column takes whatever the stated ones leave */
   name: string | undefined
   wish: string
+  source: string
   slot: string
   classes: string
   zone: string
@@ -414,6 +419,7 @@ export function gearTableLayout(count: number, hasOwned: boolean, hasDrops = tru
       minWidth: 0,
       name: undefined,
       wish: WISH_COLUMN_WIDTH,
+      source: SOURCE_COLUMN_WIDTH,
       slot: SLOT_COLUMN_WIDTH,
       classes: CLASS_COLUMN_WIDTH,
       zone: ZONE_COLUMN_WIDTH,
@@ -429,6 +435,7 @@ export function gearTableLayout(count: number, hasOwned: boolean, hasDrops = tru
     minWidth:
       PX.name +
       PX.wish +
+      PX.source +
       PX.slot +
       PX.classes +
       (hasDrops ? PX.zone + PX.zoneLevel + PX.mob : 0) +
@@ -436,6 +443,7 @@ export function gearTableLayout(count: number, hasOwned: boolean, hasDrops = tru
       (hasOwned ? PX.owned : 0),
     name: `${String(PX.name)}px`,
     wish: `${String(PX.wish)}px`,
+    source: `${String(PX.source)}px`,
     slot: `${String(PX.slot)}px`,
     classes: `${String(PX.classes)}px`,
     zone: `${String(PX.zone)}px`,
