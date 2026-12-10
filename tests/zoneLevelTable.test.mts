@@ -25,7 +25,9 @@ const MOBS = (JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegend
 
 test('the committed table is what the committed data builds today (regenerate when this fails)', () => {
   const committed = readFileSync(new URL('../src/shared/zoneLevelTable.json', import.meta.url), 'utf8')
-  assert.equal(levelTableText(buildLevelTable(MOBS)), committed, 'run: npx tsx scripts/gen-zone-level-table.mts')
+  // Line endings normalized: a checkout may hold the file with LF or CRLF.
+  const lf = (x: string): string => x.replace(/\r\n/g, '\n')
+  assert.equal(lf(levelTableText(buildLevelTable(MOBS))), lf(committed), 'run: npx tsx scripts/gen-zone-level-table.mts')
 })
 
 test('the level steps are the wiki columns up to the cap', () => {
