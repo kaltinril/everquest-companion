@@ -219,7 +219,12 @@ export function conShares(levels: readonly number[], level: number): number[] {
   return mix.map((c) => (levels.length > 0 ? c / levels.length : 0))
 }
 
-/** The weighted count of a zone's hunt targets at a level for a goal, 0-1 once capped. */
+/**
+ * The weighted count of a zone's hunt targets at a level for a goal, GRADED 0-1: `1 - e^(-w / scale)`, so
+ * more targets always help but each helps less (6 weighted targets 0.63, 12 0.86, 24 0.98). A hard cap
+ * (min(1, w / 6), until 2026-12-10) put every decent zone at 1.0, so the ZEM alone ordered the table and
+ * ties fell out arbitrarily (owner's level 55 list: a mobs-only zone first).
+ */
 function targetFit(goal: TableGoal, levels: readonly number[], level: number): number {
   let w = 0
   for (const l of levels) {
@@ -227,14 +232,76 @@ function targetFit(goal: TableGoal, levels: readonly number[], level: number): n
     if (goal === 'motes') w += c >= 3 ? (MOTES_BY_CON[c] / 8.5) * (c === 6 ? 0.4 : 1) : 0
     else if (c >= 2 && c <= 5) w += EXP_BY_CON[c]
   }
-  return Math.min(1, w / (goal === 'motes' ? TARGET_CAP * 0.7 : TARGET_CAP))
+  return 1 - Math.exp(-w / (goal === 'motes' ? TARGET_CAP * 0.7 : TARGET_CAP))
 }
 
-/** The 0-1 blend a goal ranks by, before the ZEM: the wiki's mark (when it has one) and the hunt targets. */
-function matchOf(goal: TableGoal, fit: number | null, z: TableZone, level: number): number {
-  if (z.levels.length === 0) return 0.55 * (fit ?? 0) + 0.225
+/**
+ * Where the level sits in a range, 0-1: inside it 0.85 at an edge rising to 1 at 60% of the way up (high in
+ * a range is where most mobs con white to yellow); outside it the old fall-off, 1/5 a level under and 1/4 a
+ * level over.
+ */
+function rangePosition(lo: number, hi: number, level: number): number {
+  if (level < lo) return Math.max(0, 1 - (lo - level) / 5)
+  if (level > hi) return Math.max(0, 1 - (level - hi) / 4)
+  const p = hi > lo ? (level - lo) / (hi - lo) : 0.6
+  return 0.85 + 0.15 * (1 - Math.abs(p - 0.6) / 0.6)
+}
+
+/** A mobs-only zone (no wiki row) is known through its mob count alone: full weight at 60 counted mobs. */
+export const FULL_EVIDENCE = 60
+
+/** How much a mobs-only zone's evidence is worth: sqrt(n / 60), at most 1, times 0.9 for having no wiki row. */
+function evidenceWeight(z: TableZone): number {
+  return 0.9 * Math.sqrt(Math.min(1, (z.band?.n ?? 0) / FULL_EVIDENCE))
+}
+
+/**
+ * The 0-1 blend a goal ranks by, before the ZEM. `fit` is the wiki's mark at the level (or 0 for a column it
+ * leaves blank); `pos` is where the level sits in the row's range. A wiki row blends its mark (else the
+ * position in its range) with the hunt targets; a mobs-only row is the hunt targets and its band position,
+ * weighed by its evidence, so thin mob data never outranks the wiki (2026-12-10: Nektropos Castle and Lake
+ * Nerius led the owner's level 55 list on an estimated ZEM and no wiki row).
+ */
+function matchOf(goal: TableGoal, z: TableZone, level: number, r: { fit: number | null; src: 'wiki' | 'mobs'; pos: number }): number {
+  if (z.levels.length === 0) return 0.55 * (r.fit ?? r.pos) + 0.225
   const targets = targetFit(goal, z.levels, level)
-  return fit === null ? targets : 0.5 * fit + 0.5 * targets
+  if (r.src === 'mobs') return (0.5 * r.pos + 0.5 * targets) * evidenceWeight(z)
+  return 0.5 * (r.fit ?? r.pos) + 0.5 * targets
+}
+
+/**
+ * The ZEM as the experience order multiplies it. A known ZEM (proven, measured, the wiki's) counts in full;
+ * the `est` average counts at half its bonus (132% reads 116%): an estimate may lift a zone, never lead one.
+ */
+export function zemFactor(zem: TableZone['zem']): number {
+  const f = zem.pct / 100
+  return zem.source === 'est' ? 1 + (f - 1) / 2 : f
+}
+
+const LAST_COLUMN = new WeakMap<LevelTable, number>()
+
+/** The last step the wiki's table has a column for (its marks stop at 50; the steps run to the cap). */
+function lastWikiColumn(t: LevelTable): number {
+  const known = LAST_COLUMN.get(t)
+  if (known !== undefined) return known
+  let last = -1
+  for (const z of t.zones) z.dots?.forEach((d, i) => d !== null && i > last && (last = i))
+  LAST_COLUMN.set(t, last)
+  return last
+}
+
+/**
+ * The wiki's mark at the level. Past the table's last column (a level 55 read off a table whose columns end
+ * at 50) the wiki has said nothing either way, so the last column's mark stands while the level is still
+ * inside the zone's wiki range (The Plane of Hate, 45-55, stays efficient at 55; Kedge Keep, 35-50, does
+ * not carry its 50 mark to 55). 2026-12-10: a blank there read as "the wiki refuses" and sank every
+ * high-end zone at 55.
+ */
+function wikiMark(t: LevelTable, z: TableZone, level: number, hi: number): LevelDot | null {
+  const at = stepIndex(t.steps, level)
+  const last = lastWikiColumn(t)
+  if (at <= last || last < 0 || level > hi) return z.dots[at] ?? null
+  return z.dots[last] ?? null
 }
 
 /** One zone judged at one level for one goal (`wished`: the zone's wished-item count). */
@@ -244,16 +311,15 @@ export function judgeZone(t: LevelTable, z: TableZone, q: { level: number; goal:
   const under = Math.max(0, r.lo - q.level)
   const over = Math.max(0, q.level - r.hi)
   const marked = z.dotSource === 'wiki'
-  const dot = marked ? (z.dots[stepIndex(t.steps, q.level)] ?? null) : null
+  const dot = marked ? wikiMark(t, z, q.level, r.open ? t.levelCap : r.hi) : null
   // The wiki's mark leads. A column the wiki leaves blank on a zone it marks is a fit of 0: the zone
   // still lists on its hunt targets (Rathe's hill giants), ranked under the zones the wiki marks there.
   // With no marks, the wiki's range still weighs (High Keep's 40s nobles do not make a 20-30 zone a
   // level 45 zone); a zone with neither a wiki range nor a mark is judged by its hunt targets alone.
-  const rangeFit = Math.max(0, 1 - under / 5 - over / 4)
-  const fit = dot !== null ? DOT_FIT[dot] : marked && z.levels.length > 0 ? 0 : z.levels.length === 0 || r.src === 'wiki' ? rangeFit : null
+  const fit = dot !== null ? DOT_FIT[dot] : marked && z.levels.length > 0 ? 0 : null
   const share = conShares(z.levels, q.level)
-  const match = matchOf(q.goal, fit, z, q.level)
-  const score = q.goal === 'exp' ? match * (z.zem.pct / 100) : match
+  const match = matchOf(q.goal, z, q.level, { fit, src: r.src, pos: rangePosition(r.lo, r.hi, q.level) })
+  const score = q.goal === 'exp' ? match * zemFactor(z.zem) : match
   return { z, lo: r.lo, hi: r.hi, open: r.open, src: r.src, dot, share, match, score, wished: q.wished ?? 0, under, over, good: huntTargets(z.levels, q.level).good }
 }
 
@@ -283,10 +349,28 @@ function targetRefusal(row: TableRow, level: number, goal: TableGoal): LeftOutRe
   return goal === 'motes' && row.share[4] + row.share[5] + row.share[6] === 0 ? 'low' : null
 }
 
-/** With no wiki mark: too little evidence, no hunt target, or a range too far from the level. */
+/** How far past a wiki range's ends a level may sit and still list: the range's own verdict beyond that. */
+export const WIKI_OVER = 5
+export const WIKI_UNDER = 4
+
+/**
+ * With no wiki mark at the level: too little evidence, a level well outside the wiki's range, no hunt
+ * target, or a range too far from the level. THE WIKI'S RANGE GOVERNS ITS ZONE (2026-12-10: Butcherblock,
+ * 1-15, and Everfrost, 1-12, ranked at 55 on a few stray high mobs): past it by more than WIKI_OVER levels
+ * the zone is too low, under it by more than WIKI_UNDER too high, whatever its mobs say. Stray mobs speak
+ * only for a zone the wiki has no row for.
+ */
+function wikiRangeRefusal(row: TableRow): LeftOutReason | null {
+  if (row.src !== 'wiki') return null
+  if (!row.open && row.over > WIKI_OVER) return 'low'
+  return row.under > WIKI_UNDER ? 'high' : null
+}
+
 function rangeRefusal(row: TableRow, level: number, goal: TableGoal): LeftOutReason | null {
   if ((row.z.band?.n ?? 0) < MIN_EVIDENCE && row.src !== 'wiki') return 'thin'
   if (row.dot !== null) return null
+  const wiki = wikiRangeRefusal(row)
+  if (wiki !== null) return wiki
   if (row.z.levels.length > 0) return targetRefusal(row, level, goal)
   if (row.lo > level + 4) return 'high'
   if (1 - row.under / 5 - row.over / 4 <= 0) return row.under > 0 ? 'high' : 'low'
@@ -333,7 +417,7 @@ export function rankLevelTable(
     else leftOut.set(a, [...(leftOut.get(a) ?? []), z.zone])
   }
   if (goal === 'wish') rows.sort((a, b) => b.wished - a.wished || b.score - a.score)
-  else rows.sort((a, b) => b.score - a.score || (b.z.band?.n ?? 0) - (a.z.band?.n ?? 0))
+  else rows.sort((a, b) => b.score - a.score || b.good - a.good || (b.z.band?.n ?? 0) - (a.z.band?.n ?? 0))
   return { rows, leftOut }
 }
 
