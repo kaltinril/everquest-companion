@@ -71,12 +71,16 @@ impl WorldRes {
             .collect::<Vec<_>>()
             .join("|");
         WorldRes {
+            // Group 4: a chest the game names in place of a corpse. `Reward Chest` (Dungeon Crawl)
+            // ends at the period; the Kunark raid chest (first seen 2026-12-09) writes `from Chest .`
+            // with a space before it. Without `Chest` here the item swallowed `from Chest ` and every
+            // raid-chest loot read as an unknown item (the Event log's "missing").
             loot: Regex::new(
-                r"^--You have looted (?:([0-9]+) |an? )?(.+?)(?: from (?:(.+?) corpse|(Reward Chest)))?\.--$",
+                r"^--You have looted (?:([0-9]+) |an? )?(.+?)(?: from (?:(.+?) corpse|((?:Reward )?Chest)))? ?\.--$",
             )
             .unwrap(),
             loot_plain: Regex::new(
-                r"^You have looted (?:([0-9]+) |an? )?(.+?)(?: from (?:(.+?) corpse|(Reward Chest)))?\.$",
+                r"^You have looted (?:([0-9]+) |an? )?(.+?)(?: from (?:(.+?) corpse|((?:Reward )?Chest)))? ?\.$",
             )
             .unwrap(),
             loot_currency: Regex::new(
