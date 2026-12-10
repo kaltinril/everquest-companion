@@ -163,6 +163,8 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
   parser fix is a re-parse of the cache, never a hand edit of a data file.
 - **1 request per second, honest User-Agent naming the fork.** No retries on permanent errors;
   50 pages per request where the API allows it.
+  The app's read client enforces it app-wide (since 2026-12-09, `src/main/wikiClient.ts`): every
+  client's requests share one 1000 ms turn and one 429/`maxlag`/`ratelimited` quiet period.
 - **Development, testing and validation send zero requests** (owner, 2026-10-10). A `--dry-run`
   that reads the wiki counts as a request. Real runs are the owner's call.
 - **Every request is in the ledger** (owner, 2026-10-23: "i want to track it all"):
