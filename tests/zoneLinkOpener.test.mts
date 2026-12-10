@@ -118,8 +118,10 @@ test('every router door onto Maps arrives at a zone, anchored, or asks for the W
     assert.match(body(name), /linkTo\('maps', true\)/, `${name} is anchored: Back returns to where the link was`)
   }
   assert.match(body('openWorldMap'), /parkMapsView\('world'\)/)
+  // Leveling's "Where to level" tab (owner, 2026-12-09) names the view it wants, as the World map door does
+  assert.match(body('openWhereToLevel'), /parkMapsView\('advice'\)/)
   const doors = routing.match(/linkTo\('maps'/g)?.length ?? 0
-  assert.equal(doors, 3, 'a new door onto Maps goes through arriveAtZone or says it wants the World map')
+  assert.equal(doors, 4, 'a new door onto Maps goes through arriveAtZone or names the view it wants')
   assert.doesNotMatch(routing, /openMapZoneBack/, 'one zone opener, not two')
 })
 
