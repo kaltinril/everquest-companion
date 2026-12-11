@@ -9,6 +9,9 @@
 //     names. A no-record name leading with an article now answers to the game's spelling without it
 //     (questItemSpelling.ts, questLootWarn.ts `questItemAliases`), and the evidence the tab reads files the game's
 //     copies under the quest's key too (questEvidenceAlias.ts).
+//     Since the 2026-12-11 delta the wiki has a "Small Gem" item page, and the pack resolves "A Small Gem" to it
+//     (`page`, its record); the game spelling now comes from that record, the warning and the boxes meet it the same.
+//     "A Broken Arrow" still has no record and keeps the article rule.
 //  2. A TICKED GET STEP. He ticked "Talk to Abe the Abandoned", the arrow's own step: questPlanItemNeeds left every
 //     done node out, though the step that takes the arrow was still open. An item now stays protected while a step
 //     that takes it is not done; ticking that step ends it.
@@ -25,7 +28,7 @@ import { questEvidenceAliased } from '../src/shared/quests/questEvidenceAlias'
 import { itemNeedOf, NO_EPIC_KEEP } from '../src/shared/quests/questEpicKeep'
 import { parseMerchantLine } from '../src/shared/quests/questLootLines'
 import { questItemAliases, questItemWarning, questPlanItemNeeds } from '../src/shared/quests/questLootWarn'
-import { questArticleSpelling } from '../src/shared/quests/questItemSpelling'
+import { questArticleSpelling, questItemGameSpelling } from '../src/shared/quests/questItemSpelling'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { decodeQuestProgress, questIdMaps } from '../src/shared/quests/questProgressKeys'
 import type { QuestEvidence, QuestProgressState } from '../src/shared/quests/types'
@@ -68,18 +71,27 @@ function offerWarning(line: string, g: ReturnType<typeof planGraph>, ev: QuestEv
 const GEM_LINE = "[Thu Dec 10 19:46:13 2026] Klok Koglin told you, 'I'll give you absolutely nothing for the Small Gem.'"
 const ARROW_LINE = "[Thu Dec 10 19:46:19 2026] Klok Koglin told you, 'I'll give you absolutely nothing for the Broken Arrow.'"
 
-test('cause 1: the page writes A Small Gem / A Broken Arrow, no record under either spelling, and the counting key keeps the article', () => {
+test('cause 1: the page writes A Small Gem / A Broken Arrow, the game Small Gem / Broken Arrow, and the counting key keeps the article', () => {
   assert.notEqual(questCountKey('A Small Gem'), questCountKey('Small Gem'))
   assert.notEqual(questCountKey('A Broken Arrow'), questCountKey('Broken Arrow'))
-  for (const name of ['A Small Gem', 'A Broken Arrow']) {
-    assert.equal(must(new Map(Object.entries(FULL.items)), name).noPage, true, name)
-    assert.equal(FULL.items[name.slice(2)], undefined, `${name}: no quest item under the bare name`)
-  }
+  for (const name of ['A Small Gem', 'A Broken Arrow']) assert.equal(FULL.items[name.slice(2)], undefined, `${name}: no quest item under the bare name`)
+  // the arrow: no record under either spelling
+  assert.equal(must(new Map(Object.entries(FULL.items)), 'A Broken Arrow').noPage, true)
+  // the gem: since the 2026-12-11 delta the wiki's "Small Gem" item page is its record
+  const gem = must(new Map(Object.entries(FULL.items)), 'A Small Gem')
+  assert.equal(gem.noPage, undefined)
+  assert.equal(gem.page, 'Small Gem')
 })
 
 test('a no-record name leading with an article answers to the game spelling without it; a name with a record keeps its own', () => {
-  assert.equal(questArticleSpelling('A Small Gem', must(new Map(Object.entries(FULL.items)), 'A Small Gem')), 'Small Gem')
   assert.equal(questArticleSpelling('A Broken Arrow', must(new Map(Object.entries(FULL.items)), 'A Broken Arrow')), 'Broken Arrow')
+  assert.equal(questArticleSpelling('A Small Gem', { noPage: true }), 'Small Gem', 'the gem before its item page')
+  // the gem has a record now (the item page the pack found): the article rule leaves it, its page gives the game's name
+  const gem = must(new Map(Object.entries(FULL.items)), 'A Small Gem')
+  assert.equal(questArticleSpelling('A Small Gem', gem), undefined)
+  assert.equal(questItemGameSpelling('A Small Gem', gem), 'Small Gem')
+  assert.equal(questItemGameSpelling('A Broken Arrow', must(new Map(Object.entries(FULL.items)), 'A Broken Arrow')), 'Broken Arrow')
+  // either route, the warning's alias map meets both game spellings
   assert.deepEqual(ALIASES.get('small gem'), ['a small gem'])
   assert.deepEqual(ALIASES.get('broken arrow'), ['a broken arrow'])
   // not a global strip: A Ruby and Ruby, A Shovel and Shovel are two records each (the Gear tab's rows)
