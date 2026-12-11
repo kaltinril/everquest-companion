@@ -471,3 +471,28 @@ test('THE SKY EPIC EXAMPLE: a piece held only in the collection book is an owned
   assert.deepEqual([epic.note?.source, epic.note?.action], ['In collection', 'take it out of the collection window'])
   assert.equal(ups.find((u) => u.key === 'fine tunic')?.note, undefined, 'the banked copy needs no take-out')
 })
+
+test('a donor held only as a melted exaltation is never advised as "equip it": it is a gem in other gear, not a copy', () => {
+  // Hunt 2026-12-11 (UP1): a FACE mask the dump names only as an `(Exaltation)` row was offered
+  // over the worn mask. It stays HELD (the route still does not send you to farm it).
+  const WORN = row({ key: 'triumphant mask', name: 'Triumphant Mask', slots: ['FACE'], stats: { AC: 3 } })
+  const MELTED = row({ key: 'polished mithril mask', name: 'Polished Mithril Mask', slots: ['FACE'], stats: { AC: 10, STR: 5 } })
+  const byKey = new Map([WORN, MELTED].map((r) => [r.key, r]))
+  const keys = ownedKeysOf(
+    new Map([
+      [WORN.key, own({ facts: [at('equipped')] })],
+      [MELTED.key, own({ exaltations: 1 })]
+    ])
+  )
+  assert.equal(keys.held.has(MELTED.key), true, 'still held: not a farm target')
+  const scope = { role: 'tank' as const, classes: ['WAR' as const] }
+  assert.deepEqual(ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope), [])
+  // A melted key with a real copy too is a copy you can wear.
+  const both = ownedKeysOf(
+    new Map([
+      [WORN.key, own({ facts: [at('equipped')] })],
+      [MELTED.key, own({ facts: [at('bank')], exaltations: 1 })]
+    ])
+  )
+  assert.deepEqual(ownedUpgrades(both, byKey, ownedSide(both, byKey, scope), scope).map((u) => u.name), ['Polished Mithril Mask'])
+})

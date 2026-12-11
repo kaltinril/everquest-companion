@@ -57,6 +57,9 @@ export interface OwnedKeys {
   wornCopies?: ReadonlyMap<string, number>
   /** held ONLY in the collection book (shared/owned.ts): the advice says to take it out first */
   collected?: ReadonlySet<string>
+  /** held ONLY as a melted exaltation: HELD (not a farm target) but no copy you can put on — the
+   *  donor is a gem socketed into other gear (`gearOwnership.ts` rule 2), so never "equip it" */
+  meltedOnly?: ReadonlySet<string>
 }
 
 /**
@@ -77,6 +80,7 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
   const wornAny = new Set<string>()
   const wornCopies = new Map<string, number>()
   const collected = new Set<string>()
+  const meltedOnly = new Set<string>()
   if (map !== null) {
     for (const [key, o] of map) {
       const inCells = o.facts.filter((fact) => fact.place === 'equipped' && fact.wildcard === undefined)
@@ -86,10 +90,18 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
         wornCopies.set(key, inCells.reduce((sum, fact) => sum + fact.count, 0))
       } else if (wild) wornAny.add(key)
       if (o.owned || o.exaltations > 0) held.add(key)
+      if (!o.owned && o.exaltations > 0) meltedOnly.add(key)
       if (collectionOnly(o)) collected.add(key)
     }
   }
-  return { held, worn, wornAny, wornCopies, ...(collected.size > 0 ? { collected } : {}) }
+  return {
+    held,
+    worn,
+    wornAny,
+    wornCopies,
+    ...(collected.size > 0 ? { collected } : {}),
+    ...(meltedOnly.size > 0 ? { meltedOnly } : {})
+  }
 }
 
 /** The owned side of the gap test, as the fold's two corpora fields. */
@@ -222,6 +234,9 @@ function upgradeOf(keys: OwnedKeys, key: string, name: string, slot: EquipSlot):
  * to equip Windstriker, RNG only, and a PAL and an SHD shield). What sits in the bank is not what
  * the trio can wear, and the route's own `wearable` is the question, asked the route's way: a row
  * that states no classes, or a trio nobody stated, gates nothing.
+ *
+ * A DONOR HELD ONLY AS A MELTED EXALTATION IS NOT ADVISED (hunt 2026-12-11): it is held, so the route
+ * does not send you to farm it, but there is no copy to put on (`OwnedKeys.meltedOnly`).
  */
 export function ownedUpgrades(
   keys: OwnedKeys,
@@ -233,7 +248,7 @@ export function ownedUpgrades(
   const ctx = { classes: scope.classes, survivability: scope.survivability }
   const policy = ROLE_WEAPON_POLICY[scope.role]
   for (const key of keys.held) {
-    if (keys.worn.has(key) || keys.wornAny.has(key)) continue
+    if (keys.worn.has(key) || keys.wornAny.has(key) || keys.meltedOnly?.has(key) === true) continue
     const row = byKey.get(key)
     if (row === undefined || !wearable(row, scope.classes)) continue
     let bestSlot: EquipSlot | undefined
