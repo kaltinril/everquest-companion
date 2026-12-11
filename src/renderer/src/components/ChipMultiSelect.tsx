@@ -66,7 +66,7 @@ export function ChipMultiSelect<T extends string>({
       getOptionLabel={optionLabel ?? ((o) => o)}
       // ONE LINE, whatever is picked: the first few picks draw as chips and the rest roll into a
       // "+N" chip (its title lists them), so a picker never grows a second or third row.
-      renderTags={(picked, getTagProps) => {
+      renderValue={(picked, getTagProps) => {
         const { shown, hidden } = splitTags(picked.length)
         const text = optionLabel ?? ((o: T) => o)
         return (
