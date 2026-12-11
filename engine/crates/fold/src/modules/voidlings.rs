@@ -112,9 +112,12 @@ pub(crate) fn voidling_sighting(text: &str) -> bool {
 }
 
 /// `You have been assigned the task 'Potential of the Void - Lord Nagafen - Weekly'.` → `Lord Nagafen`.
+/// Kunark raids use `Fragment of the Void - <Boss> - Weekly`.
 pub(crate) fn raid_of(text: &str) -> Option<&str> {
-    let task = text
-        .strip_prefix("You have been assigned the task 'Potential of the Void - ")?
+    let rest = text.strip_prefix("You have been assigned the task '")?;
+    let task = rest
+        .strip_prefix("Potential of the Void - ")
+        .or_else(|| rest.strip_prefix("Fragment of the Void - "))?
         .strip_suffix("'.")?;
     let boss = task.rsplit_once(" - ").map_or(task, |(b, _)| b).trim();
     (!boss.is_empty()).then_some(boss)

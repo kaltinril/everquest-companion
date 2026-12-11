@@ -48,6 +48,10 @@ fn the_lines_that_are_sightings() {
 fn the_raid_and_the_instance_lines() {
     assert_eq!(raid_of("You have been assigned the task 'Potential of the Void - Lord Nagafen - Weekly'."), Some("Lord Nagafen"));
     assert_eq!(raid_of("You have been assigned the task 'Hunt for the Grimling'."), None);
+    // Kunark raids, real lines from the owner's log (2026-12-09/10).
+    assert_eq!(raid_of("You have been assigned the task 'Fragment of the Void - Drusella Sathir - Weekly'."), Some("Drusella Sathir"));
+    assert_eq!(raid_of("You have been assigned the task 'Fragment of the Void - Guardians of the Peak - Weekly'."), Some("Guardians of the Peak"));
+    assert_eq!(raid_of("You have been assigned the task 'Fragment of the Void - Trakanon - Weekly'."), Some("Trakanon"));
     assert_eq!(
         instance_of("The Plane of Hate - Group is now available to you."),
         Some("The Plane of Hate - Group")
