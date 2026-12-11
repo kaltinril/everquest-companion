@@ -40,6 +40,8 @@ import { PublishDialog } from './PublishDialog'
 import { GiftCopyDialog, readGiftPage, type GiftRead } from './GiftCopyDialog'
 import { npcGiftOf } from '@shared/gapNpcGifts'
 import { draftDropsLines } from '@shared/gapDropsFromMerge'
+import type { PageEraPick } from '@shared/wikiPageEra'
+import { GapEraPick } from './GapEraPick'
 
 const stop = (e: MouseEvent): void => e.stopPropagation()
 
@@ -371,12 +373,15 @@ function RemoveCaptureButton({ row }: { row: GapRow }): JSX.Element | null {
 export default memo(function GapRowButtons({
   row,
   pageText,
+  pageEra,
   isDone,
   onDone,
   compact = false
 }: {
   row: GapRow
   pageText: (row: GapRow) => string
+  /** the details pane only: the era Copy writes, shown beside it with a Classic / Kunark choice (GapEraPick) */
+  pageEra?: (row: GapRow) => PageEraPick | undefined
   isDone: boolean
   onDone: (row: GapRow) => void
   compact?: boolean
@@ -385,6 +390,7 @@ export default memo(function GapRowButtons({
     <>
       {/* A look row has nothing to paste yet (gapLevelUpdates.ts). */}
       {row.lookHint === undefined && <CopyPageButton key={row.name} text={() => applyEditText(pageText(row), row)} row={shownRow(row)} compact={compact} />}
+      {!compact && row.lookHint === undefined && pageEra !== undefined && <GapEraPick row={row} pageEra={pageEra} />}
       <WindowCompareButton row={row} compact={compact} Action={ActionButton} text={() => applyEditText(pageText(row), row)} />
       <WikiLinks row={shownRow(row)} compact={compact} />
       <ForcedRowButtons row={row} compact={compact} Action={ActionButton} />

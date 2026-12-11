@@ -17,6 +17,7 @@ import { useTabLine } from '../../components/LogReadInline'
 import { heldCaption, type HeldFilter, type HeldPick } from '@shared/gapHeld'
 import { GAP_SHOW_WORDS, jobCaption, type GapShow } from '@shared/gapJob'
 import { wikiPageText } from '@shared/wikiPage'
+import { wikiPageEra } from '@shared/gapPageEra'
 import { Tooltip } from '../../lib/Tooltip'
 import { copyText } from '../../lib/clipboard'
 import { withAskedSamples } from './useRowSamples'
@@ -256,6 +257,8 @@ export default function GapsView(): JSX.Element {
   // files, the kept screenshots) and what each row still lacks come from the list (useGapReady).
   const { sightings, needed } = readiness
   const pageText = useCallback((row: GapRow) => wikiPageText(row, loot, kills, sightings), [loot, kills, sightings])
+  // The era that text carries, for the open row's Classic / Kunark choice (owner, 2026-12-10).
+  const pageEra = useCallback((row: GapRow) => wikiPageEra(row, loot, kills, sightings), [loot, kills, sightings])
   // "Group by zone, then mob" (owner ask, 2026-10-18), its heading order and its folds (useGrouping).
   const group = useGrouping(sorted, loot, zone)
 
@@ -324,6 +327,7 @@ export default function GapsView(): JSX.Element {
         sort={sort}
         onSort={onSort}
         pageText={pageText}
+        pageEra={pageEra}
         needed={needed}
         done={marks.done}
         onDone={marks.toggle}

@@ -63,6 +63,7 @@ import { needsRecipe } from '@shared/gapRecipe'
 import { ZoneMapButton } from './ZoneMapLinks'
 import { FIGURE_WIDTHS, SpellFigureCell, ZONE_LABEL_FIGURES } from './SpellFigureCell'
 import { shownName } from '@shared/gapEdits'
+import type { PageEraPick } from '@shared/wikiPageEra'
 import { useHistoryState } from '../../lib/useViewHistory'
 
 /** One line of small cells with a small chip: 6px padding above and below a 24px chip, plus the border. */
@@ -144,9 +145,11 @@ interface RowWork {
   onDone: (row: GapRow) => void
 }
 
-/** What the open row's pane does beyond showing it: its page text, what is still needed, its Done mark. */
+/** What the open row's pane does beyond showing it: its page text and era, what is still needed, its Done mark. */
 interface PaneActions {
   pageText: (row: GapRow) => string
+  /** the era banner Copy writes and what it stands on (shared/wikiPageEra.ts) */
+  pageEra?: (row: GapRow) => PageEraPick | undefined
   needed: (row: GapRow) => string[]
   done: ReadonlySet<string>
   onDone: (row: GapRow) => void
@@ -179,7 +182,7 @@ function DetailsPane({ row, actions }: { row: GapRow; actions: PaneActions }): J
     <Paper variant="outlined" sx={{ px: 1.5, py: 0.5, flexShrink: 0, maxHeight: '40vh', overflow: 'auto' }} data-testid="gaps-details-pane">
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Typography variant="subtitle2">{shownName(row)}</Typography>
-        <GapRowButtons row={row} pageText={actions.pageText} isDone={isDone} onDone={actions.onDone} />
+        <GapRowButtons row={row} pageText={actions.pageText} pageEra={actions.pageEra} isDone={isDone} onDone={actions.onDone} />
         {hide !== undefined && (
           <Tooltip title={hide.tip}>
             <Button size="small" color="warning" onClick={() => actions.onPlayer(row.name)} data-testid="gaps-mark-player">
@@ -341,6 +344,7 @@ export default function GapsTable({
   sort,
   onSort,
   pageText,
+  pageEra,
   needed,
   done,
   onDone,
@@ -361,6 +365,8 @@ export default function GapsTable({
   onSort: (key: GapSortKey) => void
   /** the wiki page text for a row, for its Copy wiki page button */
   pageText: (row: GapRow) => string
+  /** the era banner that text carries and what it stands on, for the open row's Classic / Kunark choice */
+  pageEra?: (row: GapRow) => PageEraPick | undefined
   /** the page fields still open for a row; none means Ready (shared/gapReady.ts) */
   needed: (row: GapRow) => string[]
   /** the rows marked done, and the mark's toggle */
@@ -410,7 +416,7 @@ export default function GapsTable({
   const openedRow = opened?.kind === 'row' ? opened.row : undefined
   return (
     <Stack spacing={1.5} sx={{ flexGrow: 1, minHeight: 0 }}>
-      {openedRow !== undefined && <DetailsPane row={openedRow} actions={{ pageText, needed, done, onDone, onPlayer, seenBy, holding }} />}
+      {openedRow !== undefined && <DetailsPane row={openedRow} actions={{ pageText, pageEra, needed, done, onDone, onPlayer, seenBy, holding }} />}
       <Box ref={scrollRef} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }} data-testid="gaps-scroll">
         <Table size="small" stickyHeader sx={{ tableLayout: 'fixed', minWidth: TABLE_MIN_WIDTH }} data-testid="gaps-table">
           <SortHeader sort={sort} onSort={onSort} nameLead={nameLead} figures={entries[0]?.kind === 'row' && entries[0].row.domain === 'figure'} />

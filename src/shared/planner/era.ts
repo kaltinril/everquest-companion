@@ -356,20 +356,30 @@ function leftAnswers(): Map<string, boolean> {
  * zone in the ZONE TABLE (not `zoneEra`, which answers "in era for this player" from the log; side
  * content by its release's banner era, Nektropos pages are Classic); `classic` otherwise, including
  * a page with no zone (a spell page, an unknown zone). The editor corrects a page that is neither.
+ * The zones alone: a page the Gaps tab writes asks `shared/wikiPageEra.ts`, which weighs a page no
+ * zone dates by when it was first seen (owner, 2026-12-10).
  */
 export function pageEra(zoneNames: readonly string[]): Era {
+  return zonePageEra(zoneNames)?.era ?? 'classic'
+}
+
+/**
+ * THE PAGE ERA A ZONE PROVES, and the zone that proves it: `kunark` when any is a Kunark zone in the
+ * zone table, `classic` when one is a classic zone (side content by its release's banner era) and none
+ * is Kunark. Undefined when no zone states an era (none given, an unknown string, a hub or EQL-new zone
+ * that claims none, a later expansion's): the page's era then needs other evidence (owner, 2026-12-10,
+ * War-Hardened Legplates: "this is kunark era why did you give me classic"; shared/wikiPageEra.ts).
+ */
+export function zonePageEra(zoneNames: readonly string[]): { era: 'classic' | 'kunark'; zone: string } | undefined {
+  let classic: string | undefined
   for (const name of zoneNames) {
     const key = zoneKey(name)
     if (key === '') continue
-    if ((index().get(key)?.era ?? sideExpansionOf(name)?.bannerEra) === 'kunark') return 'kunark'
+    const era = index().get(key)?.era ?? sideExpansionOf(name)?.bannerEra
+    if (era === 'kunark') return { era, zone: name }
+    if (era === 'classic') classic ??= name
   }
-  return 'classic'
-}
-
-/** `{{Kunark Era}}` / `{{Classic Era}}`: the banner line for a page about these zones (`pageEra`). */
-export function pageEraBanner(zoneNames: readonly string[]): string {
-  const era = pageEra(zoneNames)
-  return `{{${era.charAt(0).toUpperCase()}${era.slice(1)} Era}}`
+  return classic === undefined ? undefined : { era: 'classic', zone: classic }
 }
 
 /** `eraVerdictAt` against what the server actually ships today. The call sites use this one. */
