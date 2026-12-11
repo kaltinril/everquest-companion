@@ -280,7 +280,7 @@ test('an armour set lists its pieces in page order: the main root (the last piec
   assert.equal(listed[0], main + '#dark runed crown', 'the list starts with the first piece on the page')
   assert.equal(listed[listed.length - 1], main, 'and ends with the last')
   assert.deepEqual([...listed].sort(), [...g.roots].sort(), 'every root listed once')
-  // a plain quest, and explicit starts (the overlay's one quest), keep their order
+  // a plain quest keeps its order; explicit starts (the overlay passes [main, ...pieces]) are reordered like roots
   assert.deepEqual(questTree({ byKey: g.byKey, roots: ['x'] }, [main + '#dark runed crown', main]).map((r) => r.key), [main + '#dark runed crown', main])
 })
 
