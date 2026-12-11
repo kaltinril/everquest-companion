@@ -826,7 +826,8 @@ function scoresOf(row: GearRow, value: RoleValuer, ownedHaste: readonly OwnedHas
     const one = value(row.stats, { skillMods })
     return { best: one, bySlot: row.slots.map(() => one) }
   }
-  const bySlot = row.slots.map((slot) => value(row.stats, { slot, ownedHaste: ownedHasteOutside(ownedHaste, slot), skillMods }))
+  // The skill says where the ratio swings (`roleWeights.slotRatio`, the BiS sheet's law).
+  const bySlot = row.slots.map((slot) => value(row.stats, { slot, ownedHaste: ownedHasteOutside(ownedHaste, slot), skillMods, skill: row.skill }))
   return { best: Math.max(...bySlot), bySlot }
 }
 

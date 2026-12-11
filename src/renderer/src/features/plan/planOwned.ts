@@ -208,7 +208,7 @@ function barsOf(
   const ctx = { classes: scope.classes, survivability: scope.survivability }
   for (const { row, copies } of rows) {
     for (const slot of row.slots) {
-      const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(haste, slot), skillMods: row.skillMods })
+      const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(haste, slot), skillMods: row.skillMods, skill: row.skill })
       const kept = [...(tops.get(slot) ?? []), ...Array<number>(Math.min(copies, 2)).fill(score)]
       tops.set(slot, kept.sort((a, b) => b - a).slice(0, 2))
     }
@@ -331,7 +331,7 @@ function bestClearedSlot(
   let best: { slot: EquipSlot; score: number } | undefined
   for (const slot of slots) {
     if (!policyAdmits(policy, slot, row)) continue
-    const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods })
+    const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods, skill: row.skill })
     const bar = side.bars.get(slot)
     if (bar !== undefined && score <= bar) continue
     if (best === undefined || score > best.score) best = { slot, score }
