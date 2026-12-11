@@ -133,6 +133,7 @@ import {
   readsSurvivability,
   roleValue,
   roleValuer,
+  skillModEstimate,
   type ClassFacts,
   type GearRole,
   type RoleContext,
@@ -210,6 +211,9 @@ export interface GearTarget {
    * fine, because we can upgrade"* — see rule 6 in the header.
    */
   score: number
+  /** the hover's note when `score` holds skill-mod credit, which is an estimate (issue #27,
+   *  `roleWeights.skillModEstimate`); absent when the row's skill mods add nothing */
+  estimate?: string
   /**
    * ALREADY ON THE WISH LIST. Flagged, not filtered: the user declaring they want a thing is the
    * strongest statement about it in the whole corpus, so the route keeps ROUTING to it — it bypasses
@@ -425,6 +429,8 @@ export interface PlanCandidate {
   witnesses: Witness[]
   /** the score at its BEST home — what a target is ranked by */
   score: number
+  /** `GearTarget.estimate`'s source */
+  estimate?: string
   /** beats the bar somewhere the role is listening */
   upgrade: boolean
   /** the best slot it cleared in — `GearTarget.slot`'s source; absent when `upgrade` is false */
@@ -614,6 +620,7 @@ function targetOf(candidate: PlanCandidate, bracket: Bracket, ctx: PlanCtx): Gea
       ...(witness.quest === undefined ? {} : { quest: witness.quest }),
       band: verdict.band,
       score: candidate.score,
+      ...(candidate.estimate === undefined ? {} : { estimate: candidate.estimate }),
       ...(candidate.slot === undefined ? {} : { slot: candidate.slot }),
       wished: ctx.wished.has(candidate.row.key)
     }
@@ -813,7 +820,7 @@ export type PlanScope = Pick<PlanInputs, 'classes' | 'role' | 'eraOnly' | 'survi
  * would wear it in.
  */
 function scoresOf(row: GearRow, value: RoleValuer, ownedHaste: readonly OwnedHaste[] | undefined): { best: number; bySlot: number[] } {
-  // The row's skill mods ride along (roleWeights SKILL_MOD_WEIGHTS: empty until a weight is ruled, so 0 today).
+  // The row's skill mods ride along, priced as an estimate (skillModWorth.ts, issue #27).
   const skillMods = row.skillMods
   if ((row.stats.HASTE === undefined && row.stats.DMG === undefined) || row.slots.length === 0) {
     const one = value(row.stats, { skillMods })
@@ -821,6 +828,12 @@ function scoresOf(row: GearRow, value: RoleValuer, ownedHaste: readonly OwnedHas
   }
   const bySlot = row.slots.map((slot) => value(row.stats, { slot, ownedHaste: ownedHasteOutside(ownedHaste, slot), skillMods }))
   return { best: Math.max(...bySlot), bySlot }
+}
+
+/** The candidate's `estimate` field: the skill-mod note, or nothing when the mods add nothing. */
+function estimateOf(row: GearRow, role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability'>): { estimate?: string } {
+  const estimate = skillModEstimate(row.skillMods, role, ctx)
+  return estimate === undefined ? {} : { estimate }
 }
 
 /** `roleValuer`'s scorer: the focus, the class gate and the stat keys resolved once per pool. */
@@ -839,7 +852,8 @@ type RoleValuer = ReturnType<typeof roleValuer>
 export function candidatePool(scope: PlanScope, corpora: PlanCorpora): PlanCandidate[] {
   const out: PlanCandidate[] = []
   const policy = ROLE_WEAPON_POLICY[scope.role]
-  const value = roleValuer(scope.role, { classes: scope.classes, survivability: scope.survivability })
+  const roleCtx = { classes: scope.classes, survivability: scope.survivability }
+  const value = roleValuer(scope.role, roleCtx)
   for (const row of corpora.gear) {
     if (corpora.owned.has(row.key)) continue
     // No player can obtain it, or it is gone at the next camp (owner, 2026-11-25): never a farm target.
@@ -858,7 +872,14 @@ export function candidatePool(scope: PlanScope, corpora: PlanCorpora): PlanCandi
     if (witnesses.length === 0) continue
     const { best, bySlot } = scoresOf(row, value, corpora.ownedHaste)
     const slot = upgradeSlot(row, { bySlot, bars: corpora.ownedBestBySlot, policy })
-    out.push({ row, witnesses, score: best, upgrade: slot !== undefined, ...(slot === undefined ? {} : { slot }) })
+    out.push({
+      row,
+      witnesses,
+      score: best,
+      ...estimateOf(row, scope.role, roleCtx),
+      upgrade: slot !== undefined,
+      ...(slot === undefined ? {} : { slot })
+    })
   }
   return out
 }
