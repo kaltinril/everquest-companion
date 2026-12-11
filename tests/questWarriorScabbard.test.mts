@@ -37,7 +37,8 @@ test('the three combines in the one Red Scabbard need it once: the Red Scabbard 
   for (const k of ['i:red scabbard', 'i:spiroc wingblade', "i:tenal`s note to kargek", 'i:hand of the maestro', 'i:mark of the sword', 'i:totem of fiery war', 'i:tiny lute']) {
     assert.equal(must(g.byKey, k).need, 1, k)
   }
-  assert.deepEqual(must(g.byKey, 'i:red scabbard').parents, ['i:jagged blade of war'])
+  // the combine making the Jagged Blade of War is the quest's last step (questSwap.ts): its root
+  assert.deepEqual(must(g.byKey, 'i:red scabbard').parents, ['r:Warrior Epic Quest'])
 })
 
 test('a held Totem of Fiery War proves its hand-in and every step under it, with no ticks', () => {

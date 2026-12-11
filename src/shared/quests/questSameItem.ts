@@ -44,18 +44,45 @@ export function questCombineContainer(s: QuestStep): string | undefined {
  * Polzin"), or a step between hands it over or gets a fresh one.
  */
 export function questContainerKept(steps: readonly QuestStep[], item: string, consumer: QuestStep): boolean {
+  return questCombineContainer(consumer) === lower(item) && questContainerBack(steps, item, consumer) !== undefined
+}
+
+/**
+ * The combine that last used X as its container before `consumer` and gave it back: X's copy is the one that came out
+ * of it. A combine after it takes no new copy (`questContainerKept`); any other step taking X after it takes that same
+ * copy, so the combine only lent it (`questContainerLent`) and that step waits on the combine (Shaman Epic Quest:
+ * "Combine the 6 pages in the booklet", then "Give the completed booklet to the Spirit Sentinel" read booklet x2 and
+ * doubled the pelt hand-in that gives it and the chain under it). Undefined when that combine made the container into
+ * its result (Enchanter Epic: "... in an Enchanters Sack" makes "Sack for Polzin"), or a step between hands X over or
+ * gets a fresh one.
+ */
+export function questContainerBack(steps: readonly QuestStep[], item: string, consumer: QuestStep): QuestStep | undefined {
   const x = lower(item)
-  if (questCombineContainer(consumer) !== x) return false
   const before = steps.filter((s) => s !== consumer && s.order < consumer.order)
   const used = before.filter((s) => questCombineContainer(s) === x).at(-1)
-  if (used === undefined) return false
+  if (used === undefined) return undefined
   // that combine made the container into its result ("... in an Enchanters Sack" makes "Sack for Polzin"): used up
   const head = x.split(' ').at(-1) ?? x
-  if (used.receives?.some((r) => lower(r).split(/\s+/).includes(head)) === true) return false
+  if (used.receives?.some((r) => lower(r).split(/\s+/).includes(head)) === true) return undefined
   // a step between handing it over or getting a fresh one: that combine used it up (Enchanter Epic: a new Enchanters
   // Sack from each NPC, each combined into that NPC's sack)
   const moved = (s: QuestStep): boolean => !!s.gives?.some((g) => lower(g.item) === x) || !!s.receives?.some((r) => lower(r) === x)
-  return !before.some((s) => s.order > used.order && moved(s))
+  return before.some((s) => s.order > used.order && moved(s)) ? undefined : used
+}
+
+/** `combine` is done in X and a later step other than a combine in X takes X out of it (`questContainerBack`): the
+ *  combine borrows X (an order, no copy of its own); the copy is that later step's (Ranger Epic: the Shiny Tin Bowl the
+ *  Hardened Mixture is combined in is then given to Jaeil the Wretched; Shaman Epic: the booklet). */
+export function questContainerLent(steps: readonly QuestStep[], item: string, combine: QuestStep): boolean {
+  const x = lower(item)
+  if (questCombineContainer(combine) !== x) return false
+  const takes = (t: QuestStep): boolean => [...(t.gives ?? []), ...(t.needs ?? [])].some((g) => lower(g.item) === x)
+  return steps.some((t) => t !== combine && t.order > combine.order && takes(t) && !questContainerKept(steps, item, t) && questContainerBack(steps, item, t) === combine)
+}
+
+/** How many of need `g` step `s` takes as its own: none when it only borrows a container (`questContainerLent`). */
+export function questNeedCount(steps: readonly QuestStep[], g: QuestItemNeed, s: QuestStep): number {
+  return questContainerLent(steps, g.item, s) ? 0 : (g.count ?? 1)
 }
 
 /** A step's needs it does not also hand over (`given`, lower-cased), less a container an earlier combine already used:

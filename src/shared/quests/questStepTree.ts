@@ -14,6 +14,7 @@ import {
   leafMetaFrom,
   leafNode,
   markRoot,
+  questTreeItems,
   rewardQuestOf,
   rootKey,
   sparseTemplate,
@@ -22,15 +23,16 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
-import { questMadeSince, questNewNeeds, questSameItemCounts, questStepsLinked } from './questSameItem'
+import { questMadeSince, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './questSubQuest'
 import { questStepSayChains, questStepsWithAfterGives, type QuestAfterGive } from './questSayChain'
-import { questAfterNodes, questPlaceAfters, reaches } from './questAfterGivePlace'
+import { questAfterContainerCombines, questAfterNodes, questPlaceAfters, reaches } from './questAfterGivePlace'
 import { questHailNpcs } from './questTalk'
 import { questAddObserved, questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
+import { questEndsHere, questMarkSwap, questSwapSteps } from './questSwap'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSayLine, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
@@ -273,7 +275,9 @@ class StepTree {
       }
     }
     for (const g of s.gives ?? []) link(g.item, g.count ?? 1)
-    for (const g of questNewNeeds(this.steps, s, given)) link(g.item, g.count ?? 1)
+    // a container lent to this combine is no copy of its own; a step taking one a combine gave back comes after it
+    for (const g of questNewNeeds(this.steps, s, given)) link(g.item, questNeedCount(this.steps, g, s))
+    questAfterContainerCombines(this.steps, s, node, this.nodes)
     if (s.coin) addEdge(node, coinNode(s.coin, this.page))
     if (s.gate) addEdge(node, this.gate(s.gate))
   }
@@ -486,22 +490,6 @@ function dropIfLed(p: TNode, t: TNode): void {
 }
 
 
-/** Every item a tree names (its nodes' items, every item a step yields, and the rewards its quest nodes stand for). */
-function itemsIn(root: TNode): Set<string> {
-  const out = new Set<string>()
-  const seen = new Set<TNode>()
-  const walk = (t: TNode): void => {
-    if (seen.has(t)) return
-    seen.add(t)
-    if (t.item) out.add(lower(t.item))
-    // a kill dropping Miragul's Robe AND Head is the source of both: the Head is no hand-in the tree lacks
-    for (const y of t.yields ?? []) out.add(lower(y))
-    for (const e of t.kids) walk(e.t)
-  }
-  walk(root)
-  return out
-}
-
 /** One quest's own inputs, as the root builders take them. */
 interface QuestIn {
   q: QuestEntry
@@ -511,7 +499,7 @@ interface QuestIn {
 
 /** Hand-ins the page states that no node of the tree names. */
 function missingHandIns(root: TNode, detail: QuestDetail | undefined): QuestItemNeed[] {
-  const have = itemsIn(root)
+  const have = questTreeItems(root)
   return (detail?.handIns ?? []).filter((g) => !have.has(lower(g.item)))
 }
 
@@ -531,8 +519,8 @@ function finalRoot(root: TNode, x: QuestIn): TNode {
   const missing = missingHandIns(root, x.detail)
   // the last hand-in that yields nothing named IS the final turn-in: it yields the reward
   if (root.kind === 'hand' && !root.item && rewards.size) root.item = x.q.rewards?.[0]?.name
-  const isFinal = root.kind === 'hand' && rewards.has(lower(root.item ?? ''))
-  if (isFinal || (!rewards.size && !missing.length)) {
+  // a quest ending in a swap ends at the step making its first form: no turn-in the page never states (questSwap.ts)
+  if (questEndsHere(root, rewards) || (!rewards.size && !missing.length)) {
     addHandIns(root, missing, x)
     return root
   }
@@ -548,13 +536,16 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   const prose = foldProse([...(detail?.steps ?? [])].sort((a, b) => a.order - b.order))
   const folded = foldAdvice(prose.steps, prose.notes)
   if (!folded.steps.length) return sparseTemplate(q, detail, ctx)
+  // the two combines that swap the reward back and forth are a note, not steps (questSwap.ts, owner 2026-12-10)
+  const swapped = questSwapSteps(folded.steps)
   // a hand-in's follow-up talk is a step of its own right after it (questSayChain.ts, owner 2026-12-08)
   const sayLines = detail?.sayLines ?? []
-  const withAfters = questStepsWithAfterGives(folded.steps, sayLines)
+  const withAfters = questStepsWithAfterGives(swapped.steps, sayLines)
   const tree = new StepTree(q.page, withAfters.steps, ctx, folded.notes)
   tree.sayLines = sayLines
   tree.afters = withAfters.after
   tree.makeNodes()
+  questMarkSwap(tree.nodes, swapped.swap)
   for (const s of withAfters.steps) tree.wireKids(s)
   const { pieces, rootStep } = tree.pickRoots(new Set((q.rewards ?? []).map((r) => lower(r.name))))
   const multi = pieces.length > 1
@@ -564,7 +555,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.orderSubQuests(first)
   tree.linkSpawns()
   tree.linkGiveThenKill()
-  questPlaceAfters(tree.afters, tree.nodes, first, (t) => tree.parentsOf(t, first))
+  questPlaceAfters(tree.afters, tree.nodes, first, { parentsOf: (t) => tree.parentsOf(t, first), stepOf: (t) => withAfters.steps.find((s) => s.id === t.stepId) })
   questAddObserved(tree.nodes.values(), detail) // the owner's log notes on their steps
   const x: QuestIn = { q, detail, ctx }
   const root = multi ? first : finalRoot(first, x)
