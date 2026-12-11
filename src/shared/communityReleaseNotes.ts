@@ -28,6 +28,103 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.71",
+    "date": "2026-12-11",
+    "title": "Rulers of Kunark raid targets, hide-all-overlays hotkey, quest fixes",
+    "groups": [
+      {
+        "heading": "Raid Targets",
+        "items": [
+          {
+            "text": "Rulers of Kunark: Faydedar, Drusella Sathir, Severilous, Talendor, Gorenaire, Trakanon, and Chardok's Queen Velazul Di`Zok and Overking Bathezid. Kunark and Classic are now two panels you can fold, Kunark on top."
+          },
+          {
+            "text": "Each Kunark raid card shows where its voidling is (zone and /loc), in Comfortable view."
+          },
+          {
+            "text": "Maps: the voidling list now knows which Kunark raid a voidling opens."
+          }
+        ]
+      },
+      {
+        "heading": "Overlays",
+        "items": [
+          {
+            "text": "Shift+F10 hides or shows all overlays at once. Change or clear it in Preferences > Hotkeys. Shift with an F-key is now allowed for every hotkey."
+          },
+          {
+            "text": "The \"mote looted\" banner lets clicks pass through except on its X, and closes after 2 seconds."
+          }
+        ]
+      },
+      {
+        "heading": "Quests",
+        "items": [
+          {
+            "text": "Warrior Epic: one Red Scabbard, not three; the swap at the end is a note, not a step."
+          },
+          {
+            "text": "Shaman Epic and about 25 other quests no longer ask for two or three times the items."
+          },
+          {
+            "text": "Items you hold prove the earlier steps again; bank and Hoard items say \"take N out\"."
+          },
+          {
+            "text": "The sell warning now catches quest items the page writes with \"A\" (Small Gem, Broken Arrow)."
+          },
+          {
+            "text": "Quest graph: drag the background to move around."
+          }
+        ]
+      },
+      {
+        "heading": "Gear and items",
+        "items": [
+          {
+            "text": "Gear table: hide any column, a Fit columns button, and short centred headers (FR, CR, MR...)."
+          },
+          {
+            "text": "+11 items are scored right; the Amplification slot is recorded."
+          },
+          {
+            "text": "Items new since Kunark launched: their negative stats grow with the tier (older items shrink)."
+          },
+          {
+            "text": "Exaltations: an item with an exaltation is usable only by the classes the two share. The list now says how many it hid because your class could not use the item once socketed."
+          },
+          {
+            "text": "Skill mods (Offense, Defense, Block...) now count a little in the gear score, as an estimate until tested in game."
+          },
+          {
+            "text": "Item window screenshots: better icon and tier reading, Upgrade / Max Upgrade / Max Tier lines, and \"Search by icon image\" when the guess is wrong."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Wiki Gaps: an era banner from the zone or when you first saw the item, or your own pick."
+          },
+          {
+            "text": "Wiki data refreshed (two deltas, about 550 pages)."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Five Kunark raid targets have no picture yet."
+          },
+          {
+            "text": "Skill mod values are a guess until someone tests them in game."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.70",
     "date": "2026-12-10",
     "title": "loot to the wiki no longer re-sends after an alias switch",
