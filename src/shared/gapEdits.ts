@@ -7,6 +7,7 @@ import { editKey, type GapDomain, type GapRow } from './gaps'
 import { npcImageName } from './mobPageTitle'
 import { withEditedFields } from './gapMerchantDescription'
 import { readRecipe, type GapRecipe } from './gapRecipe'
+import { withEraBanner, type PageEra } from './wikiPageEra'
 
 export interface GapEdit {
   /** The name the page should carry (a template's `name` / `itemname`, a quest's title). */
@@ -21,14 +22,16 @@ export interface GapEdit {
   recipe?: GapRecipe
   /** The player left the giver the log suggests out of the page (shared/gapNpcGifts.ts). */
   noGiver?: true
+  /** The era banner the player picked for the page (owner, 2026-12-10; shared/wikiPageEra.ts): Copy and Publish write it. */
+  era?: PageEra
 }
 
-/** The row's values were corrected by hand; a recipe or a left-out giver alone is no correction of what the log says. */
+/** The row's values were corrected by hand; a recipe, a left-out giver or a picked era alone is no correction of what the log says. */
 export const handEdited = (e: GapEdit | undefined): boolean => e !== undefined && (e.name !== undefined || e.fields !== undefined || e.kind !== undefined || e.distinct !== undefined)
 
-/** What Reset keeps: the recipe and a left-out giver, which have their own controls; null when neither. */
+/** What Reset keeps: the recipe, a left-out giver and a picked era, which have their own controls; null when none. */
 export function resetEdit(e: GapEdit | undefined): GapEdit | null {
-  const kept: GapEdit = { ...(e?.recipe === undefined ? {} : { recipe: e.recipe }), ...(e?.noGiver === true ? { noGiver: true as const } : {}) }
+  const kept: GapEdit = { ...(e?.recipe === undefined ? {} : { recipe: e.recipe }), ...(e?.noGiver === true ? { noGiver: true as const } : {}), ...(e?.era === undefined ? {} : { era: e.era }) }
   return Object.keys(kept).length === 0 ? null : kept
 }
 
@@ -195,6 +198,9 @@ export function handFields(row: GapRow): { key: string; label: string; value: st
 
 const clean = (v: string | undefined): string => (v ?? '').trim()
 
+/** A picked era as stored: one of the two a page carries. */
+const isPageEra = (v: unknown): v is PageEra => v === 'classic' || v === 'kunark'
+
 /** An edit with its blank values dropped; null when nothing is left. */
 export function tidyEdit(e: GapEdit): GapEdit | null {
   const fields: Record<string, string> = Object.fromEntries(
@@ -209,7 +215,8 @@ export function tidyEdit(e: GapEdit): GapEdit | null {
     ...(e.kind === undefined ? {} : { kind: e.kind }),
     ...(e.distinct === true ? { distinct: true as const } : {}),
     ...(recipe === undefined ? {} : { recipe }),
-    ...(e.noGiver === true ? { noGiver: true as const } : {})
+    ...(e.noGiver === true ? { noGiver: true as const } : {}),
+    ...(isPageEra(e.era) ? { era: e.era } : {})
   }
   return Object.keys(out).length === 0 ? null : out
 }
@@ -233,7 +240,8 @@ export function readEdit(raw: unknown): GapEdit | undefined {
     ...(raw.kind === 'mob' ? { kind: 'mob' as const } : {}),
     ...(raw.distinct === true ? { distinct: true as const } : {}),
     ...(recipe === undefined ? {} : { recipe }),
-    ...(raw.noGiver === true ? { noGiver: true as const } : {})
+    ...(raw.noGiver === true ? { noGiver: true as const } : {}),
+    ...(isPageEra(raw.era) ? { era: raw.era } : {})
   }
   return Object.keys(out).length === 0 ? undefined : out
 }
@@ -282,11 +290,16 @@ function setName(text: string, row: GapRow, name: string): string {
   return renamed.replace(new RegExp(`^(\\|\\s*imagefilename\\s*=[ \\t]*)${escape(npcImageName(row.name))}$`, 'm'), (_m, head: string) => `${head}${npcImageName(name)}`)
 }
 
-/** Copy's page text with the row's edits written in; unchanged for a row without one. */
-export function applyEditText(text: string, row: GapRow): string {
+/**
+ * Copy's page text with the row's edits written in; unchanged for a row without one. `live`: the text is
+ * a page the wiki has, merged (a quest's), so its own era banner stays; the picked era is for the
+ * app's own page.
+ */
+export function applyEditText(text: string, row: GapRow, live = false): string {
   const edit = row.edit
   if (edit === undefined) return text
-  let out = edit.name === undefined ? text : setName(text, row, edit.name)
+  const dated = edit.era === undefined || live ? text : withEraBanner(text, edit.era)
+  let out = edit.name === undefined ? dated : setName(dated, row, edit.name)
   for (const [key, value] of Object.entries(edit.fields ?? {})) {
     out = row.domain === 'quest' ? setTopRow(out, key, value) : setTemplateField(out, key, fieldText(key, value))
   }
