@@ -98,13 +98,16 @@ const minute = (stamp: string): string => stamp.slice(0, 16)
 /** The launch's day on this PC's clock. */
 const launchDay = (): string => logStamp(KUNARK_LAUNCH.toISOString()).slice(0, 10)
 
+/** The banner and why the app picked it, in the player's words: `{{Kunark Era}}, a guess: ...`. */
+const writes = (pick: PageEraPick): string => `${eraBanner(pick.era)}${pick.basis === 'after' ? ', a guess' : ''}: ${basisWhy(pick)}`
+
 /** Why the app picked this era, in the player's words. */
 function basisWhy(pick: PageEraPick): string {
   const label = ERA_LABEL[pick.era]
   if (pick.basis === 'zone') return `it was seen in ${pick.zone ?? ''}, a ${label} zone`
   if (pick.basis === 'before') return `first seen ${minute(pick.seen ?? '')}, before the Kunark launch (${launchDay()}), so it was in the game before Kunark`
   if (pick.basis === 'after') {
-    return `a guess: no zone it was seen in states an era, and it was first seen ${minute(pick.seen ?? '')}, after the Kunark launch (${launchDay()}), never before it in the logs and inventory exports the app has read (a classic thing met for the first time after the launch looks the same)`
+    return `no zone it was seen in states an era, and it was first seen ${minute(pick.seen ?? '')}, after the Kunark launch (${launchDay()}), never before it in the logs and inventory exports the app has read (a classic thing met for the first time after the launch looks the same)`
   }
   return 'no zone or date says which era, so nothing to go on'
 }
@@ -114,11 +117,11 @@ export function eraPickWords(pick: PageEraPick, chosen?: PageEra): { caption: st
   if (chosen !== undefined) {
     return {
       caption: 'your pick',
-      tip: `Your pick: Copy and Publish write ${eraBanner(chosen)}. Without it the app writes ${eraBanner(pick.era)}: ${basisWhy(pick)}. Click ${ERA_LABEL[chosen]} again to drop your pick.`,
+      tip: `Your pick: Copy and Publish write ${eraBanner(chosen)}. Without it the app writes ${writes(pick)}. Click ${ERA_LABEL[chosen]} again to drop your pick.`,
       warn: false
     }
   }
   const caption = pick.basis === 'zone' ? `seen in ${pick.zone ?? ''}` : pick.basis === 'before' ? `seen ${(pick.seen ?? '').slice(0, 10)}, before Kunark` : pick.basis === 'after' ? `a guess: first seen ${(pick.seen ?? '').slice(0, 10)}` : 'no zone or date: pick one'
   const keep = eraGuessed(pick) ? ` Click ${ERA_LABEL[pick.era]} to keep it, or the other era to change it.` : ' Click the other era to change it.'
-  return { caption, tip: `Copy and Publish write ${eraBanner(pick.era)}: ${basisWhy(pick)}.${keep}`, warn: eraGuessed(pick) }
+  return { caption, tip: `Copy and Publish write ${writes(pick)}.${keep}`, warn: eraGuessed(pick) }
 }

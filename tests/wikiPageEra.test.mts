@@ -40,7 +40,7 @@ test('Legplates: an item with no zone, first seen after the Kunark launch, is wr
   const words = eraPickWords(pick)
   assert.equal(words.caption, 'a guess: first seen 2026-12-09')
   assert.equal(words.warn, true)
-  assert.match(words.tip, /^Copy and Publish write \{\{Kunark Era\}\}: a guess: no zone it was seen in states an era, and it was first seen 2026-12-09 20:15, after the Kunark launch/)
+  assert.match(words.tip, /^Copy and Publish write \{\{Kunark Era\}\}, a guess: no zone it was seen in states an era, and it was first seen 2026-12-09 20:15, after the Kunark launch/)
 })
 
 test('a zone proves the era as before, whatever the date: Kunark zone Kunark, classic zone Classic', () => {
@@ -114,7 +114,7 @@ test('the owner pick is stored per row, kept by Reset, and written by Copy and P
   const words = eraPickWords(wikiPageEra(picked, [], {}) ?? { era: 'kunark', basis: 'none' }, 'classic')
   assert.equal(words.caption, 'your pick')
   assert.equal(words.warn, false)
-  assert.match(words.tip, /^Your pick: Copy and Publish write \{\{Classic Era\}\}\. Without it the app writes \{\{Kunark Era\}\}: a guess/)
+  assert.match(words.tip, /^Your pick: Copy and Publish write \{\{Classic Era\}\}\. Without it the app writes \{\{Kunark Era\}\}, a guess: no zone/)
   assert.equal(withEraBanner('{{Classic Era}}\nx', 'kunark'), '{{Kunark Era}}\nx')
   assert.equal(bannerEraOf('{{Classic Era}} extra\n'), undefined, 'only a banner line of its own')
 })
