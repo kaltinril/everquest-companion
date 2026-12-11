@@ -236,3 +236,13 @@ test('heldRank folds the LINE, so a ranked name and a bare one are one row', () 
   assert.equal(heldRank(null, 'Odium'), 0)
   assert.equal(heldRank(map, 'Something Else'), 0)
 })
+
+test('heldRank joins by the spell-aware key: a numbered spell is not its base line', () => {
+  assert.equal(heldRank(held({ cannibalize: 5 }), 'Cannibalize II'), 0)
+  assert.equal(heldRank(held({ 'burnout iii': 10 }), 'Burnout III'), 10)
+})
+
+test('buildUpgradePlan does not call Cannibalize II held because Cannibalize is', () => {
+  const plan = buildUpgradePlan([spell({ name: 'Cannibalize II' })], held({ cannibalize: 5 }))
+  assert.equal(plan.heldCount, 0)
+})
