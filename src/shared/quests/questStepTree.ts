@@ -254,11 +254,18 @@ class StepTree {
   /**
    * An earlier step hands X over after X was last made (or no step makes it): the NPC handed it back (Burning Soul of the Pious
    * goes to Lord Grimrot, comes back, goes to Luxio). That earlier hand-in is X's producer, so X is
-   * needed once, not once per hand-in.
+   * needed once, not once per hand-in. A hand-in worded as another way ("Or give the Field Supplies to ...") is an
+   * alternative, not a run: it hands nothing back, and takes nothing back from the hand-in before it.
    */
   handedBack(item: string, consumer: QuestStep): QuestStep | undefined {
+    if (questWordedOtherWay(consumer.text)) return undefined
     const gave = this.steps.filter(
-      (s) => s.order < consumer.order && this.nodes.get(s.id)?.kind !== 'gate' && this.nodes.has(s.id) && !!s.gives?.some((g) => lower(g.item) === lower(item))
+      (s) =>
+        s.order < consumer.order &&
+        this.nodes.get(s.id)?.kind !== 'gate' &&
+        this.nodes.has(s.id) &&
+        !questWordedOtherWay(s.text) &&
+        !!s.gives?.some((g) => lower(g.item) === lower(item))
     )
     return gave[gave.length - 1]
   }
@@ -267,8 +274,13 @@ class StepTree {
     const node = this.nodes.get(s.id)
     if (!node || node.kind === 'gate') return
     const given = new Set((s.gives ?? []).map((g) => lower(g.item)))
+    // a hand-in worded as another way ("Or give the Field Supplies to ...") of an item another step hands in is that one
+    // copy's other way: an order, no copy of its own
+    const otherWay = questWordedOtherWay(s.text)
+    const oneCopy = (item: string): boolean =>
+      otherWay && this.steps.some((t) => t !== s && !questWordedOtherWay(t.text) && !!t.gives?.some((g) => lower(g.item) === lower(item)))
     const link = (item: string, n: number): void => {
-      for (const [src, m] of this.sources(item, s, n)) {
+      for (const [src, m] of this.sources(item, s, oneCopy(item) ? 0 : n)) {
         // a step yielding two items (a kill dropping both) is one kid, not one per item
         addEdge(node, src, m, !(src.yields && src.yields.length > 1))
         noteYieldEdge(node, src, item, m)
