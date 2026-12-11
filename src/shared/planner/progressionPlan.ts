@@ -121,6 +121,7 @@
 import type { ClassAbbr } from '../classCombo'
 import type { ConBand } from '../conBands'
 import { isRecommendable, type GearRow } from './gear'
+import { unusableReasons } from './usability'
 import type { EquipSlot } from './types'
 import { perObject } from '../gapMemo'
 import { layeredVerdict } from './era'
@@ -171,6 +172,8 @@ export interface PlanInputs {
   eraOnly: boolean
   /** the dps focuses' defense dial (`RoleContext.survivability`); absent is the 0.5 default */
   survivability?: number
+  /** the character's FOLDED deity key (`useDeity`); null or absent is unknown, which gates nothing (`wearable`) */
+  deity?: string | null
   /** plan §8 calls 6 a first guess, so it is an input and not a constant. Default 6. */
   bracketSize?: number
   /** the highest level a character can be - today's cap (`eraScope.levelCapNow`) is the default */
@@ -465,10 +468,14 @@ function byWorth(a: GearTarget, b: GearTarget): number {
  * An EMPTY `row.classes` is the wiki declining to say, not a claim that nobody can wear the item
  * (`gear.ts`: "UNKNOWN, never 'nobody'"), so it is KEPT. And an empty INPUT trio means the surface
  * has no class detection to gate with, which gates nothing rather than everything.
+ *
+ * AND CAN THIS CHARACTER'S DEITY WEAR IT (hunt 2026-12-11): an item stating `Dieties:` the character
+ * does not follow is out, as on the Character and Exaltations screens. A deity nothing has stated
+ * (null, the default) passes (`deity.deityFits`).
  */
-export function wearable(row: GearRow, classes: readonly ClassAbbr[]): boolean {
-  if (row.classes.length === 0 || classes.length === 0) return true
-  return row.classes.some((c) => classes.includes(c))
+export function wearable(row: GearRow, classes: readonly ClassAbbr[], deity: string | null = null): boolean {
+  // The Character and Exaltations screens' one rule (`usability.ts`), class and deity; level unchecked.
+  return unusableReasons({ classes: row.classes, deities: row.deities }, { classes, deity, level: null }).length === 0
 }
 
 /**
@@ -808,7 +815,7 @@ function upgradeSlot(row: GearRow, gate: AdmitGate): EquipSlot | undefined {
 }
 
 /** The pool's inputs — everything in `PlanInputs` except the level and the reach. */
-export type PlanScope = Pick<PlanInputs, 'classes' | 'role' | 'eraOnly' | 'survivability'>
+export type PlanScope = Pick<PlanInputs, 'classes' | 'role' | 'eraOnly' | 'survivability' | 'deity'>
 
 /**
  * THE ROW'S SCORE IN EACH SLOT IT FITS, and the best of them (rule 12).
@@ -859,7 +866,7 @@ export function candidatePool(scope: PlanScope, corpora: PlanCorpora): PlanCandi
     if (corpora.owned.has(row.key)) continue
     // No player can obtain it, or it is gone at the next camp (owner, 2026-11-25): never a farm target.
     if (!isRecommendable(row)) continue
-    if (!wearable(row, scope.classes)) continue
+    if (!wearable(row, scope.classes, scope.deity)) continue
     const sources = sourcesOf(row)
     if (!eraLegal(sources, row.eraTag, scope.eraOnly)) continue
     const witnesses = witnessesOf(sources, corpora.mobLevel)

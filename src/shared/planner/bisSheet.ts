@@ -28,6 +28,7 @@ import { cappedValue, improveUnderCaps, type CapCell, type CapRules, type Folded
 import { searchLoadout, type SearchCandidate, type SearchCell } from './bisSearch'
 import { gearHandedness } from './roleWeights'
 import { HARD_STAT_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
+import { unusableReasons } from './usability'
 import { CHIP_KEYS, RATIO_CHIPS, activeChips, isRatioChip, tierWeight, type TierChip, type TierSetup } from './tierChips'
 import { chipUnit, ratioCounts, round3, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
 import { PLAN_SLOTS, equipSlotOf, isAnyCell, type PlanSlotId } from './types'
@@ -38,6 +39,8 @@ export interface BisOptions {
   model: TierModel
   /** the picked classes; empty = not stated, which admits every row (law 1) */
   classes: readonly ClassAbbr[]
+  /** the character's FOLDED deity key (`useDeity`); null or absent = unknown, which admits every row (law 1) */
+  deity?: string | null
   /** the caller's other gates (Current era): absent admits every row */
   admit?: (row: GearRow) => boolean
   /** owned-only mode: item key -> copies owned (bags, bank, worn). Absent = best overall */
@@ -103,8 +106,9 @@ export function isLoreRow(row: Pick<GearRow, 'flags'>): boolean {
   return row.flags.some((f) => /^\s*lore\b/i.test(f))
 }
 
-export function usableBy(row: Pick<GearRow, 'classes'>, classes: readonly ClassAbbr[]): boolean {
-  return classes.length === 0 || row.classes.length === 0 || row.classes.some((c) => classes.includes(c))
+/** Class and deity, by the Character and Exaltations screens' one rule (`usability.ts`); an unknown deity passes. */
+export function usableBy(row: Pick<GearRow, 'classes' | 'deities'>, classes: readonly ClassAbbr[], deity: string | null = null): boolean {
+  return unusableReasons({ classes: row.classes, deities: row.deities }, { classes, deity, level: null }).length === 0
 }
 
 /** Does this row go in this cell at all? */
@@ -231,17 +235,17 @@ function arrowList(list: readonly Scored[]): Scored[] {
  *   - a `Temporary` or `Summoned:` item, always, held or not: it is gone at the next camp (`isTemporary`);
  *   - a `Class: NONE` item, always (`GearRow.noClass`): no player wears it (a pet-illusion form);
  *   - owned-only mode: a row the character does not hold;
- *   - a class the picks do not include (`usableBy`);
+ *   - a class the picks do not include, or a deity the character does not follow (`usableBy`);
  *   - a row no player can obtain (`GearRow.unobtainable`), and a row the caller's gates refuse
  *     (Current era, which here admits only a POSITIVE in-era, the Recommended tab's rule), unless
  *     the character holds a copy: holding it proves it can be had (owner, 2026-11-25: *"If the
  *     character ACTUALLY OWNS an item, sure it should be considered"*; BRANCH_NOTES: an owned item is owned).
  * Exported so the tab's other walk over the rows (`BisView.useStated`) asks the same question.
  */
-export function bisAdmits(row: GearRow, gate: Pick<BisOptions, 'classes' | 'admit' | 'owned' | 'held'>): boolean {
+export function bisAdmits(row: GearRow, gate: Pick<BisOptions, 'classes' | 'deity' | 'admit' | 'owned' | 'held'>): boolean {
   if (isTemporary(row) || row.noClass === true) return false
   if (gate.owned !== undefined && (gate.owned.get(row.key) ?? 0) <= 0) return false
-  if (!usableBy(row, gate.classes)) return false
+  if (!usableBy(row, gate.classes, gate.deity)) return false
   const holds = ((gate.owned ?? gate.held)?.get(row.key) ?? 0) > 0
   return holds || (isObtainable(row) && (gate.admit === undefined || gate.admit(row)))
 }

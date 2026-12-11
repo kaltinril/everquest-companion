@@ -44,6 +44,7 @@ import type { ProgressionSnap } from '@shared/types'
 import { useModule } from '../../lib/useModule'
 import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
 import { useStatedLevel } from '../leveling/useStatedLevel'
+import { useDeity } from '../character/useDeity'
 
 const OBTAINABLE_TITLE =
   "Only items with a source within reach: the Level box or your highest level so far, whichever is higher, plus the levels beside the box. A source is the dropping mob's level (low end of a range), else its zone's lowest, else the rewarding quest's minimum level, else the highest level of the items the quest asks for. Crafted items, items no source states a level for, and worn or owned items always count; at the level cap everything does."
@@ -70,15 +71,15 @@ function useWorn(compare: GearCompareData, state: ItemUpgradeState): { cells: Ma
 }
 
 /** The chips some item the player could wear states (the sheet's own row gate, `bisAdmits`): the rest are drawn faded. */
-function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly ClassAbbr[], gate: { admit: (r: GearRow) => boolean; held: ReadonlyMap<string, number> }): Set<TierChip> {
+function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly ClassAbbr[], gate: { admit: (r: GearRow) => boolean; held: ReadonlyMap<string, number>; deity: string | null }): Set<TierChip> {
   return useMemo(() => {
     const out = new Set<TierChip>()
     for (const row of rows) {
-      if (!bisAdmits(row, { classes, admit: gate.admit, held: gate.held })) continue
+      if (!bisAdmits(row, { classes, deity: gate.deity, admit: gate.admit, held: gate.held })) continue
       for (const [chip, v] of Object.entries(model.valuesOf(row))) if (v !== 0) out.add(chip as TierChip)
     }
     return out
-  }, [rows, model, classes, gate.admit, gate.held])
+  }, [rows, model, classes, gate.deity, gate.admit, gate.held])
 }
 
 /** The wish list's door, the Gear table's way (`useGearWishes` in GearView.tsx). */
@@ -206,7 +207,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach }: { prefs: BisPrefs;
  * same state (`scaleAll`, the Gear table's own scaling), so the cards, the hover and the totals compare
  * like with like. The model (units) stays measured at base, so the slider moves scores, not what S means.
  */
-function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, model, state, statCaps }: { classes: readonly ClassAbbr[]; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps }) {
+function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps }: { classes: readonly ClassAbbr[]; deity: string | null; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps }) {
   const { eraUnconfirmed } = useEraHidden()
   const ownership = useGearOwnership()
   const compare = useGearCompare(rows, ITEM_UPGRADE_BASE)
@@ -225,8 +226,8 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, model
   const worn = useWorn(compare, state)
   const hasteRoom = itemHasteRoom(prefs.level, prefs.spellHaste)
   const built = useMemo(
-    () => buildBisSheet({ rows: scaled, setup, model, classes, admit, owned: prefs.owned ? owned : undefined, held: owned, hasteRoom, statCaps }),
-    [scaled, setup, model, classes, admit, owned, prefs.owned, hasteRoom, statCaps]
+    () => buildBisSheet({ rows: scaled, setup, model, classes, deity, admit, owned: prefs.owned ? owned : undefined, held: owned, hasteRoom, statCaps }),
+    [scaled, setup, model, classes, deity, admit, owned, prefs.owned, hasteRoom, statCaps]
   )
   const sheet = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row?.key), [built, worn])
   const totals = useMemo(() => totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, itemHasteCap({ setup, hasteRoom })), setup, defaultChipCaps(statCaps)), [sheet, worn, model, setup, hasteRoom, statCaps])
@@ -244,8 +245,10 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()
   const statCaps = useMemo(() => attributeCaps(statCap), [statCap])
-  const { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, model, state: plus, statCaps })
-  const stated = useStated(rows, model, classes.classes, { admit, held: owned })
+  // The character's deity gates the rows like the class picks (`bisAdmits`); null until `/outputfile achievements` states it.
+  const deity = useDeity()
+  const { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps })
+  const stated = useStated(rows, model, classes.classes, { admit, held: owned, deity })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
     const caps: Partial<Record<TierChip, number>> = Object.fromEntries(Object.entries(prefs.caps).filter(([k]) => k !== chip))
