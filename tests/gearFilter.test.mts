@@ -584,3 +584,13 @@ test('a cell states what the item states - blank is "states none", never a zero'
   assert.equal(columnLabel('EFF_HP'), 'EFF HP')
   assert.ok(columnLabel('EFF_HP').length < columnLabel('SV_DISEASE').length, 'shorter than a header this table already draws')
 })
+
+test('the deity gate: a row naming other deities is out; an unknown deity or an unrestricted row stays', () => {
+  const bertox = row({ key: 'veil', name: 'Veil of Bertox', deities: ['bertoxxulous'] })
+  const plain = row({ key: 'plain', name: 'Plain Cap' })
+  assert.equal(matchesGear(bertox, filters({}), { deity: 'tunare' }), false)
+  assert.equal(matchesGear(bertox, filters({}), { deity: 'bertoxxulous' }), true)
+  assert.equal(matchesGear(bertox, filters({}), { deity: null }), true)
+  assert.equal(matchesGear(bertox, filters({}), {}), true)
+  assert.equal(matchesGear(plain, filters({}), { deity: 'tunare' }), true)
+})

@@ -18,7 +18,7 @@
 
 import { Fragment, type JSX } from 'react'
 import { Box, Chip, Typography } from '@mui/material'
-import { heldCount, type BookIngredient } from '@shared/tradeskillBook'
+import { dumpHeld, type BookIngredient } from '@shared/tradeskillBook'
 import { GUIDE_TIP, guideTipTitle, locatedSource, tipsFor, type GuideMaterialLine, type GuideSource } from '@shared/tradeskillGuide'
 import { depotTip, haveNow } from '@shared/tradeskillHistory'
 import { lastPaid, ppText } from '@shared/tradeskillMoney'
@@ -162,7 +162,7 @@ export function GuideSourceLine({ source }: { source: GuideSource }): JSX.Elemen
  */
 export function Have({ ingredient, line }: { ingredient: BookIngredient; line?: number }): JSX.Element {
   const { held, craft } = useFacts()
-  const dump = held.index === null ? null : { count: heldCount(held.index, ingredient.name), at: held.dumpedAt }
+  const dump = dumpHeld(held.index, ingredient.name, held.dumpedAt)
   const have = haveNow(dump, craft.depot.get(ingredient.key))
   if (have === null) return <span />
   const enough = have.count >= needQty(ingredient)

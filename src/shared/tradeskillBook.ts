@@ -436,6 +436,16 @@ export function heldCount(index: OwnershipIndex, name: string): number {
   return ownedCount(ownershipRowsFor(index, name).filter((row) => row.containment !== 'socket'))
 }
 
+/** How many of a material the dump lists in the tradeskill depot alone (`Personal-Depot<n>`): the part of `heldCount` the log's `leaving N` also counts. */
+export function heldDepotCount(index: OwnershipIndex, name: string): number {
+  return ownedCount(ownershipRowsFor(index, name).filter((row) => row.containment !== 'socket' && row.place === 'personalDepot'))
+}
+
+/** The dump's word on one material, as `haveNow` reads it. */
+export function dumpHeld(index: OwnershipIndex | null, name: string, at: number | null): { count: number; depot: number; at: number | null } | null {
+  return index === null ? null : { count: heldCount(index, name), depot: heldDepotCount(index, name), at }
+}
+
 // ---- the words on screen --------------------------------------------------------------------
 
 export const NO_TRIVIAL_TEXT = 'no trivial on the wiki'
