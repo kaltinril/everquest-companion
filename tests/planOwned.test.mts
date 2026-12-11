@@ -471,3 +471,101 @@ test('THE SKY EPIC EXAMPLE: a piece held only in the collection book is an owned
   assert.deepEqual([epic.note?.source, epic.note?.action], ['In collection', 'take it out of the collection window'])
   assert.equal(ups.find((u) => u.key === 'fine tunic')?.note, undefined, 'the banked copy needs no take-out')
 })
+
+test('a donor held only as a melted exaltation is never advised as "equip it": it is a gem in other gear, not a copy', () => {
+  // Hunt 2026-12-11 (UP1): a FACE mask the dump names only as an `(Exaltation)` row was offered
+  // over the worn mask. It stays HELD (the route still does not send you to farm it).
+  const WORN = row({ key: 'triumphant mask', name: 'Triumphant Mask', slots: ['FACE'], stats: { AC: 3 } })
+  const MELTED = row({ key: 'polished mithril mask', name: 'Polished Mithril Mask', slots: ['FACE'], stats: { AC: 10, STR: 5 } })
+  const byKey = new Map([WORN, MELTED].map((r) => [r.key, r]))
+  const keys = ownedKeysOf(
+    new Map([
+      [WORN.key, own({ facts: [at('equipped')] })],
+      [MELTED.key, own({ exaltations: 1 })]
+    ])
+  )
+  assert.equal(keys.held.has(MELTED.key), true, 'still held: not a farm target')
+  const scope = { role: 'tank' as const, classes: ['WAR' as const] }
+  assert.deepEqual(ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope), [])
+  // A melted key with a real copy too is a copy you can wear.
+  const both = ownedKeysOf(
+    new Map([
+      [WORN.key, own({ facts: [at('equipped')] })],
+      [MELTED.key, own({ facts: [at('bank')], exaltations: 1 })]
+    ])
+  )
+  assert.deepEqual(ownedUpgrades(both, byKey, ownedSide(both, byKey, scope), scope).map((u) => u.name), ['Polished Mithril Mask'])
+})
+
+test('the advisory never offers a Temporary item or a Class: NONE row, held or not — the route and the sheet drop both', () => {
+  // Hunt 2026-12-11 (UP2). Owner, 2026-11-25, on a summoned item: "Like i'm going to go randomly hail
+  // a magician ... every time i play?" — gone at the next camp; and Class: NONE is worn by nobody.
+  // Unobtainable is NOT this gate: a held copy of a GM-event item is still owned.
+  const RUSTY = row({ key: 'rusty vest', name: 'Rusty Vest', slots: ['CHEST'], stats: { AC: 2 } })
+  const SUMMONED = row({ key: 'summoned: plate', name: 'Summoned: Plate', slots: ['CHEST'], stats: { AC: 30 } })
+  const TEMPORARY = row({ key: 'shadowed tunic', name: 'Shadowed Tunic', slots: ['CHEST'], flags: ['Temporary'], stats: { AC: 35 } })
+  const ILLUSION = row({ key: 'pet tunic', name: 'Pet Tunic', slots: ['CHEST'], noClass: true, stats: { AC: 40 } })
+  const GM = row({ key: 'gm tunic', name: 'GM Tunic', slots: ['CHEST'], unobtainable: true, stats: { AC: 20 } })
+  const byKey = new Map([RUSTY, SUMMONED, TEMPORARY, ILLUSION, GM].map((r) => [r.key, r]))
+  const keys = ownedKeysOf(
+    new Map([
+      [RUSTY.key, own({ facts: [at('equipped')] })],
+      [SUMMONED.key, own({ facts: [at('inventory')] })],
+      [TEMPORARY.key, own({ facts: [at('inventory')] })],
+      [ILLUSION.key, own({ facts: [at('bank')] })],
+      [GM.key, own({ facts: [at('bank')] })]
+    ])
+  )
+  const scope = { role: 'tank' as const, classes: ['WAR' as const] }
+  assert.deepEqual(ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope).map((u) => u.name), ['GM Tunic'])
+})
+
+test('two worn weapons that state both hands: the main hand bars PRIMARY, the weaker one bars SECONDARY', () => {
+  // Hunt 2026-12-11 (UP4): PRIMARY and SECONDARY are not PAIRED_SLOTS, so each took the BEST worn
+  // score and the main-hand blade hid every off-hand upgrade. The dump names no hand per copy; two
+  // worn rows stating both hands are the two hands, best in the main one.
+  const GREAT = row({ key: 'great blade', name: 'Great Blade', slots: ['PRIMARY', 'SECONDARY'], skill: '1H Slashing', stats: { DMG: 20, DELAY: 20 } })
+  const WEAK = row({ key: 'weak blade', name: 'Weak Blade', slots: ['PRIMARY', 'SECONDARY'], skill: '1H Slashing', stats: { DMG: 5, DELAY: 30 } })
+  const MID = row({ key: 'mid blade', name: 'Mid Blade', slots: ['PRIMARY', 'SECONDARY'], skill: '1H Slashing', stats: { DMG: 12, DELAY: 22 } })
+  const byKey = new Map([GREAT, WEAK, MID].map((r) => [r.key, r]))
+  const keys = ownedKeysOf(
+    new Map([
+      [GREAT.key, own({ facts: [at('equipped')] })],
+      [WEAK.key, own({ facts: [at('equipped')] })],
+      [MID.key, own({ facts: [at('bank')] })]
+    ])
+  )
+  const scope = { role: 'dualwield' as const, classes: ['ROG' as const] }
+  const side = ownedSide(keys, byKey, scope)
+  const ctx = { classes: scope.classes }
+  assert.equal(side.bars.get('PRIMARY'), roleValue(GREAT.stats, scope.role, { ...ctx, slot: 'PRIMARY' }))
+  assert.equal(side.bars.get('SECONDARY'), roleValue(WEAK.stats, scope.role, { ...ctx, slot: 'SECONDARY' }))
+  const ups = ownedUpgrades(keys, byKey, side, scope)
+  assert.deepEqual(ups.map((u) => `${u.name}:${u.slot}`), ['Mid Blade:SECONDARY'])
+})
+
+test('a banked spare copy of a worn ring is advised over the weaker worn ring; a Lore ring or a single slot is not', () => {
+  // Hunt 2026-12-11 (UP5): any worn key was skipped, though a paired slot takes a second copy.
+  const GOOD = row({ key: 'good ring', name: 'Good Ring', slots: ['FINGER'], stats: { AC: 30 } })
+  const WEAK = row({ key: 'weak ring', name: 'Weak Ring', slots: ['FINGER'], stats: { AC: 2 } })
+  const scope = { role: 'tank' as const, classes: ['WAR' as const] }
+  const advise = (good: GearRow): string[] => {
+    const byKey = new Map([good, WEAK].map((r) => [r.key, r]))
+    const keys = ownedKeysOf(
+      new Map([
+        [good.key, own({ facts: [at('equipped'), at('bank')] })],
+        [WEAK.key, own({ facts: [at('equipped')] })]
+      ])
+    )
+    return ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope).map((u) => `${u.name}:${u.slot}`)
+  }
+  assert.deepEqual(advise(GOOD), ['Good Ring:FINGER'], 'the spare replaces the AC 2 ring')
+  assert.deepEqual(advise({ ...GOOD, flags: ['Lore'] }), [], 'a Lore ring has no second copy to wear')
+  // Both fingers already wear it: the spare beats neither.
+  const byKey = new Map([[GOOD.key, GOOD]])
+  const two = ownedKeysOf(new Map([[GOOD.key, own({ facts: [{ place: 'equipped', count: 2 }, at('bank')] })]]))
+  assert.deepEqual(ownedUpgrades(two, byKey, ownedSide(two, byKey, scope), scope), [])
+  // A single slot holds one copy: a banked spare of the worn tunic is not advice.
+  const tunic = ownedKeysOf(new Map([[TUNIC.key, own({ facts: [at('equipped'), at('bank')] })]]))
+  assert.deepEqual(ownedUpgrades(tunic, BY_KEY, ownedSide(tunic, BY_KEY, scope), scope), [])
+})
