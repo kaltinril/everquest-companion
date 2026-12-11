@@ -15,7 +15,7 @@
 
 import { aaMayHaveCast } from './aaSpellNames'
 import { RANK_NUMERALS, nameOwnsNumeral, spellUpgrade } from './spellKey'
-import { parseSpellRank, romanRank } from './spellLines'
+import { romanRank } from './spellLines'
 
 /** The module id, so the fold and the renderer subscription cannot disagree about the string. */
 export const OBSERVED_SPELL_RANKS_MODULE_ID = 'observedSpellRanks'
@@ -148,6 +148,6 @@ export function observedRankLabel(
  * the name says, and beside a suffixed name at the same rank it is a repetition.
  */
 export function nameStatesRank(name: string, row: ObservedSpellRankRow): boolean {
-  const parsed = parseSpellRank(name)
-  return parsed.suffixed && parsed.rank >= row.rank
+  const r = spellUpgrade(name).rank
+  return r > 0 && r >= row.rank
 }
