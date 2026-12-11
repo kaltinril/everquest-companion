@@ -56,6 +56,22 @@ export function heldSince(loot: readonly LootEvent[], after: number): HeldSince 
   return out
 }
 
+/**
+ * `since` with the merchant sales after the export taken off too (the Quests held count takes them
+ * off, questEvidenceStore.ts). Sales are the ATTACHED character's, this launch's (useQuestSales);
+ * the ledger's own sold rows are already nothing in `heldSince`. Same key, `itemTierKey`.
+ */
+export function heldSinceLessSales(since: HeldSince, sales: readonly { item: string; count: number; ts: number }[], after: number): HeldSince {
+  const later = sales.filter((s) => s.ts > after)
+  if (later.length === 0) return since
+  const destroyed = { ...since.destroyed }
+  for (const s of later) {
+    const k = itemTierKey(s.item)
+    destroyed[k] = (destroyed[k] ?? 0) + s.count
+  }
+  return { loot: since.loot, destroyed }
+}
+
 /** One place and how many copies it holds. */
 export interface HeldPart {
   label: string
