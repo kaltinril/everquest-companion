@@ -72,22 +72,25 @@ Combine all 4 of these in your Brood Sack and head back to Master Kyvix and hand
 
 == Necromancer 5th Rank ==
 
-After you complete the fourth rank quest, Master Kyvix says something about the "true mission".  When asked about this "true mission," he gives you a Spectacle and sends you to see someone named Ryx.
+After you complete the fourth rank quest, Master Kyvix says something about the "true mission".  When asked about this "true mission," he gives you a Spectacle and sends you to see someone named Ryx:
 
-Ryx is in the Overthere at the Dark Elf Outpost. Bind yourself outside the Outpost if you feel you are in danger of dying during the hand-ins! (It's less annoying to rebind than it is to do a CR back to Overthere). Ryx is disguised as [[a skeleton worker]] on top of the westernmost boat (aka hammer hill) and cons indifferent. Levitate from the hillside into the boat to get up to him. Place yourself north-west of him to be as far away from the Skeletons who are on the ground. He doesn't reply anything to hails. Give him the spectacle first and he will say:
+: Master Kyvix says, 'I have been waiting for a Nihilist to return.  His name was Ryx and I fear his love of ale and the high seas has kept him from his mission.  All I want you to do is find him. He should be disguised as a worker and he will give you a tome to bring to me.  Return it with your Dark Binder cap.  I am sure that is simple enough for one as simple as you.  Be sure to give him this.'
 
-''"I live to study and quench my thirst. I live to bash the faces of the Pariah and entangle myself in the ivy of evergreen. I live. I want to remember."''
-
-This translates into the following four items:
+Ryx is in the Field of Bone on the eastern island at the north end of the zone, disguised as [[a skeleton worker]] Give him these items to proceed (there is currently no indication of which items to give him, but this worked in pre-EQL versions of EQ):
 
 * [[Spectacle]] (received from Master Kyvix)
 * [[Green Death Rum]] (bought in [[Cabilis|East Cabilis]])
 * [[Forsaken Pariah Mask]] from an Iksar Pariah ([[Lake of Ill Omen]], [[Warsliks Woods]], [[Swamp of No Hope]])
 * [[Evergreen Ivy Ringband]] from the Forest Giant Evergreens ([[Warsliks Woods]])
 
-Give him the remaining 3 items.
+: A skeleton worker stops working and his  jaw creaks open.  'I live to study and quench my thirst...  I live to... bash the faces of pariahs and entangle myself in the ivy of evergreen.  I live... I want to remember...'
+: A skeleton worker takes your hand and guides it into his ribcage.  You feel something odd.  It is a book!
 
-Once he has all these four items he gives you a metal key.  Give the Metal Key to [[Tin Banker Assistant]] at the Overthere outpost. You have to wait till (Evening, Nighttime) the General who is in the bank leaves to check up on his troops.  You have to be at least level 20** to finish this part.  Giving the key to the banker will get you a tome (A Journal), 6 gold, 6 silver and 6 copper.  Give the tome (A Journal) together with your 4th level "Dark Binder Skullcap" to Master Kyvix to receive the [[Occultist Skullcap]], 5 gold pieces and 3 blues of experience @ level 20.
+'''You receive a [[Journal]] and some coin.'''
+
+The Journal identifies as "Tagrazz's Journal". Give the Journal together with your 4th level "Dark Binder Skullcap" to Master Kyvix to receive the [[Occultist Skullcap]], 5 gold pieces and 3 blues of experience @ level 20, and to continue the skullcap quests:
+
+: Master Kyvix says, 'I did not expect you to return.  You have made me lose a bet with one of the other scholars.  Seeing as you have delivered the tome, I shall not harm you, but rather welcome you into the rank of occultist.  Now go see Keeper Rott and tell him you are [the chosen occultist].'
 
 == Necromancer 6th Rank ==
 

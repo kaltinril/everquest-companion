@@ -2770,3 +2770,4 @@ Cloth_Pants
 Earring_of_Crackling_Energy
 Green_Froglok_Skin
 Ancient_Sword_Blade
+Necromancer_Skullcap_Quests

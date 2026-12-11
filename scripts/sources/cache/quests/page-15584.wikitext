@@ -93,6 +93,8 @@ You receive [[Grotesque Mortar and Pestle]].
 
 '''This is what you combine the [[Bone Fragment]]s in that you get. It's an 8 slot container. Here's the part where it gets BORING. I went to LoIO, there's lots of mobs there that you can fight for a long time without causing too much harm. If you get low on life, cast leach or something. Bloodmaw in the Great Divide is the perfect mob to proc on.'''
 
+Or got to the Arena, spawn a level 70 Test dummy and hammer away.
+
 ===Final combine===
 
 '''When you do get 8 [[Bone Fragment]]s, you combine them in the mortar and pestle and you get a white [[Powdered Bone]]. Put that in the Penance Bag. You need 7 of them. When you have 7 Powdered Bones, put one [[Flask of Bloodwater]] in there and press Combine to yield a [[Filled Penance Bag]]. Then turn that Bag and the [[Rites of Exoneration]] book you have into the Quest Giver.'''

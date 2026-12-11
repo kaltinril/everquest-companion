@@ -186,8 +186,11 @@ test('THE COMMITTED PIECES: medallions, the tooth and the Charasis parts are pie
   assert.deepEqual(keyPiecesOf("trakanon's tooth").map((k) => [k.key, k.zone]), [['Key of Veeshan', "Veeshan's Peak"]])
   assert.deepEqual(keyPiecesOf('Xalgozian Fang').map((k) => [k.key, k.zone]), [['Key to Charasis', 'Howling Stones']])
   assert.deepEqual(keyPiecesOf('Jade Chokidai Prod').map((k) => k.key), ['Key to Charasis'])
-  // Q48's example is on no key quest page the wiki has: no note, nothing guessed.
-  assert.deepEqual(keyPiecesOf('Runic Golem Core'), [])
+  // Q48's example: the key quest page always linked it, and since the 2026-12-11 delta the wiki has its item page,
+  // so it is a piece of the Key of Veeshan (until then it had no item page: no note, nothing guessed).
+  assert.deepEqual(keyPiecesOf('Runic Golem Core').map((k) => [k.key, k.zone]), [['Key of Veeshan', "Veeshan's Peak"]])
+  // an item no key quest page links is a piece of nothing, and a key is never a piece of itself
+  assert.deepEqual(keyPiecesOf('Bone Chips'), [])
   assert.deepEqual(keyPiecesOf('Trakanon Idol'), [])
   assert.deepEqual(keyPiecesOf(null), [])
   assert.deepEqual(zoneKeyFor('hole')?.pieces, [])
