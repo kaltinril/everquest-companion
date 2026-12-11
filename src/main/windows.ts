@@ -596,9 +596,14 @@ export function createMainWindow(): void {
  * See overlayPointerWatch.ts. It is the SAFETY NET under the hot-zone sensor rather than a
  * duplicate of it: the sensor knows a rectangle inside the window, this knows the window.
  */
-export function setOverlayIgnoreMouse(kind: OverlayKind, ignore: boolean): void {
+export function setOverlayIgnoreMouse(kind: OverlayKind, ignore: boolean, idle: boolean = ignore): void {
   const w = overlayWindows[kind]
   if (!w || w.isDestroyed()) return
+  // IDLE IS "DRAWING NOTHING", which for most strips is the same fact as click-through. The alert
+  // banner is the exception (owner, 2026-12-10): a line on screen is click-through everywhere but
+  // its × button, so it says ignore=true while NOT idle, and the opaque visibility and its × hot
+  // zone (overlayHover.ts) read this flag rather than the capture.
+  overlayDesiredIdle[kind] = idle
   // THE PARK IS A HARD GATE ON CAPTURE (JOS-427). A parked overlay is on screen at opacity 0 —
   // invisible, but still a real window in the topmost band — so any capture ask that lands while
   // parked (a strip whose card is still alive, a hover-pin flip in flight) would turn an invisible
@@ -610,7 +615,7 @@ export function setOverlayIgnoreMouse(kind: OverlayKind, ignore: boolean): void 
   const effective = overlaysParkedNow || ignore
   // ONE SHAPE, TWO VALUES, NO SECOND ARGUMENT — see the hook note above.
   w.setIgnoreMouseEvents(effective)
-  applyOpaqueStripVisibility(kind, ignore)
+  applyOpaqueStripVisibility(kind, idle)
   watchOverlayPointer(kind, w, effective)
   // The click-through state is an input to which rectangles are worth watching, and this is the one
   // place it changes — so it is the one place that has to say so (JOS-370).
@@ -1009,6 +1014,13 @@ export function overlaysParked(): boolean {
 
 /** What each kind last ASKED the mouse mode to be (its queue/hover truth), replayed on un-park. */
 const overlayDesiredIgnore: Partial<Record<OverlayKind, boolean>> = {}
+/** The idle half of the same ask (see `setOverlayIgnoreMouse`): replayed with it on unpark. */
+const overlayDesiredIdle: Partial<Record<OverlayKind, boolean>> = {}
+
+/** Is this kind's window drawing nothing, by its own last ask? Unknown reads idle. */
+export function overlayStripIdle(kind: OverlayKind): boolean {
+  return overlayDesiredIdle[kind] ?? true
+}
 
 /**
  * Park or un-park every open overlay (presence's auto-hide, JOS-427 — see the block above).
@@ -1036,7 +1048,8 @@ export function parkOverlays(parked: boolean): void {
     // kind that has never asked. No topmost re-assert after a quick alt-tab, on purpose: the window
     // never hid, and a raise on every refocus is what made alt-tabbing hitch. Only a long absence
     // raises (above), and then the ring is raised after the overlays, as every raise path ends.
-    setOverlayIgnoreMouse(kind, overlayDesiredIgnore[kind] ?? getOverlayConfig(kind).locked)
+    const ignore = overlayDesiredIgnore[kind] ?? getOverlayConfig(kind).locked
+    setOverlayIgnoreMouse(kind, ignore, overlayDesiredIdle[kind] ?? ignore)
   }
   if (raise) {
     raiseCursorRing()
