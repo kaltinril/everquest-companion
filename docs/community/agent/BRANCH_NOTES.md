@@ -4312,6 +4312,74 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
 - Not moved: the Spellbook corpus and Gaps have no per-spell owned mark today; the Maps "you hold it" reads held totals,
   which a key ring move does not change.
 
+## Shared-logic bug hunt 2026-12-11: what changed (audits/2026-12-11-shared-logic-bug-hunt.md)
+
+Laws and traps from the round, by area. Each was a rule fixed in one place and not carried to a sibling.
+
+Spells (numeral-owning names: "Spell names that end in a numeral" above)
+- The client spell table (`parseSpellsUs`) keeps every row under the family key (`spellCanonKey`, first playable
+  wins) AND, for a spell whose own name ends in a numeral (`Cannibalize II`), a second row under
+  `spellUpgrade(name).key`. Cache version 12. By-name readers use `clientSpellRow(table, name)`
+  (`shared/resistTypes.ts`: own row first, family second): figure check, levelUnlocks icon/axis/dedupe,
+  `clientHpFor`, stack views. Family-key readers stay on `table[key]`: the resist ledger (profile, resistModel,
+  resistTerms), buffClientDurations, zonePorts. NEVER re-key the table by the own-name key alone: about 49 such
+  spells (Muscle Lock I-IV, System Shock, Feeble Mind...) have no base row and exist only under the family key.
+- Spell upgrades tab (`spellUpgradePlan.heldRank` and presence), `nameStatesRank`, `closestSets`/`olderRungs`,
+  the card's lineage (`buildLineage`, `lineMembers`), `buildSpellLine` and `detectRankUpgrades` read
+  `spellUpgrade` / `observedRankRow`. A numbered spell (Clarity II, Burnout III, Rune III) states no rank; its
+  card lists only its own log upgrades. `dbRowFor` tries the numbered spell's own row before the family.
+  Rank-upgrade offers are per spell (`offer.lineKey` = `spellUpgrade().key`); ids of ordinary names unchanged.
+- Every DB name ending in a numeral is an owned spell, so the DB never supplies lineage siblings; the tier order
+  (Rune I-V) lives only on `linePath`. Test with two-numeral forms (`Burnout III X`) for a genuinely ranked name.
+- Spell-set "known": names fold with `foldName` (case, apostrophes and backticks); a rank key covers only its own
+  spell; a saved set file matches by the alias primary's name AND the server.
+
+Characters and held items
+- Per-character renderer state keyed off the engine's `character` snapshot goes through `useAliasAware` and
+  `primaryName`: AA picks and the warn switch (`AaRanksState.keptAs` is the stored name, `character` the shown one),
+  class pins (gear and loadout), pet gear and sockets, move speeds, the Exports dot, the quest item log. Alias-saved
+  data is read as a fallback (`savedName`, `aliasKeys`, `seededForPrimary` in `shared/characterAliases.ts`) and
+  never moved or deleted.
+- TRAP: an automatic write keyed on the snapshot waits for `activeGroupKnown(c, useActiveCharacter())`; before
+  main sends the group, `useAliasAware` returns the alias's own name.
+- `foldInventory` lives in `lib/itemName.ts` (`itemCountKey(parseItemName(name).base)`, so the export's `*` and
+  `+N` fold); the planner, Factions (`held` folded, look up by `itemCountKey`) and token status use it. The Maps
+  zone card's held items come from `useQuestEvidence().held`, as the World map's do.
+- Log archive step 2.5 looks for dumps under every alias name. Gaps "held" for the attached character also
+  subtracts this launch's merchant sales since the export (hand-ins not counted; other characters have no data).
+
+Mobs, zones, drops
+- The planner `mobKey` (`itemSupply.ts`) builds on the shared `src/shared/mobKey.ts` quote fold, then strips the
+  parenthetical and the article: a log backtick name finds its overlay row and kills; catalog twins (Innoruuk's
+  Chosen) are one row. `itemSources.mobId` uses the shared `mobKey` (the planner's would be a cycle).
+  `zoneLoot.keyList` folds quotes on read so saved hidden/pinned lists still match; its inline regex must stay in
+  step with `mobKey.ts`.
+- `raidFactsOf` raid zones are a named set (`RAID_ZONES`: Fear, Hate, Sky). "Category equals zone" had made Lake of
+  Ill Omen, Chardok and Karnor's Castle raid zones once the Kunark roster landed. Kunark raid zones only on the
+  owner's word.
+
+Gear, Plan, BiS, overlays
+- Plan's equip advisory (`ownedUpgrades`): never a donor held only as a melted exaltation (`OwnedKeys.meltedOnly`,
+  still `held`); skips Temporary and Class: NONE (keeps unobtainable); a spare off-body copy of a worn
+  EAR/WRIST/FINGER non-Lore item may be advised (`OwnedKeys.spare`). Hand bars: two or more worn copies stating
+  both hands = PRIMARY best, SECONDARY second (one such weapon keeps the old reading).
+- Plan's ratio rule is the BiS law: `roleWeights.slotRatio` asks `tierWeights.ratioCounts` by
+  `weaponKindOf(RoleAt.skill)`. Callers pass `skill: row.skill` with a slot (planOwned, progressionPlan `scoresOf`,
+  voidMotes); no skill or no slot keeps the old reading. `roleWeights.ts` and `tierWeights.ts` import each other:
+  never call either's exports at the other's module top level (a leaf `ratioSlot.ts` would break the cycle).
+- Deity gates Plan (pool, advisory) and BiS (`bisAdmits`, `useStated`) through `usability.unusableReasons`, like
+  Exaltations; `PlanScope.deity` / `BisOptions.deity` from `useDeity()`, null passes. The Gear tab filter is still
+  class-only (owner question).
+- Zone & loot overlay tier chips: `TierLens.manaStats` lists every picked class's mana stat (both when none
+  picked), as the BiS sheet's `conversionsFor`. `tests/zoneLoot.test.mts` is at the 440-line cap: new zone-loot
+  tests go in their own file.
+
+Era
+- `eraFilterChoices` (itemEra.ts) is the one owner of "ladder eras in play": it stops at the first unticked step,
+  as `currentEraAt` does; `adviceEraChoices` delegates to it. `useNextInChain` (QuestWhatToDo.tsx) keys on
+  `useMetVersion()`.
+- The socket class lint says "its page states no class list" for an empty donor list; the refusal stays.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`
