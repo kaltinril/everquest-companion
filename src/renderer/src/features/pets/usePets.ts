@@ -10,7 +10,9 @@ import type { ClassAbbr } from '@shared/classCombo'
 import { observedRankRow } from '@shared/spellRanks'
 import type { PetFamilyId } from '@shared/pets/petFacts'
 import type { PetMode } from '@shared/pets/petScore'
-import { defaultPetTypes, loadoutClasses, loadoutSince, newerPetGear, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
+import { activeGroupKnown, aliasKeys } from '@shared/characterAliases'
+import { useActiveCharacter, useAliasAware } from '../../lib/activeAliases'
+import { defaultPetTypes, loadoutClasses, loadoutSince, newerPetGear, petGearKey, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
 import { collectedNotOnPet, gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
 import { collectionCarryRows } from '@shared/owned'
 import { ownedProcGems, refusedProcIds, type OwnedProcGem } from '@shared/pets/petProcs'
@@ -74,21 +76,27 @@ export interface PetsData {
   setMeasuredDw: (v: boolean) => void
 }
 
-/** The kept check for one character: `eq.pets.gear.<server>.<name>`. */
-const gearKey = (c: CharacterSnap['character']): string => (c ? `eq.pets.gear.${c.server}.${c.name}` : 'eq.pets.gear.none')
+const NO_GEAR_KEY = 'eq.pets.gear.none'
 
 /**
  * The newest check: the stored one or the log's, and the log's is written down when newer. Also the Exports menu's
- * `/pet inventory check` age (components/ExportsMenu.tsx).
+ * `/pet inventory check` age (components/ExportsMenu.tsx). Kept per character under the alias group's primary
+ * (`petGearKey`); a check an alias kept under its own name still reads. The log's check is written only once main
+ * named the group, so a first render never files it under the alias's own name.
  */
 export function useKeptPetGear(who: CharacterSnap | null): PetGearRead | null {
-  const [raw, setRaw] = useRawPref(gearKey(who?.character ?? null))
-  const stored = useMemo(() => sanitizePetGear(parse(raw)), [raw])
+  const c = useAliasAware(who?.character ?? null)
+  const keys = c === null ? null : aliasKeys(c, (n) => petGearKey(c.server, n))
+  const [raw, setRaw] = useRawPref(keys?.key ?? NO_GEAR_KEY)
+  const [aliasRaw] = useRawPref(keys?.fallback ?? NO_GEAR_KEY)
+  const stored = useMemo(() => sanitizePetGear(parse(raw ?? aliasRaw)), [raw, aliasRaw])
+  const active = useActiveCharacter()
+  const known = c !== null && activeGroupKnown(c, active)
   const live = who?.petGear
   const gear = newerPetGear(stored, live)
   useEffect(() => {
-    if (who?.character && live && (stored === null || live.ts > stored.ts)) setRaw(JSON.stringify(live))
-  }, [who?.character, live, stored, setRaw])
+    if (known && live && (stored === null || live.ts > stored.ts)) setRaw(JSON.stringify(live))
+  }, [known, live, stored, setRaw])
   return gear
 }
 

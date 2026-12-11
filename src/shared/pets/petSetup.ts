@@ -166,6 +166,9 @@ export function newerPetGear(stored: PetGearRead | null, live: PetGearRead | nul
   return stored
 }
 
+/** Where one character's check is kept (renderer localStorage): `eq.pets.gear.<server>.<name>`, the name the primary's (characterAliases `aliasKeys`). */
+export const petGearKey = (server: string, name: string): string => `eq.pets.gear.${server}.${name}`
+
 /** A stored check read back, or null when it is not one. */
 export function sanitizePetGear(raw: unknown): PetGearRead | null {
   if (raw === null || typeof raw !== 'object') return null

@@ -137,6 +137,40 @@ export function primaryName(c: AliasAware): string {
   return c.primary ?? c.name
 }
 
+const has = (all: object, k: string): boolean => Object.prototype.hasOwnProperty.call(all, k)
+
+/**
+ * The name the character's entry in a by-name record is READ under: the primary's when the record
+ * holds one, else the name in play's (state an alias saved under its own name before its key
+ * followed the primary), else the primary's. Writes go under `primaryName`; nothing is moved.
+ */
+export function savedName(all: object, c: AliasAware): string {
+  const primary = primaryName(c)
+  return has(all, primary) || !has(all, c.name) ? primary : c.name
+}
+
+/** `all` with the primary's entry copied from the name in play's when only that one exists, so a write under the primary keeps what the alias saved. */
+export function seededForPrimary<T>(all: Readonly<Record<string, T>>, c: AliasAware): Readonly<Record<string, T>> {
+  const from = savedName(all, c)
+  const primary = primaryName(c)
+  return from === primary ? all : { ...all, [primary]: all[from] }
+}
+
+/** For state kept under one storage key per name: `key` (the primary's, written) and `fallback` (the name in play's, read when `key` holds nothing). */
+export function aliasKeys(c: AliasAware, keyOf: (name: string) => string): { key: string; fallback: string } {
+  return { key: keyOf(primaryName(c)), fallback: keyOf(c.name) }
+}
+
+/**
+ * Whether `active` (main's attached character) is `c`'s character, so `withActiveGroup` gave `c` its
+ * whole group. An automatic write keyed on `c` waits for this: before main's group arrives, an
+ * alias's key would be its own name.
+ */
+export function activeGroupKnown(c: AliasAware, active: AliasAware | null | undefined): boolean {
+  if (!active || fold(active.server) !== fold(c.server)) return false
+  return groupNames(active).some((n) => fold(n) === fold(c.name))
+}
+
 /** Every name the character has (its own first when there is no group). */
 export function groupNames(c: AliasAware): readonly string[] {
   return c.aliases && c.aliases.length > 0 ? c.aliases : [c.name]
