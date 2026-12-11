@@ -1,10 +1,10 @@
 {
-  "scrapedAt": "2026-12-10T17:51:34.510Z",
+  "scrapedAt": "2026-12-11T05:03:59.008Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
       "page": "A Alchemist`s Acolyte",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Alchemist`s Acolyte",
       "level": "56",
       "zones": [
@@ -1374,7 +1374,7 @@
     },
     {
       "page": "A Block Foreman",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Block Foreman",
       "level": "55",
       "zones": [
@@ -5124,7 +5124,7 @@
     },
     {
       "page": "A Chokidai Herbsniffer",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Chokidai Herbsniffer",
       "level": "54?",
       "zones": [
@@ -5168,7 +5168,7 @@
     },
     {
       "page": "A Chokidai Lasher",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Chokidai Lasher",
       "level": "55",
       "zones": [
@@ -5241,7 +5241,7 @@
     },
     {
       "page": "A Chokidai Pitfighter",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Chokidai Pitfighter",
       "level": "55",
       "zones": [
@@ -5369,7 +5369,7 @@
     },
     {
       "page": "A Chokidai Terror",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Chokidai Terror",
       "level": "55",
       "zones": [
@@ -5392,7 +5392,7 @@
     },
     {
       "page": "A Chokidai Wardog",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Chokidai Wardog",
       "level": "50",
       "zones": [
@@ -7265,10 +7265,13 @@
         "Serrated Wire",
         "Coercion Implant"
       ],
-      "outOfEra": true,
-      "otherNames": [
-        "Coerced Penkeeper"
+      "loc": [
+        {
+          "ns": 151,
+          "ew": -339
+        }
       ],
+      "outOfEra": true,
       "factions": [
         "Thrall of Kly"
       ],
@@ -7279,8 +7282,10 @@
       "relatedQuests": [
         "Monk Shackle Quests"
       ],
-      "noImage": true,
-      "class": "Warrior"
+      "otherNames": [
+        "Coerced Penkeeper"
+      ],
+      "noImage": true
     },
     {
       "page": "A coerced revenant",
@@ -11198,7 +11203,7 @@
     },
     {
       "page": "A Di`zok Aruspex",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Aruspex",
       "level": "46-47",
       "zones": [
@@ -11220,7 +11225,7 @@
     },
     {
       "page": "A Di`Zok Captain",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Captain",
       "level": "55",
       "zones": [
@@ -11237,9 +11242,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A Di'Zok Captain"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -11256,7 +11258,7 @@
     },
     {
       "page": "A Di`zok Channeler",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Channeler",
       "level": "44-45",
       "zones": [
@@ -11340,9 +11342,6 @@
       "zones": [
         "Chardok"
       ],
-      "otherNames": [
-        "A Di'Zok Cryptmaster"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -11386,9 +11385,6 @@
           "pct": 50
         }
       ],
-      "otherNames": [
-        "A Di'Zok Dragoon"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -11405,7 +11401,7 @@
     },
     {
       "page": "A Di`zok Evoker",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Evoker",
       "level": "49 (possible variation)",
       "zones": [
@@ -11459,7 +11455,7 @@
     },
     {
       "page": "A Di`zok Gravebinder",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Gravebinder",
       "level": "49-51",
       "zones": [
@@ -11482,7 +11478,7 @@
     },
     {
       "page": "A Di`zok Guardian",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Guardian",
       "level": "55?",
       "zones": [
@@ -11505,7 +11501,7 @@
     },
     {
       "page": "A Di`zok Herbalist",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Herbalist",
       "level": "55",
       "zones": [
@@ -11519,9 +11515,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A Di'zok Herbalist"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -11538,7 +11531,7 @@
     },
     {
       "page": "A Di`zok Invoker",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Invoker",
       "level": "44",
       "zones": [
@@ -11574,7 +11567,7 @@
     },
     {
       "page": "A Di`zok Jannisary",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`Zok Jannisary",
       "level": "55",
       "zones": [
@@ -11628,7 +11621,7 @@
     },
     {
       "page": "A Di`zok Librarian",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Librarian",
       "level": "55",
       "zones": [
@@ -11652,9 +11645,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A Di'zok Librarian"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -11671,7 +11661,7 @@
     },
     {
       "page": "A Di`zok Myrmidon",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Myrmidon",
       "level": "53?",
       "zones": [
@@ -11694,7 +11684,7 @@
     },
     {
       "page": "A Di`zok Observer",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Observer",
       "level": "55",
       "zones": [
@@ -11841,7 +11831,7 @@
     },
     {
       "page": "A Di`zok Recruit",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Recruit",
       "level": "45",
       "zones": [
@@ -11860,10 +11850,6 @@
         "Withered Staff"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A Di'zok Recruit",
-        "A Di'zok recruit"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -11880,7 +11866,7 @@
     },
     {
       "page": "A Di`zok Revealer",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Revealer",
       "level": "48",
       "zones": [
@@ -11915,7 +11901,7 @@
     },
     {
       "page": "A Di`zok Seer",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Seer",
       "level": "53",
       "zones": [
@@ -11938,7 +11924,7 @@
     },
     {
       "page": "A Di`zok Sergeant",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Sergeant",
       "level": "53",
       "zones": [
@@ -11971,7 +11957,7 @@
     },
     {
       "page": "A Di`zok Underling",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Di`zok Underling",
       "level": "43",
       "zones": [
@@ -12013,9 +11999,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A Di'zok Underling"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -12526,7 +12509,7 @@
       "name": "a drachnid silklurker",
       "level": "27",
       "zones": [
-        "Firiona Vie"
+        "Tomar's Terrorfields"
       ],
       "drops": [
         "Spider Silk",
@@ -12602,7 +12585,6 @@
         "-30"
       ],
       "image": "npc_a_drachnid_silkmistress.png",
-      "noImage": true,
       "class": "Ranger"
     },
     {
@@ -12795,7 +12777,6 @@
         "-30"
       ],
       "image": "npc_a_drachnid_webmaster.png",
-      "noImage": true,
       "class": "Ranger"
     },
     {
@@ -12804,7 +12785,7 @@
       "name": "a drachnid webspinner",
       "level": "28",
       "zones": [
-        "Firiona Vie"
+        "Tomar's Terrorfields"
       ],
       "drops": [
         "Spider Silk",
@@ -13632,7 +13613,6 @@
       "relatedQuests": [
         "Drolvarg Teeth"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -13793,7 +13773,6 @@
       "relatedQuests": [
         "Drolvarg Teeth"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -13819,9 +13798,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Drolvarg Warlord"
-      ],
       "factions": [
         "Venril Sathir"
       ],
@@ -13832,12 +13808,15 @@
       "relatedQuests": [
         "Bard Epic Quest"
       ],
+      "otherNames": [
+        "Drolvarg Warlord"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
     {
       "page": "A droopy slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a droopy slave",
       "level": "1",
       "zones": [
@@ -19621,6 +19600,10 @@
         "-30"
       ],
       "image": "npc_a_froglok_ton_warrior.png",
+      "otherNames": [
+        "A froglok ton warrior (Upper Guk)",
+        "Froglok ton warrior (Upper Guk)"
+      ],
       "class": "Warrior"
     },
     {
@@ -19800,7 +19783,8 @@
       "class": "Shaman"
     },
     {
-      "page": "A Froglok Tuk Warrior",
+      "page": "A froglok tuk warrior",
+      "eraTag": "Classic",
       "name": "a froglok tuk warrior",
       "level": "11 - 13",
       "zones": [
@@ -19840,23 +19824,12 @@
       "factionAmounts": [
         "-30"
       ],
-      "image": "npc_a_froglok_tuk_warrior.png"
-    },
-    {
-      "page": "A froglok tuk warrior (Swamp of No Hope)",
-      "name": "a froglok tuk warrior",
-      "level": "11 - 13",
-      "zones": [
-        "Swamp of No Hope"
+      "image": "npc_a_froglok_tuk_warrior.png",
+      "otherNames": [
+        "A froglok tuk warrior (Upper Guk)",
+        "Froglok tuk warrior (Upper Guk)"
       ],
-      "factions": [
-        "Frogloks of Kunark"
-      ],
-      "factionAmounts": [
-        "-3?"
-      ],
-      "image": "npc_froglok_tuk_warrior_sonh.png",
-      "noImage": true
+      "class": "Warrior"
     },
     {
       "page": "A Froglok Urd Shaman",
@@ -23658,7 +23631,8 @@
       "relatedQuests": [
         "Curscale Shield",
         "Beastlord Patriarch Tests"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "A giant thicket rat",
@@ -24483,7 +24457,7 @@
     },
     {
       "page": "A glowing cliff golem",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a glowing cliff golem",
       "level": "55",
       "zones": [
@@ -27300,6 +27274,9 @@
       "relatedQuests": [
         "Warrior Pike Quests",
         "Beastlord Patriarch Tests"
+      ],
+      "categoryZones": [
+        "Lake of Ill Omen"
       ]
     },
     {
@@ -29039,7 +29016,7 @@
     },
     {
       "page": "A goblin traitor",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a goblin traitor",
       "level": "40",
       "zones": [
@@ -29290,7 +29267,8 @@
         "Goblin Raiders",
         "Watcher Torches",
         "Beastlord Patriarch Tests"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "A Goblin Whelp",
@@ -30110,7 +30088,7 @@
     },
     {
       "page": "A Greater Guardian",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Greater Guardian",
       "level": "55?",
       "zones": [
@@ -38097,7 +38075,7 @@
       "page": "A lead explorer",
       "eraTag": "Kunark",
       "name": "A lead explorer",
-      "level": "20-25",
+      "level": "21",
       "zones": [
         "Lake of Ill Omen"
       ],
@@ -38112,7 +38090,7 @@
       ],
       "outOfEra": true,
       "factions": [
-        "Inhabitants of Firiona Vie",
+        "Foreign Quarter Inhabitants",
         "Emerald Warriors",
         "Storm Guard",
         "Legion of Cabilis",
@@ -38122,14 +38100,13 @@
         "-10",
         "-7",
         "-7",
-        "10",
-        "10"
+        "5",
+        "5"
       ],
       "image": "A_lead_explorer.png",
       "relatedQuests": [
         "Explorer Survival Knives"
       ],
-      "noImage": true,
       "class": "Paladin"
     },
     {
@@ -38330,7 +38307,7 @@
     },
     {
       "page": "A Lesser Guardian",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Lesser Guardian",
       "level": "53",
       "zones": [
@@ -41336,7 +41313,7 @@
     },
     {
       "page": "A miserable slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a miserable slave",
       "level": "1",
       "zones": [
@@ -41786,7 +41763,6 @@
         "-30"
       ],
       "image": "npc_a_mountain_giant_brae.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -41844,7 +41820,6 @@
         "-30"
       ],
       "image": "npc_a_mountain_giant_craig.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -47001,7 +46976,7 @@
     },
     {
       "page": "A Reanimated Champion",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Reanimated Champion",
       "level": "50-52",
       "zones": [
@@ -47070,7 +47045,7 @@
     },
     {
       "page": "A Reanimated Dragoon",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Reanimated Dragoon",
       "level": "49-53",
       "zones": [
@@ -48944,7 +48919,7 @@
     },
     {
       "page": "A Sad Ratman Slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sad Ratman Slave",
       "level": "6-8",
       "zones": [
@@ -48960,7 +48935,7 @@
     },
     {
       "page": "A sad slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a sad slave",
       "level": "6-8",
       "zones": [
@@ -49624,7 +49599,8 @@
       "image": "a_sarnak_broodling.png",
       "relatedQuests": [
         "Beastlord Patriarch Tests"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "A sarnak caedosaur",
@@ -49808,11 +49784,12 @@
       ],
       "otherNames": [
         "Sarnak Courier"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "A Sarnak Dog Handler",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak Dog Handler",
       "level": "55",
       "zones": [
@@ -49989,11 +49966,12 @@
         "-2",
         "5"
       ],
-      "image": "npc_a_sarnak_flunkie.png"
+      "image": "npc_a_sarnak_flunkie.png",
+      "class": "Warrior"
     },
     {
       "page": "A Sarnak Foreman",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak Foreman",
       "level": "56",
       "zones": [
@@ -50110,7 +50088,7 @@
     },
     {
       "page": "A Sarnak Herb Collector",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "A Sarnak Herb Collector",
       "level": "55",
       "zones": [
@@ -50318,7 +50296,7 @@
     },
     {
       "page": "A Sarnak Manager",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak Manager",
       "level": "55",
       "zones": [
@@ -50467,7 +50445,7 @@
     },
     {
       "page": "A Sarnak Physician",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak Physician",
       "level": "55",
       "zones": [
@@ -50490,7 +50468,7 @@
     },
     {
       "page": "A Sarnak pitboss",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak pitboss",
       "level": "55",
       "zones": [
@@ -50764,7 +50742,7 @@
     },
     {
       "page": "A sarnak slavedriver",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak Slavedriver",
       "level": "51",
       "zones": [
@@ -50787,7 +50765,7 @@
     },
     {
       "page": "A Sarnak Slavemaster",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak Slavemaster",
       "level": "51-52",
       "zones": [
@@ -50810,7 +50788,7 @@
     },
     {
       "page": "A Sarnak Spy",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a sarnak spy",
       "level": "40",
       "zones": [
@@ -50839,7 +50817,7 @@
     },
     {
       "page": "A Sarnak Underboss",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak Underboss",
       "level": "55",
       "zones": [
@@ -50865,7 +50843,7 @@
     },
     {
       "page": "A Sarnak Vindicator",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak vindicator",
       "level": "51",
       "zones": [
@@ -50915,7 +50893,7 @@
     },
     {
       "page": "A Sarnak Whipcracker",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Sarnak Whipcracker",
       "level": "55",
       "zones": [
@@ -50958,7 +50936,8 @@
         "-2",
         "5"
       ],
-      "image": "npc_a_sarnak_youth.png"
+      "image": "npc_a_sarnak_youth.png",
+      "class": "Warrior"
     },
     {
       "page": "A Sarnak Zealot",
@@ -51537,7 +51516,7 @@
     },
     {
       "page": "A Scarred Overseer",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Scarred Overseer",
       "level": "55?",
       "zones": [
@@ -51807,7 +51786,8 @@
         }
       ],
       "outOfEra": true,
-      "image": "npc_a_scourgewing_mosquito.png"
+      "image": "npc_a_scourgewing_mosquito.png",
+      "class": "Warrior"
     },
     {
       "page": "A scout from zanivar",
@@ -52231,7 +52211,7 @@
     },
     {
       "page": "A Security Advisor",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "A Security Advisor",
       "level": "58",
       "zones": [
@@ -54157,7 +54137,7 @@
     },
     {
       "page": "A Shai`din Bonecollector",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Shai`din Bonecollector",
       "level": "47",
       "zones": [
@@ -54179,7 +54159,7 @@
     },
     {
       "page": "A Shai`din Conscript",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Shai`din Conscript",
       "level": "46-48",
       "zones": [
@@ -54207,7 +54187,7 @@
     },
     {
       "page": "A Shai`din Follower",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Shai`din Follower",
       "level": "45",
       "zones": [
@@ -54230,7 +54210,7 @@
     },
     {
       "page": "A Shai`din Hemlock",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Shai`din Hemlock",
       "level": "45-46",
       "zones": [
@@ -54255,7 +54235,7 @@
     },
     {
       "page": "A Shai`din Jannisary",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Shai`din Jannisary",
       "level": "55",
       "zones": [
@@ -54278,7 +54258,7 @@
     },
     {
       "page": "A Shai`din Nightfear",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Shai`din Nightfear",
       "level": "45-48",
       "zones": [
@@ -54289,16 +54269,16 @@
         "Diamond"
       ],
       "outOfEra": true,
+      "image": "npc_a_shai`din_nightfear.png",
       "otherNames": [
         "Nightfear"
       ],
-      "image": "npc_a_shai`din_nightfear.png",
       "noImage": true,
       "class": "Shadow Knight"
     },
     {
       "page": "A Shai`din Partisan",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Shai`din Partisan",
       "level": "41-45",
       "zones": [
@@ -54325,7 +54305,7 @@
     },
     {
       "page": "A Shai`din Soldier",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Shai`din Soldier",
       "level": "47-49",
       "zones": [
@@ -54359,9 +54339,6 @@
         "Stave of Shielding",
         "Blue Diamond",
         "Jagged Blade of Mourning"
-      ],
-      "otherNames": [
-        "A Shai'din Soultrapper"
       ],
       "factions": [
         "Brood of Di`Zok",
@@ -56343,7 +56320,7 @@
     },
     {
       "page": "A skinny slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a skinny slave",
       "level": "6-8",
       "zones": [
@@ -56690,7 +56667,7 @@
     },
     {
       "page": "A Slaveblock Guard",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Slaveblock Guard",
       "level": "51",
       "zones": [
@@ -56878,7 +56855,7 @@
     },
     {
       "page": "A smelly slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a smelly slave",
       "level": "6-8",
       "zones": [
@@ -58008,6 +57985,13 @@
         "Spiderling Silks",
         "Trueshot Longbow Quest",
         "Beastlord Patriarch Tests"
+      ],
+      "class": "Warrior",
+      "categoryZones": [
+        "Toxxulia Forest",
+        "Nektulos Forest",
+        "Steamfont Mountains",
+        "Misty Thicket"
       ]
     },
     {
@@ -59280,7 +59264,6 @@
       ],
       "outOfEra": true,
       "image": "npc_a_stonegazer_cockatrice.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -59327,7 +59310,6 @@
       ],
       "outOfEra": true,
       "image": "Npc_a_stoneleer_cockatrice.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -59946,7 +59928,7 @@
     },
     {
       "page": "A sullen slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a sullen slave",
       "level": "1",
       "zones": [
@@ -60003,7 +59985,8 @@
       "relatedQuests": [
         "Sparring Armor",
         "Beastlord Patriarch Tests"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "A swampwater crocodile",
@@ -62549,7 +62532,7 @@
     },
     {
       "page": "A tormented tradesman",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "A tormented tradesman",
       "level": "26",
       "zones": [
@@ -62571,7 +62554,7 @@
     },
     {
       "page": "A Tortured Iksar Miner",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Tortured Iksar Miner",
       "level": "56",
       "zones": [
@@ -63261,7 +63244,6 @@
       "respawn": "16:00 minutes",
       "outOfEra": true,
       "image": "npc_a_tundra_yeti.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -63985,7 +63967,7 @@
     },
     {
       "page": "A Veteran Drillmaster",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Veteran Drillmaster",
       "level": "55",
       "zones": [
@@ -64901,6 +64883,33 @@
       "class": "Warrior"
     },
     {
+      "page": "A werewolf gypsy",
+      "eraTag": "Kunark",
+      "name": "A werewolf gypsy",
+      "zones": [
+        "Mistmoore Castle"
+      ],
+      "drops": [
+        "Lute of the Gypsy Princess"
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Agents of Mistmoore",
+        "Mayong Mistmoore",
+        "King Tearis Thex",
+        "League of Antonican Bards",
+        "Ring of Scale"
+      ],
+      "factionAmounts": [
+        "-5",
+        "-5",
+        "+",
+        "+",
+        "5"
+      ],
+      "noImage": true
+    },
+    {
       "page": "A White Stallion",
       "eraTag": "Velious",
       "name": "a white stallion",
@@ -65312,7 +65321,7 @@
     },
     {
       "page": "A Wizened Herb Collector",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "a Wizened Herb Collector",
       "level": "56",
       "zones": [
@@ -71687,7 +71696,7 @@
     },
     {
       "page": "An Ancient Guardian",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an Ancient Guardian",
       "level": "56",
       "zones": [
@@ -72238,7 +72247,7 @@
     },
     {
       "page": "An angry goblin",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an angry goblin",
       "level": "40",
       "zones": [
@@ -72376,7 +72385,7 @@
     },
     {
       "page": "An Apprentice Herbalist",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an Apprentice Herbalist",
       "level": "53",
       "zones": [
@@ -72437,7 +72446,7 @@
     },
     {
       "page": "An apprentice kennelmaster",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an apprentice kennelmaster",
       "level": "56",
       "zones": [
@@ -75283,7 +75292,7 @@
     },
     {
       "page": "An enraged slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an enraged slave",
       "level": "1",
       "zones": [
@@ -76466,7 +76475,7 @@
       "name": "an explorer",
       "level": "26",
       "zones": [
-        "Firiona Vie"
+        "Lake of Ill Omen"
       ],
       "drops": [
         "Explorer Survival Knife",
@@ -76478,33 +76487,31 @@
       ],
       "loc": [
         {
-          "ns": -3630,
-          "ew": 2502,
+          "ns": 1740,
+          "ew": 284,
           "pct": 100
         }
       ],
       "outOfEra": true,
       "factions": [
+        "Foreign Quarter Inhabitants",
         "Emerald Warriors",
         "Storm Guard",
-        "Inhabitants of Firiona Vie",
         "Legion of Cabilis",
         "Pirates of Gunthak"
       ],
       "factionAmounts": [
-        "-30",
-        "-20",
-        "-50",
-        "10",
+        "-5",
+        "-3",
+        "-3",
+        "5",
         "5"
       ],
       "image": "npc_an_explorer.png",
-      "noImage": true,
-      "class": "Warrior",
-      "categoryZones": [
-        "Lake of Ill Omen",
-        "Firiona Vie"
-      ]
+      "relatedQuests": [
+        "Explorer Survival Knives"
+      ],
+      "class": "Warrior"
     },
     {
       "page": "An ice burrower",
@@ -77964,7 +77971,7 @@
     },
     {
       "page": "An iksar collaborator",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an iksar collaborator",
       "level": "52-55",
       "zones": [
@@ -77999,7 +78006,8 @@
       "relatedQuests": [
         "Crusader's Tests"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "An iksar footpad",
@@ -78534,7 +78542,7 @@
     },
     {
       "page": "An Iksar Trustee",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "An Iksar Trustee",
       "level": "56",
       "zones": [
@@ -78635,7 +78643,7 @@
     },
     {
       "page": "An imperial construct",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an imperial construct",
       "level": "50-51",
       "zones": [
@@ -78658,7 +78666,7 @@
     },
     {
       "page": "An Imperial Courier",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an Imperial Courier",
       "level": "46-47",
       "zones": [
@@ -78714,7 +78722,7 @@
     },
     {
       "page": "An Imperial Gravemaster",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an Imperial Gravemaster",
       "level": "53",
       "zones": [
@@ -78737,7 +78745,7 @@
     },
     {
       "page": "An Imperial Inspector",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an Imperial Inspector",
       "level": "57",
       "zones": [
@@ -78760,7 +78768,7 @@
     },
     {
       "page": "An Imperial Interrogator",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an Imperial Interrogator",
       "level": "56",
       "zones": [
@@ -78789,7 +78797,7 @@
     },
     {
       "page": "An Imperial Officer",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an Imperial Officer",
       "level": "57",
       "zones": [
@@ -78812,7 +78820,7 @@
     },
     {
       "page": "An Imperial Wardog",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an Imperial Wardog",
       "level": "54-55",
       "zones": [
@@ -79086,7 +79094,7 @@
     },
     {
       "page": "An insane slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an insane slave",
       "level": "1",
       "zones": [
@@ -79611,7 +79619,7 @@
     },
     {
       "page": "An Off Duty Accountant",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an off duty Accountant",
       "level": "56",
       "zones": [
@@ -79634,7 +79642,7 @@
     },
     {
       "page": "An off duty Overseer",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an off duty Overseer",
       "level": "55",
       "zones": [
@@ -79657,7 +79665,7 @@
     },
     {
       "page": "An off duty Pitboss",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an off duty Pitboss",
       "level": "55",
       "zones": [
@@ -79680,7 +79688,7 @@
     },
     {
       "page": "An off duty Researcher",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an off duty Researcher",
       "level": "55",
       "zones": [
@@ -79703,7 +79711,7 @@
     },
     {
       "page": "An off duty Scribe",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an off duty Scribe",
       "level": "53-54",
       "zones": [
@@ -79726,7 +79734,7 @@
     },
     {
       "page": "An off duty Slavemaster",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an off duty Slavemaster",
       "level": "52-53",
       "zones": [
@@ -82402,7 +82410,7 @@
     },
     {
       "page": "An unhappy slave",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "an unhappyslave",
       "level": "6-8",
       "zones": [
@@ -82553,7 +82561,7 @@
     },
     {
       "page": "Ancient Guardian",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Ancient Guardian",
       "level": "57",
       "zones": [
@@ -83859,7 +83867,7 @@
     },
     {
       "page": "Arch Inspector Nibi`zi",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Arch Inspector Nibi`zi",
       "level": "56",
       "zones": [
@@ -83879,9 +83887,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Arch Inspector Nibi'zi"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -85024,7 +85029,8 @@
       "image": "npc_astral_projection_loio.png",
       "relatedQuests": [
         "Monk Epic Quest"
-      ]
+      ],
+      "class": "Monk"
     },
     {
       "page": "Astral Projection (Overthere)",
@@ -85138,7 +85144,8 @@
       "relatedQuests": [
         "Entalon's Quest",
         "Shaman Skull Quests"
-      ]
+      ],
+      "class": "Shaman"
     },
     {
       "page": "Atpaev",
@@ -89055,7 +89062,7 @@
     },
     {
       "page": "Battle Master Ska`tu",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Battle Master Ska`tu",
       "level": "54",
       "zones": [
@@ -89096,9 +89103,6 @@
         "a Reanimated Berserker"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Battle Master Ska'tu"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -91866,8 +91870,7 @@
       "image": "npc_blinde_the_cutpurse.png",
       "relatedQuests": [
         "Shaman Epic Quest"
-      ],
-      "noImage": true
+      ]
     },
     {
       "page": "Blinza Toepopal",
@@ -99516,7 +99519,7 @@
     },
     {
       "page": "Captain Di`ouz",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Captain Di`ouz",
       "level": "53",
       "zones": [
@@ -99542,9 +99545,6 @@
         "A Di`zok Sergeant"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Captain Di'ouz"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -101855,8 +101855,7 @@
       "relatedQuests": [
         "Key to Charasis Quest"
       ],
-      "noImage": true,
-      "class": "Shaman"
+      "noImage": true
     },
     {
       "page": "Chanda Miller",
@@ -113670,7 +113669,7 @@
     },
     {
       "page": "Deathfang",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Deathfang",
       "level": "56",
       "zones": [
@@ -116487,7 +116486,7 @@
     },
     {
       "page": "Di`zok elite guard",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Di`zok elite guard",
       "level": "57",
       "zones": [
@@ -120294,7 +120293,7 @@
     },
     {
       "page": "Drill Master Dih`roul",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Drill Master Dih`roul",
       "level": "54",
       "zones": [
@@ -120956,8 +120955,8 @@
       ],
       "loc": [
         {
-          "ns": -265,
-          "ew": -1777
+          "ns": -254,
+          "ew": -1775
         }
       ],
       "outOfEra": true,
@@ -120970,8 +120969,7 @@
       "image": "npc_dugroz.png",
       "relatedQuests": [
         "Key to Charasis Quest"
-      ],
-      "class": "Necromancer"
+      ]
     },
     {
       "page": "Dulcyna Blackhand",
@@ -123236,7 +123234,8 @@
       "image": "npc_elder_patriarch_Ixthal.png",
       "relatedQuests": [
         "Claw of the Spiritual Elder Quest"
-      ]
+      ],
+      "class": "Beastlord"
     },
     {
       "page": "Elder Reevis",
@@ -129840,7 +129839,8 @@
         "Druid Epic Quest",
         "Ranger Epic Quest"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Druid"
     },
     {
       "page": "Fomgrut Borkel",
@@ -130045,7 +130045,7 @@
     },
     {
       "page": "Foreman Ku`lul",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Foreman Ku`lul",
       "level": "57",
       "zones": [
@@ -130080,7 +130080,7 @@
     },
     {
       "page": "Foreman Mirt`akk",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Foreman Mirt`akk",
       "level": "56",
       "zones": [
@@ -130115,9 +130115,6 @@
       "image": "npc_foreman_mirt`akk.jpg",
       "commonDrops": [
         "Sarnak Bracer of Honor"
-      ],
-      "otherNames": [
-        "Foreman Mirt'akk"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -132740,43 +132737,37 @@
       "class": "Shaman"
     },
     {
-      "page": "Froglok Ton Warrior",
+      "page": "Froglok ton warrior",
       "eraTag": "Kunark",
       "name": "froglok ton warrior",
-      "level": "24",
+      "level": "23-25",
       "zones": [
         "Swamp of No Hope",
-        "Firiona Vie"
+        "Tomar's Terrorfields?"
       ],
       "drops": [
         "Ton Warrior Totem",
         "Piece of Totem",
-        "Froglok Meat",
-        "Froglok Blood"
-      ],
-      "loc": [
-        {
-          "ns": -1196,
-          "ew": -2070
-        },
-        {
-          "ns": -1458,
-          "ew": -1784
-        }
+        "Froglok Blood",
+        "Lichenclover"
       ],
       "outOfEra": true,
       "factions": [
         "Frogloks of Kunark"
       ],
       "factionAmounts": [
-        "-30"
+        "-2"
       ],
       "image": "npc_froglok_ton_warrior.png",
       "relatedQuests": [
         "Shaman Skull Quests",
-        "Illusion: Iksar Quest"
+        "Illusion: Iksar Quest",
+        "Claw of the Spiritual Elder Quest"
       ],
-      "noImage": true,
+      "otherNames": [
+        "A froglok ton warrior (Kunark)",
+        "Froglok ton warrior (Kunark)"
+      ],
       "class": "Warrior"
     },
     {
@@ -132992,92 +132983,29 @@
     {
       "page": "Froglok tuk warrior",
       "eraTag": "Kunark",
-      "name": "a froglok tuk warrior",
-      "level": "11",
+      "name": "froglok tuk warrior",
+      "level": "11 - 13",
       "zones": [
         "Swamp of No Hope"
       ],
       "drops": [
-        "Woven Cap",
-        "Woven Collar",
-        "Woven Tunic",
-        "Woven Mantle",
-        "Woven Cape",
-        "Woven Girth",
-        "Woven Sleeves",
-        "Woven Wristbands",
-        "Woven Gloves",
-        "Woven Leggings",
-        "Rusty Long Sword",
-        "Froglok Poison Gland",
-        "Froglok Meat",
-        "Froglok Blood",
-        "Froglok Eye",
-        "Woven Mask",
-        "Bronze Two Handed Sword",
-        "Bronze Mace",
-        "Green Froglok Skin"
-      ],
-      "loc": [
-        {
-          "ns": 459,
-          "ew": 179,
-          "pct": 33
-        },
-        {
-          "ns": 504,
-          "ew": 214,
-          "pct": 33
-        },
-        {
-          "ns": 107,
-          "ew": -356,
-          "pct": 33
-        },
-        {
-          "ns": 550,
-          "ew": -115,
-          "pct": 33
-        },
-        {
-          "ns": 312,
-          "ew": -194,
-          "pct": 33
-        },
-        {
-          "ns": 570,
-          "ew": -108,
-          "pct": 33
-        },
-        {
-          "ns": 391,
-          "ew": -172,
-          "pct": 33
-        },
-        {
-          "ns": 456,
-          "ew": -292,
-          "pct": 33
-        },
-        {
-          "ns": 564,
-          "ew": -92,
-          "pct": 33
-        },
-        {
-          "ns": 374,
-          "ew": -168,
-          "pct": 33
-        }
+        "Froglok Tuk Buckler"
       ],
       "outOfEra": true,
       "factions": [
-        "Frogloks of Guk"
+        "Frogloks of Kunark"
       ],
       "factionAmounts": [
-        "-4"
+        "-1"
       ],
-      "image": "npc_a_froglok_tuk_warrior.png",
+      "image": "npc_froglok_tuk_warrior_kunark.png",
+      "relatedQuests": [
+        "Beastlord Patriarch Tests"
+      ],
+      "otherNames": [
+        "A froglok tuk warrior (Kunark)",
+        "Froglok tuk warrior (Kunark)"
+      ],
       "class": "Warrior"
     },
     {
@@ -141282,7 +141210,7 @@
     },
     {
       "page": "Grand Advisor Zum`uul",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Grand Advisor Zum`uul",
       "level": "58",
       "zones": [
@@ -141349,7 +141277,7 @@
     },
     {
       "page": "Grand Herbalist Mak`ha",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Grand Herbalist Mak`ha",
       "level": "56",
       "zones": [
@@ -141370,9 +141298,6 @@
       ],
       "respawn": "20 minutes",
       "outOfEra": true,
-      "otherNames": [
-        "Grand Herbalist Mak'ha"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -141468,7 +141393,7 @@
     },
     {
       "page": "Grand Lorekeeper Kino Shai`din",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Grand Lorekeeper Kino Shai`din",
       "level": "58",
       "zones": [
@@ -141770,7 +141695,7 @@
     },
     {
       "page": "Grave Master Zo`lun",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Grave Master Zo`lun",
       "level": "54",
       "zones": [
@@ -141790,9 +141715,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Grave Master Zo'lun"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -161684,7 +161606,7 @@
     },
     {
       "page": "Haggle Baron Dalnir",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Haggle Baron Dalnir",
       "level": "40",
       "zones": [
@@ -161709,7 +161631,7 @@
     },
     {
       "page": "Haggle Baron Dry`dn",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Haggle Baron Dry`dn",
       "level": "40",
       "zones": [
@@ -161722,21 +161644,7 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Haggle Baron Dry'dn"
-      ],
       "merchant": true,
-      "factions": [
-        "Brood of Di`Zok",
-        "Sarnak Collective",
-        "Goblins of Mountain Death"
-      ],
-      "factionAmounts": [
-        "-30",
-        "-30",
-        "10"
-      ],
-      "image": "npc_haggle_baron_dry`dn.png",
       "sells": [
         "Arrow",
         "Bandages",
@@ -161753,6 +161661,17 @@
         "Rhinohide Backpack",
         "Sarnak Travel Canteen"
       ],
+      "factions": [
+        "Brood of Di`Zok",
+        "Sarnak Collective",
+        "Goblins of Mountain Death"
+      ],
+      "factionAmounts": [
+        "-30",
+        "-30",
+        "10"
+      ],
+      "image": "npc_haggle_baron_dry`dn.png",
       "noImage": true,
       "class": "Merchant"
     },
@@ -162110,7 +162029,11 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
-      "raidTarget": true
+      "raidTarget": true,
+      "class": "Warrior",
+      "raidZones": [
+        "Plane of Hate"
+      ]
     },
     {
       "page": "Handaaf Orcslicer",
@@ -163588,7 +163511,7 @@
     },
     {
       "page": "Herald Telcha",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Herald Telcha",
       "level": "4",
       "zones": [
@@ -170194,7 +170117,7 @@
     },
     {
       "page": "Interrogator Gi`mok",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Interrogator Gi`mok",
       "level": "55",
       "zones": [
@@ -170218,9 +170141,6 @@
         "an Imperial Interrogator"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Interrogator Gi'mok"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -176848,7 +176768,6 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -178381,7 +178300,7 @@
     },
     {
       "page": "Kennel Master Al`ele",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Kennel Master Al`ele",
       "level": "56",
       "zones": [
@@ -178400,9 +178319,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Kennel Master Al'ele"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -183550,7 +183466,7 @@
     },
     {
       "page": "Korucust`s Courier",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Korucust`s Courier",
       "level": "56",
       "zones": [
@@ -183570,9 +183486,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Korucust's Courier"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -194395,7 +194308,7 @@
     },
     {
       "page": "Loremaster Piza`tak",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Loremaster Piza`tak",
       "level": "58",
       "zones": [
@@ -194416,10 +194329,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Loremaster Piza'Tak",
-        "Loremaster Piza'tak"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -194433,6 +194342,9 @@
       "image": "npc_loremaster_piza`tak.png",
       "relatedQuests": [
         "Crusader's Tests"
+      ],
+      "otherNames": [
+        "Loremaster Piza'Tak"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -196204,6 +196116,10 @@
       "raidTarget": true,
       "otherNames": [
         "Maestro"
+      ],
+      "class": "Warrior",
+      "raidZones": [
+        "Plane of Hate"
       ]
     },
     {
@@ -196955,7 +196871,8 @@
         "Necromancer Skullcap Quests",
         "Catfish Croak Sandwich Quest",
         "Claw of the Spiritual Elder Quest"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "Man eating fern",
@@ -198844,7 +198761,8 @@
       "relatedQuests": [
         "Necromancer Skullcap Quests",
         "Trooper Scale Armor Quests"
-      ]
+      ],
+      "class": "GM Necromancer"
     },
     {
       "page": "Master Yael",
@@ -210969,7 +210887,7 @@
     },
     {
       "page": "Observer Aq`touz",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Observer Aq`touz",
       "level": "52",
       "zones": [
@@ -210991,9 +210909,6 @@
         "a Di`zok Observer"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Observer Aq'touz"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -214536,7 +214451,7 @@
     },
     {
       "page": "Overseer Dal`guur",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Overseer Dal`guur",
       "level": "57",
       "zones": [
@@ -214560,9 +214475,6 @@
         "a Veteran Overseer"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Overseer Dal'guur"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -219246,7 +219158,8 @@
       "relatedQuests": [
         "Beastlord Patriarch Tests",
         "Claw of the Spiritual Elder Quest"
-      ]
+      ],
+      "class": "Beastlord"
     },
     {
       "page": "Prince Bragnar",
@@ -224845,9 +224758,9 @@
         "Merchants of Qeynos"
       ],
       "factionAmounts": [
-        "-",
-        "-",
-        "-",
+        "-50",
+        "-7",
+        "-5",
         "+",
         "+"
       ],
@@ -229480,7 +229393,7 @@
     },
     {
       "page": "Sarnak Collective Auditor",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Sarnak Collective Auditor",
       "level": "56",
       "zones": [
@@ -229546,7 +229459,8 @@
       "relatedQuests": [
         "Necromancer Skullcap Quests",
         "Claw of the Spiritual Elder Quest"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "Saronia Asher",
@@ -254689,9 +254603,9 @@
     },
     {
       "page": "The Bridge Keeper",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "The Bridge Keeper",
-      "level": "57",
+      "level": "62",
       "zones": [
         "Chardok"
       ],
@@ -255173,17 +255087,16 @@
       "loc": [
         {
           "ns": 950,
-          "ew": 410,
-          "pct": 100
+          "ew": 410
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Ghost of Kindle"
-      ],
       "image": "npc_the_ghost_of_kindle.png",
       "relatedQuests": [
         "Enchanter Epic Quest"
+      ],
+      "otherNames": [
+        "Ghost of Kindle"
       ],
       "noImage": true,
       "class": "Cleric"
@@ -257219,11 +257132,11 @@
       ],
       "outOfEra": true,
       "factions": [
-        "CircleofUnseenHands +",
-        "GuardsofQeynos +",
-        "HighpassGuards +",
-        "KaranaBandits",
-        "KaranaResidents +"
+        "CircleofUnseenHands +5",
+        "GuardsofQeynos +5",
+        "HighpassGuards +5",
+        "KaranaBandits -10",
+        "KaranaResidents +5"
       ],
       "factionAmounts": [
         "-",
@@ -259348,7 +259261,6 @@
       "relatedQuests": [
         "The Mystic Cloak"
       ],
-      "noImage": true,
       "class": "Enchanter"
     },
     {
@@ -260654,15 +260566,16 @@
       "name": "Tracker Azeal",
       "level": "45",
       "zones": [
-        "Firiona Vie"
+        "Tomar's Terrorfields"
       ],
       "drops": [
         "Fine Steel Rapier"
       ],
       "loc": [
         {
-          "ns": -2826,
-          "ew": 2267
+          "ns": -2571,
+          "ew": -1559,
+          "z": -3
         }
       ],
       "outOfEra": true,
@@ -260670,7 +260583,6 @@
       "relatedQuests": [
         "Crusader's Tests"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -266108,7 +266020,6 @@
       "relatedQuests": [
         "Explorer Survival Knives"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -270497,7 +270408,7 @@
     },
     {
       "page": "Vault Master Shu`zo",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Vault Master Shu`zo",
       "level": "?",
       "zones": [
@@ -275584,7 +275495,7 @@
     },
     {
       "page": "Warlord Skargus",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Warlord Skargus",
       "level": "56",
       "zones": [
@@ -275600,9 +275511,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Skargus"
-      ],
       "factions": [
         "Goblins of Mountain Death",
         "Brood of Di`Zok"
@@ -275614,6 +275522,9 @@
       "image": "npc_warlord_skargus.png",
       "relatedQuests": [
         "Regal Band of Bathezid Quest"
+      ],
+      "otherNames": [
+        "Skargus"
       ],
       "noImage": true,
       "class": "Shadow Knight"
@@ -275794,7 +275705,6 @@
     },
     {
       "page": "Watch Captain Hir`roul",
-      "eraTag": "Chardok Revamp",
       "name": "Watch Captain Hir`roul",
       "level": "54",
       "zones": [
@@ -275816,10 +275726,6 @@
       "placeholders": [
         "A Di`Zok Captain",
         "Captain Di`ouz"
-      ],
-      "outOfEra": true,
-      "otherNames": [
-        "Watch Captain Hir'roul"
       ],
       "factions": [
         "Brood of Di`Zok",
@@ -276087,7 +275993,7 @@
     },
     {
       "page": "Watch Sergeant Riz`oul",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Watch Sergeant Riz`oul",
       "level": "52",
       "zones": [
@@ -276109,9 +276015,6 @@
         "A Di`zok Sergeant"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Watch Sergeant Riz'oul"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -278901,7 +278804,7 @@
     },
     {
       "page": "Weaponsmith Ko`Zirr",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Weaponsmith Ko`zirr",
       "level": "45",
       "zones": [
@@ -279281,7 +279184,6 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -280452,7 +280354,7 @@
     },
     {
       "page": "Wraith of a Di`zok Hero",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "name": "Wraith of a Di`zok Hero",
       "level": "53-54",
       "zones": [

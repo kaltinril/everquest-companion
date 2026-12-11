@@ -1,0 +1,50 @@
+{{Classic Era}}
+[[File:npc_triple_pets.png|thumb|A Magician with three elementals]]
+{| class="questTopTable"
+! ''' Starts In: '''
+| [[Cabilis]]
+|-
+! ''' Quest Giver: '''
+| [[Treatise on the Summoner Arte]]
+|-
+! ''' Minimum Level: '''
+| None
+|-
+! ''' Classes: '''
+| ALL
+|-
+! ''' Related Zones: '''
+| [[Burning Woods]]
+|-
+! ''' Related NPCs: '''
+| [[a forbidden scribe]], [[Atheling Plague]]
+|}
+
+= Treatise on the Summoner Arte Text =
+The book can be bought from [[a forbidden scribe]]. Reading the book starts the quest, adding it to your quest log.
+
+: The book contains several indicators of creatures, people and rulers that are knowledgeable about a long lost Arte. Challenging them will allow you to study their techniques.
+
+= Reward =
+
+* [[Artes|Summoner Arte]]
+
+= Summary =
+{{CheckboxList}}
+* Slay [[Atheling Plague]], who is skilled in the ways of the Summoner Arte. ([[Burning Woods]])
+* ???
+* ???
+* ???
+* ???
+* ???
+{{End}}
+
+= Walkthrough =
+
+= Related Quests =
+
+* [[Triumvirate Arte Quest]]
+* [[Unyielding Arte Quest]]
+
+[[Category:Quests]]
+[[Category:Cabilis]]

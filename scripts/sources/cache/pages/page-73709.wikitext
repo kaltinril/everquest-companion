@@ -1,7 +1,6 @@
 {{Kunark Era}}
 
 [[File:npc_prime_patriarch_vuzx.png|thumb|Quest Giver]]
-[[File:Patriarch_Armor.png|200px|thumb|Reward]]
 
 __NOTOC__
 {| class="questTopTable"
@@ -89,7 +88,7 @@ You say, 'I want to develop my powers'
 * Your faction standing with [[Scaled Mystics]] has been adjusted by 10.
 * Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
 
-== Test 5 - Patriarch's Leather? ==
+== Test 5 - Patriarch's Leather ==
 
 : Prime Patriarch Vuzx says, 'Now you will learn of another enemy of the Legion of Cabilis, the frogloks. The frogloks from the froglok settlement of Krup often sent their tuk warriors to prey on unsuspecting Iksar citizens that venture outside the gates of Cabilis. Find these Froglok Tuk Warriors and return with four of their buckler shields.'
 
@@ -97,10 +96,10 @@ You say, 'I want to develop my powers'
 * 4x [[Froglok Tuk Buckler]]s from [[a froglok tuk warrior (Swamp of No Hope)|a froglok tuk warrior]] in [[Swamp of No Hope]]??.
 
 '''Reward'''
-* [[Patriarch's Leather]]?
+* [[Patriarch's Leather]]
 
 '''Faction'''
 * Your faction standing with [[Scaled Mystics]] has been adjusted by 10.
 * Your faction standing with [[Legion of Cabilis]] has been adjusted by 5.
 
-This is the end of the quest line.
+: Prime Patriarch Vuzx says, 'Congratulations young patriarch! You have learned all that I can teach you at this time. You must venture forth now on your own and fulfill the fate that has been glimpsed by the Hierophants before your hatching.'

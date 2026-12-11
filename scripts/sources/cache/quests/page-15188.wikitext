@@ -43,6 +43,8 @@ Talk to [[Master Xydoz]] again and ask him about the Second Rank Skullcap ("What
 
 Talk to [[Master Rixiz]] and ask about the Third Rank Skullcap ("I will do the bidding of the tower").  He tells you he wants the brain of a Sarnak Crypt Raider and hands you a glass canopic.  In this you must place the brain of a Sarnak Crypt Raider and embalming fluid.  This quest is going to take a little [[Smithing]] and [[Brewing]] to complete.
 
+You can search for Embalming Fluid in a Brew Barrel, and [[Jondin]] mentions an [[Alchemy]] recipe to make Bone Granite Powder, but that recipe doesn't seem to work. Instead use Blacksmithing:
+
 * [[Bone Granite Powder]]  '''TEMPORARY''' - [[Blacksmithing]] (Trivial: 21) in [[Forge]]:
 :* 2 x [[Bone Chips]] - Bought, Dropped
 :* 1 x [[Forging Hammer]] - Bought
