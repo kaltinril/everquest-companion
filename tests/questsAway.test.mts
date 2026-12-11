@@ -105,7 +105,9 @@ test('everything on you: Ready, "3 of 3 in hand", no yellow anywhere', () => {
 
 test('one Rebreather on you and one in the shared bank: the pair is not on you', () => {
   const g = build(where({ 'block of permafrost': [['carried', 1]], 'keg of vox tail ale': [['carried', 1]], rebreather: [['carried', 1], ['sharedBank', 1]] }))
-  assert.deepEqual(must(g.byKey, 'i:rebreather').away, { place: 'sharedBank', count: 1, at: AT })
+  assert.deepEqual(must(g.byKey, 'i:rebreather').away, { place: 'sharedBank', count: 1, of: 2, at: AT })
+  // the step takes two: the words name how many are stored (owner 2026-12-10)
+  assert.equal(questAwayWords({ place: 'sharedBank', count: 1, of: 2 }), '1 in shared bank: take 1 out of the shared bank')
   assert.equal(questInHand(must(g.byKey, HAND)), '2 of 3 in hand · 1 in shared bank')
   assert.equal(questFocus(must(g.byKey, HAND), ctxOf(g)).status.text, 'Get from shared bank first: Rebreather')
 })

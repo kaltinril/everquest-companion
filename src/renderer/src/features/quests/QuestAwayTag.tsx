@@ -20,7 +20,7 @@ export const questAwayTitle = (a: QuestAway): string => `${questAwayTag(a)}: ${q
 export function QuestAwayTag({ away }: { away: QuestAway }): JSX.Element {
   return (
     <Box component="span" data-testid="quest-away" title={questAwayTitle(away)} sx={{ color: 'warning.main', fontSize: 12, fontWeight: 600, ml: 0.75 }}>
-      {`${questAwayTag(away)}: take it out`}
+      {`${questAwayTag(away)}: ${away.of === undefined ? 'take it out' : `take ${String(away.count)} out`}`}
     </Box>
   )
 }

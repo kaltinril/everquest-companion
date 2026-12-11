@@ -111,6 +111,13 @@ test('step ids: a paired step keeps the rule id, a new one gets the rules\' own 
   assert.deepEqual([recut[0].id, recut[0].text], [steps[0].id, steps[0].text])
 })
 
+test("a judged combine keeps its rule step's container: a reading has no container field (Warrior Epic, e772890f6)", () => {
+  const rule: QuestStep[] = [{ id: 'c1', order: 0, kind: 'craft', text: 'Combine A in the Box', container: 'Box', needs: [{ item: 'A' }] }]
+  const read = toOverrideSteps([{ kind: 'craft', text: 'Combine A in the Box', needs: [{ item: 'A' }, { item: 'Box' }] }], rule, new Map([[0, 0]]))
+  assert.equal(read[0].container, 'Box')
+  assert.equal(toOverrideSteps([{ kind: 'craft', text: 'Combine A', needs: [{ item: 'A' }] }], [], new Map())[0].container, undefined)
+})
+
 test('an override kill step that names no mob is applied as a loot (or a plain step), the pack rule', () => {
   const base = override()
   const steps = [

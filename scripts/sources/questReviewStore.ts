@@ -163,6 +163,9 @@ export function toOverrideSteps(read: readonly ReaderStep[], rules: readonly Que
     const text = r ? r.text : s.text
     const step: QuestStep = { ...facts, id: ids.next(part, text, own?.id ?? r?.id), order: i, text }
     if (part !== undefined) step.part = part
+    // a reading has no container field: the rule step's stays (Warrior Epic, review 2026-12-10, e772890f6: the judged
+    // steps dropped "container": "Red Scabbard" and listed it as a need of each of the three combines)
+    if (r?.container !== undefined && step.container === undefined) step.container = r.container
     return step
   })
 }
