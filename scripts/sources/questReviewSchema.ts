@@ -30,6 +30,9 @@ export interface ReaderStep {
   coin?: string
   say?: string
   optional?: boolean
+  /** steps sharing a number can be done in any order (QuestStep.group): an owner override states it ("The next three
+   *  steps can be done in any order", Call for Aid); never compared on the bar beyond MINOR */
+  group?: number
   /** standing changes the page states for this step (plan D20): its receipt lines; `amount` signed, only when stated */
   factions?: { faction: string; up: boolean; amount?: number }[]
   /** a danger the page states for this step, in a few of its own words (at most 120 characters); never advice */
@@ -196,6 +199,7 @@ const step = obj({
   coin: [str, 'opt'],
   say: [str, 'opt'],
   optional: [bool, 'opt'],
+  group: [posInt, 'opt'],
   factions: [arr(stepFaction), 'opt'],
   warn: [str, 'opt'],
   note: [str, 'opt'],

@@ -528,6 +528,8 @@ function comparePair(cx: Cx, s: Step, r: Step): void {
   compareWarn(label, s, r, out)
   const opt = s.optional === true
   if (opt !== (r.optional === true)) add(out, { field: 'steps', change: 'different', additive: opt, what: `${label}optional ${String(opt)}` }, ['fact', 'optional'])
+  // an any-order group: counted so an owner override can state it (Call for Aid), MINOR so it alone makes no AI override
+  if (s.group !== r.group) add(out, { field: 'steps', change: 'different', additive: r.group === undefined, what: `${label}group ${String(s.group)}` }, ['minor', 'an any-order group'])
 }
 
 function compareSteps(cx: Cx, read: readonly Step[], rules: readonly Step[]): Map<number, number> {
