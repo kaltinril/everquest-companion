@@ -16,6 +16,7 @@ import type { RaidTarget } from '../types'
 import { statedLevel } from './zoneLevels'
 import { namedOrRare, namedVerdict, type ConRow } from './namedVerdict'
 import { levelCapNow } from '../eraScope'
+import { mobKey as sharedMobKey } from '../mobKey'
 
 // ---- the raid roster ----------------------------------------------------------------------------
 
@@ -25,11 +26,12 @@ export interface RaidFacts {
   zones: ReadonlySet<string>
 }
 
-/** A mob name with case, a leading article and a page's trailing `(God)` folded (the roster's `match` names carry none). */
+/**
+ * A mob name on the shared `mobKey` (case, quotes and whitespace folded: the log's `Innoruuk`s Chosen` is the page's
+ * `Innoruuk's Chosen`), then a page's trailing `(God)` and a leading article folded (the roster's `match` names carry none).
+ */
 export function mobKey(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
+  return sharedMobKey(name)
     .replace(/\s*\([^)]*\)$/, '')
     .replace(/^(?:an?|the) /, '')
 }
