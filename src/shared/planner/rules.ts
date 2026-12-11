@@ -335,7 +335,8 @@ const REASON_MESSAGE: Record<IncompatibleReason, (donor: PlannerDonor, ctx: Warn
   // Named by CELL, because "can't go in FINGER 2" is what the user is looking at; the RULE it
   // failed is about the slot, and `socketCompatibility` below is asked in those terms.
   slot: (d, ctx) => `${d.name} can't go in ${planSlotLabel(ctx.cell)}`,
-  class: (d, ctx) => `${d.name} - no class overlap with ${ctx.classes.join('/')}`
+  class: (d, ctx) =>
+    d.classes.length === 0 ? `${d.name} - its page states no class list` : `${d.name} - no class overlap with ${ctx.classes.join('/')}`
 }
 
 function socketWarning(ctx: WarnCtx, socket: SocketType, planned: PlanSocket): PlanWarning | null {
