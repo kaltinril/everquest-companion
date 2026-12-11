@@ -156,6 +156,7 @@ import {
 } from './gearData'
 import { equippedHaste, ownedCellText, ownershipFor, uncountedNote, type GearOwnershipMap } from './gearOwnership'
 import type { OwnershipEntry } from '@shared/planner/ownership'
+import { useDeity } from '../character/useDeity'
 import type { GearRow } from '@shared/planner/gear'
 import {
   DEFAULT_GEAR_FILTERS,
@@ -607,7 +608,8 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   const ownedHaste = useOwnedHaste(ownership.payload.entries, compare.byKey)
   // BEST reads the Best in slot tab's board (useBisData.ts), the same answer that tab ranks by.
   const tier = useTierScoring(rows, classes.classes)
-  const deps = useMemo(() => ({ ...era, ...owned, ownedHaste, tier }), [era, owned, ownedHaste, tier])
+  const deity = useDeity()
+  const deps = useMemo(() => ({ ...era, ...owned, ownedHaste, tier, deity }), [era, owned, ownedHaste, tier, deity])
   const marks = useSortMarks(wishes.wished, ownership.map)
   const shape = { chosen: prefs.columns, showDrops: prefs.dropCols, hidden: prefs.hiddenSet }
   const table = useTableRows(rows, state, filters, { sort, deps, ...shape, marks })

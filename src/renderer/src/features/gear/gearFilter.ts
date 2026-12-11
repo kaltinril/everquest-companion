@@ -56,6 +56,7 @@ import {
 import { tierScore } from '../../../../shared/planner/tierWeights'
 import { WEAPON_PICKS, weaponPicksMatch, type WeaponPick } from '../../../../shared/planner/weaponType'
 import { isShieldLike } from '../../../../shared/planner/shield'
+import { deityFits } from '../../../../shared/planner/deity'
 import { benefitsClasses } from '../../../../shared/planner/usability'
 import { skillModPercent } from '../../../../shared/planner/skillMod'
 import type { EquipSlot, SocketType } from '../../../../shared/planner/types'
@@ -230,6 +231,11 @@ export interface GearFilterDeps {
    * worn, the first haste item a real upgrade.
    */
   ownedHaste?: number
+  /**
+   * The character's FOLDED deity key (`useDeity`): a row naming deities this one is not among is out, as on Plan and
+   * Best in slot (`deity.deityFits`). Null or absent is unknown and keeps every row.
+   */
+  deity?: string | null
   /** the Best in slot board BEST reads (`useTierScoring`); absent = the old balanced score */
   tier?: GearDerivedOpts['tier']
 }
@@ -494,6 +500,7 @@ function matchesIdentity(row: GearRow, filters: GearFilters, deps: GearFilterDep
   if (!matchesHeldKind(row, filters.weaponTypes)) return false
   if (!zoneMatches(row, filters.zones)) return false
   if (!effectMatches(row, filters.effect, filters.classes)) return false
+  if (!deityFits(row.deities ?? [], deps.deity ?? null)) return false
   return !classMismatch(row.classes, filters.classes) && !benefitMismatch(row, filters.classes)
 }
 
