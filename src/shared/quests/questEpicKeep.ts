@@ -31,6 +31,7 @@ import type { QuestEntry } from '../types'
 import { isEpicQuest } from './questBrowse'
 import { questCountKey } from './questEvidence'
 import { questNeedOf, type QuestItemNeed } from './questLootWarn'
+import { questItemGameSpelling } from './questItemSpelling'
 import type { QuestDetailIndex, QuestItemIndex, QuestStep } from './types'
 import { questHiddenByDefault } from './questWikiDeleted'
 import { epicItemId, type EpicKeepPrefs } from './questEpicKeepPrefs'
@@ -43,7 +44,8 @@ export interface EpicKeepItem {
   /** its counting key (`questCountKey`) */
   key: string
   /** the key of the item page the pack found for a looser spelling (`QuestItemInfo.page`: `Head` is
-   *  `Head of Sir Edwin Motte`), when it differs: the game writes that name */
+   *  `Head of Sir Edwin Motte`), or of a no-record name without its article (questItemSpelling.ts: `A Small Gem`
+   *  is `Small Gem`), when it differs: the game writes that name */
   alias?: string
   /** the most one step (or the hand-in list) asks for */
   count: number
@@ -95,8 +97,9 @@ function itemsOf(q: QuestEntry, data: EpicKeepData): EpicKeepItem[] {
       if (n.count > prev.count) byKey.set(key, { ...prev, count: n.count })
       continue
     }
-    const page = data.items[n.item]?.page
-    const alias = page === undefined ? undefined : questCountKey(page)
+    // the game's spelling: the pack's page for it, or a no-record name without its article (`Small Gem`)
+    const spelling = questItemGameSpelling(n.item, data.items[n.item])
+    const alias = spelling === undefined ? undefined : questCountKey(spelling)
     byKey.set(key, { item: n.item, key, count: n.count, ...(alias === undefined || alias === key ? {} : { alias }) })
   }
   return [...byKey.values()]
