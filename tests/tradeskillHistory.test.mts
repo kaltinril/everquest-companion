@@ -179,13 +179,13 @@ test('Have is the dump, unless the log stated a depot count after the dump was w
   const newer = depot('Ruby', 50, dumpAt + MIN)
   const older = depot('Ruby', 50, dumpAt - MIN)
   assert.deepEqual(haveNow({ count: 54, depot: 54, at: dumpAt }, newer), { count: 50, source: 'depot', ts: dumpAt + MIN })
-  assert.deepEqual(haveNow({ count: 54, at: dumpAt }, older), { count: 54, source: 'dump', ts: dumpAt })
-  assert.deepEqual(haveNow({ count: 54, at: dumpAt }, undefined), { count: 54, source: 'dump', ts: dumpAt })
+  assert.deepEqual(haveNow({ count: 54, depot: 54, at: dumpAt }, older), { count: 54, source: 'dump', ts: dumpAt })
+  assert.deepEqual(haveNow({ count: 54, depot: 54, at: dumpAt }, undefined), { count: 54, source: 'dump', ts: dumpAt })
   // No dump: the log is the only word there is.
   assert.deepEqual(haveNow(null, older), { count: 50, source: 'depot', ts: dumpAt - MIN })
   assert.equal(haveNow(null, undefined), null)
   // A dump whose time could not be read is kept: nothing says the log is newer.
-  assert.deepEqual(haveNow({ count: 54, at: null }, newer), { count: 54, source: 'dump', ts: null })
+  assert.deepEqual(haveNow({ count: 54, depot: 54, at: null }, newer), { count: 54, source: 'dump', ts: null })
 })
 
 test('the line under the materials names the source of Have, and the log only when a count is from it', () => {
@@ -217,8 +217,8 @@ test('Have with a newer depot line: the dump minus its depot part, plus the log 
   const newer = depot('Ruby', 50, dumpAt + MIN)
   // 54 in the dump, 20 of them in the depot: 34 in bags and bank, plus the log's 50 in the depot.
   assert.deepEqual(haveNow({ count: 54, depot: 20, at: dumpAt }, newer), { count: 84, source: 'depot', ts: dumpAt + MIN })
-  // A dump with no depot part counts the log's whole.
-  assert.equal(haveNow({ count: 54, at: dumpAt }, newer)?.count, 104)
+  // A dump holding none in the depot: the log's count is added whole.
+  assert.equal(haveNow({ count: 54, depot: 0, at: dumpAt }, newer)?.count, 104)
   // An older log line leaves the dump's own count.
   assert.equal(haveNow({ count: 54, depot: 20, at: dumpAt }, depot('Ruby', 50, dumpAt - MIN))?.count, 54)
 })

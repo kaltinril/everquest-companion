@@ -293,7 +293,7 @@ export function madeByYouText(made: number): string {
 
 export interface HaveNow {
   count: number
-  /** `depot`: the log's newest `leaving N`, which counts the tradeskill depot only. */
+  /** `depot`: the log's newest `leaving N`, which counts the tradeskill depot only; with a dump it replaces the dump's depot part (bags and bank stay the dump's). */
   source: 'dump' | 'depot'
   /** When that source was written, epoch ms; null for a dump whose time could not be read. */
   ts: number | null
@@ -305,9 +305,9 @@ export interface HaveNow {
  * `dump.depot` is that depot part, 0 when absent). With no dump the log's depot count stands alone. A dump whose
  * time is unknown is kept: nothing says the log is newer.
  */
-export function haveNow(dump: { count: number; depot?: number; at: number | null } | null, depot: DepotRow | undefined): HaveNow | null {
+export function haveNow(dump: { count: number; depot: number; at: number | null } | null, depot: DepotRow | undefined): HaveNow | null {
   if (depot !== undefined && (dump === null || (dump.at !== null && depot.ts > dump.at))) {
-    const count = dump === null ? depot.left : Math.max(0, dump.count - (dump.depot ?? 0)) + depot.left
+    const count = dump === null ? depot.left : Math.max(0, dump.count - dump.depot) + depot.left
     return { count, source: 'depot', ts: depot.ts }
   }
   return dump === null ? null : { count: dump.count, source: 'dump', ts: dump.at }
@@ -332,5 +332,5 @@ export function logCountsInUse(craft: CraftBook, dump: { at: number | null } | n
 export function haveSourceText(dumped: string | null, logInUse: boolean): string {
   const log = logInUse ? 'A count marked log is the depot count your log stated last.' : ''
   if (dumped === null) return log
-  return `Have is from your inventory dump of ${dumped}.${logInUse ? ' A count marked log is the depot count your log stated after it.' : ''}`
+  return `Have is from your inventory dump of ${dumped}.${logInUse ? ' A count marked log uses your log\'s newer depot count in place of the dump\'s depot copies.' : ''}`
 }
