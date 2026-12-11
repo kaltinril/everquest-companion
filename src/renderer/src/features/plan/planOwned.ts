@@ -28,7 +28,7 @@
 // full credit, so a better haste weapon clears the bar and a hasteless one with a slightly better
 // ratio does not.
 
-import type { GearRow } from '../../../../shared/planner/gear'
+import { isTemporary, type GearRow } from '../../../../shared/planner/gear'
 import { PAIRED_SLOTS, type EquipSlot } from '../../../../shared/planner/types'
 import {
   ownedHasteOutside,
@@ -237,6 +237,11 @@ function upgradeOf(keys: OwnedKeys, key: string, name: string, slot: EquipSlot):
  *
  * A DONOR HELD ONLY AS A MELTED EXALTATION IS NOT ADVISED (hunt 2026-12-11): it is held, so the route
  * does not send you to farm it, but there is no copy to put on (`OwnedKeys.meltedOnly`).
+ *
+ * NOR A TEMPORARY ITEM OR A CLASS: NONE ROW, held or not (owner, 2026-11-25, BRANCH_NOTES "Temporary
+ * items" and "Class: NONE"): gone at the next camp, or worn by nobody; `bisAdmits` drops both always
+ * and the route skips both. NOT `isRecommendable` whole: its unobtainable gate does not apply to a
+ * copy you hold (an owned item is owned).
  */
 export function ownedUpgrades(
   keys: OwnedKeys,
@@ -251,6 +256,7 @@ export function ownedUpgrades(
     if (keys.worn.has(key) || keys.wornAny.has(key) || keys.meltedOnly?.has(key) === true) continue
     const row = byKey.get(key)
     if (row === undefined || !wearable(row, scope.classes)) continue
+    if (isTemporary(row) || row.noClass === true) continue
     let bestSlot: EquipSlot | undefined
     let bestScore = -Infinity
     for (const slot of row.slots) {

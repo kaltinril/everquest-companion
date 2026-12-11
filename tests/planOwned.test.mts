@@ -496,3 +496,26 @@ test('a donor held only as a melted exaltation is never advised as "equip it": i
   )
   assert.deepEqual(ownedUpgrades(both, byKey, ownedSide(both, byKey, scope), scope).map((u) => u.name), ['Polished Mithril Mask'])
 })
+
+test('the advisory never offers a Temporary item or a Class: NONE row, held or not — the route and the sheet drop both', () => {
+  // Hunt 2026-12-11 (UP2). Owner, 2026-11-25, on a summoned item: "Like i'm going to go randomly hail
+  // a magician ... every time i play?" — gone at the next camp; and Class: NONE is worn by nobody.
+  // Unobtainable is NOT this gate: a held copy of a GM-event item is still owned.
+  const RUSTY = row({ key: 'rusty vest', name: 'Rusty Vest', slots: ['CHEST'], stats: { AC: 2 } })
+  const SUMMONED = row({ key: 'summoned: plate', name: 'Summoned: Plate', slots: ['CHEST'], stats: { AC: 30 } })
+  const TEMPORARY = row({ key: 'shadowed tunic', name: 'Shadowed Tunic', slots: ['CHEST'], flags: ['Temporary'], stats: { AC: 35 } })
+  const ILLUSION = row({ key: 'pet tunic', name: 'Pet Tunic', slots: ['CHEST'], noClass: true, stats: { AC: 40 } })
+  const GM = row({ key: 'gm tunic', name: 'GM Tunic', slots: ['CHEST'], unobtainable: true, stats: { AC: 20 } })
+  const byKey = new Map([RUSTY, SUMMONED, TEMPORARY, ILLUSION, GM].map((r) => [r.key, r]))
+  const keys = ownedKeysOf(
+    new Map([
+      [RUSTY.key, own({ facts: [at('equipped')] })],
+      [SUMMONED.key, own({ facts: [at('inventory')] })],
+      [TEMPORARY.key, own({ facts: [at('inventory')] })],
+      [ILLUSION.key, own({ facts: [at('bank')] })],
+      [GM.key, own({ facts: [at('bank')] })]
+    ])
+  )
+  const scope = { role: 'tank' as const, classes: ['WAR' as const] }
+  assert.deepEqual(ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope).map((u) => u.name), ['GM Tunic'])
+})
