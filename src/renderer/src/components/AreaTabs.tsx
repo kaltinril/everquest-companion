@@ -64,7 +64,11 @@ export default function AreaTabs({ views, view, onSelect, testId }: AreaTabsProp
       data-testid={testId}
       value={view}
       onChange={(_e, v: View) => onSelect(v)}
-      variant="standard"
+      // SCROLLABLE, not standard: in a narrow window the standard bar clipped its FIRST tab off the
+      // left edge; a scrollable one keeps every tab reachable and scrolls the chosen one into view.
+      variant="scrollable"
+      scrollButtons="auto"
+      allowScrollButtonsMobile
       sx={{
         minHeight: 40,
         px: 2,
