@@ -241,6 +241,14 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   up to three decimals (32/28 reads 1.143). +11 (Thornstinger, amplified with itself, 2026-12-08): DMG
   12 -> 27, Backstab 12 -> 20, HP 50 -> 115, STR/AGI/DEX 5 -> 16 (+1 heroic), Void 13, Accuracy 27.5%,
   Weight 2.0 -> 0.1. No one effective level fits HP and Backstab together; not built (patch-check Q3).
+  **+11 is level 11 on the +10 rules; the Amplification Exaltation is apart** (2026-12-10, the owner's
+  Windstriker, one screenshot): +10 HP 100, DMG 90, Range 300, 15s, Void 10, Weight 0.4; +11 with the
+  Amplification slot EMPTY HP 105, DMG 94 (Ratio 1.567), Accuracy 27.5%, Range 310, 16s, Void 11, Weight 0.1;
+  with its own exaltation in Amplification HP 115, DMG 103 (Ratio 1.717), 16 +1 yellow each, Void 13, Accuracy
+  and Range unchanged. Thornstinger and the Bo Staff were amplified windows (the old "level 13"). The reading all
+  three amplified windows fit: floor(20% of the +0 value) on DMG, HP, Backstab, attributes (apart, yellow), Void +2.
+  Built: the un-amplified +11 (`itemUpgrade.ts` "+11"). Not built: the amplification (host or donor base, floor or
+  round, AC/Mana/resists, the dump's socket index all open).
 - **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
   Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the

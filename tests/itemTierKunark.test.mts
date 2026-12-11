@@ -67,15 +67,16 @@ test('+10 to +11 is the raid item, never priced as 2^10 motes', () => {
 })
 
 // Owner, 2026-11-29: "i have no idea what level 11 gear will be". Nothing is extrapolated from +1..+10: a +11
-// moves only the stats two real +11 windows settle (2026-12-08, itemUpgrade.ts "+11"; the windows themselves are
-// pinned in itemUpgradeKunarkWindows.test.mts); every other figure is held at +10's.
+// moves only the stats the real +11 windows settle, at level 11 (itemUpgrade.ts "+11"; the windows themselves are
+// pinned in itemUpgradeKunarkWindows.test.mts and itemUpgradePlus11Windstriker.test.mts); every other figure is
+// held at +10's.
 test('stats at +11: the settled ones move on, the rest are held at +10; the tier itself stays +11', () => {
   assert.equal(ITEM_STATS_KNOWN_MAX_TIER, 10)
   assert.equal(tierBonusPct(10), 100)
   assert.equal(tierBonusPct(11), 100, "+11 shows +10's percent (a +11 window has no tier bar)")
   assert.equal(statsHeldAtKnownMax(10), false)
   assert.equal(statsHeldAtKnownMax(11), true)
-  assert.equal(PLUS11_STATS_NOTE, '+11 Backstab, Range, regens, Haste, a stated SV Void and Weight over 5.0 not known yet; shown at +10')
+  assert.equal(PLUS11_STATS_NOTE, '+11 Backstab, regens, Haste, a stated SV Void and Weight over 5.0 not known yet, shown at +10; an Amplification Exaltation not counted')
   assert.doesNotMatch(PLUS11_STATS_NOTE, /until Kunark/, 'a +11 reads only after launch, so the note never says "until Kunark"')
   const s10 = { full: 10, fraction: 0 }
   const s11 = { full: 11, fraction: 0 }
@@ -84,24 +85,25 @@ test('stats at +11: the settled ones move on, the rest are held at +10; the tier
   assert.equal(effectiveLevel(s11), 10)
   assert.equal(totalProgression(s11), totalProgression(s10))
   assert.equal(percentLabel(s11), '+100%')
-  // Settled: a primary over ten and DMG at level 13, a primary of ten or less +11, Accuracy 27.5%, Weight 0.1 from 5.0 or less.
-  assert.equal(scalePrimary(30, s11), 69)
+  // Settled: a primary over ten and DMG at level 11, a primary of ten or less +11, Accuracy 27.5%, Range +110,
+  // Weight 0.1 from 5.0 or less (the un-amplified Windstriker +11, 2026-12-10).
+  assert.equal(scalePrimary(30, s11), 63)
   assert.equal(scalePrimary(5, s11), 16)
   assert.equal(scalePrimary(-35, s11), 0, 'a penalty is gone at +10 already')
   assert.equal(weaponAccuracy(s11), 27.5)
   assert.equal(scaleWeight(4.0, s11), 0.1)
   assert.equal(scaleWeight(5.0, s11), 0.1)
-  // Held at +10: a stated flat stat, Range, a Weight over 5.0.
+  assert.equal(scaleRange(150, s11), 260)
+  // Held at +10: a stated flat stat, a Weight over 5.0.
   assert.equal(scaleFlat(3, s11), 13)
-  assert.equal(scaleRange(150, s11), 250)
   assert.equal(scaleWeight(8.0, s11), scaleWeight(8.0, s10), 'a Weight over 5.0 is not settled at +11')
   assert.equal(scaleWeight(8.0, s11), 0.8)
   const block = parseStatsBlock('AC: 20 STR: +5 STA: +5<br>\nWT: 2.0')
   const w = scaleStatBlock(block, s11)
-  assert.deepEqual([w.ac, w.weight, w.stats.map((x) => x.value), w.saves.map((x) => x.value)], [46, '0.1', ['+16', '+16'], ['+13']])
+  assert.deepEqual([w.ac, w.weight, w.stats.map((x) => x.value), w.saves.map((x) => x.value)], [42, '0.1', ['+16', '+16'], ['+11']])
   const g = scaleGearStats({ AC: 30, STR: 5, HP_REGEN: 3 }, s11, true)
-  assert.deepEqual(g, { AC: 69, STR: 16, HP_REGEN: 13, SV_VOID: 13 }, 'BiS and the gear table read the same +11')
-  const back = delevel('AC: 69<br>', 11)
+  assert.deepEqual(g, { AC: 63, STR: 16, HP_REGEN: 13, SV_VOID: 11 }, 'BiS and the gear table read the same +11')
+  const back = delevel('AC: 63<br>', 11)
   assert.match(back.block ?? '', /AC: 30/, 'a +11 window is worked back with the +11 rules')
   assert.ok(back.notes.includes(PLUS11_STATS_NOTE))
 })
