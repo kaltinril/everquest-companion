@@ -142,6 +142,15 @@ const NOT_LOADED: QuestIdData = { loading: true, details: {} }
  * wait; the Quests tab says why).
  */
 export function useQuestIdDataWhen(want: boolean): QuestIdData {
+  const data = useQuestDataWhen(want)
+  return useMemo(() => (data === null ? NOT_LOADED : { loading: false, details: data.details }), [data])
+}
+
+/**
+ * The quest data for a reader outside the Quests tab, loaded only from the moment `want` turns true (the Gaps tab's
+ * Items, gapQuestGifts.ts); null until it lands, then the session's one copy. A failed load stays null.
+ */
+export function useQuestDataWhen(want: boolean): QuestTabData | null {
   const [data, setData] = useState<QuestTabData | null>(questDataNow)
   useEffect(() => {
     if (!want || data !== null) return
@@ -156,5 +165,5 @@ export function useQuestIdDataWhen(want: boolean): QuestIdData {
       live = false
     }
   }, [want, data])
-  return useMemo(() => (data === null ? NOT_LOADED : { loading: false, details: data.details }), [data])
+  return data
 }

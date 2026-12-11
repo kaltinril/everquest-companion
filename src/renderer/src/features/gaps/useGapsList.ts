@@ -28,9 +28,11 @@ import { useGapShow, type GapShowState } from './useGapShow'
 import { useGapReady, type GapReadiness } from './useGapReady'
 import type { HeldIndex } from '@shared/gapHeld'
 import { withExtraItemRows } from '@shared/gapExtraItems'
+import { withQuestGifts } from '@shared/gapQuestGifts'
 import { withGapEdits } from '@shared/gapEdits'
 import { useRecipeRows } from './useRecipeRows'
 import { useExtraItemRows } from './useExtraItemRows'
+import { useQuestGifts } from './useQuestGifts'
 import { useWindowUpdates } from './windowUpdatesStore'
 import { windowUpdateRows } from '@shared/gapWindowUpdates'
 import { useIconRows } from './useIconRows'
@@ -149,7 +151,10 @@ export function useGapsList(opts: { background?: boolean } = {}): GapsList {
   // Items no log line names (owner, 2026-10-22: a store purchase): held in an export or captured,
   // with no wiki page, are Items rows too, in the one snapshot every view reads.
   const viewer = useMemo(() => ({ me: me?.name ?? null, all: allChars.all !== null }), [me, allChars.all])
-  const extraItems = useExtraItemRows(engineData.snap?.rows, holding, viewer)
+  const heldItems = useExtraItemRows(engineData.snap?.rows, holding, viewer)
+  // A held item no log line names, given in a quest talk: its giver from the quest data, as the engine rows' (gapQuestGifts.ts).
+  const questGifts = useQuestGifts(true)
+  const extraItems = useMemo(() => withQuestGifts(heldItems, questGifts), [heldItems, questGifts])
   // And spells no log line names, from a pasted spell window (owner, 2026-10-23).
   const extraSpells = useExtraSpellRows(engineData.snap?.rows)
   // And known items whose page states no icon id, of the ones this loot and these exports show
