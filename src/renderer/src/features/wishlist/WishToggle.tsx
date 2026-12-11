@@ -88,6 +88,31 @@ export interface WishToggleProps {
   onToggle: () => void
 }
 
+/** The heart-icon form (`iconOnly`): same testid, `data-wished`, title and aria-label as the worded button. */
+function WishIconToggle({
+  name,
+  wished,
+  disabled,
+  testId,
+  onToggle
+}: Pick<WishToggleProps, 'name' | 'wished' | 'testId' | 'onToggle'> & { disabled: boolean }): JSX.Element {
+  return (
+    <IconButton
+      size="small"
+      data-testid={testId}
+      data-wished={wished ? 'true' : undefined}
+      color={wished ? 'success' : 'primary'}
+      disabled={disabled}
+      aria-label={wished ? `Remove ${name} from your wish list` : `Add ${name} to your wish list`}
+      title={wished ? WISH_REMOVE_TITLE : WISH_ADD_TITLE}
+      onClick={onToggle}
+      sx={{ flexShrink: 0 }}
+    >
+      {wished ? <FavoriteIcon fontSize="small" /> : <FavoriteBorderIcon fontSize="small" />}
+    </IconButton>
+  )
+}
+
 /**
  * ADD / REMOVE, in the state it is in. `data-wished` is the machine-readable half of the same
  * statement the words make, and both e2e steps read it rather than the label — the wording is a
@@ -103,23 +128,7 @@ export default function WishToggle({
   onToggle
 }: WishToggleProps): JSX.Element {
   const label = compact ? LABEL_COMPACT : LABEL
-  if (iconOnly) {
-    return (
-      <IconButton
-        size="small"
-        data-testid={testId}
-        data-wished={wished ? 'true' : undefined}
-        color={wished ? 'success' : 'primary'}
-        disabled={disabled}
-        aria-label={wished ? `Remove ${name} from your wish list` : `Add ${name} to your wish list`}
-        title={wished ? WISH_REMOVE_TITLE : WISH_ADD_TITLE}
-        onClick={onToggle}
-        sx={{ flexShrink: 0 }}
-      >
-        {wished ? <FavoriteIcon fontSize="small" /> : <FavoriteBorderIcon fontSize="small" />}
-      </IconButton>
-    )
-  }
+  if (iconOnly) return <WishIconToggle name={name} wished={wished} disabled={disabled} testId={testId} onToggle={onToggle} />
   return (
     <Button
       size="small"
