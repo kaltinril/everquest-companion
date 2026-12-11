@@ -77,14 +77,15 @@ export function useSpellSetSuggestInputs(classes: readonly ClassAbbr[], stacking
   // The game folder's saved sets (read only, one read for the window): they mark which gems you
   // are known to have, and the Suggested pane compares and saves against them.
   const files = useSpellSetFileList()
-  const me = useModule<CharacterSnap>('character')?.character?.name
+  const character = useModule<CharacterSnap>('character')?.character
+  const me = character?.name
   const logSets = useSpellSets()
   const ranks = useObservedSpellRanks()
   // What the log and your own saved sets show you have: a gem with no such evidence is flagged.
   const owned = useModule<OwnedLogSnap>(OWNED_LOG_MODULE)
   const scribed = useMemo(() => scribedSince(owned), [owned])
   // The game keeps an alias's saved sets under the ORIGINAL name (as useWorkbenchFile reads them): the primary's, on this server.
-  const who = useAliasAware(useModule<CharacterSnap>('character')?.character)
+  const who = useAliasAware(character)
   const fileMe = who === null ? undefined : primaryName(who)
   const server = who?.server
   const known = useMemo(() => knownSpells({ log: logSets, ranks, files, me: fileMe, server, scribed }), [logSets, ranks, files, fileMe, server, scribed])

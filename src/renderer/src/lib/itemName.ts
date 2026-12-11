@@ -20,6 +20,7 @@
  * quest-item matching, turn-in offered-item comparison) — NEVER at display. Loot
  * history keeps showing `Sphinx Claw +1`.
  */
+import { parseItemName } from '../../../shared/outputs/inventory'
 export function normalizeItemName(name: string): string {
   // Trailing " +<digits>" at end-of-string only (word boundary via the space).
   return name.replace(/ \+\d+$/, '')
@@ -47,13 +48,13 @@ export function itemCountKey(name: string): string {
 
 /**
  * Re-key an inventory dump onto the counting key family (`itemCountKey`): `+N` dropped, lowercased, and the
- * export's trailing `*` row mark dropped too (it is not part of the item's name). Counts of rows that fold to
+ * export's trailing `*` row mark dropped too (`parseItemName`'s own rule). Counts of rows that fold to
  * one key add up. Lookups into the result go by `itemCountKey(name)`.
  */
 export function foldInventory(inventory: Readonly<Record<string, number>>): Record<string, number> {
   const out: Record<string, number> = {}
   for (const [name, count] of Object.entries(inventory)) {
-    const key = itemCountKey(name.replace(/\*+$/, '').trimEnd())
+    const key = itemCountKey(parseItemName(name).base)
     out[key] = (out[key] ?? 0) + count
   }
   return out

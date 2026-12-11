@@ -6,7 +6,7 @@
 import type { ObservedSpellRanksSnap } from './spellRanks'
 import type { SpellSetsSnap } from './spellSets'
 import { spellSetRows, type SpellSetFiles } from './spellSetsFile'
-import { spellUpgrade } from './spellKey'
+import { foldName, spellUpgrade } from './spellKey'
 
 // =================================================================================================
 // THE SPELLS THE PLAYER IS KNOWN TO HAVE (owner's review, 2026-11-29)
@@ -19,7 +19,7 @@ import { spellUpgrade } from './spellKey'
 // suggested spell is MARKED, never dropped or reordered: "not seen" means no evidence, which for a
 // spell never memorized since the log began is not proof it is missing.
 
-/** The evidence, as name sets: names case folded, and the rank map's line keys. */
+/** The evidence, as name sets: names folded for case and apostrophes (`foldName`), and the rank map's own keys (`spellUpgrade(name).key`). */
 export interface KnownSpells {
   names: ReadonlySet<string>
   lineKeys: ReadonlySet<string>
@@ -53,15 +53,12 @@ function savedSpells(files: SpellSetFiles | null | undefined, me: string | undef
 }
 
 /** What the app knows the player has, or null when it knows nothing (then nothing is flagged). */
-/** A name folded for comparison: the game spells an apostrophe with a backtick in places. */
-const fold = (n: string): string => n.trim().replace(/[`'\u2019]/g, '').toLowerCase()
-
 export function knownSpells(src: KnownSources): KnownSpells | null {
-  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me, src.server), ...(src.scribed ?? [])].map(fold))
+  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me, src.server), ...(src.scribed ?? [])].map(foldName))
   const lineKeys = new Set(Object.keys(src.ranks ?? {}))
   return names.size === 0 && lineKeys.size === 0 ? null : { names, lineKeys }
 }
 
 export function isKnown(name: string, known: KnownSpells): boolean {
-  return known.names.has(fold(name)) || known.lineKeys.has(spellUpgrade(name).key)
+  return known.names.has(foldName(name)) || known.lineKeys.has(spellUpgrade(name).key)
 }

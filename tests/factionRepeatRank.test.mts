@@ -120,6 +120,11 @@ test('rungs and reach', () => {
   assert.equal(heldOfCounts({ 'leatherfoot raider skullcap': 9 })('Leatherfoot Raider Skullcap (drop)'), 9)
 })
 
+test('heldOfCounts looks the item up by its counting key', () => {
+  assert.equal(heldOfCounts(foldInventory({ foo: 2 }))('Foo +1'), 2)
+  assert.equal(heldOfCounts(foldInventory({ foo: 2 }))('FOO'), 2)
+})
+
 test('heldOfCounts of the folded export finds an item whose export row is a tier or starred', () => {
   assert.equal(heldOfCounts(foldInventory({ 'foo +1': 2 }))('Foo'), 2)
   assert.equal(heldOfCounts(foldInventory({ 'foo*': 3 }))('Foo'), 3)

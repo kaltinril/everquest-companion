@@ -165,7 +165,7 @@ export function spellCanonKey(spell: string): string {
 }
 
 /** A name folded the way the key folds it, nothing cut: trimmed, apostrophe marks dropped, lowercase. */
-function foldName(name: string): string {
+export function foldName(name: string): string {
   return name.trim().replace(APOSTROPHE_RE, '').toLowerCase()
 }
 
