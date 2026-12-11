@@ -9,7 +9,7 @@ import { type JSX, type ReactNode, useMemo } from 'react'
 import { Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material'
 import { aaPace } from '@shared/aaPace'
 import { aaCantTell, aaSpent, type AaBoardRow } from '@shared/aaBoard'
-import { AA_BANK_CAP, aaSpendRows, type AaRecs } from '@shared/aaRecommend'
+import { AA_BANK_CAP, aaItemSpend, aaSpendRows, type AaRecs } from '@shared/aaRecommend'
 import { AaUnspentLine } from './AaUnspentLine'
 import { rangeStats } from '@shared/progressionStats'
 import { sliceLabel, type SliceId } from '@shared/timeslice'
@@ -156,11 +156,14 @@ function BankBar({ unspent }: { unspent: number }): JSX.Element {
   )
 }
 
+/** A row's points in the plan: "free", "? pts" when a price is unstated, else the sum. */
+const spendText = (n: number | null): string => (n === null ? '? pts' : n === 0 ? 'free' : `${String(n)} pts`)
+
 /** The top recommendations, or the bank when there is nothing to buy. */
 export function SpendCard({ recs, unspent }: { recs: AaRecs; unspent: number | null }): JSX.Element {
   const nav = useAaNav()
   const budget = unspent ?? 0
-  const { shown: top, more } = aaSpendRows(recs, 4)
+  const { shown: top, more, morePts } = aaSpendRows(recs, 4)
   return (
     <Card title={recs.items.length === 0 ? 'Points banked' : unspent === null ? 'Spend your points' : `Spend your ${String(unspent)}`} testId="aa-spend-card">
       {recs.items.length === 0 ? (
@@ -175,13 +178,13 @@ export function SpendCard({ recs, unspent }: { recs: AaRecs; unspent: number | n
               <Typography variant="body2" sx={{ color: 'success.main', cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }} noWrap onClick={() => nav.jump(i.b)}>
                 {i.b.r.key}
               </Typography>
-              <Typography variant="caption" sx={{ color: 'text.disabled' }} noWrap>{`${String(i.b.r.rank)} → ${String(i.b.r.rank + 1)}`}</Typography>
+              <Typography variant="caption" sx={{ color: 'text.disabled' }} noWrap>{`${String(i.b.r.rank)} → ${String(i.reach)}`}</Typography>
               <Typography variant="caption" sx={{ color: 'text.secondary', ml: 'auto' }} noWrap>
-                {i.next === null ? '? pts' : i.next === 0 ? 'free' : `${String(i.next)} pts`}
+                {spendText(aaItemSpend(i))}
               </Typography>
             </Stack>
           ))}
-          {more > 0 && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{`+ ${String(more)} more this plan buys, see Recommendations`}</Typography>}
+          {more > 0 && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{`+ ${String(more)} more ${more === 1 ? 'row' : 'rows'} (${String(morePts)} pts) in this plan, see Recommendations`}</Typography>}
           <Typography variant="caption" sx={{ color: 'text.disabled' }}>
             {`${String(recs.used)} of ${String(budget)} points · ${String(recs.total)} to max everything`}
           </Typography>
