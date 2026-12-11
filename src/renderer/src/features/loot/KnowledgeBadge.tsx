@@ -18,7 +18,7 @@
 // owner 2026-12-09: tell the Kunark items from the classic ones). Classic and unknown items show none.
 
 import type { JSX } from 'react'
-import { Chip, Stack } from '@mui/material'
+import { Chip } from '@mui/material'
 import type { ItemMarks } from '@shared/itemKnowledge'
 import { epicOwnersOf, type EpicOwner } from '../../../../shared/quests/questEpicKeep'
 import type { Tradeskill } from '@shared/tradeskills'
@@ -53,7 +53,8 @@ export function epicChipTitle(owners: readonly EpicOwner[]): string {
   return `Part of an epic, keep it:\n${owners.map((o) => `${o.short}: needs ${String(o.count)}`).join('\n')}`
 }
 
-const BADGE_SX = { height: 18, fontSize: 10 } as const
+// flexShrink 0: a chip is a fact, never squeezed below its own word ("currenc")
+const BADGE_SX = { height: 18, fontSize: 10, flexShrink: 0 } as const
 
 /**
  * The `tradeskill` chip. With a tradeskill to open and the door in hand it is clickable, and the
@@ -99,16 +100,33 @@ function showsAny(m: ItemMarks | undefined, isEpic: boolean, flags: BadgeFlags):
   return m?.lore === true || isEpic || flags.showQuest || flags.showTradeskill || laterEraOf(m?.eras) !== undefined
 }
 
-export function KnowledgeBadge({ name, isPosky }: { name: string; isPosky: boolean }): JSX.Element | null {
+/** One chip a row may draw: a stable key, the words it carries (for the "+N" tooltip) and the chip. */
+export interface ChipSpec {
+  key: string
+  label: string
+  node: JSX.Element
+}
+
+/** The knowledge chips of one item, in the order they have always drawn (LORE, epic, quest, tradeskill, era). */
+export function useKnowledgeChips(name: string, isPosky: boolean): ChipSpec[] {
   const m = useItemMarks(name)
   const epics = epicOwnersOf(useEpicOwners(), name)
   const isEpic = epics.length > 0
   const flags = m ? badgeFlags(m, isPosky, isEpic) : { showQuest: false, showTradeskill: false }
-  if (!showsAny(m, isEpic, flags)) return null
-  return (
-    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} component="span">
-      {m?.lore && <Chip size="small" color="warning" variant="outlined" label="LORE" sx={{ height: 18, fontSize: 10 }} />}
-      {isEpic && (
+  const out: ChipSpec[] = []
+  if (!showsAny(m, isEpic, flags)) return out
+  // FIRST: the tradeskill chip is a link, so it must never fold into the "+N" overflow.
+  if (flags.showTradeskill && m) {
+    out.push({ key: 'tradeskill', label: 'tradeskill', node: <TradeskillChip name={name} tradeskill={m.tradeskills[0]} /> })
+  }
+  if (m?.lore) {
+    out.push({ key: 'lore', label: 'LORE', node: <Chip size="small" color="warning" variant="outlined" label="LORE" sx={BADGE_SX} /> })
+  }
+  if (isEpic) {
+    out.push({
+      key: 'epic',
+      label: epicChipLabel(epics),
+      node: (
         <Chip
           size="small"
           color="success"
@@ -117,12 +135,13 @@ export function KnowledgeBadge({ name, isPosky }: { name: string; isPosky: boole
           data-testid="loot-epic-badge"
           sx={BADGE_SX}
         />
-      )}
-      {flags.showQuest && (
-        <Chip size="small" color="secondary" variant="outlined" label="quest" sx={{ height: 18, fontSize: 10 }} />
-      )}
-      {flags.showTradeskill && m && <TradeskillChip name={name} tradeskill={m.tradeskills[0]} />}
-      <EraChip eras={m?.eras} />
-    </Stack>
-  )
+      )
+    })
+  }
+  if (flags.showQuest) {
+    out.push({ key: 'quest', label: 'quest', node: <Chip size="small" color="secondary" variant="outlined" label="quest" sx={BADGE_SX} /> })
+  }
+  const later = laterEraOf(m?.eras)
+  if (later !== undefined) out.push({ key: 'era', label: ERA_LABEL[later], node: <EraChip eras={m?.eras} /> })
+  return out
 }

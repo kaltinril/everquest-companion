@@ -257,6 +257,7 @@ function TargetRow({
             name={target.name}
             wished={target.wished}
             testId="plan-target-wish"
+            iconOnly
             onToggle={() => {
               onToggleWish(target)
             }}

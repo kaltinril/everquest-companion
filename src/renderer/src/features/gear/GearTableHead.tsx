@@ -9,7 +9,7 @@
 
 import { memo, useEffect, useRef, type JSX } from 'react'
 import { Box, TableCell, TableHead, TableRow, TableSortLabel, tableSortLabelClasses } from '@mui/material'
-import { numericColumnWidth, type GearTableLayout } from './gearColumns'
+import { autoWidth, type GearTableLayout } from './gearColumns'
 import { type CellMeasure, type GearColumnWidths } from './gearPrefs'
 import {
   HEADER_PAD_PX,
@@ -41,13 +41,6 @@ const HEADER_HINT: Readonly<Partial<Record<string, string>>> = {
 const HEADER_TEST_ID: Readonly<Partial<Record<string, string>>> = {
   owned: 'gear-owned-header',
   source: 'gear-source-header'
-}
-
-/** The columns the automatic layout states by name; every other id is a numeric column. */
-type NamedWidth = 'name' | 'wish' | 'owned' | 'source' | 'slot' | 'classes' | 'zone' | 'zoneLevel' | 'mob'
-const NAMED_WIDTHS: ReadonlySet<string> = new Set<NamedWidth>(['name', 'wish', 'owned', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
-function isNamedWidth(id: string): id is NamedWidth {
-  return NAMED_WIDTHS.has(id)
 }
 
 /** Every header's rendered width, read off the DOM — the seed both gestures start from. */
@@ -301,11 +294,6 @@ function SortHeader({
       <ResizeHandle onWidths={onWidths} />
     </TableCell>
   )
-}
-
-/** The width the automatic layout states for a column: its named share, or a numeric column's. */
-function autoWidth(layout: GearTableLayout, id: string): string | undefined {
-  return isNamedWidth(id) ? layout[id] : numericColumnWidth(layout, id)
 }
 
 /**

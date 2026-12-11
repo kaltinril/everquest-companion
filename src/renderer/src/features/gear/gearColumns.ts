@@ -505,3 +505,39 @@ export function gearCellText(row: GearRow, key: GearSortKey, opts: GearDerivedOp
 export function gearCellTitle(row: GearRow, key: GearSortKey): string | undefined {
   return key === 'SKILL_MOD' && row.skillMods !== undefined ? skillModsTitle(row.skillMods) : undefined
 }
+
+/** The least the Item column may be drawn at, in px, so a name never collapses to "Juggerna..." (owner UI review, 2026-12-11). */
+export const ITEM_MIN_PX = 160
+
+/** The widest floor the item minimum may ask of a table: past it the pane just scrolls. */
+const ITEM_FLOOR_CEILING_PX = 1500
+
+/**
+ * The table's own minimum width in PERCENT mode, so the Item column (which states no width and takes
+ * what the stated percentages leave) keeps at least `ITEM_MIN_PX`. Zero when the item already has
+ * room by itself is not knowable here, so this returns the floor and the pane decides: a wider pane
+ * still fills it, a narrower one scrolls instead of squeezing the name.
+ *
+ * `statedPercent` is the sum of every other drawn column's percentage.
+ */
+export function percentItemFloorPx(statedPercent: number): number {
+  const share = Math.max(10, 100 - statedPercent) / 100
+  return Math.min(ITEM_FLOOR_CEILING_PX, Math.ceil(ITEM_MIN_PX / share))
+}
+
+/** The columns the automatic layout states by name; every other id is a numeric column. */
+export type NamedWidth = 'name' | 'wish' | 'owned' | 'source' | 'slot' | 'classes' | 'zone' | 'zoneLevel' | 'mob'
+const NAMED_WIDTHS: ReadonlySet<string> = new Set<NamedWidth>(['name', 'wish', 'owned', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
+export function isNamedWidth(id: string): id is NamedWidth {
+  return NAMED_WIDTHS.has(id)
+}
+
+/** The width the automatic layout states for a column: its named share, or a numeric column's. */
+export function autoWidth(layout: GearTableLayout, id: string): string | undefined {
+  return isNamedWidth(id) ? layout[id] : numericColumnWidth(layout, id)
+}
+
+/** The percentage the automatic layout states for one drawn column id (0 for the item, which states none). */
+export function statedPercentOf(layout: GearTableLayout, id: string): number {
+  return parseFloat(autoWidth(layout, id) ?? '0') || 0
+}
