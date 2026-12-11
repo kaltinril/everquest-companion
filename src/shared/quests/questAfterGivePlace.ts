@@ -66,7 +66,9 @@ export interface QuestAfterTree {
  * A hand-in's follow-up talk comes right after the hand-in: it waits on the hand-in, and what waited on the hand-in waits
  * on it. Where that wait is an order (the hand-in yields nothing, or the step waiting does not take its item:
  * `questStepTakes`), the follow-up takes its place; a step taking its item keeps that edge and the follow-up joins it as
- * an order (a count of 0). Under the root when the hand-in is the root.
+ * an order (a count of 0). The follow-up's own edge down to the hand-in is then an order too: one turn-in, one copy
+ * (Necromancer Epic's Symbol of the Serpent, Monk Epic's Eye of Kaiaren read ×2). Under the root when the hand-in is the
+ * root.
  */
 export function questPlaceAfters(afters: ReadonlyMap<string, QuestAfterGive>, nodes: ReadonlyMap<string, TNode>, root: TNode, tree: QuestAfterTree): void {
   const mark = questAfterGiveId('').length
@@ -78,7 +80,8 @@ export function questPlaceAfters(afters: ReadonlyMap<string, QuestAfterGive>, no
     if (s === undefined || hand === undefined || s === hand) continue
     const parents = hand === root ? [] : tree.parentsOf(hand)
     for (const p of parents) waitOnAfter(p, s, hand, takes)
-    if (!reaches(hand, s)) addEdge(s, hand, 1, false)
+    // one turn-in gives one copy: where a parent already takes it, the talk only comes after it (an order, a count of 0)
+    if (!reaches(hand, s)) addEdge(s, hand, parents.some((p) => takes(p, hand)) ? 0 : 1, false)
     if (parents.length === 0 && !reaches(root, s)) addEdge(root, s, 0, false)
   }
 }
