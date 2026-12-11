@@ -543,3 +543,29 @@ test('two worn weapons that state both hands: the main hand bars PRIMARY, the we
   const ups = ownedUpgrades(keys, byKey, side, scope)
   assert.deepEqual(ups.map((u) => `${u.name}:${u.slot}`), ['Mid Blade:SECONDARY'])
 })
+
+test('a banked spare copy of a worn ring is advised over the weaker worn ring; a Lore ring or a single slot is not', () => {
+  // Hunt 2026-12-11 (UP5): any worn key was skipped, though a paired slot takes a second copy.
+  const GOOD = row({ key: 'good ring', name: 'Good Ring', slots: ['FINGER'], stats: { AC: 30 } })
+  const WEAK = row({ key: 'weak ring', name: 'Weak Ring', slots: ['FINGER'], stats: { AC: 2 } })
+  const scope = { role: 'tank' as const, classes: ['WAR' as const] }
+  const advise = (good: GearRow): string[] => {
+    const byKey = new Map([good, WEAK].map((r) => [r.key, r]))
+    const keys = ownedKeysOf(
+      new Map([
+        [good.key, own({ facts: [at('equipped'), at('bank')] })],
+        [WEAK.key, own({ facts: [at('equipped')] })]
+      ])
+    )
+    return ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope).map((u) => `${u.name}:${u.slot}`)
+  }
+  assert.deepEqual(advise(GOOD), ['Good Ring:FINGER'], 'the spare replaces the AC 2 ring')
+  assert.deepEqual(advise({ ...GOOD, flags: ['Lore'] }), [], 'a Lore ring has no second copy to wear')
+  // Both fingers already wear it: the spare beats neither.
+  const byKey = new Map([[GOOD.key, GOOD]])
+  const two = ownedKeysOf(new Map([[GOOD.key, own({ facts: [{ place: 'equipped', count: 2 }, at('bank')] })]]))
+  assert.deepEqual(ownedUpgrades(two, byKey, ownedSide(two, byKey, scope), scope), [])
+  // A single slot holds one copy: a banked spare of the worn tunic is not advice.
+  const tunic = ownedKeysOf(new Map([[TUNIC.key, own({ facts: [at('equipped'), at('bank')] })]]))
+  assert.deepEqual(ownedUpgrades(tunic, BY_KEY, ownedSide(tunic, BY_KEY, scope), scope), [])
+})

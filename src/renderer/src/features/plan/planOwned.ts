@@ -38,6 +38,7 @@ import {
   type PlanScope
 } from '../../../../shared/planner/progressionPlan'
 import { ROLE_WEAPON_POLICY, policyAdmits } from '../../../../shared/planner/roleWeights'
+import { isLoreRow } from '../../../../shared/planner/bisSheet'
 import { collectionOnly, type GearOwnershipMap } from '../gear/gearOwnership'
 import { ownedNote, type OwnedNote } from '../../../../shared/owned'
 
@@ -60,6 +61,9 @@ export interface OwnedKeys {
   /** held ONLY as a melted exaltation: HELD (not a farm target) but no copy you can put on — the
    *  donor is a gem socketed into other gear (`gearOwnership.ts` rule 2), so never "equip it" */
   meltedOnly?: ReadonlySet<string>
+  /** copies of a `worn` key the dump files OFF the character (bag, bank, collection...): a spare a
+   *  PAIRED slot's second cell can take (`ownedUpgrades`). A key it does not name has none. */
+  spare?: ReadonlyMap<string, number>
 }
 
 /**
@@ -81,6 +85,7 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
   const wornCopies = new Map<string, number>()
   const collected = new Set<string>()
   const meltedOnly = new Set<string>()
+  const spare = new Map<string, number>()
   if (map !== null) {
     for (const [key, o] of map) {
       const inCells = o.facts.filter((fact) => fact.place === 'equipped' && fact.wildcard === undefined)
@@ -88,6 +93,8 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
       if (inCells.length > 0) {
         worn.add(key)
         wornCopies.set(key, inCells.reduce((sum, fact) => sum + fact.count, 0))
+        const off = o.facts.reduce((sum, fact) => sum + (fact.place === 'equipped' ? 0 : fact.count), 0)
+        if (off > 0) spare.set(key, off)
       } else if (wild) wornAny.add(key)
       if (o.owned || o.exaltations > 0) held.add(key)
       if (!o.owned && o.exaltations > 0) meltedOnly.add(key)
@@ -100,7 +107,8 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
     wornAny,
     wornCopies,
     ...(collected.size > 0 ? { collected } : {}),
-    ...(meltedOnly.size > 0 ? { meltedOnly } : {})
+    ...(meltedOnly.size > 0 ? { meltedOnly } : {}),
+    ...(spare.size > 0 ? { spare } : {})
   }
 }
 
@@ -257,6 +265,11 @@ function upgradeOf(keys: OwnedKeys, key: string, name: string, slot: EquipSlot):
  * items" and "Class: NONE"): gone at the next camp, or worn by nobody; `bisAdmits` drops both always
  * and the route skips both. NOT `isRecommendable` whole: its unobtainable gate does not apply to a
  * copy you hold (an owned item is owned).
+ *
+ * A WORN ITEM IS SILENT, EXCEPT ITS SPARE IN A PAIRED SLOT (hunt 2026-12-11): a second copy off the
+ * character (`OwnedKeys.spare`) can go in the other EAR, WRIST or FINGER cell, so it is read against
+ * that slot's bar (the weaker worn copy) like any held row. A Lore row has no second copy to wear
+ * (`isLoreRow`, the sheet's own cap), and a single slot holds one copy, so neither is advised.
  */
 export function ownedUpgrades(
   keys: OwnedKeys,
@@ -268,13 +281,16 @@ export function ownedUpgrades(
   const ctx = { classes: scope.classes, survivability: scope.survivability }
   const policy = ROLE_WEAPON_POLICY[scope.role]
   for (const key of keys.held) {
-    if (keys.worn.has(key) || keys.wornAny.has(key) || keys.meltedOnly?.has(key) === true) continue
+    const spare = keys.worn.has(key) ? (keys.spare?.get(key) ?? 0) : 0
+    if ((keys.worn.has(key) && spare === 0) || keys.wornAny.has(key) || keys.meltedOnly?.has(key) === true) continue
     const row = byKey.get(key)
     if (row === undefined || !wearable(row, scope.classes)) continue
     if (isTemporary(row) || row.noClass === true) continue
+    if (spare > 0 && isLoreRow(row)) continue
     let bestSlot: EquipSlot | undefined
     let bestScore = -Infinity
     for (const slot of row.slots) {
+      if (spare > 0 && !(PAIRED_SLOTS as readonly EquipSlot[]).includes(slot)) continue
       if (!policyAdmits(policy, slot, row)) continue
       const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods })
       const bar = side.bars.get(slot)
