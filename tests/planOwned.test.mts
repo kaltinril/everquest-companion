@@ -519,3 +519,27 @@ test('the advisory never offers a Temporary item or a Class: NONE row, held or n
   const scope = { role: 'tank' as const, classes: ['WAR' as const] }
   assert.deepEqual(ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope).map((u) => u.name), ['GM Tunic'])
 })
+
+test('two worn weapons that state both hands: the main hand bars PRIMARY, the weaker one bars SECONDARY', () => {
+  // Hunt 2026-12-11 (UP4): PRIMARY and SECONDARY are not PAIRED_SLOTS, so each took the BEST worn
+  // score and the main-hand blade hid every off-hand upgrade. The dump names no hand per copy; two
+  // worn rows stating both hands are the two hands, best in the main one.
+  const GREAT = row({ key: 'great blade', name: 'Great Blade', slots: ['PRIMARY', 'SECONDARY'], skill: '1H Slashing', stats: { DMG: 20, DELAY: 20 } })
+  const WEAK = row({ key: 'weak blade', name: 'Weak Blade', slots: ['PRIMARY', 'SECONDARY'], skill: '1H Slashing', stats: { DMG: 5, DELAY: 30 } })
+  const MID = row({ key: 'mid blade', name: 'Mid Blade', slots: ['PRIMARY', 'SECONDARY'], skill: '1H Slashing', stats: { DMG: 12, DELAY: 22 } })
+  const byKey = new Map([GREAT, WEAK, MID].map((r) => [r.key, r]))
+  const keys = ownedKeysOf(
+    new Map([
+      [GREAT.key, own({ facts: [at('equipped')] })],
+      [WEAK.key, own({ facts: [at('equipped')] })],
+      [MID.key, own({ facts: [at('bank')] })]
+    ])
+  )
+  const scope = { role: 'dualwield' as const, classes: ['ROG' as const] }
+  const side = ownedSide(keys, byKey, scope)
+  const ctx = { classes: scope.classes }
+  assert.equal(side.bars.get('PRIMARY'), roleValue(GREAT.stats, scope.role, { ...ctx, slot: 'PRIMARY' }))
+  assert.equal(side.bars.get('SECONDARY'), roleValue(WEAK.stats, scope.role, { ...ctx, slot: 'SECONDARY' }))
+  const ups = ownedUpgrades(keys, byKey, side, scope)
+  assert.deepEqual(ups.map((u) => `${u.name}:${u.slot}`), ['Mid Blade:SECONDARY'])
+})

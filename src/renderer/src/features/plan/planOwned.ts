@@ -200,7 +200,22 @@ function barsOf(
     if (!paired) bars.set(slot, best)
     else if (second !== undefined) bars.set(slot, second)
   }
+  const offhand = tops.get('SECONDARY')?.[1]
+  if (wornBothHands(rows) >= 2 && offhand !== undefined) bars.set('SECONDARY', offhand)
   return bars
+}
+
+/**
+ * HOW MANY WORN COPIES STATE BOTH HANDS (hunt 2026-12-11). The dump names no hand per copy, so two
+ * worn weapons that each fit either hand ARE the two hands: the best one is the main hand and bars
+ * PRIMARY, the second bars SECONDARY. Read as the best copy, a dual wielder's main-hand blade hid
+ * every off-hand upgrade. One such weapon keeps the plain best reading (a blade and a shield, or the
+ * vacra case), which is all the dump can tell.
+ */
+function wornBothHands(rows: readonly WornRow[]): number {
+  return rows
+    .filter(({ row }) => row.slots.includes('PRIMARY') && row.slots.includes('SECONDARY'))
+    .reduce((sum, { copies }) => sum + Math.min(copies, 2), 0)
 }
 
 /** One thing you already own that beats what you wear — the "equip it, you idiot" advisory. */
