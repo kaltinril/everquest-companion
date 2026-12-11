@@ -23,7 +23,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
-import { questMadeSince, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked } from './questSameItem'
+import { questMadeSince, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './questSubQuest'
@@ -350,7 +350,8 @@ class StepTree {
    * were drawn as strict chains: The Worldly Path's kill list 7 deep.) An action line (a step with
    * nothing to link, questStepRole.ts) takes its place in page order instead (`actionTargets`), and a
    * loose step right before one feeds it (owner 2026-12-03: The Torrid Corruptor's "Step" boxes all
-   * hung on the final hand-in).
+   * hung on the final hand-in). A step the page words as another way ("OR ...", "Alternate ...") is never the
+   * linked next: Necromancer Epic's optional Symbol of Testing hand-in hung under "OR Kill Kazen Fecae".
    */
   chainLoose(root: TNode): void {
     for (const s of this.steps) {
@@ -358,7 +359,9 @@ class StepTree {
       if (!node || node === root || this.parented.has(s.id)) continue
       this.parented.add(s.id)
       const { placed, loots } = this.pagePlace(s, node, root)
-      const at = placed.length ? placed : [this.nextInPart(s, (t) => questStepsLinked(s, t)) ?? this.nextInPart(s, consumes) ?? root]
+      // never chained to a step worded as another way ("OR Kill Kazen Fecae"): the two ways are siblings, not a run
+      const linked = (t: QuestStep): boolean => questStepsLinked(s, t) && !questWordedOtherWay(t.text)
+      const at = placed.length ? placed : [this.nextInPart(s, linked) ?? this.nextInPart(s, consumes) ?? root]
       // one kill for the whole run of loots: the loots after the first wait on it with a count of 0 (no "Kill ×2")
       for (const t of at) addEdge(t, node, loots.indexOf(t) > 0 ? 0 : 1)
       this.placedAt.set(node, at)

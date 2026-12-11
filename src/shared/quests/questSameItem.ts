@@ -107,7 +107,9 @@ export function questStepsLinked(a: QuestStep, b: QuestStep): boolean {
  *  to the Kane talk)", "Hard way: ...", "If not done already, buy the Pick"), or marks optional: one more source of one
  *  copy, never a copy. */
 const OTHER_WAY = /^\s*(?:\(?optional\)?\s*)?(?:or\b|alternat|instead\b|(?:easy|hard) way\b|if not (?:done )?already\b)|\balternative to\b|\bOR option\b|\binstead of\b/i
-const otherWay = (s: QuestStep): boolean => s.optional === true || OTHER_WAY.test(s.text)
+/** The page's words alone make the step another way ("OR Kill Kazen Fecae"); an optional mark alone does not. */
+export const questWordedOtherWay = (text: string): boolean => OTHER_WAY.test(text)
+const otherWay = (s: QuestStep): boolean => s.optional === true || questWordedOtherWay(s.text)
 
 /** A hand-in's words asking for several of a thing ("Turn in the two pipes", "Return both Human Scalps", "Give 4x
  *  Dull Pearl Necklace", "Combine the 10 coins"); a coin amount is no count of an item. */

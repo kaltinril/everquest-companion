@@ -268,6 +268,22 @@ test('Magician Epic: Talk to Rykas (Token of Mastery) is listed under Give to Ja
   assert.equal(at(talk.key)?.level, 2, 'the talk to Rykas sits one level under the hand-in it feeds, not level with it')
 })
 
+test('an armour set lists its pieces in page order: the main root (the last piece) last, the graph roots untouched', () => {
+  // bug hunt 2026-12-11, A10: Shadowknight Thurgadin Armor listed the Boots (the last piece) first
+  const page = 'Shadowknight Thurgadin Armor Quests'
+  const q = packCat.get(page)
+  assert.ok(q !== undefined)
+  const g = packGraph(q)
+  const main = 'r:' + page
+  assert.equal(g.roots[0], main, 'the graph keeps the main root first (questLayout.ts anchors "used by" on it)')
+  const listed = questTree(g).map((r) => r.key)
+  assert.equal(listed[0], main + '#dark runed crown', 'the list starts with the first piece on the page')
+  assert.equal(listed[listed.length - 1], main, 'and ends with the last')
+  assert.deepEqual([...listed].sort(), [...g.roots].sort(), 'every root listed once')
+  // a plain quest keeps its order; explicit starts (the overlay passes [main, ...pieces]) are reordered like roots
+  assert.deepEqual(questTree({ byKey: g.byKey, roots: ['x'] }, [main + '#dark runed crown', main]).map((r) => r.key), [main + '#dark runed crown', main])
+})
+
 test('every quest in the pack: each listed kid sits one level under its parent (capped at ten)', () => {
   // measured 2026-12-07 (913 quests): 520 trees' lists moved (1,862 rows); 37 trees ran deeper than the old cap of six
   // (429 rows), 11 run deeper than ten (144 rows sit level at the tenth; Coldain Ring Quests 20, Qeynos Badge Quests 19)
