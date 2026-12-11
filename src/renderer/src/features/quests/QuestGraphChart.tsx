@@ -7,9 +7,13 @@
 // quest in the chain"); a quest two final steps lead to is one box with an edge from each. The name
 // shows the quest's first reward's item card on hover (owner, relayed 2026-12-02: "Hovering over these
 // should maybe show the item?"); the box keeps the "Open <quest>" words hover around it.
+// The empty background pans the graph by dragging, both ways, like grabbing a map (owner, 2026-12-10;
+// lib/useDragScroll.ts): sideways the pane, up and down the page; the boxes are stops (DRAG_SCROLL_STOP).
 
 import { type JSX, type RefObject, memo, useEffect, useMemo, useRef } from 'react'
 import { Box } from '@mui/material'
+import { DRAG_SCROLL_STOP, DRAG_SCROLL_SX } from '../../lib/dragScroll'
+import { useDragScroll } from '../../lib/useDragScroll'
 import type { QuestGraph, QuestNodeState } from '@shared/quests/questGraphTypes'
 import { layoutQuestGraph, type QuestLayout, type QuestLayoutEdge, type QuestLayoutUsed } from '@shared/quests/questLayout'
 import type { QuestNextLink } from '@shared/quests/questNextChain'
@@ -70,6 +74,7 @@ function UsedByBox({ u, name, reward, colors: c, onOpen }: { u: QuestLayoutUsed;
   const line = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
   return (
     <Box
+      {...DRAG_SCROLL_STOP}
       data-testid="quest-used-by"
       data-page={u.page}
       // the "Open <quest>" words hover answers on the box; the name itself shows the reward's item card
@@ -145,6 +150,7 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
   const lay = useMemo(() => layoutQuestGraph(graph, { availWidth: width > 0 ? width - 2 : 1000, grouped, next }), [graph, width, grouped, next])
   const order = useMemo(() => questTabOrder(lay), [lay])
   const pane = useRef<HTMLDivElement>(null)
+  const pan = useDragScroll(pane)
   const panel = useQuestPanelView()
   const marks = useGraphMarks(graph)
   const markColors = useQuestMarkColors()
@@ -154,7 +160,7 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
   // with the panel open on the right, room so the last column can scroll clear of it (its width as dragged)
   const room = panel.open && panel.room > 0 && lay.width > width - panel.room ? panel.room : 0
   return (
-    <Box ref={pane} data-testid="quest-graph" sx={{ overflowX: 'auto', overflowY: 'hidden', border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: c.ground }}>
+    <Box ref={pane} data-testid="quest-graph" onPointerDown={pan.onPointerDown} sx={{ ...DRAG_SCROLL_SX, overflowX: 'auto', overflowY: 'hidden', border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: c.ground }}>
       <Box sx={{ position: 'relative', width: lay.width + room, height: lay.height }}>
         <QuestGraphBubbles bubbles={lay.bubbles} width={lay.width} height={lay.height} colors={c} />
         <Edges edges={lay.edges} graph={graph} colors={c} width={lay.width} height={lay.height} />
