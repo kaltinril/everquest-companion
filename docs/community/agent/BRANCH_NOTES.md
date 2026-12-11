@@ -154,6 +154,26 @@ where one exists.
     Fishing Pole is out of era by the era join.
   - Not done: the plus-state does not scale it (no page states how a tier moves one); the compare
     card and `benefitMismatch` do not read it; no toolbar control; not looked at in the running app.
+- **Gear table headers and column shape** (owner, 2026-12-10; `gear/gearHeaders.ts`, tests in
+  `tests/gearHeaders.test.mts`; asks in `requirements/gear-tab-improvements.md`).
+  - Words: `headerLabel(id)` is the header text only (FR CR MR DR PR VR, Wish, Own, ATK), with
+    `headerFullName` as the hover title. `columnLabel` is unchanged and still feeds the Columns
+    picker's stat list, the search tokens and the Void motes tab. Keys and stored widths unchanged.
+  - Floor: `headerMinPx(id)` = estimated label width (`headerTextPx`, generous per-glyph em widths at
+    14px, not measured) + `SORT_ARROW_PX` 20 + 2 x `HEADER_PAD_PX` 6. Every PIXEL width goes through
+    it: `statedColumnPx` (stored or default px, header and table sum), `dragColumnPx`, `fitColumnPx`.
+    The automatic PERCENT layout (nothing stored, few columns) is not floored: forcing it would make
+    the default table scroll sideways, which `gearColumnSteps.stepReset` forbids.
+  - Headers are centred; only the sorted column draws its arrow (`hideSortIcon`), in flow, so an
+    unsorted label is exactly centred. The header DOM measure in a fit is the text alone (the arrow
+    is an SVG, which `contentWidth` does not count); the floor pays for the arrow.
+  - Hide: `HIDEABLE_COLUMNS` (wish, owned, source, slot, classes) stored as the HIDDEN list at
+    `eq.gear.hiddenCols` (`sanitizeHiddenColumns`), so a new identity column is drawn by default.
+    `gearColumnIds(..., hidden)` is the roster the header renders from (GearHead takes `ids`), the
+    body's `IdentityCells` follows it, and `sortWithin(..., hidden)` drops a sort on a hidden column.
+    The Columns chip's count is still the stat columns; its menu has the identity group on top.
+  - Fit columns (count-line chip, `gear-fit-columns`): `fitTableWidths(table)` = the double-click's
+    fit over every drawn `th[data-col]`, and the stored map is REPLACED by the answer.
 - **Best in slot tab** (Malkil and the owner, 2026-11-24; merged 2026-11-24, R1 fixes on `bis-r1`; plan `plans/2026-11-24-bis-sheet.md` "Version 2 design", asks `requirements/bis-sheet.md`).
   - Files: `shared/planner/tierChips.ts` (chips, lanes, step, board text `bis2:`), `tierWeights.ts`
     (conversions, derived chips, units, budgets, score), `tierDefaults.ts` (class-guide defaults),
