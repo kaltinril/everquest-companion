@@ -115,6 +115,10 @@ export function useKnowledgeChips(name: string, isPosky: boolean): ChipSpec[] {
   const flags = m ? badgeFlags(m, isPosky, isEpic) : { showQuest: false, showTradeskill: false }
   const out: ChipSpec[] = []
   if (!showsAny(m, isEpic, flags)) return out
+  // FIRST: the tradeskill chip is a link, so it must never fold into the "+N" overflow.
+  if (flags.showTradeskill && m) {
+    out.push({ key: 'tradeskill', label: 'tradeskill', node: <TradeskillChip name={name} tradeskill={m.tradeskills[0]} /> })
+  }
   if (m?.lore) {
     out.push({ key: 'lore', label: 'LORE', node: <Chip size="small" color="warning" variant="outlined" label="LORE" sx={BADGE_SX} /> })
   }
@@ -136,9 +140,6 @@ export function useKnowledgeChips(name: string, isPosky: boolean): ChipSpec[] {
   }
   if (flags.showQuest) {
     out.push({ key: 'quest', label: 'quest', node: <Chip size="small" color="secondary" variant="outlined" label="quest" sx={BADGE_SX} /> })
-  }
-  if (flags.showTradeskill && m) {
-    out.push({ key: 'tradeskill', label: 'tradeskill', node: <TradeskillChip name={name} tradeskill={m.tradeskills[0]} /> })
   }
   const later = laterEraOf(m?.eras)
   if (later !== undefined) out.push({ key: 'era', label: ERA_LABEL[later], node: <EraChip eras={m?.eras} /> })

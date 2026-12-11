@@ -1,12 +1,11 @@
 // gear/GearFilterBar.tsx — the Gear tab's two toolbar rows.
 //
-// (Since 2026-12-11 both rows WRAP: at a narrow window the controls were cut off at the right edge,
-// and the pickers now hold one line each, so wrapping adds a row only when it must.)
-// TWO ROWS, EACH `nowrap`, AND THAT IS THE flexWrap LAW rather than a layout preference: wrapping
-// converts content overflow into HEIGHT, so a bar that wraps turns a toolbar into a growing block
-// and pushes the table it filters off the bottom of the pane. Two DELIBERATE rows is not wrapping
-// — it is a stated shape, and the first holds controls that never shrink beside exactly one thing
-// that may (the search box).
+// TWO ROWS, WHICH WRAP ONLY WHEN THE WINDOW FORCES THEM TO. Each row is a stated shape (the first
+// holds controls that never shrink beside exactly one thing that may, the search box), and since
+// 2026-12-11 both rows may wrap instead of being cut off at the right edge of a narrow window. That
+// is safe where the old `nowrap` law was written against a growing toolbar: the multi-select
+// pickers now hold one line each (`ChipMultiSelect` caps its chips at "+N"), so a wrap adds a row
+// only when the controls truly do not fit, and the table below keeps its room otherwise.
 //
 // THE SPLIT IS BY QUESTION, not by fit. The first row asks WHICH ITEMS — name, slots, weapon type,
 // classes, effect kind, era, owned. The second asks WHAT THEY READ, and since JOS-302 that is one

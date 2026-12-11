@@ -507,7 +507,7 @@ export function gearCellTitle(row: GearRow, key: GearSortKey): string | undefine
 }
 
 /** The least the Item column may be drawn at, in px, so a name never collapses to "Juggerna..." (owner UI review, 2026-12-11). */
-export const ITEM_MIN_PX = 220
+export const ITEM_MIN_PX = 160
 
 /** The widest floor the item minimum may ask of a table: past it the pane just scrolls. */
 const ITEM_FLOOR_CEILING_PX = 1500
@@ -525,28 +525,19 @@ export function percentItemFloorPx(statedPercent: number): number {
   return Math.min(ITEM_FLOOR_CEILING_PX, Math.ceil(ITEM_MIN_PX / share))
 }
 
-/** The percentage `layout` states for one drawn column id (0 for an id it states none for). */
-export function statedPercentOf(layout: GearTableLayout, id: string, columnKeys: readonly string[]): number {
-  switch (id) {
-    case 'name':
-      return 0
-    case 'wish':
-      return parseFloat(layout.wish)
-    case 'owned':
-      return parseFloat(layout.owned)
-    case 'source':
-      return parseFloat(layout.source)
-    case 'slot':
-      return parseFloat(layout.slot)
-    case 'classes':
-      return parseFloat(layout.classes)
-    case 'zone':
-      return parseFloat(layout.zone)
-    case 'zoneLevel':
-      return parseFloat(layout.zoneLevel)
-    case 'mob':
-      return parseFloat(layout.mob)
-    default:
-      return columnKeys.includes(id) ? parseFloat(numericColumnWidth(layout, id)) : 0
-  }
+/** The columns the automatic layout states by name; every other id is a numeric column. */
+export type NamedWidth = 'name' | 'wish' | 'owned' | 'source' | 'slot' | 'classes' | 'zone' | 'zoneLevel' | 'mob'
+const NAMED_WIDTHS: ReadonlySet<string> = new Set<NamedWidth>(['name', 'wish', 'owned', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
+export function isNamedWidth(id: string): id is NamedWidth {
+  return NAMED_WIDTHS.has(id)
+}
+
+/** The width the automatic layout states for a column: its named share, or a numeric column's. */
+export function autoWidth(layout: GearTableLayout, id: string): string | undefined {
+  return isNamedWidth(id) ? layout[id] : numericColumnWidth(layout, id)
+}
+
+/** The percentage the automatic layout states for one drawn column id (0 for the item, which states none). */
+export function statedPercentOf(layout: GearTableLayout, id: string): number {
+  return parseFloat(autoWidth(layout, id) ?? '0') || 0
 }

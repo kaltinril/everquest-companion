@@ -13,7 +13,7 @@ import type { InventoryRow } from '../inventory/reconcile'
 import { isQuestItem } from './lootItemData'
 import { useHeldWhere } from '../inventory/useHeldWhere'
 import { withWhere } from '@shared/outputs/heldWhere'
-import { splitTags } from '../../components/chipTags'
+import { moreLabel, splitTags } from '../../components/chipTags'
 import { useKnowledgeChips, type ChipSpec } from './KnowledgeBadge'
 import type { GroupRow } from './lootGrouping'
 
@@ -92,6 +92,7 @@ function ItemChips({ name, isPosky, disposition }: { name: string; isPosky: bool
           variant="outlined"
           label={`+${String(hidden)}`}
           title={all.slice(shown).map((c) => c.label).join(', ')}
+          aria-label={moreLabel(hidden, all.slice(shown).map((c) => c.label))}
           data-testid="loot-chip-more"
           sx={{ height: 18, fontSize: 10, flexShrink: 0 }}
         />

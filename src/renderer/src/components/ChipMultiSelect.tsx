@@ -14,7 +14,7 @@
 
 import type { JSX } from 'react'
 import { Autocomplete, Chip, TextField } from '@mui/material'
-import { pickerPlaceholder, splitTags } from './chipTags'
+import { moreLabel, pickerPlaceholder, splitTags } from './chipTags'
 
 export interface ChipMultiSelectProps<T extends string> {
   options: readonly T[]
@@ -81,6 +81,7 @@ export function ChipMultiSelect<T extends string>({
                 variant="outlined"
                 label={`+${hidden}`}
                 title={picked.slice(shown).map(text).join(', ')}
+                aria-label={moreLabel(hidden, picked.slice(shown).map(text))}
                 sx={{ flexShrink: 0 }}
               />
             )}

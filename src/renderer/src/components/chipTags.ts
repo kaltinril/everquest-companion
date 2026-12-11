@@ -20,3 +20,8 @@ export function splitTags(count: number, limit: number = CHIP_TAG_LIMIT): TagSpl
 export function pickerPlaceholder(count: number, placeholder: string | undefined): string | undefined {
   return count > 0 ? undefined : placeholder
 }
+
+/** The accessible name of a "+N" chip: how many are folded away and which ones. */
+export function moreLabel(hidden: number, labels: readonly string[]): string {
+  return `${String(hidden)} more: ${labels.join(', ')}`
+}

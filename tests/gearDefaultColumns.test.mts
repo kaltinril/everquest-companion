@@ -24,7 +24,20 @@ test('percentItemFloorPx: the item column keeps at least ITEM_MIN_PX of the tabl
 
 test('statedPercentOf reads the layout percentages and nothing for the item', () => {
   const layout = gearTableLayout(4, false, true)
-  assert.equal(statedPercentOf(layout, 'name', []), 0)
-  assert.equal(statedPercentOf(layout, 'wish', []), parseFloat(layout.wish))
-  assert.equal(statedPercentOf(layout, 'AC', ['AC']), parseFloat(layout.numeric))
+  assert.equal(statedPercentOf(layout, 'name'), 0)
+  assert.equal(statedPercentOf(layout, 'wish'), parseFloat(layout.wish))
+  assert.equal(statedPercentOf(layout, 'AC'), parseFloat(layout.numeric))
+})
+
+test('the stored form round-trips: setHidden writes the list as is (explicit [] = show all), an absent key = defaults', () => {
+  // useGearPrefs.setHidden does writeJson(HIDDEN_KEY, next) and reads back through hiddenColumnsOrDefault(JSON.parse(raw)).
+  const stored = JSON.parse(JSON.stringify([])) as unknown
+  assert.deepEqual(hiddenColumnsOrDefault(stored), [])
+  assert.deepEqual(hiddenColumnsOrDefault(JSON.parse(JSON.stringify(['source'])) as unknown), ['source'])
+  assert.deepEqual(hiddenColumnsOrDefault(undefined), [...DEFAULT_HIDDEN_COLUMNS])
+})
+
+import { moreLabel } from '../src/renderer/src/components/chipTags'
+test('moreLabel names the count and the folded items', () => {
+  assert.equal(moreLabel(2, ['a', 'b']), '2 more: a, b')
 })

@@ -188,7 +188,8 @@ export function LootSourceToggle({
   setSource: (v: LootSource) => void
 }): JSX.Element | null {
   // Dev builds only: a player has no use for an App/Engine switch (`DEV_TOOLS` folds to false in a build).
-  if (!DEV_TOOLS) return null
+  // (the e2e runs a production build and drives this control, so the e2e flag keeps it too)
+  if (!DEV_TOOLS && !window.eq.isE2E) return null
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>

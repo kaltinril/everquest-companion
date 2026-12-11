@@ -518,10 +518,9 @@ export default function GearTable({
   const pixel = widths !== null || layout.mode === 'pixel'
   // In percent mode the Item column takes what the stated percentages leave; it gets a floor so a
   // crowded pane scrolls sideways instead of squeezing the name to "Juggerna..." (ITEM_MIN_PX).
-  const columnKeys = useMemo(() => columns.map((c) => c.key as string), [columns])
   const minWidth = pixel
     ? allIds.reduce((a, id) => a + statedColumnPx(id, widths), 0)
-    : percentItemFloorPx(allIds.reduce((a, id) => a + statedPercentOf(layout, id, columnKeys), 0))
+    : percentItemFloorPx(allIds.reduce((a, id) => a + statedPercentOf(layout, id), 0))
   // ONE object for the row's callbacks, memoized on the callbacks themselves: `GearLine` is
   // `memo`'d and a fresh literal per render would defeat it on every keystroke. It held two until
   // JOS-325 retired the `+`, and holds two again since JOS-335 — which is exactly why it stayed an
