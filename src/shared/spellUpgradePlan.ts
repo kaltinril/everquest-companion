@@ -63,7 +63,7 @@
 
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
-import { spellLineKey } from './spellLines'
+import { observedRankRow } from './spellRanks'
 import type { ObservedSpellRanksSnap } from './spellRanks'
 import { clampSpellRank, normalizeSpellRank } from './spellScale'
 import { spellMaxRankNow } from './eraScope'
@@ -140,7 +140,7 @@ function valueOf(reading: SpellTierReading): { value: number; measure: 'damage' 
 /** The rank the log has watched this character hold for a spell's LINE, or 0. */
 export function heldRank(observed: ObservedSpellRanksSnap | null, name: string): number {
   if (observed === null) return 0
-  return normalizeSpellRank(observed[spellLineKey(name)]?.rank)
+  return normalizeSpellRank(observedRankRow(observed, name)?.rank)
 }
 
 /**
@@ -168,7 +168,7 @@ export function buildUpgradePlan(
     const rank = heldRank(observed, spell.name)
     // Presence in the observed map is what makes a line "held" - not a positive rank, since the log
     // watching you cast the base of a line is still evidence you own it.
-    if (observed?.[spellLineKey(spell.name)] === undefined) continue
+    if (observedRankRow(observed, spell.name) === undefined) continue
     if (!castByAny(spell, classes)) {
       otherClassCount++
       continue
