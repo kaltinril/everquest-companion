@@ -104,11 +104,12 @@ test('bold steps are steps: the Wizard epic (every step bold) and The Lost Map (
 
 test('every class epic: its checklist section, the group headings and the rows it shows', () => {
   // [page id, checklist section titles, headings in them, rows]; measured 2026-12-08 on the committed cache (Cleric 23 and
-  // Ranger 66 rows since the 2026-12-10 delta: the wiki edited both checklists)
+  // Ranger 66 rows since the 2026-12-10 delta: the wiki edited both checklists; Druid 55 since the second
+  // 2026-12-10 delta: the wiki commented out the Venril Sathir and Dolgin Codslayer rows, 5 of them)
   const EPICS: [string, number, string, number, number][] = [
     ['Bard', 15165, 'Checklist', 8, 31],
     ['Cleric', 15166, 'Checklist', 4, 23],
-    ['Druid', 15164, 'Checklist', 6, 60],
+    ['Druid', 15164, 'Checklist', 6, 55],
     ['Enchanter', 15167, 'Checklist', 6, 46],
     ['Magician', 15194, 'Checklist', 10, 36],
     ['Monk', 15741, 'Short Walkthrough/Checklist', 9, 26],

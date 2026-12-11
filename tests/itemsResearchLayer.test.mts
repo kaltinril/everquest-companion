@@ -208,8 +208,13 @@ function instrumentLines(e: ItemDbEntry): string[] {
   const stats = e.stats
   if (!stats) return []
   const flags = [...stats.flags, ...stats.extras].filter((l) => INSTRUMENT_LINE.test(l))
-  const focus = stats.effects.filter((x) => x.kind === 'focus' && INSTRUMENT_LINE.test(x.name))
-  return [...flags, ...focus.map((x) => x.name)]
+  // One `|focus_effect` may name two foci (Drolvarg Warcaller, 2026-12-10 delta: `Exaltation and
+  // Brass Resonance 15`): each part is read on its own, and only the instrument part claims a family.
+  const focus = stats.effects
+    .filter((x) => x.kind === 'focus')
+    .flatMap((x) => x.name.split(/\s+and\s+/i))
+    .filter((name) => INSTRUMENT_LINE.test(name))
+  return [...flags, ...focus]
 }
 
 /** The family table the corpus states — the set the layer's `instrument` must equal. */
