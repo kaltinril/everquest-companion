@@ -20,6 +20,9 @@ import { WEAPON_CATEGORY_MEMBERS, weaponTypeOf } from './weaponType'
 import { isShieldLike } from './shield'
 import type { SkillMod } from './skillMod'
 import { skillModCredit, skillModEstimateNote, type SkillModStandIn } from './skillModWorth'
+// A cycle (tierWeights reads `gearHandedness` / `isRangedWeapon` here): both sides are called only
+// inside functions, never while either module evaluates.
+import { RATIO_CHIP_OF, ratioCounts, weaponKindOf } from './tierWeights'
 
 // =================================================================================================
 // ROLE WEIGHTS — two layers: what the FOCUS values, and what the CLASS can even use
@@ -549,6 +552,8 @@ export interface RoleContext {
   slot?: EquipSlot
   /** the row's skill mods (`GearRow.skillMods`), priced as an ESTIMATE by `skillModWorth.ts`; absent prices nothing */
   skillMods?: readonly SkillMod[]
+  /** the row's weapon skill (`GearRow.skill`): with `slot`, says whether the ratio swings there (`slotRatio`); absent keeps the slot-only reading */
+  skill?: string
 }
 
 /**
@@ -576,9 +581,20 @@ export function skillModEstimate(mods: readonly SkillMod[] | undefined, role: Ge
  */
 const WEAPON_SLOTS: ReadonlySet<EquipSlot> = new Set<EquipSlot>(['PRIMARY', 'SECONDARY', 'RANGE'])
 
-/** The ratio the focus reads in `ctx.slot` — none outside the hands and the range slot. */
-function slotRatio(stats: GearStats, slot: EquipSlot | undefined): number | undefined {
-  return slot === undefined || WEAPON_SLOTS.has(slot) ? gearEffectiveRatio(stats) : undefined
+/**
+ * The ratio the focus reads in `at.slot` — none outside the hands and the range slot, and inside them
+ * THE BEST IN SLOT SHEET'S LAW (hunt 2026-12-11; BRANCH_NOTES "Kept laws"): a weapon of a known kind
+ * counts where `tierWeights.ratioCounts` says it swings — a bow in RANGE only, a melee weapon in the
+ * hands only, a one-hander in SECONDARY only for a dual-wield class (or no class picked), a two-hander
+ * never there. Chill Dagger states RANGE and SECONDARY, and was advised into a cleric's Range on its
+ * melee ratio. A row whose skill names no weapon kind keeps the slot-only reading.
+ */
+function slotRatio(stats: GearStats, at: RoleAt, classes: readonly ClassAbbr[] | undefined): number | undefined {
+  const { slot } = at
+  if (slot !== undefined && !WEAPON_SLOTS.has(slot)) return undefined
+  const kind = weaponKindOf(at.skill)
+  if (kind !== null && !ratioCounts(RATIO_CHIP_OF[kind], slot, classes)) return undefined
+  return gearEffectiveRatio(stats)
 }
 
 /**
@@ -616,7 +632,7 @@ export function roleValue(stats: GearStats, role: GearRole, ctx: RoleContext = {
 }
 
 /** What a score reads per item beside the focus: the slot it would be worn in, the haste still owned outside it. */
-export type RoleAt = Pick<RoleContext, 'slot' | 'ownedHaste' | 'skillMods'>
+export type RoleAt = Pick<RoleContext, 'slot' | 'ownedHaste' | 'skillMods' | 'skill'>
 
 /**
  * `roleValue` with the focus and the class gate resolved ONCE (whole-app review 2026-11-06: the
@@ -634,17 +650,19 @@ interface Scorer {
   weights: RoleWeights
   gate: LiveGate
   keys: readonly GearStatKey[]
+  /** the picked classes, for the off hand's dual-wield rule (`slotRatio`) */
+  classes: readonly ClassAbbr[] | undefined
 }
 
 function scorerOf(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability'>): Scorer {
   const weights = focusWeights(role, ctx.survivability)
   const keys = (Object.keys(weights.stats) as GearStatKey[]).filter((key) => key !== 'HASTE')
-  return { role, weights, gate: liveGate(ctx.classes ?? []), keys }
+  return { role, weights, gate: liveGate(ctx.classes ?? []), keys, classes: ctx.classes }
 }
 
 function valueOf(stats: GearStats, scorer: Scorer, at: RoleAt): number {
   const { role, weights, gate, keys } = scorer
-  const ratio = slotRatio(stats, at.slot)
+  const ratio = slotRatio(stats, at, scorer.classes)
   // HASTE PRICES AT NOTHING ON A WEAPON ROW (fork ruling, kaltinril 2026-09-05: *"i'd obviously
   // put a haste belt or cape on when i get the fangol"*). Worn haste does not stack, the same
   // percentage lives on belts, capes and gloves, so it is a property of the LOADOUT and not of the

@@ -81,7 +81,7 @@ export function conversionsFor(classes: readonly ClassAbbr[], level: number): Co
 
 export type WeaponKind = '1h' | '2h' | 'ranged'
 
-const RATIO_CHIP_OF: Readonly<Record<WeaponKind, RatioChip>> = { '1h': 'RATIO_1H', '2h': 'RATIO_2H', ranged: 'RATIO_RANGED' }
+export const RATIO_CHIP_OF: Readonly<Record<WeaponKind, RatioChip>> = { '1h': 'RATIO_1H', '2h': 'RATIO_2H', ranged: 'RATIO_RANGED' }
 
 /** A bow or thrown weapon first (its skill is no hand), then the hand by the folded skill. */
 export function weaponKindOf(skill: string | undefined): WeaponKind | null {

@@ -85,6 +85,7 @@ import { MOB_CATALOG } from '../mobs/mobSearch'
 import type { PlanReach } from '../gear/areaMemory'
 import type { GearOwnershipMap } from '../gear/gearOwnership'
 import { useWishlist } from '../wishlist/useWishlist'
+import { useDeity } from '../character/useDeity'
 import { wishFromGear } from '../wishlist/wishSearch'
 import { ownedKeysOf, ownedSide, ownedUpgrades, type OwnedKeys, type OwnedUpgrade } from './planOwned'
 
@@ -260,8 +261,8 @@ function keptPool(scope: PlanScope, corpora: PlanCorpora): PlanCandidate[] {
     slot = { last: null }
     POOLS.set(corpora, slot)
   }
-  const { classes, role, eraOnly, survivability } = scope
-  return kept(slot, [classes.join(' '), role, eraOnly, survivability], () => candidatePool(scope, corpora))
+  const { classes, role, eraOnly, survivability, deity } = scope
+  return kept(slot, [classes.join(' '), role, eraOnly, survivability, deity ?? null], () => candidatePool(scope, corpora))
 }
 
 /**
@@ -332,12 +333,14 @@ export function useOwnedUpgrades(
   picks: Pick<PlanPicks, 'role' | 'classes' | 'survivability'>
 ): OwnedUpgrade[] {
   const { role, classes, survivability } = picks
+  // The deity gates what may be advised (`wearable`, the Exaltations screen's rule); null until `/outputfile achievements` states it.
+  const deity = useDeity()
   const keys = useMemo(() => ownedKeysOf(ownership), [ownership])
   const byKey = useMemo(() => new Map(rows.map((row) => [row.key, row])), [rows])
   return useMemo(() => {
-    const scope = { role, classes, survivability }
+    const scope = { role, classes, survivability, deity }
     return ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope)
-  }, [keys, byKey, role, classes, survivability])
+  }, [keys, byKey, role, classes, survivability, deity])
 }
 
 /**
@@ -358,6 +361,8 @@ export function usePlanRoute(
   list: WishList
 ): PlanBracket[] {
   const { classes, role, reach, eraOnly, survivability } = picks
+  // The pool's deity gate (`wearable`); null (unknown) gates nothing.
+  const deity = useDeity()
   const entries = list.entries
   // A wish to WEAR is the statement rule 9 honours. A donor wish wants the item for an effect to
   // melt into an exaltation (owner report, 2026-10-03: Drakescale Belt, wished for Extended
@@ -368,13 +373,13 @@ export function usePlanRoute(
     return keys
   }, [entries])
   const pool = useMemo(
-    () => keptPool({ classes, role, eraOnly, survivability }, corpora),
-    [classes, role, eraOnly, survivability, corpora]
+    () => keptPool({ classes, role, eraOnly, survivability, deity }, corpora),
+    [classes, role, eraOnly, survivability, deity, corpora]
   )
   return useMemo(() => {
     if (level === null) return []
-    return routeFromPool({ level, classes, role, reach, eraOnly, survivability }, corpora, pool, wished)
-  }, [level, classes, role, reach, eraOnly, survivability, corpora, pool, wished])
+    return routeFromPool({ level, classes, role, reach, eraOnly, survivability, deity }, corpora, pool, wished)
+  }, [level, classes, role, reach, eraOnly, survivability, deity, corpora, pool, wished])
 }
 
 /**

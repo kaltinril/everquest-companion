@@ -208,7 +208,7 @@ function barsOf(
   const ctx = { classes: scope.classes, survivability: scope.survivability }
   for (const { row, copies } of rows) {
     for (const slot of row.slots) {
-      const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(haste, slot), skillMods: row.skillMods })
+      const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(haste, slot), skillMods: row.skillMods, skill: row.skill })
       const kept = [...(tops.get(slot) ?? []), ...Array<number>(Math.min(copies, 2)).fill(score)]
       tops.set(slot, kept.sort((a, b) => b - a).slice(0, 2))
     }
@@ -263,10 +263,11 @@ function upgradeOf(keys: OwnedKeys, key: string, name: string, slot: EquipSlot):
  * 1H focus may give about the main hand, exactly as the route may not suggest one). A slot with NO
  * bar is a gap and the held item fills it. Sorted best first.
  *
- * AND THROUGH THE SAME CLASS GATE (fork report, kaltinril 2026-09-27: a WAR/MNK/SHM trio was told
+ * AND THROUGH THE SAME CLASS AND DEITY GATE (fork report, kaltinril 2026-09-27: a WAR/MNK/SHM trio was told
  * to equip Windstriker, RNG only, and a PAL and an SHD shield). What sits in the bank is not what
  * the trio can wear, and the route's own `wearable` is the question, asked the route's way: a row
- * that states no classes, or a trio nobody stated, gates nothing.
+ * that states no classes, or a trio nobody stated, gates nothing. The deity too (hunt 2026-12-11): a
+ * banked item stating `Dieties:` the character does not follow is not advised; an unknown deity passes.
  *
  * A DONOR HELD ONLY AS A MELTED EXALTATION IS NOT ADVISED (hunt 2026-12-11): it is held, so the route
  * does not send you to farm it, but there is no copy to put on (`OwnedKeys.meltedOnly`).
@@ -285,11 +286,11 @@ export function ownedUpgrades(
   keys: OwnedKeys,
   byKey: ReadonlyMap<string, GearRow>,
   side: OwnedSide,
-  scope: Pick<PlanScope, 'role' | 'classes' | 'survivability'>
+  scope: Pick<PlanScope, 'role' | 'classes' | 'survivability' | 'deity'>
 ): OwnedUpgrade[] {
   const out: { up: OwnedUpgrade; score: number }[] = []
   for (const key of keys.held) {
-    const found = advisableRow(keys, key, byKey, scope.classes)
+    const found = advisableRow(keys, key, byKey, scope)
     if (found === undefined) continue
     const slots = found.spare ? found.row.slots.filter(isPaired) : found.row.slots
     const best = bestClearedSlot(found.row, slots, side, scope)
@@ -305,18 +306,18 @@ function advisableRow(
   keys: OwnedKeys,
   key: string,
   byKey: ReadonlyMap<string, GearRow>,
-  classes: PlanScope['classes']
+  who: Pick<PlanScope, 'classes' | 'deity'>
 ): { row: GearRow; spare: boolean } | undefined {
   const spare = keys.worn.has(key) && (keys.spare?.get(key) ?? 0) > 0
   if ((keys.worn.has(key) && !spare) || keys.wornAny.has(key) || keys.meltedOnly?.has(key) === true) return undefined
   const row = byKey.get(key)
-  if (row === undefined || !heldWearable(row, classes) || (spare && isLoreRow(row))) return undefined
+  if (row === undefined || !heldWearable(row, who) || (spare && isLoreRow(row))) return undefined
   return { row, spare }
 }
 
-/** The route's class gate, and never a Temporary or a Class: NONE row (but an unobtainable one, held, is owned). */
-function heldWearable(row: GearRow, classes: PlanScope['classes']): boolean {
-  return wearable(row, classes) && !isTemporary(row) && row.noClass !== true
+/** The route's class and deity gate, and never a Temporary or a Class: NONE row (but an unobtainable one, held, is owned). */
+function heldWearable(row: GearRow, who: Pick<PlanScope, 'classes' | 'deity'>): boolean {
+  return wearable(row, who.classes, who.deity) && !isTemporary(row) && row.noClass !== true
 }
 
 /** The slot a held row clears by the most, through the weapon-slot policy; undefined when it clears none. */
@@ -331,7 +332,7 @@ function bestClearedSlot(
   let best: { slot: EquipSlot; score: number } | undefined
   for (const slot of slots) {
     if (!policyAdmits(policy, slot, row)) continue
-    const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods })
+    const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods, skill: row.skill })
     const bar = side.bars.get(slot)
     if (bar !== undefined && score <= bar) continue
     if (best === undefined || score > best.score) best = { slot, score }
