@@ -20,11 +20,6 @@ type Section = 'stats' | 'guide'
 
 let lastSection: Section = 'stats'
 
-/** The next Leveling open lands on Guide (Maps' "Moved to Leveling > Guide" link, owner 2026-11-28). */
-export function openGuideNext(): void {
-  lastSection = 'guide'
-}
-
 export interface LevelingTabsProps extends LevelingViewProps {
   /** Maps > Where to level (the "Where to level" tab is a link there, not a section) */
   onOpenWhereToLevel?: () => void

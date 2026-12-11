@@ -126,8 +126,8 @@ test('NO VIEW TELLS THE LINE ITS MODULE IS SERVED WITHOUT ASKING: `served` is ne
 test('Buffs: "No active buffs." is inside the line, and served is the RAW snapshot', () => {
   const src = source('features/buffs/BuffsView.tsx')
   assert.match(src, /const served = useModule<BuffsSnap>\('buffs'\)\n/)
-  assert.match(src, /<LogReadInline module="buffs" served=\{served !== null\}>[\s\S]{0,160}No active buffs\.[\s\S]{0,80}<\/LogReadInline>/)
-  assert.equal(count(src, 'No active buffs.'), 1)
+  assert.match(src, /<LogReadInline module="buffs" served=\{served !== null\}>[\s\S]{0,160}\{noBuffsText\([\s\S]{0,160}<\/LogReadInline>/)
+  assert.equal(count(src, "noBuffsText("), 1)
 })
 
 test('Leveling: the "No level-ups" text is inside the line, and served is the RAW snapshot', () => {

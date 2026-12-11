@@ -78,11 +78,11 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
     <>
       <LevelRankSliders level={level} rank={rank} cap={cap} onLevel={setLevel} onRank={setRank} />
       <Box sx={{ overflowX: 'auto' }}>
-        <Table size="small" data-testid="pets-facts">
+        <Table size="small" data-testid="pets-facts" sx={{ '& .MuiTableCell-root': { px: 0.75 } }}>
           <TableHead>
             <TableRow>
-              {head('pet', 'Pet')}{head('pair', 'Classes')}{head('spell', 'Spell at this level')}{head('own', 'Your rank')}{head('at', 'Cast at', true)}{head('level', 'Pet level', true)}
-              {head('dmg', 'Damage', true)}{head('delay', 'Delay', true)}{head('dw', 'Dual wield', true)}{head('duals', 'Dual wields yet')}{head('cleave', 'Cleave', true)}
+              {head('pet', 'Pet')}{head('pair', 'Classes')}{head('spell', 'Spell')}{head('own', 'Your rank')}{head('at', 'Cast at', true)}{head('level', 'Pet lvl', true)}
+              {head('dmg', 'Damage', true)}{head('delay', 'Delay', true)}{head('dw', 'Dual wield', true)}{head('duals', 'Duals yet')}{head('cleave', 'Cleave', true)}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -109,7 +109,7 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
                 </Tooltip>
                 <TableCell align="right">{r.tier.delay === null ? 'unknown' : `${(r.tier.delay / 10).toFixed(1)} s`}</TableCell>
                 <DwCell r={r} measured={d.measuredDw} />
-                <TableCell>{r.dualsYet === 'unknown' ? 'unknown' : r.dualsYet === 'yes' ? 'yes' : `no (from pet level ${String(r.family.dualWieldFrom)})`}</TableCell>
+                <TableCell>{r.dualsYet === 'unknown' ? 'unknown' : r.dualsYet === 'yes' ? 'yes' : `no (from lvl ${String(r.family.dualWieldFrom)})`}</TableCell>
                 <Tooltip title="Cleave hits at the target per main-hand swing, measured for this kind of pet">
                   <TableCell align="right">{r.petLevel < 5 ? 'none yet' : r.cleave.toFixed(2)}</TableCell>
                 </Tooltip>

@@ -93,7 +93,7 @@ function useParkedPlan(): void {
 function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean; items: boolean; portLegs: boolean; voidlings: boolean } }): JSX.Element {
   return (
     <>
-      <Typography variant="caption" data-world-ui sx={{ position: 'absolute', left: 10, bottom: 8, px: 1, py: 0.25, borderRadius: 1, bgcolor: theme.light ? 'rgba(247,240,224,.85)' : 'rgba(15,17,21,.75)', color: theme.light ? '#4a3b26' : 'text.secondary' }}>
+      <Typography variant="caption" data-world-ui sx={{ position: 'absolute', left: 10, right: 56, bottom: 8, px: 1, py: 0.25, width: 'fit-content', maxWidth: 'calc(100% - 66px)', borderRadius: 1, bgcolor: theme.light ? 'rgba(247,240,224,.85)' : 'rgba(15,17,21,.75)', color: theme.light ? '#4a3b26' : 'text.secondary' }}>
         Approximate map, not to scale · dashed: dock or portal{legend.ports ? ' · D: druid port, W: wizard port' : ''}
         {legend.items ? ' · C: clickable item, P: potion or other used-up item, gold ring: you have it' : ''}
         {legend.portLegs ? ' · dotted with a mark: the route takes a port' : ''}

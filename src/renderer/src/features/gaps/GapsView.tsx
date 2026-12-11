@@ -165,6 +165,7 @@ function DomainToggle({
         if (next !== null) onPick(next)
       }}
       data-testid="gaps-domain"
+      sx={{ flexWrap: 'wrap', maxWidth: '100%' }}
     >
       {GAP_DOMAINS.map((d) => (
         <ToggleButton key={d} value={d} sx={{ textTransform: 'none', px: 1.5 }}>

@@ -222,3 +222,9 @@ export function quickWins(
   wins.sort((a, b) => a.repeats - b.repeats || a.gap - b.gap || a.row.name.localeCompare(b.row.name))
   return wins.slice(0, opts.max)
 }
+
+/** A race card's "needs N of M factions" line; a race whose data lists no faction says so, not "0 of 0" (UI review 2026-12-11). */
+export function needsCaption(missing: number, total: number): string {
+  if (total === 0) return 'no factions listed yet'
+  return `needs ${String(missing)} of ${String(total)} factions`
+}

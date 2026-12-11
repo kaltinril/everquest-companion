@@ -26,21 +26,18 @@
 // VOIDLINGS (owner, 2026-12-08): where the raid voidlings stand, from the log and the wiki, and the wiki export
 // (MapVoidlings.tsx). A zone picked there opens its map, as the advice list does.
 //
-// THE FIFTH TAB ONLY POINTS AT THE LEVELING GUIDE (owner, 2026-11-28: "just have a link that says
-// Moved to Leveling > Guide ... with a note (tab will be removed in a later version)"). It replaced
-// "Your best zones" (MapZoneHistory), which files a restarted climb under its loadout's highest level
-// and so recommended Befallen at 44. MapZoneHistory.tsx is kept, unmounted, until the tab is removed;
-// shared/zoneHistory.ts still feeds the Leveling Stats range table (zoneExtras).
+// The fifth tab, a pointer to the leveling guide, is gone (2026-12-11 UI review); a saved view that names it
+// falls back to the arrival's view (`firstView`). MapZoneHistory.tsx is kept, unmounted; shared/zoneHistory.ts
+// still feeds the Leveling Stats range table (zoneExtras).
 
 import { Suspense, useState, type JSX, type ReactNode } from 'react'
 import { lazyView } from '../../lazyTab'
-import { Box, Button, CircularProgress, Paper, Tab, Tabs, Typography } from '@mui/material'
+import { Box, Button, CircularProgress, Tab, Tabs } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useBackTarget } from '../../appBack'
 import { useRestored, useViewPart } from '../../lib/useViewHistory'
 import MapZoneAdvice from './MapZoneAdvice'
 import MapVoidlings from './MapVoidlings'
-import { openGuideNext } from '../leveling/LevelingTabs'
 import { takeMapsView, type MapsTab } from './mapsSubView'
 
 const WorldMapView = lazyView(() => import('./world/WorldMapView'))
@@ -58,34 +55,12 @@ export interface MapsTabsProps {
   children: ReactNode
 }
 
-function Guide({ onOpenLeveling }: { onOpenLeveling: () => void }): JSX.Element {
-  return (
-    <Paper variant="outlined" sx={{ p: 2, display: 'grid', gap: 1, justifyItems: 'start' }} data-testid="maps-guide">
-      <Typography variant="body1">The leveling guide has moved.</Typography>
-      <Button
-        variant="contained"
-        size="small"
-        data-testid="maps-guide-link"
-        onClick={() => {
-          openGuideNext()
-          onOpenLeveling()
-        }}
-      >
-        Moved to Leveling &gt; Guide
-      </Button>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        (tab will be removed in a later version)
-      </Typography>
-    </Paper>
-  )
-}
-
 interface Parked {
   tab: MapsTab
   fromWorld: boolean
 }
 
-const TABS: readonly MapsTab[] = ['world', 'map', 'advice', 'voidlings', 'guide']
+const TABS: readonly MapsTab[] = ['world', 'map', 'advice', 'voidlings']
 
 /** The view a Back (or Forward) brought this tab back to (lib/viewHistory.ts), else the arrival's (mapsSubView.ts). */
 function firstView(back: Partial<Parked> | undefined): Parked {
@@ -128,9 +103,7 @@ export default function MapsTabs({ onPick, onOpenLeveling, onOpenStep, onOpenLoo
         <Tab value="map" label="Zone" data-testid="maps-tab-map" />
         <Tab value="advice" label="Where to level" data-testid="maps-tab-advice" />
         <Tab value="voidlings" label="Voidlings" data-testid="maps-tab-voidlings" />
-        <Tab value="guide" label="Leveling guide" data-testid="maps-tab-guide" />
       </Tabs>
-      {tab === 'guide' && <Guide onOpenLeveling={onOpenLeveling} />}
       {tab === 'advice' && (
         <MapZoneAdvice
           onPick={(zone) => {
