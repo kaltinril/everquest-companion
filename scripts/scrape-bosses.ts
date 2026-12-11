@@ -117,6 +117,12 @@ const TARGETS: Curated[] = [
   // The Dreadlands voidling opens Karnor's Castle: task 'Fragment of the Void - Drusella Sathir - Weekly' 2026-12-09 19:04:03.
   { name: 'Drusella Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Drusella Sathir'], zone: "Karnor's Castle", voidling: { zone: 'The Dreadlands', loc: [483.52, -1854.5, 26.51], source: 'owner log, voidling con + /loc 2026-12-09 18:55:30' } },
   // Task 'Fragment of the Void - Guardians of the Peak - Weekly' 2026-12-09 20:51:55; all three slain in each tier.
+  // Kunark portraits (2026-12-11): every Kunark mob page on eqlwiki names an `imagefilename`
+  // (scripts/sources/cache/mobs), but only three files exist on eqlwiki (cache/files/files.json):
+  // Npc_severilous.png, Npc_talendor.png, Npc_gorenaire.png, committed in bosses.json and kept by
+  // keptImages. The other five (Npc_faydedar.jpg, Npc_drusella_sathir.png, Npc_trakanon.jpg,
+  // Npc_queen_velazul_di`zok.png, Npc_overking_bathezid.png) are P99 file names; P99 answered 403
+  // (Cloudflare challenge) to every check, so none was confirmed and they stay without a portrait.
   { name: 'Severilous', category: 'Guardians of the Peak', era: 'kunark', match: ['Severilous'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
   { name: 'Talendor', category: 'Guardians of the Peak', era: 'kunark', match: ['Talendor'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
   { name: 'Gorenaire', category: 'Guardians of the Peak', era: 'kunark', match: ['Gorenaire'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
