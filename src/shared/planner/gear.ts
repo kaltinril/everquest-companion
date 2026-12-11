@@ -237,6 +237,11 @@ export interface GearRow {
    */
   voidSynth?: true
   /**
+   * This item's penalties GROW with the tier (`itemUpgrade.penaltiesGrowFor`: its era banner), answered once at build
+   * like `voidSynth`, so the scaler reads a penalty the way `scaleStatBlock` does. Present only when true.
+   */
+  penaltiesGrow?: true
+  /**
    * What the ITEM PAGE says about where this drops (`|dropsfrom`) — carried for the same reason
    * `PlannerDonor` carries it: it is a second witness beside the renderer's mob-catalog inversion,
    * and a consumer should not need a second index to answer "where do I get this". Absent when the

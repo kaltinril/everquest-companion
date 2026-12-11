@@ -32,7 +32,7 @@ import {
   type ItemStatBlock
 } from '@shared/itemStats'
 import { itemMaxTierNow } from '@shared/eraScope'
-import { scaleStatBlock, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { scaleStatBlock, withPenaltyRule, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { skillModsTitle, splitSkillModFlags } from '@shared/planner/skillMod'
 import { tierReading } from './itemTierReading'
@@ -236,6 +236,11 @@ export interface ItemWindowProps {
   upgrade?: ItemUpgradeState
   /** False when `upgrade` is only the name's own ` +N`: the stats scale, the meter reads the name. */
   simulated?: boolean
+  /**
+   * The item page's era banner (`ItemKnowledge.eraTag`). With `upgrade`, it picks the penalty rule: a Kunark-era
+   * item's penalties grow with the tier, an older one's shrink (itemUpgrade.ts PENALTIES).
+   */
+  eraTag?: string
 }
 
 /** The window shell: the game's frame, or nothing at all on a compact hover surface. */
@@ -486,12 +491,14 @@ export function ItemWindow({
   compact,
   observedTier,
   upgrade,
-  simulated = true
+  simulated = true,
+  eraTag
 }: ItemWindowProps): JSX.Element {
   const block = useMemo(() => {
     const base = stats ?? (rawStats ? parseStatsBlock(rawStats) : undefined)
-    return base && upgrade ? scaleStatBlock(base, upgrade) : base
-  }, [stats, rawStats, upgrade])
+    // The item's penalty rule comes from its name and era (itemUpgrade.ts PENALTIES), whichever road the block took.
+    return base && upgrade ? scaleStatBlock(withPenaltyRule(base, name, eraTag), upgrade) : base
+  }, [stats, rawStats, upgrade, name, eraTag])
   const meter = tierReading(simulated ? upgrade : undefined, itemTierFromName(name), observedTier)
 
   // Cast/cooldown belong to the click effect, not the attribute grid (Boots of the Long

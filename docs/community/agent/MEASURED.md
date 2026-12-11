@@ -253,10 +253,20 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
   Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the
   rules give it. Whether one qualifying stat is enough is not measured (the slider says two).
-- **Penalties past -10 shrink 10% of |base| per tier**, reaching 0 at +10:
-  `-10 <= base < 0` -> `min(0, base + full)`; `base < -10` ->
-  `min(0, base + round(|base| * effective / 10))`. Stonemelder's Band DEX/AGI -35 reads 0 at +10.
-  Source: the wiki slider `scalePrimarySpreadsheetStat`.
+- **Penalties: an older item's shrink toward 0, a Kunark-era item's GROW** (owner, 2026-12-10: "the old
+  stuff did shrink to 0, the new kunark stuff appears to do the opposite, but there is no way from the item to
+  tell this"). Split by the page's era banner (`itemUpgrade.ts penaltiesGrowFor`, PENALTIES in its header).
+  - SHRINK (every banner but Kunark, and none): `-10 <= base < 0` -> `min(0, base + full)`; `base < -10` ->
+    `min(0, base + round(|base| * effective / 10))`, on the straight line, not the merge curve. Source: the
+    wiki slider `scalePrimarySpreadsheetStat`. Windows: Stonemelder's Band (Classic) DEX/AGI -35 reads 0 at
+    +10 (2026-09-28) and -14 at +6 with 8/64 (2026-12-10; the curve would say -13), AC 18 -> 29.
+  - GROW (Kunark banner): `-scalePrimary(|base|)`, the bonus rule on the size, sign put back, so toward zero.
+    Bracer of the Witless +1 at 1/2 (the owner's Merge Preview, 2026-12-10): Mana -45 -> -52, INT/WIS/CHA
+    -15 -> -17, SV Fire -10 -> -11, beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 -> 13, SV Cold 10 -> 11,
+    Void 1, Weight 3.5 -> 3.1. Rounding away from zero says -53/-18; the line floored says -51.
+  - THE BANNER MISREADS ONE WINDOW: Fungus Covered Scale Tunic (Kunark banner, in EQL since at least
+    2026-09-09) +2 at 3/4 read DEX/AGI -10 -> -8 on 2026-12-08, after the patch. Kept on the shrink rule by
+    name (`PENALTIES_SHRINK_KUNARK_ITEMS`); other Kunark-banner items EQL had before the launch may do the same.
 - **When an in-game number disagrees with the app's upgrade math,** diff the live slider source
   (`https://eqlwiki.com/load.php?modules=ext.itemLevelSlider&only=scripts&debug=true`, one
   request) against `src/shared/itemUpgrade.ts` first. The slider has moved since the creator's

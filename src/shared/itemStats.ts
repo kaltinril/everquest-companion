@@ -91,6 +91,12 @@ export interface ItemStatBlock {
   exaltationSlots: ItemExaltationSlot[]
   /** recognized-but-unmodeled lines, verbatim (rendered as-is; never dropped) */
   extras: string[]
+  /**
+   * This item's penalties GROW with the upgrade tier, the way its bonuses do, where older items' penalties
+   * shrink toward 0 (`itemUpgrade.ts` PENALTIES: a Kunark-era page). Never parsed and never stored: set from the
+   * item's name and era (`withPenaltyRule`) where a block meets its item, so items.json holds no conclusion of ours.
+   */
+  penaltiesGrow?: true
 }
 
 // ---- key tables ---------------------------------------------------------------

@@ -97,6 +97,28 @@
 // Backstab is not re-measured (`otherReading`).
 //
 // ============================================================================
+// PENALTIES: OLD ITEMS' SHRINK TOWARD 0, KUNARK ITEMS' GROW (2026-12-10)
+// ============================================================================
+// Owner, 2026-12-10: "the old stuff did shrink to 0, the new kunark stuff appears to do the opposite, but there is
+// no way from the item to tell this". The window carries no flag, so the split is the page's ERA BANNER
+// (`penaltiesGrowFor`: `{{Kunark Era}}` grows; every other banner and none shrinks), set on the block where it
+// meets its item (`withPenaltyRule`) and on the gear row (`GearRow.penaltiesGrow`).
+//   SHRINK (`scalePrimary`'s last two rows): the wiki slider's rule (JOS-281 port, 2026-08-12; the row past -10 on
+//     2026-09-28), and on the straight line, `effectiveLevel`, not the merge curve. Windows: Stonemelder's Band
+//     (Classic) DEX/AGI -35 reads 0 at +10 (owner, 2026-09-28) and -14 at +6 with 8/64 (owner, 2026-12-10:
+//     round(35 x 6.125 / 10) = 21; the curve's 6.17 says -13), AC 18 -> 29.
+//   GROW (`penaltiesGrow`): the size takes the bonus rule and the sign is put back, `-scalePrimary(-base)`, so
+//     it rounds toward zero. The owner's window, 2026-12-10: Bracer of the Witless +1 at 1/2 (a Merge Preview;
+//     Kunark banner), page Mana -45, INT/WIS/CHA -15, SV Fire -10: Mana -52 (45 + 7.13 floored), INT/WIS/CHA -17
+//     (15 + 2.38), SV Fire -11 (10 + the tier), beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 -> 13, SV Cold 10
+//     -> 11, SV Void 1, Weight 3.5 -> 3.1, every bonus on the rules above. Rounding away from zero says -53 and
+//     -18; the straight line floored says -51 (and rounded, it reads AC 13 where the window reads 12).
+//   THE ONE WINDOW THE BANNER MISREADS: Fungus Covered Scale Tunic (Kunark banner) +2 at 3/4, DEX/AGI -10 -> -8,
+//     read after the Kunark patch (2026-12-08). It was in EQL before the launch, so it is kept on the shrink rule
+//     by name (`PENALTIES_SHRINK_KUNARK_ITEMS`). Other Kunark-banner items EQL had before the launch may shrink
+//     too; each needs its window.
+//
+// ============================================================================
 // WEIGHT AT A WHOLE TIER IS EXACT (2026-10-28; was a replicated float artifact)
 // ============================================================================
 // In IEEE754 doubles `4.0 * (1 - 0.09 * 10)` is 0.40000000000000036, which ceils to 0.5. The
@@ -105,7 +127,7 @@
 // A partial tier (fraction > 0) takes the log curve in doubles as before.
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
-import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER } from './itemStats'
+import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER, itemTierKey } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 
 /** Is this state +11 (past `ITEM_STATS_KNOWN_MAX_TIER`), where only the stats the +11 windows settle move on (to level 11)? */
@@ -289,21 +311,48 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  *                          the window fix; the same at a whole tier)
  *   -10 <= base < 0      → min(0, base + full)   penalties SHRINK toward zero, never past it
  *   base < -10           → min(0, base + round(|base| * effective / 10))
+ *   base < 0, `penaltiesGrow` → -scalePrimary(-base): the bonus rule on the size, sign put back
  *
- * THE LAST ROW joined on 2026-09-28. The slider's source states it (`scalePrimarySpreadsheetStat`,
+ * THE SECOND-TO-LAST ROW joined on 2026-09-28. The slider's source states it (`scalePrimarySpreadsheetStat`,
  * "larger penalties improve by 10% per effective tier"), and the owner's reading agrees:
  * Stonemelder's Band, DEX -35 AGI -35, reads 0 on both at +10. Until then every penalty took the
- * row above it, which read that item -25.
+ * row above it, which read that item -25. THE LAST ROW joined on 2026-12-10, for Kunark-era items
+ * (PENALTIES in the header).
  */
-export function scalePrimary(base: number, state: ItemUpgradeState): number {
+export function scalePrimary(base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
   const s = statsState(state)
   if (base === 0) return 0
+  if (base < 0 && penaltiesGrow) return -scalePrimary(-base, state)
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
   const plus11 = isPlus11(state)
   if (base <= 10) return base + (plus11 ? PLUS11_LEVEL : s.full)
   const level = plus11 ? PLUS11_LEVEL : mergeCurveLevel(s)
   return Math.floor(base + (base * level) / 10)
+}
+
+/** The page banner whose items' penalties GROW (PENALTIES in the header): `{{Kunark Era}}`, case-folded. */
+const PENALTIES_GROW_ERA_TAG = 'kunark'
+
+/**
+ * Kunark-banner items a game window shows SHRINKING all the same, by `itemTierKey`. Add one only with its window.
+ *   fungus covered scale tunic: +2 at 3/4, DEX/AGI -10 -> -8, after the Kunark patch (2026-12-08). In EQL before
+ *     the launch (linked in General chat 2026-09-09), so "old stuff" by the owner's split, under a Kunark banner.
+ */
+const PENALTIES_SHRINK_KUNARK_ITEMS: ReadonlySet<string> = new Set(['fungus covered scale tunic'])
+
+/**
+ * Whether this item's penalties grow with the tier: its page carries the Kunark era banner (`eraTag`, as items.json
+ * and the lookup store it) and no window says otherwise. Every other banner, and NO banner, keeps the shrink rule:
+ * every window but the bracer's shows it, and the launch's new pages carry the banner. `name` as written, ` +N` or not.
+ */
+export function penaltiesGrowFor(name: string, eraTag: string | undefined): boolean {
+  return eraTag?.trim().toLowerCase() === PENALTIES_GROW_ERA_TAG && !PENALTIES_SHRINK_KUNARK_ITEMS.has(itemTierKey(name))
+}
+
+/** The block with its penalty rule set from the item's name and era; the same block (by identity) for every other item. */
+export function withPenaltyRule(block: ItemStatBlock, name: string, eraTag: string | undefined): ItemStatBlock {
+  return penaltiesGrowFor(name, eraTag) && block.penaltiesGrow !== true ? { ...block, penaltiesGrow: true } : block
 }
 
 /** `log2(totalProgression)`: the tier at a whole tier (taken as is, so no float can move it), the merge curve between. */
@@ -472,12 +521,12 @@ function renderStatValue(source: string, scaled: number): string {
   return `${body}${suffix}`
 }
 
-function scaleStat(stat: ItemStat, state: ItemUpgradeState): ItemStat {
+function scaleStat(stat: ItemStat, state: ItemUpgradeState, penaltiesGrow: boolean): ItemStat {
   const cls = upgradeStatClass(stat.key)
   if (cls !== 'primary' && cls !== 'flat') return stat
   const base = statNumber(stat.value)
   if (base === undefined) return stat
-  const scaled = cls === 'primary' ? scalePrimary(base, state) : scaleFlat(base, state)
+  const scaled = cls === 'primary' ? scalePrimary(base, state, penaltiesGrow) : scaleFlat(base, state)
   return scaled === base ? stat : { key: stat.key, value: renderStatValue(stat.value, scaled) }
 }
 
@@ -533,14 +582,15 @@ function withWeaponAccuracy(block: ItemStatBlock, stats: ItemStat[], state: Item
 export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): ItemStatBlock {
   // Each rule takes the +11 apart itself (`isPlus11`, `statsState`), so the state goes in as it is.
   const s = normalizeUpgradeState(state)
-  const saves = block.saves.map((sv) => scaleStat(sv, s))
+  const grow = block.penaltiesGrow === true
+  const saves = block.saves.map((sv) => scaleStat(sv, s, grow))
   if (synthesizesVoidSave(block, s)) saves.push({ key: 'SV VOID', value: `+${String(syntheticVoidSave(s))}` })
 
   return {
     ...block,
-    stats: withWeaponAccuracy(block, block.stats.map((st) => scaleStat(st, s)), s),
+    stats: withWeaponAccuracy(block, block.stats.map((st) => scaleStat(st, s, grow)), s),
     saves,
-    ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s) }),
+    ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s, grow) }),
     ...(block.dmg === undefined ? {} : { dmg: scaleDamage(block.dmg, s) }),
     ...(block.backstab === undefined ? {} : { backstab: scaleBackstab(block.backstab, s) }),
     weight: scaleWeightText(block.weight, s),
