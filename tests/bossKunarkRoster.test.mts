@@ -1,11 +1,21 @@
-// RULERS OF KUNARK RAID TARGETS (owner 2026-12-10): the era tab's roster and each target's voidling, proven
+// RULERS OF KUNARK RAID TARGETS (owner 2026-12-10): the era panel's roster and each target's voidling, proven
 // from the owner's log (voidling con + /loc, then the raid task / instance and the kill). See scrape-bosses.ts.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import type { BossData } from '../src/shared/types.ts'
-import { CATEGORY_ORDER, categoryRank, parseEra, targetEra, voidlingLine } from '../src/renderer/src/features/bosses/raidEras.ts'
+import {
+  CATEGORY_ORDER,
+  ERA_LABEL,
+  ERA_PANEL_ORDER,
+  byEra,
+  categoryRank,
+  eraOpenKey,
+  parseEraOpen,
+  targetEra,
+  voidlingLine
+} from '../src/renderer/src/features/bosses/raidEras.ts'
 
 const data = JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends/bosses.json', import.meta.url), 'utf8')) as BossData
 const kunark = data.targets.filter((t) => targetEra(t) === 'kunark')
@@ -42,10 +52,26 @@ test('voidling locs are /loc order (y, x, z), as the log printed them', () => {
   assert.equal(voidlingLine({ zone: 'Chardok', source: 'x' }), 'Voidling: Chardok')
 })
 
-test('the stored era: kunark, else classic; sections sort by the era order', () => {
-  assert.equal(parseEra('kunark'), 'kunark')
-  assert.equal(parseEra(null), 'classic')
-  assert.equal(parseEra('velious'), 'classic')
+test('sections sort by the era order', () => {
   assert.ok(categoryRank('kunark', 'Lake of Ill Omen') < categoryRank('kunark', 'Sebilis'))
   assert.equal(categoryRank('classic', 'Nope'), 99)
+})
+
+test('era panels: newest first, named, each with its own fold key, open unless stored as 0 (owner 2026-12-11)', () => {
+  assert.deepEqual(ERA_PANEL_ORDER, ['kunark', 'classic'])
+  assert.equal(ERA_LABEL.kunark, 'Rulers of Kunark')
+  assert.equal(ERA_LABEL.classic, 'Classic')
+  assert.notEqual(eraOpenKey('kunark'), eraOpenKey('classic'))
+  assert.notEqual(eraOpenKey('kunark'), 'eq.bosses.era', 'the retired tab key is not reused')
+  assert.equal(parseEraOpen(null), true)
+  assert.equal(parseEraOpen('1'), true)
+  assert.equal(parseEraOpen('0'), false)
+})
+
+test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 8 and 32', () => {
+  const split = byEra(data.targets.map((target) => ({ target })))
+  assert.equal(split.kunark.length, 8)
+  assert.equal(split.classic.length, 32)
+  assert.deepEqual(split.kunark.map((s) => s.target.name), kunark.map((t) => t.name))
+  assert.deepEqual(byEra([]), { classic: [], kunark: [] })
 })
