@@ -607,7 +607,7 @@ export function setOverlayIgnoreMouse(kind: OverlayKind, ignore: boolean): void 
   // live card takes the mouse again the moment the user is back in the game. A parked overlay also
   // publishes no hot zones at all (`overlayWantsHoverZones`), so nothing can ask it to capture.
   overlayDesiredIgnore[kind] = ignore
-  const effective = overlaysParkedNow || ignore
+  const effective = overlaysInvisible() || ignore
   // ONE SHAPE, TWO VALUES, NO SECOND ARGUMENT — see the hook note above.
   w.setIgnoreMouseEvents(effective)
   applyOpaqueStripVisibility(kind, ignore)
@@ -664,7 +664,7 @@ function applyOpaqueStripVisibility(kind: OverlayKind, idle: boolean): void {
   // the game must not paint one over whatever they switched to. `parkOverlays` re-applies the
   // remembered capture state on the way back, which re-runs this with the same `idle` — so a card
   // still alive brings its strip up the moment the game is back.
-  if (idle || E2E || overlaysParkedNow || w.isVisible()) return
+  if (idle || E2E || overlaysInvisible() || w.isVisible()) return
   w.showInactive()
   assertTopmost(w)
   raiseCursorRing()
@@ -998,13 +998,43 @@ let parkedAt: number | null = null
 
 /** The opacity the park state implies for a window being shown or un-parked right now. */
 function parkedOpacity(): 0 | 1 {
-  return overlaysParkedNow ? 0 : 1
+  return overlaysInvisible() ? 0 : 1
+}
+
+// HIDDEN BY THE HIDE-ALL KEY (owner, 2026-12-10; main/hotkeys.ts). The park's own mechanism — opacity
+// 0, capture forced off — under a second flag, so presence's park and the player's hide never undo
+// each other: an overlay is seen only when neither holds. Per session; a window opened while hidden
+// is born at opacity 0 like a parked one.
+let overlaysUserHiddenNow = false
+
+/** Parked or hidden by the player: on screen at opacity 0, and never given the mouse. */
+function overlaysInvisible(): boolean {
+  return overlaysParkedNow || overlaysUserHiddenNow
+}
+
+/** Whether the hide-all key has the overlays hidden. */
+export function overlaysUserHidden(): boolean {
+  return overlaysUserHiddenNow
+}
+
+/** Hide or show every open overlay for the hide-all key; nothing about the overlays' config changes. */
+export function setOverlaysUserHidden(hidden: boolean): void {
+  if (overlaysUserHiddenNow === hidden) return
+  overlaysUserHiddenNow = hidden
+  logInfo('[everquest-companion]', `hide-all: overlays ${hidden ? 'hidden' : 'shown'}`)
+  for (const kind of OVERLAY_KINDS) {
+    const w = overlayWindows[kind]
+    if (!w || w.isDestroyed()) continue
+    w.setOpacity(parkedOpacity())
+    setOverlayIgnoreMouse(kind, overlayDesiredIgnore[kind] ?? getOverlayConfig(kind).locked)
+  }
+  if (!hidden) raiseCursorRing()
 }
 
 /** Are the overlays parked (on screen, opacity 0)? Asked by the hot-zone publisher, which must
  *  never hand an invisible rectangle the mouse — the same hard gate `setOverlayIgnoreMouse` keeps. */
 export function overlaysParked(): boolean {
-  return overlaysParkedNow
+  return overlaysInvisible()
 }
 
 /** What each kind last ASKED the mouse mode to be (its queue/hover truth), replayed on un-park. */

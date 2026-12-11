@@ -156,6 +156,8 @@ export interface StoreShape {
   cursorToggleHotkey?: string
   /** The key that gives a pinned Zone & loot overlay the mouse, and takes it back (main/hotkeys.ts). Absent: off. */
   zoneInteractHotkey?: string
+  /** The key that hides / shows every open overlay. Absent: Shift+F10; '' : turned off (shared/overlayHotkey.ts hideAllStoredKey). */
+  hideAllHotkey?: string
   /**
    * The damaged-settings notice while the player has not closed it (shared/settingsRecovery.ts).
    * Additive and optional: absent means nothing to say, and an older build ignores the key.
