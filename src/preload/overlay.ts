@@ -295,7 +295,10 @@ const overlayApi = {
    * `ignore:true` lets clicks fall through to the game, `false` captures them so a
    * hovered control (the pin button) is clickable. Fire-and-forget.
    */
-  setIgnoreMouse: (ignore: boolean): void => ipcRenderer.send(IPC.overlaySetIgnoreMouse, KIND, ignore),
+  setIgnoreMouse: (ignore: boolean, idle?: boolean): void =>
+    idle === undefined
+      ? ipcRenderer.send(IPC.overlaySetIgnoreMouse, KIND, ignore)
+      : ipcRenderer.send(IPC.overlaySetIgnoreMouse, KIND, ignore, idle),
   /**
    * "THE CURSOR IS NO LONGER OVER YOU" (JOS-381) — the one leave signal that does not come from
    * this window.
