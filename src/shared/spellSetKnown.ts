@@ -6,7 +6,7 @@
 import type { ObservedSpellRanksSnap } from './spellRanks'
 import type { SpellSetsSnap } from './spellSets'
 import { spellSetRows, type SpellSetFiles } from './spellSetsFile'
-import { spellLineKey } from './spellLines'
+import { spellUpgrade } from './spellKey'
 
 // =================================================================================================
 // THE SPELLS THE PLAYER IS KNOWN TO HAVE (owner's review, 2026-11-29)
@@ -53,12 +53,15 @@ function savedSpells(files: SpellSetFiles | null | undefined, me: string | undef
 }
 
 /** What the app knows the player has, or null when it knows nothing (then nothing is flagged). */
+/** A name folded for comparison: the game spells an apostrophe with a backtick in places. */
+const fold = (n: string): string => n.trim().replace(/[`'\u2019]/g, '').toLowerCase()
+
 export function knownSpells(src: KnownSources): KnownSpells | null {
-  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me, src.server), ...(src.scribed ?? [])].map((n) => n.toLowerCase()))
-  const lineKeys = new Set(Object.keys(src.ranks ?? {}).map(spellLineKey))
+  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me, src.server), ...(src.scribed ?? [])].map(fold))
+  const lineKeys = new Set(Object.keys(src.ranks ?? {}))
   return names.size === 0 && lineKeys.size === 0 ? null : { names, lineKeys }
 }
 
 export function isKnown(name: string, known: KnownSpells): boolean {
-  return known.names.has(name.toLowerCase()) || known.lineKeys.has(spellLineKey(name))
+  return known.names.has(fold(name)) || known.lineKeys.has(spellUpgrade(name).key)
 }
