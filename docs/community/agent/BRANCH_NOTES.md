@@ -154,6 +154,26 @@ where one exists.
     Fishing Pole is out of era by the era join.
   - Not done: the plus-state does not scale it (no page states how a tier moves one); the compare
     card and `benefitMismatch` do not read it; no toolbar control; not looked at in the running app.
+- **Gear table headers and column shape** (owner, 2026-12-10; `gear/gearHeaders.ts`, tests in
+  `tests/gearHeaders.test.mts`; asks in `requirements/gear-tab-improvements.md`).
+  - Words: `headerLabel(id)` is the header text only (FR CR MR DR PR VR, Wish, Own, ATK), with
+    `headerFullName` as the hover title. `columnLabel` is unchanged and still feeds the Columns
+    picker's stat list, the search tokens and the Void motes tab. Keys and stored widths unchanged.
+  - Floor: `headerMinPx(id)` = estimated label width (`headerTextPx`, generous per-glyph em widths at
+    14px, not measured) + `SORT_ARROW_PX` 20 + 2 x `HEADER_PAD_PX` 6. Every PIXEL width goes through
+    it: `statedColumnPx` (stored or default px, header and table sum), `dragColumnPx`, `fitColumnPx`.
+    The automatic PERCENT layout (nothing stored, few columns) is not floored: forcing it would make
+    the default table scroll sideways, which `gearColumnSteps.stepReset` forbids.
+  - Headers are centred; only the sorted column draws its arrow (`hideSortIcon`), in flow, so an
+    unsorted label is exactly centred. The header DOM measure in a fit is the text alone (the arrow
+    is an SVG, which `contentWidth` does not count); the floor pays for the arrow.
+  - Hide: `HIDEABLE_COLUMNS` (wish, owned, source, slot, classes) stored as the HIDDEN list at
+    `eq.gear.hiddenCols` (`sanitizeHiddenColumns`), so a new identity column is drawn by default.
+    `gearColumnIds(..., hidden)` is the roster the header renders from (GearHead takes `ids`), the
+    body's `IdentityCells` follows it, and `sortWithin(..., hidden)` drops a sort on a hidden column.
+    The Columns chip's count is still the stat columns; its menu has the identity group on top.
+  - Fit columns (count-line chip, `gear-fit-columns`): `fitTableWidths(table)` = the double-click's
+    fit over every drawn `th[data-col]`, and the stored map is REPLACED by the answer.
 - **Best in slot tab** (Malkil and the owner, 2026-11-24; merged 2026-11-24, R1 fixes on `bis-r1`; plan `plans/2026-11-24-bis-sheet.md` "Version 2 design", asks `requirements/bis-sheet.md`).
   - Files: `shared/planner/tierChips.ts` (chips, lanes, step, board text `bis2:`), `tierWeights.ts`
     (conversions, derived chips, units, budgets, score), `tierDefaults.ts` (class-guide defaults),
@@ -2240,6 +2260,16 @@ Traps
   TRAP: the box has ~2 px to spare on the left. The pane's border line 1 px inside it stretches the
   query's content box to the full height and every score ties near 600 (a clear win is under ~350
   against 1,000+). A near-tie at 600 means the box, not the matcher.
+- The font merge keeps OCR's `lead` box unless OCR read no `Class`/`Race` word on the line and the
+  font did (`fontMerge.ts replaced`, 2026-12-10, Broken Arrow: a diagonal icon and `Class: ALL` read
+  as one junk word, so the box was placed from the junk over the title bar). Not the font's cell
+  always: at 1.5x its box sits a few px off OCR's word (Malkil's Windstriker lost its bow). The icon
+  fixtures run both ways in `shotScreenshots.test.mts` (OCR alone and with the font, as the app
+  reads); the old ICON tests alone never ran the merge.
+- The Tier bar (`Tier 1  0 / 2` beside Merge Item) is another font: the font reader's letters are
+  right at fit 0.39-0.44, OCR reads the button row as junk. `fontMerge.ts tierBarCells` takes the
+  label and count together at fit <= 0.5 and adds them as a line when OCR read none there (the one
+  line the merge adds); `itemDelevel.ts tierBarFraction` still checks them against the name's tier.
 - Auto-find anchor: the selected tab's yellow label, `max(r,g)>=100 && b*3<r && g>=0.6r`; its height
   sets the scale. Each yellow word's own text is OCR'd first (a crop, ~10 ms) and only `Description`
   / `Lore` (`isTabWord`) gets the full read: by shape alone, chat titles, map buttons and gauges
@@ -2493,6 +2523,26 @@ Laws
   `missing` or a lack (coordinator 2026-12-08). Trap: a loot run's 0 edge to its kill (`chainLoose`)
   has no such sibling and still counts. The remainder of a stated count goes to the last copy step
   NOT worded as one copy ("the fourth", "another"; Weapons Delivery: loot ×3, kill ×1).
+- A COMBINE'S CONTAINER IS NOT USED UP (2026-12-10, Warrior Epic's Red Scabbard, Shaman Epic's booklet;
+  `questSameItem.ts`). A later combine in the same container takes no new copy (`questContainerKept`); any other later
+  step taking it (Shaman: "Give the completed booklet"; Ranger: the Shiny Tin Bowl to Jaeil) takes the copy and waits
+  on the combine as an order, and the combine only borrows it (an edge of 0: `questContainerLent`,
+  `questAfterContainerCombines`). Not when the combine made the container into its result, or a step between hands it
+  over or gets a fresh one.
+- ONE RUN YIELDS EVERY ITEM (2026-12-10, Shaman Epic with "One step per source" on read ×3): a step yielding several
+  items is needed as often as its most-asked item, the asks of the steps taking each item summed, an order edge as
+  one more item; never the sum over steps taking different items (`questYieldsNeed`, questYieldSplit.ts). An edge's
+  item count is not a run ("a Pick and two Dwarven Ales" is one buy). Combined mode still reads above split where one
+  item really needs more runs (Di'Zok Signet: two salts, two kills).
+- A FOLLOW-UP TALK TAKES AN ORDER'S PLACE (2026-12-10, Shaman's "Talk to Abe the Abandoned" read ×2): a parent whose
+  step does not take the hand-in's item waits on the follow-up instead, and not at all where it already reaches it
+  (`questStepTakes`, questAfterGivePlace.ts).
+- A SWAP IS NO STEP (owner 2026-12-10, Warrior Epic: "an optional swap you can make any time, back and forth"): the
+  last two combines undoing each other (the 2H into the two 1H and back) fold into a note on the step making the
+  first form, which is the quest's last node with no invented giver turn-in; either form held completes it
+  (`questSwap.ts`, `swapWith`, questState.ts `rootHeldProves`). Only Warrior Epic Quest has one (measured 2026-12-10).
+  Other quests whose last step is a combine yielding the reward are still wrapped in a giver turn-in (12 of them:
+  Trueshot Longbow, Peacekeeper Staff, Library Book ...); left as is, some have a real hand-in after.
 - A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
   serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
 - FAVORITE = PIN (owner 2026-12-04, "make it so i can make a quest favorite"; the pin was Malkil's "keep them at

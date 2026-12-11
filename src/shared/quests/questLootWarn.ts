@@ -17,15 +17,17 @@
 // and carrying the epic's page for a link. An item the plan's open steps need is the plan's alone.
 //
 // THE PLAN'S SUMMED NEED AGAINST WHAT IS HELD (plan D25's counts): the need is every open step's
-// count of the item across the plan (`questItemsNeeded`, steps already done left out); the held count
+// count of the item across the plan (`questItemsNeeded`, steps already done left out unless a step still open takes
+// the item: `questPlanItemNeeds`); the held count
 // is the evidence's (the Sky reconcile less hand-ins and, now, sales). A fifth when four are needed is
 // not flagged on loot; selling one of five when four are needed is not flagged either.
 
 import type { LootEvent } from '../types'
 import type { ItemKey } from './questEvidence'
-import type { QuestGraph } from './questGraphTypes'
+import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { questItemsNeeded } from './questPlan'
 import type { QuestSale } from './questLootLines'
+import { questItemGameSpelling } from './questItemSpelling'
 import type { QuestItemIndex } from './types'
 import { INVENTORY_EXPORT_COMMAND } from '../outputs/heldExport'
 
@@ -40,12 +42,29 @@ export interface QuestItemNeed {
   from?: 'epic'
 }
 
-/** Every item the plan's open steps still take, by counting key. */
+/**
+ * A step that takes the node's item is still open: a parent not done whose edge to it counts a copy (an order edge, a
+ * lent container, counts none). The item is protected while one is, whatever its own get step says (owner, 2026-12-10:
+ * he ticked the Shaman Epic's "Talk to Abe the Abandoned", the arrow's own step, and the merchant's offer for the Broken
+ * Arrow raised nothing while the greater spirit's step that takes it was still open). Ticking that step done ends it.
+ */
+function takenByOpenStep(g: QuestGraph, node: QuestGraphNode): boolean {
+  return node.parents.some((key) => {
+    const p = g.byKey.get(key)
+    return p !== undefined && p.state !== 'done' && (p.kidCounts[p.kids.indexOf(node.key)] ?? 0) > 0
+  })
+}
+
+/**
+ * Every item the plan's open steps still take, by counting key: a step not done, or a done one (ticked, handed in)
+ * whose item a step still open takes (`takenByOpenStep`). The counts are the rows' own (need summed over the plan,
+ * have as held).
+ */
 export function questPlanItemNeeds(g: QuestGraph, plan: readonly string[], items: QuestItemIndex, itemKey: ItemKey): Map<string, QuestItemNeed> {
   const out = new Map<string, QuestItemNeed>()
   for (const r of questItemsNeeded(g, plan, items)) {
     const node = g.byKey.get(r.node)
-    if (node === undefined || node.state === 'done' || r.item === '') continue
+    if (node === undefined || r.item === '' || (node.state === 'done' && !takenByOpenStep(g, node))) continue
     const k = itemKey(r.item)
     const prev = out.get(k)
     if (prev === undefined) out.set(k, { item: r.item, need: r.need, have: r.have, quests: [...r.for] })
@@ -56,8 +75,9 @@ export function questPlanItemNeeds(g: QuestGraph, plan: readonly string[], items
 
 /**
  * The quest's own key for the game's spelling of an item the pack found under another page
- * (`QuestItemInfo.page`: the page writes `Head`, the game loots `Head of Sir Edwin Motte`): the page's
- * key to the quest spellings' keys. Built once per item index.
+ * (`QuestItemInfo.page`: the page writes `Head`, the game loots `Head of Sir Edwin Motte`), or of a
+ * no-record item without its leading article (questItemSpelling.ts: `Small Gem` for `A Small Gem`):
+ * the game spelling's key to the quest spellings' keys. Built once per item index.
  */
 const ALIASES = new WeakMap<QuestItemIndex, WeakMap<ItemKey, ReadonlyMap<string, readonly string[]>>>()
 export function questItemAliases(items: QuestItemIndex, itemKey: ItemKey): ReadonlyMap<string, readonly string[]> {
@@ -67,10 +87,13 @@ export function questItemAliases(items: QuestItemIndex, itemKey: ItemKey): Reado
   if (known !== undefined) return known
   const out = new Map<string, string[]>()
   for (const [name, info] of Object.entries(items)) {
-    if (info.page === undefined) continue
-    const from = itemKey(info.page)
+    const spelling = questItemGameSpelling(name, info)
+    if (spelling === undefined) continue
+    const from = itemKey(spelling)
     const to = itemKey(name)
-    if (from !== to) out.set(from, [...(out.get(from) ?? []), to])
+    const tos = out.get(from) ?? []
+    // two quest spellings of one key are one item (`A note`, `a note`): the evidence fold adds each key once
+    if (from !== to && !tos.includes(to)) out.set(from, [...tos, to])
   }
   byKey.set(itemKey, out)
   return out

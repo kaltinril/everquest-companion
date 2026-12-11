@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-10T17:51:34.519Z",
+ "updatedAt": "2026-12-11T05:03:59.011Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -219,7 +219,7 @@
   },
   {
    "from": "A chardoki golem",
-   "to": "A Chardoki Golem"
+   "to": ":A Chardoki Golem"
   },
   {
    "from": "A chasm minotaur",
@@ -263,11 +263,11 @@
   },
   {
    "from": "A chokidai mangler",
-   "to": "A Chokidai Mangler"
+   "to": ":A Chokidai Mangler"
   },
   {
    "from": "A chokidai sunderfiend",
-   "to": "A Chokidai Sunderfiend"
+   "to": ":A Chokidai Sunderfiend"
   },
   {
    "from": "A chromadrac",
@@ -587,39 +587,39 @@
   },
   {
    "from": "A Di'Zok Captain",
-   "to": "A Di`Zok Captain"
+   "to": ":A Di`Zok Captain"
   },
   {
    "from": "A Di'Zok Cryptmaster",
-   "to": "A Di`Zok Cryptmaster"
+   "to": ":A Di`Zok Cryptmaster"
   },
   {
    "from": "A Di'Zok Dragoon",
-   "to": "A Di`Zok Dragoon"
+   "to": ":A Di`Zok Dragoon"
   },
   {
    "from": "A Di'zok Herbalist",
-   "to": "A Di`zok Herbalist"
+   "to": ":A Di`zok Herbalist"
   },
   {
    "from": "A Di'zok Librarian",
-   "to": "A Di`zok Librarian"
+   "to": ":A Di`zok Librarian"
   },
   {
    "from": "A Di'zok recruit",
-   "to": "A Di`zok Recruit"
+   "to": ":A Di`zok Recruit"
   },
   {
    "from": "A Di'zok Recruit",
-   "to": "A Di`zok Recruit"
+   "to": ":A Di`zok Recruit"
   },
   {
    "from": "A Di'zok Underling",
-   "to": "A Di`zok Underling"
+   "to": ":A Di`zok Underling"
   },
   {
    "from": "A Di`zok recruit",
-   "to": "A Di`zok Recruit"
+   "to": ":A Di`zok Recruit"
   },
   {
    "from": "A drachnid recluse",
@@ -1094,6 +1094,14 @@
    "to": "A Froglok Ton Warrior"
   },
   {
+   "from": "A froglok ton warrior (Kunark)",
+   "to": "froglok ton warrior"
+  },
+  {
+   "from": "A froglok ton warrior (Upper Guk)",
+   "to": "a Froglok Ton Warrior"
+  },
+  {
    "from": "A froglok tonta knight",
    "to": "A Froglok Tonta Knight"
   },
@@ -1106,8 +1114,16 @@
    "to": "A Froglok Tuk Shaman"
   },
   {
-   "from": "A froglok tuk warrior",
-   "to": "A Froglok Tuk Warrior"
+   "from": "A Froglok Tuk Warrior",
+   "to": ":A froglok tuk warrior"
+  },
+  {
+   "from": "A froglok tuk warrior (Kunark)",
+   "to": "froglok tuk warrior"
+  },
+  {
+   "from": "A froglok tuk warrior (Upper Guk)",
+   "to": "a froglok tuk warrior"
   },
   {
    "from": "A froglok urd shaman",
@@ -1335,7 +1351,7 @@
   },
   {
    "from": "A Glowing Cliff Golem",
-   "to": "A glowing cliff golem"
+   "to": "a glowing cliff golem"
   },
   {
    "from": "A glyphed aegis",
@@ -2551,7 +2567,7 @@
   },
   {
    "from": "A sandwich of foul smelling herbs",
-   "to": "Sandwich of Foul Smelling Herbs"
+   "to": ":Sandwich of Foul Smelling Herbs"
   },
   {
    "from": "A Sandwich of Foul Smelling Herbs",
@@ -2635,11 +2651,11 @@
   },
   {
    "from": "A sarnak myrmidon",
-   "to": "A Sarnak Myrmidon"
+   "to": ":A Sarnak Myrmidon"
   },
   {
    "from": "A Sarnak myrmidon",
-   "to": "A Sarnak Myrmidon"
+   "to": ":A Sarnak Myrmidon"
   },
   {
    "from": "A Sarnak Mystic",
@@ -2647,7 +2663,7 @@
   },
   {
    "from": "A sarnak pitboss",
-   "to": "A Sarnak pitboss"
+   "to": ":A Sarnak pitboss"
   },
   {
    "from": "A Sarnak Pitboss",
@@ -2671,7 +2687,7 @@
   },
   {
    "from": "A sarnak vindicator",
-   "to": "A Sarnak Vindicator"
+   "to": ":A Sarnak Vindicator"
   },
   {
    "from": "A sarnak warlord",
@@ -2811,7 +2827,7 @@
   },
   {
    "from": "A Shai'din Soultrapper",
-   "to": "A Shai`din Soultrapper"
+   "to": ":A Shai`din Soultrapper"
   },
   {
    "from": "A shambling cube",
@@ -3247,7 +3263,7 @@
   },
   {
    "from": "A veteran overseer",
-   "to": "A Veteran Overseer"
+   "to": ":A Veteran Overseer"
   },
   {
    "from": "A vile substance",
@@ -3931,7 +3947,7 @@
   },
   {
    "from": "An off duty Accountant",
-   "to": "An Off Duty Accountant"
+   "to": ":An Off Duty Accountant"
   },
   {
    "from": "An ogre guard",
@@ -4143,7 +4159,7 @@
   },
   {
    "from": "Arch Inspector Nibi'zi",
-   "to": "Arch Inspector Nibi`zi"
+   "to": ":Arch Inspector Nibi`zi"
   },
   {
    "from": "Arch Mage",
@@ -4471,7 +4487,7 @@
   },
   {
    "from": "Battle Master Ska'tu",
-   "to": "Battle Master Ska`tu"
+   "to": ":Battle Master Ska`tu"
   },
   {
    "from": "Battleworn canteen",
@@ -5195,7 +5211,7 @@
   },
   {
    "from": "Captain Di'ouz",
-   "to": "Captain Di`ouz"
+   "to": ":Captain Di`ouz"
   },
   {
    "from": "Captain N'Farre",
@@ -5415,7 +5431,7 @@
   },
   {
    "from": "Circle of surefall glade",
-   "to": "Circle of Surefall Glade"
+   "to": ":Circle of Surefall Glade"
   },
   {
    "from": "Circle Of Unseen Hands",
@@ -6235,7 +6251,7 @@
   },
   {
    "from": "Di'zok Escape Staff",
-   "to": "Di`zok Escape Staff"
+   "to": ":Di`zok Escape Staff"
   },
   {
    "from": "Di'zok Signet of Service",
@@ -7395,7 +7411,7 @@
   },
   {
    "from": "Foreman Mirt'akk",
-   "to": "Foreman Mirt`akk"
+   "to": ":Foreman Mirt`akk"
   },
   {
    "from": "Forest Stalker's Armor",
@@ -7602,12 +7618,28 @@
    "to": "Froglok Ton Knight"
   },
   {
-   "from": "Froglok ton warrior",
+   "from": "Froglok Ton Warrior",
+   "to": "froglok ton warrior"
+  },
+  {
+   "from": "Froglok ton warrior (Kunark)",
    "to": "Froglok Ton Warrior"
+  },
+  {
+   "from": "Froglok ton warrior (Upper Guk)",
+   "to": "A Froglok Ton Warrior"
   },
   {
    "from": "Froglok tsu shaman",
    "to": "Froglok Tsu Shaman"
+  },
+  {
+   "from": "Froglok tuk warrior (Kunark)",
+   "to": "froglok tuk warrior"
+  },
+  {
+   "from": "Froglok tuk warrior (Upper Guk)",
+   "to": "a froglok tuk warrior"
   },
   {
    "from": "Froglok Urd Shaman",
@@ -8079,7 +8111,7 @@
   },
   {
    "from": "Grand Herbalist Mak'ha",
-   "to": "Grand Herbalist Mak`ha"
+   "to": ":Grand Herbalist Mak`ha"
   },
   {
    "from": "Grand Master's Armor",
@@ -8099,7 +8131,7 @@
   },
   {
    "from": "Grave Master Zo'lun",
-   "to": "Grave Master Zo`lun"
+   "to": ":Grave Master Zo`lun"
   },
   {
    "from": "Grazhak the Berserker",
@@ -8375,7 +8407,7 @@
   },
   {
    "from": "Haggle Baron Dry'dn",
-   "to": "Haggle Baron Dry`dn"
+   "to": ":Haggle Baron Dry`dn"
   },
   {
    "from": "Half Elf",
@@ -8655,15 +8687,15 @@
   },
   {
    "from": "History of the Di'zok",
-   "to": "History of the Di`zok"
+   "to": ":History of the Di`zok"
   },
   {
    "from": "History of the Di'Zok",
-   "to": "History of the Di`zok"
+   "to": ":History of the Di`zok"
   },
   {
    "from": "History of the Di`Zok",
-   "to": "History of the Di`zok"
+   "to": ":History of the Di`zok"
   },
   {
    "from": "Hit points",
@@ -9175,7 +9207,7 @@
   },
   {
    "from": "Interrogator Gi'mok",
-   "to": "Interrogator Gi`mok"
+   "to": ":Interrogator Gi`mok"
   },
   {
    "from": "Intimidation",
@@ -9419,7 +9451,7 @@
   },
   {
    "from": "Kennel Master Al'ele",
-   "to": "Kennel Master Al`ele"
+   "to": ":Kennel Master Al`ele"
   },
   {
    "from": "Kerafyrm's Lair",
@@ -9595,7 +9627,7 @@
   },
   {
    "from": "Korucust's Courier",
-   "to": "Korucust`s Courier"
+   "to": ":Korucust`s Courier"
   },
   {
    "from": "Kozz",
@@ -10547,7 +10579,7 @@
   },
   {
    "from": "Loremaster Piza'tak",
-   "to": "Loremaster Piza`tak"
+   "to": ":Loremaster Piza`tak"
   },
   {
    "from": "Loremaster Piza'Tak",
@@ -10979,7 +11011,7 @@
   },
   {
    "from": "Metal pipe",
-   "to": "Metal Pipe"
+   "to": ":Metal Pipe"
   },
   {
    "from": "MEZ",
@@ -11603,7 +11635,7 @@
   },
   {
    "from": "Observer Aq'touz",
-   "to": "Observer Aq`touz"
+   "to": ":Observer Aq`touz"
   },
   {
    "from": "Obsolete Model",
@@ -11811,7 +11843,7 @@
   },
   {
    "from": "Overseer Dal'guur",
-   "to": "Overseer Dal`guur"
+   "to": ":Overseer Dal`guur"
   },
   {
    "from": "Overseer Miklik",
@@ -11823,7 +11855,7 @@
   },
   {
    "from": "Overseer's Signet",
-   "to": "Overseer`s Signet"
+   "to": ":Overseer`s Signet"
   },
   {
    "from": "Overthere",
@@ -13967,7 +13999,7 @@
   },
   {
    "from": "Shai'din Revenant Bauble",
-   "to": "Shai`din Revenant Bauble"
+   "to": ":Shai`din Revenant Bauble"
   },
   {
    "from": "SHAMAN",
@@ -15515,7 +15547,7 @@
   },
   {
    "from": "Stave of shielding",
-   "to": "Stave of Shielding"
+   "to": ":Stave of Shielding"
   },
   {
    "from": "Steam Elemental",
@@ -16038,6 +16070,10 @@
    "to": "The Froglok Warden"
   },
   {
+   "from": "The Gardens of Sebilis",
+   "to": "An Emerald"
+  },
+  {
    "from": "The ghoul arch magus",
    "to": "The ghoul arch magi"
   },
@@ -16124,6 +16160,10 @@
   {
    "from": "The Plane of Sky",
    "to": "Plane of Sky"
+  },
+  {
+   "from": "The Pools of Sebilis",
+   "to": "A Sapphire"
   },
   {
    "from": "The Qeynos Aqueduct System",
@@ -16512,6 +16552,10 @@
   {
    "from": "Treasure Hunter's Satchel",
    "to": "Treasure Hunter`s Satchel"
+  },
+  {
+   "from": "Treatise on The Summoner Arte",
+   "to": "Treatise on the Summoner Arte"
   },
   {
    "from": "Tribunal",
@@ -17159,7 +17203,7 @@
   },
   {
    "from": "Watch Captain Hir'roul",
-   "to": "Watch Captain Hir`roul"
+   "to": ":Watch Captain Hir`roul"
   },
   {
    "from": "Watch sergeant deraekk",
@@ -17171,7 +17215,7 @@
   },
   {
    "from": "Watch Sergeant Riz'oul",
-   "to": "Watch Sergeant Riz`oul"
+   "to": ":Watch Sergeant Riz`oul"
   },
   {
    "from": "Watcman Ymmedlor",
@@ -17559,7 +17603,7 @@
   },
   {
    "from": "Writ of Di'zok",
-   "to": "Writ of Di`zok"
+   "to": ":Writ of Di`zok"
   },
   {
    "from": "WT",

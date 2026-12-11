@@ -91,6 +91,12 @@ export interface ItemStatBlock {
   exaltationSlots: ItemExaltationSlot[]
   /** recognized-but-unmodeled lines, verbatim (rendered as-is; never dropped) */
   extras: string[]
+  /**
+   * This item's penalties GROW with the upgrade tier, the way its bonuses do, where older items' penalties
+   * shrink toward 0 (`itemUpgrade.ts` PENALTIES: new since the Kunark launch). Never parsed and never stored: set
+   * (`withPenaltyRule`) where a block meets its item, so items.json holds no conclusion of ours.
+   */
+  penaltiesGrow?: true
 }
 
 // ---- key tables ---------------------------------------------------------------
@@ -545,16 +551,18 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
 
 /**
  * The highest tier whose STATS are ALL known: +10. From Kunark an item can be +11 (the tier, the slider, the
- * meter and the +11 exaltation row all read 11). Two +11 windows (2026-12-08) settle DMG, a primary stat,
- * the synthetic SV VOID, Accuracy and a Weight of 5.0 or less (`itemUpgrade.ts`, "+11", `isPlus11`); every
- * other figure (`+N% stats`, Backstab, Range, regens, Haste, a stated SV VOID, a heavier Weight) is held at
- * +10's rather than extrapolated (owner, 2026-11-29: "i have no idea what level 11 gear will be").
+ * meter and the +11 exaltation row all read 11). The +11 windows (2026-12-08, and the owner's un-amplified
+ * Windstriker of 2026-12-10) settle DMG, a primary stat, the synthetic SV VOID, Accuracy, Range and a Weight of
+ * 5.0 or less, all at level 11 (`itemUpgrade.ts`, "+11", `isPlus11`); every other figure (`+N% stats`,
+ * Backstab, regens, Haste, a stated SV VOID, a heavier Weight) is held at +10's rather than extrapolated
+ * (owner, 2026-11-29: "i have no idea what level 11 gear will be"). What an Amplification Exaltation adds is
+ * not counted (itemUpgrade.ts "+11": one reading fits, its open parts are not settled).
  */
 export const ITEM_STATS_KNOWN_MAX_TIER = 10
 
 /** What a +11 reading says beside its stat figures: which ones are still the +10 ones (`ITEM_STATS_KNOWN_MAX_TIER`).
  *  A +11 reads only from Rulers of Kunark, so the words never say "until Kunark" (was "unknown until Kunark"). */
-export const PLUS11_STATS_NOTE = '+11 Backstab, Range, regens, Haste, a stated SV Void and Weight over 5.0 not known yet; shown at +10'
+export const PLUS11_STATS_NOTE = '+11 Backstab, regens, Haste, a stated SV Void and Weight over 5.0 not known yet, shown at +10; an Amplification Exaltation not counted'
 
 /** Is this tier past the last one whose stats are all known (so some of its stat figures are the +10 ones)? */
 export function statsHeldAtKnownMax(tier: number): boolean {
@@ -583,7 +591,8 @@ export interface ExaltationSlotType {
 /**
  * The exaltation socket types, in unlock order (wiki: "Exaltations"). The last row is Kunark's: the 2026-12-08
  * patch notes say "+11 gear gives upgraded stats and creates an amplification exaltation that adds heroic
- * stats" (plans/2026-12-08-patch-check.md; the heroic stats' sizes are not stated). No item is +11 before
+ * stats" (plans/2026-12-08-patch-check.md; the heroic stats' sizes are not stated). The slot can be empty (the
+ * owner's Windstriker +11, 2026-12-10); what a filled one adds is itemUpgrade.ts "+11", not built. No item is +11 before
  * 2026-12-08 (`normalizeUpgradeState` clamps to the date's cap), so the row needs no flag of its own.
  */
 export const EXALTATION_SLOT_TYPES: ExaltationSlotType[] = [

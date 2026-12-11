@@ -43,9 +43,11 @@ import type { QuestThread } from '@shared/gapQuestThreads'
 import { popupLinksOfRows } from '@shared/questPopup'
 import { withZoneRedirects } from '@shared/gapZoneRedirects'
 import { withNpcGifts } from '@shared/gapNpcGifts'
+import { withQuestGifts, type QuestGiftIndex } from '@shared/gapQuestGifts'
 import { givenProofNames, withGiftUpdates } from '@shared/gapGiftUpdates'
 import { zoneKey } from '@shared/zones'
 import { useForcedQuests, type ForcedQuests } from './useForcedQuests'
+import { useQuestGifts } from './useQuestGifts'
 import type { ForcedScope } from './ForcedQuests'
 import { useEditedSnap, useGapEdits } from './gapEditsStore'
 
@@ -168,6 +170,8 @@ const NO_TALKS: readonly TalkVisit[] = []
 const talkSnapOf = (snap: object | null | undefined): TalkSnap | null => snap ?? null
 /** The character a TalkSnap is for: whose hand edits the rows take. */
 const characterOf = (snap: TalkSnap | null): string | null | undefined => snap?.character
+/** Whether this read derives the Items rows (the tab, or the overlay's Items copy): only then is the quest data loaded. */
+const readsItems = (only: GapDomain | undefined): boolean => only === undefined || only === 'item'
 const NO_THREADS: readonly QuestThread[] = []
 
 /** All characters ticked: the others' inputs, the attached one's label, and the day window. */
@@ -247,6 +251,8 @@ interface JoinInputs {
   journals: Readonly<Record<string, QuestJournalFacts>>
   /** What each item's page names under `|dropsfrom` (gapItemMobs.ts): a known item's giver is checked against it. */
   itemMobs: ItemMobs | undefined
+  /** The quest data's talk-step givers (gapQuestGifts.ts), once it has loaded. */
+  questGifts: QuestGiftIndex | undefined
   only: GapDomain | undefined
 }
 
@@ -256,11 +262,12 @@ interface JoinInputs {
  * copy), in their own slot so a remount hits; the overlay's one-domain copy apart.
  */
 function joinedSnap(derived: GapsSnap, x: JoinInputs): GapsSnap {
-  return (x.only === undefined ? lastJoined : lastJoinedOnly)([derived, x.live?.talks, x.live?.questThreads, x.forced, x.livePages, x.journals, x.itemMobs], () => {
+  return (x.only === undefined ? lastJoined : lastJoinedOnly)([derived, x.live?.talks, x.live?.questThreads, x.forced, x.livePages, x.journals, x.itemMobs, x.questGifts], () => {
     // The live snapshot's talks and chains: a joined or day-cut snapshot is rebuilt without them.
     const named = withForcedQuests({ ...derived, talks: x.live?.talks ?? [], questThreads: x.live?.questThreads ?? [] }, x.forced)
     // An item an NPC handed over for a keyword: its giver from every visit, picked for a quest or not (gapNpcGifts.ts).
-    const gifted = withNpcGifts(named.rows, x.live?.talks)
+    // Then a sourceless item the log names no giver for: the quest page's talk step that hands it over (gapQuestGifts.ts).
+    const gifted = withQuestGifts(withNpcGifts(named.rows, x.live?.talks), x.questGifts)
     // A known item an NPC handed over whose page lacks the giver: a Drops row; the engine's proof rows go (gapGiftUpdates.ts).
     const updated = withGiftUpdates(gifted, { itemMobs: x.itemMobs, mobPage: PAGE_EXTRAS.mobPage, drops: x.only === undefined || x.only === 'drop' })
     const totals = updated.added === 0 ? named.totals : { ...named.totals, drop: (named.totals.drop ?? 0) + updated.added }
@@ -339,9 +346,11 @@ export function useGapsData(all: AllCharacters | null = null, opts: GapsDataOpti
   const forced = useForcedQuests(live?.character)
   // A popup's reward joins its item's page as soon as the popup is pasted (useQuestJournals is live).
   const journals = useQuestJournals()
+  // The quest data's givers, loaded only where Items rows are read (owner, 2026-12-10: the Shaman Epic's Small Gem).
+  const questGifts = useQuestGifts(readsItems(only))
   const snap = useMemo(
-    () => (engine ? joinedSnap(derive(engine, { loot, kills: killMobs, cons, itemMobs, itemForage, respawn }, WIKI, only), { live, forced: forced.forced, livePages, journals, itemMobs, only }) : engine),
-    [derive, engine, loot, killMobs, itemMobs, itemForage, respawn, cons, only, livePages, live, forced.forced, journals]
+    () => (engine ? joinedSnap(derive(engine, { loot, kills: killMobs, cons, itemMobs, itemForage, respawn }, WIKI, only), { live, forced: forced.forced, livePages, journals, itemMobs, questGifts, only }) : engine),
+    [derive, engine, loot, killMobs, itemMobs, itemForage, respawn, cons, only, livePages, live, forced.forced, journals, questGifts]
   )
   const kills = lastKills([killMobs], () => killIndex(killMobs))
   const shown = inWindow(snap, joined === null ? cut : deferredAll?.cut, only)

@@ -173,9 +173,18 @@ export function heldCount(item: string | undefined, ctx: StateCtx): number {
 function rootHeldProves(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): boolean {
   const page = ctx.rootOf.get(n.key)
   if (page === undefined || parents.length > 0 || !n.item) return true
+  // A quest ending in a swap (questSwap.ts): its rewards are one reward in two forms, and either form held proves it.
+  if (swapCoversRewards(n)) return (allYieldsHeld(n) ? [n.item] : (n.swapWith ?? [])).every((i) => rewardProvesQuest(ctx.items[i], page))
   // One root standing for several rewards (an armour set drawn as one quest): one piece proves nothing.
   if ((n.rewards?.length ?? 1) > 1) return false
   return rewardProvesQuest(ctx.items[n.item], page)
+}
+
+/** Every reward of the root is its item or the swap's other form. */
+function swapCoversRewards(n: QuestGraphNode): boolean {
+  if (n.swapWith === undefined) return false
+  const forms = new Set([n.item ?? '', ...n.swapWith].map((i) => i.toLowerCase()))
+  return (n.rewards ?? []).every((r) => forms.has(r.toLowerCase()))
 }
 
 /** Enough of the node's item held; a step yielding several items (Miragul's Robe and Head) needs every one of them. */
@@ -184,8 +193,13 @@ function allYieldsHeld(n: QuestGraphNode): boolean {
   return (n.yields ?? []).every((_, i) => i === 0 || (n.yieldsHave?.[i] ?? 0) >= n.need)
 }
 
+/** A swap's other form held instead (Blade of Strategy and Blade of Tactics for the Jagged Blade of War): all of it. */
+function swapFormHeld(n: QuestGraphNode): boolean {
+  return (n.swapWith?.length ?? 0) > 0 && (n.swapWith ?? []).every((_, i) => (n.swapHave?.[i] ?? 0) >= n.need)
+}
+
 function heldVerdict(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): Verdict | undefined {
-  if (!n.item || n.kind === 'gate' || n.kind === 'coin' || !allYieldsHeld(n)) return undefined
+  if (!n.item || n.kind === 'gate' || n.kind === 'coin' || !(allYieldsHeld(n) || swapFormHeld(n))) return undefined
   if (!rootHeldProves(n, parents, ctx)) return undefined
   const key = ctx.countKey(n.item)
   const loot = ctx.evidence.looted[key]

@@ -156,7 +156,7 @@ function wornRows(hosts: readonly PlannerInventoryHost[], byKey: ReadonlyMap<str
     const row = byKey.get(host.key)
     const tier = host.tier ?? 0
     if (row === undefined || tier >= ITEM_MERGE_MAX_TIER) continue
-    out.push({ host, row, tier, now: scaleGearStats(row.stats, upgradeStateForTier(tier), row.voidSynth === true) })
+    out.push({ host, row, tier, now: scaleGearStats(row.stats, upgradeStateForTier(tier), row.voidSynth === true, row.penaltiesGrow === true) })
   }
   return out
 }
@@ -237,7 +237,7 @@ export function moteAdvice(
   const { target } = opts
   const value = isGearStatKey(target) ? null : roleValuer(target, { classes: opts.classes })
   return worn.map((w, i) => {
-    const next = scaleGearStats(w.row.stats, upgradeStateForTier(w.tier + 1), w.row.voidSynth === true)
+    const next = scaleGearStats(w.row.stats, upgradeStateForTier(w.tier + 1), w.row.voidSynth === true, w.row.penaltiesGrow === true)
     const at = { slot: wornSlot(w), ownedHaste: outside[i] }
     const gain = value === null ? (next[target as GearStatKey] ?? 0) - (w.now[target as GearStatKey] ?? 0) : value(next, at) - value(w.now, at)
     const { hours, road } = moteHours(w.tier, w.row.supply)

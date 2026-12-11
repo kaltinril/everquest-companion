@@ -34,31 +34,40 @@
 // leaves every stored state as it was. +11 banks nothing either: it is bought with the Kunark
 // raid item (a Void Fragment of the Beyond), not merge exp. ITS STATS ARE NOT EXTRAPOLATED from +1..+10
 // (owner, 2026-11-29: "i have no idea what level 11 gear will be"; plan item 9): every stat rule reads
-// `statsState`, which holds a +11 at +10 (`itemStats.ITEM_STATS_KNOWN_MAX_TIER`), EXCEPT the stats two real
-// +11 windows settle (see +11 BELOW). The STATE stays +11 (`normalizeUpgradeState`, the slider, the tier row).
+// `statsState`, which holds a +11 at +10 (`itemStats.ITEM_STATS_KNOWN_MAX_TIER`), EXCEPT the stats the +11
+// windows settle at level 11 (see +11 BELOW). The STATE stays +11 (`normalizeUpgradeState`, the slider, the tier row).
 //
 // ============================================================================
-// +11 (RULERS OF KUNARK), READ OFF TWO +11 WINDOWS, 2026-12-08
+// +11 (RULERS OF KUNARK): LEVEL 11 ON THE +10 RULES, READ OFF THE OWNER'S WINDSTRIKER, 2026-12-10
 // ============================================================================
-// Every +11 item carries an Amplification Exaltation of itself (the 12-08 notes: +11 "generates" it), so the
-// window's white numbers ARE the +11 item's; the amplification's heroic stats show apart, in yellow.
-//   Bo Staff of Trorsmang +11, the owner's screenshot of 2026-12-08 (with its +0 and +1 windows): Base Dmg
-//     42 -> 96, STR/STA 10 -> 21 (+2 yellow), SV Void 13, Accuracy +27.5%, Weight 5.0 -> 0.1.
-//   Thornstinger +11 (a real window, someone else's item, 2026-12-08): DMG 12 -> 27, HP 50 -> 115, STR/AGI/DEX
-//     5 -> 16 (+1 yellow), SV Void 13, Accuracy +27.5%, Weight 2.0 -> 0.1, Backstab 12 -> 20.
-// What they settle (`isPlus11`):
-//   DMG and a primary stat over ten take the +10 rule at LEVEL 13 (`PLUS11_CURVE_LEVEL`): DMG needs a level
-//     in [12.857, 13.095) on the staff and [12.5, 13.333) on the dagger, HP [13, 13.2); 13 is the one whole
-//     level, and the same 13 gives the synthetic SV Void (13 on both). Flat "+12 over +10" fits the staff and
-//     misses the dagger (36).
-//   A primary stat of ten or less is base + 11 (5 -> 16, 10 -> 21); Accuracy is 2.5 x 11 = 27.5%.
-//   Weight: 0.1 from a base of 5.0 or less (every ceiled rule that reads 0.1 from 5.0 does). A heavier base is
-//     NOT settled (the +10 curve run on reads 1% of base, 0.2 from 15.0; a fixed 0.1 reads 0.1): held at +10.
-// Still held at +10: Backstab (the dagger's 20 needs a level in [13.33, 15), not 13), Range, the regens,
-// Haste, a STATED SV Void (both windows' Void is the synthetic one), Weight over 5.0, and the window's percent
-// label (`upgradePercent`; a +11 window shows no tier bar).
-// Every other window of the owner's 2026-12-08 screenshots is +10 or lower and settles none of these (re-read on
-// branch `item-plus11-evidence-1208`; plans/2026-12-08-patch-check.md Q3).
+// A +11 item is the +10 rules run at level 11. The owner's Windstriker (page: DMG 45, Delay 60, HP 50,
+// STR/AGI/DEX 5, Range 200, Weight 4.0), one screenshot, three windows (2026-12-10):
+//   +10:                     HP 100, Base Dmg 90, Ratio 1.5, Accuracy +25%, Range 300, STR/AGI/DEX 15, SV Void 10, Weight 0.4.
+//   +11, Amplification EMPTY: HP 105, Base Dmg 94, Ratio 1.567, Accuracy +27.5%, Range 310, STR/AGI/DEX 16, SV Void 11,
+//                            Weight 0.1. Every number is level 11: floor(50 + 55), 45 + floor(49.5), 2.5 x 11, 200 + 110,
+//                            5 + 11, the synthetic Void at the tier, the Weight curve's 0.04 ceiled.
+//   +11, Amplification holding the Windstriker Exaltation: HP 115, Base Dmg 103, Ratio 1.717, STR/AGI/DEX 16 +1 (the +1
+//                            yellow), SV Void 13; Accuracy and Range unchanged.
+// So the Amplification Exaltation is NOT part of the +11: the slot can be empty (it was, on the owner's own item).
+// The two +11 windows of 2026-12-08 (Thornstinger, Bo Staff of Trorsmang) were both amplified with themselves,
+// which is why they read "level 13" (`plans/2026-12-08-patch-check.md` Q3); that rule was the amplified item's
+// and is retired. This file states the UN-AMPLIFIED +11, the floor every reading of a +11 name can stand on
+// (`upgradeStateForTier`: a ` +11` in a dump says nothing about what the Amplification slot holds).
+//
+// WHAT THE AMPLIFICATION ADDS IS NOT BUILT (one reading fits, but its open parts change numbers). The reading
+// every amplified window fits: floor(20% of the item's +0 value) added to DMG, HP, Backstab and each attribute
+// (the attributes' part shown apart, in yellow), +2 to the synthetic SV Void, nothing to Accuracy, Range or
+// Weight. Windstriker: +9 DMG, +10 HP, +1 each, Void +2. Thornstinger: DMG 25 -> 27, Backstab 18 -> 20, HP 105 ->
+// 115, +1 each, Void 13. Bo Staff: DMG 88 -> 96, +2 each, Void 13. Readings these numbers refute: "level 13 on each
+// key's rule" (Backstab 19, attributes 18, Accuracy 32.5%, Range 330), "10% of the +11 value" (Void +1, Backstab
+// +1), "the exaltation's own item stats again" (+50 HP). Open: whether the 20% is of the HOST or of the slotted
+// exaltation's donor item (every window so far is the item's own exaltation), floor or round (every fraction
+// seen is .4), what AC, Mana/End, the resists and the regens get, and which dump socket index the slot is
+// (the inventory dump reader knows Focus 7 .. Proc 10 only). `tests/itemUpgradePlus11Windstriker.test.mts`
+// pins the windows and the reading. Gear scores and the sheet count no amplification until those settle.
+// Still held at +10 (`statsState`, `itemStats.PLUS11_STATS_NOTE`): Backstab (no un-amplified +11 backstab
+// weapon), the regens, Haste, a STATED SV Void, Weight over 5.0, and the window's percent label
+// (`upgradePercent`; a +11 window shows no tier bar).
 //
 // ============================================================================
 // THE ROUNDING (load-bearing — the fixtures fail on any other spelling)
@@ -88,6 +97,30 @@
 // Backstab is not re-measured (`otherReading`).
 //
 // ============================================================================
+// PENALTIES: OLD ITEMS' SHRINK TOWARD 0, ITEMS NEW SINCE THE KUNARK LAUNCH GROW (2026-12-10)
+// ============================================================================
+// Owner, 2026-12-10: "the old stuff did shrink to 0, the new kunark stuff appears to do the opposite, but there is
+// no way from the item to tell this". The window carries no flag, and the era banner does not split them (the
+// tunic below is Kunark-bannered and old), so the split is NEW SINCE THE LAUNCH: an item stating a penalty that no
+// item in the last pre-launch items.json (522e695ed, 2026-12-07) did, under its name (main/itemLaunchClass.ts, a
+// baked list). Everything else shrinks, an unknown item included. Set on the block where it meets its item
+// (`withPenaltyRule`), on the gear row (`GearRow.penaltiesGrow`) and on the served knowledge (`ItemKnowledge`).
+//   SHRINK (`scalePrimary`'s last two rows): the wiki slider's rule (JOS-281 port, 2026-08-12; the row past -10 on
+//     2026-09-28), and on the straight line, `effectiveLevel`, not the merge curve. Windows: Stonemelder's Band
+//     (Classic) DEX/AGI -35 reads 0 at +10 (owner, 2026-09-28) and -14 at +6 with 8/64 (owner, 2026-12-10:
+//     round(35 x 6.125 / 10) = 21; the curve's 6.17 says -13), AC 18 -> 29.
+//     Fungus Covered Scale Tunic (Kunark banner, in the pre-launch data) +2 at 3/4, read after the Kunark patch
+//     (2026-12-08): DEX/AGI -10 -> -8.
+//   GROW (`penaltiesGrow`): the size takes the bonus rule and the sign is put back, `-scalePrimary(-base)`, so
+//     it rounds toward zero. The owner's window, 2026-12-10: Bracer of the Witless +1 at 1/2 (a Merge Preview;
+//     not in the pre-launch data), page Mana -45, INT/WIS/CHA -15, SV Fire -10: Mana -52 (45 + 7.13 floored),
+//     INT/WIS/CHA -17 (15 + 2.38), SV Fire -11 (10 + the tier), beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 ->
+//     13, SV Cold 10 -> 11, SV Void 1, Weight 3.5 -> 3.1, every bonus on the rules above. Rounding away from zero
+//     says -53 and -18; the straight line floored says -51 (and rounded, it reads AC 13 where the window reads 12).
+//   NOT SETTLED: a page the wiki had before the launch for an item EQL first dropped at the launch (Rod of
+//     Annihilation is first named in the owner's log on 2026-12-08) shrinks here. One such window settles it.
+//
+// ============================================================================
 // WEIGHT AT A WHOLE TIER IS EXACT (2026-10-28; was a replicated float artifact)
 // ============================================================================
 // In IEEE754 doubles `4.0 * (1 - 0.09 * 10)` is 0.40000000000000036, which ceils to 0.5. The
@@ -99,18 +132,15 @@ import type { ItemStat, ItemStatBlock } from './itemStats'
 import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 
-/** Is this state +11 (past `ITEM_STATS_KNOWN_MAX_TIER`), where only the stats the +11 windows settle move on? */
+/** Is this state +11 (past `ITEM_STATS_KNOWN_MAX_TIER`), where only the stats the +11 windows settle move on (to level 11)? */
 export function isPlus11(state: ItemUpgradeState): boolean {
   return normalizeUpgradeState(state).full > ITEM_STATS_KNOWN_MAX_TIER
 }
 
-/** The level a +11 gives the +10 rule for DMG, a primary stat over ten and the synthetic SV Void (+11 above). */
-const PLUS11_CURVE_LEVEL = 13
+/** The level a +11 gives the +10 rules (+11 above): DMG, every primary stat, the synthetic SV Void, Accuracy, Range. */
+const PLUS11_LEVEL = 11
 
-/** What a primary stat of ten or less gains at +11, and the tiers Accuracy counts at +11 (+11 above). */
-const PLUS11_SMALL_STEP = 11
-
-/** The heaviest base the +11 windows settle the Weight of (+11 above): 0.1 at +11, from 5.0 (Bo Staff) and 2.0. */
+/** The heaviest base the +11 windows settle the Weight of (+11 above): 0.1 at +11, from 5.0 (Bo Staff), 4.0 and 2.0. */
 const PLUS11_WEIGHT_SETTLED_MAX = 5.0
 
 // ---- state ---------------------------------------------------------------------
@@ -283,21 +313,41 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  *                          the window fix; the same at a whole tier)
  *   -10 <= base < 0      → min(0, base + full)   penalties SHRINK toward zero, never past it
  *   base < -10           → min(0, base + round(|base| * effective / 10))
+ *   base < 0, `penaltiesGrow` → -scalePrimary(-base): the bonus rule on the size, sign put back
  *
- * THE LAST ROW joined on 2026-09-28. The slider's source states it (`scalePrimarySpreadsheetStat`,
+ * THE SECOND-TO-LAST ROW joined on 2026-09-28. The slider's source states it (`scalePrimarySpreadsheetStat`,
  * "larger penalties improve by 10% per effective tier"), and the owner's reading agrees:
  * Stonemelder's Band, DEX -35 AGI -35, reads 0 on both at +10. Until then every penalty took the
- * row above it, which read that item -25.
+ * row above it, which read that item -25. THE LAST ROW joined on 2026-12-10, for items new since the Kunark
+ * launch (PENALTIES in the header).
  */
-export function scalePrimary(base: number, state: ItemUpgradeState): number {
+export function scalePrimary(base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
   const s = statsState(state)
   if (base === 0) return 0
+  if (base < 0 && penaltiesGrow) return -scalePrimary(-base, state)
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
   const plus11 = isPlus11(state)
-  if (base <= 10) return base + (plus11 ? PLUS11_SMALL_STEP : s.full)
-  const level = plus11 ? PLUS11_CURVE_LEVEL : mergeCurveLevel(s)
+  if (base <= 10) return base + (plus11 ? PLUS11_LEVEL : s.full)
+  const level = plus11 ? PLUS11_LEVEL : mergeCurveLevel(s)
   return Math.floor(base + (base * level) / 10)
+}
+
+/** Whether a block states a penalty the primary rule scales: a negative AC, attribute, HP/Mana/End or save. */
+export function statesPenalty(block: ItemStatBlock): boolean {
+  if ((block.ac ?? 0) < 0) return true
+  return [...block.stats, ...block.saves].some((s) => upgradeStatClass(s.key) === 'primary' && /^\s*-\d/.test(s.value))
+}
+
+/**
+ * The block with its penalty rule: `grows` is the item's class (main/itemLaunchClass.ts `penaltiesGrowFor`, new since
+ * the Kunark launch). The same block (by identity) when nothing changes.
+ */
+export function withPenaltyRule(block: ItemStatBlock, grows: boolean): ItemStatBlock {
+  if (grows === (block.penaltiesGrow === true)) return block
+  if (grows) return { ...block, penaltiesGrow: true }
+  const { penaltiesGrow: _old, ...rest } = block
+  return rest
 }
 
 /** `log2(totalProgression)`: the tier at a whole tier (taken as is, so no float can move it), the merge curve between. */
@@ -325,7 +375,7 @@ export function otherReading(key: string, base: number, state: ItemUpgradeState)
 export function scaleDamage(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
   const s = statsState(state)
-  const level = isPlus11(state) ? PLUS11_CURVE_LEVEL : mergeCurveLevel(s)
+  const level = isPlus11(state) ? PLUS11_LEVEL : mergeCurveLevel(s)
   return base + Math.floor((base * level) / 10)
 }
 
@@ -344,11 +394,12 @@ const RANGE_PER_TIER = 10
  * have read 283). TWO THINGS ARE NOT MEASURED and are stated rather than hidden: every reading is
  * an ARROW, so a bow following the same rule is this file reading the slider's rule as one rule
  * per key, the way every other rule here is; and every reading is a whole tier, so the fraction
- * is ignored, as the flat stats ignore it, until a reading says otherwise.
+ * is ignored, as the flat stats ignore it, until a reading says otherwise. A BOW takes it too, and +11 is
+ * one more step: Windstriker 200 reads 300 at +10 and 310 at +11 (2026-12-10, +11 above).
  */
 export function scaleRange(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
-  return base + RANGE_PER_TIER * statsState(state).full
+  return base + RANGE_PER_TIER * (isPlus11(state) ? PLUS11_LEVEL : statsState(state).full)
 }
 
 /**
@@ -372,7 +423,7 @@ export function scaleBackstab(base: number, state: ItemUpgradeState): number {
 export function weaponAccuracy(state: ItemUpgradeState): number {
   const s = statsState(state)
   if (s.full === 0) return 0
-  const level = isPlus11(state) ? PLUS11_SMALL_STEP : Math.log2(totalProgression(s))
+  const level = isPlus11(state) ? PLUS11_LEVEL : Math.log2(totalProgression(s))
   return Math.floor(ACCURACY_PER_TIER * 10 * level + 1e-9) / 10
 }
 const ACCURACY_PER_TIER = 2.5
@@ -388,7 +439,7 @@ export function scaleFlat(base: number, state: ItemUpgradeState): number {
  * The `base <= 0.1` test is an ENTRY GUARD (a feather-light item is never touched at all),
  * NOT an output clamp — the output clamps at 0. The CEILING is load-bearing: 3.0 at tier
  * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2. At +11 a base of 5.0 or
- * less reads 0.1 (two +11 windows); a heavier one reads +10's weight (`statsState`), not settled (+11 above).
+ * less reads 0.1 (three +11 windows); a heavier one reads +10's weight (`statsState`), not settled (+11 above).
  */
 export function scaleWeight(base: number, state: ItemUpgradeState): number {
   const s = statsState(state)
@@ -433,9 +484,9 @@ export function voidTriggered(keys: Iterable<string>): boolean {
   return seen.size >= VOID_TRIGGER_MIN
 }
 
-/** The synthetic SV VOID's value at `state`: the tier, and 13 at +11 (+11 above). */
+/** The synthetic SV VOID's value at `state`: the tier, 11 at +11 (13 was an amplified window's; +11 above). */
 export function syntheticVoidSave(state: ItemUpgradeState): number {
-  return isPlus11(state) ? PLUS11_CURVE_LEVEL : statsState(state).full
+  return isPlus11(state) ? PLUS11_LEVEL : statsState(state).full
 }
 
 /** Whether an upgraded copy of this block gains the synthetic SV VOID line. */
@@ -465,12 +516,12 @@ function renderStatValue(source: string, scaled: number): string {
   return `${body}${suffix}`
 }
 
-function scaleStat(stat: ItemStat, state: ItemUpgradeState): ItemStat {
+function scaleStat(stat: ItemStat, state: ItemUpgradeState, penaltiesGrow: boolean): ItemStat {
   const cls = upgradeStatClass(stat.key)
   if (cls !== 'primary' && cls !== 'flat') return stat
   const base = statNumber(stat.value)
   if (base === undefined) return stat
-  const scaled = cls === 'primary' ? scalePrimary(base, state) : scaleFlat(base, state)
+  const scaled = cls === 'primary' ? scalePrimary(base, state, penaltiesGrow) : scaleFlat(base, state)
   return scaled === base ? stat : { key: stat.key, value: renderStatValue(stat.value, scaled) }
 }
 
@@ -526,14 +577,15 @@ function withWeaponAccuracy(block: ItemStatBlock, stats: ItemStat[], state: Item
 export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): ItemStatBlock {
   // Each rule takes the +11 apart itself (`isPlus11`, `statsState`), so the state goes in as it is.
   const s = normalizeUpgradeState(state)
-  const saves = block.saves.map((sv) => scaleStat(sv, s))
+  const grow = block.penaltiesGrow === true
+  const saves = block.saves.map((sv) => scaleStat(sv, s, grow))
   if (synthesizesVoidSave(block, s)) saves.push({ key: 'SV VOID', value: `+${String(syntheticVoidSave(s))}` })
 
   return {
     ...block,
-    stats: withWeaponAccuracy(block, block.stats.map((st) => scaleStat(st, s)), s),
+    stats: withWeaponAccuracy(block, block.stats.map((st) => scaleStat(st, s, grow)), s),
     saves,
-    ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s) }),
+    ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s, grow) }),
     ...(block.dmg === undefined ? {} : { dmg: scaleDamage(block.dmg, s) }),
     ...(block.backstab === undefined ? {} : { backstab: scaleBackstab(block.backstab, s) }),
     weight: scaleWeightText(block.weight, s),

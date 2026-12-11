@@ -55,7 +55,7 @@ import { giftFacts, type GiftSeen } from './gapNpcGifts'
 export type ZoneNamer = (raw: string) => string
 const asPrinted: ZoneNamer = (z) => z
 
-export { STATS_SKELETON, wikiCoin, type ItemPageShot } from './itemPageShot'
+export { NO_VALUE, STATS_SKELETON, wikiCoin, type ItemPageShot } from './itemPageShot'
 
 // ---- the parts ---------------------------------------------------------------------------------
 

@@ -61,7 +61,7 @@ import { loadQuestData, questDataNow, type QuestTabData } from './questData'
 import { epicIndexOf } from './questEpicKeepData'
 import { questEvidenceOf } from './questEvidenceStore'
 import { planItemKeys, planRouteGraph } from './questGraphHooks'
-import { questTabProgressOf } from './questProgressSeam'
+import { questTabEvidenceOf, questTabProgressOf } from './questProgressSeam'
 import { useQuestProgress } from './useQuestProgress'
 import { useQuestSales } from './useQuestSales'
 import { useQuestViewPrefs } from './questViewPrefs'
@@ -135,7 +135,9 @@ function needsFor(events: readonly QuestItemEvent[], data: QuestTabData, x: Need
   const inPlan = (k: string): boolean => planKeys.has(k) || (aliases.get(k) ?? []).some((a) => planKeys.has(a))
   const keys = events.map((ev) => questCountKey(ev.item))
   if (!keys.some((k) => inPlan(k) || epic.has(k))) return null
-  const evidence = questEvidenceOf({ loot: x.loot ?? NO_LOOT, progress: x.progress, countSource: x.countSource, turnIns: x.turnIns, sales: x.sales, factionRows: factionRowsNow() })
+  // folded as the tab's own (questProgressSeam.ts): the plan graph's slot is shared, and the game's spellings count
+  const raw = questEvidenceOf({ loot: x.loot ?? NO_LOOT, progress: x.progress, countSource: x.countSource, turnIns: x.turnIns, sales: x.sales, factionRows: factionRowsNow() })
+  const evidence = questTabEvidenceOf(raw, data.items)
   const rg = keys.some(inPlan) ? planRouteGraph(data, progress, evidence) : null
   const plan = rg === null ? NO_NEEDS : questPlanItemNeeds(rg.graph, rg.plan ?? [], data.items, questCountKey)
   return { plan, epic, held: evidence.held, aliases, sinceExport: x.countSource === 'inventory' }

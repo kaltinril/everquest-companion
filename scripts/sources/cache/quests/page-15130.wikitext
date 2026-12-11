@@ -27,7 +27,7 @@
 
 == Walkthrough ==
 
-Dugroz may be found at {{Loc|Swamp of No Hope|265, -1777}}, in just north of the medium settlement in the southeast of the Swamp of No Hope. 
+Dugroz may be found at {{Loc|Swamp of No Hope|-254, -1775}}, in just north of the medium settlement in the southeast of the Swamp of No Hope. 
 
 You say, 'Hail, Dugroz'
 

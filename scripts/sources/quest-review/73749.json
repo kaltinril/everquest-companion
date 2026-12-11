@@ -1,0 +1,78 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Summary lists five steps written only as '???', with no text; the quest's other steps cannot be read from this page.",
+  "override": {
+    "steps": [
+      {
+        "id": "d981fff5",
+        "kind": "buy",
+        "note": "Reading the book starts the quest, adding it to your quest log",
+        "npc": "a forbidden scribe",
+        "order": 0,
+        "part": "Treatise on the Summoner Arte Text",
+        "receives": [
+          "Treatise on the Summoner Arte"
+        ],
+        "text": "Buy the Treatise on the Summoner Arte from a forbidden scribe"
+      },
+      {
+        "id": "ee8528de",
+        "kind": "kill",
+        "npc": "Atheling Plague",
+        "order": 1,
+        "text": "Slay Atheling Plague, who is skilled in the ways of the Summoner Arte. (Burning Woods)",
+        "zone": "Burning Woods"
+      }
+    ]
+  },
+  "page": "Summoner Arte Quest",
+  "pageRev": 203338,
+  "pageid": 73749,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Summoner Arte Quest",
+    "pageRev": 203338,
+    "prereqQuests": [],
+    "problems": [
+      "The Summary lists five steps written only as '???', with no text; the quest's other steps cannot be read from this page."
+    ],
+    "steps": [
+      {
+        "kind": "buy",
+        "note": "Reading the book starts the quest, adding it to your quest log",
+        "npc": "a forbidden scribe",
+        "part": "Treatise on the Summoner Arte Text",
+        "receives": [
+          "Treatise on the Summoner Arte"
+        ],
+        "text": "Buy the Treatise on the Summoner Arte from a forbidden scribe"
+      },
+      {
+        "kind": "kill",
+        "npc": "Atheling Plague",
+        "part": "Summary",
+        "text": "Slay Atheling Plague",
+        "zone": "Burning Woods"
+      }
+    ],
+    "wikiFix": "Replace the five ??? lines in the Summary with the real steps, or delete them."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-11",
+  "rulesHash": "5734d782c278",
+  "signals": [
+    "proseSteps",
+    "pageChanged"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Replace the five ??? lines in the Summary with the real steps, or delete them."
+}

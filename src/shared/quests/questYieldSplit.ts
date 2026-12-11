@@ -21,7 +21,9 @@
 // quest is keyed by (the two steps would merge), an item no later step takes, and a step whose own node would be left
 // with nothing feeding on it (its first item untaken and no order edge).
 
+import type { QuestGraphNode } from './questGraphTypes'
 import { itemKey, type TEdge, type TNode } from './questTemplate'
+import type { QuestItemNeed } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
 const several = (t: TNode): boolean => (t.yields?.length ?? 0) > 1
@@ -35,6 +37,38 @@ export function noteYieldEdge(parent: TNode, src: TNode, item: string, n: number
   const had = items.find((g) => lower(g.item) === lower(item))
   if (had === undefined) items.push({ item, count: n })
   else had.count = (had.count ?? 1) + n
+}
+
+/**
+ * How often a step yielding several items is run: ONE run yields every item, so the most runs any one item is asked
+ * for (the runs of the steps taking it summed: each edge's count times its step's need, as for any node), with the
+ * steps waiting on it as an order (no item) as one more such item; never the sum over steps taking different items
+ * (owner 2026-12-10, Shaman Epic Quest with the combine switch on: "Take Envy, Woe, and Marr's Promise to the Wandering
+ * Spirit" yields Shield of Falsehood and Sparkling Gem, one step took each, and the 1 + 2 = 3 tripled Envy, Woe, Marr's
+ * Promise and A Small Gem). An edge's item counts are not runs (one buy of "a Pick and two Dwarven Ales" yields both
+ * ales). `takes`: parent key -> the items that parent's edge takes (`TEdge.items`). Undefined for a node yielding one
+ * item, or reached through a planned quest's stand-in (questGraphStandIn.ts `parentsNeed` counts those).
+ */
+export function questYieldsNeed(
+  n: Pick<QuestGraphNode, 'key' | 'yields' | 'parents' | 'mergedParents'>,
+  byKey: ReadonlyMap<string, Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'need'>>,
+  takes: ReadonlyMap<string, readonly QuestItemNeed[]> | undefined
+): number | undefined {
+  if ((n.yields?.length ?? 0) < 2 || (n.mergedParents?.length ?? 0) > 0) return undefined
+  const asked = new Map<string, number>()
+  for (const pk of n.parents) {
+    const p = byKey.get(pk)
+    if (p === undefined) return undefined
+    const runs = (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * p.need
+    for (const item of takenItems(takes?.get(pk))) asked.set(item, (asked.get(item) ?? 0) + runs)
+  }
+  return Math.max(0, ...asked.values())
+}
+
+/** The items an edge takes, once each, lower-cased; an order edge (none) counts as the one item ''. */
+function takenItems(items: readonly QuestItemNeed[] | undefined): string[] {
+  const out = new Set((items ?? []).map((g) => lower(g.item)))
+  return out.size > 0 ? [...out] : ['']
 }
 
 interface ParentEdge {

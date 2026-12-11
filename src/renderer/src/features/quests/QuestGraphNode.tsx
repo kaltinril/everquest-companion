@@ -30,6 +30,7 @@ import { QuestNodeBadges } from './QuestNodeMarks'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { useQuestStepView } from './questStepContext'
 import { QUEST_GUIDE_FOCUS_SX, useQuestGuideRing } from './questGuideFocus'
+import { DRAG_SCROLL_STOP } from '../../lib/dragScroll'
 
 const LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
 
@@ -163,6 +164,8 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
   return (
     <Box
       ref={ring.ref}
+      // a press on a step box never pans the graph (QuestGraphChart, lib/useDragScroll.ts)
+      {...DRAG_SCROLL_STOP}
       data-testid="quest-node-box"
       data-key={n.key}
       data-loud={v.hurts || v.danger ? 'true' : undefined}

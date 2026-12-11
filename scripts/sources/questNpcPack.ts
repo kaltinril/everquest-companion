@@ -252,12 +252,16 @@ function onePage(f: Found, uses: readonly Use[]): MobEntry | undefined {
 /** A page found by a loose step names itself, so the link goes to the page and not to the spelling. */
 const withPage = (info: QuestNpcInfo, m: MobEntry, f: Found, name: string): QuestNpcInfo => (f.how !== 'name' && m.page !== name ? { ...info, page: m.page } : info)
 
+/** A name no step found, settled by an accepted misspelling claim (`fixed`: the readings' `spellings`, questPack.ts `spellingTables`). */
+const claimedPage = (ix: MobIndex, f: Found, name: string, fixed?: ReadonlyMap<string, string>): MobEntry | undefined =>
+  f.pages.length === 0 ? ix.byTitle.get(titleKey(fixed?.get(titleKey(name)) ?? '')) : undefined
+
 export function resolveNpc(ix: MobIndex, name: string, uses: readonly Use[], fixed?: ReadonlyMap<string, string>): QuestNpcInfo {
   const f = foundFor(ix, name)
   const one = onePage(f, uses)
   if (one) return withPage(infoOf(one), one, f, name)
   if (!isLoose(f) && f.pages.length > 1) return sharedInfo(f.pages)
-  const claimed = f.pages.length === 0 ? ix.byTitle.get(titleKey(fixed?.get(titleKey(name)) ?? '')) : undefined
+  const claimed = claimedPage(ix, f, name, fixed)
   if (claimed) return withPage(infoOf(claimed), claimed, { pages: [claimed], how: 'spelling' }, name)
   // A cell that lists several NPCs: what their pages have in common, when every one has a page.
   const parts = listedNames(name)
@@ -285,13 +289,17 @@ export function buildQuestNpcs(src: NpcPackSources): QuestNpcIndex {
 /**
  * The ONE mob page each NPC name of the quests stands for, by the same reading as `buildQuestNpcs`
  * (title or redirect, else the in-game name settled by the quests' zones). A name that several pages
- * share unsettled, or a cell listing several NPCs, has no entry: its kill states no faction hits.
+ * share unsettled, or a cell listing several NPCs, has no entry: its kill states no faction hits. A name
+ * settled only by an accepted misspelling claim (`src.fixed`) is that page here too, as in questNpcs.json:
+ * until 2026-12-10 it was not, so the Druid Epic's kill of `Drusilla Sathir` (another page's reading claims
+ * it means Drusella Sathir) linked to her page but took none of her faction hits.
  */
 export function questNpcMobs(src: NpcPackSources): Map<string, MobEntry> {
   const ix = indexMobs(src)
   const out = new Map<string, MobEntry>()
   for (const [name, uses] of namedNpcs(src)) {
-    const page = onePage(foundFor(ix, name), uses)
+    const f = foundFor(ix, name)
+    const page = onePage(f, uses) ?? claimedPage(ix, f, name, src.fixed)
     if (page) out.set(name, page)
   }
   return out

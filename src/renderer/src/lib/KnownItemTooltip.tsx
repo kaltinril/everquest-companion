@@ -396,6 +396,7 @@ function KnownItemCard({
         // drill-down's card is (`nameUpgrade`), and its meter still reads the name.
         upgrade={nameUpgrade(name)}
         simulated={false}
+        penaltiesGrow={data?.penaltiesGrow === true}
         compact
       />
       {loading && !data && (

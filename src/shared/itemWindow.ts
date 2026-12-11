@@ -105,6 +105,9 @@ const LABELS: readonly (readonly [string, string, Kind])[] = [
   // A mote or fragment of potential (window seen 2026-11-26, Fragment of Grand Potential): the item
   // experience it adds, the highest tier it works on, the spell experience. Written as the window prints them.
   ['Item Upgrade', 'Item Upgrade', 'line'], ['Item Max Tier', 'Item Max Tier', 'line'], ['Spell Upgrade', 'Spell Upgrade', 'line'],
+  // A tier upgrader (owner, 2026-12-10: Void Fragment of the Beyond, `Upgrade: +1 Tier`, `Max Upgrade: 512`,
+  // `Max Tier: 11`). No cached page writes these yet (2026-12-10), so the window's own words, like the mote's.
+  ['Upgrade', 'Upgrade', 'line'], ['Max Upgrade', 'Max Upgrade', 'line'], ['Max Tier', 'Max Tier', 'line'],
   // A container: the pages write `Weight Reduction: 0%` and `Capacity: 6 Size Capacity: SMALL` (205 pages).
   ['Capacity', 'Capacity', 'bag'], ['Size Cap', 'Size Capacity', 'bag'], ['Size Capacity', 'Size Capacity', 'bag'], ['Weight Reduction', 'Weight Reduction', 'bag'],
   ['Focus Effect', 'Focus', 'effect'], ['Click Effect', 'Click', 'effect'], ['Worn Effect', 'Worn', 'effect'],
@@ -126,9 +129,10 @@ const labelOf = (hit: string): readonly [string, string, Kind] | undefined => {
 
 /**
  * A line about the window, not the item: tabs, upgrade widgets, exaltation slots, placement.
- * `Tier` is the upgrade bar's label (OCR may read it `lier8`); a mote's `Item Max Tier: 8` is the item's own.
+ * `Tier` is the upgrade bar's label (OCR may read it `lier8`); a mote's `Item Max Tier: 8` is the item's own,
+ * and so are a tier upgrader's `Max Tier: 11` and `Upgrade: +1 Tier` (Void Fragment of the Beyond).
  */
-const NOT_ITEM = /\b(Exaltation|O\w{0,2}amentation|Unmodified|Modified|Merge|Place\s*Item|(?<!Max\s{0,3})[Tl]ier\s*\d+|(?<!Max\s{0,3})Tier|upgraded|placeable in|Description|Container\W+(?:OPEN|CLOSED))\b/i
+const NOT_ITEM = /\b(Exaltation|O\w{0,2}amentation|Unmodified|Modified|Merge|Place\s*Item|(?<!Max\s{0,3})[Tl]ier\s*\d+|(?<!(?:Max|\+\s?\d+)\s{0,3})Tier|upgraded|placeable in|Description|Container\W+(?:OPEN|CLOSED))\b/i
 
 // ---- small readers ------------------------------------------------------------------------------
 
@@ -151,8 +155,12 @@ export function cleanLine(raw: string, name = false): string {
 
 const COIN: Record<string, number> = { platinum: 1000, gold: 100, silver: 10, copper: 1 }
 
-/** `4 platinum`, `3 silver 8 copper` -> copper; undefined when no coin word is read. */
+/**
+ * `4 platinum`, `3 silver 8 copper` -> copper; the window's `absolutely nothing` -> 0 (owner, 2026-12-10:
+ * Broken Arrow's Value line was dropped); undefined when neither is read.
+ */
 export function valueCopper(v: string): number | undefined {
+  if (/^\W*(?:absolutely\s+)?nothing\b/i.test(v)) return 0
   let total = 0
   let seen = false
   for (const m of v.matchAll(/(\d+)\s*(platinum|gold|silver|copper)/gi)) {

@@ -147,7 +147,9 @@ Hybrid Classes: BST, BRD, RNG, PAL, SHD
 | {{Classic Short}}
 |-
 | Bifurcation
-| <section begin="Bifurcation" />Summon and control two pets. Also trades reduced maximum mana for free faster casting summons.<section end="Bifurcation" />
+| <section begin="Bifurcation" />Allows 2 pets. Summoning a pet costs no mana and takes half the cast time.
+
+Maximum mana is reduced by one third. Pets can not be summoned in combat and charm can not be used.<section end="Bifurcation" />
 | ENC&nbsp;MAG&nbsp;NEC<br>BST
 | {{Kunark Short}}
 |-
@@ -379,6 +381,9 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 | Balanced Stance
 | {{#lst:Stances & Invocations|Balanced}}
 |-
+| Bifurcation Invocation
+| {{#lst:Stances & Invocations|Bifurcation}}
+|-
 | Divine Invocation
 | {{#lst:Stances & Invocations|Divine}}
 |-
@@ -511,6 +516,9 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 ! Name
 ! Description
 |-
+| Anchored Invocation
+| {{#lst:Stances & Invocations|Anchored}}
+|-
 | Channeler Stance
 | {{#lst:Stances & Invocations|Channeler}}
 |-
@@ -536,6 +544,9 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 ! Name
 ! Description
 |-
+| Anchored Invocation
+| {{#lst:Stances & Invocations|Anchored}}
+|-
 | Channeler Stance
 | {{#lst:Stances & Invocations|Channeler}}
 |-
@@ -560,6 +571,9 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 {| class="eoTable2"
 ! Name
 ! Description
+|-
+| Anchored Invocation
+| {{#lst:Stances & Invocations|Anchored}}
 |-
 | Channeler Stance
 | {{#lst:Stances & Invocations|Channeler}}
@@ -588,8 +602,14 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 ! Name
 ! Description
 |-
+| Anchored Invocation
+| {{#lst:Stances & Invocations|Anchored}}
+|-
 | Arcane Mastery Invocation
 | {{#lst:Stances & Invocations|ArcaneMastery}}
+|-
+| Bifurcation Invocation
+| {{#lst:Stances & Invocations|Bifurcation}}
 |-
 | Channeler Stance
 | {{#lst:Stances & Invocations|Channeler}}
@@ -612,6 +632,9 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 {| class="eoTable2"
 ! Name
 ! Description
+|-
+| Anchored Invocation
+| {{#lst:Stances & Invocations|Anchored}}
 |-
 | Arcane Mastery Invocation
 | {{#lst:Stances & Invocations|ArcaneMastery}}
@@ -641,8 +664,14 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 ! Name
 ! Description
 |-
+| Anchored Invocation
+| {{#lst:Stances & Invocations|Anchored}}
+|-
 | Arcane Mastery Invocation
 | {{#lst:Stances & Invocations|ArcaneMastery}}
+|-
+| Bifurcation Invocation
+| {{#lst:Stances & Invocations|Bifurcation}}
 |-
 | Channeler Stance
 | {{#lst:Stances & Invocations|Channeler}}
@@ -666,8 +695,14 @@ Bards '''MUST''' turn off songs in order to start Disciplines, failure to do so 
 ! Name
 ! Description
 |-
+| Anchored Invocation
+| {{#lst:Stances & Invocations|Anchored}}
+|-
 | Arcane Mastery Invocation
 | {{#lst:Stances & Invocations|ArcaneMastery}}
+|-
+| Bifurcation Invocation
+| {{#lst:Stances & Invocations|Bifurcation}}
 |-
 | Channeler Stance
 | {{#lst:Stances & Invocations|Channeler}}

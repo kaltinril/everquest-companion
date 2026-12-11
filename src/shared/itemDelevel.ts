@@ -59,6 +59,15 @@ const RULES: Partial<Record<ReturnType<typeof upgradeStatClass>, Rule>> = {
   backstab: scaleBackstab
 }
 
+/** A primary stat of an item new since the Kunark launch, penalties growing (itemUpgrade.ts PENALTIES). */
+const GROWING_PRIMARY: Rule = (base, s) => scalePrimary(base, s, true)
+
+/** The forward rule a key takes on this item: `penaltiesGrow` swaps only the primary stats' penalty rows. */
+function ruleFor(key: string, penaltiesGrow: boolean): Rule | undefined {
+  const cls = upgradeStatClass(key)
+  return cls === 'primary' && penaltiesGrow ? GROWING_PRIMARY : RULES[cls]
+}
+
 /** The states the window can be in: the read fraction, else every one the tier allows (none from +10, the merge cap). */
 export function statesAt(tier: number, fraction?: number): ItemUpgradeState[] {
   const full = Math.min(itemMaxTierNow(), Math.max(0, tier))
@@ -94,9 +103,9 @@ interface Read {
   tenths: boolean
 }
 
-const readsOf = (line: string): Read[] =>
+const readsOf = (line: string, penaltiesGrow: boolean): Read[] =>
   [...line.matchAll(PAIR)].flatMap((m) => {
-    const rule = RULES[upgradeStatClass(m[1])]
+    const rule = ruleFor(m[1], penaltiesGrow)
     return rule === undefined ? [] : [{ key: m[1], num: m[2], pct: m[3], rule, tenths: upgradeStatClass(m[1]) === 'weight' }]
   })
 
@@ -152,10 +161,10 @@ function leftNote(r: Read, bases: readonly number[], tier: number): string {
   return `${read}: any of ${list} at +0 gives it, so it is left as ? for you to fill.`
 }
 
-/** One line back to +0: each number its one base, else `?` and a note. */
-function lineBack(line: string, states: readonly ItemUpgradeState[], tier: number, out: { inexact: string[]; notes: string[] }): string {
+/** One line back to +0: each number its one base, else `?` and a note (`out`, which also says the item's penalty rule). */
+function lineBack(line: string, states: readonly ItemUpgradeState[], tier: number, out: { inexact: string[]; notes: string[]; penaltiesGrow: boolean }): string {
   return line.replace(PAIR, (whole, key: string, num: string, pct: string) => {
-    const r = readsOf(whole)[0]
+    const r = readsOf(whole, out.penaltiesGrow)[0]
     if (r === undefined) return whole
     const bases = basesOver(r, states)
     if (bases.length === 1) return `${key}: ${shown(bases[0], r)}${pct}`
@@ -178,9 +187,11 @@ function stateNote(states: readonly ItemUpgradeState[], tier: number, fraction: 
 
 /**
  * The `+N` window's statsblock at +0 (D3). `fraction`: the merge progress the Tier bar showed (`16` of
- * `Tier 5  16/32`), when it was read.
+ * `Tier 5  16/32`), when it was read. `penaltiesGrow`: the item is new since the Kunark launch (main
+ * `itemLaunchClass.penaltiesGrowFor`, `ItemKnowledge.penaltiesGrow`), so its penalties are taken back by the growing
+ * rule; the caller knows the item, this file does not.
  */
-export function delevel(statsblock: string, tier: number, fraction?: number): Delevel {
+export function delevel(statsblock: string, tier: number, fraction?: number, penaltiesGrow = false): Delevel {
   const lines = statsblock.split('\n').map((l) => l.replace(/<br>$/, ''))
   const full = statesAt(tier)[0].full
   // The upgrade's own SV VOID is +full exactly; a native one scales past it (itemUpgrade.ts). An SV VOID
@@ -193,15 +204,15 @@ export function delevel(statsblock: string, tier: number, fraction?: number): De
   const synthetic = full > 0 && (earnsVoid(lines) || lines.some((l) => voidLine.test(l)))
   const acc = byAccuracy(lines, statesAt(tier, fraction))
   const kept = lines.map((l) => (acc.own ? l.replace(ACCURACY, '') : l)).map((l) => (synthetic ? l.replace(voidLine, '') : l).trim())
-  const reads = kept.flatMap(readsOf)
+  const reads = kept.flatMap((l) => readsOf(l, penaltiesGrow))
   const states = jointStates(reads, acc.states)
-  const out = { inexact: [] as string[], notes: [] as string[] }
+  const out = { inexact: [] as string[], notes: [] as string[], penaltiesGrow }
   const back = kept.map((l) => lineBack(l, states, full, out))
   const block = back
     .map((l, i) => (lines[i] === '' ? '' : l === '' ? null : `${l}<br>`))
     .filter((l): l is string => l !== null)
     .join('\n')
-  const missed = roundTripMisses(block, kept.join('\n'), states)
+  const missed = roundTripMisses(block, kept.join('\n'), states, penaltiesGrow)
   // A number the forward rules do not give back is the player's too (a key read as another's rule).
   const proven = missed.reduce((b, label) => b.replace(new RegExp(`(^|\\s)(${escaped(label)}):\\s*[+-]?\\d+(?:\\.\\d+)?%?`, 'g'), '$1$2: ?'), block)
   const notes = [...(full > statFull ? [PLUS11_STATS_NOTE] : []), ...stateNote(states, full, fraction), ...(acc.note === undefined ? [] : [acc.note]), ...out.notes, ...missed.map((k) => `${k}: the +0 value does not scale back to the window's number: check it.`)]

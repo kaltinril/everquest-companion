@@ -22,7 +22,8 @@ import { itemSourceWords, nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
-import type { QuestItemIndex, QuestNpcIndex } from './types'
+import type { QuestItemIndex, QuestItemNeed, QuestNpcIndex } from './types'
+import { questYieldsNeed } from './questYieldSplit'
 
 export const DEFAULT_DEPTH_LIMIT = 3
 export const DEFAULT_FAN_OUT = 16
@@ -42,6 +43,8 @@ interface Acc {
   /** parent key -> the page whose step reached this node through a stand-in, and which: a quest node (`mergedRoot`)
    *  or a copied hand-in (`plannedRootFor`) */
   mergedFrom: Map<string, { page: string; via: 'quest' | 'hand' }>
+  /** parent key -> the items that parent takes from this node, when it yields several (`TEdge.items`) */
+  takes: Map<string, QuestItemNeed[]>
   need: number
   more?: QuestNodeMore
 }
@@ -180,7 +183,7 @@ class Walker {
     let n = this.map.get(t.key)
     let expand = false
     if (!n) {
-      n = { key: t.key, t, kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), mergedFrom: new Map(), need: 0 }
+      n = { key: t.key, t, kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), mergedFrom: new Map(), takes: new Map(), need: 0 }
       this.map.set(t.key, n)
       expand = true
     } else if (!rich(n.t) && rich(t)) {
@@ -215,6 +218,7 @@ class Walker {
         n.kidKeys.push(kn.key)
         n.kidCounts.push(e.n)
         kn.parentKeys.push(n.key)
+        if (e.items !== undefined && e.items.length > 0) kn.takes.set(n.key, e.items)
       }
       kn.need += e.n
     }
@@ -267,12 +271,14 @@ function spawnFields(t: TNode): Pick<QuestGraphNode, 'spawns' | 'spawnedBy'> {
   return { ...(t.spawns === undefined ? {} : { spawns: t.spawns }), ...(t.spawnedBy === undefined ? {} : { spawnedBy: t.spawnedBy.map((x) => x.key) }) }
 }
 
-/** A step yielding several items: what split or combined mode left on its nodes (questYieldSplit.ts). */
-function yieldSplitFields(t: TNode): Pick<QuestGraphNode, 'tickWith' | 'splitOf' | 'splitInto'> {
+/** A step yielding several items: what split or combined mode left on its nodes (questYieldSplit.ts); a step whose item
+ *  has another form, all held together (questSwap.ts). */
+function yieldSplitFields(t: TNode): Pick<QuestGraphNode, 'tickWith' | 'splitOf' | 'splitInto' | 'swapWith'> {
   return {
     ...(t.tickWith === undefined ? {} : { tickWith: t.tickWith }),
     ...(t.splitOf === undefined ? {} : { splitOf: t.splitOf }),
-    ...(t.splitInto === undefined ? {} : { splitInto: t.splitInto })
+    ...(t.splitInto === undefined ? {} : { splitInto: t.splitInto }),
+    ...(t.swapWith === undefined ? {} : { swapWith: t.swapWith })
   }
 }
 
@@ -362,14 +368,15 @@ function orderQs(qs: Set<string>, order: readonly string[]): string[] {
 
 /**
  * Needs multiplied down the graph, parents first: a kid's need is, over every parent edge, the edge's
- * count times that parent's need (SoulFire x2 in a plan makes Drom's Champagne 4 x 2 = 8).
+ * count times that parent's need (SoulFire x2 in a plan makes Drom's Champagne 4 x 2 = 8). A step yielding several
+ * items is run as often as its most-asked item needs (questYieldSplit.ts `questYieldsNeed`), not once per consumer.
  */
-function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>): void {
+function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>, takes: (key: string) => ReadonlyMap<string, QuestItemNeed[]> | undefined): void {
   for (const n of nodes) {
     // a standing or a coin cost is one requirement however many steps ask for it
     if (!n.parents.length || n.kind === 'gate' || n.kind === 'coin') continue
     // a quest's link to a planned quest and its copied hand-in ask once (questGraphStandIn.ts parentsNeed)
-    n.need = Math.max(1, parentsNeed(n, byKey))
+    n.need = Math.max(1, questYieldsNeed(n, byKey, takes(n.key)) ?? parentsNeed(n, byKey))
   }
 }
 
@@ -408,6 +415,7 @@ function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: 
     n.qs = orderQs(new Set([...n.own, ...parents.flatMap((p) => p.qs)]), order)
     n.have = heldCount(n.item, sc)
     if (n.yields) n.yieldsHave = n.yields.map((y) => heldCount(y, sc))
+    if (n.swapWith) n.swapHave = n.swapWith.map((y) => heldCount(y, sc))
     const v = nodeVerdict(n, parents, w.map.get(n.key)?.t.gives, sc)
     n.state = v.state
     n.why = v.why
@@ -463,7 +471,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const order = parentsFirst(rootAccs, w.map)
   const nodes = order.map((a) => toNode(a, w))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
-  multiplyNeeds(nodes, byKey)
+  multiplyNeeds(nodes, byKey, (key) => w.map.get(key)?.takes)
   shareSameItem(nodes, byKey)
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
   const sc = makeStateCtx({

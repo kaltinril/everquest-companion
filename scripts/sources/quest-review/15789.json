@@ -3,13 +3,13 @@
   "models": [
     "haiku"
   ],
-  "note": "The 604-skin figure is for a start with no faction modifiers; the step does not count skins, and the stack table on the page is a log of one run. The Brood of Di`Zok and Sarnak Collective receipts strike out +5 and state +3, and the Goblins receipt says -1?; the amounts are not taken because they are uncertain. The page does not say which goblin drops the green goblin skin or the mineral salts; the kill step names Kunark Goblins only as the related NPC type. Head of Skargus has no source on the page. The final give (ring and Head of Skargus for a greater badge) belongs to the second ring, which the page sends to the Regal Band of Bathezid Quest; its reward is not on this page.",
+  "note": "The page does not say how to get the Head of Skargus. The skin and salt receipts carry struck-through numbers (+5 to +3) and question marks (+3?, -1?); no faction amounts are written. The greater badge of honor Telcha gives for the head is not named, so the head hand-in has no receives. The goblins that drop the skins and salts are not named, so the kill step has no NPC. The page gives the level as 51 in the gate and 'above 50' in the faction messages; read as the same requirement.",
   "override": {
     "factionGates": [
       {
         "faction": "Brood of Di'Zok",
         "standing": "Warmly",
-        "text": "you need warmly faction with Brood of Di'Zok and to have attained 51st level"
+        "text": "In order to get the first ring, you need warmly faction with Brood of Di'Zok and to have attained 51st level."
       }
     ],
     "handIns": [
@@ -29,26 +29,26 @@
     ],
     "steps": [
       {
-        "id": "b99b7399",
+        "id": "99a6aa2d",
         "kind": "talk",
+        "note": "You can turn in salts and skins while KOS to the Herald",
         "npc": "Herald Telcha",
         "order": 0,
         "part": "Walkthrough",
-        "say": "I will aid the Sarnak",
-        "text": "Hail Herald Telcha and say 'I will aid the Sarnak'",
+        "say": "Hail, Herald Telcha",
+        "text": "Talk to Herald Telcha",
         "zone": "Chardok"
       },
       {
-        "id": "5df93b42",
+        "id": "dec28230",
         "kind": "kill",
-        "npc": "Kunark Goblins",
         "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Green Goblin Skin",
           "Mt. Death Mineral Salts"
         ],
-        "text": "Slay Mountain Death Clan goblins in Droga for Green Goblin Skin or Mt. Death Mineral Salts",
+        "text": "Slay the Mountain Death Clan warriors and menials in Droga",
         "zone": "Temple of Droga"
       },
       {
@@ -73,10 +73,10 @@
         ],
         "id": "8db529e7",
         "kind": "give",
+        "note": "Starting with no faction modifiers, it takes 604 Green Goblin Skins to attain Warmly",
         "npc": "Herald Telcha",
         "order": 2,
-        "text": "Give Green Goblin Skin to Herald Telcha",
-        "zone": "Chardok"
+        "text": "Give Green Goblin Skin to Herald Telcha"
       },
       {
         "factions": [
@@ -103,8 +103,7 @@
         "kind": "give",
         "npc": "Herald Telcha",
         "order": 3,
-        "text": "Give 2x Mt. Death Mineral Salts to Herald Telcha",
-        "zone": "Chardok"
+        "text": "Give 2x Mt. Death Mineral Salts to Herald Telcha"
       },
       {
         "gate": {
@@ -112,7 +111,7 @@
           "standing": "Warmly",
           "text": "Once you achieve Warmly faction, and you are Level 51+"
         },
-        "id": "a6aa5a0c",
+        "id": "5d1bf3a9",
         "kind": "talk",
         "npc": "Herald Telcha",
         "order": 4,
@@ -121,8 +120,7 @@
           "Di'Zok Signet of Service"
         ],
         "say": "I serve the sarnak",
-        "text": "Once you have Warmly faction and are level 51+, say 'I serve the sarnak' to Herald Telcha to receive the first ring",
-        "zone": "Chardok"
+        "text": "Say 'I serve the sarnak' to Herald Telcha"
       },
       {
         "gives": [
@@ -133,25 +131,24 @@
             "item": "Head of Skargus"
           }
         ],
-        "id": "d03a176e",
+        "id": "309d4b6b",
         "kind": "give",
         "npc": "Herald Telcha",
         "order": 5,
         "part": "Walkthrough",
-        "text": "Return your ring and the Head of Skargus to Herald Telcha for a greater badge",
-        "zone": "Chardok"
+        "text": "Return the Di'Zok Signet of Service and the Head of Skargus to Herald Telcha"
       }
     ]
   },
   "page": "Di'Zok Signet of Service Quest",
-  "pageRev": 31627,
+  "pageRev": 203217,
   "pageid": 15789,
   "reading": {
     "factionGates": [
       {
         "faction": "Brood of Di'Zok",
         "standing": "Warmly",
-        "text": "you need warmly faction with Brood of Di'Zok and to have attained 51st level"
+        "text": "In order to get the first ring, you need warmly faction with Brood of Di'Zok and to have attained 51st level."
       }
     ],
     "handIns": [
@@ -170,33 +167,33 @@
       }
     ],
     "page": "Di'Zok Signet of Service Quest",
-    "pageRev": 31627,
+    "pageRev": 203217,
     "prereqQuests": [],
     "problems": [
-      "The 604-skin figure is for a start with no faction modifiers; the step does not count skins, and the stack table on the page is a log of one run.",
-      "The Brood of Di`Zok and Sarnak Collective receipts strike out +5 and state +3, and the Goblins receipt says -1?; the amounts are not taken because they are uncertain.",
-      "The page does not say which goblin drops the green goblin skin or the mineral salts; the kill step names Kunark Goblins only as the related NPC type.",
-      "Head of Skargus has no source on the page.",
-      "The final give (ring and Head of Skargus for a greater badge) belongs to the second ring, which the page sends to the Regal Band of Bathezid Quest; its reward is not on this page."
+      "The page does not say how to get the Head of Skargus.",
+      "The skin and salt receipts carry struck-through numbers (+5 to +3) and question marks (+3?, -1?); no faction amounts are written.",
+      "The greater badge of honor Telcha gives for the head is not named, so the head hand-in has no receives.",
+      "The goblins that drop the skins and salts are not named, so the kill step has no NPC.",
+      "The page gives the level as 51 in the gate and 'above 50' in the faction messages; read as the same requirement."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "You can turn in salts and skins while KOS to the Herald",
         "npc": "Herald Telcha",
         "part": "Walkthrough",
-        "say": "I will aid the Sarnak",
-        "text": "Hail Herald Telcha and say 'I will aid the Sarnak'",
+        "say": "Hail, Herald Telcha",
+        "text": "Talk to Herald Telcha",
         "zone": "Chardok"
       },
       {
         "kind": "kill",
-        "npc": "Kunark Goblins",
         "part": "Walkthrough",
         "receives": [
           "Green Goblin Skin",
           "Mt. Death Mineral Salts"
         ],
-        "text": "Slay Mountain Death Clan goblins in Droga for Green Goblin Skin or Mt. Death Mineral Salts",
+        "text": "Slay the Mountain Death Clan warriors and menials in Droga",
         "zone": "Temple of Droga"
       },
       {
@@ -220,10 +217,10 @@
           }
         ],
         "kind": "give",
+        "note": "Starting with no faction modifiers, it takes 604 Green Goblin Skins to attain Warmly",
         "npc": "Herald Telcha",
         "part": "Walkthrough",
-        "text": "Hand Herald Telcha 1 Green Goblin Skin",
-        "zone": "Chardok"
+        "text": "Hand 1 Green Goblin Skin to Herald Telcha"
       },
       {
         "factions": [
@@ -249,8 +246,7 @@
         "kind": "give",
         "npc": "Herald Telcha",
         "part": "Walkthrough",
-        "text": "Hand Herald Telcha 2 Mt. Death Mineral Salts",
-        "zone": "Chardok"
+        "text": "Hand 2 Mt. Death Mineral Salts to Herald Telcha"
       },
       {
         "gate": {
@@ -265,8 +261,7 @@
           "Di'Zok Signet of Service"
         ],
         "say": "I serve the sarnak",
-        "text": "Once you have Warmly faction and are level 51+, say 'I serve the sarnak' to Herald Telcha to receive the first ring",
-        "zone": "Chardok"
+        "text": "Say 'I serve the sarnak' to Herald Telcha"
       },
       {
         "gives": [
@@ -280,19 +275,19 @@
         "kind": "give",
         "npc": "Herald Telcha",
         "part": "Walkthrough",
-        "text": "Return your ring and the Head of Skargus to Herald Telcha for a greater badge",
-        "zone": "Chardok"
+        "text": "Return the Di'Zok Signet of Service and the Head of Skargus to Herald Telcha"
       }
     ],
-    "wikiFix": "Add a Checklist: slay goblins in Temple of Droga for one Green Goblin Skin or two Mt. Death Mineral Salts, hand them to Herald Telcha, and at Warmly and level 51 say 'I serve the sarnak' to receive Di'Zok Signet of Service; name a source for Head of Skargus."
+    "wikiFix": "Name the item Telcha gives for the Head of Skargus and say where the head drops."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-11",
   "rulesHash": "01c2aa6fe0b5",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
-    "factionWordNoGate"
+    "factionWordNoGate",
+    "pageChanged"
   ],
   "validation": {
     "ok": true,
@@ -300,5 +295,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist: slay goblins in Temple of Droga for one Green Goblin Skin or two Mt. Death Mineral Salts, hand them to Herald Telcha, and at Warmly and level 51 say 'I serve the sarnak' to receive Di'Zok Signet of Service; name a source for Head of Skargus."
+  "wikiFix": "Name the item Telcha gives for the Head of Skargus and say where the head drops."
 }

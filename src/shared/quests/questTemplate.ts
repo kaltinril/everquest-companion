@@ -82,6 +82,8 @@ export interface TNode {
   waitRun?: QuestTakes
   /** the owner's observations for this step (questPageWarns.ts `questAddObserved`) */
   observed?: { note: string; source: string }[]
+  /** a quest ending in a swap: the other form of this step's item, all held together (questSwap.ts) */
+  swapWith?: string[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean
@@ -174,6 +176,22 @@ export function addEdge(parent: TNode, t: TNode, n = 1, sum = true): void {
   const old = parent.kids.find((e) => e.t.key === t.key)
   if (!old) parent.kids.push({ t, n })
   else if (sum && t.kind !== 'gate' && t.kind !== 'coin') old.n += n
+}
+
+/** Every item a tree names (its nodes' items, every item a step yields, and the rewards its quest nodes stand for). */
+export function questTreeItems(root: TNode): Set<string> {
+  const out = new Set<string>()
+  const seen = new Set<TNode>()
+  const walk = (t: TNode): void => {
+    if (seen.has(t)) return
+    seen.add(t)
+    if (t.item) out.add(t.item.toLowerCase())
+    // a kill dropping Miragul's Robe AND Head is the source of both: the Head is no hand-in the tree lacks
+    for (const y of t.yields ?? []) out.add(y.toLowerCase())
+    for (const e of t.kids) walk(e.t)
+  }
+  walk(root)
+  return out
 }
 
 /** Quest-wide kids every root carries: the infobox gates, the prerequisite quests, the page's coin. */

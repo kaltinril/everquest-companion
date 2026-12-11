@@ -1,7 +1,7 @@
 {
   "source": "eqlwiki.com via the wiki's GitHub data pack (Maergoth/EQL-EOZ, branch dataset, `lootSets`; scripts/eoz-import.mts)",
-  "packVersion": "wiki-20261210T024611Z",
-  "packBuiltAt": "2026-12-10T02:46:11+00:00",
+  "packVersion": "wiki-20261211T033338Z",
+  "packBuiltAt": "2026-12-11T03:33:38+00:00",
   "sets": {
     "Anthemion Armor": {"items":["Anthemion Armbands","Anthemion Boots","Anthemion Gloves","Anthemion Jerkin","Anthemion Leggings","Anthemion Skullcap","Anthemion Wristguard"],"rev":201614},
     "Apothic Armor": {"items":["Apothic Boots","Apothic Crown","Apothic Gloves","Apothic Kilt","Apothic Robe","Apothic Sleeves","Apothic Warband"],"rev":174272},
@@ -162,7 +162,7 @@
     "Monk Thurgadin Armor Quests": {"items":["Fist of the Grand Master","Grand Master's Arm Wraps","Grand Master's Chest Wraps","Grand Master's Headband","Grand Master's Leg Wraps","Grand Master's Slippers","Grand Master's Wrist Wraps"],"rev":156839},
     "Monkey Hide Armor": {"items":["Monkey Hide Arm Plate","Monkey Hide Boots","Monkey Hide Breastplate","Monkey Hide Greaves","Monkey Hide Helm","Monkey Hide Wrist Guard"],"rev":156907},
     "Mrylokar's Armor": {"items":["Mrylokar's Boots","Mrylokar's Bracer","Mrylokar's Breastplate","Mrylokar's Gauntlets","Mrylokar's Greaves","Mrylokar's Helm","Mrylokar's Vambraces"],"rev":158137},
-    "Nathsar Armor": {"items":["Nathsar Bracer","Nathsar Breastplate","Nathsar Gauntlets","Nathsar Helm","Nathsar Leggings","Nathsar Vambraces"],"rev":156917},
+    "Nathsar Armor": {"items":["Nathsar Bracer","Nathsar Breastplate","Nathsar Gauntlets","Nathsar Helm","Nathsar Leggings","Nathsar Vambraces"],"rev":203075},
     "Necromancer Kael Armor Quests": {"items":["Plague Bearer's Boots","Plague Bearer's Circlet","Plague Bearer's Gloves","Plague Bearer's Robe","Plague Bearer's Sleeves","Plague Bearer's Trousers","Plague Bearer's Wristguard"],"rev":156897},
     "Necromancer Skyshrine Armor Quests": {"items":["Rotting Boots","Rotting Crown","Rotting Gloves","Rotting Robe","Rotting Sleeves","Rotting Trousers","Rotting Wristguard"],"rev":156932},
     "Necromancer Thurgadin Armor Quests": {"items":["Warlock's Boots","Warlock's Crown","Warlock's Gloves","Warlock's Pantaloons","Warlock's Robe","Warlock's Sleeves","Warlock's Wristguard"],"rev":157010},

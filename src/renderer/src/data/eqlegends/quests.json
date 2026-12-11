@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-10T17:51:34.510Z",
+  "scrapedAt": "2026-12-11T05:03:59.008Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -7085,6 +7085,7 @@
     {
       "name": "Crusader's Tests",
       "page": "Crusader's Tests",
+      "eraTag": "Kunark",
       "startZone": "East Cabilis",
       "giver": "Arch Duke Xog, Lord Gikzic, Lord Korzin, Lord Qyzar",
       "minLevel": 1,
@@ -8375,7 +8376,7 @@
     {
       "name": "Di'Zok Signet of Service Quest",
       "page": "Di'Zok Signet of Service Quest",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "startZone": "Chardok",
       "giver": "Herald Telcha",
       "minLevel": 51,
@@ -10078,7 +10079,7 @@
     {
       "name": "Essence Lens Quest",
       "page": "Essence Lens Quest",
-      "eraTag": "Chardok",
+      "eraTag": "Kunark",
       "startZone": "Western Wastes",
       "giver": "Melalafen",
       "minLevel": 58,
@@ -10328,12 +10329,11 @@
     {
       "name": "Explorer Survival Knives",
       "page": "Explorer Survival Knives",
-      "eraTag": "Luclin",
+      "eraTag": "Kunark",
       "startZone": "Lake of Ill Omen",
       "giver": "Trooper Vaurk",
-      "minLevel": 30,
       "classes": [
-        "?"
+        "All"
       ],
       "relatedNpcs": [
         "a lead explorer",
@@ -10345,40 +10345,29 @@
       "expReward": true,
       "factions": [
         {
-          "name": "Firiona Vie",
-          "up": false
-        },
-        {
-          "name": "Emerald Warriors",
-          "up": false
-        },
-        {
-          "name": "Storm Guard",
-          "up": false
-        },
-        {
           "name": "Legion of Cabilis",
-          "up": true
-        },
-        {
-          "name": "Pirates Of Gunthak",
-          "up": true
+          "up": true,
+          "amount": 100
         },
         {
           "name": "Cabilis Residents",
-          "up": true
+          "up": true,
+          "amount": 25
         },
         {
           "name": "Scaled Mystics",
-          "up": true
+          "up": true,
+          "amount": 25
         },
         {
           "name": "Crusaders Of Greenmist",
-          "up": true
+          "up": true,
+          "amount": 25
         },
         {
           "name": "Swift Tails",
-          "up": true
+          "up": true,
+          "amount": 25
         }
       ]
     },
@@ -28647,7 +28636,7 @@
     {
       "name": "Regal Band of Bathezid Quest",
       "page": "Regal Band of Bathezid Quest",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "startZone": "Chardok",
       "giver": "Herald Telcha",
       "minLevel": 51,
@@ -29273,7 +29262,8 @@
         },
         {
           "name": "Circle Of Unseen Hands",
-          "up": false
+          "up": false,
+          "amount": -50
         },
         {
           "name": "Merchants of Qeynos",
@@ -29281,7 +29271,8 @@
         },
         {
           "name": "Kane Bayle",
-          "up": false
+          "up": false,
+          "amount": -5
         },
         {
           "name": "Fallen of Bloody Kithicor",
@@ -33148,7 +33139,7 @@
     {
       "name": "Spirit Wracked Cord Quest",
       "page": "Spirit Wracked Cord Quest",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "startZone": "Chardok",
       "giver": "Queen Velazul Di`zok",
       "minLevel": 55,
@@ -33457,6 +33448,23 @@
           "name": "Claws of Veeshan",
           "up": false
         }
+      ]
+    },
+    {
+      "name": "Summoner Arte Quest",
+      "page": "Summoner Arte Quest",
+      "eraTag": "Classic",
+      "startZone": "Cabilis",
+      "giver": "Treatise on the Summoner Arte",
+      "classes": [
+        "ALL"
+      ],
+      "relatedZones": [
+        "Burning Woods"
+      ],
+      "relatedNpcs": [
+        "a forbidden scribe",
+        "Atheling Plague"
       ]
     },
     {
