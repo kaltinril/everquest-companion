@@ -163,6 +163,12 @@ const LOC_RE = /\b(?:loc(?:ation)?|at)\s*\(?\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+
 /** A warning sentence, bold or not: `WARNING:`, `NOTE:`, `DO NOT`, `Do NOT`, `DON'T` (as written, upper case). */
 const WARN_RE = /\bWARNING\b|\bNOTE\s*:|\bDO NOT\b|\bDo NOT\b|\bDON'T\b|\bDon'T\b/
 const MARKER_RE = /^\s*(?:WARNING|NOTE)\s*:/
+/**
+ * A walkthrough line that sends the player to kill or loot: `Loot a Symbol of Insanity from a tortured soul.`,
+ * `Then kill a tortured soul`. It ends a hand-in's reach (Necromancer Epic: the golem fight and the loot sit between "Hand
+ * him the Symbol of Testing" and "What do I do with the symbol of insanity?", which asks about the loot, not the hand-in).
+ */
+const KILL_LOOT_RE = /^(?:then|now|next|finally)?,?\s*(?:kill|loot)\b/i
 /** The most sentences of an instruction kept, and its longest; the page has the rest. */
 const MAX_GO_SENTENCES = 3
 const MAX_GO = 320
@@ -220,6 +226,8 @@ function goOf(text: string): string | undefined {
 class AfterScan {
   gave: string | undefined
   gavePre = false
+  /** A kill or loot instruction after the hand-in: the say line after it is no follow-up of that hand-in. */
+  ended = false
   lead: string[] = []
   go: string | undefined
   heading = false
@@ -238,6 +246,7 @@ class AfterScan {
 
   onHandIn(line: string, gave: string): void {
     this.gave = gave
+    this.ended = false
     this.lead = []
     this.go = undefined
     this.gavePre = /^[ \t]/.test(line)
@@ -263,6 +272,7 @@ class AfterScan {
       return
     }
     this.onWarns(warns, prose ?? '')
+    if (this.gave !== undefined && prose !== undefined && warns.length === 0 && KILL_LOOT_RE.test(prose)) this.ended = true
     if (this.gave === undefined || warns.length > 0) return
     const bold = boldOf(line)
     this.lead.push(...bold)
@@ -277,7 +287,7 @@ class AfterScan {
       ...(this.giveWarn.length === 0 ? {} : { giveWarn: cap(this.giveWarn) }),
       ...(this.prevWarn.length === 0 ? {} : { prevWarn: cap(this.prevWarn) })
     }
-    if (this.gave === undefined) return out
+    if (this.gave === undefined || this.ended) return out
     Object.assign(out, { gave: this.gave }, this.go === undefined ? {} : { go: this.go })
     const lead = this.lead
     if (!(lead.length === 0 || lead.length > MAX_LEADS || lead.some((l) => l.length > MAX_LEAD))) out.lead = lead
