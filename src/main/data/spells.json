@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-11T05:03:59.008Z",
+  "scrapedAt": "2026-12-11T10:10:05.252Z",
   "schema": 3,
   "count": 2029,
   "withEffects": 2024,
@@ -18534,7 +18534,7 @@
     },
     {
       "name": "Greenmist",
-      "eraTag": "Velious",
+      "eraTag": "Kunark",
       "durationText": "8 ticks",
       "durationMs": 48000,
       "castTimeMs": 0,

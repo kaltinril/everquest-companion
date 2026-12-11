@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-11T05:03:59.008Z",
+  "scrapedAt": "2026-12-11T10:10:05.252Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -33932,7 +33932,7 @@
         {
           "name": "Eldritch Collective",
           "up": true,
-          "amount": 5
+          "amount": 10
         },
         {
           "name": "Dark Reflection",
@@ -33947,12 +33947,12 @@
         {
           "name": "Gem Choppers",
           "up": true,
-          "amount": 1
+          "amount": 5
         },
         {
           "name": "King AkAnon",
           "up": true,
-          "amount": 1
+          "amount": 5
         },
         {
           "name": "Crushbone Orcs",
@@ -36850,19 +36850,26 @@
       "factions": [
         {
           "name": "Keepers of the Art",
-          "up": true
+          "up": true,
+          "amount": 10
         },
         {
           "name": "King Tearis Thex",
-          "up": true
+          "up": true,
+          "amount": 5
         },
         {
-          "name": "Faydarks Champions",
+          "name": "Faydark Champions",
           "up": true
         },
         {
           "name": "The Dead",
-          "up": false
+          "up": false,
+          "amount": -2
+        },
+        {
+          "name": "Faydarks Champions",
+          "up": true
         }
       ]
     },

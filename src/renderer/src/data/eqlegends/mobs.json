@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-11T05:03:59.008Z",
+  "scrapedAt": "2026-12-11T10:10:05.252Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -12500,7 +12500,6 @@
         "-30"
       ],
       "image": "npc_a_drachnid_recluse.png",
-      "noImage": true,
       "class": "Ranger"
     },
     {
@@ -12887,7 +12886,6 @@
         "-30"
       ],
       "image": "npc_a_drachnid_widow.png",
-      "noImage": true,
       "class": "Ranger"
     },
     {
@@ -13811,7 +13809,6 @@
       "otherNames": [
         "Drolvarg Warlord"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -41921,7 +41918,6 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -41967,7 +41963,6 @@
         "-30"
       ],
       "image": "npc_a_mountain_giant_steep.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -43514,7 +43509,6 @@
       ],
       "outOfEra": true,
       "image": "Npc_a_petrifier_cockatrice.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -46330,7 +46324,6 @@
         "5"
       ],
       "image": "npc_a_racnar.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -64334,7 +64327,6 @@
       ],
       "outOfEra": true,
       "image": "npc_a_voracious_brute.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -107628,6 +107620,38 @@
       "class": "Warrior"
     },
     {
+      "page": "Commander Grimsnarl",
+      "eraTag": "Kunark",
+      "name": "Commander Grimsnarl",
+      "level": "65",
+      "zones": [
+        "Veeshan's Peak"
+      ],
+      "drops": [
+        "Chrysanthemum Flower Katana",
+        "Robe of Asphyxiation",
+        "Spell: Enslave Death",
+        "Spell: Pox of Bertoxxulous",
+        "The Jagged Scimitar of Slaying"
+      ],
+      "loc": [
+        {
+          "ns": 752,
+          "ew": 1619
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Venril Sathir",
+        "Pack of Tomar"
+      ],
+      "factionAmounts": [
+        "-3",
+        "5"
+      ],
+      "image": "npc_commander_grimsnarl.png"
+    },
+    {
       "page": "Commander Kane",
       "name": "Commander Kane",
       "level": "61",
@@ -122994,7 +123018,6 @@
       ],
       "outOfEra": true,
       "image": "npc_eldak_howlingbear.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -199974,7 +199997,6 @@
       "relatedQuests": [
         "Warrior Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -217396,6 +217418,36 @@
       "image": "npc_plague_bone_skeleton.png",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Plague Caller of Sathir",
+      "eraTag": "Kunark",
+      "name": "Plague Caller of Sathir",
+      "level": "59",
+      "zones": [
+        "Karnor's Castle"
+      ],
+      "drops": [
+        "Cap of the Arcanist",
+        "Deathcaller's Ring",
+        "Staff of the Plaguecaller"
+      ],
+      "loc": [
+        {
+          "ns": -135,
+          "ew": -304
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Venril Sathir",
+        "Pack of Tomar"
+      ],
+      "factionAmounts": [
+        "-3",
+        "5"
+      ],
+      "image": "npc_plague_caller_of_sathir.png"
     },
     {
       "page": "Plaguebone skeleton",
@@ -260814,9 +260866,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Trak"
-      ],
       "factions": [
         "Trakanon",
         "Legion of Cabilis"
@@ -260825,17 +260874,15 @@
         "-30",
         "10"
       ],
-      "image": "npc_trakanon.jpg",
+      "image": "npc_trakanon.png",
       "relatedQuests": [
         "Bard Epic Quest",
         "Rune of Scale Quest",
         "Spirit Wracked Cord Quest"
       ],
       "raidTarget": true,
-      "noImage": true,
-      "class": "Necromancer",
-      "raidZones": [
-        "Old Sebilis"
+      "otherNames": [
+        "Trak"
       ]
     },
     {
@@ -271412,16 +271459,13 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "VS"
-      ],
       "factions": [
         "Venril Sathir"
       ],
       "factionAmounts": [
         "-30"
       ],
-      "image": "NPC_Sathir_Venril.jpg",
+      "image": "npc_venril_sathir.png",
       "relatedQuests": [
         "Druid Epic Quest",
         "Ranger Epic Quest",
@@ -271429,10 +271473,8 @@
         "Monk Shackle Quests"
       ],
       "raidTarget": true,
-      "noImage": true,
-      "class": "Warrior",
-      "raidZones": [
-        "Karnor's Castle"
+      "otherNames": [
+        "VS"
       ]
     },
     {
@@ -271513,6 +271555,39 @@
       ],
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Venril`s Left Hand",
+      "eraTag": "Kunark",
+      "name": "Venril`s Left Hand",
+      "level": "65",
+      "zones": [
+        "Veeshan's Peak"
+      ],
+      "drops": [
+        "Spell: Greater Vocaration: Air",
+        "Spell: Mask of the Hunter",
+        "Spell: Pox of Bertoxxulous",
+        "Spell: Wind of Tashanian",
+        "Staff of Cancellation",
+        "Staff of Null"
+      ],
+      "loc": [
+        {
+          "ns": 233,
+          "ew": 179
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Venril Sathir",
+        "Pack of Tomar"
+      ],
+      "factionAmounts": [
+        "-5",
+        "5"
+      ],
+      "image": "npc_venril`s_left_hand.png"
     },
     {
       "page": "Ventani the Warder",

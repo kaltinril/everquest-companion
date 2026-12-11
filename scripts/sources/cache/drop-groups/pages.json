@@ -168,6 +168,10 @@
   "content": ""
  },
  {
+  "title": "Chrysanthemum Flower Katana",
+  "content": ""
+ },
+ {
   "title": "Classic Mid-Tier Treasures",
   "content": "These are treasure loot that drop from higher end monsters in Everquest. Typically they can be found on monsters in the level 25-35 range.  The gems can be used for [[Jewelcrafting]] but they are typically just sold to vendors.\n\n<ul><li> {{:Amber}}\n</li><li> {{:Topaz}}\n</li><li> {{:Gold Ring}}\n</li><li> {{:Jade}}\n</li><li> {{:Pearl}}\n</li><li> {{:Peridot}}\n</li><li> {{:Silver Amulet}}\n</li><li> {{:Mithril Earring}}\n</li><li> {{:Jade Earring}}\n</li><li> {{:Flame Agate}}\n</li><li> {{:Ivory}}\n</li></ul>"
  },
@@ -900,6 +904,14 @@
   "content": ""
  },
  {
+  "title": "Staff of Cancellation",
+  "content": ""
+ },
+ {
+  "title": "Staff of the Plaguecaller",
+  "content": ""
+ },
+ {
   "title": "Stronghorn`s Horn",
   "content": "{{Velious Era}}\n[[Image:EQ000001.jpeg|right]]\n\n\n<onlyinclude>{{Itempage\n|notes       = Procs at level 1\n|itemname    = Stronghorn's Horn\n|lucy_img_ID = 1219\n|statsblock  = MAGIC ITEM  LORE ITEM  NO DROP  <br> Slot: PRIMARY<br> Skill: 1H Blunt  Atk Delay: 30<br> DMG: 18 <br>STR: +7  STA: +15  HP: +25<br> SV DISEASE: +15<br> Effect: [[Knockback]] (Combat, Casting Time: Instant)<br> WT: 7.5  Size: MEDIUM<br>\nClass: ALL except NEC WIZ MAG ENC<br> Race: ALL<br>\n\n|dropsfrom = \n\n[[Western Wastes]]\n\n* [[Strong Horn]]\n\n}}</onlyinclude>\n\n[[Category:Bard Equipment]]\n[[Category:Cleric Equipment]]\n[[Category:Druid Equipment]]\n[[Category:Monk Equipment]]\n[[Category:Paladin Equipment]]\n[[Category:Ranger Equipment]]\n[[Category:Rogue Equipment]]\n[[Category:Shaman Equipment]]\n[[Category:Shadow Knight Equipment]]\n[[Category:Warrior Equipment]]\n[[Category:Primary]]\n[[Category:1H Blunt]]\n[[Category:Western Wastes]]"
  },
@@ -914,6 +926,10 @@
  {
   "title": "Tattered Note",
   "content": "{{Classic Era}}\n<onlyinclude>{{Itempage\n|notes       = '''Note: There Are Multiple Versions of This Item.'''\n\nMost Classes start of with a tattered note to give to their respective guild master for starting armor and some are dropped.\n\n|itemname    = A Tattered Note\n|lucy_img_ID = 504\n|statsblock  = \nQuest<br>\nWT: 0.1  Size: TINY<br>\n\n|dropsfrom = \n\n[[Ocean of Tears]]\n\n* [[Boog Mudtoe]]\n\n[[Lake of Ill Omen]]\n\n* [[a sarnak revenant]]\n\n[[Kaesora]]\n\n* [[failed crypt raider]] (\"Journal Page\")\n\n[[Qeynos Hills]]\n* [[Gnasher Furgutt]] (Lore of \"Order Slip\")\n\n|relatedquests = \n\n* [[Crusader's Tests]] (\"Journal Page\")\n* [[Karana Clovers]]\n* [[Gnasher's Head]]\n\n}}</onlyinclude>\n\n<h1>Identify & Text of A Tattered Note</h1>\n\n{{Item Lore|Message to Clan McMannus}}\n: To Einhorst McMannus Please give our delivery of Karana Clovers to this courier. We await our shipmetn. Jinkus of the Shaman of Justice\n\n{{Item Lore|Boog Mudtoe's Tattered Note}}\n: HELLO GOOB. COME VISIT YER BROTHER'S ISLAND. ME CLOSE BY YOU. LONG LIVE MUDTOES. BOOG MUDTOE\n\n{{Item Lore|Memo To The Keepmaster}}\n: Must deliver word to the all-father of the loss of the base of the artifact from Kor Sha. The band of Iksar adventurers overtook the main chamber as most of the dragoons were on a mission. I shall remember the one who snached the base, but he and his watcher robe shall be difficult to track.\n\n{{Item Lore|Journal Page}}\n: I have found one more of the scrolls and have learned the final three were en route to be rescribed in some ancient city called Torsis. <br> When I find them I shall see that the final four are rejoined in my masters realm.\n\nHuman Monk (Freeport) Tattered Note\n: Unleash the rare power of your physical and spiritual being. Join the Ashen Order. Go to the east side of WestFreeport, and across from the Theater of the Tranquil, to the Ashen House. Find Master Closk, give him this note and he shall train you well.\n\nOgre Shaman (Oggok) Tattered Note\n: Find Zulort...Give note...Follow Zulort...Follow Greenbloods.\n\n[[Gnasher Furgutt]]<br>\n{{Item Lore|Order Slip}}\n: 1 case Blackburrow Stout for McNeal Jocub of Qeynos\n\n\n[[Category:Book]]\n\n[[Category:Quest Items]]"
+ },
+ {
+  "title": "The Jagged Scimitar of Slaying",
+  "content": ""
  },
  {
   "title": "Tijoely`s Bracelet",
