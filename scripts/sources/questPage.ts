@@ -87,6 +87,36 @@ export function stripMarkup(v: string): string {
     .trim()
 }
 
+const BOLD_LINE_RE = /^\s*'''([^']+(?:'{1,2}[^']+)*)'''\s*(?:\([^)]*\))?\s*(?:<br\s*\/?>)?\s*$/i
+const ITALIC_LINE_RE = /^\s*''(?!')((?:(?!'').)+)''\s*(?:\([^)]*\))?\s*(?:<br\s*\/?>)?\s*$/i
+
+/** A line set in bold whole, `'''Hand in three [[Fire Beetle Eye]]s.'''`: its text, else undefined. */
+export function boldLine(line: string): string | undefined {
+  return BOLD_LINE_RE.exec(line)?.[1]
+}
+
+/** A line set in italics whole, `''Hand [[Vira]] the [[Star Ruby]].''`: its text, else undefined. Not a bold line. */
+export function italicLine(line: string): string | undefined {
+  return ITALIC_LINE_RE.exec(line)?.[1]
+}
+
+/** A line an editor set apart whole, bold or italic (an instruction line, audit B4 2026-12-11): its text, else undefined. */
+export function setApartLine(line: string): string | undefined {
+  return boldLine(line) ?? italicLine(line)
+}
+
+/**
+ * A sentence of advice about a count or a cost, never an instruction, however whole its hand-in reads
+ * (`Although ...; handing [[Captain Rohand]] roughly 20 [[Brandy]] ...`: no step of 20 Brandy).
+ */
+export const ESTIMATE_RE = /\b(?:bear in mind|roughly)\b/i
+/**
+ * A sentence of advice, not an act to read: a condition or an estimate (audit B4). A whole hand-in by
+ * its links under an "if" stays one (`If you hand his [[Barbarian Head]] to Jras Solsier, ...`); only
+ * an estimate (`ESTIMATE_RE`) is dropped there.
+ */
+export const TIP_RE = /\b(?:if|bear in mind|roughly)\b/i
+
 /** Every `[[Target]]` / `[[Target|Label]]` TARGET in `text` (namespaced links skipped). */
 export function linkTargets(text: string): string[] {
   const out: string[] = []

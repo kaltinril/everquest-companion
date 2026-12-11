@@ -21,14 +21,13 @@
 import type { QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import type { Combine } from './questCombine'
 import { numberOf } from './questLine'
-import { stripMarkup, titleKey } from './questPage'
+import { boldLine, setApartLine, stripMarkup, TIP_RE, titleKey } from './questPage'
 
 const SPEAKER_RE = /^[\s:*]*.{2,60}?\s+(?:says?|shouts?|replies|responds|exclaims)\b,?\s*['"](.*)$/i
 /** A word of asking in an NPC's sentence: the item named beside it is what the NPC wants. */
 const ASK_RE = /\b(?:bring|return|fetch|get\w*|give|hand|find|collect|retrieve|need|require|deliver|want|seek|obtain|gather)\w*\b/i
 /** The clause in which the NPC is the one handing over: `I will hand you the Partisan pack.` What it names is not asked for. */
 const TO_PLAYER_RE = /\bI\s+(?:will|shall)\s+(?:hand|give|grant|reward)\s+you\b[^,;.]*?(?=,|;|\.|\b(?:if|when|once)\b|$)/gi
-const BOLD_LINE_RE = /^\s*'''([^']+(?:'{1,2}[^']+)*)'''\s*(?:\([^)]*\))?\s*(?:<br\s*\/?>)?\s*$/i
 const HAND_OVER_RE = /\b(?:hand(?:ing)?|giv(?:e|ing)|turn(?:ing)?[- ]in|bring(?:ing)?|return(?:ing)?|deliver(?:ing)?)\b/i
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -39,14 +38,16 @@ function spokenName(item: string): RegExp {
   return new RegExp(String.raw`(?:\b(\w+)\s+)?\b${escapeRe(bare)}(?:e?s)?\b`, 'i')
 }
 
-/** The sentences that ask for something: an NPC's own lines, and bold instructions to hand something over. */
+/** The sentences that ask for something: an NPC's own lines, and bold or italic instructions to hand something over. */
 function askingSentences(wikitext: string): string[] {
   const out: string[] = []
   for (const line of wikitext.replace(/\r\n/g, '\n').split('\n')) {
     const said = SPEAKER_RE.exec(stripMarkup(line))
-    const bold = BOLD_LINE_RE.exec(line)
+    const set = setApartLine(line)
+    // an italic line is as often a tip as an instruction: its advice is no ask (`handing [[Captain Rohand]] roughly 20 [[Brandy]]`)
+    const tip = (s: string): boolean => boldLine(line) === undefined && TIP_RE.test(s)
     if (said) out.push(...said[1].split(/(?<=[.!?])\s+/).map((s) => s.replace(TO_PLAYER_RE, ' ')).filter((s) => ASK_RE.test(s)))
-    else if (bold) out.push(...stripMarkup(bold[1]).split(/(?<=[.!?])\s+/).filter((s) => HAND_OVER_RE.test(s)))
+    else if (set !== undefined) out.push(...stripMarkup(set).split(/(?<=[.!?])\s+/).filter((s) => HAND_OVER_RE.test(s) && !tip(s)))
   }
   return out
 }
