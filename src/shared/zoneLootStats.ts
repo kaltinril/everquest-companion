@@ -74,14 +74,25 @@ export function lootCounts(loot: readonly LootEvent[]): Map<string, number> {
 /** What the board needs to rank an item's stat: the class's mana stat and the resists split. */
 export interface TierLens {
   board: TierBoard
-  /** INT or WIS for a caster or hybrid (its mana); null for a class with no mana. */
-  manaStat: 'INT' | 'WIS' | null
+  /** The mana stats of every picked class (both when none is picked), as the BiS sheet's conversionsFor
+   *  counts them; empty when no picked class has mana. */
+  manaStats: readonly ('INT' | 'WIS')[]
   split: boolean
 }
 
-/** The lens for a class list: the first class's mana stat. */
+function manaStatsOf(classes: readonly ClassAbbr[]): readonly ('INT' | 'WIS')[] {
+  if (classes.length === 0) return ['INT', 'WIS']
+  const out = new Set<'INT' | 'WIS'>()
+  for (const c of classes) {
+    const s = MANA_STAT[c]
+    if (s !== undefined) out.add(s)
+  }
+  return [...out]
+}
+
+/** The lens for a class list: every class's mana stat, both stats when no class is picked. */
 export function tierLens(board: TierBoard, classes: readonly ClassAbbr[], split: boolean): TierLens {
-  return { board, manaStat: classes.map((c) => MANA_STAT[c]).find((s) => s !== undefined) ?? null, split }
+  return { board, manaStats: manaStatsOf(classes), split }
 }
 
 const PLAIN: Readonly<Record<string, TierChip>> = {
@@ -103,9 +114,9 @@ const PLAIN: Readonly<Record<string, TierChip>> = {
 }
 
 /** The board stat an item stat counts toward, or null when the board does not rank it. */
-export function statChip(key: string, lens: Pick<TierLens, 'manaStat' | 'split'>): TierChip | null {
+export function statChip(key: string, lens: Pick<TierLens, 'manaStats' | 'split'>): TierChip | null {
   const k = key.trim().toUpperCase()
-  if (k === 'INT' || k === 'WIS') return lens.manaStat === k ? 'MANA' : null
+  if (k === 'INT' || k === 'WIS') return lens.manaStats.includes(k) ? 'MANA' : null
   const sv = /^SV (FIRE|COLD|MAGIC|DISEASE|POISON|VOID)$/.exec(k)
   if (sv) {
     if (sv[1] === 'VOID') return 'SV_VOID'
