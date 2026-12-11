@@ -132,7 +132,7 @@ import { type Kept, kept } from '../../lib/kept'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { useHistoryScroll } from '../../lib/useViewHistory'
 import GearFilterBar from './GearFilterBar'
-import GearPicker from './GearPickers'
+import { ShapePickers } from './GearPickers'
 import GearTable, { ROW_HEIGHT } from './GearTable'
 import { useWishlist } from '../wishlist/useWishlist'
 import { wishFromGear } from '../wishlist/wishSearch'
@@ -141,17 +141,8 @@ import { useTierScoring } from './useBisData'
 import { sanitizeGearForm, sanitizeGearSort, type GearFormMemory } from './areaMemory'
 import { useRemembered, useRememberedSearch } from './useAreaMemory'
 import { nextSort as nextColumnSort, namesUpNumbersDown } from '@shared/tableSort'
-import {
-  GEAR_CONTROLS,
-  GEAR_CONTROL_LABEL,
-  controlsVisible,
-  inertFilters,
-  keepHiddenFilters,
-  toggleColumn,
-  toggleControl,
-  type GearControl
-} from './gearPrefs'
-import { PICKABLE_COLUMNS, columnLabel, columnsFor, sortWithin, type GearColumn } from './gearColumns'
+import { controlsVisible, inertFilters, keepHiddenFilters, type GearControl } from './gearPrefs'
+import { columnsFor, sortWithin, type GearColumn } from './gearColumns'
 import {
   useEraHidden,
   type GearOwnershipState,
@@ -261,9 +252,17 @@ function useTableRows(
   rows: readonly GearViewRow[],
   state: ItemUpgradeState,
   filters: GearFilters,
-  opts: { sort: GearSort; deps: GearFilterDeps; chosen: GearSortKey[] | null; showDrops: boolean; marks: GearSortMarks }
+  opts: {
+    sort: GearSort
+    deps: GearFilterDeps
+    chosen: GearSortKey[] | null
+    showDrops: boolean
+    /** the identity columns hidden from the Columns picker: a sort on one falls to a drawn column */
+    hidden: ReadonlySet<string>
+    marks: GearSortMarks
+  }
 ): TableState {
-  const { sort, deps, chosen, showDrops, marks } = opts
+  const { sort, deps, chosen, showDrops, hidden: hiddenCols, marks } = opts
   // The index is one array per window, the plus-state is two numbers, and the two together are the
   // whole of what a scaled row is.
   const scaled = kept(SCALED, [rows, state.full, state.fraction], () => scaleAll(rows, state))
@@ -280,7 +279,7 @@ function useTableRows(
   const fix = useMemo(() => (filtered.length > 0 ? null : gearSearchFix(scaled, filters, deps)), [filtered, scaled, filters, deps])
   const shown = fix?.rows ?? filtered
   const columns = useMemo(() => columnsFor(chosen, sort), [chosen, sort])
-  const inForce = useMemo(() => sortWithin(sort, columns, showDrops), [sort, columns, showDrops])
+  const inForce = useMemo(() => sortWithin(sort, columns, showDrops, hiddenCols), [sort, columns, showDrops, hiddenCols])
   // The worn haste rides in `deps` beside the two injected verdicts - the same seam, for the same
   // reason: it comes off the dump. The knobs are in the key only for a column that READS them
   // (`readsDerivedOpts`): an AC sort is the same order whatever the dump says about haste.
@@ -364,60 +363,9 @@ function useOwnedHint(ownership: GearOwnershipState): string {
 }
 
 /**
- * THE TWO PICKERS (JOS-297), on the count line — GearPickers.tsx states why they live here rather
- * than in the toolbar they configure.
- *
- * The columns picker's FALLBACK is the derived seed as it stands right now, so opening it while
- * nothing is chosen shows exactly the columns on screen ticked, and the first click promotes that
- * list rather than replacing it.
- */
-function ShapePickers({ prefs, columns }: { prefs: GearPrefs; columns: readonly GearColumn[] }): JSX.Element {
-  const seed = useMemo(() => columns.map((c) => c.key), [columns])
-  return (
-    <>
-      <GearPicker
-        label="Columns"
-        testId="gear-columns"
-        hint="Which stat columns the table draws. Every one of them sorts."
-        options={PICKABLE_COLUMNS}
-        optionLabel={columnLabel}
-        chosen={prefs.columns}
-        fallback={seed}
-        resetLabel="Follow the filters and the sort"
-        toggle={toggleColumn}
-        onChange={prefs.setColumns}
-      />
-      <GearPicker
-        label="Filters"
-        testId="gear-filters"
-        hint="Which filter controls the toolbar shows. A hidden control stops filtering."
-        options={GEAR_CONTROLS}
-        optionLabel={(c) => GEAR_CONTROL_LABEL[c]}
-        chosen={prefs.controls}
-        fallback={GEAR_CONTROLS}
-        resetLabel="Show every filter"
-        toggle={toggleControl}
-        onChange={prefs.setControls}
-      />
-      {/* The Zone / Level / Mob trio's switch (fork decision, kaltinril 2026-08-15) — beside the other two shape
-          chips because it is a shape choice too: it narrows nothing, it only draws or does not. */}
-      <Chip
-        size="small"
-        label="Drop columns"
-        data-testid="gear-drops-toggle"
-        title="Show the Zone, Level and Mob columns"
-        color={prefs.dropCols ? 'primary' : 'default'}
-        variant={prefs.dropCols ? 'filled' : 'outlined'}
-        onClick={() => prefs.setDropCols(!prefs.dropCols)}
-        sx={{ flexShrink: 0 }}
-      />
-    </>
-  )
-}
-
-/**
  * THE LINE UNDER THE TOOLBAR: how much of the index is on screen, when the data is from, when the
- * dump was, and the two chips that are NOT filters — columns and controls.
+ * dump was, and the chips that are NOT filters — columns, controls, the drop trio and Fit columns
+ * (`ShapePickers`, GearPickers.tsx since 2026-12-10).
  *
  * IT USED TO CARRY A THIRD (JOS-286's Sets toggle, with the loadout count on it), and JOS-325
  * removed it with the surface it opened. The reason the other two belong here is unchanged: both
@@ -429,7 +377,8 @@ function CountLine({
   ownership,
   prefs,
   columns,
-  searchedInstead
+  searchedInstead,
+  scrollRef
 }: {
   counts: { shown: number; total: number }
   scrapedAt: string | null
@@ -437,6 +386,8 @@ function CountLine({
   prefs: GearPrefs
   columns: readonly GearColumn[]
   searchedInstead: { typed: string; text: string } | null
+  /** the list box the table lives in — what Fit columns measures */
+  scrollRef: React.RefObject<HTMLDivElement | null>
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', mb: 0.5, flexShrink: 0 }}>
@@ -461,7 +412,7 @@ function CountLine({
           own read instant, which is the fact the prop is documented to want. */}
       <OutputKindLine kind="inventory" quiet loadedAt={ownership.readAt} testId="gear-dump-line" />
 
-      <ShapePickers prefs={prefs} columns={columns} />
+      <ShapePickers prefs={prefs} columns={columns} scrollRef={scrollRef} />
     </Stack>
   )
 }
@@ -658,7 +609,8 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   const tier = useTierScoring(rows, classes.classes)
   const deps = useMemo(() => ({ ...era, ...owned, ownedHaste, tier }), [era, owned, ownedHaste, tier])
   const marks = useSortMarks(wishes.wished, ownership.map)
-  const table = useTableRows(rows, state, filters, { sort, deps, chosen: prefs.columns, showDrops: prefs.dropCols, marks })
+  const shape = { chosen: prefs.columns, showDrops: prefs.dropCols, hidden: prefs.hiddenSet }
+  const table = useTableRows(rows, state, filters, { sort, deps, ...shape, marks })
   const win = useWindowedRows({ count: table.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
   // The form is remembered for the session (useAreaMemory); where the table stood rides the history
   // entry a link leaves (lib/viewHistory.ts), so Back from an item's Loot page finds the same row.
@@ -691,6 +643,7 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
         prefs={prefs}
         columns={table.columns}
         searchedInstead={table.searchedInstead}
+        scrollRef={scrollRef}
       />
 
       {/* THE TABLE IS THE WHOLE BODY NOW. Until JOS-325 this was a `nowrap` ROW — the list on the
@@ -741,6 +694,7 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
           // picks, so a casting stat nobody picked can use scores nothing (the 1000-INT-warrior case).
           derived={derivedOpts(filters, deps.ownedHaste, deps.tier)}
           showDrops={prefs.dropCols}
+          hidden={prefs.hiddenSet}
           // JOS-338 — hovering a row opens the comparison card. Passed always: the card is useful
           // with no dump at all (the item half plus the command that fills the other half), and
           // `GearCompareData.ready` is what keeps it from claiming anything before the first read.

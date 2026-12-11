@@ -19,9 +19,19 @@
 // RESET IS THE AFFORDANCE THAT MAKES THE MODEL LEGIBLE. `null` (no stored choice) is a real state
 // with visible behaviour — the columns follow the filters again — and without one item that
 // returns to it the state would be reachable only by clearing storage by hand.
+//
+// AND SINCE 2026-12-10 (owner: hide any column, fit every width in one click) the Columns menu
+// carries a second list above the stats, the identity columns (`PickerGroup`), and the chips that
+// shape the table live here together (`ShapePickers`), Fit columns among them.
 
-import { type JSX, useState } from 'react'
+import { type JSX, type RefObject, useMemo, useState } from 'react'
 import { Checkbox, Chip, Divider, Menu, MenuItem, Typography } from '@mui/material'
+import { HIDEABLE_COLUMNS, PICKABLE_COLUMNS, columnLabel, type GearColumn } from './gearColumns'
+import { GEAR_CONTROLS, GEAR_CONTROL_LABEL, toggleColumn, toggleControl, toggleHiddenColumn } from './gearPrefs'
+import type { GearListSortKey } from './gearFilter'
+import { columnName } from './gearHeaders'
+import { fitTableWidths } from './GearTableHead'
+import type { GearPrefs } from './useGearPrefs'
 
 export interface GearPickerProps<T extends string> {
   /** the chip's word — `Columns`, `Filters` */
@@ -46,6 +56,24 @@ export interface GearPickerProps<T extends string> {
   onChange: (next: T[] | null) => void
   /** `gear-columns` / `gear-filters` — the toggle, the reset and every option hang off it */
   testId: string
+  /** a second list drawn above the options, with state of its own (the Columns picker's identity columns) */
+  group?: PickerGroup
+}
+
+/**
+ * THE COLUMNS PICKER'S OTHER LIST (owner, 2026-12-10: "hide any column"). Wish list, Owned, Source,
+ * Slot and Classes are not stat columns: they are on unless hidden, and stored as the HIDDEN list
+ * (`gearPrefs.sanitizeHiddenColumns`), so they cannot ride the main list's absent-or-explicit
+ * choice. They get their own ticks above it, and the reset puts them back too.
+ */
+export interface PickerGroup {
+  options: readonly string[]
+  optionLabel: (key: string) => string
+  /** the options ticked (drawn) */
+  on: ReadonlySet<string>
+  onToggle: (key: string) => void
+  /** every option back on, run by the picker's reset beside its own `onChange(null)` */
+  reset: () => void
 }
 
 /**
@@ -63,11 +91,14 @@ export default function GearPicker<T extends string>({
   resetLabel,
   toggle,
   onChange,
-  testId
+  testId,
+  group
 }: GearPickerProps<T>): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const current = chosen ?? fallback
   const on = new Set<string>(current)
+  // The chip and the reset read the group too: a hidden identity column is a choice like a picked stat.
+  const custom = chosen !== null || group?.options.some((o) => !group.on.has(o)) === true
 
   return (
     <>
@@ -75,12 +106,13 @@ export default function GearPicker<T extends string>({
         size="small"
         label={`${label} · ${String(current.length)}`}
         data-testid={`${testId}-toggle`}
-        color={chosen === null ? 'default' : 'primary'}
-        variant={chosen === null ? 'outlined' : 'filled'}
+        color={custom ? 'primary' : 'default'}
+        variant={custom ? 'filled' : 'outlined'}
         title={hint}
         onClick={(e) => setAnchor(e.currentTarget)}
         sx={{ flexShrink: 0 }}
       />
+      {/* No Fragment inside a Menu (MUI refuses one as a child): the group is two arrays and a divider. */}
       <Menu
         open={anchor !== null}
         anchorEl={anchor}
@@ -89,25 +121,132 @@ export default function GearPicker<T extends string>({
       >
         <MenuItem
           data-testid={`${testId}-reset`}
-          disabled={chosen === null}
-          onClick={() => onChange(null)}
+          disabled={!custom}
+          onClick={() => {
+            group?.reset()
+            onChange(null)
+          }}
         >
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {resetLabel}
           </Typography>
         </MenuItem>
         <Divider />
+        {group?.options.map((option) => (
+          <PickerOption key={option} testId={`${testId}-option-${option}`} checked={group.on.has(option)} label={group.optionLabel(option)} onClick={() => group.onToggle(option)} />
+        ))}
+        {group !== undefined && <Divider />}
         {options.map((option) => (
-          <MenuItem
-            key={option}
-            data-testid={`${testId}-option-${option}`}
-            onClick={() => onChange(toggle(current, option))}
-          >
-            <Checkbox size="small" checked={on.has(option)} tabIndex={-1} disableRipple sx={{ p: 0.25, mr: 1 }} />
-            <Typography variant="body2">{optionLabel(option)}</Typography>
-          </MenuItem>
+          <PickerOption key={option} testId={`${testId}-option-${option}`} checked={on.has(option)} label={optionLabel(option)} onClick={() => onChange(toggle(current, option))} />
         ))}
       </Menu>
+    </>
+  )
+}
+
+/** One checkbox line of a picker menu - the same line for the main list and the group above it. */
+function PickerOption({ testId, checked, label, onClick }: { testId: string; checked: boolean; label: string; onClick: () => void }): JSX.Element {
+  return (
+    <MenuItem data-testid={testId} onClick={onClick}>
+      <Checkbox size="small" checked={checked} tabIndex={-1} disableRipple sx={{ p: 0.25, mr: 1 }} />
+      <Typography variant="body2">{label}</Typography>
+    </MenuItem>
+  )
+}
+
+/** The identity columns as the Columns picker's group: ticked while drawn, hidden by a click. */
+function useIdentityGroup(prefs: GearPrefs): PickerGroup {
+  const { hidden, setHidden } = prefs
+  return useMemo<PickerGroup>(
+    () => ({
+      options: HIDEABLE_COLUMNS,
+      optionLabel: columnName,
+      on: new Set(HIDEABLE_COLUMNS.filter((k) => !hidden.includes(k))),
+      onToggle: (key) => setHidden(toggleHiddenColumn(hidden, key as GearListSortKey)),
+      reset: () => setHidden([])
+    }),
+    [hidden, setHidden]
+  )
+}
+
+/** Fit columns: the gear table inside the list box, every drawn column fitted and stored at once. */
+function fitColumns(prefs: GearPrefs, scrollRef: RefObject<HTMLDivElement | null>): void {
+  const table = scrollRef.current?.querySelector<HTMLTableElement>('[data-testid="gear-table"]')
+  if (table) prefs.setWidths(fitTableWidths(table))
+}
+
+/**
+ * THE SHAPE CHIPS ON THE COUNT LINE (JOS-297; moved here from GearView.tsx on 2026-12-10): the two
+ * pickers, the drop trio's switch and Fit columns.
+ *
+ * The columns picker's FALLBACK is the derived seed as it stands right now, so opening it while
+ * nothing is chosen shows exactly the columns on screen ticked, and the first click promotes that
+ * list rather than replacing it. Its GROUP is the identity columns (owner, 2026-12-10: "hide any
+ * column"): Wish list, Owned, Source, Slot and Classes tick off and on above the stats, and its
+ * reset brings them all back with the derived stats. The chip's count stays the stat columns.
+ */
+export function ShapePickers({
+  prefs,
+  columns,
+  scrollRef
+}: {
+  prefs: GearPrefs
+  columns: readonly GearColumn[]
+  /** the list box the table lives in — what Fit columns measures */
+  scrollRef: RefObject<HTMLDivElement | null>
+}): JSX.Element {
+  const seed = useMemo(() => columns.map((c) => c.key), [columns])
+  const group = useIdentityGroup(prefs)
+  return (
+    <>
+      <GearPicker
+        label="Columns"
+        testId="gear-columns"
+        hint="Which columns the table draws. Every one of them sorts."
+        options={PICKABLE_COLUMNS}
+        optionLabel={columnLabel}
+        chosen={prefs.columns}
+        fallback={seed}
+        resetLabel="Show every column; stats follow the sort"
+        toggle={toggleColumn}
+        onChange={prefs.setColumns}
+        group={group}
+      />
+      <GearPicker
+        label="Filters"
+        testId="gear-filters"
+        hint="Which filter controls the toolbar shows. A hidden control stops filtering."
+        options={GEAR_CONTROLS}
+        optionLabel={(c) => GEAR_CONTROL_LABEL[c]}
+        chosen={prefs.controls}
+        fallback={GEAR_CONTROLS}
+        resetLabel="Show every filter"
+        toggle={toggleControl}
+        onChange={prefs.setControls}
+      />
+      {/* The Zone / Level / Mob trio's switch (fork decision, kaltinril 2026-08-15) — beside the other two shape
+          chips because it is a shape choice too: it narrows nothing, it only draws or does not. */}
+      <Chip
+        size="small"
+        label="Drop columns"
+        data-testid="gear-drops-toggle"
+        title="Show the Zone, Level and Mob columns"
+        color={prefs.dropCols ? 'primary' : 'default'}
+        variant={prefs.dropCols ? 'filled' : 'outlined'}
+        onClick={() => prefs.setDropCols(!prefs.dropCols)}
+        sx={{ flexShrink: 0 }}
+      />
+      {/* FIT COLUMNS (owner, 2026-12-10: no more "14 different columns 1 at a time"): every drawn
+          column's grip double-clicked at once, and the stored widths replaced by the answer. */}
+      <Chip
+        size="small"
+        variant="outlined"
+        label="Fit columns"
+        data-testid="gear-fit-columns"
+        title="Size every column to its header and the rows on screen"
+        onClick={() => fitColumns(prefs, scrollRef)}
+        sx={{ flexShrink: 0 }}
+      />
     </>
   )
 }
