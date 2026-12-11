@@ -63,10 +63,10 @@
 //   not deadly, it is absent - so this holds for the wish list too, the one goal that keeps deadly.
 
 import { zoneEntryFromCatalog, zoneRetiredSpelling, type ZoneEntry } from './zones'
-import { currentEra, eraNow } from './eraScope'
-import { EXPANSIONS } from './expansions'
+import { eraNow, expansionInPlay } from './eraScope'
+import { eraFilterChoices } from './itemEra'
 import { zoneInEra } from './zoneTravel'
-import { eraRank, sideExpansionOf, zoneLeftOut, type Era } from './planner/era'
+import { sideExpansionOf, zoneLeftOut, type Era } from './planner/era'
 import { zoneFit, type ZoneFit, type ZoneLevelBand } from './zoneLevels'
 
 /** Why you are asking. */
@@ -130,10 +130,7 @@ export interface RankOptions {
 
 /** The eras the Where to level tab offers a chip for, release order. */
 export function adviceEraChoices(): Era[] {
-  const now = eraRank(currentEra())
-  const out: Era[] = []
-  for (const x of EXPANSIONS) if (x.era !== undefined && eraRank(x.era) <= now && !out.includes(x.era)) out.push(x.era)
-  return out
+  return eraFilterChoices(expansionInPlay)
 }
 
 /** A chip's word: the era's own name ("Classic", "Kunark"). */
