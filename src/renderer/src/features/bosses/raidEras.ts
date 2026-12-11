@@ -3,6 +3,8 @@
 // card shows. Pure, so tests read it.
 
 import type { RaidEra, RaidTarget, RaidVoidling } from '@shared/types'
+import { eraFilterChoices } from '../../../../shared/itemEra'
+import type { ExpansionId } from '../../../../shared/expansions'
 
 export const RAID_ERAS: readonly RaidEra[] = ['classic', 'kunark']
 
@@ -47,4 +49,11 @@ export function categoryRank(era: RaidEra, category: string): number {
 export function voidlingLine(v: RaidVoidling): string {
   const at = v.loc === undefined ? '' : ` /loc ${String(Math.round(v.loc[0]))}, ${String(Math.round(v.loc[1]))}`
   return `Voidling: ${v.zone}${at}`
+}
+
+/** The panels in play, in panel order: an era whose ladder step the player left out of Preferences > Expansions drops
+ *  out (`eraFilterChoices` is the one owner of "ladder eras in play"). */
+export function erasInPlay(inPlay: (id: ExpansionId) => boolean): RaidEra[] {
+  const choices: readonly string[] = eraFilterChoices(inPlay)
+  return ERA_PANEL_ORDER.filter((e) => choices.includes(e))
 }
