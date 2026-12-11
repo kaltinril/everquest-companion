@@ -39,7 +39,7 @@ export const APP_SIGNAL_LABEL: Record<AppSignal, string> = {
 
 /** One condition as a player reads it: an app signal by its label, an event by its filter (the kind when it has none), a regex as written. */
 function playerPrimitive(t: AlertTriggerPrimitive): string {
-  if (t.type === 'app') return APP_SIGNAL_LABEL[t.signal]
+  if (t.type === 'app') return APP_SIGNAL_LABEL[t.signal] ?? t.signal
   if (t.type === 'event') {
     const full = primitiveBadge(t)
     const at = full.indexOf(' {')
