@@ -30,6 +30,8 @@
 // toward. All four are dropped rather than mis-filed; `axisFromResistType` returns null for
 // them, and the estimator skips any row whose spell has no axis.
 
+import { spellCanonKey, spellUpgrade } from './spellKey'
+
 /** The five axes the game prints, the app shows, and the estimator models. */
 export type ResistAxis = 'magic' | 'fire' | 'cold' | 'poison' | 'disease'
 
@@ -445,6 +447,18 @@ export interface SpellResistInfo {
 }
 
 export type SpellResistTable = Record<string, SpellResistInfo>
+
+/**
+ * THE CLIENT ROW FOR A SPELL NAME (2026-12-11). The table holds every row under the family key
+ * (`spellCanonKey`, first playable row wins) and, for a spell whose own name ends in a numeral
+ * (`Cannibalize II`, spellNumeralNames.json), that row under its own key as well, which the family
+ * fold would have given to the base spell. A reader asking BY NAME asks for the spell's own row
+ * first; a reader holding a family key (resist ledger rows, the buff catalog keys) reads the table
+ * directly, unchanged. A cache without the own-name keys answers from the family row, as before.
+ */
+export function clientSpellRow(table: SpellResistTable, name: string): SpellResistInfo | undefined {
+  return table[spellUpgrade(name).key] ?? table[spellCanonKey(name)]
+}
 
 /** Per-spell evidence, the drilldown line: "Chaos Flux: 155 casts, 17 resisted, 61 partial". */
 export interface ResistSpellEvidence {

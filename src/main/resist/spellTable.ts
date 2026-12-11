@@ -80,8 +80,12 @@ import { resolveSpellFiles, type SpellFiles } from './spellFiles'
  *  11  2026-11-30 - effect 79 (the hit a spell lands once, when cast) joins `hp`, because the
  *      client's figures now win over the wiki's (spellMetrics.ts, JOS-396 note). A version-10 cache
  *      carries no effect-79 slot, so Plague's 144 opening hit would stay missing until a re-parse.
+ *  12  2026-12-11 - the KEYS again, additively: a spell whose own name ends in a numeral
+ *      (`Cannibalize II`, spellNumeralNames.json) keeps its row under its own key as well as the
+ *      family fold's (`clientSpellRow`, resistTypes.ts). A version-11 cache has no such key, so
+ *      every by-name reader would keep reading the base spell's row until a re-parse.
  */
-export const SPELL_RESIST_CACHE_VERSION = 11
+export const SPELL_RESIST_CACHE_VERSION = 12
 
 /**
  * The client's spell files in the install this app resolved: `spells_us.txt`, or another
