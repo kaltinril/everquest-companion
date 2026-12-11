@@ -76,10 +76,15 @@ export function laterEraOf(eras: readonly Era[] | undefined): Era | undefined {
 export type EraFilter = 'all' | Era
 
 /** The expansions the era filter offers, release order: each release that opens a ladder step
- *  (`EXPANSIONS[].era`) and is in play for the player (Velious, unannounced, only once ticked). */
+ *  (`EXPANSIONS[].era`) and is in play for the player (Velious, unannounced, only once ticked), stopping at the first step
+ *  not in play. */
 export function eraFilterChoices(inPlay: (id: ExpansionId) => boolean): Era[] {
   const out: Era[] = []
-  for (const x of EXPANSIONS) if (x.era !== undefined && inPlay(x.id) && !out.includes(x.era)) out.push(x.era)
+  for (const x of EXPANSIONS) {
+    if (x.era === undefined) continue
+    if (!inPlay(x.id)) break // leaving a step out leaves out every later one (as `currentEraAt` walks it)
+    if (!out.includes(x.era)) out.push(x.era)
+  }
   return out
 }
 

@@ -56,6 +56,11 @@ test('the choices are the expansions in play that open an era; a stored era no l
     eraFilterChoices((id) => id === 'classic'),
     ['classic']
   )
+  // Kunark out leaves Velious out too, even when Velious alone is ticked (the ladder stops at the gap).
+  assert.deepEqual(
+    eraFilterChoices((id) => id !== 'kunark'),
+    ['classic']
+  )
   assert.equal(eraFilterOf('kunark', ['classic', 'kunark']), 'kunark')
   assert.equal(eraFilterOf('velious', ['classic', 'kunark']), 'all')
   assert.equal(eraFilterOf(42, ['classic']), 'all')
