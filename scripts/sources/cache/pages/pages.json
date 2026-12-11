@@ -43,11 +43,15 @@
 {"pageid":32187,"title":"Thorny Vine Armor"},
 {"pageid":32188,"title":"Valorium Armor"},
 {"pageid":32189,"title":"Vermiculated Armor"},
+{"pageid":32194,"title":"Nathsar Armor"},
 {"pageid":32227,"title":"Ratmen Velium Weapons"},
 {"pageid":32414,"title":"Small Chainmail Belt"},
 {"pageid":34051,"title":"Cabilis"},
 {"pageid":34054,"title":"Swamp of No Hope"},
+{"pageid":34055,"title":"Lake of Ill Omen"},
 {"pageid":34056,"title":"Firiona Vie"},
+{"pageid":34059,"title":"Kurn's Tower"},
+{"pageid":34063,"title":"Dalnir"},
 {"pageid":34069,"title":"Ak'Anon"},
 {"pageid":34074,"title":"Grobb"},
 {"pageid":34076,"title":"Timorous Deep"},
@@ -75,6 +79,7 @@
 {"pageid":34276,"title":"Neriak"},
 {"pageid":34283,"title":"Erudin"},
 {"pageid":34284,"title":"The Arena"},
+{"pageid":34286,"title":"Chardok (Post-Revamp)"},
 {"pageid":37823,"title":"Merchant"},
 {"pageid":37838,"title":"Priests of Life"},
 {"pageid":37839,"title":"Knights of Thunder"},
@@ -763,5 +768,8 @@
 {"pageid":73678,"title":"Manifest Elements Summon"},
 {"pageid":73685,"title":"Claw of the Savage Spirit"},
 {"pageid":73708,"title":"Beastlord Epic Quest"},
-{"pageid":73709,"title":"Beastlord Patriarch Tests"}
+{"pageid":73709,"title":"Beastlord Patriarch Tests"},
+{"pageid":73715,"title":"A froglok tuk warrior (Swamp of No Hope)"},
+{"pageid":73724,"title":"Froglock ton warrior (Upper Guk)"},
+{"pageid":73727,"title":"Tomar's Terrorfields"}
 ]

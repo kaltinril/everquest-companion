@@ -5,7 +5,10 @@
 // committed corpus holds (2026-11-20, seven pages):
 //   Skill Mod: Fishing 5%            Skill Mod: Fishing +2% (4 Max)     Skill Mod: Baking +5%
 //   Skill Mod: Pick Lock +2% (8 Max) Skill Mod: Fishing +5% (10 Max)    Skill Mod: ?
-// `Skill Mod: ?` names no skill and no number, so it reads as nothing (law 1: absent, never zero).
+// `Skill Mod: ?` names no skill and no number, so it reads as nothing (law 1: absent, never zero), and so
+// does `Skill Mod: 0` (Guard Captain's Mallet, 2026-12-10 delta): a number with no skill. The same delta
+// brought the skill BEFORE the colon (`Skill Mod Channeling: 3%`, Boots of Concentration; `Skill Mod
+// Block: 3%`, Chardoki Golem Frame): the same fact with its colon moved, read the same way.
 // PURE: the gear index calls it once per row at build, and the Gear tab reads the answer.
 
 /** One skill mod as the item states it. */
@@ -19,17 +22,19 @@ export interface SkillMod {
 }
 
 // A flag entry can hold several facts in one string, so the phrase is found wherever it sits. The
-// skill name must hold a letter and may not cross a ':' - that is where the next fact's key ends.
-const SKILL_MOD = /Skill\s*Mod\s*:\s*([^:%()]*?[A-Za-z][^:%()]*?)\s*([+-]?\d+(?:\.\d+)?)\s*%(?:\s*\(\s*(\d+)\s*Max\s*\))?/gi
+// skill name must hold a letter and may not cross a ':' - that is where the next fact's key ends. The
+// skill stands after the colon (group 1) or, in the second spelling, between `Skill Mod` and the colon (group 2).
+const SKILL_MOD =
+  /Skill\s*Mod(?:\s*:\s*([^:%()]*?[A-Za-z][^:%()]*?)\s*|\s+([A-Za-z][^:%()]*?)\s*:\s*)([+-]?\d+(?:\.\d+)?)\s*%(?:\s*\(\s*(\d+)\s*Max\s*\))?/gi
 
 /** Every skill mod the flags state, in source order. A mod with no readable percent is left out. */
 export function parseSkillMods(flags: readonly string[]): SkillMod[] {
   const out: SkillMod[] = []
   for (const flag of flags) {
     for (const m of flag.matchAll(SKILL_MOD)) {
-      const skill = m[1].trim().replace(/\s+/g, ' ')
-      const cap = m[3] as string | undefined
-      out.push({ skill, percent: Number(m[2]), ...(cap === undefined ? {} : { cap: Number(cap) }) })
+      const skill = (m[1] ?? m[2]).trim().replace(/\s+/g, ' ')
+      const cap = m[4] as string | undefined
+      out.push({ skill, percent: Number(m[3]), ...(cap === undefined ? {} : { cap: Number(cap) }) })
     }
   }
   return out
@@ -61,7 +66,7 @@ export function skillModSearchText(mods: readonly SkillMod[] | undefined): strin
   return (mods ?? []).map((m) => `skill mod ${m.skill}`).join(' ').toLowerCase()
 }
 
-const SKILL_MOD_FLAG = /^\s*Skill\s*Mod\s*:/i
+const SKILL_MOD_FLAG = /^\s*Skill\s*Mod\b/i
 
 /**
  * The item window's split (owner, 2026-12-09, Pawbusting Gloves `Skill Mod: Offense 5 %`): the game draws a

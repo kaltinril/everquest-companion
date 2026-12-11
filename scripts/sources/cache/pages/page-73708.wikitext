@@ -45,11 +45,11 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 {{CheckboxList}}
 
-* '''Scout Vyrak'''
+* '''Scout Vyrak''' (248, 4204, 32)
   ** Find [[Scout Vyrak]] on the west side of the zone.
   ** Give him the quest seal to trigger the encounter.
-  ** Kill the spirit just north of Vyrak.
-  ** Collect the quest seal.
+  ** Kill the spirit just South of Vyrak. (-568, 4053, -53)
+  ** Hand him Totem of Gorilla to Collect the Wrapped Gorilla Totem. 
 
 {{End}}
 
@@ -57,11 +57,13 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 {{CheckboxList}}
 
+(-231, -26, 4)
+
 * '''Scout Saoirse'''
   ** Find [[Scout Saoirse]] just inside the zone.
   ** Give her the quest seal to trigger the encounter.
   ** Kill the spirit near the area where the raid Voidling is found.
-  ** Collect the quest seal.
+  ** Hand her Totem for Wrapped Ice Bear Totem
 
 {{End}}
 
@@ -69,11 +71,13 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 {{CheckboxList}}
 
+(367, -2439, -37)
+
 * '''Scout Noglak'''
   ** Find [[Scout Noglak]] on the east side of the zone.
   ** Give him the quest seal to trigger the encounter.
-  ** Kill the spirit north of Noglak.
-  ** Collect the quest seal.
+  ** Kill the spirit north of Noglak. (1104, -2828, -10)
+  ** Loot Totem of the Spider hand him to receive Wrapped Spider Totem
 
 {{End}}
 
@@ -81,11 +85,13 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 {{CheckboxList}}
 
+(192, -1894, -50)
+
 * '''Scout Rauntiq'''
   ** Find [[Scout Rauntiq]] on the east side of the zone.
   ** Give him the quest seal to trigger the encounter.
-  ** Kill the spirit to the south of Rauntiq.
-  ** Collect the quest seal.
+  ** Kill the spirit to the south of Rauntiq. (-267, -1649, 4)
+  ** Totem of the Wolf for Wrapped Wolf Totem
 
 {{End}}
 
@@ -93,23 +99,26 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 {{CheckboxList}}
 
+(3642, -3532, 1308)
+
 * '''Scout Skogsra'''
   ** Find [[Scout Skogsra]] in the northeast corner of the zone.
   ** Give Skogsra the quest seal to trigger the encounter.
-  ** Kill the spirit at the top of the waterfall.
-  ** Collect the quest seal.
-
+  ** Kill the spirit at the top of the waterfall. Levitate and run on top of waterfall.
+  ** Wrapped Watcher totem Collect
 {{End}}
 
 ==== Swamp of No Hope ====
 
 {{CheckboxList}}
 
+(-3654, 2324, 40)
+
 * '''Scout ODyer'''
   ** Find [[Scout ODyer]] near the [[Tomar's Terrorfields]] zone entrance.
   ** Give ODyer the quest seal to trigger the encounter.
-  ** Kill the spirit northeast of ODyer.
-  ** Collect the quest seal.
+  ** Kill the spirit northeast of ODyer. (-2900, 2187, -11)
+  ** Hand him Totem for Wrapped Alligator Totem
 
 {{End}}
 
@@ -127,6 +136,8 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 === Stage 4 — Timorous Deep Encounter ===
 
 ==== Timorous Deep ====
+
+(-8974, 2978, 259)
 
 {{CheckboxList}}
 
@@ -147,6 +158,8 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 {{CheckboxList}}
 
+(3303, 2057, -155)
+
 * '''Obtain the Note'''
   ** Give the completed quest bag to [[Elder Animist Dumu]].
   ** Receive a note for the next stage.
@@ -159,6 +172,7 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 {{CheckboxList}}
 
+(973, 298)
 * '''Librarian Zimor'''
   ** Find [[Librarian Zimor]] near the Shadowknight guild temple building.
   ** Give him the note received from Dumu.

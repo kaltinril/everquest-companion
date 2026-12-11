@@ -485,11 +485,11 @@ You say, 'Stanos is in Highpass Hold'
 You have slain Renux Herkanor!
 
 <div class='facblock'>
-*Your faction standing with [[Circle Of Unseen Hands]] got worse.
+*Your faction standing with [[Circle Of Unseen Hands]] has been adjusted by -50.
 *Your faction standing with [[Merchants of Qeynos]] got better.
-*Your faction standing with [[Corrupt Qeynos Guards]] got worse.
+*Your faction standing with [[Corrupt Qeynos Guards]] has been adjusted by -7.
 *Your faction standing with [[Guards of Qeynos]] got better.
-*Your faction standing with [[Kane Bayle]] got worse.
+*Your faction standing with [[Kane Bayle]] has been adjusted by -5.
 </div>
 
 : Renux Herkanor's corpse says '(gasp) Tell Hanns I tried, and will love him always. Tell Father I will save a seat in Hell for him!'

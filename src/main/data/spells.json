@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-10T17:51:34.510Z",
+  "scrapedAt": "2026-12-11T05:03:59.008Z",
   "schema": 3,
   "count": 2029,
   "withEffects": 2024,
@@ -468,7 +468,7 @@
     },
     {
       "name": "Aegis of Bathezid",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "3 minutes @L1 to 25 minutes @L9",
       "durationMs": 1500000,
       "castTimeMs": 3000,
@@ -3899,7 +3899,7 @@
     },
     {
       "name": "Boneshear",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 0,
@@ -7836,7 +7836,7 @@
     },
     {
       "name": "Cobalt Scar Gate",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 7000,
@@ -8647,7 +8647,7 @@
     },
     {
       "name": "Conglaciation of Bone",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 6000,
@@ -16002,7 +16002,7 @@
     },
     {
       "name": "Flesh Rot II",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "1 ticks @L1 to 4.6 minutes @L46",
       "durationMs": 276000,
       "castTimeMs": 0,
@@ -17505,7 +17505,7 @@
     },
     {
       "name": "Gangrenous Touch of Zum`uul",
-      "eraTag": "Chardok",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 6000,
@@ -18091,7 +18091,7 @@
     },
     {
       "name": "Great Divide Gate",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 7000,
@@ -19243,7 +19243,7 @@
     },
     {
       "name": "Harvest Leaves",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 15000,
@@ -23970,7 +23970,7 @@
     },
     {
       "name": "Knight's Blessing",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 0,
@@ -32969,7 +32969,7 @@
     },
     {
       "name": "Ring of Cobalt Scar",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 7000,
@@ -33051,7 +33051,7 @@
     },
     {
       "name": "Ring of Great Divide",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 7000,
@@ -33329,7 +33329,7 @@
     },
     {
       "name": "Ring of Wakening Lands",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 7000,
@@ -36323,7 +36323,7 @@
     },
     {
       "name": "Shroud of Undeath",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "20 minutes",
       "durationMs": 1200000,
       "castTimeMs": 3000,
@@ -43588,7 +43588,7 @@
     },
     {
       "name": "Translocate: Cobalt Scar",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 10000,
@@ -43692,7 +43692,7 @@
     },
     {
       "name": "Translocate: Great Divide",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 10000,
@@ -43754,7 +43754,7 @@
     },
     {
       "name": "Translocate: Iceclad",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 10000,
@@ -43964,7 +43964,7 @@
     },
     {
       "name": "Translocate: Wakening Lands",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 10000,
@@ -45334,7 +45334,7 @@
     },
     {
       "name": "Wakening Lands Gate",
-      "eraTag": "Chardok Revamp",
+      "eraTag": "Kunark",
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 7000,

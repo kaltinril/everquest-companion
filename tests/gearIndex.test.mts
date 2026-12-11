@@ -311,7 +311,12 @@ test('the unindexed stat keys are exactly the nine the corpus states', () => {
   // `MAGIC_DMG` arrived with the 2026-10-25 delta (Warstaff of Hope's Demise, `Magic DMG: 30`): the
   // fourth elemental damage, read by the same `ELEMENTAL_DMG_KEYS` as the other three. Allowed, not
   // required, because the corpus the creator ships does not state it.
-  const keys = Object.keys(index.stats.unindexedStatKeys).filter((k) => k !== 'REQ_LEVEL' && k !== 'MAGIC_DMG')
+  //
+  // `REC_LEVEL` reached a gear row with the 2026-12-10 delta (Dwarven Pegleg, `Rec Level: 45`; two
+  // non-gear pages stated it before). The recommended level is a per-item fact like the required
+  // one, and the item window already prints it (`Recommended level of 45.`). Allowed, not required.
+  const ALLOWED = new Set(['REQ_LEVEL', 'MAGIC_DMG', 'REC_LEVEL'])
+  const keys = Object.keys(index.stats.unindexedStatKeys).filter((k) => !ALLOWED.has(k))
   assert.deepEqual(keys.sort(), [
     'BANE_DMG',
     'CAST_TIME',

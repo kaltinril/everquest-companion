@@ -110,6 +110,12 @@ test('spelling noise folds: case, spacing, a sign, a decimal, a skill that start
   assert.deepEqual(parseSkillMods(['Skill Mod: 1H Slashing +4%']), [{ skill: '1H Slashing', percent: 4 }])
   assert.deepEqual(parseSkillMods(['Skill Mod: Hand-to-Hand +3% (6 Max)']), [{ skill: 'Hand-to-Hand', percent: 3, cap: 6 }])
   assert.deepEqual(parseSkillMods(['Skill Mod: Sense  Traps 15%']), [{ skill: 'Sense Traps', percent: 15 }])
+  // The colon moved past the skill (2026-12-10 delta: Boots of Concentration, Chardoki Golem Frame).
+  assert.deepEqual(parseSkillMods(['Skill Mod Channeling: 3%']), [{ skill: 'Channeling', percent: 3 }])
+  assert.deepEqual(parseSkillMods(['Skill Mod Block: +3% (6 Max)']), [{ skill: 'Block', percent: 3, cap: 6 }])
+  // No skill named: nothing to read, a zero included (Guard Captain's Mallet), never a 0% mod.
+  assert.deepEqual(parseSkillMods(['Skill Mod: 0']), [])
+  assert.deepEqual(parseSkillMods(['Skill Mod: ?']), [])
 })
 
 test('the words: a cell says `Fishing +5%`, the hover adds the cap, the sort reads the largest percent', () => {
@@ -149,10 +155,13 @@ test('no skill mod the corpus states with a NUMBER is dropped by the parser', ()
       if (parseSkillMods([flag]).length === 0) unread.push(flag)
     }
   }
-  // Measured 2026-11-20: 7 pages state one, and the one left unread is `Skill Mod: ?`.
+  // Measured 2026-11-20: 7 pages state one, and the one left unread is `Skill Mod: ?`. The 2026-12-10
+  // delta added `Skill Mod: 0` (Guard Captain's Mallet): a number with no skill, the window's empty field,
+  // set aside like `?` (a number that names a skill must still parse).
   console.log('skill mod pages', pages.size, 'unread', unread)
   assertCorpusFloor(pages.size, 7, 'pages stating a skill mod')
-  assert.deepEqual(unread.filter((flag) => /\d/.test(flag)), [], 'a flag that states a number must parse')
+  const NO_SKILL = /^\s*skill\s*mod\s*:\s*[+-]?0+\s*%?\s*$/i
+  assert.deepEqual(unread.filter((flag) => /\d/.test(flag) && !NO_SKILL.test(flag)), [], 'a flag that states a number must parse')
 })
 
 test('a gear row carries its skill mods exactly when its flags state one, and absent otherwise', () => {
