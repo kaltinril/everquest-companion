@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T05:05:02.853Z",
+  "generatedAt": "2026-12-11T10:09:02.392Z",
   "note": "Images shipped with the app so it never fetches art at runtime. Every file states the exact upstream URL it came from. Item icons are taken from the GitHub data pack the wiki publishes when it holds them (the same wiki files), else fetched from that URL. Regenerate with `npm run fetch:images`.",
   "sources": [
     "https://eqlwiki.com/",
@@ -7,8 +7,8 @@
     "https://wiki.project1999.com/"
   ],
   "totals": {
-    "files": 824,
-    "bytes": 1974607
+    "files": 827,
+    "bytes": 2073061
   },
   "images": [
     {
@@ -5556,6 +5556,13 @@
       "sha256": "93c40dcf5306c01ccfe7da4572896cc53a0b4a1333f3b95a073f63537d970cd8"
     },
     {
+      "file": "url-01d9a6fd8f17003d95f7e18e.jpg",
+      "url": "https://eqlwiki.com/images/3/37/Npc_talendor.png",
+      "kind": "boss",
+      "bytes": 30519,
+      "sha256": "ca0be01bedbf5a08f692485d0b9222d09fd3b9e25ae3f767c6c569f5b6486534"
+    },
+    {
       "file": "url-0a6c36dc791482688d33a5d6.jpg",
       "url": "https://eqlwiki.com/images/1/11/Npc_phinigel_autropos.png",
       "kind": "boss",
@@ -5612,6 +5619,13 @@
       "sha256": "9e07528bc5de182436c62901b5f07528d14ad153288e17d3dbfdd45cceb8a1b0"
     },
     {
+      "file": "url-4120615f8902a212ca837860.jpg",
+      "url": "https://eqlwiki.com/images/9/98/Npc_severilous.png",
+      "kind": "boss",
+      "bytes": 33470,
+      "sha256": "fac8f2c6472b4b0619736ecee3c0a421bf300ff9f5e8eb9a6e154ef785e10378"
+    },
+    {
       "file": "url-4738e813040dfb56f174ac76.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_bazzt_zzzt.png/200px-Npc_bazzt_zzzt.png",
       "kind": "boss",
@@ -5631,6 +5645,13 @@
       "kind": "boss",
       "bytes": 13808,
       "sha256": "40bee056714fa8cc3191cfa19a65cd726e0194c00fd8b229f76f86651196b549"
+    },
+    {
+      "file": "url-5e0c7dd4a078ff0518cfcfd5.jpg",
+      "url": "https://eqlwiki.com/images/5/5b/Npc_gorenaire.png",
+      "kind": "boss",
+      "bytes": 34465,
+      "sha256": "41d474f13dd756e70789cdc99d215bbbd642ae5e8f385fc1b480fc5ccf78d635"
     },
     {
       "file": "url-6f6b95ef1be10fa44cecb0d2.jpg",
