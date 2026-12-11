@@ -39,7 +39,7 @@ import {
 } from '../../../../shared/planner/progressionPlan'
 import { ROLE_WEAPON_POLICY, policyAdmits } from '../../../../shared/planner/roleWeights'
 import { isLoreRow } from '../../../../shared/planner/bisSheet'
-import { collectionOnly, type GearOwnershipMap } from '../gear/gearOwnership'
+import { collectionOnly, type GearOwnershipMap, type OwnedFact } from '../gear/gearOwnership'
 import { ownedNote, type OwnedNote } from '../../../../shared/owned'
 
 /** The two sets — see the header for why they differ. */
@@ -88,14 +88,7 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
   const spare = new Map<string, number>()
   if (map !== null) {
     for (const [key, o] of map) {
-      const inCells = o.facts.filter((fact) => fact.place === 'equipped' && fact.wildcard === undefined)
-      const wild = o.facts.some((fact) => fact.place === 'equipped' && fact.wildcard === true)
-      if (inCells.length > 0) {
-        worn.add(key)
-        wornCopies.set(key, inCells.reduce((sum, fact) => sum + fact.count, 0))
-        const off = o.facts.reduce((sum, fact) => sum + (fact.place === 'equipped' ? 0 : fact.count), 0)
-        if (off > 0) spare.set(key, off)
-      } else if (wild) wornAny.add(key)
+      fileWorn(key, o.facts, { worn, wornAny, wornCopies, spare })
       if (o.owned || o.exaltations > 0) held.add(key)
       if (!o.owned && o.exaltations > 0) meltedOnly.add(key)
       if (collectionOnly(o)) collected.add(key)
@@ -110,6 +103,24 @@ export function ownedKeysOf(map: GearOwnershipMap | null): OwnedKeys {
     ...(meltedOnly.size > 0 ? { meltedOnly } : {}),
     ...(spare.size > 0 ? { spare } : {})
   }
+}
+
+/** The worn half of one key: equipped in a real cell (and how many copies, and how many spares off the
+ *  character), else equipped only in a wildcard cell. */
+function fileWorn(
+  key: string,
+  facts: readonly OwnedFact[],
+  out: { worn: Set<string>; wornAny: Set<string>; wornCopies: Map<string, number>; spare: Map<string, number> }
+): void {
+  const inCells = facts.filter((fact) => fact.place === 'equipped' && fact.wildcard === undefined)
+  if (inCells.length === 0) {
+    if (facts.some((fact) => fact.place === 'equipped' && fact.wildcard === true)) out.wornAny.add(key)
+    return
+  }
+  out.worn.add(key)
+  out.wornCopies.set(key, inCells.reduce((sum, fact) => sum + fact.count, 0))
+  const off = facts.reduce((sum, fact) => sum + (fact.place === 'equipped' ? 0 : fact.count), 0)
+  if (off > 0) out.spare.set(key, off)
 }
 
 /** The owned side of the gap test, as the fold's two corpora fields. */
@@ -204,8 +215,7 @@ function barsOf(
   }
   const bars = new Map<EquipSlot, number>()
   for (const [slot, [best, second]] of tops) {
-    const paired = (PAIRED_SLOTS as readonly EquipSlot[]).includes(slot)
-    if (!paired) bars.set(slot, best)
+    if (!isPaired(slot)) bars.set(slot, best)
     else if (second !== undefined) bars.set(slot, second)
   }
   const offhand = tops.get('SECONDARY')?.[1]
@@ -278,29 +288,53 @@ export function ownedUpgrades(
   scope: Pick<PlanScope, 'role' | 'classes' | 'survivability'>
 ): OwnedUpgrade[] {
   const out: { up: OwnedUpgrade; score: number }[] = []
-  const ctx = { classes: scope.classes, survivability: scope.survivability }
-  const policy = ROLE_WEAPON_POLICY[scope.role]
   for (const key of keys.held) {
-    const spare = keys.worn.has(key) ? (keys.spare?.get(key) ?? 0) : 0
-    if ((keys.worn.has(key) && spare === 0) || keys.wornAny.has(key) || keys.meltedOnly?.has(key) === true) continue
-    const row = byKey.get(key)
-    if (row === undefined || !wearable(row, scope.classes)) continue
-    if (isTemporary(row) || row.noClass === true) continue
-    if (spare > 0 && isLoreRow(row)) continue
-    let bestSlot: EquipSlot | undefined
-    let bestScore = -Infinity
-    for (const slot of row.slots) {
-      if (spare > 0 && !(PAIRED_SLOTS as readonly EquipSlot[]).includes(slot)) continue
-      if (!policyAdmits(policy, slot, row)) continue
-      const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods })
-      const bar = side.bars.get(slot)
-      if (bar !== undefined && score <= bar) continue
-      if (score > bestScore) {
-        bestScore = score
-        bestSlot = slot
-      }
-    }
-    if (bestSlot !== undefined) out.push({ up: upgradeOf(keys, key, row.name, bestSlot), score: bestScore })
+    const found = advisableRow(keys, key, byKey, scope.classes)
+    if (found === undefined) continue
+    const slots = found.spare ? found.row.slots.filter(isPaired) : found.row.slots
+    const best = bestClearedSlot(found.row, slots, side, scope)
+    if (best !== undefined) out.push({ up: upgradeOf(keys, key, found.row.name, best.slot), score: best.score })
   }
   return out.sort((a, b) => b.score - a.score || a.up.name.localeCompare(b.up.name)).map((o) => o.up)
+}
+
+const isPaired = (slot: EquipSlot): boolean => (PAIRED_SLOTS as readonly EquipSlot[]).includes(slot)
+
+/** The held row the advisory may speak about, and whether it is a worn key's SPARE; undefined when silent. */
+function advisableRow(
+  keys: OwnedKeys,
+  key: string,
+  byKey: ReadonlyMap<string, GearRow>,
+  classes: PlanScope['classes']
+): { row: GearRow; spare: boolean } | undefined {
+  const spare = keys.worn.has(key) && (keys.spare?.get(key) ?? 0) > 0
+  if ((keys.worn.has(key) && !spare) || keys.wornAny.has(key) || keys.meltedOnly?.has(key) === true) return undefined
+  const row = byKey.get(key)
+  if (row === undefined || !heldWearable(row, classes) || (spare && isLoreRow(row))) return undefined
+  return { row, spare }
+}
+
+/** The route's class gate, and never a Temporary or a Class: NONE row (but an unobtainable one, held, is owned). */
+function heldWearable(row: GearRow, classes: PlanScope['classes']): boolean {
+  return wearable(row, classes) && !isTemporary(row) && row.noClass !== true
+}
+
+/** The slot a held row clears by the most, through the weapon-slot policy; undefined when it clears none. */
+function bestClearedSlot(
+  row: GearRow,
+  slots: readonly EquipSlot[],
+  side: OwnedSide,
+  scope: Pick<PlanScope, 'role' | 'classes' | 'survivability'>
+): { slot: EquipSlot; score: number } | undefined {
+  const ctx = { classes: scope.classes, survivability: scope.survivability }
+  const policy = ROLE_WEAPON_POLICY[scope.role]
+  let best: { slot: EquipSlot; score: number } | undefined
+  for (const slot of slots) {
+    if (!policyAdmits(policy, slot, row)) continue
+    const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods })
+    const bar = side.bars.get(slot)
+    if (bar !== undefined && score <= bar) continue
+    if (best === undefined || score > best.score) best = { slot, score }
+  }
+  return best
 }
