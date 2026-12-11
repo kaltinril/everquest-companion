@@ -134,13 +134,14 @@ export const READERS: ShotReaders = {
   words: catalogWords
 }
 
-async function readItem(png: unknown): Promise<ItemShotReply> {
+/** `mode` `icon`: the picture is a cropped icon, matched alone (the picker's "Search by icon image"). */
+async function readItem(png: unknown, mode?: unknown): Promise<ItemShotReply> {
   const empty: ItemShotReply = { read: { statsblock: '', unread: [] }, lines: [], icons: [], ms: 0 }
   if (!(png instanceof Uint8Array) || png.length === 0 || png.length > MAX_BYTES) return { ...empty, error: 'Not a picture.' }
   try {
     const img = decodePicture(png)
     if (img === null) return { ...empty, error: 'Not a picture, or larger than a 4K screen.' }
-    const shot = await readItemShot(img, READERS)
+    const shot = await readItemShot(img, READERS, mode === 'icon' ? 'icon' : undefined)
     const noIcons = shot.icons.length === 0 && (await iconIndex()) === null
     return { read: shot.read, lines: shot.lines, icons: shot.icons, known: shot.known, ms: shot.ms, ...(noIcons ? { iconNote: 'No EverQuest install found with icon sheets (uifiles/default/dragitem*.dds).' } : {}) }
   } catch (e) {
@@ -214,7 +215,7 @@ async function clipboardPng(): Promise<Uint8Array | null> {
 
 export function registerShotIpc(): void {
   ipcMain.handle(IPC.shotClipboard, () => clipboardPng())
-  ipcMain.handle(IPC.shotReadItem, (_e, png: unknown) => readItem(png))
+  ipcMain.handle(IPC.shotReadItem, (_e, png: unknown, mode?: unknown) => readItem(png, mode))
   ipcMain.handle(IPC.shotReadText, (_e, png: unknown, mode?: unknown) => readText(png, mode))
   ipcMain.handle(IPC.shotReadCurrency, (_e, png: unknown) => readCurrency(png))
   ipcMain.handle(IPC.shotIcon, (_e, id: unknown) => iconUrl(id))

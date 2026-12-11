@@ -198,8 +198,11 @@ export const knowledgeBridge = {
   },
   /** The clipboard's picture as PNG bytes (a click on a paste box); null when it holds none. */
   shotClipboard: (): Promise<Uint8Array | null> => ipcRenderer.invoke(IPC.shotClipboard),
-  /** A pasted item-window screenshot, read on this machine: page fields and icon ids (src/main/ipc/shotIpc.ts). */
-  shotReadItem: (png: Uint8Array): Promise<import('../shared/itemWindow').ItemShotReply> => ipcRenderer.invoke(IPC.shotReadItem, png),
+  /**
+   * A pasted item-window screenshot, read on this machine: page fields and icon ids (src/main/ipc/shotIpc.ts).
+   * `icon`: the picture is a cropped icon, matched alone (the picker's "Search by icon image").
+   */
+  shotReadItem: (png: Uint8Array, mode?: 'icon'): Promise<import('../shared/itemWindow').ItemShotReply> => ipcRenderer.invoke(IPC.shotReadItem, png, mode),
   /** A pasted picture's text lines, read on this machine (a spell display window). */
   shotReadText: (png: Uint8Array, mode?: 'journal' | 'popup'): Promise<import('../shared/spellWindow').ShotTextReply> => ipcRenderer.invoke(IPC.shotReadText, png, mode),
   /** A pasted picture read as the currency window, on this machine: each row's name and quantity (main/shot/currencyShot.ts). */

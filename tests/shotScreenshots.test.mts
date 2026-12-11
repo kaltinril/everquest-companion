@@ -21,6 +21,10 @@ import { readPng } from './shotPng.mts'
 import { imageGaps } from '../src/shared/gapImages.ts'
 import { pictureFile } from '../src/shared/mobPicture.ts'
 import { readNameplate, showsName } from '../src/main/shot/nameplate.ts'
+import { arialAtlas } from '../src/main/shot/fontAtlas.ts'
+import { readFont } from '../src/main/shot/fontReader.ts'
+import { catalogTexts, wordCounts } from '../src/main/shot/fontWords.ts'
+import type { Rgba } from '../src/main/shot/pixels.ts'
 
 const SHOTS = join(import.meta.dirname, 'fixtures', 'shots')
 const EQ_ROOT = process.env.EQ_ROOT ?? 'C:/Users/Public/Daybreak Game Company/Installed Games/EverQuest Legends'
@@ -53,8 +57,17 @@ const textures = ['default/wnd_bg_dark_rock.tga', 'default/wnd_bg_mid_rock.tga',
 const readers: ShotReaders = { index: installIndex, cell: (id) => cells.cell(id), textures: () => textures }
 /** Text only: no icon index, so the text tests run anywhere. */
 const textOnly: ShotReaders = { index: () => Promise.resolve(null), cell: () => null, textures: () => [] }
+/**
+ * With the game's own font merged into OCR's lines, as the app reads (shotIpc.ts READERS): the icon is
+ * placed from the merged lines. Windows only (GDI Arial); without it these reads are OCR's alone.
+ */
+const atlas = arialAtlas()
+const NO_GDI = atlas === null ? 'no GDI Arial here (the font reader is Windows only)' : false
+const items = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'src', 'main', 'data', 'items.json'), 'utf8')) as { items: Record<string, object> }
+const counts = wordCounts(catalogTexts(Object.values(items.items)))
+const font: Pick<ShotReaders, 'font' | 'words'> = { font: (img) => Promise.resolve(atlas === null ? null : readFont(img, atlas)), words: () => counts }
 
-const read = (file: string, r: ShotReaders): Promise<ItemShot> => readItemShot(readPng(join(SHOTS, file)), r)
+const read = (file: string, r: ShotReaders, mode?: 'icon'): Promise<ItemShot> => readItemShot(readPng(join(SHOTS, file)), r, mode)
 const lines = (s: ItemShot): string[] => s.read.statsblock.split('\n').filter(Boolean)
 
 after(() => stopOcr())
@@ -154,16 +167,113 @@ const ICONS: readonly [string, number, number][] = [
   ['class-1-steel-hooked-arrow.png', 598, 1],
   // 597 and 1104 are one bow in two colours: a tie the picker shows, top two.
   ['windstriker-ground.png', 1104, 2],
-  ['windstriker-sky.png', 1104, 2]
+  ['windstriker-sky.png', 1104, 2],
+  // The owner's icon alone, cropped from the window (2026-12-10): 168 against 429.
+  ['broken-arrow-icon.png', 1039, 1]
 ]
+
+const rankOf = (s: ItemShot, id: number): number => s.icons.findIndex((h) => h.id === id) + 1
 
 for (const [file, id, within] of ICONS) {
   test(`ICON: ${file} FINDS ${String(id)} WITHIN THE TOP ${String(within)}`, { skip: NO_INSTALL }, async () => {
     const s = await read(file, readers)
-    const rank = s.icons.findIndex((h) => h.id === id) + 1
+    const rank = rankOf(s, id)
     assert.ok(rank >= 1 && rank <= within, `rank ${String(rank)}: ${JSON.stringify(s.icons)}`)
   })
+  test(`ICON WITH THE FONT: ${file} FINDS ${String(id)} WITHIN THE TOP ${String(within)}`, { skip: NO_INSTALL || NO_GDI }, async () => {
+    const s = await read(file, { ...readers, ...font })
+    const rank = rankOf(s, id)
+    assert.ok(rank >= 1 && rank <= within, `rank ${String(rank)}: ${JSON.stringify(s.icons.slice(0, 5))}`)
+  })
 }
+
+/** Read as the app reads: the game's font merged into OCR's lines (shotIpc.ts READERS `font`). */
+const ICONS_AS_THE_APP: readonly [string, number][] = [
+  // The owner's window (2026-12-10): OCR read the diagonal arrow and `Class: ALL` as one junk word, the
+  // font read the row, and the merged line kept the junk as its lead: the box fell on the title bar and
+  // pants and shields were offered (4767 led at 591). Led from the font's `Class:` cell: 174 against 482.
+  // 1039 is the wiki's arrow icon (Mithril Champion Arrows in items.json); the item itself (game id 1680) has no page.
+  ['broken-arrow.png', 1039],
+  // The read that worked the same day, at the same 1x scale: unchanged (287 against 4,775).
+  ['cap-of-the-arcanist-1.png', 1121]
+]
+
+for (const [file, id] of ICONS_AS_THE_APP) {
+  test(`ICON, READ AS THE APP READS (THE FONT MERGED): ${file} FINDS ${String(id)} FIRST`, { skip: NO_INSTALL || NO_GDI }, async () => {
+    const s = await read(file, { ...readers, ...font })
+    assert.equal(rankOf(s, id), 1, JSON.stringify(s.icons.slice(0, 5)))
+  })
+}
+
+/** A picture scaled up by a whole factor, nearest neighbour (test only: a crop snipped at a larger zoom). */
+function enlarged(img: Rgba, k: number): Rgba {
+  const [w, h] = [img.w * k, img.h * k]
+  const data = new Uint8Array(w * h * 4)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const from = (Math.floor(y / k) * img.w + Math.floor(x / k)) * 4
+      data.set(img.data.subarray(from, from + 4), (y * w + x) * 4)
+    }
+  }
+  return { w, h, data }
+}
+
+test('SEARCH BY ICON IMAGE (OWNER, 2026-12-10): A CROPPED ICON IS MATCHED ALONE, NO TEXT READ, WHATEVER ITS SIZE', { skip: NO_INSTALL }, async () => {
+  const s = await read('broken-arrow-icon.png', readers, 'icon')
+  assert.deepEqual(s.lines, [])
+  assert.equal(s.read.statsblock, '')
+  assert.equal(rankOf(s, 1039), 1, JSON.stringify(s.icons.slice(0, 5)))
+  // Twice the size (174 x 210) is past the "icon alone" size a plain paste goes by: the player's word decides.
+  const big = await readItemShot(enlarged(readPng(join(SHOTS, 'broken-arrow-icon.png')), 2), readers, 'icon')
+  assert.deepEqual(big.lines, [])
+  assert.equal(rankOf(big, 1039), 1, JSON.stringify(big.icons.slice(0, 5)))
+})
+
+test("BROKEN ARROW (THE OWNER'S, 2026-12-10): SIZE, CLASS, RACE, NO WEIGHT LINE, AND THE VALUE `absolutely nothing` IS ZERO", { skip: NO_GDI }, async () => {
+  const s = await read('broken-arrow.png', { ...textOnly, ...font })
+  // The window prints no Weight line, so none is written.
+  assert.deepEqual(lines(s), ['Size: MEDIUM<br>', 'Class: ALL<br>', 'Race: ALL<br>'])
+  assert.equal(s.read.name, 'Broken Arrow')
+  assert.equal(s.read.valueCopper, 0)
+})
+
+test("WAR-HARDENED LEGPLATES +1 (THE OWNER'S, 2026-12-10): THE TIER BAR `Tier 1  0 / 2` IS READ, SO THE +0 BLOCK IS EXACT AND IS THE WIKI PAGE'S", { skip: NO_GDI }, async () => {
+  // OCR read the bar's row with the Merge and Place buttons as `tern | TEE`; every merge progress of
+  // tier 1 was tried and AC, STA, END and WT were left `?`. The page: AC 40, STA +25, END +100, WT 8.0.
+  const s = await read('war-hardened-legplates-1.png', { ...textOnly, ...font })
+  assert.equal(s.read.tier, 1)
+  assert.ok(s.read.checks?.includes('Merge progress 0/2 from the Tier bar.'), JSON.stringify(s.read.checks))
+  assert.deepEqual(s.read.baseStatsblock?.split('\n').filter(Boolean), [
+    'Lore Equipped, No Trade<br>',
+    'Slot: LEGS<br>',
+    'AC: 40<br>',
+    'STA: +25  END: +100  End Regen: +6<br>',
+    'SV MAGIC: +10  SV FIRE: +5  SV COLD: +5<br>',
+    'Size: LARGE WT: 8.0<br>',
+    'Class: WAR PAL SHD<br>',
+    'Race: ALL<br>'
+  ])
+  // The same bar on Cap of the Arcanist +1 settles its MANA: +125, as its page says (was "any of +119, +125").
+  const cap = await read('cap-of-the-arcanist-1.png', { ...textOnly, ...font })
+  assert.ok(cap.read.baseStatsblock?.includes('STA: +10  MANA: +125<br>'), cap.read.baseStatsblock)
+  assert.ok(!cap.read.baseStatsblock.includes('?'), cap.read.baseStatsblock)
+})
+
+test("VOID FRAGMENT OF THE BEYOND (THE OWNER'S, 2026-12-10): THE THREE UPGRADE LINES AND No Storage ARE KEPT", { skip: NO_GDI }, async () => {
+  // OCR alone reads `Max Tier: 1`; the game's font reads the 11, as the app reads it.
+  const s = await read('void-fragment-of-the-beyond.png', { ...textOnly, ...font })
+  assert.deepEqual(lines(s), [
+    'No Trade, No Storage, No Destroy<br>',
+    'Upgrade: +1 Tier<br>',
+    'Max Upgrade: 512<br>',
+    'Max Tier: 11<br>',
+    'Size: TINY<br>',
+    'Class: ALL<br>',
+    'Race: ALL<br>'
+  ])
+  assert.deepEqual(s.read.unread, [])
+  assert.equal(s.read.name, 'Void Fragment of the Beyond')
+})
 
 test("A LIZARDMAN SCOUT (THE OWNER'S PICTURE): THE NAMEPLATE IS FOUND, AND THE FILE IS NAMED AFTER THE IN-GAME NAME, NOT THE PAGE TITLE", async () => {
   // As mobs.json holds the page: title "A lizard man scout", its own imagefilename npc_a_lizard_man_scout.png.
