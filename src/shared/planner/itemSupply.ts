@@ -40,15 +40,23 @@ export function zoneKey(zone: string): string {
 }
 
 /**
- * The roster's lookups. A zone is a raid zone only when the roster names a CATEGORY after it (the
- * planes): an open-world dragon's lair is an ordinary dungeon with one raid target in it.
+ * The zones that are raid zones WHOLE: the three planes. Named, not derived from "category equals zone": the Kunark
+ * rows file Lake of Ill Omen, Chardok and Karnor's Castle that way, and Lake of Ill Omen is open world.
+ * Kunark raid zones (Chardok, Karnor's Castle) are an open owner question: one joins only on the owner's word.
+ */
+const RAID_ZONES: ReadonlySet<string> = new Set(['plane of fear', 'plane of hate', 'plane of sky'])
+
+/**
+ * The roster's lookups. A zone is a raid zone only when it is one of `RAID_ZONES` and the roster names a CATEGORY
+ * after it: an open-world dragon's lair is an ordinary dungeon with one raid target in it.
  */
 export function raidFactsOf(targets: readonly Pick<RaidTarget, 'name' | 'category' | 'match' | 'zone'>[]): RaidFacts {
   const mobs = new Set<string>()
   const zones = new Set<string>()
   for (const target of targets) {
     for (const name of [target.name, ...target.match]) mobs.add(mobKey(name))
-    if (target.zone !== undefined && zoneKey(target.zone) === zoneKey(target.category)) zones.add(zoneKey(target.zone))
+    const category = zoneKey(target.category)
+    if (target.zone !== undefined && RAID_ZONES.has(category) && zoneKey(target.zone) === category) zones.add(category)
   }
   return { mobs, zones }
 }
