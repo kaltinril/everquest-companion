@@ -4380,6 +4380,19 @@ Era
   `useMetVersion()`.
 - The socket class lint says "its page states no class list" for an empty donor list; the refusal stays.
 
+Quest graph (merged a3ddc1df8)
+- A hand-in reached both by a direct give and by follow-up talk counts once: `questAfterGivePlace.ts` adds the
+  talk edge with count 0 when a parent already takes that item (`tests/questAfterGiveCount.test.mts`; 9 quests'
+  counts dropped, e.g. 2 -> 1, no node changes). Talk as the only path keeps count 1.
+- `chainLoose` (questStepTree.ts) does not chain a step `questWordedOtherWay` marks (exported from
+  questSameItem.ts): an "or" alternative is not the next step (`tests/questOtherWayChain.test.mts`; only the
+  Necromancer Epic changes).
+- `questTree` (questGraphView.ts) lists set pieces in page order, the page's own root after its last piece. The
+  overlay's explicit starts `[main, ...pieces]` are reordered too, so overlay numbering and "Next" follow page
+  order (57 armour-set quests). Ticks, collapse and hide are keyed by node key and do not move.
+- Open: Qeynos Badge Quests still shows "need 2" on some steps (another cause); Ranger Epic keeps two residuals
+  (Usbak spawn edge, forage items taken by the root); `questSay.ts` keeps `gave` across kills (A8, parser round).
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`
