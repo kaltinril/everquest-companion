@@ -6,6 +6,7 @@
 // corpus, not anything about your character — so both live in raw `localStorage` under `eq.gear.*`
 // and neither ever crosses IPC. (They shared that namespace with the sets pane's own two keys,
 // `eq.gear.set` / `eq.gear.setsOpen`, until JOS-325 retired the pane; nothing reads those now.)
+// Since 2026-12-10 a third: which IDENTITY columns are hidden (`sanitizeHiddenColumns`).
 //
 // ABSENT IS NOT EMPTY, and every function here exists to keep those two apart. `null` means the
 // user has never expressed a preference, so the app's own default answers: the derived column seed
@@ -29,9 +30,9 @@
 // PURE AND NODE-TESTABLE (relative value imports, the house law) — `tests/gearColumnPrefs.test.mts`
 // drives every branch without a DOM, a React tree or a `localStorage`.
 
-import { PICKABLE_COLUMNS, gearColumnIds } from './gearColumns'
+import { HIDEABLE_COLUMNS, PICKABLE_COLUMNS, gearColumnIds } from './gearColumns'
 import { sanitizeFlag } from './areaMemory'
-import { DEFAULT_GEAR_FILTERS, type GearFilters, type GearSortKey } from './gearFilter'
+import { DEFAULT_GEAR_FILTERS, type GearFilters, type GearListSortKey, type GearSortKey } from './gearFilter'
 
 // ---- the column choice ---------------------------------------------------------------------
 
@@ -61,10 +62,40 @@ export function sanitizeColumns(raw: unknown): GearSortKey[] | null {
  * while nothing is chosen — so the first click PROMOTES the seed to an explicit list.
  */
 export function toggleColumn(base: readonly GearSortKey[], key: GearSortKey): GearSortKey[] {
+  return toggleInOrder(PICKABLE_COLUMNS, base, key)
+}
+
+/**
+ * THE ONE TOGGLE every picker list here shares: add or remove `key`, and hand back the result in
+ * `vocab`'s order, never click order (`toggleColumn` argues why). The stat columns, the filter
+ * controls and the hidden identity columns are three vocabularies over this one rule.
+ */
+function toggleInOrder<T extends string>(vocab: readonly T[], base: readonly T[], key: T): T[] {
   const on = new Set<string>(base)
   if (on.has(key)) on.delete(key)
   else on.add(key)
-  return PICKABLE_COLUMNS.filter((k) => on.has(k))
+  return vocab.filter((k) => on.has(k))
+}
+
+// ---- the hidden identity columns (owner, 2026-12-10: "hide any column") --------------------
+
+const HIDEABLE: ReadonlySet<string> = new Set<string>(HIDEABLE_COLUMNS)
+
+/**
+ * Which identity columns the user hid (Wish list, Owned, Source, Slot, Classes), in draw order.
+ * STORED AS THE HIDDEN LIST, not the shown one, so an identity column a later build adds is drawn
+ * for everybody until they hide it: the lesson `LEGACY_GEAR_CONTROLS` below paid for. Anything
+ * unreadable degrades to nothing hidden, the columns the table shipped with.
+ */
+export function sanitizeHiddenColumns(raw: unknown): GearListSortKey[] {
+  if (!Array.isArray(raw)) return []
+  const on = new Set<string>(raw.filter((v): v is string => typeof v === 'string' && HIDEABLE.has(v)))
+  return HIDEABLE_COLUMNS.filter((k) => on.has(k))
+}
+
+/** Hide a shown identity column or show a hidden one, in draw order. */
+export function toggleHiddenColumn(hidden: readonly GearListSortKey[], key: GearListSortKey): GearListSortKey[] {
+  return toggleInOrder(HIDEABLE_COLUMNS, hidden, key)
 }
 
 // ---- the column widths (fork decision, kaltinril 2026-08-15: *resize and have the sizes stick*) -----------
@@ -91,12 +122,15 @@ export interface CellMeasure {
  * THE WIDTH THAT FITS A COLUMN: the widest `content + padding` over the header and every mounted
  * body cell, clamped like any other width. The arithmetic is here, pure, because it is the part
  * that went wrong twice (GearTableHead.tsx carries the two post-mortems) and the part a node test
- * can hold: the padding is EACH CELL'S OWN, never a constant - a numeric header pads 8+16 and an
+ * can hold: the padding is EACH CELL'S OWN, never a constant - a numeric cell pads 8+8 and an
  * identity cell 16+16, and one number fits neither - and the same measures give the same answer,
  * which is what makes a second double-click land where the first did instead of eight pixels off.
+ *
+ * `floor` is the column's header floor (`gearHeaders.headerMinPx`, 2026-12-10): a fit never lands
+ * narrower than the header needs, whatever the cells under it hold.
  */
-export function fitColumnWidth(cells: readonly CellMeasure[]): number {
-  let want = 0
+export function fitColumnWidth(cells: readonly CellMeasure[], floor = 0): number {
+  let want = floor
   for (const cell of cells) want = Math.max(want, cell.content + cell.padding)
   return clampGearWidth(want)
 }
@@ -283,10 +317,7 @@ export function controlsVisible(chosen: readonly GearControl[] | null): Readonly
 
 /** Add or remove one control, in the bar's own order — `toggleColumn`'s argument, same reason. */
 export function toggleControl(base: readonly GearControl[], key: GearControl): GearControl[] {
-  const on = new Set<string>(base)
-  if (on.has(key)) on.delete(key)
-  else on.add(key)
-  return GEAR_CONTROLS.filter((k) => on.has(k))
+  return toggleInOrder(GEAR_CONTROLS, base, key)
 }
 
 /**

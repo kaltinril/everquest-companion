@@ -75,7 +75,6 @@ import { MadeByLink } from '../../lib/tradeskillLink'
 import { EraChip, DonorName } from '../planner/PlannerChips'
 import {
   NUMERIC_PAD,
-  defaultColumnPx,
   gearCellText,
   gearCellTitle,
   gearColumnIds,
@@ -84,6 +83,7 @@ import {
   type GearColumn
 } from './gearColumns'
 import type { GearColumnWidths } from './gearPrefs'
+import { statedColumnPx } from './gearHeaders'
 // JOS-338 — the ONE door a card may reach these rows through (its header states the three
 // guarantees that make it safe over this tab's dropdown toolbar).
 import { GearRowCompare } from './GearCompareCard'
@@ -91,7 +91,7 @@ import { GearHead } from './GearTableHead'
 import type { GearCompareData, GearViewRow } from './gearData'
 import { classesCellText, type GearSort, type GearSortKey } from './gearFilter'
 import type { GearDerivedOpts } from '@shared/planner/gearScale'
-import { ownedCellText, ownedCellTitle, ownershipFor, type GearOwnershipMap } from './gearOwnership'
+import { ownedCellText, ownedCellTitle, ownershipFor, type GearOwnership, type GearOwnershipMap } from './gearOwnership'
 // JOS-343 — the ONE wish control in the app, shared with the Exaltations donor row by owner ruling.
 import WishToggle from '../wishlist/WishToggle'
 import type { MobTarget } from '../mobs/mobTarget'
@@ -205,6 +205,11 @@ export interface GearTableProps {
   /** Draw the Zone / Level / Mob trio (2026-08-15) — `useGearPrefs.dropCols`, on by default. */
   showDrops: boolean
   /**
+   * The identity columns the user hid from the Columns picker (owner, 2026-12-10) — a STABLE set
+   * (memoized by the host on `useGearPrefs.hidden`), so `GearLine`'s memo compares one identity.
+   */
+  hidden: ReadonlySet<string>
+  /**
    * The item keys already on the wish list — the added state, and since JOS-343 the reason a second
    * click on the same row REMOVES rather than doing nothing. Keys are `itemKey(name)`, which IS
    * `row.key`: the corpus join key this whole table is built on, so the membership test is one
@@ -293,6 +298,55 @@ function dropMobOpen(row: GearViewRow, openMob?: (t: MobTarget) => void): (() =>
 }
 
 /**
+ * THE IDENTITY CELLS between the Item and the drop trio — Wish list, Owned, Source, Slot, Classes —
+ * each drawn unless the user hid its column (owner, 2026-12-10: "hide any column"). The header's
+ * roster is `gearColumnIds`; this is the same order and the same rule, cell by cell.
+ */
+function IdentityCells({
+  row,
+  owned,
+  wished,
+  wish,
+  hidden
+}: {
+  row: GearViewRow
+  /** the row's ownership, or null when the character has no witness (then there is no Owned column at all) */
+  owned: GearOwnership | null
+  wished: boolean
+  wish: ((row: GearViewRow, wished: boolean) => void) | undefined
+  hidden: ReadonlySet<string>
+}): JSX.Element {
+  return (
+    <>
+      {/* THE WISH CONTROL'S OWN COLUMN (fork decision, kaltinril 2026-08-15) — it shared the Item cell from
+          JOS-335 until today, and the name paid for it at every narrow pane. The header ("Wish")
+          carries the words, so the button can be the compact pair. Empty until the document has
+          loaded — the same absent-not-disabled rule the cell followed inside the Item column.
+          Slim padding: the column is the narrowest in the table and the button needs the room. */}
+      {!hidden.has('wish') && (
+        <TableCell sx={{ px: 0.5 }}>
+          {wish !== undefined && <WishButton row={row} wished={wished} onToggleWish={wish} />}
+        </TableCell>
+      )}
+      {/* Owned beside Wish list (owner, 2026-12-09); the header order is gearColumnIds'. */}
+      {owned !== null && !hidden.has('owned') && (
+        <TableCell data-testid="gear-cell-owned" title={ownedCellTitle(owned)}>
+          {ownedCellText(owned)}
+        </TableCell>
+      )}
+      {/* one word that cannot wrap ("CRAFTED"): clipped to the 5% column, never pushing the table sideways */}
+      {!hidden.has('source') && (
+        <TableCell data-testid="gear-cell-source" title={row.source ?? ''} sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {row.source ?? ''}
+        </TableCell>
+      )}
+      {!hidden.has('slot') && <TableCell title={row.slots.join(' ')}>{row.slots.join(' ')}</TableCell>}
+      {!hidden.has('classes') && <TableCell title={row.classes.join(' ')}>{classesCellText(row.classes)}</TableCell>}
+    </>
+  )
+}
+
+/**
  * ONE CANDIDATE. Every number on it is the SCALED one — the row this component is handed has
  * already been through `scaleAll` at the table's plus-state, so nothing here knows the simulation
  * exists. `memo` because a slider drag re-renders the table and most visible rows are unchanged
@@ -306,6 +360,7 @@ const GearLine = memo(function GearLine({
   compare,
   derived,
   showDrops,
+  hidden,
   on
 }: {
   row: GearViewRow
@@ -319,6 +374,8 @@ const GearLine = memo(function GearLine({
   derived: GearDerivedOpts
   /** the Zone / Level / Mob trio, toggleable since 2026-08-15 — a primitive, same argument */
   showDrops: boolean
+  /** the identity columns hidden from the Columns picker (2026-12-10) — STABLE, same argument */
+  hidden: ReadonlySet<string>
   on: {
     openLoot?: (item: string) => void
     wish?: (row: GearViewRow, wished: boolean) => void
@@ -377,26 +434,7 @@ const GearLine = memo(function GearLine({
           <EraChip subject={row} />
         </Stack>
       </TableCell>
-      {/* THE WISH CONTROL'S OWN COLUMN (fork decision, kaltinril 2026-08-15) — it shared the Item cell from
-          JOS-335 until today, and the name paid for it at every narrow pane. The header ("Wish
-          list") carries the words, so the button can be the compact pair. Empty until the document has
-          loaded — the same absent-not-disabled rule the cell followed inside the Item column. */}
-      {/* Slim padding: the column is the narrowest in the table and the button needs the room. */}
-      <TableCell sx={{ px: 0.5 }}>
-        {wish !== undefined && <WishButton row={row} wished={wished} onToggleWish={wish} />}
-      </TableCell>
-      {/* Owned beside Wish list (owner, 2026-12-09); the header order is gearColumnIds'. */}
-      {owned !== null && (
-        <TableCell data-testid="gear-cell-owned" title={ownedCellTitle(owned)}>
-          {ownedCellText(owned)}
-        </TableCell>
-      )}
-      {/* one word that cannot wrap ("CRAFTED"): clipped to the 5% column, never pushing the table sideways */}
-      <TableCell data-testid="gear-cell-source" title={row.source ?? ''} sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {row.source ?? ''}
-      </TableCell>
-      <TableCell title={row.slots.join(' ')}>{row.slots.join(' ')}</TableCell>
-      <TableCell title={row.classes.join(' ')}>{classesCellText(row.classes)}</TableCell>
+      <IdentityCells row={row} owned={owned} wished={wished} wish={wish} hidden={hidden} />
       {showDrops && (
         <>
           <TableCell data-testid="gear-cell-zone" title={row.dropZones.join(' · ')}>
@@ -454,23 +492,29 @@ export default function GearTable({
   widths,
   onWidths,
   derived,
-  showDrops
+  showDrops,
+  hidden
 }: GearTableProps): JSX.Element {
   // ONE layout per (count, owned, drops) — memoized for identity, because `GearHead` is `memo`'d
-  // and reads the same object this function takes `minWidth`/`mode` from.
+  // and reads the same object this function takes `mode` from.
   // Counted in UNITS: the skill mod column takes two numeric columns' room (gearColumns.columnUnits).
   const units = numericUnits(columns)
-  const layout = useMemo(() => gearTableLayout(units, ownership !== null, showDrops), [units, ownership, showDrops])
-  // The roster in draw order (gearColumnIds — the one statement of it): the colspan the pad rows
-  // state, and the ids the pixel-mode width sum walks.
-  const allIds = gearColumnIds(columns, showDrops, ownership !== null)
+  const hasOwned = ownership !== null
+  const layout = useMemo(() => gearTableLayout(units, hasOwned, showDrops), [units, hasOwned, showDrops])
+  // The roster in draw order (gearColumnIds — the one statement of it): the header's cells, the
+  // colspan the pad rows state, and the ids the pixel-mode width sum walks. Memoized so the `memo`'d
+  // header keeps one identity across scroll ticks.
+  const allIds = useMemo(() => gearColumnIds(columns, showDrops, hasOwned, hidden), [columns, showDrops, hasOwned, hidden])
   const span = allIds.length
   // THE USER'S DRAGGED WIDTHS WIN WHOLE (fork decision, kaltinril 2026-08-15): any stored map puts the entire
   // table in stated pixels — a dragged column beside percentage ones would reflow on every pane
   // resize, which is the opposite of "stick". A column the map has no entry for (a numeric column
   // picked after the drag) takes the pixel-mode default, so it arrives at a legible width instead
-  // of an unstated one. `GearHead` resolves the per-column widths by the same rule.
-  const minWidth = widths === null ? layout.minWidth : allIds.reduce((a, id) => a + (widths[id] ?? defaultColumnPx(id)), 0)
+  // of an unstated one. Every stated pixel width is floored at its header (2026-12-10,
+  // `gearHeaders.statedColumnPx`); `GearHead` states each column by the same rule, and the floor
+  // here is their SUM over what is drawn, so a hidden column costs nothing.
+  const pixel = widths !== null || layout.mode === 'pixel'
+  const minWidth = pixel ? allIds.reduce((a, id) => a + statedColumnPx(id, widths), 0) : 0
   // ONE object for the row's callbacks, memoized on the callbacks themselves: `GearLine` is
   // `memo`'d and a fresh literal per render would defeat it on every keystroke. It held two until
   // JOS-325 retired the `+`, and holds two again since JOS-335 — which is exactly why it stayed an
@@ -484,7 +528,7 @@ export default function GearTable({
       size="small"
       stickyHeader
       data-testid="gear-table"
-      data-layout={widths === null ? layout.mode : 'pixel'}
+      data-layout={pixel ? 'pixel' : 'percent'}
       // `minWidth`, never `width`: a pane wider than the set still fills it, a narrower one scrolls
       // the table sideways inside its own box. 0 in percentage mode means the table IS the pane.
       // The LAST column clips what overhangs it: since Owned moved beside Wish list (2026-12-09) the last one is a
@@ -492,10 +536,8 @@ export default function GearTable({
       sx={{ tableLayout: 'fixed', minWidth: minWidth === 0 ? undefined : minWidth, '& th:last-of-type, & td:last-of-type': { overflow: 'hidden' } }}
     >
       <GearHead
-        columns={columns}
+        ids={allIds}
         sort={sort}
-        hasOwned={ownership !== null}
-        showDrops={showDrops}
         ownedHint={ownedHint}
         onSort={onSort}
         onWidths={onWidths}
@@ -515,6 +557,7 @@ export default function GearTable({
             compare={compare}
             derived={derived}
             showDrops={showDrops}
+            hidden={hidden}
             on={handlers}
           />
         ))}

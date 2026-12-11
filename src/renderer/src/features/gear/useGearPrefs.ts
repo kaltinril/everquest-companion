@@ -17,13 +17,14 @@
 // derived column seed and the full toolbar the answer. Clearing a choice therefore REMOVES the
 // key rather than writing `[]`, because `[]` is a different statement (gearPrefs.ts's header).
 
-import { useCallback, useState } from 'react'
-import type { GearSortKey } from './gearFilter'
+import { useCallback, useMemo, useState } from 'react'
+import type { GearListSortKey, GearSortKey } from './gearFilter'
 import {
   GEAR_CONTROLS,
   sanitizeColumns,
   sanitizeControls,
   sanitizeDropCols,
+  sanitizeHiddenColumns,
   sanitizeWidths,
   type GearColumnWidths,
   type GearControl
@@ -34,6 +35,7 @@ const COLUMNS_KEY = 'eq.gear.columns'
 const CONTROLS_KEY = 'eq.gear.controls'
 const WIDTHS_KEY = 'eq.gear.widths'
 const DROPS_KEY = 'eq.gear.dropcols'
+const HIDDEN_KEY = 'eq.gear.hiddenCols'
 const MOTES_KEY = 'eq.gear.motes'
 
 /**
@@ -73,6 +75,11 @@ export interface GearPrefs {
   /** the Zone / Level / Mob columns (fork decision, kaltinril 2026-08-15) — on unless switched off */
   dropCols: boolean
   setDropCols: (next: boolean) => void
+  /** the identity columns hidden from the Columns picker (owner, 2026-12-10), in draw order; empty for none */
+  hidden: GearListSortKey[]
+  setHidden: (next: GearListSortKey[]) => void
+  /** `hidden` as a set, one identity per change: what the table and the sort read */
+  hiddenSet: ReadonlySet<string>
 }
 
 export function useGearPrefs(): GearPrefs {
@@ -80,6 +87,7 @@ export function useGearPrefs(): GearPrefs {
   const [controls, setControlsState] = useState<GearControl[] | null>(() => sanitizeControls(readJson(CONTROLS_KEY)))
   const [widths, setWidthsState] = useState<GearColumnWidths | null>(() => sanitizeWidths(readJson(WIDTHS_KEY)))
   const [dropCols, setDropColsState] = useState<boolean>(() => sanitizeDropCols(readJson(DROPS_KEY)))
+  const [hidden, setHiddenState] = useState<GearListSortKey[]>(() => sanitizeHiddenColumns(readJson(HIDDEN_KEY)))
 
   const setColumns = useCallback((next: GearSortKey[] | null) => {
     setColumnsState(next)
@@ -118,7 +126,15 @@ export function useGearPrefs(): GearPrefs {
     writeJson(DROPS_KEY, next ? null : false)
   }, [])
 
-  return { columns, setColumns, controls, setControls, widths, setWidths, dropCols, setDropCols }
+  // Nothing hidden is the default, so the key exists only while something is.
+  const setHidden = useCallback((next: GearListSortKey[]) => {
+    setHiddenState(next)
+    writeJson(HIDDEN_KEY, next.length === 0 ? null : next)
+  }, [])
+
+  const hiddenSet = useMemo<ReadonlySet<string>>(() => new Set(hidden), [hidden])
+
+  return { columns, setColumns, controls, setControls, widths, setWidths, dropCols, setDropCols, hidden, setHidden, hiddenSet }
 }
 
 /**

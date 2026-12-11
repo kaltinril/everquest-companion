@@ -2,20 +2,53 @@
 // column resize handles (fork decision, kaltinril 2026-08-15) and the one row that assembles them. Split from
 // GearTable.tsx when the wish column pushed that file over the repo's 400-code-line ceiling — the
 // rule is to split, never to ratchet. The body rows, the windowing and the cell text stay with the
-// table; everything about the HEADER lives here. (`NUMERIC_PAD` lives in gearColumns.ts with the
-// other layout constants — the header and the body cells must state one padding or the columns
-// shear, so neither component owns the number.)
+// table; everything about the HEADER lives here. What each header SAYS, its hover title and the
+// narrowest its column may be are `gearHeaders.ts`'s (owner, 2026-12-10: short, centred headers that
+// are never cut off), and so is the arithmetic of the double-click fit and of Fit columns; this file
+// is the DOM half of both.
 
 import { memo, useEffect, useRef, type JSX } from 'react'
-import { Box, TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material'
-import { NUMERIC_PAD, defaultColumnPx, numericColumnWidth, type GearColumn, type GearTableLayout } from './gearColumns'
-import { clampGearWidth, fitColumnWidth, type CellMeasure, type GearColumnWidths } from './gearPrefs'
+import { Box, TableCell, TableHead, TableRow, TableSortLabel, tableSortLabelClasses } from '@mui/material'
+import { numericColumnWidth, type GearTableLayout } from './gearColumns'
+import { type CellMeasure, type GearColumnWidths } from './gearPrefs'
+import {
+  HEADER_PAD_PX,
+  dragColumnPx,
+  fitAllWidths,
+  fitColumnPx,
+  headerLabel,
+  headerTitle,
+  statedColumnPx
+} from './gearHeaders'
 import type { GearSort, GearSortKey } from './gearFilter'
 
 /** One clause (the tooltip diet): the two gestures, and nothing about where they are stored. */
 const RESIZE_HINT = 'Drag to resize, double-click to fit'
 /** BEST reads the Best in slot tab's board (plans/2026-11-24-bis-sheet.md). */
 const BEST_TITLE = 'Scored by your tier list (Best in slot tab)'
+
+/** The headers that explain themselves on hover, beyond a shortened header's full name. Owned's is live (`ownedHint`). */
+const HEADER_HINT: Readonly<Partial<Record<string, string>>> = {
+  wish: 'Add to or remove from the wish list',
+  source: 'How you get it: EPIC (an epic quest rewards it), DROP (a mob drops it), QUEST (a quest rewards it); blank when the wiki names no road',
+  zone: 'Where it drops',
+  zoneLevel: "The first drop mob's stated level",
+  mob: 'Who drops it',
+  BIS: BEST_TITLE
+}
+
+/** The two headers an e2e names by test id (gear.e2e.mts, gearColumnSteps.mts). */
+const HEADER_TEST_ID: Readonly<Partial<Record<string, string>>> = {
+  owned: 'gear-owned-header',
+  source: 'gear-source-header'
+}
+
+/** The columns the automatic layout states by name; every other id is a numeric column. */
+type NamedWidth = 'name' | 'wish' | 'owned' | 'source' | 'slot' | 'classes' | 'zone' | 'zoneLevel' | 'mob'
+const NAMED_WIDTHS: ReadonlySet<string> = new Set<NamedWidth>(['name', 'wish', 'owned', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
+function isNamedWidth(id: string): id is NamedWidth {
+  return NAMED_WIDTHS.has(id)
+}
 
 /** Every header's rendered width, read off the DOM — the seed both gestures start from. */
 function seedWidths(headRow: HTMLElement): GearColumnWidths {
@@ -86,13 +119,15 @@ function measureCell(cell: HTMLElement): CellMeasure {
 }
 
 /**
- * The width that FITS a column: the widest content among its header and the mounted body cells,
- * each plus the padding THAT cell states (a numeric header pads 8+16, an identity cell 16+16 - a
- * constant fit neither). Only the windowed screenful is measured — that is what the user is
- * looking at, and a wider row scrolled far away can be fit again when it is on screen. The
- * arithmetic is `gearPrefs.fitColumnWidth`, pure and node-tested; this is the DOM read.
+ * What a column's fit reads: its header and the mounted body cells, each as its content plus the
+ * padding THAT cell states (a numeric cell pads 8+8, an identity cell 16+16 - a constant fits
+ * neither). Only the windowed screenful is measured — that is what the user is looking at, and a
+ * wider row scrolled far away can be fit again when it is on screen. The arithmetic is
+ * `gearHeaders.fitColumnPx` (the widest cell, never under the header floor), pure and node-tested;
+ * this is the DOM read. The header's own measure is its text alone (the sort arrow is an SVG or
+ * out of flow, which `contentWidth` does not count): the floor is what pays for the arrow.
  */
-function fitWidth(th: HTMLTableCellElement): number {
+function columnCells(th: HTMLTableCellElement): CellMeasure[] {
   const cells: CellMeasure[] = [measureCell(th)]
   const idx = th.cellIndex
   const table = th.closest('table')
@@ -100,7 +135,20 @@ function fitWidth(th: HTMLTableCellElement): number {
     const cell = (tr as HTMLTableRowElement).cells[idx]
     if (cell !== undefined) cells.push(measureCell(cell))
   }
-  return fitColumnWidth(cells)
+  return cells
+}
+
+/**
+ * FIT COLUMNS (owner, 2026-12-10): every drawn column of this table fitted at once, from the same
+ * DOM read the double-click makes for one. The answer replaces the stored map whole
+ * (`gearHeaders.fitAllWidths`).
+ */
+export function fitTableWidths(table: HTMLTableElement): GearColumnWidths {
+  const columns = Array.from(table.querySelectorAll<HTMLTableCellElement>('thead th[data-col]'), (th) => ({
+    id: th.getAttribute('data-col') ?? '',
+    cells: columnCells(th)
+  }))
+  return fitAllWidths(columns.filter((c) => c.id !== ''))
 }
 
 /** The header cell a grip gesture belongs to — the `th`, its row and its column id, or null when
@@ -144,7 +192,7 @@ function ResizeHandle({ onWidths }: { onWidths: (next: GearColumnWidths | null) 
         }
         const hit = gripTarget(e)
         if (hit === null) return
-        onWidths({ ...seedWidths(hit.headRow), [hit.id]: fitWidth(hit.th) })
+        onWidths({ ...seedWidths(hit.headRow), [hit.id]: fitColumnPx(hit.id, columnCells(hit.th)) })
       }}
       onMouseDown={(e) => {
         e.preventDefault()
@@ -154,8 +202,9 @@ function ResizeHandle({ onWidths }: { onWidths: (next: GearColumnWidths | null) 
         const seed = seedWidths(hit.headRow)
         const startX = e.clientX
         const startW = seed[hit.id] ?? 0
+        // Never narrower than the header (2026-12-10): the drag stops at the header floor.
         const move = (ev: MouseEvent): void => {
-          onWidths({ ...seed, [hit.id]: clampGearWidth(startW + ev.clientX - startX) })
+          onWidths({ ...seed, [hit.id]: dragColumnPx(hit.id, startW + ev.clientX - startX) })
         }
         const up = (): void => {
           document.removeEventListener('mousemove', move)
@@ -195,70 +244,88 @@ function ResizeHandle({ onWidths }: { onWidths: (next: GearColumnWidths | null) 
   )
 }
 
-/** One sortable header cell — clicking it sorts by that column, clicking again flips direction. */
+/**
+ * THE SORT ARROW, sized so the header TEXT is centred (owner, 2026-12-10). MUI keeps every arrow in
+ * the flow, invisible until hover, which would sit an unsorted label 11px left of centre - so only
+ * the SORTED column draws its arrow (`hideSortIcon`), and that label and its arrow are centred as
+ * one. Its 2px gap plus its 18px box is `gearHeaders.SORT_ARROW_PX`, which the header floor pays
+ * for on every column, so whichever column is sorted, its arrow fits.
+ */
+const SORT_LABEL_SX = { [`& .${tableSortLabelClasses.icon}`]: { ml: '2px', mr: 0 } } as const
+
+/**
+ * One sortable header cell — clicking it sorts by that column, clicking again flips direction.
+ *
+ * CENTRED, AND NEVER CUT OFF (owner, 2026-12-10). The stat headers were right-aligned, and a label
+ * wider than its column overflowed under the next sticky header ("STA" read "ST"). Every header is
+ * centred now, with `HEADER_PAD_PX` a side, and no column is stated narrower than its header
+ * (`gearHeaders.headerMinPx`). The words are `headerLabel`'s (FR, not SV FIRE), and a shortened
+ * one says its full name on hover. No `position` stated: the table is `stickyHeader` (fork
+ * decision, kaltinril 2026-09-04), whose `sticky` anchors the absolute grip.
+ */
 function SortHeader({
-  column,
+  id,
   sort,
   width,
-  align,
-  title,
-  testId,
+  hint,
   onSort,
   onWidths
 }: {
-  column: { key: GearSortKey; label: string }
+  id: GearSortKey
   sort: GearSort
   width?: string
-  align?: 'right'
-  /** the hover sentence a wordy column carries (the drop trio); the stat headers say it in data */
-  title?: string
-  testId?: string
+  /** the hover sentence a wordy column carries, after a shortened header's full name */
+  hint?: string
   onSort: (key: GearSortKey) => void
   onWidths: (next: GearColumnWidths | null) => void
 }): JSX.Element {
-  const active = sort.key === column.key
+  const active = sort.key === id
   return (
     <TableCell
-      align={align}
-      title={title}
-      data-col={column.key}
-      data-testid={testId}
-      // A right-aligned label ends where the GRIP sits, so the numeric headers state extra right
-      // padding to clear it (fork decision, kaltinril 2026-08-15: `STR` read `STI` at a narrow width). Body
-      // cells keep `NUMERIC_PAD` — no grip lives there. No `position` stated: the table is
-      // `stickyHeader` (fork decision, kaltinril 2026-09-04), whose `sticky` anchors the absolute
-      // grip exactly as the old `relative` did.
-      sx={{
-        ...(width === undefined ? {} : { width }),
-        ...(align === 'right' ? { ...NUMERIC_PAD, pr: '16px' } : {})
-      }}
+      align="center"
+      title={headerTitle(id, hint)}
+      data-col={id}
+      data-testid={HEADER_TEST_ID[id]}
+      sx={{ ...(width === undefined ? {} : { width }), px: `${String(HEADER_PAD_PX)}px`, whiteSpace: 'nowrap' }}
     >
       <TableSortLabel
         active={active}
         direction={active ? sort.dir : 'desc'}
-        data-testid={`gear-sort-${column.key}`}
-        onClick={() => onSort(column.key)}
+        data-testid={`gear-sort-${id}`}
+        onClick={() => onSort(id)}
+        hideSortIcon
+        sx={SORT_LABEL_SX}
       >
-        {column.label}
+        {headerLabel(id)}
       </TableSortLabel>
       <ResizeHandle onWidths={onWidths} />
     </TableCell>
   )
 }
 
+/** The width the automatic layout states for a column: its named share, or a numeric column's. */
+function autoWidth(layout: GearTableLayout, id: string): string | undefined {
+  return isNamedWidth(id) ? layout[id] : numericColumnWidth(layout, id)
+}
+
 /**
  * The header row, split from the table when the wish column took the function over the measured
  * 100-line ceiling (the rule is to split, never to ratchet). It takes the host's LAYOUT and the
- * stored WIDTHS as plain values and resolves each column's width itself — the user's dragged
- * pixels win whole when any are stored, the automatic layout answers otherwise. `memo` because
- * every prop is a stable identity or a primitive, so a scroll tick — which re-renders the table
- * for the row window — never re-renders sixteen header cells whose inputs did not move.
+ * stored WIDTHS as plain values and resolves each column's width itself — in pixel mode (any stored
+ * width, or a set too wide for percentages) every column states `statedColumnPx`, the stored or
+ * default pixels never under the header floor; the automatic percentages answer otherwise. `memo`
+ * because every prop is a stable identity or a primitive, so a scroll tick — which re-renders the
+ * table for the row window — never re-renders sixteen header cells whose inputs did not move.
+ *
+ * THE ROSTER IS HANDED IN (`ids`, `gearColumnIds` in GearTable) rather than re-derived here, so a
+ * column the user hid (2026-12-10), the drop trio and the Owned column come and go in the header
+ * exactly as they do in the body. In percentage mode the item NAME states no width and takes
+ * whatever the stated columns leave (LootTables.tsx); in pixel mode every column is stated,
+ * because the SUM is what makes the table wider than the pane.
  */
 export const GearHead = memo(function GearHead({
-  columns,
+  ids,
   sort,
-  hasOwned,
-  showDrops,
   ownedHint,
   onSort,
   onWidths,
@@ -266,84 +333,36 @@ export const GearHead = memo(function GearHead({
   layout,
   scrolled
 }: {
-  columns: readonly GearColumn[]
+  /** every drawn column in draw order — `gearColumnIds`, memoized by the host */
+  ids: readonly GearSortKey[]
   sort: GearSort
-  hasOwned: boolean
-  /** the Zone / Level / Mob trio, toggleable since 2026-08-15 (fork decision, kaltinril) */
-  showDrops: boolean
   ownedHint: string
   onSort: (key: GearSortKey) => void
   onWidths: (next: GearColumnWidths | null) => void
   /** the dragged widths, `null` until a drag stores one — any map puts the whole table in pixels */
   widths: GearColumnWidths | null
-  /** the automatic layout the host already computed (it reads `minWidth`/`mode` from the same one) */
+  /** the automatic layout the host already computed (it reads `mode` from the same one) */
   layout: GearTableLayout
   /** rows are under the sticky header (fork decision, kaltinril 2026-09-04): the shadow that says
    *  "scrolled — there is more above". A primitive, so `memo` re-renders only when it flips. */
   scrolled: boolean
 }): JSX.Element {
-  const w = (id: string, auto: string | undefined): string | undefined =>
-    widths === null ? auto : `${String(widths[id] ?? defaultColumnPx(id))}px`
+  const pixel = widths !== null || layout.mode === 'pixel'
   return (
     <TableHead sx={{ '& th': { boxShadow: scrolled ? 3 : 'none' } }}>
       <TableRow>
-        {/* In percentage mode the item NAME states no width and takes whatever the stated columns
-            leave (LootTables.tsx); in pixel mode every column is stated, because the SUM is what
-            makes the table wider than the pane. */}
-        <SortHeader column={{ key: 'name', label: 'Item' }} sort={sort} width={w('name', layout.name)} onSort={onSort} onWidths={onWidths} />
-        {/* Every column sorts (owner, 2026-12-03): wished first, then Slot and Classes by their text. */}
-        <SortHeader column={{ key: 'wish', label: 'Wish list' }} sort={sort} width={w('wish', layout.wish)} title="Add to or remove from the wish list" onSort={onSort} onWidths={onWidths} />
-        {/* Owned sits beside Wish list (owner, 2026-12-09: "move Owned column to after wishlist"): what you
-            want and what you have, read together. It reports a live file (sorted by its text); the header
-            says that a `+N` is its own copy and which key rings the fold left out. */}
-        {hasOwned && (
-          <SortHeader column={{ key: 'owned', label: 'Owned' }} sort={sort} width={w('owned', layout.owned)} title={ownedHint} testId="gear-owned-header" onSort={onSort} onWidths={onWidths} />
-        )}
-        {/* How you get it (owner, 2026-12-09): EPIC, DROP or QUEST, blank when no road is stated. */}
-        <SortHeader column={{ key: 'source', label: 'Source' }} sort={sort} width={w('source', layout.source)} title="How you get it: EPIC (an epic quest rewards it), DROP (a mob drops it), QUEST (a quest rewards it); blank when the wiki names no road" testId="gear-source-header" onSort={onSort} onWidths={onWidths} />
-        <SortHeader column={{ key: 'slot', label: 'Slot' }} sort={sort} width={w('slot', layout.slot)} onSort={onSort} onWidths={onWidths} />
-        <SortHeader column={{ key: 'classes', label: 'Classes' }} sort={sort} width={w('classes', layout.classes)} onSort={onSort} onWidths={onWidths} />
-        {/* The three drop columns (fork decision, kaltinril 2026-08-15): where it drops, from whom, and the
-            MOB's stated level — the catalog states no zone-level range, so claiming one would be
-            an invented number; the mob's own level is the fact it does state (law 1). Toggleable
-            as one trio (the "Drop columns" chip on the count line) — the drill-down always has
-            the full story either way. */}
-        {showDrops && (
-          <>
-            {/* Sortable since 2026-08-18 (fork decision, kaltinril: standing in a zone and reading its roster).
-                Text axes sort by the FIRST entry — the name the cell shows — and Level by the
-                first mob's stated LOW end; unstated rows file last (gearFilter's drop sorts). */}
-            <SortHeader
-              column={{ key: 'zone', label: 'Zone' }}
-              sort={sort}
-              width={w('zone', layout.zone)}
-              title="Where it drops"
-              onSort={onSort}
-              onWidths={onWidths}
-            />
-            <SortHeader
-              column={{ key: 'zoneLevel', label: 'Level' }}
-              sort={sort}
-              width={w('zoneLevel', layout.zoneLevel)}
-              title="The first drop mob's stated level"
-              onSort={onSort}
-              onWidths={onWidths}
-            />
-            <SortHeader
-              column={{ key: 'mob', label: 'Mob' }}
-              sort={sort}
-              width={w('mob', layout.mob)}
-              title="Who drops it"
-              onSort={onSort}
-              onWidths={onWidths}
-            />
-          </>
-        )}
-        {columns.map((c) => (
-          <SortHeader key={c.key} column={c} sort={sort} width={w(c.key, numericColumnWidth(layout, c.key))} align="right" title={c.key === 'BIS' ? BEST_TITLE : undefined} onSort={onSort} onWidths={onWidths} />
+        {ids.map((id) => (
+          <SortHeader
+            key={id}
+            id={id}
+            sort={sort}
+            width={pixel ? `${String(statedColumnPx(id, widths))}px` : autoWidth(layout, id)}
+            hint={id === 'owned' ? ownedHint : HEADER_HINT[id]}
+            onSort={onSort}
+            onWidths={onWidths}
+          />
         ))}
       </TableRow>
     </TableHead>
   )
 })
-
