@@ -1,3 +1,5 @@
+import { parseItemName } from '../../../shared/outputs/inventory'
+
 /**
  * Item-name normalization for COUNTING (Task #42).
  *
@@ -20,7 +22,6 @@
  * quest-item matching, turn-in offered-item comparison) — NEVER at display. Loot
  * history keeps showing `Sphinx Claw +1`.
  */
-import { parseItemName } from '../../../shared/outputs/inventory'
 export function normalizeItemName(name: string): string {
   // Trailing " +<digits>" at end-of-string only (word boundary via the space).
   return name.replace(/ \+\d+$/, '')
