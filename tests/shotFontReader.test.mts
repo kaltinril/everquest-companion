@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { arialAtlas } from '../src/main/shot/fontAtlas.ts'
-import { EXACT_FIT, exactCells, mergeFont } from '../src/main/shot/fontMerge.ts'
+import { EXACT_FIT, exactCells, mergeFont, TIER_BAR_FIT, tierBarCells } from '../src/main/shot/fontMerge.ts'
 import { readFont, type FontCell, type FontRead } from '../src/main/shot/fontReader.ts'
 import { catalogTexts, resolveIl, wordCounts } from '../src/main/shot/fontWords.ts'
 import { stopOcr, type OcrLine } from '../src/main/shot/ocr.ts'
@@ -85,6 +85,24 @@ test('THE MERGE: A CELL ON A ROW OCR STRETCHED FROM THE ICON IS NOT THAT ROW’S
   assert.deepEqual(
     got.map((l) => l.text),
     ['8 Quest', 'Class: None']
+  )
+})
+
+test('THE TIER BAR (ANOTHER FONT, FIT ~0.4): ITS LABEL AND COUNT ARE TAKEN TOGETHER, AS A LINE OF THEIR OWN WHERE OCR READ JUNK (WAR-HARDENED LEGPLATES +1, 2026-12-10)', () => {
+  const label = cell('Tier 1', 119, 29, { fit: 0.42, y: 164, h: 16 })
+  const count = cell('0 / 2', 165, 22, { fit: 0.44, y: 164, h: 16 })
+  assert.deepEqual(tierBarCells(fontRead([label, count])), [label, count])
+  // Alone, on another row, or at an art's fit: not the bar.
+  assert.deepEqual(tierBarCells(fontRead([label])), [])
+  assert.deepEqual(tierBarCells(fontRead([label, { ...count, box: box(165, 190, 22, 16) }])), [])
+  assert.deepEqual(tierBarCells(fontRead([label, { ...count, fit: TIER_BAR_FIT + 0.1 }])), [])
+  // OCR read the slot above and the button row's junk below, nothing under the bar: the bar is placed between them.
+  const legs = ocrLine([['Legs', 61, 27]], 139, 12)
+  const junk = ocrLine([['tern', 76, 23], ['TEE', 120, 140]], 183, 9)
+  const got = mergeFont([legs, junk], fontRead([label, count]), counts)
+  assert.deepEqual(
+    got.map((l) => l.text),
+    ['Legs', 'Tier 1 0 / 2', 'tern TEE']
   )
 })
 

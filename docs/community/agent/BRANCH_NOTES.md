@@ -2240,6 +2240,16 @@ Traps
   TRAP: the box has ~2 px to spare on the left. The pane's border line 1 px inside it stretches the
   query's content box to the full height and every score ties near 600 (a clear win is under ~350
   against 1,000+). A near-tie at 600 means the box, not the matcher.
+- The font merge keeps OCR's `lead` box unless OCR read no `Class`/`Race` word on the line and the
+  font did (`fontMerge.ts replaced`, 2026-12-10, Broken Arrow: a diagonal icon and `Class: ALL` read
+  as one junk word, so the box was placed from the junk over the title bar). Not the font's cell
+  always: at 1.5x its box sits a few px off OCR's word (Malkil's Windstriker lost its bow). The icon
+  fixtures run both ways in `shotScreenshots.test.mts` (OCR alone and with the font, as the app
+  reads); the old ICON tests alone never ran the merge.
+- The Tier bar (`Tier 1  0 / 2` beside Merge Item) is another font: the font reader's letters are
+  right at fit 0.39-0.44, OCR reads the button row as junk. `fontMerge.ts tierBarCells` takes the
+  label and count together at fit <= 0.5 and adds them as a line when OCR read none there (the one
+  line the merge adds); `itemDelevel.ts tierBarFraction` still checks them against the name's tier.
 - Auto-find anchor: the selected tab's yellow label, `max(r,g)>=100 && b*3<r && g>=0.6r`; its height
   sets the scale. Each yellow word's own text is OCR'd first (a crop, ~10 ms) and only `Description`
   / `Lore` (`isTabWord`) gets the full read: by shape alone, chat titles, map buttons and gauges

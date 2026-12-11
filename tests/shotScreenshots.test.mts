@@ -237,6 +237,28 @@ test("BROKEN ARROW (THE OWNER'S, 2026-12-10): SIZE, CLASS, RACE, NO WEIGHT LINE,
   assert.equal(s.read.valueCopper, 0)
 })
 
+test("WAR-HARDENED LEGPLATES +1 (THE OWNER'S, 2026-12-10): THE TIER BAR `Tier 1  0 / 2` IS READ, SO THE +0 BLOCK IS EXACT AND IS THE WIKI PAGE'S", { skip: NO_GDI }, async () => {
+  // OCR read the bar's row with the Merge and Place buttons as `tern | TEE`; every merge progress of
+  // tier 1 was tried and AC, STA, END and WT were left `?`. The page: AC 40, STA +25, END +100, WT 8.0.
+  const s = await read('war-hardened-legplates-1.png', { ...textOnly, ...font })
+  assert.equal(s.read.tier, 1)
+  assert.ok(s.read.checks?.includes('Merge progress 0/2 from the Tier bar.'), JSON.stringify(s.read.checks))
+  assert.deepEqual(s.read.baseStatsblock?.split('\n').filter(Boolean), [
+    'Lore Equipped, No Trade<br>',
+    'Slot: LEGS<br>',
+    'AC: 40<br>',
+    'STA: +25  END: +100  End Regen: +6<br>',
+    'SV MAGIC: +10  SV FIRE: +5  SV COLD: +5<br>',
+    'Size: LARGE WT: 8.0<br>',
+    'Class: WAR PAL SHD<br>',
+    'Race: ALL<br>'
+  ])
+  // The same bar on Cap of the Arcanist +1 settles its MANA: +125, as its page says (was "any of +119, +125").
+  const cap = await read('cap-of-the-arcanist-1.png', { ...textOnly, ...font })
+  assert.ok(cap.read.baseStatsblock?.includes('STA: +10  MANA: +125<br>'), cap.read.baseStatsblock)
+  assert.ok(!cap.read.baseStatsblock.includes('?'), cap.read.baseStatsblock)
+})
+
 test("VOID FRAGMENT OF THE BEYOND (THE OWNER'S, 2026-12-10): THE THREE UPGRADE LINES AND No Storage ARE KEPT", { skip: NO_GDI }, async () => {
   // OCR alone reads `Max Tier: 1`; the game's font reads the 11, as the app reads it.
   const s = await read('void-fragment-of-the-beyond.png', { ...textOnly, ...font })
