@@ -102,7 +102,27 @@ export function questTree(g: Pick<QuestGraph, 'byKey' | 'roots'>, starts: readon
     const next = Math.min(QUEST_TREE_MAX_LEVEL, level + 1)
     return { key, repeat: false, level, kids: kids.map((k) => visit(k, next)) }
   }
-  return starts.map((k) => visit(k, 0))
+  return piecesInPageOrder(starts).map((k) => visit(k, 0))
+}
+
+/** An armour set's main root (`r:<page>`) is its LAST piece, walked first, so the graph lists it before the others
+ *  (`r:<page>#<item>`, page order). The list puts it after its last piece, so the set reads in page order (bug hunt
+ *  2026-12-11: Shadowknight Thurgadin Armor listed the Boots first). The graph's `roots` keep their order: questLayout.ts
+ *  anchors the "used by" arrows on `roots[0]`. A wiki title holds no '#', so the prefix is that page's own. */
+function piecesInPageOrder(starts: readonly string[]): readonly string[] {
+  const out = [...starts]
+  for (const main of starts) {
+    if (!main.startsWith('r:') || main.includes('#')) continue
+    const at = out.indexOf(main)
+    let last = -1
+    out.forEach((k, i) => {
+      if (k.startsWith(main + '#')) last = i
+    })
+    if (last <= at) continue
+    out.splice(at, 1)
+    out.splice(last, 0, main)
+  }
+  return out
 }
 
 const QUEST_USED_BY_MAX = 5
