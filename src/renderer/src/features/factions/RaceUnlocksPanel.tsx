@@ -34,8 +34,9 @@ import type { RaceUnlockClaim } from '@shared/outputs/achievements'
 import type { PlannerTarget } from '@shared/factionPlanner'
 import { lossWords, type FactionWay } from '@shared/factionWays'
 import { useRawPref } from '../combat/useCombatPrefs'
-import { allFolded, bestWay, foldAllRaces, foldedRaces, raceCards, toggleFoldedRace, toggleOpenedRace, type RaceCard, type RaceNeed } from './factionBestWays'
+import { allFolded, bestWay, needsCaption, foldAllRaces, foldedRaces, raceCards, toggleFoldedRace, toggleOpenedRace, type RaceCard, type RaceNeed } from './factionBestWays'
 import type { FactionRowVm } from './useFactionRows'
+import { PROGRESS_TRACK_SX } from '../../components/progressTrack'
 
 /** Where folding the cards away (the header's arrow) is remembered (a promise to every install: never rename). */
 export const RACE_CARDS_KEY = 'eq.factions.raceCards'
@@ -131,7 +132,7 @@ function NeedBar({ need, links }: { need: RaceNeed; links: CardLinks }): JSX.Ele
         variant="determinate"
         value={need.done ? 100 : (need.row?.pct ?? 0)}
         color={need.done ? 'success' : 'primary'}
-        sx={{ height: 5, borderRadius: 1, mt: 0.25 }}
+        sx={{ ...PROGRESS_TRACK_SX, height: 5, borderRadius: 1, mt: 0.25 }}
       />
     </Box>
   )
@@ -207,7 +208,7 @@ function cardWords(card: RaceCard, folded: boolean, isOpen: boolean, first: bool
   return {
     right: card.unknown ? 'points left unknown' : `${card.pointsLeft.toLocaleString('en-US')} pts left`,
     rightColor: 'warning.main',
-    caption: `needs ${String(card.missing)} of ${String(card.needs.length)} factions${first ? ' · closest' : ''}`,
+    caption: `${needsCaption(card.missing, card.needs.length)}${first ? ' · closest' : ''}`,
     foldLabel: `${folded ? 'Expand' : 'Collapse'} ${card.race}`,
     foldTitle: folded ? 'Show the factions' : 'Fold to the title row'
   }

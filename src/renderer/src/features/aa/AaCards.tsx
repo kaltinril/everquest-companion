@@ -9,7 +9,7 @@ import { type JSX, type ReactNode, useMemo } from 'react'
 import { Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material'
 import { aaPace } from '@shared/aaPace'
 import { aaCantTell, aaSpent, type AaBoardRow } from '@shared/aaBoard'
-import { AA_BANK_CAP, type AaRecs } from '@shared/aaRecommend'
+import { AA_BANK_CAP, aaSpendRows, type AaRecs } from '@shared/aaRecommend'
 import { AaUnspentLine } from './AaUnspentLine'
 import { rangeStats } from '@shared/progressionStats'
 import { sliceLabel, type SliceId } from '@shared/timeslice'
@@ -20,6 +20,7 @@ import { aaPaceCaption, aaPaceTiles } from '../leveling/aaPaceRows'
 import { useRateBasis } from '../timeslice/useRateBasis'
 import { useTimeslice } from '../timeslice/useTimeslice'
 import { useAaNav } from './aaNav'
+import { PROGRESS_TRACK_SX } from '../../components/progressTrack'
 
 const PACE_SLICES: readonly SliceId[] = ['session', 'zoneSession', 'zone', 'all']
 const SLICE_WHY: Partial<Record<SliceId, string>> = {
@@ -149,7 +150,7 @@ export function PaceCard(): JSX.Element {
 function BankBar({ unspent }: { unspent: number }): JSX.Element {
   return (
     <>
-      <LinearProgress variant="determinate" color="warning" value={Math.min(100, (unspent / AA_BANK_CAP) * 100)} sx={{ my: 0.75, height: 4, borderRadius: 2 }} />
+      <LinearProgress variant="determinate" color="warning" value={Math.min(100, (unspent / AA_BANK_CAP) * 100)} sx={{ ...PROGRESS_TRACK_SX, my: 0.75, height: 4, borderRadius: 2 }} />
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>{`${String(unspent)} of ${String(AA_BANK_CAP)} banked`}</Typography>
     </>
   )
@@ -159,7 +160,7 @@ function BankBar({ unspent }: { unspent: number }): JSX.Element {
 export function SpendCard({ recs, unspent }: { recs: AaRecs; unspent: number | null }): JSX.Element {
   const nav = useAaNav()
   const budget = unspent ?? 0
-  const top = recs.items.slice(0, 4)
+  const { shown: top, more } = aaSpendRows(recs, 4)
   return (
     <Card title={recs.items.length === 0 ? 'Points banked' : unspent === null ? 'Spend your points' : `Spend your ${String(unspent)}`} testId="aa-spend-card">
       {recs.items.length === 0 ? (
@@ -180,6 +181,7 @@ export function SpendCard({ recs, unspent }: { recs: AaRecs; unspent: number | n
               </Typography>
             </Stack>
           ))}
+          {more > 0 && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{`+ ${String(more)} more this plan buys, see Recommendations`}</Typography>}
           <Typography variant="caption" sx={{ color: 'text.disabled' }}>
             {`${String(recs.used)} of ${String(budget)} points · ${String(recs.total)} to max everything`}
           </Typography>
