@@ -24,7 +24,7 @@ import {
   sanitizeColumns,
   sanitizeControls,
   sanitizeDropCols,
-  sanitizeHiddenColumns,
+  hiddenColumnsOrDefault,
   sanitizeWidths,
   type GearColumnWidths,
   type GearControl
@@ -87,7 +87,7 @@ export function useGearPrefs(): GearPrefs {
   const [controls, setControlsState] = useState<GearControl[] | null>(() => sanitizeControls(readJson(CONTROLS_KEY)))
   const [widths, setWidthsState] = useState<GearColumnWidths | null>(() => sanitizeWidths(readJson(WIDTHS_KEY)))
   const [dropCols, setDropColsState] = useState<boolean>(() => sanitizeDropCols(readJson(DROPS_KEY)))
-  const [hidden, setHiddenState] = useState<GearListSortKey[]>(() => sanitizeHiddenColumns(readJson(HIDDEN_KEY)))
+  const [hidden, setHiddenState] = useState<GearListSortKey[]>(() => hiddenColumnsOrDefault(readJson(HIDDEN_KEY)))
 
   const setColumns = useCallback((next: GearSortKey[] | null) => {
     setColumnsState(next)
@@ -126,10 +126,11 @@ export function useGearPrefs(): GearPrefs {
     writeJson(DROPS_KEY, next ? null : false)
   }, [])
 
-  // Nothing hidden is the default, so the key exists only while something is.
+  // An explicit `[]` is stored for "nothing hidden": an ABSENT key means "never chose" and gets the
+  // lighter default columns (`hiddenColumnsOrDefault`), so a saved choice is never overridden.
   const setHidden = useCallback((next: GearListSortKey[]) => {
     setHiddenState(next)
-    writeJson(HIDDEN_KEY, next.length === 0 ? null : next)
+    writeJson(HIDDEN_KEY, next)
   }, [])
 
   const hiddenSet = useMemo<ReadonlySet<string>>(() => new Set(hidden), [hidden])

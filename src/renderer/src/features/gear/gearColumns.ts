@@ -505,3 +505,48 @@ export function gearCellText(row: GearRow, key: GearSortKey, opts: GearDerivedOp
 export function gearCellTitle(row: GearRow, key: GearSortKey): string | undefined {
   return key === 'SKILL_MOD' && row.skillMods !== undefined ? skillModsTitle(row.skillMods) : undefined
 }
+
+/** The least the Item column may be drawn at, in px, so a name never collapses to "Juggerna..." (owner UI review, 2026-12-11). */
+export const ITEM_MIN_PX = 220
+
+/** The widest floor the item minimum may ask of a table: past it the pane just scrolls. */
+const ITEM_FLOOR_CEILING_PX = 1500
+
+/**
+ * The table's own minimum width in PERCENT mode, so the Item column (which states no width and takes
+ * what the stated percentages leave) keeps at least `ITEM_MIN_PX`. Zero when the item already has
+ * room by itself is not knowable here, so this returns the floor and the pane decides: a wider pane
+ * still fills it, a narrower one scrolls instead of squeezing the name.
+ *
+ * `statedPercent` is the sum of every other drawn column's percentage.
+ */
+export function percentItemFloorPx(statedPercent: number): number {
+  const share = Math.max(10, 100 - statedPercent) / 100
+  return Math.min(ITEM_FLOOR_CEILING_PX, Math.ceil(ITEM_MIN_PX / share))
+}
+
+/** The percentage `layout` states for one drawn column id (0 for an id it states none for). */
+export function statedPercentOf(layout: GearTableLayout, id: string, columnKeys: readonly string[]): number {
+  switch (id) {
+    case 'name':
+      return 0
+    case 'wish':
+      return parseFloat(layout.wish)
+    case 'owned':
+      return parseFloat(layout.owned)
+    case 'source':
+      return parseFloat(layout.source)
+    case 'slot':
+      return parseFloat(layout.slot)
+    case 'classes':
+      return parseFloat(layout.classes)
+    case 'zone':
+      return parseFloat(layout.zone)
+    case 'zoneLevel':
+      return parseFloat(layout.zoneLevel)
+    case 'mob':
+      return parseFloat(layout.mob)
+    default:
+      return columnKeys.includes(id) ? parseFloat(numericColumnWidth(layout, id)) : 0
+  }
+}
