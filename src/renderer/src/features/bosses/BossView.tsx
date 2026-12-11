@@ -13,8 +13,6 @@ import {
   FormControlLabel,
   Stack,
   Switch,
-  Tab,
-  Tabs,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -23,40 +21,20 @@ import {
 import { getBossData } from '../../data'
 import { useBossKills } from './useBossKills'
 import type { BossKill, TargetStatus } from './bossStatus'
-import { CategorySection, LoadoutSections } from './BossSections'
+import { CategorySection, LoadoutSections, type SectionProps } from './BossSections'
 import { untilReset, hasCreditedAmbiguousKill, type LockoutWindow, type TierLock } from './lockout'
 import { useLockoutWeek } from './useLockoutWeek'
 import { useWeekClears, type WeekClearsApi } from './useWeekClears'
 import { bossClearKey } from './weekClears'
 import { defeatedThisWeek, everDefeated, filterRoster } from './rosterFilter'
 import { useHiddenRoster } from './useHiddenTargets'
-import { ERA_KEY, categoryRank, parseEra, targetEra } from './raidEras'
+import { ERA_PANEL_ORDER, byEra, categoryRank } from './raidEras'
+import { EraPanel, useEraOpen } from './EraPanel'
 import type { RaidEra } from '@shared/types'
 import type { MobTarget } from '../mobs/mobTarget'
 import Confetti from '../../lib/Confetti'
 import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import { ClearFilters } from '../../lib/ClearFilters'
-
-/**
- * ERA TABS (Malkil, relayed by the owner 2026-12-03: "Raid Targets should be tabbed in preparation
- * for Rulers of Kunark"). Each target carries its era (`era`, absent = Classic; raidEras.ts) and the
- * roster below shows one era at a time. The choice is stored like `MODE_KEY`. Kill detection still
- * reads every target, so a Kunark kill is seen while the Classic tab is open.
- */
-function EraTabs({ era, onChange }: { era: RaidEra; onChange: (e: RaidEra) => void }): JSX.Element {
-  return (
-    <Tabs
-      value={era}
-      onChange={(_, v: RaidEra) => onChange(v)}
-      aria-label="Expansion"
-      data-testid="boss-era-tabs"
-      sx={{ minHeight: 36, borderBottom: 1, borderColor: 'divider', '& .MuiTab-root': { minHeight: 36, py: 0, textTransform: 'none' } }}
-    >
-      <Tab value="classic" label="Classic" data-testid="boss-era-classic" />
-      <Tab value="kunark" label="Rulers of Kunark" data-testid="boss-era-kunark" />
-    </Tabs>
-  )
-}
 
 const DENSITY_KEY = 'eq.bossDensity'
 type Density = 'compact' | 'comfortable'
@@ -111,12 +89,56 @@ function tallyLine(
   lockOf: (s: TargetStatus) => TierLock[],
   week: LockoutWindow
 ): string {
-  if (mode === 'week') {
-    const locked = roster.filter((s) => lockOf(s).length > 0).length
-    return `${locked} / ${roster.length} locked this week · resets in ${untilReset(week)} · green rung = cleared`
+  const n = tallyCount(mode, roster, lockOf)
+  if (mode === 'week') return `${n} / ${roster.length} locked this week · resets in ${untilReset(week)} · green rung = cleared`
+  return `${n} / ${roster.length} defeated · badge = highest instance tier`
+}
+
+/** The tally's numerator in the mode's reading: locked this week, or ever defeated. Each era panel counts its own. */
+function tallyCount(mode: Mode, roster: TargetStatus[], lockOf: (s: TargetStatus) => TierLock[]): number {
+  return mode === 'week' ? roster.filter((s) => lockOf(s).length > 0).length : roster.filter((s) => s.killed).length
+}
+
+/**
+ * One era panel's cards: the progression sections in the era's order, or the loadout sections. The same
+ * filtered roster either way, cut to this era (`list`); a panel the filters emptied says so.
+ */
+function EraRoster({
+  era,
+  list,
+  byLoadout,
+  keep,
+  section
+}: {
+  era: RaidEra
+  list: TargetStatus[]
+  byLoadout: boolean
+  keep: ((s: TargetStatus) => boolean) | undefined
+  section: Omit<SectionProps, 'list'>
+}): JSX.Element {
+  if (list.length === 0) {
+    return (
+      <Typography variant="body2" sx={{ color: 'text.secondary', px: 0.5, pb: 1 }}>
+        No targets match.
+      </Typography>
+    )
   }
-  const everKilled = roster.filter((s) => s.killed).length
-  return `${everKilled} / ${roster.length} defeated · badge = highest instance tier`
+  // THE SWITCH REACHES THE CARDS, NOT ONLY THE TARGETS (JOS-237). Sectioning by loadout splits a
+  // target into one card per tier run, so filtering the roster alone would leave a card describing
+  // kills that took no lockout this week sitting under "Defeated this week" — grey, chipped `open`,
+  // and drawn only because ANOTHER of the target's runs was cleared. The same predicate, applied at
+  // the same grain the cards are.
+  if (byLoadout) return <LoadoutSections {...section} list={list} keep={keep} />
+  const map = new Map<string, TargetStatus[]>()
+  for (const s of list) map.set(s.target.category, [...(map.get(s.target.category) ?? []), s])
+  const byCategory = [...map.entries()].sort((a, b) => categoryRank(era, a[0]) - categoryRank(era, b[0]))
+  return (
+    <>
+      {byCategory.map(([category, rows]) => (
+        <CategorySection key={category} {...section} category={category} list={rows} />
+      ))}
+    </>
+  )
 }
 
 // Mode / search / defeated-only / grouping / density, plus the running tally on the right.
@@ -292,9 +314,10 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
     }, 3000)
   }, [])
 
-  const { statuses: allStatuses } = useBossKills(bosses.targets, { onKill })
-  const [era, setEra] = useState<RaidEra>(() => parseEra(localStorage.getItem(ERA_KEY)))
-  const statuses = useMemo(() => allStatuses.filter((s) => targetEra(s.target) === era), [allStatuses, era])
+  const { statuses } = useBossKills(bosses.targets, { onKill })
+  // ERA PANELS (owner, 2026-12-11, replacing the 2026-12-03 era tabs): every era on one page, newest first,
+  // each folding on its own header (EraPanel.tsx). Kill detection, the toolbar and its tally read every era.
+  const eraOpen = useEraOpen()
   // Hidden targets (issue #32): the persisted set, the unpersisted peek, and the visible
   // roster the tally reads. The bundle's doc (useHiddenTargets.ts) carries the rules.
   const { hidden, showHidden, setShowHidden, roster } = useHiddenRoster(statuses)
@@ -327,20 +350,17 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
     [statuses, query, defeatedOnly, defeated, hidden.keys, showHidden]
   )
 
-  const byCategory = useMemo(() => {
-    const map = new Map<string, TargetStatus[]>()
-    for (const s of filtered) {
-      const arr = map.get(s.target.category) ?? []
-      arr.push(s)
-      map.set(s.target.category, arr)
-    }
-    return [...map.entries()].sort((a, b) => categoryRank(era, a[0]) - categoryRank(era, b[0]))
-  }, [filtered, era])
+  const filteredByEra = useMemo(() => byEra(filtered), [filtered])
+  const rosterByEra = useMemo(() => byEra(roster), [roster])
 
   // The tally counts the ROSTER, never `filtered` — the denominator the filters are measured
   // against, so it must not move when a switch is flipped. Since issue #32 the roster is the
-  // VISIBLE one (useHiddenRoster): a hidden target leaves the denominator too.
-  const tally = allStatuses.length === 0 ? NO_ROSTER_YET : tallyLine(mode, roster, lockOf, week)
+  // VISIBLE one (useHiddenRoster): a hidden target leaves the denominator too. Each era panel's
+  // `x/n` is the same count over that era's part of the roster.
+  const loaded = statuses.length > 0
+  const tally = loaded ? tallyLine(mode, roster, lockOf, week) : NO_ROSTER_YET
+  const eraCount = (era: RaidEra): string | null =>
+    loaded ? `${String(tallyCount(mode, rosterByEra[era], lockOf))}/${String(rosterByEra[era].length)}` : null
   const section = {
     compact,
     minCol: compact ? 116 : 180,
@@ -358,13 +378,6 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
   return (
     <Stack data-testid="boss-view" data-week-clears-ready={weekClearsReady} spacing={1.5} sx={{ height: '100%', position: 'relative' }}>
       {burst != null && <Confetti key={burst} onDone={() => setBurst(null)} />}
-      <EraTabs
-        era={era}
-        onChange={(e) => {
-          localStorage.setItem(ERA_KEY, e)
-          setEra(e)
-        }}
-      />
       <BossToolbar
         mode={mode}
         onModeChange={(m) => {
@@ -391,22 +404,19 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
       />
 
       <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
-        {byLoadout ? (
-          // THE SWITCH REACHES THE CARDS, NOT ONLY THE TARGETS (JOS-237). Sectioning by loadout
-          // splits a target into one card per tier run, so filtering the roster alone would leave
-          // a card describing kills that took no lockout this week sitting under "Defeated this
-          // week" — grey, chipped `open`, and drawn only because ANOTHER of the target's runs was
-          // cleared. The same predicate, applied at the same grain the cards are.
-          <LoadoutSections
-            {...section}
-            list={filtered}
-            keep={defeatedOnly ? defeated : undefined}
-          />
-        ) : (
-          byCategory.map(([category, list]) => (
-            <CategorySection key={category} {...section} category={category} list={list} />
-          ))
-        )}
+        {ERA_PANEL_ORDER.map((era) => (
+          <EraPanel key={era} era={era} count={eraCount(era)} open={eraOpen.open[era]} onToggle={() => eraOpen.toggle(era)}>
+            {loaded && (
+              <EraRoster
+                era={era}
+                list={filteredByEra[era]}
+                byLoadout={byLoadout}
+                keep={defeatedOnly ? defeated : undefined}
+                section={section}
+              />
+            )}
+          </EraPanel>
+        ))}
       </Box>
     </Stack>
   )
