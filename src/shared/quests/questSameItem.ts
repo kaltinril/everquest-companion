@@ -4,7 +4,7 @@
 // Lost Circle to Brother Balatin"). The step tree (questStepTree.ts) asks these rules which steps a consumer takes an
 // item from and how many each gives; the graph (questGraph.ts `shareSameItem`) shares one held count between them. Pure.
 
-import type { QuestStep } from './types'
+import type { QuestItemNeed, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
 
@@ -23,6 +23,45 @@ export function questStepTakesIn(s: QuestStep): string[] {
     ...(s.container === undefined ? [] : [lower(s.container)]),
     ...(s.receives ?? []).map(lower).filter((r) => INTO.some((w) => text.includes(w + r)))
   ]
+}
+
+/** The container a combine is done in when the step also lists it among its needs ("Combine both hilts and both blades
+ *  in Red Scabbard", or its `container`), lower-cased: the combine uses it and gives it back. */
+export function questCombineContainer(s: QuestStep): string | undefined {
+  if (s.kind !== 'craft') return undefined
+  const needs = (s.needs ?? []).map((g) => lower(g.item))
+  if (s.container !== undefined && needs.includes(lower(s.container))) return lower(s.container)
+  // the whole name: "in the Box" is not "in the B"
+  const text = ' ' + lower(s.text).replace(/[.,;:!?()]/g, ' ') + ' '
+  return needs.find((x) => INTO.some((w) => text.includes(w + x + ' ')))
+}
+
+/**
+ * A combine in the container an earlier combine of the page already used, with no step handing it over between: the
+ * same container again, not a new copy (Warrior Epic Quest, delta 2026-12-10: three combines in the one Red Scabbard
+ * read "Red Scabbard x3" and tripled the whole Red Scabbard chain, Tiny Lute 0/3). The first combine's edge stands. Not
+ * when that combine made the container into its result (Enchanter Epic: "... in an Enchanters Sack" makes "Sack for
+ * Polzin"), or a step between hands it over or gets a fresh one.
+ */
+export function questContainerKept(steps: readonly QuestStep[], item: string, consumer: QuestStep): boolean {
+  const x = lower(item)
+  if (questCombineContainer(consumer) !== x) return false
+  const before = steps.filter((s) => s !== consumer && s.order < consumer.order)
+  const used = before.filter((s) => questCombineContainer(s) === x).at(-1)
+  if (used === undefined) return false
+  // that combine made the container into its result ("... in an Enchanters Sack" makes "Sack for Polzin"): used up
+  const head = x.split(' ').at(-1) ?? x
+  if (used.receives?.some((r) => lower(r).split(/\s+/).includes(head)) === true) return false
+  // a step between handing it over or getting a fresh one: that combine used it up (Enchanter Epic: a new Enchanters
+  // Sack from each NPC, each combined into that NPC's sack)
+  const moved = (s: QuestStep): boolean => !!s.gives?.some((g) => lower(g.item) === x) || !!s.receives?.some((r) => lower(r) === x)
+  return !before.some((s) => s.order > used.order && moved(s))
+}
+
+/** A step's needs it does not also hand over (`given`, lower-cased), less a container an earlier combine already used:
+ *  the same one again, never used up, so no new copy (owner 2026-12-10, Warrior Epic's one Red Scabbard). */
+export function questNewNeeds(steps: readonly QuestStep[], s: QuestStep, given: ReadonlySet<string>): QuestItemNeed[] {
+  return (s.needs ?? []).filter((g) => !given.has(lower(g.item)) && !questContainerKept(steps, g.item, s))
 }
 
 /**

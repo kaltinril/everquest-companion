@@ -26,6 +26,9 @@ export interface QuestAway {
   place: QuestAwayPlace
   /** how many of the needed copies are not on you */
   count: number
+  /** how many copies the step takes, set when more than one: the words then name the count, never "3 of 3 · In Dragon's
+   *  Hoard" with one in the bags (owner 2026-12-10, Warrior Epic's Red Dragon Scales: 1 in bags, 3 in the Hoard) */
+  of?: number
   /** the newest inventory export time the counts are from (epoch ms) */
   at?: number
 }
@@ -79,10 +82,17 @@ export function questAwayLine(n: Pick<QuestGraphNode, 'away' | 'fetch'>, time?: 
   return n.fetch === undefined ? '' : `${questFetchWords(n.fetch)}: an input is held but not on you`
 }
 
-/** "In bank": the yellow tag in place of the green tick. */
-export function questAwayTag(a: Pick<QuestAway, 'place'>): string {
+/** "In bank": the yellow tag in place of the green tick; "2 in Dragon's Hoard" for a step taking several copies. */
+export function questAwayTag(a: Pick<QuestAway, 'place'> & Partial<Pick<QuestAway, 'count' | 'of'>>): string {
+  if (a.of !== undefined && a.count !== undefined) return `${String(a.count)} ${PLACE_IN[a.place]}`
   const w = PLACE_IN[a.place]
   return w.charAt(0).toUpperCase() + w.slice(1)
+}
+
+/** "take it out of the bank", or "take 2 out of the Dragon's Hoard" for a step taking several copies. */
+function awayAct(a: QuestAway): string {
+  const act = PLACE_ACT[a.place]
+  return a.of === undefined || a.place === 'moved' ? act : act.replace(/^take it out/, `take ${String(a.count)} out`)
 }
 
 /** "Get from bank first". */
@@ -91,7 +101,8 @@ export const questFetchWords = (place: QuestAwayPlace): string => PLACE_FETCH[pl
 /** "in bank: take it out of the bank" with the export's time when known ("as of your inventory export, Dec 8 20:12"). */
 export function questAwayWords(a: QuestAway, time?: (ms: number) => string): string {
   const asOf = a.at === undefined || time === undefined || a.place === 'collection' ? '' : ` (as of your inventory export, ${time(a.at)}: bags change between exports)`
-  return `${PLACE_IN[a.place]}: ${PLACE_ACT[a.place]}${asOf}`
+  const at = a.of === undefined ? PLACE_IN[a.place] : questAwayTag(a)
+  return `${at}: ${awayAct(a)}${asOf}`
 }
 
 const isStored = (e: WhereEntry): e is WhereEntry & { storage: QuestAwayPlace } => e.storage !== 'carried'
@@ -111,7 +122,7 @@ export function questAwayOf(key: string, have: number, need: number, where: Wher
   if (short <= 0) return undefined
   const top = [...stored].sort((a, b) => b.count - a.count)[0]
   const ats = entries.filter((e) => e.storage !== 'moved' && e.storage !== 'collection').map((e) => e.at)
-  return { place: top.storage, count: short, ...(ats.length === 0 ? {} : { at: Math.max(...ats) }) }
+  return { place: top.storage, count: short, ...(need > 1 ? { of: need } : {}), ...(ats.length === 0 ? {} : { at: Math.max(...ats) }) }
 }
 
 /** Sets `away` on every node that holds its item (enough for the step) with copies not on you; clears it otherwise. */

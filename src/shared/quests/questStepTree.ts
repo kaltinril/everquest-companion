@@ -22,7 +22,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
-import { questMadeSince, questSameItemCounts, questStepsLinked } from './questSameItem'
+import { questMadeSince, questNewNeeds, questSameItemCounts, questStepsLinked } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './questSubQuest'
@@ -273,7 +273,7 @@ class StepTree {
       }
     }
     for (const g of s.gives ?? []) link(g.item, g.count ?? 1)
-    for (const g of s.needs ?? []) if (!given.has(lower(g.item))) link(g.item, g.count ?? 1)
+    for (const g of questNewNeeds(this.steps, s, given)) link(g.item, g.count ?? 1)
     if (s.coin) addEdge(node, coinNode(s.coin, this.page))
     if (s.gate) addEdge(node, this.gate(s.gate))
   }
