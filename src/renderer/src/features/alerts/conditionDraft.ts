@@ -25,6 +25,22 @@ export function hasFireHistory(t: AlertTrigger, fires: number): boolean {
   return t.type !== 'app' || fires > 0
 }
 
+/**
+ * What a player reads under an alert's name: nothing for a plain built-in trigger (`event:uncharm`,
+ * `app:bossDefeat` are internal ids), the filter alone for an event with one, the pattern for a regex.
+ * `triggerBadge` stays the search key and the tooltip's full text.
+ */
+export function playerTriggerLine(t: AlertTrigger): string | null {
+  if ('conditions' in t) return triggerBadge(t)
+  if (t.type === 'app') return null
+  if (t.type === 'event') {
+    const full = primitiveBadge(t)
+    const at = full.indexOf(' {')
+    return at < 0 ? null : full.slice(at + 1)
+  }
+  return primitiveBadge(t)
+}
+
 /** Compact trigger badge; a composite renders `any(…, …)` / `all(…, …)` (Task #47). */
 export function triggerBadge(t: AlertTrigger): string {
   if ('conditions' in t) {

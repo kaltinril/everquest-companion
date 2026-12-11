@@ -122,6 +122,13 @@ const GRID_SX = {
   '& .MuiSelect-select': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
 } as const
 
+/** The output select's shown text: the voice entry's, or the pack's label. */
+function labelOfOutput(v: string, packs: readonly SoundPack[], voiceNote: string): string {
+  if (v === OUTPUT_SPEECH) return `Voice (spoken)${voiceNote}`
+  const p = packs.find((x) => x.id === v)
+  return p ? packLabel(p) : v
+}
+
 /**
  * "What this row plays is not what it says" — the one-line consequence of a pack that is gone
  * (JOS-273, `soundNotice`). Nothing at all in the ordinary case, which is why it is a component
@@ -361,6 +368,8 @@ export default function AudioPicker({
           size="small"
           data-testid="alert-output"
           value={outputValueOf(view)}
+          displayEmpty
+          renderValue={(v) => (v === '' ? 'No sound' : labelOfOutput(v, packs, voiceNote))}
           onChange={(e) => commit(withOutput(base, e.target.value, packs))}
           sx={GRID_SX}
         >
@@ -373,7 +382,8 @@ export default function AudioPicker({
           <MenuItem value={OUTPUT_SPEECH}>Voice (spoken){voiceNote}</MenuItem>
         </Select>
         {speaks && <VoiceSetupLink notice={voiceSetup} testId="alert-row-voice-setup" />}
-        <SoundNoticeLine text={notice} />
+        {/* with no pack at all, the list's one banner says so (AlertsView) */}
+        <SoundNoticeLine text={packs.length === 0 ? null : notice} />
       </Box>
 
       {speaksOnly ? (
@@ -389,6 +399,8 @@ export default function AudioPicker({
           size="small"
           data-testid="alert-sound"
           value={view.soundId}
+          displayEmpty
+          renderValue={(v) => (v === '' ? 'No sound' : (pack?.sounds[v]?.label ?? v))}
           onChange={(e) => commit(withSoundId(base, e.target.value))}
           sx={{ gridArea: 'line', ...GRID_SX }}
         >
