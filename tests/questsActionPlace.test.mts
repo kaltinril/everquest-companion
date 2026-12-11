@@ -15,6 +15,7 @@ import type { QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { foldProse } from '../src/shared/quests/questProse'
 import { foldAdvice } from '../src/shared/quests/questStepRole'
 import { stepNodeKind } from '../src/shared/quests/questTemplate'
+import { questFoldSwap } from '../src/shared/quests/questSwap'
 import type { QuestEntry } from '../src/shared/types'
 import { detailWith, entry, input, step } from './questsGraphFixtures.mts'
 
@@ -106,7 +107,9 @@ test('the real files: every step that draws a node is still in its quest graph (
     if (!d?.steps?.length) continue
     const g = buildQuestGraph({ quests: [quest], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000 } })
     const drawn = new Set(g.nodes.flatMap((n) => (n.step ? [n.step.id] : [])))
-    const kept = foldAdvice(foldProse([...d.steps].sort((a, b) => a.order - b.order)).steps).steps
+    const folded = foldAdvice(foldProse([...d.steps].sort((a, b) => a.order - b.order)).steps).steps
+    // a swap's two combines are a note on the last step, not steps (questSwap.ts)
+    const kept = questFoldSwap(folded)?.steps ?? folded
     for (const s of kept) {
       const kind = stepNodeKind(s)
       if (kind === null || kind === 'gate') continue

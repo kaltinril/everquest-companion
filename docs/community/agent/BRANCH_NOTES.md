@@ -2493,6 +2493,26 @@ Laws
   `missing` or a lack (coordinator 2026-12-08). Trap: a loot run's 0 edge to its kill (`chainLoose`)
   has no such sibling and still counts. The remainder of a stated count goes to the last copy step
   NOT worded as one copy ("the fourth", "another"; Weapons Delivery: loot ×3, kill ×1).
+- A COMBINE'S CONTAINER IS NOT USED UP (2026-12-10, Warrior Epic's Red Scabbard, Shaman Epic's booklet;
+  `questSameItem.ts`). A later combine in the same container takes no new copy (`questContainerKept`); any other later
+  step taking it (Shaman: "Give the completed booklet"; Ranger: the Shiny Tin Bowl to Jaeil) takes the copy and waits
+  on the combine as an order, and the combine only borrows it (an edge of 0: `questContainerLent`,
+  `questAfterContainerCombines`). Not when the combine made the container into its result, or a step between hands it
+  over or gets a fresh one.
+- ONE RUN YIELDS EVERY ITEM (2026-12-10, Shaman Epic with "One step per source" on read ×3): a step yielding several
+  items is needed as often as its most-asked item, the asks of the steps taking each item summed, an order edge as
+  one more item; never the sum over steps taking different items (`questYieldsNeed`, questYieldSplit.ts). An edge's
+  item count is not a run ("a Pick and two Dwarven Ales" is one buy). Combined mode still reads above split where one
+  item really needs more runs (Di'Zok Signet: two salts, two kills).
+- A FOLLOW-UP TALK TAKES AN ORDER'S PLACE (2026-12-10, Shaman's "Talk to Abe the Abandoned" read ×2): a parent whose
+  step does not take the hand-in's item waits on the follow-up instead, and not at all where it already reaches it
+  (`questStepTakes`, questAfterGivePlace.ts).
+- A SWAP IS NO STEP (owner 2026-12-10, Warrior Epic: "an optional swap you can make any time, back and forth"): the
+  last two combines undoing each other (the 2H into the two 1H and back) fold into a note on the step making the
+  first form, which is the quest's last node with no invented giver turn-in; either form held completes it
+  (`questSwap.ts`, `swapWith`, questState.ts `rootHeldProves`). Only Warrior Epic Quest has one (measured 2026-12-10).
+  Other quests whose last step is a combine yielding the reward are still wrapped in a giver turn-in (12 of them:
+  Trueshot Longbow, Peacekeeper Staff, Library Book ...); left as is, some have a real hand-in after.
 - A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
   serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
 - FAVORITE = PIN (owner 2026-12-04, "make it so i can make a quest favorite"; the pin was Malkil's "keep them at

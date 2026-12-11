@@ -114,6 +114,10 @@ export interface QuestGraphNode {
   yields?: string[]
   /** held count of each of `yields`, parallel to it */
   yieldsHave?: number[]
+  /** a quest ending in a swap: the other form of this step's item, all held together (questSwap.ts) */
+  swapWith?: string[]
+  /** held count of each of `swapWith`, parallel to it */
+  swapHave?: number[]
   /** combined mode ("One step per source"): the keys of the item nodes split mode draws apart; their ticks are this
    *  node's too, read as all of them and written to each (questYieldSplit.ts, questProgressStore.ts `nodeTickOf`) */
   tickWith?: string[]
