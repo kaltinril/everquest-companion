@@ -69,7 +69,7 @@
 // of its group; the `Usable by me` chip hides them instead, remembered per viewer, default off.
 
 import { type JSX, useCallback, useDeferredValue, useEffect, useMemo, useRef } from 'react'
-import { Box, Typography } from '@mui/material'
+import { Box, Link, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { SocketType } from '@shared/planner/types'
 import type { CharacterSnap } from '@shared/types'
@@ -160,7 +160,12 @@ function unusableMap(rows: readonly DonorRow[], planClasses: readonly ClassAbbr[
  * is about to redo; the row flattening keys off the groups and the expanded set. The fourth memo
  * only ever runs when there is nothing to draw, and `NOTHING_HIDDEN` keeps that case free.
  */
-function useVisibleRows(input: RowsInput): { rows: BrowserRow[]; hidden: HiddenByView; unusable: UnusableMap } {
+function useVisibleRows(input: RowsInput): {
+  rows: BrowserRow[]
+  hidden: HiddenByView
+  unusable: UnusableMap
+  classHidden: number
+} {
   const { donors, filters, text, planClasses, view, focus, axis, open } = input
   // The era filter reads the player's own log too (lib/useMetInLog): refilter when it meets more.
   const met = useMetVersion()
@@ -174,6 +179,16 @@ function useVisibleRows(input: RowsInput): { rows: BrowserRow[]; hidden: HiddenB
     const wearer = filters.trioOnly ? planClasses : []
     return focus === null ? rows : rows.filter((d) => itemFits(d, focus, wearer))
   }, [donors, filters, text, planClasses, view, focus, met])
+  // THE CLASS FILTER, MADE HONEST (owner's game fact, 2026-12-10): a socketed item is usable only by
+  // host ∩ donor classes, so hiding a donor your class is not in is right - but it must say so. The
+  // count is what the same filter would show with the class gate off, minus what it shows now.
+  const classHidden = useMemo(() => {
+    void met
+    if (!filters.trioOnly || planClasses.length === 0) return 0
+    const all = filterDonors(donors, { ...filters, text, trioOnly: false }, planClasses, view)
+    const shown = focus === null ? all : all.filter((d) => itemFits(d, focus, []))
+    return Math.max(0, shown.length - filtered.length)
+  }, [donors, filters, text, planClasses, view, focus, met, filtered.length])
   // What the character cannot use is marked and sinks below what it can (owner, 2026-10-25); the
   // hide choice already ran inside `filterDonors`, so whatever is left here is shown marked.
   const unusable = useMemo(() => unusableMap(filtered, planClasses, view), [filtered, planClasses, view])
@@ -186,7 +201,7 @@ function useVisibleRows(input: RowsInput): { rows: BrowserRow[]; hidden: HiddenB
     void met
     return rows.length > 0 ? NOTHING_HIDDEN : hiddenByView(donors, { ...filters, text }, planClasses, view)
   }, [rows.length, donors, filters, text, planClasses, view, met])
-  return { rows, hidden, unusable }
+  return { rows, hidden, unusable, classHidden }
 }
 
 // ---- the browser ---------------------------------------------------------------------
@@ -461,7 +476,7 @@ export default function EffectBrowser({
     () => ({ eraOnly: era[0], nonEquip: nonEquip[0], owned: ownedMode, ownedKeys, hideCharged, wearer, hideUnusable }),
     [era, nonEquip, ownedMode, ownedKeys, hideCharged, wearer, hideUnusable]
   )
-  const { rows, hidden, unusable } = useVisibleRows({
+  const { rows, hidden, unusable, classHidden } = useVisibleRows({
     donors,
     filters,
     text: deferredText,
@@ -517,6 +532,14 @@ export default function EffectBrowser({
         focus={focus}
         setFocus={pickItem}
       />
+      {classHidden > 0 && (
+        <Typography variant="body2" data-testid="planner-class-hidden" sx={{ color: 'text.secondary', px: 1, pb: 0.5 }}>
+          {`${String(classHidden)} hidden: your class can't use the item once this is socketed. `}
+          <Link component="button" variant="body2" onClick={() => change({ ...filters, trioOnly: false })}>
+            Show them anyway
+          </Link>
+        </Typography>
+      )}
 
       <Box
         ref={scrollRef}

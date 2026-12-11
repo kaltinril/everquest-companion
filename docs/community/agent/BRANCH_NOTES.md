@@ -776,6 +776,14 @@ Traps
 
 ## Exaltations and sockets (was exaltation-clarity, character-slot-sockets)
 
+- THE SOCKET CLASS RULE (owner's game fact, 2026-12-10, trusted): a socketed item is usable only
+  by host classes ∩ donor classes, and an EMPTY intersection means the game refuses the socket.
+  Host MNK WAR SHD + donor ENC WAR BRD = WAR only; host MNK WAR SHD + donor ENC BRD NEC = cannot be
+  socketed. One helper owns it: `shared/planner/rules.ts` `socketedClasses` (null = refused) and
+  `socketUsableBy` (the wearer must be in the intersection); `seatFits`, `plannerPreset.itemFits`
+  and `petExaltAdvice.gemKeepsItemUsable` read it. The Exaltations list keeps its class filter but
+  says "N hidden: your class can't use the item once this is socketed" with a Show them anyway
+  link (it turns the class toggle off). Tests: `tests/socketClassRule.test.mts`.
 - The "Current era" filter hides a POSITIVE out-of-era only (owner, 2026-11-20: "lets show items
   that we can't figure out the era"). A row nothing states an era for is shown, chipped
   `Unknown Era` (`plannerData.eraHides`, `eraChip`, `UNKNOWN_ERA_LABEL`). One rule for the

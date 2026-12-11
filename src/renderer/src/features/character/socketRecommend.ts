@@ -31,7 +31,7 @@ import type { EquipLocationToken } from '../../../../shared/outputs/inventory'
 import type { EquipSlot } from '../../../../shared/planner/types'
 // R2's slot half, corrected 2026-09-10: `donor ∩ hostItem` first, the cell second. Its header
 // carries the report and the measurement behind it.
-import { narrowedClasses, procSeatSwings, slotFits } from '../../../../shared/planner/rules'
+import { narrowedClasses, procSeatSwings, slotFits, socketUsableBy } from '../../../../shared/planner/rules'
 import { bestEffectFor, helps, usable, type KindEffect, type Loadout } from './exaltationAudit'
 
 // ---- the recommender (the "best with what we have" ask) ----------------------------------------
@@ -279,10 +279,7 @@ export function seatFits(
   if (!slotFits(donor.slots, hostSlots, seat.slot)) return false
   if (hostRow === undefined || donor.classes.length === 0 || hostRow.classes.length === 0) return true
   // R2's side effect: the host becomes `combined`-only, and THIS character must still wear it.
-  const combined = narrowedClasses(hostRow.classes, donor.classes)
-  if (combined.length === 0) return false
-  if (loadout === undefined || loadout.classes.length === 0) return true
-  return combined.some((c) => loadout.classes.includes(c))
+  return socketUsableBy(hostRow.classes, donor.classes, loadout?.classes ?? [])
 }
 
 /**
