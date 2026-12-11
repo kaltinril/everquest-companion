@@ -89,3 +89,15 @@ export function aaNotForPoints(board: readonly AaBoardRow[]): AaNotForPoints {
   const bane = board.find((b) => b.r.row.name === 'Banestrike')
   return { banestrike: bane === undefined ? null : { rank: bane.r.rank, max: bane.max } }
 }
+
+/**
+ * The rows the Spend card lists: the ones the points actually buy (reach above their rank), first `max`, and
+ * how many more the points also buy. The card said "6 of 6 points" over four rows because it listed the first
+ * four of every buyable row, not the six the plan bought (UI review, 2026-12-11). With nothing bought (no
+ * points), the first `max` of the plan.
+ */
+export function aaSpendRows(recs: AaRecs, max: number): { shown: AaRecItem[]; more: number } {
+  const bought = recs.items.filter((i) => i.reach > i.b.r.rank)
+  if (bought.length === 0) return { shown: recs.items.slice(0, max), more: 0 }
+  return { shown: bought.slice(0, max), more: Math.max(0, bought.length - max) }
+}
