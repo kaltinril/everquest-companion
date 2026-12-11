@@ -118,7 +118,11 @@ test("the real catalog: Series C Black Boxes outranks Minotaur Horns for Eldritc
   const before = rankRaises(raise, 'eldritch collective', () => 0).map((r) => r.name)
   assert.ok(before.indexOf('Minotaur Horns') < before.indexOf('Series C Black Boxes'), 'by payout the +20 horns led')
   const after = rankRaises(raise, 'eldritch collective', () => 0, effortOf).map((r) => r.name)
-  assert.deepEqual(after.slice(0, 2), ['Series C Black Boxes', 'Minotaur Horns'])
+  // Since the 2026-12-11 review of its moved page, Tergon's Spellbook Quest's steps carry the page's amounts (+5 at
+  // Retlon Brenclog's letter hand-in),
+  // a dialogue loop with no kills like the boxes: the same rate, so it leads by the index's order. The boxes still
+  // outrank the horns.
+  assert.deepEqual(after.slice(0, 3), ["Tergon's Spellbook Quest", 'Series C Black Boxes', 'Minotaur Horns'])
   const boxes = raise.find((r) => r.name === 'Series C Black Boxes')
   assert.ok(boxes)
   const e = effortOf(boxes)
