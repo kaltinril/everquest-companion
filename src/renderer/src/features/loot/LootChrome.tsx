@@ -13,6 +13,7 @@
 // across it and ate the click. The rule travelled with the code: labels and accessible names say
 // what a popper used to, and `tests/tooltipCursor.test.mts` pins the absence structurally.
 
+import { DEV_TOOLS } from '../../devFlags'
 import { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Alert,
@@ -185,7 +186,9 @@ export function LootSourceToggle({
 }: {
   source: LootSource
   setSource: (v: LootSource) => void
-}): JSX.Element {
+}): JSX.Element | null {
+  // Dev builds only: a player has no use for an App/Engine switch (`DEV_TOOLS` folds to false in a build).
+  if (!DEV_TOOLS) return null
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
