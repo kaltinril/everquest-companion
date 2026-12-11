@@ -360,3 +360,20 @@ test('undead: the box changes nothing for heals', () => {
   const on = suggestSpellSet(REAL, ['CLR'] as never, 50, { kind: 'heal', undead: true })
   assert.deepEqual(on.gems.map((g) => g.name), off.gems.map((g) => g.name))
 })
+
+test('known spells: a saved set counts by name AND server (the alias in play reads the original\'s file)', () => {
+  const files = {
+    files: [
+      { file: 'orig-s.ini', character: 'Orig', server: 'S', loadout: 1, mtimeMs: 0, sets: [{ slot: 1, name: 'x', gems: [7] }] },
+      { file: 'orig-t.ini', character: 'Orig', server: 'T', loadout: 1, mtimeMs: 0, sets: [{ slot: 1, name: 'y', gems: [8] }] }
+    ],
+    names: { '7': 'Thunderclap', '8': 'Inferno Shock' },
+    namesAvailable: true
+  }
+  // the caller passes the PRIMARY's name (primaryName of the alias-aware character), as the game's files carry it
+  const known = knownSpells({ files, me: 'orig', server: 's' })
+  assert.ok(known !== null)
+  assert.equal(known.names.has('thunderclap'), true)
+  assert.equal(known.names.has('inferno shock'), false, 'the same name on another server is not this book')
+  assert.equal(knownSpells({ files, me: 'orig', server: 'nowhere' }), null)
+})

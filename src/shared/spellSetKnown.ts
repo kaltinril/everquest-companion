@@ -31,7 +31,10 @@ export interface KnownSources {
   ranks?: ObservedSpellRanksSnap | null
   /** The game folder's saved sets; only the player's own character's files count. */
   files?: SpellSetFiles | null
+  /** The character file's name: the alias group's PRIMARY, which the game's files carry (`primaryName`). */
   me?: string
+  /** The character's server; when given, a file of another server does not count. */
+  server?: string
   /** The spells the log saw scribed or already in the book (`ownedLog`: `You have finished scribing X.`). */
   scribed?: readonly string[]
 }
@@ -43,15 +46,15 @@ function loggedSpells(log: SpellSetsSnap | undefined): string[] {
 }
 
 /** Every spell in the player's own character's saved sets; none when the character is unknown. */
-function savedSpells(files: SpellSetFiles | null | undefined, me: string | undefined): string[] {
+function savedSpells(files: SpellSetFiles | null | undefined, me: string | undefined, server?: string): string[] {
   if (files === null || files === undefined || me === undefined) return []
-  const mine = files.files.filter((f) => f.character.toLowerCase() === me.toLowerCase())
+  const mine = files.files.filter((f) => f.character.toLowerCase() === me.toLowerCase() && (server === undefined || f.server.toLowerCase() === server.toLowerCase()))
   return mine.flatMap((f) => spellSetRows(f, files.names).flatMap((r) => r.spells))
 }
 
 /** What the app knows the player has, or null when it knows nothing (then nothing is flagged). */
 export function knownSpells(src: KnownSources): KnownSpells | null {
-  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me), ...(src.scribed ?? [])].map((n) => n.toLowerCase()))
+  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me, src.server), ...(src.scribed ?? [])].map((n) => n.toLowerCase()))
   const lineKeys = new Set(Object.keys(src.ranks ?? {}).map(spellLineKey))
   return names.size === 0 && lineKeys.size === 0 ? null : { names, lineKeys }
 }
