@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The story and checklist name the final key differently: the story says Uncorrupted Key to Veeshan's Peak, the checklist Key to the Peak; the story sentence 'You need to obtain  and turn it in' has a blank where the item should be. The checklist combines Head of Troveg into the key, but the Head goes to Packleader Tomar in the step before; the story says the disguise and Blackened Crystal Heart go into the key. Which items the combine takes is unclear. Trakanon's zone is taken as Old Sebilis from the story only; the checklist names no zone for his raid.",
+  "note": "The Veeshan's Peak key is called Uncorrupted Key in the walkthrough but Key to the Peak in the checklist. The walkthrough says 'You need to obtain  and turn it in to Emperor Ganak', with the item name missing.",
   "override": {
     "handIns": [
       {
@@ -31,20 +31,19 @@
     ],
     "steps": [
       {
-        "id": "86675944",
+        "id": "cf18fdaa",
         "kind": "kill",
-        "note": "These mobs spawn one after another, so they are fairly easy to get",
         "npc": "froglok forager",
         "order": 0,
         "part": "Key to Old Sebilis",
         "receives": [
           "Medallion of the Kunzar"
         ],
-        "text": "Kill a froglok forager in Trakanon's Teeth",
+        "text": "Kill froglok forager",
         "zone": "Trakanon's Teeth"
       },
       {
-        "id": "28551104",
+        "id": "7e346f1f",
         "kind": "kill",
         "npc": "froglok hunter",
         "order": 1,
@@ -52,7 +51,7 @@
         "receives": [
           "Medallion of the Nathsar"
         ],
-        "text": "Kill a froglok hunter in Trakanon's Teeth",
+        "text": "Kill froglok hunter",
         "zone": "Trakanon's Teeth"
       },
       {
@@ -64,17 +63,15 @@
             "item": "Medallion of the Nathsar"
           }
         ],
-        "id": "841cd2e5",
+        "id": "7ac75553",
         "kind": "give",
-        "note": "which will get you into Old Sebilis, where you can find Trakanon",
         "npc": "Emperor Ganak",
         "order": 2,
         "part": "Key to Old Sebilis",
         "receives": [
           "Trakanon Idol"
         ],
-        "text": "Turn in the two medallions to Emperor Ganak",
-        "zone": "Trakanon's Teeth"
+        "text": "Turn in the Medallion of the Kunzar and Medallion of the Nathsar to Emperor Ganak"
       },
       {
         "id": "5eec3a3e",
@@ -99,7 +96,6 @@
           }
         ],
         "note": "in the raid instance",
-        "npc": "the Protector golem",
         "order": 4,
         "text": "Collect Runic Golem Core from the Chest after killing the Protector golem in the raid instance of Karnor's Castle.",
         "zone": "Karnor's Castle"
@@ -127,14 +123,15 @@
             "item": "Runic Golem Core"
           }
         ],
-        "id": "abe14be3",
+        "id": "75b5616b",
         "kind": "give",
+        "note": "Iksar will need a sneak class in your trio [ BRD, MNK, RNG, ROG ]",
         "npc": "Packleader Tomar",
         "order": 6,
         "receives": [
           "Drolvarg Disguise"
         ],
-        "text": "Trade Head of Troveg and Runic Golem Core to Packleader Tomar for Drolvarg Disguise.",
+        "text": "Trade Head of Troveg and Runic Golem Core to Packleader Tomar for Drolvarg Disguise. Iksar will need a sneak class in your trio [ BRD, MNK, RNG, ROG ]",
         "zone": "Tomar's Terrorfields"
       },
       {
@@ -145,10 +142,10 @@
             "item": "Trakanon's Tooth"
           }
         ],
+        "note": "in his raid instance",
         "npc": "Trakanon",
         "order": 7,
-        "text": "Collect Trakanon's Tooth from Trakanon in his raid instance.",
-        "zone": "Old Sebilis"
+        "text": "Collect Trakanon's Tooth from Trakanon in his raid instance."
       },
       {
         "gives": [
@@ -167,11 +164,11 @@
         "zone": "Trakanon's Teeth"
       },
       {
-        "id": "d8a9805c",
+        "id": "c1775b1a",
         "kind": "craft",
         "needs": [
           {
-            "item": "Head of Troveg"
+            "item": "Drolvarg Disguise"
           },
           {
             "item": "Blackened Crystal Heart"
@@ -180,18 +177,17 @@
             "item": "Key to the Peak"
           }
         ],
-        "note": "then you will be able to enter Veeshan's Peak",
         "order": 9,
         "receives": [
           "Defiled Key to the Peak",
           "Drolvarg Disguise"
         ],
-        "text": "Combine Head of Troveg and Blackened Crystal Heart within Key to the Peak to receive Defiled Key to the Peak and Drolvarg Disguise."
+        "text": "Combine Drolvarg Disguise and Blackened Crystal Heart within Key to the Peak to receive Defiled Key to the Peak and Drolvarg Disguise."
       }
     ]
   },
   "page": "Sebilis and Veeshan's Peak Key Quest",
-  "pageRev": 202573,
+  "pageRev": 202759,
   "pageid": 15440,
   "reading": {
     "factionGates": [],
@@ -213,12 +209,11 @@
       }
     ],
     "page": "Sebilis and Veeshan's Peak Key Quest",
-    "pageRev": 202573,
+    "pageRev": 202759,
     "prereqQuests": [],
     "problems": [
-      "The story and checklist name the final key differently: the story says Uncorrupted Key to Veeshan's Peak, the checklist Key to the Peak; the story sentence 'You need to obtain  and turn it in' has a blank where the item should be.",
-      "The checklist combines Head of Troveg into the key, but the Head goes to Packleader Tomar in the step before; the story says the disguise and Blackened Crystal Heart go into the key. Which items the combine takes is unclear.",
-      "Trakanon's zone is taken as Old Sebilis from the story only; the checklist names no zone for his raid."
+      "The Veeshan's Peak key is called Uncorrupted Key in the walkthrough but Key to the Peak in the checklist.",
+      "The walkthrough says 'You need to obtain  and turn it in to Emperor Ganak', with the item name missing."
     ],
     "spellings": [
       {
@@ -230,13 +225,12 @@
     "steps": [
       {
         "kind": "kill",
-        "note": "These mobs spawn one after another, so they are fairly easy to get",
         "npc": "froglok forager",
         "part": "Key to Old Sebilis",
         "receives": [
           "Medallion of the Kunzar"
         ],
-        "text": "Kill a froglok forager in Trakanon's Teeth",
+        "text": "Kill froglok forager",
         "zone": "Trakanon's Teeth"
       },
       {
@@ -246,7 +240,7 @@
         "receives": [
           "Medallion of the Nathsar"
         ],
-        "text": "Kill a froglok hunter in Trakanon's Teeth",
+        "text": "Kill froglok hunter",
         "zone": "Trakanon's Teeth"
       },
       {
@@ -259,14 +253,12 @@
           }
         ],
         "kind": "give",
-        "note": "which will get you into Old Sebilis, where you can find Trakanon",
         "npc": "Emperor Ganak",
         "part": "Key to Old Sebilis",
         "receives": [
           "Trakanon Idol"
         ],
-        "text": "Turn in the two medallions to Emperor Ganak",
-        "zone": "Trakanon's Teeth"
+        "text": "Turn in the Medallion of the Kunzar and Medallion of the Nathsar to Emperor Ganak"
       },
       {
         "kind": "get",
@@ -289,9 +281,8 @@
           }
         ],
         "note": "in the raid instance",
-        "npc": "the Protector golem",
         "part": "Key to Veeshan's Peak",
-        "text": "Collect Runic Golem Core from the chest after killing the Protector golem",
+        "text": "Collect Runic Golem Core from the Chest after killing the Protector golem",
         "zone": "Karnor's Castle"
       },
       {
@@ -317,12 +308,13 @@
           }
         ],
         "kind": "give",
+        "note": "Iksar will need a sneak class in your trio [ BRD, MNK, RNG, ROG ]",
         "npc": "Packleader Tomar",
         "part": "Key to Veeshan's Peak",
         "receives": [
           "Drolvarg Disguise"
         ],
-        "text": "Trade Head of Troveg and Runic Golem Core to Packleader Tomar",
+        "text": "Trade Head of Troveg and Runic Golem Core to Packleader Tomar for Drolvarg Disguise",
         "zone": "Tomar's Terrorfields"
       },
       {
@@ -332,10 +324,10 @@
             "item": "Trakanon's Tooth"
           }
         ],
+        "note": "in his raid instance",
         "npc": "Trakanon",
         "part": "Key to Veeshan's Peak",
-        "text": "Collect Trakanon's Tooth from Trakanon in his raid instance",
-        "zone": "Old Sebilis"
+        "text": "Collect Trakanon's Tooth from Trakanon"
       },
       {
         "gives": [
@@ -349,14 +341,14 @@
         "receives": [
           "Key to the Peak"
         ],
-        "text": "Trade Trakanon's Tooth to Emperor Ganak for the Key to the Peak",
+        "text": "Trade Trakanon's Tooth with Emperor Ganak for the Key to the Peak",
         "zone": "Trakanon's Teeth"
       },
       {
         "kind": "craft",
         "needs": [
           {
-            "item": "Head of Troveg"
+            "item": "Drolvarg Disguise"
           },
           {
             "item": "Blackened Crystal Heart"
@@ -365,20 +357,19 @@
             "item": "Key to the Peak"
           }
         ],
-        "note": "then you will be able to enter Veeshan's Peak",
         "part": "Key to Veeshan's Peak",
         "receives": [
           "Defiled Key to the Peak",
           "Drolvarg Disguise"
         ],
-        "text": "Combine Head of Troveg and Blackened Crystal Heart within Key to the Peak"
+        "text": "Combine Drolvarg Disguise and Blackened Crystal Heart within Key to the Peak"
       }
     ],
-    "wikiFix": "Use one name for the final key, fill the blank sentence with the item, and say which items the combine takes."
+    "wikiFix": "Name the item in the sentence 'You need to obtain ___ and turn it in to Emperor Ganak' and use one name for the Key to the Peak."
   },
-  "reason": "ambiguous",
-  "reviewedAt": "2026-12-10",
-  "rulesHash": "e1150494f024",
+  "reason": "missing",
+  "reviewedAt": "2026-12-11",
+  "rulesHash": "5aed045a2a0e",
   "signals": [
     "unaccountedItems",
     "pageChanged"
@@ -387,10 +378,9 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "npc \"Watch Captain Troveg\": not in our data",
-      "npc \"the Protector golem\": not in our data"
+      "npc \"Watch Captain Troveg\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Use one name for the final key, fill the blank sentence with the item, and say which items the combine takes."
+  "wikiFix": "Name the item in the sentence 'You need to obtain ___ and turn it in to Emperor Ganak' and use one name for the Key to the Peak."
 }
