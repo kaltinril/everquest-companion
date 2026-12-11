@@ -16,8 +16,9 @@
 // weapon hand (`procSeatSwings`) and counts per weapon, so the same proc may sit in both hands; one
 // physical gem is offered as the best move once.
 
-import { narrowedClasses, procSeatSwings, slotFits } from '../planner/rules'
+import { procSeatSwings, slotFits, socketedClasses } from '../planner/rules'
 import type { GearEffect, GearRow } from '../planner/gear'
+import type { ClassAbbr } from '../classCombo'
 import { petUse, type PetWearRule } from './petPlan'
 import { gemEffect, socketEffect, type OwnedGem, type PetExaltItem, type PetSocketKind } from './petExalt'
 import { compareProcs, type ProcWorthOf } from './petProcWorth'
@@ -37,13 +38,17 @@ export interface GemOffer {
 
 /** The item, with its other known gems and this donor socketed, can still be used by the pets. */
 export function gemKeepsItemUsable(item: PetExaltItem, donor: GearRow, kind: PetSocketKind, rule: PetWearRule): boolean {
-  let classes = item.cand.row.classes
+  // Each socket is its own R2 step: an empty intersection anywhere is a socket the game refuses,
+  // never an "unknown" list for the next step to widen (socketedClasses, rules.ts).
+  let classes: readonly ClassAbbr[] | null = item.cand.row.classes
   for (const s of item.sockets) {
     if (s.kind === kind || s.content.state !== 'gem' || s.content.gem.row === undefined) continue
-    classes = narrowedClasses(classes, s.content.gem.row.classes)
+    classes = socketedClasses(classes, s.content.gem.row.classes)
+    if (classes === null) return false
   }
-  classes = narrowedClasses(classes, donor.classes)
-  return petUse({ ...item.cand.row, classes }, rule) !== null
+  classes = socketedClasses(classes, donor.classes)
+  if (classes === null) return false
+  return petUse({ ...item.cand.row, classes: [...classes] }, rule) !== null
 }
 
 /** The line this gem gives in this socket, when it may go there; else null. A proc must also fire at the pet's level. */

@@ -216,6 +216,35 @@ export function narrowedClasses(
   return hostClasses.filter((c) => donorClasses.includes(c))
 }
 
+/**
+ * THE SOCKET CLASS RULE, whole (owner's game fact, 2026-12-10): a socketed item is usable only by
+ * host classes ∩ donor classes, and when that intersection is EMPTY the game refuses the socket.
+ * Host MNK WAR SHD + donor ENC WAR BRD = WAR only; host MNK WAR SHD + donor ENC BRD NEC = refused.
+ * `null` = refused. An unstated list on either side is unknown and narrows nothing (law 1).
+ */
+export function socketedClasses(
+  hostClasses: readonly ClassAbbr[],
+  donorClasses: readonly ClassAbbr[]
+): ClassAbbr[] | null {
+  const combined = narrowedClasses(hostClasses, donorClasses)
+  return hostClasses.length > 0 && donorClasses.length > 0 && combined.length === 0 ? null : combined
+}
+
+/**
+ * The rule with its third party: the socket is allowed AND the wearer (a class list; empty = no
+ * class chosen) is in the intersection. Every host+donor pairing asks this one function.
+ */
+export function socketUsableBy(
+  hostClasses: readonly ClassAbbr[],
+  donorClasses: readonly ClassAbbr[],
+  wearerClasses: readonly ClassAbbr[]
+): boolean {
+  const combined = socketedClasses(hostClasses, donorClasses)
+  if (combined === null) return false
+  if (combined.length === 0 || wearerClasses.length === 0) return true
+  return combined.some((c) => wearerClasses.includes(c))
+}
+
 // ---- R4: what the merge costs ---------------------------------------------------
 
 /** The difficulty tier a D4 instance drop arrives at — pre-plussed, per R4. */
