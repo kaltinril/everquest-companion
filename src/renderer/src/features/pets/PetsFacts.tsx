@@ -78,7 +78,7 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
     <>
       <LevelRankSliders level={level} rank={rank} cap={cap} onLevel={setLevel} onRank={setRank} />
       <Box sx={{ overflowX: 'auto' }}>
-        <Table size="small" data-testid="pets-facts">
+        <Table size="small" data-testid="pets-facts" sx={{ '& .MuiTableCell-root': { px: 0.75 } }}>
           <TableHead>
             <TableRow>
               {head('pet', 'Pet')}{head('pair', 'Classes')}{head('spell', 'Spell at this level')}{head('own', 'Your rank')}{head('at', 'Cast at', true)}{head('level', 'Pet level', true)}

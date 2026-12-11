@@ -33,9 +33,9 @@ export function ZoneStrip({ right }: { right?: ReactNode } = {}): JSX.Element {
   const who = useModule<CharacterSnap>('character')
   return (
     <Box sx={{ px: 1.25, py: 0.75, flexShrink: 0, borderRadius: 1, bgcolor: 'background.paper' }}>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
+      <Stack direction="row" useFlexGap spacing={1} sx={{ alignItems: 'center', minWidth: 0, flexWrap: 'wrap', rowGap: 0.5 }}>
         <PlaceIcon sx={{ fontSize: 16, color: 'text.disabled', flexShrink: 0 }} />
-        <Typography variant="body2" noWrap data-testid="overview-zone" sx={{ fontWeight: 600, minWidth: 0 }}>
+        <Typography variant="body2" noWrap data-testid="overview-zone" sx={{ fontWeight: 600, minWidth: 0, flexShrink: 0, maxWidth: '100%' }}>
           {/* A zone we have not seen a line for is left UNSAID, never guessed. */}
           {who?.zone ?? '-'}
         </Typography>

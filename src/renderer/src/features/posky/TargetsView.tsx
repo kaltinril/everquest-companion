@@ -294,7 +294,7 @@ export function TargetsView({
       ? ` ${String(refarmCount)} quest${refarmCount === 1 ? '' : 's'} you have run before still want${refarmCount === 1 ? 's' : ''} items - untick the box to hunt for ${refarmCount === 1 ? 'it' : 'them'} too.`
       : ''
   return (
-    <Box data-testid="posky-targets" sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto' }}>
+    <Box data-testid="posky-targets" sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', pt: 1 }}>
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', mb: 2.5 }}>
         <TargetsFirstTimeToggle firstTimeOnly={firstTimeOnly} onFirstTimeOnly={onFirstTimeOnly} />
         <Box sx={{ flexGrow: 1 }} />
