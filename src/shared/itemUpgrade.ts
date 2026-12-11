@@ -97,26 +97,28 @@
 // Backstab is not re-measured (`otherReading`).
 //
 // ============================================================================
-// PENALTIES: OLD ITEMS' SHRINK TOWARD 0, KUNARK ITEMS' GROW (2026-12-10)
+// PENALTIES: OLD ITEMS' SHRINK TOWARD 0, ITEMS NEW SINCE THE KUNARK LAUNCH GROW (2026-12-10)
 // ============================================================================
 // Owner, 2026-12-10: "the old stuff did shrink to 0, the new kunark stuff appears to do the opposite, but there is
-// no way from the item to tell this". The window carries no flag, so the split is the page's ERA BANNER
-// (`penaltiesGrowFor`: `{{Kunark Era}}` grows; every other banner and none shrinks), set on the block where it
-// meets its item (`withPenaltyRule`) and on the gear row (`GearRow.penaltiesGrow`).
+// no way from the item to tell this". The window carries no flag, and the era banner does not split them (the
+// tunic below is Kunark-bannered and old), so the split is NEW SINCE THE LAUNCH: an item stating a penalty that no
+// item in the last pre-launch items.json (522e695ed, 2026-12-07) did, under its name (main/itemLaunchClass.ts, a
+// baked list). Everything else shrinks, an unknown item included. Set on the block where it meets its item
+// (`withPenaltyRule`), on the gear row (`GearRow.penaltiesGrow`) and on the served knowledge (`ItemKnowledge`).
 //   SHRINK (`scalePrimary`'s last two rows): the wiki slider's rule (JOS-281 port, 2026-08-12; the row past -10 on
 //     2026-09-28), and on the straight line, `effectiveLevel`, not the merge curve. Windows: Stonemelder's Band
 //     (Classic) DEX/AGI -35 reads 0 at +10 (owner, 2026-09-28) and -14 at +6 with 8/64 (owner, 2026-12-10:
 //     round(35 x 6.125 / 10) = 21; the curve's 6.17 says -13), AC 18 -> 29.
+//     Fungus Covered Scale Tunic (Kunark banner, in the pre-launch data) +2 at 3/4, read after the Kunark patch
+//     (2026-12-08): DEX/AGI -10 -> -8.
 //   GROW (`penaltiesGrow`): the size takes the bonus rule and the sign is put back, `-scalePrimary(-base)`, so
 //     it rounds toward zero. The owner's window, 2026-12-10: Bracer of the Witless +1 at 1/2 (a Merge Preview;
-//     Kunark banner), page Mana -45, INT/WIS/CHA -15, SV Fire -10: Mana -52 (45 + 7.13 floored), INT/WIS/CHA -17
-//     (15 + 2.38), SV Fire -11 (10 + the tier), beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 -> 13, SV Cold 10
-//     -> 11, SV Void 1, Weight 3.5 -> 3.1, every bonus on the rules above. Rounding away from zero says -53 and
-//     -18; the straight line floored says -51 (and rounded, it reads AC 13 where the window reads 12).
-//   THE ONE WINDOW THE BANNER MISREADS: Fungus Covered Scale Tunic (Kunark banner) +2 at 3/4, DEX/AGI -10 -> -8,
-//     read after the Kunark patch (2026-12-08). It was in EQL before the launch, so it is kept on the shrink rule
-//     by name (`PENALTIES_SHRINK_KUNARK_ITEMS`). Other Kunark-banner items EQL had before the launch may shrink
-//     too; each needs its window.
+//     not in the pre-launch data), page Mana -45, INT/WIS/CHA -15, SV Fire -10: Mana -52 (45 + 7.13 floored),
+//     INT/WIS/CHA -17 (15 + 2.38), SV Fire -11 (10 + the tier), beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 ->
+//     13, SV Cold 10 -> 11, SV Void 1, Weight 3.5 -> 3.1, every bonus on the rules above. Rounding away from zero
+//     says -53 and -18; the straight line floored says -51 (and rounded, it reads AC 13 where the window reads 12).
+//   NOT SETTLED: a page the wiki had before the launch for an item EQL first dropped at the launch (Rod of
+//     Annihilation is first named in the owner's log on 2026-12-08) shrinks here. One such window settles it.
 //
 // ============================================================================
 // WEIGHT AT A WHOLE TIER IS EXACT (2026-10-28; was a replicated float artifact)
@@ -127,7 +129,7 @@
 // A partial tier (fraction > 0) takes the log curve in doubles as before.
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
-import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER, itemTierKey } from './itemStats'
+import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 
 /** Is this state +11 (past `ITEM_STATS_KNOWN_MAX_TIER`), where only the stats the +11 windows settle move on (to level 11)? */
@@ -316,8 +318,8 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  * THE SECOND-TO-LAST ROW joined on 2026-09-28. The slider's source states it (`scalePrimarySpreadsheetStat`,
  * "larger penalties improve by 10% per effective tier"), and the owner's reading agrees:
  * Stonemelder's Band, DEX -35 AGI -35, reads 0 on both at +10. Until then every penalty took the
- * row above it, which read that item -25. THE LAST ROW joined on 2026-12-10, for Kunark-era items
- * (PENALTIES in the header).
+ * row above it, which read that item -25. THE LAST ROW joined on 2026-12-10, for items new since the Kunark
+ * launch (PENALTIES in the header).
  */
 export function scalePrimary(base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
   const s = statsState(state)
@@ -331,28 +333,21 @@ export function scalePrimary(base: number, state: ItemUpgradeState, penaltiesGro
   return Math.floor(base + (base * level) / 10)
 }
 
-/** The page banner whose items' penalties GROW (PENALTIES in the header): `{{Kunark Era}}`, case-folded. */
-const PENALTIES_GROW_ERA_TAG = 'kunark'
-
-/**
- * Kunark-banner items a game window shows SHRINKING all the same, by `itemTierKey`. Add one only with its window.
- *   fungus covered scale tunic: +2 at 3/4, DEX/AGI -10 -> -8, after the Kunark patch (2026-12-08). In EQL before
- *     the launch (linked in General chat 2026-09-09), so "old stuff" by the owner's split, under a Kunark banner.
- */
-const PENALTIES_SHRINK_KUNARK_ITEMS: ReadonlySet<string> = new Set(['fungus covered scale tunic'])
-
-/**
- * Whether this item's penalties grow with the tier: its page carries the Kunark era banner (`eraTag`, as items.json
- * and the lookup store it) and no window says otherwise. Every other banner, and NO banner, keeps the shrink rule:
- * every window but the bracer's shows it, and the launch's new pages carry the banner. `name` as written, ` +N` or not.
- */
-export function penaltiesGrowFor(name: string, eraTag: string | undefined): boolean {
-  return eraTag?.trim().toLowerCase() === PENALTIES_GROW_ERA_TAG && !PENALTIES_SHRINK_KUNARK_ITEMS.has(itemTierKey(name))
+/** Whether a block states a penalty the primary rule scales: a negative AC, attribute, HP/Mana/End or save. */
+export function statesPenalty(block: ItemStatBlock): boolean {
+  if ((block.ac ?? 0) < 0) return true
+  return [...block.stats, ...block.saves].some((s) => upgradeStatClass(s.key) === 'primary' && /^\s*-\d/.test(s.value))
 }
 
-/** The block with its penalty rule set from the item's name and era; the same block (by identity) for every other item. */
-export function withPenaltyRule(block: ItemStatBlock, name: string, eraTag: string | undefined): ItemStatBlock {
-  return penaltiesGrowFor(name, eraTag) && block.penaltiesGrow !== true ? { ...block, penaltiesGrow: true } : block
+/**
+ * The block with its penalty rule: `grows` is the item's class (main/itemLaunchClass.ts `penaltiesGrowFor`, new since
+ * the Kunark launch). The same block (by identity) when nothing changes.
+ */
+export function withPenaltyRule(block: ItemStatBlock, grows: boolean): ItemStatBlock {
+  if (grows === (block.penaltiesGrow === true)) return block
+  if (grows) return { ...block, penaltiesGrow: true }
+  const { penaltiesGrow: _old, ...rest } = block
+  return rest
 }
 
 /** `log2(totalProgression)`: the tier at a whole tier (taken as is, so no float can move it), the merge curve between. */

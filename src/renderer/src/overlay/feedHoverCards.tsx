@@ -212,7 +212,7 @@ export function ItemHoverCard({ item, stats }: { item: string; stats?: string })
           // The base block drawn at the name's own ` +N`, as the main window's hover card draws it.
           upgrade={nameUpgrade(item)}
           simulated={false}
-          eraTag={data?.eraTag}
+          penaltiesGrow={data?.penaltiesGrow === true}
           compact
         />
       </Suspense>

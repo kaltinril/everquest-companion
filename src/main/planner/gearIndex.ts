@@ -54,7 +54,8 @@ import {
 } from '../../shared/planner/normalize'
 import { extractionTier } from '../../shared/planner/rules'
 import { statInteger } from '../../shared/characterSheet'
-import { normalizeStatKey, penaltiesGrowFor, synthesizesVoidSave } from '../../shared/itemUpgrade'
+import { normalizeStatKey, synthesizesVoidSave } from '../../shared/itemUpgrade'
+import { penaltiesGrowFor } from '../itemLaunchClass'
 import type { EraDerivation } from '../../shared/planner/era'
 import {
   GEAR_INDEX_VERSION,
@@ -340,7 +341,7 @@ function optionalFields(
     ...(read?.rangeText === undefined ? {} : { rangeText: read.rangeText }),
     ...(read?.elementalDmg === undefined ? {} : { elementalDmg: read.elementalDmg }),
     ...(voidSynth ? { voidSynth: true as const } : {}),
-    ...(penaltiesGrowFor(k.name, k.eraTag) ? { penaltiesGrow: true as const } : {}),
+    ...(penaltiesGrowFor(k.name, k.page, k.stats) ? { penaltiesGrow: true as const } : {}),
     // Copied per row (donors do the same) so a consumer never needs a second index to answer
     // "where does this drop".
     ...(k.dropsFrom === undefined ? {} : { wikiSources: k.dropsFrom.map((s) => ({ ...s })) })

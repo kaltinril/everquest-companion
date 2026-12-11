@@ -221,7 +221,7 @@ function ItemWindowColumn({
         flavor={knowledge.data?.summary}
         upgrade={drawn.upgrade}
         simulated={drawn.simulated}
-        eraTag={knowledge.data?.eraTag}
+        penaltiesGrow={knowledge.data?.penaltiesGrow === true}
       />
       {isWearable(block) && (
         <Box sx={{ mt: 1 }} data-testid="item-detail-upgrade">

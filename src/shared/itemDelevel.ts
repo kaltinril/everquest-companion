@@ -59,7 +59,7 @@ const RULES: Partial<Record<ReturnType<typeof upgradeStatClass>, Rule>> = {
   backstab: scaleBackstab
 }
 
-/** A Kunark-era item's primary stat, penalties growing (itemUpgrade.ts PENALTIES). */
+/** A primary stat of an item new since the Kunark launch, penalties growing (itemUpgrade.ts PENALTIES). */
 const GROWING_PRIMARY: Rule = (base, s) => scalePrimary(base, s, true)
 
 /** The forward rule a key takes on this item: `penaltiesGrow` swaps only the primary stats' penalty rows. */
@@ -187,8 +187,9 @@ function stateNote(states: readonly ItemUpgradeState[], tier: number, fraction: 
 
 /**
  * The `+N` window's statsblock at +0 (D3). `fraction`: the merge progress the Tier bar showed (`16` of
- * `Tier 5  16/32`), when it was read. `penaltiesGrow`: the item is Kunark-era (itemUpgrade.ts `penaltiesGrowFor`),
- * so its penalties are taken back by the growing rule; the caller knows the item, this file does not.
+ * `Tier 5  16/32`), when it was read. `penaltiesGrow`: the item is new since the Kunark launch (main
+ * `itemLaunchClass.penaltiesGrowFor`, `ItemKnowledge.penaltiesGrow`), so its penalties are taken back by the growing
+ * rule; the caller knows the item, this file does not.
  */
 export function delevel(statsblock: string, tier: number, fraction?: number, penaltiesGrow = false): Delevel {
   const lines = statsblock.split('\n').map((l) => l.replace(/<br>$/, ''))

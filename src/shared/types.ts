@@ -724,6 +724,12 @@ export interface ItemKnowledge {
    * token MEANS is decided in `shared/planner/era.ts`, never here.
    */
   eraTag?: string
+  /**
+   * Set when the item is NEW SINCE THE KUNARK LAUNCH for the penalty rule (main/itemLaunchClass.ts): its penalties
+   * grow with the upgrade tier where an older item's shrink (shared/itemUpgrade.ts PENALTIES). Stamped where the
+   * knowledge is served (itemLookup.ts), never stored in items.json.
+   */
+  penaltiesGrow?: true
   /** one-line freeform summary (from the wiki `notes` field), trimmed */
   summary?: string
   /** the raw stat/flag block text from the item page (LORE/NO DROP/slot/…) */

@@ -237,7 +237,7 @@ export interface GearRow {
    */
   voidSynth?: true
   /**
-   * This item's penalties GROW with the tier (`itemUpgrade.penaltiesGrowFor`: its era banner), answered once at build
+   * This item's penalties GROW with the tier (main `itemLaunchClass.penaltiesGrowFor`: new since the Kunark launch), answered once at build
    * like `voidSynth`, so the scaler reads a penalty the way `scaleStatBlock` does. Present only when true.
    */
   penaltiesGrow?: true
