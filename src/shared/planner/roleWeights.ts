@@ -19,6 +19,7 @@ import { gearEffectiveHp, gearEffectiveRatio } from './gearScale'
 import { WEAPON_CATEGORY_MEMBERS, weaponTypeOf } from './weaponType'
 import { isShieldLike } from './shield'
 import type { SkillMod } from './skillMod'
+import { skillModCredit, skillModEstimateNote, type SkillModStandIn } from './skillModWorth'
 
 // =================================================================================================
 // ROLE WEIGHTS — two layers: what the FOCUS values, and what the CLASS can even use
@@ -546,23 +547,25 @@ export interface RoleContext {
   /** the slot the item would be WORN in; absent is "any slot" and reads the weapon block wherever
    *  it is stated (the Gear tab's slot-free score) */
   slot?: EquipSlot
-  /** the row's skill mods (`GearRow.skillMods`), priced by `SKILL_MOD_WEIGHTS`; absent prices nothing */
+  /** the row's skill mods (`GearRow.skillMods`), priced as an ESTIMATE by `skillModWorth.ts`; absent prices nothing */
   skillMods?: readonly SkillMod[]
 }
 
 /**
- * WHAT ONE PERCENT OF A SKILL MOD IS WORTH, by skill, lower case (owner, 2026-12-09: Pawbusting Gloves'
- * `Skill Mod: Offense 5 %`, "make sure our app can ... recommend"). EMPTY ON PURPOSE: no measurement in
- * this repo says what a point of Offense or Defense skill buys in Legends, and law 1 forbids a guessed
- * number. A skill named here adds `percent * weight` to the score's garnish; every other skill adds 0.
+ * A FOCUS'S WEIGHT ON A SKILL MOD'S STAND-IN STAT (issue #27, owner 2026-12-11: "do what we can with
+ * assumptions on the stats"; the model and its constants are `skillModWorth.ts`). The focus row at the
+ * dial's position, through the class gate: BACKSTAB only with a rogue, the casting stat only with a bar.
  */
-export const SKILL_MOD_WEIGHTS: Readonly<Record<string, number>> = {}
+function standInWeight({ weights, gate }: Pick<Scorer, 'weights' | 'gate'>, standIn: SkillModStandIn): number {
+  if (standIn === 'manaStat') return gate.manaStats.size > 0 ? weights.manaStat : 0
+  return statIsLive(standIn, gate) ? (weights.stats[standIn] ?? 0) : 0
+}
 
-/** The skill mods' share of a score: each mod's percent times its skill's weight, 0 for an unweighted skill. */
-export function skillModCredit(mods: readonly SkillMod[] | undefined, weights: Readonly<Record<string, number>> = SKILL_MOD_WEIGHTS): number {
-  let sum = 0
-  for (const m of mods ?? []) sum += m.percent * (weights[m.skill.toLowerCase()] ?? 0)
-  return sum
+/** The hover's "estimated" note for a row's skill mods under this focus; `undefined` when they add nothing. */
+export function skillModEstimate(mods: readonly SkillMod[] | undefined, role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability'> = {}): string | undefined {
+  if (mods === undefined || mods.length === 0) return undefined
+  const scorer = scorerOf(role, ctx)
+  return skillModEstimateNote(mods, role, (s) => standInWeight(scorer, s))
 }
 
 /**
@@ -627,6 +630,7 @@ export function roleValuer(role: GearRole, ctx: Pick<RoleContext, 'classes' | 's
 
 /** A focus's weights, its class gate and the stat keys it prices (HASTE priced apart, `hasteTerm`). */
 interface Scorer {
+  role: GearRole
   weights: RoleWeights
   gate: LiveGate
   keys: readonly GearStatKey[]
@@ -635,10 +639,11 @@ interface Scorer {
 function scorerOf(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability'>): Scorer {
   const weights = focusWeights(role, ctx.survivability)
   const keys = (Object.keys(weights.stats) as GearStatKey[]).filter((key) => key !== 'HASTE')
-  return { weights, gate: liveGate(ctx.classes ?? []), keys }
+  return { role, weights, gate: liveGate(ctx.classes ?? []), keys }
 }
 
-function valueOf(stats: GearStats, { weights, gate, keys }: Scorer, at: RoleAt): number {
+function valueOf(stats: GearStats, scorer: Scorer, at: RoleAt): number {
+  const { role, weights, gate, keys } = scorer
   const ratio = slotRatio(stats, at.slot)
   // HASTE PRICES AT NOTHING ON A WEAPON ROW (fork ruling, kaltinril 2026-09-05: *"i'd obviously
   // put a haste belt or cape on when i get the fangol"*). Worn haste does not stack, the same
@@ -651,7 +656,7 @@ function valueOf(stats: GearStats, { weights, gate, keys }: Scorer, at: RoleAt):
     statedTotal(stats, keys, weights, gate) +
     manaTotal(stats, weights, gate) +
     derivedTotal(stats, weights) +
-    skillModCredit(at.skillMods)
+    skillModCredit(at.skillMods, role, (s) => standInWeight(scorer, s))
   // The weapon-garnish damp (see `RoleWeights.weaponGarnish`): damage terms in full, always;
   // everything else at the focus's stated fraction when the row IS a weapon.
   const damp = ratio === undefined ? 1 : (weights.weaponGarnish ?? 1)
