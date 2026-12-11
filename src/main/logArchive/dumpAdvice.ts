@@ -10,8 +10,13 @@ import { basename, dirname, join } from 'node:path'
 import type { DumpAdvice } from '../../shared/logArchive/panel'
 
 /** Step 2.5: when were the inventory and faction dumps last written, beside the log's last write. */
-export function dumpAdvice(logPath: string, logModified: number): DumpAdvice {
+export function dumpAdvice(logPath: string, logModified: number, names?: readonly string[]): DumpAdvice {
   const stem = basename(logPath).replace(/^eqlog_/i, '').replace(/\.txt$/i, '').toLowerCase()
+  // Every name of the character's alias group owns its dumps (outputs/discovery.ts findOutputFile, the
+  // file the archive keeps): `<name>_<server>-` for each. The log's own stem alone when no names are given.
+  const server = stem.slice(stem.indexOf('_') + 1)
+  const named = (names ?? []).filter((n) => n !== '')
+  const prefixes = named.length === 0 ? [`${stem}-`] : named.map((n) => `${n.toLowerCase()}_${server}-`)
   const root = dirname(dirname(logPath))
   let files: string[] = []
   try {
@@ -23,7 +28,7 @@ export function dumpAdvice(logPath: string, logModified: number): DumpAdvice {
   // (`Drywrought_oggok-WAR-Factions.txt`), so anything between the stem and the suffix is allowed,
   // as shared/outputs/kinds.ts preferredOutputFile allows it.
   const mtime = (kind: string): number | null => {
-    const own = files.filter((f) => f.toLowerCase().startsWith(`${stem}-`) && f.toLowerCase().endsWith(`-${kind.toLowerCase()}.txt`))
+    const own = files.filter((f) => prefixes.some((p) => f.toLowerCase().startsWith(p)) && f.toLowerCase().endsWith(`-${kind.toLowerCase()}.txt`))
     // A dump can be replaced between the listing and the stat; a vanished one reads as absent.
     const times = own.map((f) => statSync(join(root, f), { throwIfNoEntry: false })?.mtimeMs ?? 0)
     return times.length > 0 ? Math.max(...times) : null

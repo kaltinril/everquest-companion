@@ -27,6 +27,7 @@ import type { PlannerTarget } from '@shared/factionPlanner'
 import { wikiPageUrl } from '@shared/wiki'
 import { zoneShortName, zoneShortNameFromCatalog } from '@shared/zones'
 import Tooltip from '../../lib/Tooltip'
+import { itemCountKey } from '../../lib/itemName'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CellLink } from '../../lib/CellLink'
 import { useQuestPageLink } from '../../lib/questPageLink'
@@ -160,7 +161,7 @@ function ItemLinks({
     <Typography variant="caption" data-testid={testId} sx={{ color: 'text.secondary', display: 'block' }}>
       {label} {count !== undefined && `${String(count)} x `}
       {shown.map((n, i) => {
-        const have = held?.[n.toLowerCase()] ?? 0
+        const have = held?.[itemCountKey(n)] ?? 0
         const hot = wished?.has(rewardKeyOf(n)) === true
         return (
           <Box component="span" key={n}>

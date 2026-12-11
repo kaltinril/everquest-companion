@@ -10,7 +10,8 @@ import { app } from 'electron'
 import { existsSync, statfsSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { engineRequest, engineServeReadiness } from '../dataServer/engineClientHost'
-import { attachGroupOf, characterId } from '../log/config'
+import { aliasNamesOf, attachGroupOf, characterId } from '../log/config'
+import { parseLogName } from '../log/characterLogs'
 import { getActiveCharacter } from '../session'
 import { getLogArchivePrefs, logArchiveOn, setLogArchivePrefs } from '../storeLogArchive'
 import { HELD_TEXT, type LogArchiveReply, type LogArchiveStatus, type SegmentRow } from '../../shared/logArchive/panel'
@@ -294,7 +295,8 @@ function fillOn(base: LogArchiveStatus, dir: string, a: { character: string; log
   base.newestSealedId = newestSealed(base.segments)
   base.held = (ctx?.held ?? []).map((h) => ({ id: h.id, text: HELD_TEXT[h.reason] }))
   base.skipped = listing.skipped
-  base.dumps = base.live !== null ? dumpAdvice(base.live.path, base.live.modifiedMs) : null
+  const ref = base.live !== null ? parseLogName(base.live.path) : null
+  base.dumps = base.live !== null ? dumpAdvice(base.live.path, base.live.modifiedMs, ref ? aliasNamesOf(ref) : undefined) : null
   base.autoPaused = putBackLogs().length > 0
   base.autoFailed = autoFailedFor(a)
   base.rotateBlockers = rotateBlockers({

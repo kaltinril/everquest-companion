@@ -6,7 +6,7 @@
 import type { ObservedSpellRanksSnap } from './spellRanks'
 import type { SpellSetsSnap } from './spellSets'
 import { spellSetRows, type SpellSetFiles } from './spellSetsFile'
-import { spellLineKey } from './spellLines'
+import { foldName, spellUpgrade } from './spellKey'
 
 // =================================================================================================
 // THE SPELLS THE PLAYER IS KNOWN TO HAVE (owner's review, 2026-11-29)
@@ -19,7 +19,7 @@ import { spellLineKey } from './spellLines'
 // suggested spell is MARKED, never dropped or reordered: "not seen" means no evidence, which for a
 // spell never memorized since the log began is not proof it is missing.
 
-/** The evidence, as name sets: names case folded, and the rank map's line keys. */
+/** The evidence, as name sets: names folded for case and apostrophes (`foldName`), and the rank map's own keys (`spellUpgrade(name).key`). */
 export interface KnownSpells {
   names: ReadonlySet<string>
   lineKeys: ReadonlySet<string>
@@ -31,7 +31,10 @@ export interface KnownSources {
   ranks?: ObservedSpellRanksSnap | null
   /** The game folder's saved sets; only the player's own character's files count. */
   files?: SpellSetFiles | null
+  /** The character file's name: the alias group's PRIMARY, which the game's files carry (`primaryName`). */
   me?: string
+  /** The character's server; when given, a file of another server does not count. */
+  server?: string
   /** The spells the log saw scribed or already in the book (`ownedLog`: `You have finished scribing X.`). */
   scribed?: readonly string[]
 }
@@ -43,19 +46,19 @@ function loggedSpells(log: SpellSetsSnap | undefined): string[] {
 }
 
 /** Every spell in the player's own character's saved sets; none when the character is unknown. */
-function savedSpells(files: SpellSetFiles | null | undefined, me: string | undefined): string[] {
+function savedSpells(files: SpellSetFiles | null | undefined, me: string | undefined, server?: string): string[] {
   if (files === null || files === undefined || me === undefined) return []
-  const mine = files.files.filter((f) => f.character.toLowerCase() === me.toLowerCase())
+  const mine = files.files.filter((f) => f.character.toLowerCase() === me.toLowerCase() && (server === undefined || f.server.toLowerCase() === server.toLowerCase()))
   return mine.flatMap((f) => spellSetRows(f, files.names).flatMap((r) => r.spells))
 }
 
 /** What the app knows the player has, or null when it knows nothing (then nothing is flagged). */
 export function knownSpells(src: KnownSources): KnownSpells | null {
-  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me), ...(src.scribed ?? [])].map((n) => n.toLowerCase()))
-  const lineKeys = new Set(Object.keys(src.ranks ?? {}).map(spellLineKey))
+  const names = new Set([...loggedSpells(src.log), ...savedSpells(src.files, src.me, src.server), ...(src.scribed ?? [])].map(foldName))
+  const lineKeys = new Set(Object.keys(src.ranks ?? {}))
   return names.size === 0 && lineKeys.size === 0 ? null : { names, lineKeys }
 }
 
 export function isKnown(name: string, known: KnownSpells): boolean {
-  return known.names.has(name.toLowerCase()) || known.lineKeys.has(spellLineKey(name))
+  return known.names.has(foldName(name)) || known.lineKeys.has(spellUpgrade(name).key)
 }

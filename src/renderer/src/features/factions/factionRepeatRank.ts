@@ -17,6 +17,7 @@
 // say whether one turn-in takes one of each item or all of them, so it gets no count, never a guess.
 
 import type { HeldCounts } from '@shared/types'
+import { itemCountKey } from '../../lib/itemName'
 import { FACTION_TIER_FLOORS } from './factionTiers'
 import { repeatsSurely, type FactionQuestRef, type FactionWork } from './factionQuests'
 import type { TurnInEffort } from './factionRepeatEffort'
@@ -53,12 +54,16 @@ export interface RepeatPlan {
   sides: RepeatSide[]
 }
 
-/** The inventory export's counts (lowercased names) as a `HeldOf`; a wiki disambiguator ("(drop)") is tried bare. */
+/**
+ * The inventory export's counts as a `HeldOf`, FOLDED onto the counting key (`foldInventory`: `+N` and a
+ * trailing `*` dropped, lowercased); the item is looked up by the same key. A wiki disambiguator ("(drop)")
+ * is tried bare.
+ */
 export function heldOfCounts(held: HeldCounts | undefined): HeldOf {
   return (item) => {
     if (held === undefined) return 0
-    const name = item.toLowerCase()
-    return held[name] ?? held[name.replace(/\s*\([^)]*\)$/, '')] ?? 0
+    const name = itemCountKey(item)
+    return held[name] ?? held[itemCountKey(item.replace(/\s*\([^)]*\)$/, ''))] ?? 0
   }
 }
 

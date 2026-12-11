@@ -1,3 +1,5 @@
+import { parseItemName } from '../../../shared/outputs/inventory'
+
 /**
  * Item-name normalization for COUNTING (Task #42).
  *
@@ -43,6 +45,20 @@ export function itemCountKey(name: string): string {
     KEY_MEMO.set(name, key)
   }
   return key
+}
+
+/**
+ * Re-key an inventory dump onto the counting key family (`itemCountKey`): `+N` dropped, lowercased, and the
+ * export's trailing `*` row mark dropped too (`parseItemName`'s own rule). Counts of rows that fold to
+ * one key add up. Lookups into the result go by `itemCountKey(name)`.
+ */
+export function foldInventory(inventory: Readonly<Record<string, number>>): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [name, count] of Object.entries(inventory)) {
+    const key = itemCountKey(parseItemName(name).base)
+    out[key] = (out[key] ?? 0) + count
+  }
+  return out
 }
 
 /**
