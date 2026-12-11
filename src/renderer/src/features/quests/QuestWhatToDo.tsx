@@ -27,6 +27,7 @@ import { questNextSteps } from '@shared/quests/questNext'
 import { questRewardItem } from '@shared/quests/questItemCard'
 import { questNextInChain, questNextUndrawn, type QuestNextLink } from '@shared/quests/questNextChain'
 import { questOutOfEra } from '@shared/questEra'
+import { useMetVersion } from '../../lib/useMetInLog'
 import { QuestNextList } from './QuestNextList'
 import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestTabData } from './questData'
@@ -82,10 +83,11 @@ const NO_QUESTS: readonly QuestEntry[] = []
 function useNextInChain(p: QuestWhatToDoProps): { links: QuestNextLink[]; expand: (via: string) => void } {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const { graph, data, plan } = p
+  const met = useMetVersion() // the era scope (`questOutOfEra`) moves with it
   const sources = p.quests ?? NO_QUESTS
   const links = useMemo(
-    () => questNextInChain({ sources, roots: graph.questRoots, items: data.items, quests: data.quests, details: data.details, byPage: data.byPage, skip: new Set(plan ?? NO_PAGES), outOfEra: (q) => questOutOfEra(q), expanded }),
-    [sources, graph, data, plan, expanded]
+    () => (void met, questNextInChain({ sources, roots: graph.questRoots, items: data.items, quests: data.quests, details: data.details, byPage: data.byPage, skip: new Set(plan ?? NO_PAGES), outOfEra: (q) => questOutOfEra(q), expanded })),
+    [sources, graph, data, plan, expanded, met]
   )
   const expand = useCallback((via: string) => setExpanded((s) => new Set([...s, via])), [])
   return { links, expand }
