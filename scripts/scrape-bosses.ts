@@ -121,7 +121,11 @@ const TARGETS: Curated[] = [
   { name: 'Talendor', category: 'Guardians of the Peak', era: 'kunark', match: ['Talendor'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
   { name: 'Gorenaire', category: 'Guardians of the Peak', era: 'kunark', match: ['Gorenaire'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
   // Task 'Fragment of the Void - Trakanon - Weekly' 2026-12-10 20:59:04.
-  { name: 'Trakanon', category: 'Sebilis', era: 'kunark', match: ['Trakanon'], zone: 'The Ruins of Sebilis', voidling: { zone: 'The Ruins of Sebilis', loc: [-1327.0, 93.08, -176.12], source: 'owner log, voidling con + /loc 2026-12-10 20:58:32' } }
+  { name: 'Trakanon', category: 'Sebilis', era: 'kunark', match: ['Trakanon'], zone: 'The Ruins of Sebilis', voidling: { zone: 'The Ruins of Sebilis', loc: [-1327.0, 93.08, -176.12], source: 'owner log, voidling con + /loc 2026-12-10 20:58:32' } },
+  // Chardok (owner 2026-12-10): killed in 'Chardok - Group' 2026-12-10 00:08:37 (Queen) and 00:09:08 (Overking).
+  // No voidling: the log shows the zone entered, no voidling con, so the card shows none.
+  { name: 'Queen Velazul Di`Zok', category: 'Chardok', era: 'kunark', match: ['Queen Velazul Di`Zok'], zone: 'Chardok' },
+  { name: 'Overking Bathezid', category: 'Chardok', era: 'kunark', match: ['Overking Bathezid'], zone: 'Chardok' }
 ]
 
 /** One wiki's API, as the render cache's revision check asks it. */

@@ -11,7 +11,7 @@ const data = JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends
 const kunark = data.targets.filter((t) => targetEra(t) === 'kunark')
 
 test('the Kunark roster holds exactly the log-proven targets', () => {
-  assert.deepEqual(kunark.map((t) => t.name).sort(), ['Drusella Sathir', 'Faydedar', 'Gorenaire', 'Severilous', 'Talendor', 'Trakanon'])
+  assert.deepEqual(kunark.map((t) => t.name).sort(), ['Drusella Sathir', 'Faydedar', 'Gorenaire', 'Overking Bathezid', 'Queen Velazul Di`Zok', 'Severilous', 'Talendor', 'Trakanon'])
 })
 
 test('Classic keeps its 32 targets and none of them gained an era', () => {
@@ -20,9 +20,13 @@ test('Classic keeps its 32 targets and none of them gained an era', () => {
   assert.ok(classic.every((t) => t.era === undefined && t.voidling === undefined))
 })
 
-test('every Kunark target has a section in the era order and a voidling with its log source', () => {
+test('every Kunark target has a section in the era order and a voidling with its log source (Chardok has none)', () => {
   for (const t of kunark) {
     assert.ok(CATEGORY_ORDER.kunark.includes(t.category), t.category)
+    if (t.category === 'Chardok') {
+      assert.equal(t.voidling, undefined, t.name)
+      continue
+    }
     assert.ok(t.voidling !== undefined && t.voidling.loc?.length === 3, t.name)
     assert.match(t.voidling.source, /^owner log, voidling con \+ \/loc 2026-12-\d\d \d\d:\d\d:\d\d$/)
   }

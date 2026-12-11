@@ -18,7 +18,7 @@ export function parseEra(v: string | null): RaidEra {
 /** Each era's sections in progression order; an unlisted section sorts last. */
 export const CATEGORY_ORDER: Record<RaidEra, readonly string[]> = {
   classic: ['Open World', 'Plane of Fear', 'Plane of Hate', 'Plane of Sky'],
-  kunark: ['Lake of Ill Omen', "Karnor's Castle", 'Guardians of the Peak', 'Sebilis']
+  kunark: ['Lake of Ill Omen', "Karnor's Castle", 'Guardians of the Peak', 'Sebilis', 'Chardok']
 }
 
 export function categoryRank(era: RaidEra, category: string): number {
