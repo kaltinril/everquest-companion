@@ -16,6 +16,7 @@ import { Box, Chip, Link, Stack, Typography } from '@mui/material'
 import type { Landing, ZonePort } from '@shared/zoneTravel'
 import { resolveZone } from '@shared/zoneTravel'
 import { resolvedClasses } from '@shared/classCombo'
+import { questCountKey } from '@shared/quests/questEvidence'
 import { castTitle, needLabel, rankLandings, routeLine, seamWord, type RankedLanding, type RouteReach } from '@shared/travelRoute'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
@@ -23,6 +24,7 @@ import { CARD_TIP_SX, Tooltip } from '../../lib/Tooltip'
 import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from '../../lib/clickThroughHover'
 import { useComboSnap } from '../profiles/ClassComboData'
 import { useOwnedProgress } from '../posky/ownedProgress'
+import { useQuestEvidence } from '../quests/useQuestEvidence'
 import { useZoneTravel } from './useZoneTravel'
 
 export const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
@@ -234,11 +236,13 @@ export function useRouteReach(): RouteReach {
   const current = useComboSnap().current
   const [progress] = useOwnedProgress()
   const inventory = progress?.inventory
+  // The World map's own source: the held count (export and loot since, folded onto the counting key), not the raw export rows.
+  const { held } = useQuestEvidence()
   return useMemo(() => {
     const classes = current === null ? [] : resolvedClasses(current)
     if (inventory === undefined) return { classes }
-    return { classes, owned: (item: string) => (inventory[item.toLowerCase()] ?? 0) > 0 }
-  }, [current, inventory])
+    return { classes, owned: (item: string) => (held[questCountKey(item)] ?? 0) > 0 }
+  }, [current, inventory, held])
 }
 
 /** The landings ranked for this character (`shared/travelRoute.rankLandings`). */

@@ -46,6 +46,20 @@ export function itemCountKey(name: string): string {
 }
 
 /**
+ * Re-key an inventory dump onto the counting key family (`itemCountKey`): `+N` dropped, lowercased, and the
+ * export's trailing `*` row mark dropped too (it is not part of the item's name). Counts of rows that fold to
+ * one key add up. Lookups into the result go by `itemCountKey(name)`.
+ */
+export function foldInventory(inventory: Readonly<Record<string, number>>): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [name, count] of Object.entries(inventory)) {
+    const key = itemCountKey(name.replace(/\*+$/, '').trimEnd())
+    out[key] = (out[key] ?? 0) + count
+  }
+  return out
+}
+
+/**
  * The upgrade level a display name carries: `0` for a base name, `N` for a ` +N` variant
  * (JOS-196, which folds a mob's variant loots into one drop line and orders the breakdown).
  *

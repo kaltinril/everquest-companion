@@ -11,7 +11,7 @@
 // carried on the row so the view can say what was corrected and how confidently. Split out of
 // FactionsView.tsx at the 400-code-line file ceiling (split, never ratchet).
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { factionNameKey, type FactionStanding } from '@shared/outputs/factions'
 import type { RaceUnlockClaim } from '@shared/outputs/achievements'
 import type { HeldCounts, ProgressState } from '@shared/types'
@@ -30,6 +30,7 @@ import { kept, type Kept } from '../../lib/kept'
 import { heldProgressNow } from '../posky/progressStore'
 import { useOwnedProgress } from '../posky/ownedProgress'
 import { useModule } from '../../lib/useModule'
+import { foldInventory } from '../../lib/itemName'
 import { ACHIEVEMENT_LOG_MODULE, withLoggedRaceUnlocks, type AchievementLogSnap } from '@shared/achievementLog'
 
 /** The dump's floor — the far end every bar is measured from (measured ±2000, factions.ts). */
@@ -294,11 +295,14 @@ export function useFactionData(recentMinutes = 30): FactionsData {
   const logged = useModule<AchievementLogSnap>(ACHIEVEMENT_LOG_MODULE)
   const races = raceUnlocksOf(progress?.raceUnlocks, logged)
   const rows = factionRowsOf(progress, evidence, recentMinutes, races)
+  const inventory = progress?.inventory
+  // folded onto the counting key (`+N` and a trailing `*` dropped), so a lookup by item name finds the row
+  const held = useMemo(() => foldInventory(inventory ?? {}), [inventory])
   return {
     rows,
     readAt: progress?.factionsSource?.readAt ?? null,
     exportAt: exportTime(progress?.factionsSource?.loadedAt),
-    held: progress?.inventory ?? {},
+    held,
     ...(races === undefined ? {} : { raceUnlocks: races })
   }
 }

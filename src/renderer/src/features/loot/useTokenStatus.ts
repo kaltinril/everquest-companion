@@ -6,7 +6,7 @@ import { useMemo } from 'react'
 import type { ProgressionSnap } from '@shared/types'
 import { tokenStatus, type TokenStatus } from '@shared/reincarnationTokens'
 import { useModule } from '../../lib/useModule'
-import { itemCountKey } from '../../lib/itemName'
+import { foldInventory, itemCountKey } from '../../lib/itemName'
 import { useLockoutWeek } from '../bosses/useLockoutWeek'
 import { useHeldProgress } from '../posky/progressStore'
 
@@ -38,7 +38,7 @@ export function useTokenStatus(): TokenStatus {
         crawlTs,
         tokenTs,
         tokenStep,
-        exported: src ? (progress?.inventory ?? {}) : null,
+        exported: src ? foldInventory(progress?.inventory ?? {}) : null,
         ...(exportAt === undefined ? {} : { exportAt }),
         weekStart
       },

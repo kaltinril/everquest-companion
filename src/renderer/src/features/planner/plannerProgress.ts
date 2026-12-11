@@ -26,7 +26,7 @@
 import { useMemo } from 'react'
 import type { ExtractTier } from '@shared/planner/types'
 import { observedTierOf, useItemTiers } from '../../lib/ObservedItemWindow'
-import { itemCountKey } from '../../lib/itemName'
+import { foldInventory } from '../../lib/itemName'
 import { useLootHistory } from '../loot/useLootHistory'
 import { computeHeldCounts } from '../posky/heldCounts'
 import { useOwnedProgress } from '../posky/ownedProgress'
@@ -79,16 +79,6 @@ export function donorProgress(
   }
   if (base.held > 0 || base.looted > 0) return { ...base, state: 'have', label: 'have donor' }
   return { ...base, state: 'planned', label: 'planned' }
-}
-
-/** Re-key an inventory dump onto the donor key family (see the header's KEY FAMILY note). */
-export function foldInventory(inventory: Readonly<Record<string, number>>): Record<string, number> {
-  const out: Record<string, number> = {}
-  for (const [name, count] of Object.entries(inventory)) {
-    const key = itemCountKey(name)
-    out[key] = (out[key] ?? 0) + count
-  }
-  return out
 }
 
 /**
