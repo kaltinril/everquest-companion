@@ -43,6 +43,7 @@ import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import type { RaidTarget } from '@shared/types'
 import type { TargetStatus } from './bossStatus'
+import { voidlingLine } from './raidEras'
 import { tierLadder, type LadderRung, type TierLock } from './lockout'
 import DifficultyLadder, { type BaseRungMark } from './DifficultyLadder'
 import { loadoutGroups, type LoadoutCard, type LoadoutGrouping } from './loadoutGroups'
@@ -238,6 +239,17 @@ function TargetCardCaption({
       {!compact && (
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} noWrap>
           {s.target.zone ?? ''}
+        </Typography>
+      )}
+      {!compact && s.target.voidling !== undefined && (
+        <Typography
+          variant="caption"
+          data-testid="boss-card-voidling"
+          title={s.target.voidling.source}
+          sx={{ color: 'text.secondary', display: 'block' }}
+          noWrap
+        >
+          {voidlingLine(s.target.voidling)}
         </Typography>
       )}
       {/* The five difficulties, every week, whether or not any of them is taken (JOS-152) — and

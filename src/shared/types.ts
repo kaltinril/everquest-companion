@@ -830,6 +830,23 @@ export interface RaidTarget {
   image?: string
   /** home zone / instance */
   zone?: string
+  /** the expansion the target belongs to; absent is Classic (the Raid Targets tab's era tabs) */
+  era?: RaidEra
+  /** the voidling that opens its raid instance, as the owner's log proves it */
+  voidling?: RaidVoidling
+}
+
+/** The Raid Targets tab's eras. Absent on a target means `classic`. */
+export type RaidEra = 'classic' | 'kunark'
+
+/**
+ * Where a target's raid voidling stands: the zone as the log spells it, the `/loc` read beside the voidling's
+ * con (`/loc`'s own order: y, x, z), and where that was proven (the log line's timestamp). No loc = not proven.
+ */
+export interface RaidVoidling {
+  zone: string
+  loc?: [number, number, number]
+  source: string
 }
 
 export interface BossData {

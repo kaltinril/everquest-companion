@@ -20,7 +20,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
-import type { BossData, RaidTarget } from '../src/shared/types'
+import type { BossData, RaidEra, RaidTarget, RaidVoidling } from '../src/shared/types'
 import { renderedPages, type RenderOptions } from './sources/renderCache'
 import type { ApiGet } from './sources/revCache'
 import { wikiGet } from './sources/wikiApi'
@@ -43,9 +43,11 @@ interface Curated {
   image?: string
   match: string[]
   zone?: string
+  era?: RaidEra
+  voidling?: RaidVoidling
 }
 
-// Classic-only (no Kunark/Velious). Ordered as the EQL progression:
+// Classic first, then Rulers of Kunark (`era: 'kunark'`). Ordered as the EQL progression:
 // Nagafen -> Vox -> Yael -> Plane of Fear -> Plane of Hate -> Plane of Sky.
 const TARGETS: Curated[] = [
   // Open-world raid targets (early progression). Naggy/Vox are dragons, Yael a
@@ -106,7 +108,20 @@ const TARGETS: Curated[] = [
   // (lowercase mid-sentence, capitalized on the slain-by line) — bossStatus's
   // matchKey strips a single leading article, so 'hand of veeshan' matches both.
   { name: 'Overseer of Air', category: 'Plane of Sky', match: ['Overseer of Air'], zone: 'Plane of Sky — Efreeti Cycle (Island 4)' },
-  { name: 'The Hand of Veeshan', category: 'Plane of Sky', page: 'The Hand of Veeshan', match: ['The Hand of Veeshan', 'the Hand of Veeshan'], zone: 'Plane of Sky — Efreeti Cycle (Island 8)' }
+  { name: 'The Hand of Veeshan', category: 'Plane of Sky', page: 'The Hand of Veeshan', match: ['The Hand of Veeshan', 'the Hand of Veeshan'], zone: 'Plane of Sky — Efreeti Cycle (Island 8)' },
+  // RULERS OF KUNARK (2026-12-08). Only targets the owner's log proves a voidling opens: the voidling's con
+  // line, the `/loc` beside it, then the instance and the kill (live log eqlog_Drywrought_oggok.txt). The wiki
+  // cache has no EQL page naming a Kunark raid or its voidling yet. `/loc` order: y, x, z.
+  // Lake of Ill Omen: voidling con 2026-12-10 23:20:54, kills 23:26:30 on.
+  { name: 'Faydedar', category: 'Lake of Ill Omen', era: 'kunark', match: ['Faydedar'], zone: 'Lake of Ill Omen', voidling: { zone: 'Lake of Ill Omen', loc: [-380.6, -327.86, 39.7], source: 'owner log, voidling con + /loc 2026-12-10 23:20:52' } },
+  // The Dreadlands voidling opens Karnor's Castle: task 'Fragment of the Void - Drusella Sathir - Weekly' 2026-12-09 19:04:03.
+  { name: 'Drusella Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Drusella Sathir'], zone: "Karnor's Castle", voidling: { zone: 'The Dreadlands', loc: [483.52, -1854.5, 26.51], source: 'owner log, voidling con + /loc 2026-12-09 18:55:30' } },
+  // Task 'Fragment of the Void - Guardians of the Peak - Weekly' 2026-12-09 20:51:55; all three slain in each tier.
+  { name: 'Severilous', category: 'Guardians of the Peak', era: 'kunark', match: ['Severilous'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
+  { name: 'Talendor', category: 'Guardians of the Peak', era: 'kunark', match: ['Talendor'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
+  { name: 'Gorenaire', category: 'Guardians of the Peak', era: 'kunark', match: ['Gorenaire'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
+  // Task 'Fragment of the Void - Trakanon - Weekly' 2026-12-10 20:59:04.
+  { name: 'Trakanon', category: 'Sebilis', era: 'kunark', match: ['Trakanon'], zone: 'The Ruins of Sebilis', voidling: { zone: 'The Ruins of Sebilis', loc: [-1327.0, 93.08, -176.12], source: 'owner log, voidling con + /loc 2026-12-10 20:58:32' } }
 ]
 
 /** One wiki's API, as the render cache's revision check asks it. */
@@ -180,7 +195,7 @@ async function main(): Promise<void> {
   for (const t of TARGETS) {
     const image = t.image ?? kept.get(t.name) ?? (await fetchImage(t))
     if (image) withImg++
-    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image })
+    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
     console.log(`  ${image ? '🖼 ' : '·  '}${t.name}`)
   }
   const data: BossData = { scrapedAt: new Date().toISOString(), targets }

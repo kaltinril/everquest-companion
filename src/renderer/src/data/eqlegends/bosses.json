@@ -292,6 +292,114 @@
       ],
       "zone": "Plane of Sky — Efreeti Cycle (Island 8)",
       "image": "https://wiki.project1999.com/images/thumb/Npc_the_hand_of_veeshan.png/200px-Npc_the_hand_of_veeshan.png"
+    },
+    {
+      "name": "Faydedar",
+      "category": "Lake of Ill Omen",
+      "match": [
+        "Faydedar"
+      ],
+      "zone": "Lake of Ill Omen",
+      "era": "kunark",
+      "voidling": {
+        "zone": "Lake of Ill Omen",
+        "loc": [
+          -380.6,
+          -327.86,
+          39.7
+        ],
+        "source": "owner log, voidling con + /loc 2026-12-10 23:20:52"
+      }
+    },
+    {
+      "name": "Drusella Sathir",
+      "category": "Karnor's Castle",
+      "match": [
+        "Drusella Sathir"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark",
+      "voidling": {
+        "zone": "The Dreadlands",
+        "loc": [
+          483.52,
+          -1854.5,
+          26.51
+        ],
+        "source": "owner log, voidling con + /loc 2026-12-09 18:55:30"
+      }
+    },
+    {
+      "name": "Severilous",
+      "category": "Guardians of the Peak",
+      "match": [
+        "Severilous"
+      ],
+      "zone": "The Skyfire Mountains",
+      "era": "kunark",
+      "voidling": {
+        "zone": "The Skyfire Mountains",
+        "loc": [
+          2731.5,
+          2873.35,
+          -75.41
+        ],
+        "source": "owner log, voidling con + /loc 2026-12-09 20:50:45"
+      }
+    },
+    {
+      "name": "Talendor",
+      "category": "Guardians of the Peak",
+      "match": [
+        "Talendor"
+      ],
+      "zone": "The Skyfire Mountains",
+      "era": "kunark",
+      "voidling": {
+        "zone": "The Skyfire Mountains",
+        "loc": [
+          2731.5,
+          2873.35,
+          -75.41
+        ],
+        "source": "owner log, voidling con + /loc 2026-12-09 20:50:45"
+      }
+    },
+    {
+      "name": "Gorenaire",
+      "category": "Guardians of the Peak",
+      "match": [
+        "Gorenaire"
+      ],
+      "zone": "The Skyfire Mountains",
+      "era": "kunark",
+      "voidling": {
+        "zone": "The Skyfire Mountains",
+        "loc": [
+          2731.5,
+          2873.35,
+          -75.41
+        ],
+        "source": "owner log, voidling con + /loc 2026-12-09 20:50:45"
+      }
+    },
+    {
+      "name": "Trakanon",
+      "category": "Sebilis",
+      "match": [
+        "Trakanon"
+      ],
+      "zone": "The Ruins of Sebilis",
+      "era": "kunark",
+      "voidling": {
+        "zone": "The Ruins of Sebilis",
+        "loc": [
+          -1327,
+          93.08,
+          -176.12
+        ],
+        "source": "owner log, voidling con + /loc 2026-12-10 20:58:32"
+      }
     }
   ]
 }

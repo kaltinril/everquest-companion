@@ -30,6 +30,8 @@ import { useWeekClears, type WeekClearsApi } from './useWeekClears'
 import { bossClearKey } from './weekClears'
 import { defeatedThisWeek, everDefeated, filterRoster } from './rosterFilter'
 import { useHiddenRoster } from './useHiddenTargets'
+import { ERA_KEY, categoryRank, parseEra, targetEra } from './raidEras'
+import type { RaidEra } from '@shared/types'
 import type { MobTarget } from '../mobs/mobTarget'
 import Confetti from '../../lib/Confetti'
 import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
@@ -37,27 +39,24 @@ import { ClearFilters } from '../../lib/ClearFilters'
 
 /**
  * ERA TABS (Malkil, relayed by the owner 2026-12-03: "Raid Targets should be tabbed in preparation
- * for Rulers of Kunark"). "Classic" holds every target the roster has today; "Rulers of Kunark" is
- * drawn greyed and cannot be picked until the expansion's targets are added. While it is the only
- * era with targets there is nothing to remember, so the tab strip holds no state: the day Kunark
- * gets a roster, this becomes a stored choice like `MODE_KEY` and the roster is filtered by era.
+ * for Rulers of Kunark"). Each target carries its era (`era`, absent = Classic; raidEras.ts) and the
+ * roster below shows one era at a time. The choice is stored like `MODE_KEY`. Kill detection still
+ * reads every target, so a Kunark kill is seen while the Classic tab is open.
  */
-function EraTabs(): JSX.Element {
+function EraTabs({ era, onChange }: { era: RaidEra; onChange: (e: RaidEra) => void }): JSX.Element {
   return (
     <Tabs
-      value="classic"
+      value={era}
+      onChange={(_, v: RaidEra) => onChange(v)}
       aria-label="Expansion"
       data-testid="boss-era-tabs"
       sx={{ minHeight: 36, borderBottom: 1, borderColor: 'divider', '& .MuiTab-root': { minHeight: 36, py: 0, textTransform: 'none' } }}
     >
       <Tab value="classic" label="Classic" data-testid="boss-era-classic" />
-      <Tab value="kunark" label="Rulers of Kunark" disabled data-testid="boss-era-kunark" />
+      <Tab value="kunark" label="Rulers of Kunark" data-testid="boss-era-kunark" />
     </Tabs>
   )
 }
-
-// EQL raid progression order.
-const CATEGORY_ORDER = ['Open World', 'Plane of Fear', 'Plane of Hate', 'Plane of Sky']
 
 const DENSITY_KEY = 'eq.bossDensity'
 type Density = 'compact' | 'comfortable'
@@ -293,7 +292,9 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
     }, 3000)
   }, [])
 
-  const { statuses } = useBossKills(bosses.targets, { onKill })
+  const { statuses: allStatuses } = useBossKills(bosses.targets, { onKill })
+  const [era, setEra] = useState<RaidEra>(() => parseEra(localStorage.getItem(ERA_KEY)))
+  const statuses = useMemo(() => allStatuses.filter((s) => targetEra(s.target) === era), [allStatuses, era])
   // Hidden targets (issue #32): the persisted set, the unpersisted peek, and the visible
   // roster the tally reads. The bundle's doc (useHiddenTargets.ts) carries the rules.
   const { hidden, showHidden, setShowHidden, roster } = useHiddenRoster(statuses)
@@ -333,15 +334,13 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
       arr.push(s)
       map.set(s.target.category, arr)
     }
-    return [...map.entries()].sort(
-      (a, b) => (CATEGORY_ORDER.indexOf(a[0]) + 1 || 99) - (CATEGORY_ORDER.indexOf(b[0]) + 1 || 99)
-    )
-  }, [filtered])
+    return [...map.entries()].sort((a, b) => categoryRank(era, a[0]) - categoryRank(era, b[0]))
+  }, [filtered, era])
 
   // The tally counts the ROSTER, never `filtered` — the denominator the filters are measured
   // against, so it must not move when a switch is flipped. Since issue #32 the roster is the
   // VISIBLE one (useHiddenRoster): a hidden target leaves the denominator too.
-  const tally = statuses.length === 0 ? NO_ROSTER_YET : tallyLine(mode, roster, lockOf, week)
+  const tally = allStatuses.length === 0 ? NO_ROSTER_YET : tallyLine(mode, roster, lockOf, week)
   const section = {
     compact,
     minCol: compact ? 116 : 180,
@@ -359,7 +358,13 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
   return (
     <Stack data-testid="boss-view" data-week-clears-ready={weekClearsReady} spacing={1.5} sx={{ height: '100%', position: 'relative' }}>
       {burst != null && <Confetti key={burst} onDone={() => setBurst(null)} />}
-      <EraTabs />
+      <EraTabs
+        era={era}
+        onChange={(e) => {
+          localStorage.setItem(ERA_KEY, e)
+          setEra(e)
+        }}
+      />
       <BossToolbar
         mode={mode}
         onModeChange={(m) => {
