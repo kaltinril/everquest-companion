@@ -8,6 +8,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { joinNotes } from '../../src/shared/quests/questStepRole'
+import { questWordedOtherWay } from '../../src/shared/quests/questSameItem'
 import type { QuestDetail, QuestDetailIndex, QuestFactionGate, QuestStep, QuestStepFaction } from '../../src/shared/quests/types'
 import { compareReading, hasSerious, newHits, rulesHash, sortedJson } from './questReviewCompare'
 import type { Comparison, DiffField } from './questReviewCompare'
@@ -160,7 +161,9 @@ export function toOverrideSteps(read: readonly ReaderStep[], rules: readonly Que
     const r = own || j === undefined ? undefined : rules[j]
     const { part: _p, text: _t, ...facts } = s
     const part = r ? r.part : s.part
-    const text = r ? r.text : s.text
+    // a step the reading words as another way ("Or give the Field Supplies to ...") keeps those words: the graph reads
+    // them (questStepTree.ts: an alternative is no chain); the id stays the rule step's
+    const text = r && !(questWordedOtherWay(s.text) && !questWordedOtherWay(r.text)) ? r.text : s.text
     const step: QuestStep = { ...facts, id: ids.next(part, text, own?.id ?? r?.id), order: i, text }
     if (part !== undefined) step.part = part
     // a reading has no container field: the rule step's stays (Warrior Epic, review 2026-12-10, e772890f6: the judged

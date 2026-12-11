@@ -43,3 +43,22 @@ test('the rules view keeps a group; the compare counts a group the rules lack, a
     ]
   )
 })
+
+test('an override step worded as another way keeps its "Or ..." words over the paired rule step text; its id stays', () => {
+  const rules: QuestStep[] = [
+    { id: 'h', order: 0, kind: 'give', text: 'Give Field Supplies to Human Mercenary', npc: 'Human Mercenary', gives: [{ item: 'Field Supplies' }] },
+    { id: 't', order: 1, kind: 'give', text: 'Give Field Supplies to Troll Mercenary', npc: 'Troll Mercenary', gives: [{ item: 'Field Supplies' }] }
+  ]
+  const read = [
+    { kind: 'give' as const, text: 'Or give the Field Supplies to the Human Mercenary', npc: 'Human Mercenary', gives: [{ item: 'Field Supplies' }] },
+    { kind: 'give' as const, text: 'Give the Field Supplies to the Troll Mercenary', npc: 'Troll Mercenary', gives: [{ item: 'Field Supplies' }] }
+  ]
+  const cmp = compareReading({ steps: read }, { pageRev: 1, steps: rules })
+  assert.deepEqual(
+    toOverrideSteps(read, rules, cmp.pairs).map((s) => [s.id, s.text]),
+    [
+      ['h', 'Or give the Field Supplies to the Human Mercenary'],
+      ['t', 'Give Field Supplies to Troll Mercenary']
+    ]
+  )
+})
