@@ -97,6 +97,30 @@
 // Backstab is not re-measured (`otherReading`).
 //
 // ============================================================================
+// PENALTIES: OLD ITEMS' SHRINK TOWARD 0, ITEMS NEW SINCE THE KUNARK LAUNCH GROW (2026-12-10)
+// ============================================================================
+// Owner, 2026-12-10: "the old stuff did shrink to 0, the new kunark stuff appears to do the opposite, but there is
+// no way from the item to tell this". The window carries no flag, and the era banner does not split them (the
+// tunic below is Kunark-bannered and old), so the split is NEW SINCE THE LAUNCH: an item stating a penalty that no
+// item in the last pre-launch items.json (522e695ed, 2026-12-07) did, under its name (main/itemLaunchClass.ts, a
+// baked list). Everything else shrinks, an unknown item included. Set on the block where it meets its item
+// (`withPenaltyRule`), on the gear row (`GearRow.penaltiesGrow`) and on the served knowledge (`ItemKnowledge`).
+//   SHRINK (`scalePrimary`'s last two rows): the wiki slider's rule (JOS-281 port, 2026-08-12; the row past -10 on
+//     2026-09-28), and on the straight line, `effectiveLevel`, not the merge curve. Windows: Stonemelder's Band
+//     (Classic) DEX/AGI -35 reads 0 at +10 (owner, 2026-09-28) and -14 at +6 with 8/64 (owner, 2026-12-10:
+//     round(35 x 6.125 / 10) = 21; the curve's 6.17 says -13), AC 18 -> 29.
+//     Fungus Covered Scale Tunic (Kunark banner, in the pre-launch data) +2 at 3/4, read after the Kunark patch
+//     (2026-12-08): DEX/AGI -10 -> -8.
+//   GROW (`penaltiesGrow`): the size takes the bonus rule and the sign is put back, `-scalePrimary(-base)`, so
+//     it rounds toward zero. The owner's window, 2026-12-10: Bracer of the Witless +1 at 1/2 (a Merge Preview;
+//     not in the pre-launch data), page Mana -45, INT/WIS/CHA -15, SV Fire -10: Mana -52 (45 + 7.13 floored),
+//     INT/WIS/CHA -17 (15 + 2.38), SV Fire -11 (10 + the tier), beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 ->
+//     13, SV Cold 10 -> 11, SV Void 1, Weight 3.5 -> 3.1, every bonus on the rules above. Rounding away from zero
+//     says -53 and -18; the straight line floored says -51 (and rounded, it reads AC 13 where the window reads 12).
+//   NOT SETTLED: a page the wiki had before the launch for an item EQL first dropped at the launch (Rod of
+//     Annihilation is first named in the owner's log on 2026-12-08) shrinks here. One such window settles it.
+//
+// ============================================================================
 // WEIGHT AT A WHOLE TIER IS EXACT (2026-10-28; was a replicated float artifact)
 // ============================================================================
 // In IEEE754 doubles `4.0 * (1 - 0.09 * 10)` is 0.40000000000000036, which ceils to 0.5. The
@@ -289,21 +313,41 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  *                          the window fix; the same at a whole tier)
  *   -10 <= base < 0      → min(0, base + full)   penalties SHRINK toward zero, never past it
  *   base < -10           → min(0, base + round(|base| * effective / 10))
+ *   base < 0, `penaltiesGrow` → -scalePrimary(-base): the bonus rule on the size, sign put back
  *
- * THE LAST ROW joined on 2026-09-28. The slider's source states it (`scalePrimarySpreadsheetStat`,
+ * THE SECOND-TO-LAST ROW joined on 2026-09-28. The slider's source states it (`scalePrimarySpreadsheetStat`,
  * "larger penalties improve by 10% per effective tier"), and the owner's reading agrees:
  * Stonemelder's Band, DEX -35 AGI -35, reads 0 on both at +10. Until then every penalty took the
- * row above it, which read that item -25.
+ * row above it, which read that item -25. THE LAST ROW joined on 2026-12-10, for items new since the Kunark
+ * launch (PENALTIES in the header).
  */
-export function scalePrimary(base: number, state: ItemUpgradeState): number {
+export function scalePrimary(base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
   const s = statsState(state)
   if (base === 0) return 0
+  if (base < 0 && penaltiesGrow) return -scalePrimary(-base, state)
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
   const plus11 = isPlus11(state)
   if (base <= 10) return base + (plus11 ? PLUS11_LEVEL : s.full)
   const level = plus11 ? PLUS11_LEVEL : mergeCurveLevel(s)
   return Math.floor(base + (base * level) / 10)
+}
+
+/** Whether a block states a penalty the primary rule scales: a negative AC, attribute, HP/Mana/End or save. */
+export function statesPenalty(block: ItemStatBlock): boolean {
+  if ((block.ac ?? 0) < 0) return true
+  return [...block.stats, ...block.saves].some((s) => upgradeStatClass(s.key) === 'primary' && /^\s*-\d/.test(s.value))
+}
+
+/**
+ * The block with its penalty rule: `grows` is the item's class (main/itemLaunchClass.ts `penaltiesGrowFor`, new since
+ * the Kunark launch). The same block (by identity) when nothing changes.
+ */
+export function withPenaltyRule(block: ItemStatBlock, grows: boolean): ItemStatBlock {
+  if (grows === (block.penaltiesGrow === true)) return block
+  if (grows) return { ...block, penaltiesGrow: true }
+  const { penaltiesGrow: _old, ...rest } = block
+  return rest
 }
 
 /** `log2(totalProgression)`: the tier at a whole tier (taken as is, so no float can move it), the merge curve between. */
@@ -472,12 +516,12 @@ function renderStatValue(source: string, scaled: number): string {
   return `${body}${suffix}`
 }
 
-function scaleStat(stat: ItemStat, state: ItemUpgradeState): ItemStat {
+function scaleStat(stat: ItemStat, state: ItemUpgradeState, penaltiesGrow: boolean): ItemStat {
   const cls = upgradeStatClass(stat.key)
   if (cls !== 'primary' && cls !== 'flat') return stat
   const base = statNumber(stat.value)
   if (base === undefined) return stat
-  const scaled = cls === 'primary' ? scalePrimary(base, state) : scaleFlat(base, state)
+  const scaled = cls === 'primary' ? scalePrimary(base, state, penaltiesGrow) : scaleFlat(base, state)
   return scaled === base ? stat : { key: stat.key, value: renderStatValue(stat.value, scaled) }
 }
 
@@ -533,14 +577,15 @@ function withWeaponAccuracy(block: ItemStatBlock, stats: ItemStat[], state: Item
 export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): ItemStatBlock {
   // Each rule takes the +11 apart itself (`isPlus11`, `statsState`), so the state goes in as it is.
   const s = normalizeUpgradeState(state)
-  const saves = block.saves.map((sv) => scaleStat(sv, s))
+  const grow = block.penaltiesGrow === true
+  const saves = block.saves.map((sv) => scaleStat(sv, s, grow))
   if (synthesizesVoidSave(block, s)) saves.push({ key: 'SV VOID', value: `+${String(syntheticVoidSave(s))}` })
 
   return {
     ...block,
-    stats: withWeaponAccuracy(block, block.stats.map((st) => scaleStat(st, s)), s),
+    stats: withWeaponAccuracy(block, block.stats.map((st) => scaleStat(st, s, grow)), s),
     saves,
-    ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s) }),
+    ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s, grow) }),
     ...(block.dmg === undefined ? {} : { dmg: scaleDamage(block.dmg, s) }),
     ...(block.backstab === undefined ? {} : { backstab: scaleBackstab(block.backstab, s) }),
     weight: scaleWeightText(block.weight, s),

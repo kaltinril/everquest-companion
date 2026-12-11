@@ -54,6 +54,7 @@ import { boughtIngredientKeys, marksOf, type ItemMarks } from '../shared/itemKno
 import { itemEra, type ItemEra, type ItemEraSource } from '../shared/itemEra'
 import { sourceItemKey } from '../shared/itemSources'
 import { committedSources } from './committedItemSources'
+import { penaltiesGrowFor } from './itemLaunchClass'
 
 export { normalizeItemName, parseItemWikitext }
 // The COMMITTED wiki item database — the PRIMARY source (see the design note above). A file
@@ -379,9 +380,20 @@ const knowledge = createKnowledgeCache<ItemKnowledge>({
 
 // ---- merge + public API -------------------------------------------------------
 
+/** The record with `penaltiesGrow` as the item's class says (itemLaunchClass.ts); a stale stamp from the cache goes. */
+function withLaunchClass(k: Omit<ItemKnowledge, 'cached'>): Omit<ItemKnowledge, 'cached'> {
+  const grows = penaltiesGrowFor(k.name, k.page, k.stats)
+  if (grows === (k.penaltiesGrow === true)) return k
+  if (grows) return { ...k, penaltiesGrow: true }
+  const { penaltiesGrow: _stale, ...rest } = k
+  return rest
+}
+
 /** Merge the LOCAL associations (posky + quest catalog) into a knowledge record; local
- *  wins on identity, so the wiki's `|relatedquests` links only ADD quests we didn't know. */
-function mergeLocal(raw: Omit<ItemKnowledge, 'cached'>, local: ItemQuestUse[] | null): Omit<ItemKnowledge, 'cached'> {
+ *  wins on identity, so the wiki's `|relatedquests` links only ADD quests we didn't know.
+ *  Every record served passes here, so the penalty rule's class is stamped here too (`withLaunchClass`). */
+function mergeLocal(record: Omit<ItemKnowledge, 'cached'>, local: ItemQuestUse[] | null): Omit<ItemKnowledge, 'cached'> {
+  const raw = withLaunchClass(record)
   // A wiki link to a page the catalog holds opens in the Quests tab (questCatalogUses.ts).
   catalogPages ??= new Set((questData.quests ?? []).map((q) => q.page))
   const base = raw.questUses.length === 0 ? raw : { ...raw, questUses: markCatalogUses(raw.questUses, catalogPages) }

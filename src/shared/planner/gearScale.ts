@@ -50,10 +50,10 @@ import { roleStatKeys, roleValue, type GearRole, type RoleContext } from './role
  * improves — see `scaleStatBlock`'s header), where `unchanged` is the default for everything phase
  * 0's reference leaves alone.
  */
-export function scaleGearStat(key: GearStatKey, base: number, state: ItemUpgradeState): number {
+export function scaleGearStat(key: GearStatKey, base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
   switch (upgradeStatClass(key)) {
     case 'primary':
-      return scalePrimary(base, state)
+      return scalePrimary(base, state, penaltiesGrow)
     case 'flat':
       return scaleFlat(base, state)
     case 'damage':
@@ -76,11 +76,13 @@ export function scaleGearStat(key: GearStatKey, base: number, state: ItemUpgrade
  *
  * `voidSynth` is the row's cached answer to "does an upgrade grant this item the synthetic
  * SV VOID line" (see `GearRow.voidSynth`). At tier 0 nothing is synthesized, matching phase 0.
+ * `penaltiesGrow` is the row's `GearRow.penaltiesGrow`, the same kind of cached answer.
  */
 export function scaleGearStats(
   stats: GearStats,
   state: ItemUpgradeState,
-  voidSynth = false
+  voidSynth = false,
+  penaltiesGrow = false
 ): GearStats {
   // Each rule takes a +11 apart itself (itemUpgrade.ts `isPlus11`): the settled stats move on, the rest read +10.
   const s = normalizeUpgradeState(state)
@@ -90,7 +92,7 @@ export function scaleGearStats(
   for (const key of GEAR_STAT_KEYS) {
     const base = stats[key]
     if (base === undefined) continue
-    out[key] = scaleGearStat(key, base, s)
+    out[key] = scaleGearStat(key, base, s, penaltiesGrow)
   }
   if (voidSynth && s.full > 0) out.SV_VOID = syntheticVoidSave(s)
   return out
@@ -98,7 +100,7 @@ export function scaleGearStats(
 
 /** The same row at `state` — the map the gear table runs on every slider move. */
 export function scaleGearRow(row: GearRow, state: ItemUpgradeState): GearRow {
-  return { ...row, stats: scaleGearStats(row.stats, state, row.voidSynth === true) }
+  return { ...row, stats: scaleGearStats(row.stats, state, row.voidSynth === true, row.penaltiesGrow === true) }
 }
 
 /**

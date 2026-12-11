@@ -36,6 +36,8 @@ import {
   type SheetItemView,
   type WornItemBlock
 } from '../../shared/characterSheet'
+import { withPenaltyRule } from '../../shared/itemUpgrade'
+import { penaltiesGrowFor } from '../itemLaunchClass'
 import { loadInventoryDump } from '../outputs'
 import { getActiveCharacter } from '../session'
 import { itemKey, type ItemDbEntry } from '../itemsDb'
@@ -66,7 +68,9 @@ function joinCell(cell: SheetCell): SheetCellView {
  */
 function wornOf(cell: SheetCellView): WornItemBlock {
   if (!cell.item) return {}
-  return { tier: cell.item.tier, block: itemIndex().get(itemKey(cell.item.baseName))?.stats }
+  const entry = itemIndex().get(itemKey(cell.item.baseName))
+  // The item's penalty rule rides on the block (itemUpgrade.ts PENALTIES: new since the launch): `sumGear` scales by it.
+  return { tier: cell.item.tier, block: entry?.stats && withPenaltyRule(entry.stats, penaltiesGrowFor(cell.item.baseName, entry.page, entry.stats)) }
 }
 
 export function registerCharacterSheetIpc(): void {
