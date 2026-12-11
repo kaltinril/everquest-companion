@@ -272,7 +272,7 @@ function SpellRow({
             <TagChip
               variant="outlined"
               color="primary"
-              label={rank.suffixed ? rank.name : 'recent'}
+              label={rank.name.toLowerCase() !== entry.name.toLowerCase() ? rank.name : 'recent'}
             />
           </Tooltip>
         )}
