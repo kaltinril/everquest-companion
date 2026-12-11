@@ -115,7 +115,7 @@ export const ESTIMATE_RE = /\b(?:bear in mind|roughly)\b/i
  * its links under an "if" stays one (`If you hand his [[Barbarian Head]] to Jras Solsier, ...`); only
  * an estimate (`ESTIMATE_RE`) is dropped there.
  */
-export const TIP_RE = /\b(?:if|bear in mind|roughly)\b/i
+export const TIP_RE = new RegExp(String.raw`\bif\b|${ESTIMATE_RE.source}`, 'i')
 
 /** Every `[[Target]]` / `[[Target|Label]]` TARGET in `text` (namespaced links skipped). */
 export function linkTargets(text: string): string[] {

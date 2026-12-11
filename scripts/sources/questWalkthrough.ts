@@ -157,17 +157,17 @@ function opensWithAct(sentence: string): boolean {
 const NOT_PROSE_RE = /^[\s:;*']*(?:You\s+(?:say|receive|recieve)\b|[{|!=])/i
 
 /**
- * The sentences of a line that are instructions read one by one, `act` where the reader takes it as
- * an act (audit B4): an italic line's every sentence, like a bold one's; a prose line's sentences
- * that open with an act verb. A tip ("if", "bear in mind", "roughly") is none. Undefined for a bold
- * or numbered line (read whole) and a line that holds no instruction.
+ * The sentences of a prose or italic line, one by one, `act` where one opens with an act verb (audit
+ * B4); an italic line's too: `''[[Ornate Velium Pendant]] may also get you to dubious''` is no "Obtain".
+ * A tip ("if", "bear in mind", "roughly") is none. Undefined for a bold or numbered line (read whole)
+ * and a line that holds no instruction.
  */
 function proseSentences(line: string): { text: string; act: boolean }[] | undefined {
   if (boldLine(line) !== undefined || NUMBERED_RE.test(line) || NOT_PROSE_RE.test(line)) return undefined
   const italic = italicLine(line)
   return normalizeLine((italic ?? line).replace(/^[\s:;*#']+/, ''))
     .split(SENTENCE_RE)
-    .map((text) => ({ text, act: !TIP_RE.test(text) && (italic !== undefined || opensWithAct(stripMarkup(text))) }))
+    .map((text) => ({ text, act: !TIP_RE.test(text) && opensWithAct(stripMarkup(text)) }))
 }
 
 /** Where a sentence turns to a second act, a hand-in: `..., then return to [[Oggok]] and give it to [[Clurg]]`. */
@@ -200,8 +200,41 @@ function readProse(w: Walk, line: string): void {
   sentences.forEach(({ text, act }, i) => {
     const gave = !ESTIMATE_RE.test(text) && text.includes('[[') && proseGive(w, text)
     if (act) readAct(w, text, { first: i === 0, near, gave, line })
-    near = npcNamedIn(w, text) ?? near
+    const named = referentIn(w, text)
+    if (named.mentioned) near = named.safe
   })
+}
+
+/** A clause that tells of a death or a spawn: the NPC it names is not who a later "him" means (`he spawns once [[Thunder Spirit Princess]] dies`). */
+const DEATH_RE = /\b(?:dies|died|dead|spawns?|spawned|despawns|respawns|killed|slain|defeated)\b/i
+const CLAUSE_CUT_RE = /[,;:()]|\b(?:once|after|when|until|before|while)\b/i
+const CLAUSE_CUTS_RE = new RegExp(CLAUSE_CUT_RE.source, 'gi')
+const LINK_AT_RE = /\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g
+
+/**
+ * Who a later "him" or "her" on the line may mean: the last NPC a sentence links, unless that link is an
+ * aside in brackets (`([[Key Master]]/Thunder Spirits Island)`, `(to island 1.5, [[Noble Dojorn]] Island)`)
+ * or in a clause of a death or a spawn. A sentence that names an NPC only so leaves no safe referent:
+ * the hand-in to "him" after it is dropped, not guessed.
+ */
+function referentIn(w: Walk, sentence: string): { mentioned: boolean; safe?: string } {
+  const names = w.seeds.names
+  const text = normalizeLine(sentence)
+  let mentioned = false
+  let safe: string | undefined
+  for (const m of text.matchAll(LINK_AT_RE)) {
+    const target = m[1].trim()
+    if (!names.isNpc(target) || names.isItem(target) || names.isZone(target)) continue
+    mentioned = true
+    const before = text.slice(0, m.index)
+    const inBrackets = (before.match(/\(/g) ?? []).length > (before.match(/\)/g) ?? []).length
+    const start = [...before.matchAll(CLAUSE_CUTS_RE)].at(-1)?.index ?? 0
+    const after = text.slice(m.index + m[0].length)
+    const end = after.search(CLAUSE_CUT_RE)
+    const clause = before.slice(start) + m[0] + (end < 0 ? after : after.slice(0, end))
+    safe = inBrackets || DEATH_RE.test(clause) ? undefined : target
+  }
+  return { mentioned, safe }
 }
 
 interface ActAt {
@@ -250,8 +283,16 @@ function namesItsThings(w: Walk, sentence: string, d: StepDraft, line: string): 
     const before = at < 0 ? undefined : /([A-Za-z`']+)\s+$/.exec(plain.slice(0, at))?.[1]
     return at >= 0 && (before === undefined || !names.isItem(`${before} ${item}`))
   }
-  return [...(d.gives ?? []), ...(d.needs ?? [])].every((n) => linked.has(titleKey(n.item)) || spelled(n.item))
+  const things = [...(d.gives ?? []), ...(d.needs ?? [])]
+  // `Hand in one of Spell: Talisman of Jasinth, ..., or Spell: Cannibalize III`: any one, not all of them.
+  // What comes back may be one of several (`Hand Sir Morgan 5 gold pieces to randomly receive one of the rewards`).
+  const handed = plain.split(YIELD_TURN_RE)[0]
+  if (ONE_OF_RE.test(handed) || (things.length > 1 && /\bor\b/i.test(handed))) return false
+  return things.every((n) => linked.has(titleKey(n.item)) || spelled(n.item))
 }
+
+const ONE_OF_RE = /\bone of\b/i
+const YIELD_TURN_RE = /\b(?:to\s+(?:\w+\s+)?(?:receive|get)|receives?|for)\b/i
 
 /**
  * A sentence of the walkthrough's prose that is a whole hand-in by itself: `Go back to [[The Kerran

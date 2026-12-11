@@ -16,9 +16,16 @@ import { statedHandIns, stepsFromWalkthrough } from '../scripts/sources/questWal
 import type { QuestStep } from '../src/shared/quests/types'
 
 const NAMES = buildQuestNames({
-  itemTitles: ['bracers of erollisi', 'ogre head', 'brandy', 'human head', 'star ruby', 'flaming pungla'],
+  itemTitles: [
+    'bracers of erollisi', 'ogre head', 'brandy', 'human head', 'star ruby', 'flaming pungla', 'miniature sword', 'key of swords',
+    "lost rabbit's foot", 'key of the misplaced', 'ornate velium pendant', 'ball of golem clay', 'spell: talisman of jasinth',
+    'spell: spirit of scale', 'spell: cripple', 'spell: cannibalize iii', 'pearl of odus', 'wooden shards', 'aviak chick talon'
+  ],
   items: {},
-  mobs: ['Captain Surestout', 'Styria Fearnon', 'Pungla', 'Clurg (NPC)', 'Captain Rohand', 'Beggar Wyllin', 'Vira'].map((page) => ({
+  mobs: [
+    'Captain Surestout', 'Styria Fearnon', 'Pungla', 'Clurg (NPC)', 'Captain Rohand', 'Beggar Wyllin', 'Vira', 'Key Master',
+    'Thunder Spirit Princess', 'Noble Dojorn', 'Savarixsa Zexus', 'Saxarivza Zaxun', 'Bukuku Wolffeetz', 'Bumle Reminjar', 'Rodgar the Tall'
+  ].map((page) => ({
     page,
     name: page,
     zones: page === 'Clurg (NPC)' ? ['Oggok'] : [],
@@ -84,6 +91,41 @@ test('say and receive lines, and a sentence that only tells, are no steps', () =
 
 test('a prose hand-in sentence counts toward the hand-ins the page states', () => {
   assert.equal(statedHandIns('Kill Pungla, loot the [[Ogre Head]], then return to [[Oggok]] and give it to [[Clurg (NPC)|Clurg]]:'), 1)
+})
+
+// ---- the review's findings (2026-12-11), each on the cached page's own line --------------------------
+
+test('Plane of Sky Keys: "him" after a spawn-once-X-dies clause or a bracketed aside is nobody: no hand-in is guessed', () => {
+  const line =
+    "On the first island ([[Key Master]]/Thunder Spirits Island), he spawns once [[Thunder Spirit Princess]] dies. Hand him one [[Miniature Sword]] to get the [[Key of Swords]] (to island 1.5, [[Noble Dojorn]] Island, which is a one-way trip). Hand him one [[Lost Rabbit's Foot]] to get the [[Key of the Misplaced]] (to island 2, Azarack Island)."
+  assert.deepEqual(shown(stepsFromWalkthrough(line, { names: NAMES, npcs: [] })), [])
+})
+
+test('Innoruuk Recommendation: an italic sentence that opens with an item is no act', () => {
+  const line =
+    "''For the version from Grobb - The required faction to start this quest is dubious. A [[Ball of Golem Clay]] can be used to boost your faction from threatening to amiably if needed. [[Ornate Velium Pendant]] may also get you to dubious. Once you are dubious, the recommendation will be accepted.''"
+  assert.deepEqual(shown(stepsFromWalkthrough(line, { names: NAMES, npcs: ['Savarixsa Zexus', 'Saxarivza Zaxun'] })), [])
+})
+
+test('Shaman Spells (Evil): "hand in one of A, B, C, or D" is no hand-in of all four', () => {
+  const page = [
+    ": Bukuku Wolffeetz says, 'Bring me the writings.'",
+    'Hand in one of Spell: Talisman of Jasinth, Spell: Spirit of Scale, Spell: Cripple, or Spell: Cannibalize III.'
+  ].join('\n')
+  assert.deepEqual(stepsFromWalkthrough(page, { names: NAMES, npcs: ['Bukuku Wolffeetz'] }), [])
+  const morgan = ": Bukuku Wolffeetz says 'Donate gold.'\nHand Bukuku Wolffeetz '''5 gold pieces''' to randomly receive one of the rewards:"
+  assert.deepEqual(shown(stepsFromWalkthrough(morgan, { names: NAMES, npcs: ['Bukuku Wolffeetz'] })), ['Give 5 gold to Bukuku Wolffeetz'])
+  const speech = ": Bukuku Wolffeetz says, 'Return one of these and I'll spare one of the four extra writings: Spirit of Scale or Cripple.'"
+  assert.deepEqual(speechHandIns(speech, ['Spell: Spirit of Scale', 'Spell: Cripple']), [])
+})
+
+test("an italic line's ask stops where it turns to a reward or an earlier quest (Peacekeeper Staff, Aviak Talons)", () => {
+  const peacekeeper =
+    "''(This step can be used to raise a few factions. It can be done at Apprehensive, possibly lower. You can fill your bags with Pearl of Odus and turn them all in, 4 at a time, for the stackable, not lore, Wooden Shards and return to Erudin with multiple shards)''"
+  assert.deepEqual(speechHandIns(peacekeeper, ['Pearl of Odus', 'Wooden Shards']), [])
+  const aviak =
+    "''This is a continuation of the [[Aviak Chicks]] quest which [[Bumle Reminjar]], located at 1382, 132, 39 in the dining hall of the Paladin guild, will offer at Kindly faction following the turn in of the [[Aviak Chick Talon]]s.''"
+  assert.deepEqual(speechHandIns(aviak, ['Aviak Chick Talon']), [])
 })
 
 // ---- the cached pages themselves ----------------------------------------------------------------

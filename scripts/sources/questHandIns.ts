@@ -30,6 +30,16 @@ const ASK_RE = /\b(?:bring|return|fetch|get\w*|give|hand|find|collect|retrieve|n
 const TO_PLAYER_RE = /\bI\s+(?:will|shall)\s+(?:hand|give|grant|reward)\s+you\b[^,;.]*?(?=,|;|\.|\b(?:if|when|once)\b|$)/gi
 const HAND_OVER_RE = /\b(?:hand(?:ing)?|giv(?:e|ing)|turn(?:ing)?[- ]in|bring(?:ing)?|return(?:ing)?|deliver(?:ing)?)\b/i
 
+/** `Return one of these ...`: any one of several things, none of them a hand-in by itself. */
+const ONE_OF_RE = /\bone of\b/i
+/**
+ * Where an italic line's sentence turns from what to hand over to an aside: what comes back (`for the
+ * stackable, not lore, Wooden Shards`, `receive`, `reward`) or an earlier quest (`following the turn in of
+ * the [[Aviak Chick Talon]]s`). An italic line is as often a tip as an instruction (`handing [[Captain
+ * Rohand]] roughly 20 [[Brandy]]`): its tips are no ask either.
+ */
+const ITALIC_ASIDE_RE = /\b(?:for the|following|receives?|rewards?)\b/i
+
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /** An item's name as an NPC would say it: any case, a plural `s`, an article dropped. */
@@ -44,10 +54,9 @@ function askingSentences(wikitext: string): string[] {
   for (const line of wikitext.replace(/\r\n/g, '\n').split('\n')) {
     const said = SPEAKER_RE.exec(stripMarkup(line))
     const set = setApartLine(line)
-    // an italic line is as often a tip as an instruction: its advice is no ask (`handing [[Captain Rohand]] roughly 20 [[Brandy]]`)
-    const tip = (s: string): boolean => boldLine(line) === undefined && TIP_RE.test(s)
-    if (said) out.push(...said[1].split(/(?<=[.!?])\s+/).map((s) => s.replace(TO_PLAYER_RE, ' ')).filter((s) => ASK_RE.test(s)))
-    else if (set !== undefined) out.push(...stripMarkup(set).split(/(?<=[.!?])\s+/).filter((s) => HAND_OVER_RE.test(s) && !tip(s)))
+    const italic = boldLine(line) === undefined
+    if (said) out.push(...said[1].split(/(?<=[.!?])\s+/).map((s) => s.replace(TO_PLAYER_RE, ' ')).filter((s) => ASK_RE.test(s) && !ONE_OF_RE.test(s)))
+    else if (set !== undefined) out.push(...stripMarkup(set).split(/(?<=[.!?])\s+/).map((s) => (italic ? s.split(ITALIC_ASIDE_RE)[0] : s)).filter((s) => HAND_OVER_RE.test(s) && !(italic && TIP_RE.test(s))))
   }
   return out
 }

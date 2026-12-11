@@ -66,7 +66,6 @@ function isBare(line: Line, body: string): boolean {
   return !known(names, link.target) && BARE_TAIL_RE.test(body.slice(m[0].length))
 }
 
-
 function verbOf(line: Line, body: string): { verb: Verb; rest: string } {
   for (const [pattern, verb] of VERBS) {
     const m = pattern.exec(body)
