@@ -56,9 +56,18 @@ test('THE MERGE: AN EXACT CELL REPLACES THE OCR WORDS UNDER IT; THE REST OF THE 
   const lines = [ocrLine([['PB', 20, 12], ['Weight', 40, 40], ['20', 90, 14]])]
   const got = mergeFont(lines, fontRead([cell('Weight:', 40, 42), cell('2.0', 90, 16)]), counts)
   assert.equal(got[0].text, 'PB Weight: 2.0')
-  // OCR's box and lead are kept: the icon is placed from them.
+  // OCR's box is kept, and its lead while that word stays: the icon is placed from them.
   assert.deepEqual(got[0].box, lines[0].box)
   assert.deepEqual(got[0].lead, lines[0].lead)
+})
+
+test('THE MERGE: A CLASS ROW OCR READ AS JUNK OFF THE ICON TAKES ITS LEAD FROM THE FONT’S `Class:` CELL (BROKEN ARROW, 2026-12-10)', () => {
+  // OCR read the diagonal arrow and `Class: ALL` as one junk word `Ne` 45 px tall from the name row down,
+  // and `I.`; the font read the row. The lead stayed on `Ne`, so the icon box was placed over the title bar.
+  const junk: OcrLine = { ...ocrLine([['Ne', 27, 107], ['I.', 140, 6]], 61, 45), box: box(27, 61, 294, 47) }
+  const [got] = mergeFont([junk], fontRead([cell('Class: ALL', 74, 60, { y: 91, h: 9 })]), counts)
+  assert.equal(got.text, 'Class: ALL I.')
+  assert.deepEqual(got.lead, box(74, 91, 60, 9))
 })
 
 test('THE MERGE: A CELL THAT IS NOT EXACT, OR ART WITH NO LETTER, CHANGES NOTHING', () => {

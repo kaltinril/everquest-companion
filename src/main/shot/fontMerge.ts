@@ -9,7 +9,7 @@
 
 import type { FontCell, FontRead } from './fontReader'
 import { resolveIl } from './fontWords'
-import type { OcrLine, OcrWord } from './ocr'
+import { labelBox, type OcrLine, type OcrWord } from './ocr'
 import type { Box } from './pixels'
 
 /**
@@ -74,12 +74,21 @@ function lineBeside(lines: readonly OcrLine[], c: Box): number {
   return best
 }
 
-/** An OCR line's text with its exact cells in place of the words under them. */
+/**
+ * An OCR line's text with its exact cells in place of the words under them. Its `lead` stays OCR's,
+ * unless OCR read no `Class` or `Race` word there and the font did: then the font's cell leads (owner,
+ * 2026-12-10: Broken Arrow). OCR read the window's diagonal arrow as one junk word over `Class: ALL`
+ * (`Ne I.`); the font read the row, but the line kept the junk word as its lead, so the icon box was
+ * placed from the arrow and fell on the title bar (pants and shields offered, no arrow). OCR's own
+ * label word is kept where it has one: at 1.5x the font's cell box sits a few pixels off the word's
+ * (Malkil's Windstriker, whose bow then fell out of the top two).
+ */
 function replaced(line: OcrLine, cells: readonly OcrWord[]): OcrLine {
   if (line.words === undefined) return line
   const kept = line.words.filter((w) => !cells.some((c) => overlap(w.box.x, w.box.x + w.box.w, c.box.x, c.box.x + c.box.w) > COVERED * w.box.w))
   const words = [...kept, ...cells].sort((a, b) => a.box.x - b.box.x)
-  return { ...line, text: words.map((w) => w.text).join(' '), words }
+  const lead = labelBox(line.words) === undefined ? (labelBox(words) ?? line.lead) : line.lead
+  return { ...line, text: words.map((w) => w.text).join(' '), words, lead }
 }
 
 /**

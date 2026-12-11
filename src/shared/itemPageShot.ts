@@ -13,6 +13,12 @@ export function wikiCoin(copper: number): string {
   return parts.length > 0 ? parts.join(' ') : '0c'
 }
 
+/** The game's words for a zero Value line, and the pages' (61 cached item pages write it, 5 write `0`; 2026-12-10). */
+export const NO_VALUE = 'absolutely nothing'
+
+/** `merchant_value` as the pages write it: a price, or `absolutely nothing` for zero (Broken Arrow, 2026-12-10). */
+export const merchantValueText = (copper: number): string => (Math.round(copper) <= 0 ? NO_VALUE : wikiCoin(copper))
+
 /**
  * The statsblock's empty lines to type into, when no screenshot has been taken of the item's window
  * (owner, 2026-10-20: "items need the WT stat so i can fill it in", "use the template data"). Read from
@@ -57,7 +63,7 @@ export function shotFields(shot: ItemPageShot, merchantValue: number | undefined
   // Always written, empty when the icon is not known: a page without the line draws the template's raw
   // `[[File:item_{{{lucy_img_ID}}}.png]]` (owner, 2026-11-17; 11,754 of 11,756 item pages carry it, 23 empty).
   fields.push(['lucy_img_ID', shot.iconId === undefined ? '' : String(shot.iconId)])
-  if (value !== undefined) fields.push(['merchant_value', wikiCoin(value)])
+  if (value !== undefined) fields.push(['merchant_value', merchantValueText(value)])
   // The wiki's own marker for lore not yet transcribed (466 pages), so the page is listed with them.
   if (shot.lore) fields.push(['notes', `{{Item Lore|${shot.lore}}}`])
   else if (shot.loreTab === true) fields.push(['notes', '{{Item Lore Missing}}'])
