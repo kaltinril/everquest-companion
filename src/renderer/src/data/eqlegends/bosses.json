@@ -400,6 +400,24 @@
         ],
         "source": "owner log, voidling con + /loc 2026-12-10 20:58:32"
       }
+    },
+    {
+      "name": "Queen Velazul Di`Zok",
+      "category": "Chardok",
+      "match": [
+        "Queen Velazul Di`Zok"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Overking Bathezid",
+      "category": "Chardok",
+      "match": [
+        "Overking Bathezid"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
     }
   ]
 }
