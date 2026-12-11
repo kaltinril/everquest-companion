@@ -53,7 +53,7 @@ export interface ZoneLootDrop {
 }
 
 export interface ZoneLootMob {
-  /** `mobKey(name)`: article and case folded. The hidden and pinned lists, and the event match. */
+  /** `mobKey(name)`: article, case and quotes folded. The hidden and pinned lists, and the event match. */
   key: string
   name: string
   /** Other keys a log line may name it by (the catalog's other names). */
@@ -144,11 +144,16 @@ export const DEFAULT_ZONE_LOOT_CONFIG: ZoneLootConfig = {
   levelAsc: false
 }
 
-/** A list of mob keys, made safe: strings only, each once, at most 500. */
+/** A list of mob keys, made safe: strings only, quotes folded as `mobKey` folds them (a list saved before the fold
+ *  holds `innoruuk`s chosen`), each once, at most 500. */
 function keyList(raw: unknown): string[] {
   if (!Array.isArray(raw)) return []
   const out: string[] = []
-  for (const v of raw) if (typeof v === 'string' && v !== '' && v.length <= 128 && !out.includes(v)) out.push(v)
+  for (const v of raw) {
+    if (typeof v !== 'string' || v === '' || v.length > 128) continue
+    const k = v.replace(/[`’´]/g, "'")
+    if (!out.includes(k)) out.push(k)
+  }
   return out.slice(0, 500)
 }
 

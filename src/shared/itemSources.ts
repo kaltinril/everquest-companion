@@ -25,6 +25,7 @@ import type { ItemDropSource } from './types'
 import type { MobEntry } from './mobTypes'
 import { itemBaseName } from './itemStats'
 import { mobOutOfEra } from './mobEra'
+import { mobKey } from './mobKey'
 
 /** One place an item is known to come from. Exactly what the mob page stated, nothing more. */
 export interface ItemSource {
@@ -92,9 +93,10 @@ export function buildSourceIndex(mobs: readonly MobEntry[]): Map<string, ItemSou
   return index
 }
 
-/** A mob name as the two witnesses are matched: case folded, a leading article dropped (an item page names
- *  `burnt scalebone`, the mob's page is `A burnt scalebone`). */
-const mobId = (name: string): string => name.trim().toLowerCase().replace(/^(?:a|an|the) /, '')
+/** A mob name as the two witnesses are matched: the shared `mobKey` (case and quotes folded: the catalog writes
+ *  `a Di`zok Underling`, Shard of Darkness's page `a Di'zok Underling`), then a leading article dropped (an item page
+ *  names `burnt scalebone`, the mob's page is `A burnt scalebone`). Not the planner's `mobKey`: itemSupply imports this file. */
+const mobId = (name: string): string => mobKey(name).replace(/^(?:a|an|the) /, '')
 
 /**
  * BOTH WITNESSES TO "WHO DROPS THIS", AS ONE LIST.

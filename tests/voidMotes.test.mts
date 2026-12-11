@@ -5,9 +5,11 @@
 // The owner's own examples are tests by name (plans/DONE/2026-11-19-void-mote-ranking.md).
 
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { buildSourceIndex, sourceItemKey } from '../src/shared/itemSources'
 import type { MobEntry } from '../src/shared/mobTypes'
+import type { BossData } from '../src/shared/types'
 import type { GearRow } from '../src/shared/planner/gear'
 import type { PlannerInventoryHost } from '../src/shared/planner/inventorySlots'
 import { SUPPLY, itemSupply, mobKey, raidFactsOf, type ItemSupply } from '../src/shared/planner/itemSupply'
@@ -154,6 +156,14 @@ test('raidFactsOf and mobKey: match names and a page suffix fold, and only a zon
   assert.ok(raid.mobs.has('thunder spirit princess'), 'the leading article is folded')
   assert.deepEqual([...raid.zones], ['plane of sky'], 'the island suffix is cut; a dragon lair is not a raid zone')
   assert.equal(mobKey('Cazic Thule (God)'), 'cazic thule', 'the item page writes the god with a suffix the roster lacks')
+})
+
+test('raidFactsOf on the committed roster: the three planes are the raid zones, and nothing else', () => {
+  // The Kunark rows file category == zone (Lake of Ill Omen, Chardok, Karnor's Castle); none of those is a whole raid zone.
+  const roster = JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends/bosses.json', import.meta.url), 'utf8')) as BossData
+  const zones = raidFactsOf(roster.targets).zones
+  assert.deepEqual([...zones].sort(), ['plane of fear', 'plane of hate', 'plane of sky'])
+  for (const open of ['lake of ill omen', 'chardok', "karnor's castle"]) assert.equal(zones.has(open), false, `${open} is not a raid zone`)
 })
 
 test('itemSupply: a raid target is its full-loot weekly kill, its chance its loot list, and it is marked hard', () => {
