@@ -51,6 +51,8 @@ import {
   type TailMark
 } from '@shared/quests/questLootWarn'
 import { useModule } from '../../lib/useModule'
+import { useAliasAware } from '../../lib/activeAliases'
+import { primaryName } from '@shared/characterAliases'
 import { currentDefs, fireAppSignal } from '../alerts/player'
 import { factionRowsNow } from '../factions/useFactionRows'
 import { useHeldProgress } from '../posky/progressStore'
@@ -97,8 +99,9 @@ function warn(ev: QuestItemEvent, needs: Needs): void {
 
 /** Keep `who` on the log's character, and empty the list when it changes. */
 function useLogCharacter(): void {
-  const c = useModule<CharacterSnap>('character')?.character
-  const key = c === null || c === undefined ? undefined : `${c.name}|${c.server}`
+  // The alias group's primary: playing an alias of the same character is no character switch.
+  const c = useAliasAware(useModule<CharacterSnap>('character')?.character)
+  const key = c === null ? undefined : `${primaryName(c)}|${c.server}`
   useEffect(() => {
     who = key
     if (key !== undefined) resetQuestItemLogFor(key)

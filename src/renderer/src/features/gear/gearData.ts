@@ -35,6 +35,8 @@ import { useComboSnap } from '../profiles/ClassComboData'
 import { type Kept, kept } from '../../lib/kept'
 import { characterEpoch, heldNow, holdFor, type Held } from '../../lib/characterEpoch'
 import { useModule } from '../../lib/useModule'
+import { useAliasAware } from '../../lib/activeAliases'
+import { primaryName, savedName } from '@shared/characterAliases'
 import type { CharacterSnap } from '@shared/characterTypes'
 // JOS-338: the caller `features/planner/plannerInventory.ts` has been asking for since JOS-326 —
 // see `useGearCompare` for why this channel and not the ownership payload beside it.
@@ -567,11 +569,15 @@ export function useFollowingClasses(
   // THE EXALTATIONS KEY CARRIES A MIGRATION (2026-11-27): until its first write, the browse's old
   // machine-wide pin reads as the `'*'` fallback, so it applies to every character until each one
   // picks its own (`legacyBrowseClassPins`).
-  const me = useModule<CharacterSnap>('character')?.character?.name ?? '*'
+  //
+  // KEYED BY THE ALIAS GROUP'S PRIMARY (Rulers of Kunark aliases, BRANCH_NOTES "Character aliases"): an
+  // alias is the same character. A pin an alias saved under its own name still reads (`savedName`).
+  const who = useAliasAware(useModule<CharacterSnap>('character')?.character ?? null)
+  const me = who === null ? '*' : primaryName(who)
   const [pins, setPins] = useRemembered<GearClassPins | null>(key, (raw) =>
     readClassPins(key, raw, readLegacyBrowsePin)
   )
-  const pinned = pins === null ? null : (pins[me] ?? pins['*'] ?? null)
+  const pinned = pins === null ? null : (pins[who === null ? '*' : savedName(pins, who)] ?? pins['*'] ?? null)
 
   const set = useCallback(
     (next: ClassAbbr[]) => {

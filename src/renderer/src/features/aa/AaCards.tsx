@@ -61,7 +61,7 @@ export interface PointsCardProps {
   /** The detected combo's board, whatever combo is planned. */
   ownBoard: AaBoardRow[]
   planning: boolean
-  /** Whose switch the warning line shows. */
+  /** Whose switch the warning line shows: the name it is kept under, the alias group's primary. */
   character: string | null
 }
 

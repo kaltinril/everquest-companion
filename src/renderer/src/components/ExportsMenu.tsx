@@ -92,7 +92,9 @@ const NO_CHARACTER_TIP = 'Waits for your log to name the character.'
 
 /** The player's per-character switch for the button's dot (shared/outputs/exportsSummary.ts `exportsDotKey`). */
 function useExportsDot(): { on: boolean; setOn: (on: boolean) => void; canSet: boolean } {
-  const character = useModule<CharacterSnap>('character')?.character?.name ?? null
+  // Kept under the alias group's primary: the alias and the original name share one switch.
+  const who = useAliasAware(useModule<CharacterSnap>('character')?.character ?? null)
+  const character = who === null ? null : primaryName(who)
   const [stored, store] = useBoolPref(exportsDotKey(character ?? ''), true)
   const setOn = useCallback(
     (v: boolean) => {

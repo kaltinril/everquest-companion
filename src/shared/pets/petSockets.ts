@@ -80,6 +80,9 @@ function sanitizeEntry(raw: unknown): PetSocketEntry | null {
 
 const isTook = (t: unknown): t is TookCopy => typeof t === 'object' && t !== null && typeof (t as TookCopy).location === 'string' && typeof (t as TookCopy).item === 'string'
 
+/** Where one character's socket record is kept (renderer localStorage): `eq.pets.sockets.<server>.<name>`, the name the primary's (characterAliases `aliasKeys`). */
+export const petSocketsKey = (server: string, name: string): string => `eq.pets.sockets.${server}.${name}`
+
 /** A stored record, or null when it is missing or not one. */
 export function sanitizePetSockets(raw: unknown): PetSocketRecord | null {
   if (raw === null || typeof raw !== 'object') return null
