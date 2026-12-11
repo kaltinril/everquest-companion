@@ -263,6 +263,11 @@ class AfterScan {
     else (this.heading ? this.pending : this.prevWarn).push(...ws)
   }
 
+  /** A kill or loot instruction after the hand-in ends its reach (`ended`). */
+  endOnKillLoot(prose: string | undefined): void {
+    if (this.gave !== undefined && prose !== undefined && KILL_LOOT_RE.test(prose)) this.ended = true
+  }
+
   onLine(line: string): void {
     const prose = proseOf(line)
     const warns = prose === undefined ? [] : warningsOf(prose)
@@ -272,7 +277,7 @@ class AfterScan {
       return
     }
     this.onWarns(warns, prose ?? '')
-    if (this.gave !== undefined && prose !== undefined && warns.length === 0 && KILL_LOOT_RE.test(prose)) this.ended = true
+    if (warns.length === 0) this.endOnKillLoot(prose)
     if (this.gave === undefined || warns.length > 0) return
     const bold = boldOf(line)
     this.lead.push(...bold)

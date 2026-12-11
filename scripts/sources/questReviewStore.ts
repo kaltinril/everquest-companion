@@ -147,6 +147,16 @@ class Ids {
 }
 
 /**
+ * A reading step's text: the paired rule step's (text-only differences do not count), except that a step the reading
+ * words as another way ("Or give the Field Supplies to ...") keeps those words: the graph reads them (questStepTree.ts:
+ * an alternative is no chain). The id stays the rule step's either way.
+ */
+function pairedText(read: string, rule: string | undefined): string {
+  if (rule === undefined) return read
+  return questWordedOtherWay(read) && !questWordedOtherWay(rule) ? read : rule
+}
+
+/**
  * A reading's steps as `QuestStep`s. A step the comparison paired with a rule step keeps that
  * step's id, text and part (text-only differences do not count), so a player's ticks survive;
  * a new step gets the rules' own id of its part and text. A stored override's own step (it has an
@@ -161,9 +171,7 @@ export function toOverrideSteps(read: readonly ReaderStep[], rules: readonly Que
     const r = own || j === undefined ? undefined : rules[j]
     const { part: _p, text: _t, ...facts } = s
     const part = r ? r.part : s.part
-    // a step the reading words as another way ("Or give the Field Supplies to ...") keeps those words: the graph reads
-    // them (questStepTree.ts: an alternative is no chain); the id stays the rule step's
-    const text = r && !(questWordedOtherWay(s.text) && !questWordedOtherWay(r.text)) ? r.text : s.text
+    const text = pairedText(s.text, r?.text)
     const step: QuestStep = { ...facts, id: ids.next(part, text, own?.id ?? r?.id), order: i, text }
     if (part !== undefined) step.part = part
     // a reading has no container field: the rule step's stays (Warrior Epic, review 2026-12-10, e772890f6: the judged
