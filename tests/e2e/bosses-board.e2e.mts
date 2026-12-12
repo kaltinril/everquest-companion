@@ -8,8 +8,9 @@
  *      boss is hovered. Resting the pointer on a row shows THAT boss (no circle-i any more, owner
  *      2026-12-12); the panel's pin keeps it while another row is hovered; the close and Escape go back
  *      to the summary; focusing a row shows it.
- *   2. Tile's Large density draws the pre-redesign card, and List (which has no Large) shows the stored
- *      Large as Comfortable; the choice survives the restart below.
+ *   2. The four sizes (Compact, Medium, Comfortable, Large; owner 2026-12-12) in BOTH views: each draws
+ *      every entry at that size, each is bigger than the one before, hovering still fills the panel, and
+ *      the choice is one stored word that survives the restart below.
  *   3. A note typed in the notepad's popover is saved (the icon fills) and SURVIVES A RESTART: two
  *      launches, one userData dir, through a real process exit. The note is per install (settings
  *      store), so it is the same one the second launch reads.
@@ -29,7 +30,7 @@ const LIST = '[data-testid="boss-layout-list"]'
 const ROW = '[data-testid="boss-row"]'
 const TILE = '[data-testid="boss-layout-tile"]'
 const CARD = '[data-testid="boss-card"]'
-const LARGE = '[data-testid="boss-density-large"]'
+const SIZES = ['compact', 'medium', 'comfortable', 'large'] as const
 const DENSITY_ON = '[data-testid="boss-density"] .Mui-selected'
 const PANEL = '[data-testid="boss-detail-panel"]'
 const DETAIL = '[data-testid="boss-detail"]'
@@ -105,17 +106,40 @@ async function stepPanel(page: Page): Promise<void> {
   await settleGone(page, DETAIL, { timeoutMs: 8_000 })
 }
 
-async function stepLarge(page: Page): Promise<void> {
-  await page.click(TILE, { timeout: 15_000 })
-  await page.click(LARGE, { timeout: 15_000 })
-  const large = await settle(() => countOf(page, `${CARD}[data-density="large"]`), (n) => n > 0, { timeoutMs: 15_000 })
-  check('TILE LARGE draws the pre-redesign cards', large > 0, `${String(large)} cards`)
-  check('…the panel still on the right', (await countOf(page, PANEL)) === 1)
-  check('Large is stored in the density key', (await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) === 'large')
-  await page.click(LIST, { timeout: 15_000 })
-  await settle(() => countOf(page, ROW), (n) => n > 0, { timeoutMs: 15_000 })
-  check('List has no Large; it draws the stored Large as Comfortable', (await countOf(page, LARGE)) === 0 && (await page.textContent(DENSITY_ON))?.trim() === 'Comfortable')
-  check('…without rewriting the stored choice', (await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) === 'large')
+/** Every entry of a view at one size: how many entries, how many at that size, the first one's box. */
+async function sized(page: Page, entry: string, d: string): Promise<{ all: number; at: number; w: number; h: number }> {
+  const all = await countOf(page, entry)
+  const at = await countOf(page, `${entry}[data-density="${d}"]`)
+  const box = await page.locator(entry).first().boundingBox()
+  return { all, at, w: box?.width ?? 0, h: box?.height ?? 0 }
+}
+
+async function stepSizes(page: Page): Promise<void> {
+  for (const [layout, toggle, entry] of [['Tile', TILE, CARD], ['List', LIST, ROW]] as const) {
+    await page.click(toggle, { timeout: 15_000 })
+    await settle(() => countOf(page, entry), (n) => n > 0, { timeoutMs: 15_000 })
+    check(`${layout} offers the four sizes`, (await countOf(page, '[data-testid="boss-density"] button')) === 4)
+    let prev: { w: number; h: number } | null = null
+    for (const d of SIZES) {
+      await page.click(`[data-testid="boss-density-${d}"]`, { timeout: 15_000 })
+      const got = await settle(() => sized(page, entry, d), (v) => v.all > 0 && v.at === v.all, { timeoutMs: 15_000 })
+      check(`${layout} ${d.toUpperCase()}: every entry at that size`, got.all > 0 && got.at === got.all, `${String(got.at)} of ${String(got.all)}`)
+      // Tile: each card wider than the last; List: a column only widens, and a row never gets shorter
+      const bigger = prev === null || (layout === 'Tile' ? got.w > prev.w : got.h >= prev.h)
+      check(`…bigger than the size before it`, bigger, `${String(Math.round(got.w))}x${String(Math.round(got.h))} after ${prev ? `${String(Math.round(prev.w))}x${String(Math.round(prev.h))}` : '-'}`)
+      prev = got
+      // a fresh install stores nothing until a size is chosen, and nothing reads as Compact
+      check('…the stored word', ((await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) ?? 'compact') === d)
+    }
+    const box = await page.locator(entry).first().boundingBox()
+    if (box) await page.mouse.move(box.x + 30, box.y + 20)
+    await sleep(500)
+    check(`${layout} LARGE: resting on a boss still fills the panel on the right`, (await shownName(page)) === (await page.getAttribute(`${entry} >> nth=0`, 'data-boss')))
+    await page.keyboard.press('Escape')
+  }
+  // leave it on List Medium: the restart reads both back
+  await page.click('[data-testid="boss-density-medium"]', { timeout: 15_000 })
+  await settle(() => countOf(page, `${ROW}[data-density="medium"]`), (n) => n > 0, { timeoutMs: 15_000 })
 }
 
 async function stepNote(page: Page): Promise<string | null> {
@@ -149,9 +173,10 @@ async function launchTwo(log: FixtureLog, userData: string, name: string): Promi
         { timeoutMs: 10_000 }
       )
       check('THE NOTE SURVIVED THE RESTART, its first line on the icon', title?.includes(NOTE_LINE) === true, String(title))
+      check('…at the Medium size the player chose (remembered)', (await countOf(page, `${ROW}[data-density="medium"]`)) > 0 && (await page.textContent(DENSITY_ON))?.trim() === 'Medium')
       await page.click(TILE, { timeout: 15_000 })
-      const large = await settle(() => countOf(page as Page, `${CARD}[data-density="large"]`), (n) => n > 0, { timeoutMs: 15_000 })
-      check('…and Tile opens on the Large cards (remembered)', large > 0)
+      const medium = await settle(() => countOf(page as Page, `${CARD}[data-density="medium"]`), (n) => n > 0, { timeoutMs: 15_000 })
+      check('…and Tile opens on Medium cards too (one size for both views)', medium > 0)
     }
     if (failures.length) await dumpArtifacts(page, 'bosses-board-restart-FAIL')
   } finally {
@@ -173,7 +198,7 @@ async function main(): Promise<void> {
       await page.waitForSelector(NAV_OVERVIEW, { timeout: 60_000 })
       if (!check('the Bosses tab opens', await openBosses(page))) throw new Error('never reached the Bosses tab')
       await stepPanel(page)
-      await stepLarge(page)
+      await stepSizes(page)
       noted = await stepNote(page)
       if (failures.length) await dumpArtifacts(page, 'bosses-board-FAIL')
     } finally {

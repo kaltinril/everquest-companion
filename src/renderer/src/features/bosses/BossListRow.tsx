@@ -1,9 +1,12 @@
-// BossListRow — one boss in the LIST view (owner-approved mockup, 2026-12-11). Compact is one 24px line:
-// the kill badge, the name, the icons (voidling, wish star, class-quest scroll, notepad: BossIcons.tsx), the
-// tier chip, then the date (Overall) or the week's five rungs (This Week), and the hide eye. Comfortable adds the
-// portrait, a subline (zone, level and class, the other name, the quests that need the boss) and a second
-// line with the voidling and up to three drops worth a glance (wish-listed first, then quest items), then
-// the first line of your note.
+// BossListRow — one boss in the LIST view (owner-approved mockup, 2026-12-11; four sizes since 2026-12-12).
+//   COMPACT      one 24px line: the kill badge, the name, the icons (voidling, wish star, class-quest scroll,
+//                notepad: BossIcons.tsx), the tier chip, then the date (Overall) or the week's five rungs (This
+//                Week), and the hide eye.
+//   MEDIUM       the same one line with a 32px portrait and a bigger name; no subline, no drops.
+//   COMFORTABLE  a 40px portrait, a subline (zone, level and class, the other name, three of the quests that
+//                need the boss), the date or rungs under the name, a second line with the voidling and up to
+//                three drops worth a glance (wish-listed first, then quest items), then your note's first line.
+//   LARGE        the same at a 64px portrait and bigger type: every quest, up to five drops, three note lines.
 // The row's left edge and badge wear the tier colour of what the mode counts. Resting the pointer on the row
 // (or focusing it) shows the boss in the detail panel on the right (BossInfo.useBossHover); a click, or Enter,
 // opens the mob page.
@@ -12,6 +15,7 @@ import { type JSX, useMemo } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import { hasWish } from '@shared/planner/wishlist'
 import type { TargetStatus } from './bossStatus'
+import type { BossDensity } from './raidBoard'
 import { chipFacts, chipName, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { BossIcons, VoidlingGlyph, useBossVoidling, voidlingTitle } from './BossIcons'
@@ -30,6 +34,19 @@ import { itemBaseName } from '@shared/itemStats'
 import WishStar from '../wishlist/WishStar'
 import { useWishlist } from '../wishlist/useWishlist'
 import { wishFromGear } from '../wishlist/wishSearch'
+
+/**
+ * What each size draws: the portrait (0 = none), the name and subline type, the badge and icons, and for the
+ * two tall sizes (`tall`) how many quests, drops and note lines. `indent` lines the second line up under the name.
+ */
+const ROW = {
+  compact: { portrait: 0, name: 13, sub: 11, badge: 14, icons: 12, tall: false, quests: 0, drops: 0, noteLines: 0 },
+  medium: { portrait: 32, name: 14, sub: 11, badge: 16, icons: 13, tall: false, quests: 0, drops: 0, noteLines: 0 },
+  comfortable: { portrait: 40, name: 14, sub: 11, badge: 18, icons: 14, tall: true, quests: 3, drops: 3, noteLines: 1 },
+  large: { portrait: 64, name: 16, sub: 12, badge: 20, icons: 16, tall: true, quests: 99, drops: 5, noteLines: 3 }
+} as const satisfies Record<BossDensity, object>
+type RowSize = (typeof ROW)[BossDensity]
+const indent = (r: RowSize): string => `${String(Math.max(18, r.badge) + 8 + r.portrait + 8)}px`
 
 /** The tier chip as a pill; an unlit one is the neutral scrim ("open", "not defeated"). */
 export function TierPill({ chip }: { chip: ChipFacts }): JSX.Element {
@@ -79,8 +96,8 @@ function DateCell({ s, comfortable }: { s: TargetStatus; comfortable: boolean })
   )
 }
 
-/** Comfortable's subline: zone, level and class, the other name, the quests that need the boss (yours gold, first). */
-function Subline({ s, view }: { s: TargetStatus; view: BossView | null }): JSX.Element {
+/** The tall sizes' subline: zone, level and class, the other name, the quests that need the boss (yours gold, first). */
+function Subline({ s, view, r }: { s: TargetStatus; view: BossView | null; r: RowSize }): JSX.Element {
   const intel = view?.intel
   const mine = view?.facts.classQuests ?? []
   const quests = [...mine, ...(view?.facts.quests ?? []).filter((q) => !mine.includes(q))]
@@ -89,17 +106,17 @@ function Subline({ s, view }: { s: TargetStatus; view: BossView | null }): JSX.E
     <Typography
       component="span"
       title={quests.length ? `Needed for: ${quests.join(', ')}` : undefined}
-      sx={{ display: 'block', fontSize: 11, lineHeight: 1.35, color: 'text.secondary' }}
+      sx={{ display: 'block', fontSize: r.sub, lineHeight: 1.35, color: 'text.secondary' }}
     >
       {parts.join(' · ')}
       {quests.length > 0 && ' · for '}
-      {quests.slice(0, 3).map((q, i) => (
+      {quests.slice(0, r.quests).map((q, i) => (
         <Box key={q} component="span" sx={mine.includes(q) ? { color: 'primary.main', fontWeight: 600 } : undefined}>
           {i > 0 && ', '}
           {q}
         </Box>
       ))}
-      {quests.length > 3 && ` +${String(quests.length - 3)}`}
+      {quests.length > r.quests && ` +${String(quests.length - r.quests)}`}
     </Typography>
   )
 }
@@ -141,19 +158,19 @@ function DropChip({ item }: { item: string }): JSX.Element | null {
   )
 }
 
-/** Comfortable's second line: the voidling where the board knows it, then the drops worth a glance. */
-function SecondLine({ s, view }: { s: TargetStatus; view: BossView | null }): JSX.Element | null {
+/** The tall sizes' second line: the voidling where the board knows it, then the drops worth a glance. */
+function SecondLine({ s, view, r }: { s: TargetStatus; view: BossView | null; r: RowSize }): JSX.Element | null {
   const { v } = useBossVoidling(s.target)
   const isWished = useIsWished()
   // The SHOWN drops (bossDrops.ts), the panel's own list: a row never offers a drop the panel hides.
   const drops = useMemo(
-    () => (view ? notableDrops(view.drops.shown, { wished: isWished, quest: (item) => questNeeds(view.raid.byItem, item) }, 3) : []),
-    [view, isWished]
+    () => (view ? notableDrops(view.drops.shown, { wished: isWished, quest: (item) => questNeeds(view.raid.byItem, item) }, r.drops) : []),
+    [view, isWished, r.drops]
   )
   if (v === undefined && drops.length === 0) return null
   return (
-    // wraps onto another line rather than clipping a name (at most 3 drops, so at most two lines)
-    <Stack direction="row" useFlexGap sx={{ ml: '66px', mt: 0.5, gap: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
+    // wraps onto another line rather than clipping a name
+    <Stack direction="row" useFlexGap sx={{ ml: indent(r), mt: 0.5, gap: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
       {v !== undefined && (
         <Typography
           component="span"
@@ -173,28 +190,34 @@ function SecondLine({ s, view }: { s: TargetStatus; view: BossView | null }): JS
   )
 }
 
-/** Comfortable: the first line of your note, under the drops; a click opens it like the icon does. */
-function NoteLine({ name }: { name: string }): JSX.Element | null {
+/** The tall sizes: your note's first line (Large: its first three), under the drops. */
+function NoteLine({ name, r }: { name: string; r: RowSize }): JSX.Element | null {
   const note = useRaidNote(name)
   if (note.text === '') return null
+  // each written line on its own, cut at the column's edge (the hover has the whole note)
+  const lines = note.text.split('\n').filter((l) => l.trim() !== '').slice(0, r.noteLines)
   return (
-    <Typography noWrap data-testid="boss-row-note" title={note.text} sx={{ ml: '66px', mt: 0.4, fontSize: 12, color: '#e8d9a8' }}>
-      {note.firstLine}
-    </Typography>
+    <Box data-testid="boss-row-note" title={note.text} sx={{ ml: indent(r), mt: 0.4, color: '#e8d9a8' }}>
+      {lines.map((l, i) => (
+        <Typography key={i} noWrap sx={{ fontSize: r.noteLines > 1 ? 13 : 12, lineHeight: 1.4 }}>
+          {l}
+        </Typography>
+      ))}
+    </Box>
   )
 }
 
 /** The row's look: the tier edge, the hover, the one the panel shows, the live-kill flash, the dimmed hidden state. */
-function rowSx(chip: ChipFacts, flash: boolean, hidden: boolean, look: { comfortable: boolean; shown: boolean }): object {
-  const { comfortable, shown } = look
+function rowSx(chip: ChipFacts, flash: boolean, hidden: boolean, look: { tall: boolean; shown: boolean; py: number }): object {
+  const { tall, shown } = look
   const tc = chip.style.bg
   return {
     borderLeft: '2px solid',
     borderLeftColor: chip.on || flash ? tc : 'transparent',
     borderRadius: 0.5,
-    px: comfortable ? 0.75 : 0.5,
-    py: comfortable ? 0.6 : 0,
-    borderBottom: comfortable ? '1px solid rgba(255,255,255,0.04)' : 'none',
+    px: tall ? 0.75 : 0.5,
+    py: look.py,
+    borderBottom: look.py > 0 ? '1px solid rgba(255,255,255,0.04)' : 'none',
     cursor: 'pointer',
     breakInside: 'avoid',
     opacity: hidden ? 0.45 : 1,
@@ -207,16 +230,16 @@ function rowSx(chip: ChipFacts, flash: boolean, hidden: boolean, look: { comfort
   }
 }
 
-/** The row's head: the badge cell, the portrait (Comfortable), the name and its subline. */
 /**
- * Comfortable's kill line under the name: the week's rungs, or the last kill's date and the count. Under
- * the name rather than at the row's end, so the 470px columns leave the name and subline room to read.
+ * The tall sizes' kill line under the name: the week's rungs, or the last kill's date and the count. Under
+ * the name rather than at the row's end, so the columns leave the name and subline room to read.
  */
-function KillLine({ s, ladder, baseMark }: Pick<EntryProps, 's' | 'ladder' | 'baseMark'>): JSX.Element {
+function KillLine({ s, ladder, baseMark, r }: Pick<EntryProps, 's' | 'ladder' | 'baseMark'> & { r: RowSize }): JSX.Element {
+  const rung = r.portrait > 40 ? 16 : 14
   if (ladder) {
     return (
-      <Box sx={{ width: 130, mt: 0.4 }}>
-        <DifficultyLadder rungs={ladder} compact={false} baseMark={baseMark} rungSize={14} cornerPad={false} />
+      <Box sx={{ width: rung * 9, mt: 0.4 }}>
+        <DifficultyLadder rungs={ladder} compact={false} baseMark={baseMark} rungSize={rung} cornerPad={false} />
       </Box>
     )
   }
@@ -228,32 +251,33 @@ function KillLine({ s, ladder, baseMark }: Pick<EntryProps, 's' | 'ladder' | 'ba
   )
 }
 
-function RowHead({ s, chip, comfortable, view, week }: { s: TargetStatus; chip: ChipFacts; comfortable: boolean; view: BossView | null; week: Pick<EntryProps, 'ladder' | 'baseMark'> }): JSX.Element {
+/** The row's head: the badge cell, the portrait (all but Compact), the name, and the tall sizes' subline and kill line. */
+function RowHead({ s, chip, r, view, week }: { s: TargetStatus; chip: ChipFacts; r: RowSize; view: BossView | null; week: Pick<EntryProps, 'ladder' | 'baseMark'> }): JSX.Element {
   return (
     <>
-      <Box sx={{ width: 18, flexShrink: 0, display: 'flex', justifyContent: 'center', pt: comfortable ? 0.5 : 0 }}>
-        {chip.on && <TargetKilledBadge tier={chip.style} place="inline" size={comfortable ? 18 : 14} />}
+      <Box sx={{ width: Math.max(18, r.badge), flexShrink: 0, display: 'flex', justifyContent: 'center', pt: r.tall ? 0.5 : 0 }}>
+        {chip.on && <TargetKilledBadge tier={chip.style} place="inline" size={r.badge} />}
       </Box>
-      {comfortable && (
+      {r.portrait > 0 && (
         <Box sx={{ borderRadius: 1, overflow: 'hidden', flexShrink: 0 }}>
-          <BossPortrait target={s.target} width={40} height={40} dim={!chip.on} />
+          <BossPortrait target={s.target} width={r.portrait} height={r.portrait} dim={!chip.on} />
         </Box>
       )}
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography noWrap={!comfortable} sx={{ fontSize: comfortable ? 14 : 13, fontWeight: chip.on ? 600 : 500, color: chip.on ? 'text.primary' : 'text.secondary', lineHeight: comfortable ? 1.3 : '24px' }}>
+        <Typography noWrap={!r.tall} sx={{ fontSize: r.name, fontWeight: chip.on ? 600 : 500, color: chip.on ? 'text.primary' : 'text.secondary', lineHeight: r.tall ? 1.3 : '24px' }}>
           {s.target.name}
         </Typography>
-        {comfortable && <Subline s={s} view={view} />}
-        {comfortable && <KillLine s={s} ladder={week.ladder} baseMark={week.baseMark} />}
+        {r.tall && <Subline s={s} view={view} r={r} />}
+        {r.tall && <KillLine s={s} ladder={week.ladder} baseMark={week.baseMark} r={r} />}
       </Box>
     </>
   )
 }
 
-/** The row's tail: the tier chip, then the week's rungs or the date (and the kill count, Comfortable). */
-function RowTail({ s, chip, comfortable, ladder, baseMark }: Pick<EntryProps, 's' | 'comfortable' | 'ladder' | 'baseMark'> & { chip: ChipFacts }): JSX.Element {
-  // Comfortable carries its date or rungs under the name (KillLine): the tail is the chip alone.
-  if (comfortable) {
+/** The row's tail: the tier chip, then (one-line sizes) the week's rungs or the date. */
+function RowTail({ s, chip, tall, ladder, baseMark }: Pick<EntryProps, 's' | 'ladder' | 'baseMark'> & { chip: ChipFacts; tall: boolean }): JSX.Element {
+  // The tall sizes carry their date or rungs under the name (KillLine): the tail is the chip alone.
+  if (tall) {
     return <Box sx={{ width: 40, flexShrink: 0, textAlign: 'center', pt: 0.25 }}>{(ladder !== undefined || s.killed) && <TierPill chip={chip} />}</Box>
   }
   if (ladder) {
@@ -277,20 +301,22 @@ function RowTail({ s, chip, comfortable, ladder, baseMark }: Pick<EntryProps, 's
 }
 
 export function BossListRow(props: EntryProps): JSX.Element {
-  const { s, comfortable, flash, lock, onOpen, hidden, onToggleHidden } = props
+  const { s, density, flash, lock, onOpen, hidden, onToggleHidden } = props
+  const r = ROW[density]
   const chip = chipFacts(s, lock)
   const view = useBossFacts(s.target)
   const { hover, shown } = useBossHover(s.target.name, onOpen)
+  const py = r.tall ? (r.portrait > 40 ? 0.9 : 0.6) : r.portrait > 0 ? 0.25 : 0
   return (
-    <Box data-testid="boss-row" {...entryLabel(s.target.name)} onClick={onOpen} {...hover} sx={rowSx(chip, flash, hidden, { comfortable, shown })}>
-      <Stack direction="row" spacing={comfortable ? 1 : 0.5} sx={{ alignItems: comfortable ? 'flex-start' : 'center', minHeight: 24 }}>
-        <RowHead s={s} chip={chip} comfortable={comfortable} view={view} week={{ ladder: props.ladder, baseMark: props.baseMark }} />
-        <BossIcons target={s.target} view={view} size={comfortable ? 14 : 12} popover />
-        <RowTail s={s} chip={chip} comfortable={comfortable} ladder={props.ladder} baseMark={props.baseMark} />
+    <Box data-testid="boss-row" data-density={density} {...entryLabel(s.target.name)} onClick={onOpen} {...hover} sx={rowSx(chip, flash, hidden, { tall: r.tall, shown, py })}>
+      <Stack direction="row" spacing={r.portrait > 0 ? 1 : 0.5} sx={{ alignItems: r.tall ? 'flex-start' : 'center', minHeight: 24 }}>
+        <RowHead s={s} chip={chip} r={r} view={view} week={{ ladder: props.ladder, baseMark: props.baseMark }} />
+        <BossIcons target={s.target} view={view} size={r.icons} popover />
+        <RowTail s={s} chip={chip} tall={r.tall} ladder={props.ladder} baseMark={props.baseMark} />
         {onToggleHidden && <HideTargetButton name={s.target.name} hidden={hidden} onToggle={onToggleHidden} place="inline" />}
       </Stack>
-      {comfortable && <SecondLine s={s} view={view} />}
-      {comfortable && <NoteLine name={s.target.name} />}
+      {r.tall && <SecondLine s={s} view={view} r={r} />}
+      {r.tall && <NoteLine name={s.target.name} r={r} />}
     </Box>
   )
 }
