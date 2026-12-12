@@ -1,35 +1,33 @@
-// BossTile — one boss in the TILE view (owner-approved mockup, 2026-12-11): a portrait in its zone box,
-// 56px Compact / 96px Comfortable, framed and lit in the tier colour of what the mode counts (highest tier
-// ever on Overall, highest locked this week on This Week), greyed when that is nothing. The tier label
-// sits on the portrait's foot; the kill badge in its corner; the hide eye top-right on hover (always on a
-// hidden tile); the week's ladder under it; then the icons row (BossIcons.tsx: voidling, wish star, class-quest
-// scroll, notepad). Resting the pointer on the tile (or focusing it) fills the detail column on the right; a
-// click, or Enter, opens the mob page, as every roster card always has. LARGE is the pre-redesign card
-// (BossLargeTile.tsx).
+// BossTile — one boss in the TILE view (owner-approved mockup, 2026-12-11). COMPACT is the redesign's portrait
+// tile: a 56px portrait in its zone box, framed and lit in the tier colour of what the mode counts (highest
+// tier ever on Overall, highest locked this week on This Week), greyed when that is nothing, the tier label on
+// its foot, the kill badge in its corner, the hide eye top-right on hover (always on a hidden tile), the week's
+// ladder under it, then the icons row (BossIcons.tsx). MEDIUM, COMFORTABLE and LARGE are framed cards
+// (BossCardTile.tsx). Resting the pointer on a tile (or focusing it) fills the detail column on the right; a
+// click, or Enter, opens the mob page, as every roster card always has.
 //
-// The e2e reads it as before: `boss-card` with the boss name in `data-boss`, a portrait `img`, the words
-// `not defeated` on an undefeated Overall tile, and the ladder alone in its box (bosses-week.e2e.mts).
+// The e2e reads it as before: `boss-card` with the boss name in `data-boss` (and its size in `data-density`),
+// a portrait `img`, the words `not defeated` on an undefeated Overall tile, and the ladder alone in its box
+// (bosses-week.e2e.mts).
 
 import type { JSX } from 'react'
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
+import { chipFacts, entryLabel, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useBossHover } from './BossInfo'
-import { BossLargeTile } from './BossLargeTile'
-import { BossIcons, useBossVoidling } from './BossIcons'
+import { BossCardTile } from './BossCardTile'
+import { BossIcons } from './BossIcons'
 import { useBossFacts } from './useBossFacts'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import DifficultyLadder from './DifficultyLadder'
-import { formatDate } from '../../lib/formatDate'
-import { Tooltip } from '../../lib/Tooltip'
-import { voidlingLine } from './raidEras'
 
-const SIZE = { compact: { w: 56, h: 56 }, comfortable: { w: 96, h: 76 } } as const
+/** The Compact tile's portrait. */
+const TILE = { w: 56, h: 56 } as const
 
 /** The portrait, its frame and glow, and the tier label on its foot. */
-function TilePicture({ s, chip, comfortable, flash }: { s: TargetStatus; chip: ChipFacts; comfortable: boolean; flash: boolean }): JSX.Element {
-  const { w, h } = comfortable ? SIZE.comfortable : SIZE.compact
+function TilePicture({ s, chip, flash }: { s: TargetStatus; chip: ChipFacts; flash: boolean }): JSX.Element {
+  const { w, h } = TILE
   const tc = chip.style.bg
   return (
     <Box
@@ -54,8 +52,8 @@ function TilePicture({ s, chip, comfortable, flash }: { s: TargetStatus; chip: C
           right: 0,
           bottom: 0,
           textAlign: 'center',
-          fontSize: chip.label.length > 5 ? 8 : comfortable ? 10 : 9,
-          lineHeight: comfortable ? '14px' : '12px',
+          fontSize: chip.label.length > 5 ? 8 : 9,
+          lineHeight: '12px',
           fontWeight: chip.on ? 800 : 600,
           bgcolor: chip.on ? tc : 'rgba(0,0,0,0.7)',
           color: chip.on ? chip.style.fg : 'text.secondary',
@@ -65,42 +63,6 @@ function TilePicture({ s, chip, comfortable, flash }: { s: TargetStatus; chip: C
         {chip.label}
       </Box>
     </Box>
-  )
-}
-
-/** Comfortable only: the name, and on Overall the last kill and the count (the date's hover has first and last). */
-function TileCaption({ s, voidling, week }: { s: TargetStatus; voidling: string | undefined; week: boolean }): JSX.Element {
-  return (
-    <>
-      <Typography
-        sx={{
-          fontSize: 11,
-          fontWeight: 600,
-          lineHeight: '13px',
-          mt: 0.4,
-          height: 26,
-          overflow: 'hidden',
-          color: s.killed ? 'text.primary' : 'text.secondary'
-        }}
-      >
-        {s.target.name}
-      </Typography>
-      <Typography noWrap title={s.target.zone} sx={{ fontSize: 10, color: 'text.secondary' }}>
-        {s.target.zone ?? ''}
-      </Typography>
-      {voidling !== undefined && (
-        <Typography noWrap data-testid="boss-card-voidling" title={voidling} sx={{ fontSize: 10, color: 'text.secondary' }}>
-          {voidling}
-        </Typography>
-      )}
-      {!week && s.killed && (
-        <Tooltip title={killDateTitle(s)}>
-          <Typography noWrap sx={{ fontSize: 10, color: 'text.secondary' }}>
-            {formatDate(s.lastTs || s.firstTs)} · {killCountText(s.count)}
-          </Typography>
-        </Tooltip>
-      )}
-    </>
   )
 }
 
@@ -114,19 +76,20 @@ function TileHide({ name, hidden, onToggle }: { name: string; hidden: boolean; o
 }
 
 export function BossTile(props: EntryProps): JSX.Element {
-  return props.large ? <BossLargeTile {...props} /> : <BossSmallTile {...props} />
+  const { density } = props
+  return density === 'compact' ? <BossSmallTile {...props} /> : <BossCardTile {...props} density={density} />
 }
 
-/** Compact and Comfortable: the redesign's portrait tile. */
-function BossSmallTile({ s, comfortable, flash, lock, ladder, baseMark, onOpen, hidden, onToggleHidden }: EntryProps): JSX.Element {
+/** Compact: the redesign's portrait tile. */
+function BossSmallTile({ s, flash, lock, ladder, baseMark, onOpen, hidden, onToggleHidden }: EntryProps): JSX.Element {
   const chip = chipFacts(s, lock)
-  const { w } = comfortable ? SIZE.comfortable : SIZE.compact
-  const { v } = useBossVoidling(s.target)
+  const { w } = TILE
   const view = useBossFacts(s.target)
   const { hover, shown } = useBossHover(s.target.name, onOpen)
   return (
     <Box
       data-testid="boss-card"
+      data-density="compact"
       {...entryLabel(s.target.name)}
       onClick={onOpen}
       {...hover}
@@ -146,19 +109,18 @@ function BossSmallTile({ s, comfortable, flash, lock, ladder, baseMark, onOpen, 
       }}
     >
       <Box className="boss-tile-pic" sx={{ transition: 'transform 150ms' }}>
-        <TilePicture s={s} chip={chip} comfortable={comfortable} flash={flash} />
+        <TilePicture s={s} chip={chip} flash={flash} />
       </Box>
       {chip.on && <TargetKilledBadge tier={chip.style} size={16} />}
       {onToggleHidden && <TileHide name={s.target.name} hidden={hidden} onToggle={onToggleHidden} />}
-      {comfortable && <TileCaption s={s} voidling={v && voidlingLine(v)} week={ladder !== undefined} />}
       {ladder && (
         // The ladder alone in its box: the last thing under the portrait (JOS-171; bosses-week.e2e reads it so).
         <Box sx={{ mt: 0.4 }}>
-          <DifficultyLadder rungs={ladder} compact={!comfortable} baseMark={baseMark} rungSize={comfortable ? 12 : 7} cornerPad={false} />
+          <DifficultyLadder rungs={ladder} compact baseMark={baseMark} rungSize={7} cornerPad={false} />
         </Box>
       )}
-      <Box sx={{ display: 'flex', justifyContent: comfortable ? 'flex-start' : 'center', mt: 0.25 }}>
-        <BossIcons target={s.target} view={view} size={comfortable ? 13 : 10} popover={false} />
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0.25 }}>
+        <BossIcons target={s.target} view={view} size={10} popover={false} />
       </Box>
     </Box>
   )

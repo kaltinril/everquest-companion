@@ -4,6 +4,7 @@
 // pins the sentences the two views share; BossListRow.tsx and BossTile.tsx only draw them.
 
 import type { TargetStatus } from './bossStatus'
+import type { BossDensity } from './raidBoard'
 import type { LadderRung, TierLock } from './lockout'
 import type { BaseRungMark } from './DifficultyLadder'
 import type { MobTarget } from '../mobs/mobTarget'
@@ -19,9 +20,8 @@ import { formatDateTime } from '../../lib/formatDate'
  */
 export interface EntryProps {
   s: TargetStatus
-  comfortable: boolean
-  /** Tile only: the pre-redesign card (BossLargeTile.tsx); List draws a large density as Comfortable */
-  large?: boolean
+  /** how much the entry shows: the toolbar's four sizes, smallest to biggest (raidBoard.BOSS_DENSITIES) */
+  density: BossDensity
   flash: boolean
   /** present = THIS WEEK: the difficulties this entry is locked at (empty = open) */
   lock?: TierLock[]

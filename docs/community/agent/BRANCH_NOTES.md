@@ -685,12 +685,17 @@ Traps
 - LAYOUT. List or Tile is `eq.bossView` ('list' | 'tile'; absent or unknown = tile, the look the tab had), shared in
   settings bundles like `eq.bossDensity`. Pure rules in `features/bosses/raidBoard.ts`. Zone header counts follow the
   mode (`zoneCount(rows, lockOf)`: defeated on Overall, locked on This Week).
-- DENSITY (owner 2026-12-12, "a LARGE mode for tiles"). `eq.bossDensity` is compact | comfortable | large
-  (`parseBossDensity`: absent or unknown = compact; share bundles carry the raw string, `replace` merge, no schema
-  change). LARGE is Tile only: the pre-redesign card (`BossLargeTile.tsx`, from 167236dae^ `TargetCard` at Compact:
-  120px wide, 70px portrait, tier chip top-right, tick top-left, name, date or the week's ladder, eye bottom-right)
-  inside the zone-box packing, icons row under it. List offers Compact / Comfortable and draws a stored Large as
-  Comfortable (`densityFor`) without rewriting the key, so Tile comes back Large.
+- SIZES (owner 2026-12-12: "let's do 4 sizes on each, biggest being LARGE"; "the current large isn't big enough").
+  `eq.bossDensity` is compact | medium | comfortable | large (`BOSS_DENSITIES`, smallest first), ONE value for both
+  layouts. `parseBossDensity`: every word an earlier build wrote keeps its meaning (compact, comfortable, the Tile
+  large of the same morning); absent or unknown = compact. Share bundles carry the raw word (`replace` merge, no
+  schema change). TILE (`BossTile.tsx`, `BossCardTile.tsx` `CARD_SIZE`): Compact = the 56px portrait tile; Medium =
+  the pre-redesign card at its Compact density (167236dae^ `TargetCard`: 120px, 70px portrait, chip top-right, tick
+  top-left, name, date or ladder, eye bottom-right); Comfortable = 164px card, 104px portrait, name, zone, date ·
+  kills; Large = 224px, 144px portrait, adds the voidling line (bigger than the old Comfortable card, ~195/120, which
+  the owner found too small). Measured card boxes: 56x70, 120x143, 164x198, 224x266. LIST (`BossListRow.tsx`
+  `ROW`): Compact = the 24px line; Medium = one line with a 32px portrait (no drops); Comfortable = the 40px portrait
+  rows (3 quests, 3 drops, note line); Large = 64px portrait, bigger type, every quest, 5 drops, 3 note lines.
 - THE PANEL (owner 2026-12-12: "hovering also shows the details on the right, and remove the i"). A fixed column on
   the right in BOTH layouts (`BossBoard.tsx`; `DETAIL_PANEL_WIDTH` tile 340, list 300); the roster reflows into the
   rest. Hover / pin state is a store (`detailStore.ts`) passed by context (`BossInfo.tsx`), never BossView state, so
@@ -703,10 +708,10 @@ Traps
   min-width: 0` (`boss-roster`) and `boss-view` has `contain: inline-size`, so no zone box or long name can push
   the panel or the toolbar tally past the window (owner report at ~2300px, 2026-12-12; not reproduced on the
   e2e fixture at 1280 / 1600 / 1920 / 2304, This Week, by loadout, zoom 1.5 - fixed defensively).
-- LIST COLUMNS at 1280x800 (measured in the app frame, panel 300): nav rail OPEN, list 702px: Compact 2 columns
-  (`LIST_COLUMN.compact` 272), the roster scrolls (933px of 621); Comfortable 1 column (470), 5096px. Nav rail
-  COLLAPSED, list 869px: Compact 3 columns, the whole roster on one screen (640 of 640) but names cut near 9
-  characters (the panel has the full name); Comfortable 1 column. Comfortable at 330 gave 2 unreadable columns.
+- LIST COLUMNS (`LIST_COLUMN` compact 272 / medium 360 / comfortable 470 / large 560; panel 300; measured in the app
+  frame). 1280x800 rail OPEN (list 702px): 2 / 1 / 1 / 1; Compact scrolls (933px of 621). 1280 rail COLLAPSED (869px):
+  3 / 2 / 1 / 1; Compact fits one screen (640 of 640), names cut near 9 characters. 1920x1080 (1342px): 4 / 3 / 2 / 2;
+  Compact and Medium fit one screen. Medium at 330 gave 2 columns at 1280 with names cut to 7 characters.
 - ONE LIST OF SHOWN DROPS. `bossDrops.ts`: main's `lookupMob` with the item pages' era evidence when it resolves the
   same page, else the catalog list, split by the mob page's `splitDropsByEra`; per-page snapshots, notifications
   coalesced to one per frame. Every reader goes through `useBossFacts`: Needed for, the row's drops, the star, the
@@ -727,12 +732,12 @@ Traps
 - E2E CONTRACT. Rows and tiles carry the boss name in `data-boss` and NO `title` (owner 2026-12-12: the native
   "<name> - drops, quests, your kills" tooltip popped over the panel; bosses-board checks no row has one). Tiles
   keep `boss-card`, a portrait img, the words "not defeated", and the
-  ladder alone in its box (Large too: `data-density="large"`); the tile eye fades by opacity, never `display`, so
+  ladder alone in its box (every size; rows and cards carry `data-density`); the tile eye fades by opacity, never `display`, so
   Playwright can click it. Ids: rows `boss-row` (data-shown), panel `boss-detail-panel` (data-layout) / `boss-detail`
   (data-boss) / `boss-detail-summary` / `boss-detail-pin` (aria-pressed) / `boss-detail-close`, density
-  `boss-density` / `boss-density-large`, note `boss-note` (data-has-note) / `boss-note-text` / `boss-note-popover`.
-  `tests/e2e/bosses-board.e2e.mts` covers row hover, pin, close, Escape, focus, Large and its List fallback, and a
-  note and the density surviving a restart.
+  `boss-density` / `boss-density-<size>`, note `boss-note` (data-has-note) / `boss-note-text` / `boss-note-popover`.
+  `tests/e2e/bosses-board.e2e.mts` covers row hover, pin, close, Escape, focus, the four sizes in both views (each
+  bigger than the last, hover still filling the panel), and a note and the size surviving a restart.
 
 ## Voidlings (2026-12-08; requirements voidlings.md)
 

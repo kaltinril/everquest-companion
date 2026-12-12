@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { KillTierRun, RaidTarget } from '../src/shared/types.ts'
 import type { TargetStatus } from '../src/renderer/src/features/bosses/bossStatus.ts'
-import { BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, densityFor, parseBossDensity, parseBossLayout, zoneCount, zoneSections } from '../src/renderer/src/features/bosses/raidBoard.ts'
+import { BOSS_DENSITIES, BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, LIST_COLUMN, parseBossDensity, parseBossLayout, zoneCount, zoneSections } from '../src/renderer/src/features/bosses/raidBoard.ts'
 import { CHIP_NAME_MAX, bossInitials, chipName, tierWord, chipFacts, entryLabel, killCountText, killDateTitle, mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
 import { raidVoidlingFor, voidlingLine, voidlingShort } from '../src/renderer/src/features/bosses/raidEras.ts'
 import { LOCKOUT_RESET_HOUR, LOCKOUT_RESET_WEEKDAY, resetSentence } from '../src/renderer/src/features/bosses/lockout.ts'
@@ -59,15 +59,19 @@ test('a zone count follows the mode: defeated on Overall, locked this week on Th
   assert.equal(zoneCount([], () => []), '0/0')
 })
 
-test('the stored density: Compact by default; Large is Tile only and List draws it as Comfortable', () => {
+test('the stored density: four sizes smallest to biggest, every word an earlier build wrote keeps its meaning', () => {
   assert.equal(BOSS_DENSITY_KEY, 'eq.bossDensity')
-  assert.equal(parseBossDensity(null), 'compact')
-  assert.equal(parseBossDensity('comfortable'), 'comfortable')
-  assert.equal(parseBossDensity('large'), 'large')
-  assert.equal(parseBossDensity('huge'), 'compact')
-  assert.equal(densityFor('tile', 'large'), 'large')
-  assert.equal(densityFor('list', 'large'), 'comfortable')
-  assert.equal(densityFor('list', 'compact'), 'compact')
+  assert.deepEqual([...BOSS_DENSITIES], ['compact', 'medium', 'comfortable', 'large'])
+  // back-compat: compact and comfortable (2026-12-11), the Tile's large (2026-12-12), the new medium
+  for (const d of BOSS_DENSITIES) assert.equal(parseBossDensity(d), d)
+  // absent, foreign, a different case or a stray space read as the tab's default
+  for (const v of [null, '', 'huge', 'Large', ' compact', 'tile']) assert.equal(parseBossDensity(v), 'compact')
+})
+
+test('a List column widens with each size, so a bigger size never gets more columns', () => {
+  const widths = BOSS_DENSITIES.map((d) => LIST_COLUMN[d])
+  assert.deepEqual([...widths].sort((a, b) => a - b), widths)
+  assert.equal(new Set(widths).size, widths.length)
 })
 
 test('the entry chip: Overall = highest tier ever, else "not defeated"; This Week = highest lock, else "open"', () => {

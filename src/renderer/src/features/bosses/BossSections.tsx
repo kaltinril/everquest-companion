@@ -51,15 +51,17 @@ import { Tooltip } from '../../lib/Tooltip'
 import { mobTargetForStatus, type EntryProps } from './bossCard'
 import { BossTile } from './BossTile'
 import { BossListRow } from './BossListRow'
-import { zoneCount, type BossLayout } from './raidBoard'
+import { zoneCount, type BossDensity, type BossLayout } from './raidBoard'
+
+/** The space between a zone box's tiles, per size (MUI spacing units). */
+const TILE_GAP: Record<BossDensity, number> = { compact: 0.75, medium: 1, comfortable: 1.25, large: 1.5 }
 
 /** The board's presentation knobs - everything a section needs except its rows. */
 interface GridProps {
   /** LIST rows or TILE portraits (the toolbar's remembered choice) */
   layout: BossLayout
-  comfortable: boolean
-  /** Tile at the Large density: the pre-redesign card (Compact and Comfortable leave it false) */
-  large: boolean
+  /** the toolbar's size, smallest to biggest: compact | medium | comfortable | large */
+  density: BossDensity
   flashing: Set<string>
   onOpenMob: (t: MobTarget) => void
   /**
@@ -103,8 +105,7 @@ function entryOf(row: CardRow, g: GridProps): EntryProps {
   const { lockOf, manualClear, hiddenOf, onToggleHidden } = g
   return {
     s: row.s,
-    comfortable: g.comfortable,
-    large: g.large,
+    density: g.density,
     flash: g.flashing.has(row.s.target.name),
     lock: lockOf?.(row.s),
     // THE LADDER READS `whole`, NOT `s` (JOS-152). "Which of this boss's difficulties has my week taken"
@@ -138,7 +139,7 @@ function Section({ header, rows, ...g }: GridProps & { header: JSX.Element; rows
   return (
     <Box data-testid="boss-section" sx={{ minWidth: 0, maxWidth: '100%' }}>
       <Box sx={{ mb: 0.5 }}>{header}</Box>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: g.large ? 1 : g.comfortable ? 1.25 : 0.75, maxWidth: g.comfortable || g.large ? 'none' : 760 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: TILE_GAP[g.density], maxWidth: g.density === 'compact' ? 760 : 'none' }}>
         {rows.map((row) => (
           <BossTile key={`${row.s.target.name}:${String(row.s.bestTier)}`} {...entryOf(row, g)} />
         ))}
