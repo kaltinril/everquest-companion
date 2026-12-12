@@ -70,6 +70,10 @@ export function killDateTitle(s: Pick<TargetStatus, 'firstTs' | 'lastTs'>): stri
 /** The tier's word without its label, for beside its own chip: `D1 · Awakened` → `Awakened`. */
 export const tierWord = (style: TierStyle): string => style.long.replace(/^D\d+ · /, '')
 
+/** A drop chip's label: the full name, cut with an ellipsis only past `CHIP_NAME_MAX` (the hover has it all). */
+export const CHIP_NAME_MAX = 22
+export const chipName = (item: string): string => (item.length > CHIP_NAME_MAX ? `${item.slice(0, CHIP_NAME_MAX - 1).trimEnd()}…` : item)
+
 /** `1 kill` / `12 kills`. */
 export const killCountText = (n: number): string => `${String(n)} kill${n === 1 ? '' : 's'}`
 

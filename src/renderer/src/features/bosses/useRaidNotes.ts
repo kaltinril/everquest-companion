@@ -9,9 +9,14 @@ import { noteFirstLine, raidNoteKey, raidNoteOf, withRaidNote, type RaidNotes } 
 /** How long typing may pause before the note is written (ms). */
 export const NOTE_SAVE_MS = 400
 
+/** A failed read is asked again this long after (ms), a few times: the editor waits on `ready`. */
+export const NOTE_LOAD_RETRY_MS = 2000
+const NOTE_LOAD_TRIES = 5
+
 let notes: RaidNotes = {}
 let ready = false
 let asked = false
+let tries = 0
 const subs = new Set<() => void>()
 /** boss key → the text waiting to be written, and its timer */
 const pending = new Map<string, { name: string; text: string; timer: number }>()
@@ -28,13 +33,17 @@ function load(): void {
     .getRaidNotes()
     .then((stored) => {
       ready = true
+      tries = 0
       // an edit made before the read landed wins over the stored copy
       let merged = stored
       for (const p of pending.values()) merged = withRaidNote(merged, p.name, p.text)
       publish(merged)
     })
     .catch(() => {
+      // asked again by itself, so the textarea does not stay disabled until something remounts
       asked = false
+      tries++
+      if (tries < NOTE_LOAD_TRIES) window.setTimeout(load, NOTE_LOAD_RETRY_MS * tries)
     })
 }
 
@@ -60,13 +69,14 @@ export function setRaidNote(name: string, text: string): void {
   pending.set(key, { name, text, timer: window.setTimeout(() => write(key), NOTE_SAVE_MS) })
 }
 
+// Once for the window, at module scope: a note typed in the last 400 ms is still written on the way out.
+window.addEventListener('beforeunload', flushRaidNotes)
+
 function subscribe(fn: () => void): () => void {
-  if (subs.size === 0) window.addEventListener('beforeunload', flushRaidNotes)
   subs.add(fn)
   load()
   return () => {
     subs.delete(fn)
-    if (subs.size === 0) window.removeEventListener('beforeunload', flushRaidNotes)
   }
 }
 

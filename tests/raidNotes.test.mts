@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  RAID_NOTE_KEY_MAX_CHARS,
   RAID_NOTE_MAX_CHARS,
   noteFirstLine,
   normalizeRaidNotes,
@@ -34,4 +35,15 @@ test('one note per boss, case-folded; a blank removes it; an unchanged write kee
 test('the first written line is what the icon and the Comfortable row show', () => {
   assert.equal(noteFirstLine('\n\n  Pull past the gate  \nswim up'), 'Pull past the gate')
   assert.equal(noteFirstLine(''), '')
+})
+
+test('a boss name past the key cap is rejected everywhere: never read, written or loaded', () => {
+  const long = 'x'.repeat(RAID_NOTE_KEY_MAX_CHARS + 1)
+  const ok = 'y'.repeat(RAID_NOTE_KEY_MAX_CHARS)
+  assert.equal(raidNoteKey(long), '')
+  assert.equal(raidNoteKey(ok), ok)
+  const none = {}
+  assert.equal(withRaidNote(none, long, 'note'), none)
+  assert.equal(raidNoteOf({ [long]: 'note' }, long), '')
+  assert.deepEqual(normalizeRaidNotes({ [long]: 'note', [ok]: 'kept' }), { [ok]: 'kept' })
 })

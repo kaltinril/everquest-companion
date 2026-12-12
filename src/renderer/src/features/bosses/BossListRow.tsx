@@ -10,7 +10,7 @@ import { type JSX, useMemo } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import { hasWish } from '@shared/planner/wishlist'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, entryTitle, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
+import { chipFacts, chipName, entryTitle, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { BossIcons, VoidlingGlyph, useBossVoidling, voidlingTitle } from './BossIcons'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
@@ -59,7 +59,7 @@ function rowDate(ts: number, comfortable: boolean): string {
 }
 
 function DateCell({ s, comfortable }: { s: TargetStatus; comfortable: boolean }): JSX.Element {
-  const sx = { width: comfortable ? 74 : 44, flexShrink: 0, textAlign: 'right', fontSize: 12, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const
+  const sx = { width: comfortable ? 'auto' : 44, flexShrink: 0, textAlign: comfortable ? 'left' : 'right', fontSize: 12, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const
   if (!s.killed) {
     return (
       <Typography component="span" title="not defeated" sx={{ ...sx, color: 'text.disabled', fontStyle: 'italic' }}>
@@ -85,9 +85,8 @@ function Subline({ s, view }: { s: TargetStatus; view: BossView | null }): JSX.E
   return (
     <Typography
       component="span"
-      noWrap
       title={quests.length ? `Needed for: ${quests.join(', ')}` : undefined}
-      sx={{ display: 'block', fontSize: 11, color: 'text.secondary' }}
+      sx={{ display: 'block', fontSize: 11, lineHeight: 1.35, color: 'text.secondary' }}
     >
       {parts.join(' · ')}
       {quests.length > 0 && ' · for '}
@@ -115,9 +114,7 @@ function DropChip({ item }: { item: string }): JSX.Element | null {
         display: 'inline-flex',
         alignItems: 'center',
         gap: 0.5,
-        minWidth: 96,
-        maxWidth: 170,
-        flex: '0 1 auto',
+        flex: 'none',
         border: 1,
         borderColor: wished ? 'warning.main' : 'divider',
         borderRadius: 2.5,
@@ -128,9 +125,7 @@ function DropChip({ item }: { item: string }): JSX.Element | null {
       }}
     >
       <ItemIcon name={item} />
-      <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {item}
-      </Box>
+      <Box component="span">{chipName(item)}</Box>
       {wishlist.ready && (
         <WishStar
           name={item}
@@ -154,7 +149,8 @@ function SecondLine({ s, view }: { s: TargetStatus; view: BossView | null }): JS
   )
   if (v === undefined && drops.length === 0) return null
   return (
-    <Stack direction="row" spacing={0.5} sx={{ ml: '66px', mt: 0.5, overflow: 'hidden', flexWrap: 'nowrap', alignItems: 'center' }}>
+    // wraps onto another line rather than clipping a name (at most 3 drops, so at most two lines)
+    <Stack direction="row" useFlexGap sx={{ ml: '66px', mt: 0.5, gap: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
       {v !== undefined && (
         <Typography
           component="span"
@@ -205,7 +201,27 @@ function rowSx(chip: ChipFacts, flash: boolean, hidden: boolean, comfortable: bo
 }
 
 /** The row's head: the badge cell, the portrait (Comfortable), the name and its subline. */
-function RowHead({ s, chip, comfortable, view }: { s: TargetStatus; chip: ChipFacts; comfortable: boolean; view: BossView | null }): JSX.Element {
+/**
+ * Comfortable's kill line under the name: the week's rungs, or the last kill's date and the count. Under
+ * the name rather than at the row's end, so the 470px columns leave the name and subline room to read.
+ */
+function KillLine({ s, ladder, baseMark }: Pick<EntryProps, 's' | 'ladder' | 'baseMark'>): JSX.Element {
+  if (ladder) {
+    return (
+      <Box sx={{ width: 130, mt: 0.4 }}>
+        <DifficultyLadder rungs={ladder} compact={false} baseMark={baseMark} rungSize={14} cornerPad={false} />
+      </Box>
+    )
+  }
+  return (
+    <Box sx={{ display: 'flex', gap: 1, alignItems: 'baseline', mt: 0.2 }}>
+      <DateCell s={s} comfortable />
+      {s.killed && <Typography component="span" sx={{ fontSize: 12, color: 'text.secondary' }}>{killCountText(s.count)}</Typography>}
+    </Box>
+  )
+}
+
+function RowHead({ s, chip, comfortable, view, week }: { s: TargetStatus; chip: ChipFacts; comfortable: boolean; view: BossView | null; week: Pick<EntryProps, 'ladder' | 'baseMark'> }): JSX.Element {
   return (
     <>
       <Box sx={{ width: 18, flexShrink: 0, display: 'flex', justifyContent: 'center', pt: comfortable ? 0.5 : 0 }}>
@@ -217,10 +233,11 @@ function RowHead({ s, chip, comfortable, view }: { s: TargetStatus; chip: ChipFa
         </Box>
       )}
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography noWrap sx={{ fontSize: comfortable ? 14 : 13, fontWeight: chip.on ? 600 : 500, color: chip.on ? 'text.primary' : 'text.secondary', lineHeight: comfortable ? 1.3 : '24px' }}>
+        <Typography noWrap={!comfortable} sx={{ fontSize: comfortable ? 14 : 13, fontWeight: chip.on ? 600 : 500, color: chip.on ? 'text.primary' : 'text.secondary', lineHeight: comfortable ? 1.3 : '24px' }}>
           {s.target.name}
         </Typography>
         {comfortable && <Subline s={s} view={view} />}
+        {comfortable && <KillLine s={s} ladder={week.ladder} baseMark={week.baseMark} />}
       </Box>
     </>
   )
@@ -228,27 +245,26 @@ function RowHead({ s, chip, comfortable, view }: { s: TargetStatus; chip: ChipFa
 
 /** The row's tail: the tier chip, then the week's rungs or the date (and the kill count, Comfortable). */
 function RowTail({ s, chip, comfortable, ladder, baseMark }: Pick<EntryProps, 's' | 'comfortable' | 'ladder' | 'baseMark'> & { chip: ChipFacts }): JSX.Element {
+  // Comfortable carries its date or rungs under the name (KillLine): the tail is the chip alone.
+  if (comfortable) {
+    return <Box sx={{ width: 40, flexShrink: 0, textAlign: 'center', pt: 0.25 }}>{(ladder !== undefined || s.killed) && <TierPill chip={chip} />}</Box>
+  }
   if (ladder) {
     return (
       <>
-        <Box sx={{ width: comfortable ? 40 : 34, flexShrink: 0, textAlign: 'center' }}>
+        <Box sx={{ width: 34, flexShrink: 0, textAlign: 'center' }}>
           <TierPill chip={chip} />
         </Box>
-        <Box sx={{ width: comfortable ? 110 : 84, flexShrink: 0 }}>
-          <DifficultyLadder rungs={ladder} compact={!comfortable} baseMark={baseMark} rungSize={14} cornerPad={false} />
+        <Box sx={{ width: 84, flexShrink: 0 }}>
+          <DifficultyLadder rungs={ladder} compact baseMark={baseMark} rungSize={14} cornerPad={false} />
         </Box>
       </>
     )
   }
   return (
     <>
-      <Box sx={{ width: comfortable ? 40 : 34, flexShrink: 0, textAlign: 'center' }}>{s.killed && <TierPill chip={chip} />}</Box>
-      <DateCell s={s} comfortable={comfortable} />
-      {comfortable && (
-        <Typography component="span" sx={{ width: 52, flexShrink: 0, textAlign: 'right', fontSize: 12, color: 'text.secondary' }}>
-          {s.killed ? killCountText(s.count) : ''}
-        </Typography>
-      )}
+      <Box sx={{ width: 34, flexShrink: 0, textAlign: 'center' }}>{s.killed && <TierPill chip={chip} />}</Box>
+      <DateCell s={s} comfortable={false} />
     </>
   )
 }
@@ -260,7 +276,7 @@ export function BossListRow(props: EntryProps): JSX.Element {
   return (
     <Box data-testid="boss-row" title={entryTitle(s.target.name)} onClick={onOpen} sx={rowSx(chip, flash, hidden, comfortable)}>
       <Stack direction="row" spacing={comfortable ? 1 : 0.5} sx={{ alignItems: comfortable ? 'flex-start' : 'center', minHeight: 24 }}>
-        <RowHead s={s} chip={chip} comfortable={comfortable} view={view} />
+        <RowHead s={s} chip={chip} comfortable={comfortable} view={view} week={{ ladder: props.ladder, baseMark: props.baseMark }} />
         <BossIcons target={s.target} view={view} size={comfortable ? 14 : 12} popover />
         <RowTail s={s} chip={chip} comfortable={comfortable} ladder={props.ladder} baseMark={props.baseMark} />
         {onToggleHidden && <HideTargetButton name={s.target.name} hidden={hidden} onToggle={onToggleHidden} place="inline" />}
