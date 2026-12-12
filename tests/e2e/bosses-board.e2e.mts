@@ -4,10 +4,13 @@
  * the hover / pin store; tests/raidNotes.test.mts: the notes' normalizer); what needs a real app is the
  * WIRING:
  *
- *   1. The List toggle draws rows, and a click on a row's circle-i opens the detail panel for THAT boss
- *      without routing to the mob page; the panel's close, a second click on the i, and Escape each
- *      take it away.
- *   2. A note typed in the notepad's popover is saved (the icon fills) and SURVIVES A RESTART: two
+ *   1. The List toggle draws rows beside the detail panel on the right, which shows the summary until a
+ *      boss is hovered. Resting the pointer on a row shows THAT boss (no circle-i any more, owner
+ *      2026-12-12); the panel's pin keeps it while another row is hovered; the close and Escape go back
+ *      to the summary; focusing a row shows it.
+ *   2. Tile's Large density draws the pre-redesign card, and List (which has no Large) shows the stored
+ *      Large as Comfortable; the choice survives the restart below.
+ *   3. A note typed in the notepad's popover is saved (the icon fills) and SURVIVES A RESTART: two
  *      launches, one userData dir, through a real process exit. The note is per install (settings
  *      store), so it is the same one the second launch reads.
  *
@@ -24,9 +27,14 @@ const NAV_BOSSES = '[data-testid="nav-bosses"]'
 const MODE = '[data-testid="boss-mode"]'
 const LIST = '[data-testid="boss-layout-list"]'
 const ROW = '[data-testid="boss-row"]'
-const INFO = '[data-testid="boss-info"]'
+const TILE = '[data-testid="boss-layout-tile"]'
+const CARD = '[data-testid="boss-card"]'
+const LARGE = '[data-testid="boss-density-large"]'
+const DENSITY_ON = '[data-testid="boss-density"] .Mui-selected'
 const PANEL = '[data-testid="boss-detail-panel"]'
 const DETAIL = '[data-testid="boss-detail"]'
+const SUMMARY = '[data-testid="boss-detail-summary"]'
+const PIN = '[data-testid="boss-detail-pin"]'
 const CLOSE = '[data-testid="boss-detail-close"]'
 const NOTE = '[data-testid="boss-note"]'
 const NOTE_TEXT = '[data-testid="boss-note-text"]'
@@ -41,49 +49,77 @@ async function openBosses(page: Page): Promise<boolean> {
   )
 }
 
-/** The first row's boss name (its title reads `<name> - drops, quests, your kills`). */
-async function firstRowName(page: Page): Promise<string> {
-  const title = (await page.getAttribute(`${ROW} >> nth=0`, 'title')) ?? ''
-  return title.split(' - ')[0]
+/** The row's boss name (`data-boss`; rows carry no hover title, it popped over the panel). */
+async function rowName(page: Page, n: number): Promise<string> {
+  return (await page.getAttribute(`${ROW} >> nth=${String(n)}`, 'data-boss')) ?? ''
 }
 
-/** Move the pointer off every control, so a preview that only lives under the pointer ends. */
-async function pointerAway(page: Page): Promise<void> {
-  await page.mouse.move(4, 4)
-  await sleep(600)
+/** Rest the pointer on a row's name (its middle-left, away from the icons) and wait for the panel. */
+async function restOn(page: Page, n: number): Promise<string | null> {
+  const box = await page.locator(ROW).nth(n).boundingBox()
+  if (box) await page.mouse.move(box.x + 60, box.y + box.height / 2)
+  await sleep(500)
+  return shownName(page)
 }
+
+const shownName = (page: Page): Promise<string | null> => page.getAttribute(DETAIL, 'data-boss', { timeout: 2_000 }).catch(() => null)
 
 async function stepPanel(page: Page): Promise<void> {
   await page.click(LIST, { timeout: 15_000 })
-  const rows = await settle(() => countOf(page, ROW), (n) => n > 0, { timeoutMs: 30_000 })
-  if (!check('the List toggle draws rows', rows > 0, `${String(rows)} rows`)) return
-  const name = await firstRowName(page)
-  check('…and no panel until an i is hovered or clicked', (await countOf(page, PANEL)) === 0)
+  const rows = await settle(() => countOf(page, ROW), (n) => n > 2, { timeoutMs: 30_000 })
+  if (!check('the List toggle draws rows', rows > 2, `${String(rows)} rows`)) return
+  check('…with the detail panel on the right, showing the summary', (await countOf(page, PANEL)) === 1 && (await countOf(page, SUMMARY)) === 1)
+  check('…and no circle-i anywhere', (await countOf(page, '[data-testid="boss-info"]')) === 0)
+  check('…and no native hover title on a row (it popped over the panel)', (await countOf(page, `${ROW}[title]`)) === 0)
+  const box = await page.locator(PANEL).boundingBox()
+  const row = await page.locator(ROW).first().boundingBox()
+  check('the panel is a column right of the rows', box !== null && row !== null && box.x > row.x + row.width - 1, `${String(box?.x)} vs ${String(row?.x)}+${String(row?.width)}`)
+  const [a, b, c] = [await rowName(page, 0), await rowName(page, 1), await rowName(page, 2)]
 
-  await page.click(`${ROW} >> nth=0 >> ${INFO}`, { timeout: 15_000 })
-  await pointerAway(page)
-  const shown = await settle(() => page.getAttribute(DETAIL, 'data-boss').catch(() => null), (v) => v !== null, { timeoutMs: 8_000 })
-  check('A CLICK ON THE i PINS THE PANEL, for that boss', shown === name, `${String(shown)} vs ${name}`)
+  check('RESTING ON A ROW SHOWS THAT BOSS in the panel', (await restOn(page, 0)) === a, a)
   check('…without routing to the mob page (the toolbar is still here)', (await countOf(page, MODE)) === 1)
+  await page.mouse.move(4, 4)
+  await sleep(400)
+  check('…and the panel keeps it once the pointer leaves (sticky)', (await shownName(page)) === a)
+
+  await restOn(page, 0)
+  await page.click(PIN, { timeout: 8_000 })
+  check('the header pin pins it', (await page.getAttribute(PIN, 'aria-pressed')) === 'true')
+  check('…and a pinned boss stays while another row is hovered', (await restOn(page, 1)) === a)
+  await page.click(PIN, { timeout: 8_000 })
+  check('…until it is unpinned', (await page.getAttribute(PIN, 'aria-pressed')) === 'false')
+  check('then hover moves the panel again', (await restOn(page, 1)) === b, b)
 
   await page.click(CLOSE, { timeout: 8_000 })
-  check('the panel close takes it away', await settleGone(page, PANEL, { timeoutMs: 8_000 }))
+  check('the panel close goes back to the summary', (await settleGone(page, DETAIL, { timeoutMs: 8_000 })) && (await countOf(page, SUMMARY)) === 1)
 
-  await page.click(`${ROW} >> nth=0 >> ${INFO}`, { timeout: 15_000 })
-  await settle(() => countOf(page, PANEL), (n) => n === 1, { timeoutMs: 8_000 })
-  await page.click(`${ROW} >> nth=0 >> ${INFO}`, { timeout: 15_000 })
-  await pointerAway(page)
-  check('a second click on the i unpins it', await settleGone(page, PANEL, { timeoutMs: 8_000 }))
-
-  await page.click(`${ROW} >> nth=0 >> ${INFO}`, { timeout: 15_000 })
-  await pointerAway(page)
-  await settle(() => countOf(page, PANEL), (n) => n === 1, { timeoutMs: 8_000 })
+  await restOn(page, 0)
+  await page.mouse.move(4, 4)
   await page.keyboard.press('Escape')
-  check('Escape closes the pinned panel', await settleGone(page, PANEL, { timeoutMs: 8_000 }))
+  check('Escape goes back to the summary', await settleGone(page, DETAIL, { timeoutMs: 8_000 }))
+
+  await page.locator(ROW).nth(2).focus()
+  const focused = await settle(() => shownName(page), (v) => v === c, { timeoutMs: 5_000 })
+  check('focusing a row shows it (the keyboard)', focused === c, `${String(focused)} vs ${c}`)
+  await page.keyboard.press('Escape')
+  await settleGone(page, DETAIL, { timeoutMs: 8_000 })
+}
+
+async function stepLarge(page: Page): Promise<void> {
+  await page.click(TILE, { timeout: 15_000 })
+  await page.click(LARGE, { timeout: 15_000 })
+  const large = await settle(() => countOf(page, `${CARD}[data-density="large"]`), (n) => n > 0, { timeoutMs: 15_000 })
+  check('TILE LARGE draws the pre-redesign cards', large > 0, `${String(large)} cards`)
+  check('…the panel still on the right', (await countOf(page, PANEL)) === 1)
+  check('Large is stored in the density key', (await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) === 'large')
+  await page.click(LIST, { timeout: 15_000 })
+  await settle(() => countOf(page, ROW), (n) => n > 0, { timeoutMs: 15_000 })
+  check('List has no Large; it draws the stored Large as Comfortable', (await countOf(page, LARGE)) === 0 && (await page.textContent(DENSITY_ON))?.trim() === 'Comfortable')
+  check('…without rewriting the stored choice', (await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) === 'large')
 }
 
 async function stepNote(page: Page): Promise<string | null> {
-  const name = await firstRowName(page)
+  const name = await rowName(page, 0)
   await page.click(`${ROW} >> nth=0 >> ${NOTE}`, { timeout: 15_000 })
   if (!check('the notepad opens its popover', (await settle(() => countOf(page, NOTE_POPOVER), (n) => n === 1, { timeoutMs: 8_000 })) === 1)) return null
   check('…without routing to the mob page', (await countOf(page, MODE)) === 1)
@@ -108,11 +144,14 @@ async function launchTwo(log: FixtureLog, userData: string, name: string): Promi
       await settle(() => countOf(page as Page, ROW), (n) => n > 0, { timeoutMs: 30_000 })
       check('…on the List the player chose (remembered)', (await countOf(page, ROW)) > 0)
       const title = await settle(
-        () => page?.getAttribute(`${ROW}[title^="${name} - "] ${NOTE}`, 'title') ?? Promise.resolve(null),
+        () => page?.getAttribute(`${ROW}[data-boss="${name}"] ${NOTE}`, 'title') ?? Promise.resolve(null),
         (v) => v?.includes(NOTE_LINE) === true,
         { timeoutMs: 10_000 }
       )
       check('THE NOTE SURVIVED THE RESTART, its first line on the icon', title?.includes(NOTE_LINE) === true, String(title))
+      await page.click(TILE, { timeout: 15_000 })
+      const large = await settle(() => countOf(page as Page, `${CARD}[data-density="large"]`), (n) => n > 0, { timeoutMs: 15_000 })
+      check('…and Tile opens on the Large cards (remembered)', large > 0)
     }
     if (failures.length) await dumpArtifacts(page, 'bosses-board-restart-FAIL')
   } finally {
@@ -134,6 +173,7 @@ async function main(): Promise<void> {
       await page.waitForSelector(NAV_OVERVIEW, { timeout: 60_000 })
       if (!check('the Bosses tab opens', await openBosses(page))) throw new Error('never reached the Bosses tab')
       await stepPanel(page)
+      await stepLarge(page)
       noted = await stepNote(page)
       if (failures.length) await dumpArtifacts(page, 'bosses-board-FAIL')
     } finally {

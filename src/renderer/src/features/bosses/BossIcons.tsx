@@ -1,13 +1,15 @@
 // BossIcons — the small icons row on every boss, in both views and densities (owner-approved mockup,
-// 2026-12-11): the voidling (a red portal, as voidlings are red in game; hover = its zone and /loc), the
-// gold star when a drop is on your wish list, the circle-i (gold when a quest offered to one of your
-// classes needs the boss), and your notepad (filled when the boss has a note; hover = its first line).
-// A List row keeps a blank where an icon has nothing to say, so the columns line up.
+// 2026-12-11; the circle-i left it 2026-12-12): the voidling (a red portal, as voidlings are red in game;
+// hover = its zone and /loc), the gold star when a drop is on your wish list, the gold quest scroll when a
+// quest offered to one of your classes needs the boss (drawn only then; hover = those quests), and your
+// notepad (filled when the boss has a note; hover = its first line). A cell with nothing to say stays a
+// blank of the same width, so a List column's icons line up.
 //
 // Also the notepad's editor (one block: the List's popover and the detail panel) and the voidling hook.
 
 import { type JSX, useMemo, useState } from 'react'
 import { Box, Button, Popover, TextField, Typography } from '@mui/material'
+import AssignmentIcon from '@mui/icons-material/Assignment'
 import StarIcon from '@mui/icons-material/Star'
 import StickyNote2Icon from '@mui/icons-material/StickyNote2'
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined'
@@ -16,7 +18,7 @@ import type { ZoneShort } from '@shared/maps'
 import { getBossData } from '../../data'
 import { useVoidlingSpots } from '../maps/useVoidlings'
 import { Tooltip } from '../../lib/Tooltip'
-import { BossInfoButton, useDetail } from './BossInfo'
+import { useDetail } from './BossInfo'
 import { raidVoidlingFor, voidlingLine } from './raidEras'
 import type { BossView } from './useBossFacts'
 import { flushRaidNotes, setRaidNote, useRaidNote } from './useRaidNotes'
@@ -156,9 +158,12 @@ function focusPanelNote(): void {
   )
 }
 
+/** The quests offered to one of your classes that need this boss, as a hover. */
+export const classQuestTitle = (quests: readonly string[]): string => `A quest for your class needs this boss: ${quests.join(', ')}`
+
 /**
  * The row of four. `view` is the boss as useBossFacts reads it (null while the catalogs load: no star,
- * a plain i). `popover`: the List opens the note in a popover; the Tile pins the boss and opens it in
+ * no quest scroll). `popover`: the List opens the note in a popover; the Tile pins the boss and opens it in
  * the panel.
  */
 export function BossIcons({ target, view, size, popover }: { target: RaidTarget; view: BossView | null; size: number; popover: boolean }): JSX.Element {
@@ -166,6 +171,7 @@ export function BossIcons({ target, view, size, popover }: { target: RaidTarget;
   const { store } = useDetail()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const wished = view?.facts.wished ?? []
+  const mine = view?.facts.classQuests ?? []
   const openNote = (el: HTMLElement): void => {
     if (popover) {
       setAnchor(el)
@@ -192,7 +198,13 @@ export function BossIcons({ target, view, size, popover }: { target: RaidTarget;
           </Tooltip>
         )}
       </Cell>
-      <BossInfoButton name={target.name} size={size} mine={(view?.facts.classQuests.length ?? 0) > 0} />
+      <Cell size={size}>
+        {mine.length > 0 && (
+          <Tooltip title={classQuestTitle(mine)}>
+            <AssignmentIcon data-testid="boss-icon-quest" sx={{ fontSize: size, color: 'primary.main' }} />
+          </Tooltip>
+        )}
+      </Cell>
       <Cell size={size}>
         <NoteButton name={target.name} size={size - 1} onOpen={openNote} />
       </Cell>

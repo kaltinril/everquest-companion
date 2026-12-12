@@ -20,6 +20,8 @@ import { formatDateTime } from '../../lib/formatDate'
 export interface EntryProps {
   s: TargetStatus
   comfortable: boolean
+  /** Tile only: the pre-redesign card (BossLargeTile.tsx); List draws a large density as Comfortable */
+  large?: boolean
   flash: boolean
   /** present = THIS WEEK: the difficulties this entry is locked at (empty = open) */
   lock?: TierLock[]
@@ -77,8 +79,12 @@ export const chipName = (item: string): string => (item.length > CHIP_NAME_MAX ?
 /** `1 kill` / `12 kills`. */
 export const killCountText = (n: number): string => `${String(n)} kill${n === 1 ? '' : 's'}`
 
-/** Every entry's hover title. bosses-week.e2e reads the name back as the text before ` - `. */
-export const entryTitle = (name: string): string => `${name} - drops, quests, your kills`
+/**
+ * The entry's name as the e2e reads it: `data-boss` (the entry's own text names it for a screen reader).
+ * There is no hover title any more (owner, 2026-12-12): resting on the entry fills the detail panel, and a
+ * native tooltip with the old "<name> - drops, quests, your kills" popped up over it.
+ */
+export const entryLabel = (name: string): { 'data-boss': string } => ({ 'data-boss': name })
 
 /**
  * What an entry hands the app-wide mob page. A roster entry carries no consider, so the page

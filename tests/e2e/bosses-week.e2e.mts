@@ -220,7 +220,7 @@ interface FilterView {
 }
 
 /**
- * Every card on screen, named by the target its own `title` attribute names, together with the
+ * Every card on screen, named by the target its own `data-boss` attribute names, together with the
  * switch and the tally that produced them. Reading the NAME off each card (rather than counting)
  * is what lets a filtered view be compared to a SET — the difference between "the switch hid
  * something" and "the switch hid the right things".
@@ -236,7 +236,7 @@ function filterView(page: Page): Promise<FilterView> {
       on: input instanceof HTMLInputElement ? input.checked : null,
       tally: { n: Number(counts?.[1] ?? -1), total: Number(counts?.[2] ?? -1) },
       cards: [...document.querySelectorAll(sel.card)].map((card) => ({
-        name: (card.getAttribute('title') ?? '').split(' - ')[0],
+        name: card.getAttribute('data-boss') ?? '',
         cleared: card.querySelector(`${sel.ladder} > [data-cleared="1"]`) !== null,
         undefeated: (card.textContent ?? '').includes('not defeated')
       }))

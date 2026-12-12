@@ -2,18 +2,21 @@
 // 56px Compact / 96px Comfortable, framed and lit in the tier colour of what the mode counts (highest tier
 // ever on Overall, highest locked this week on This Week), greyed when that is nothing. The tier label
 // sits on the portrait's foot; the kill badge in its corner; the hide eye top-right on hover (always on a
-// hidden tile); the week's ladder under it; then the icons row (BossIcons.tsx: voidling, wish star, circle-i, notepad). Hovering the tile fills the detail column;
-// a click opens the mob page, as every roster card always has.
+// hidden tile); the week's ladder under it; then the icons row (BossIcons.tsx: voidling, wish star, class-quest
+// scroll, notepad). Resting the pointer on the tile (or focusing it) fills the detail column on the right; a
+// click, or Enter, opens the mob page, as every roster card always has. LARGE is the pre-redesign card
+// (BossLargeTile.tsx).
 //
-// The e2e reads it as before: `boss-card` with the `<name> - ...` title, a portrait `img`, the words
+// The e2e reads it as before: `boss-card` with the boss name in `data-boss`, a portrait `img`, the words
 // `not defeated` on an undefeated Overall tile, and the ladder alone in its box (bosses-week.e2e.mts).
 
 import type { JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, entryTitle, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
+import { chipFacts, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
-import { useDetail } from './BossInfo'
+import { useBossHover } from './BossInfo'
+import { BossLargeTile } from './BossLargeTile'
 import { BossIcons, useBossVoidling } from './BossIcons'
 import { useBossFacts } from './useBossFacts'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
@@ -110,34 +113,33 @@ function TileHide({ name, hidden, onToggle }: { name: string; hidden: boolean; o
   )
 }
 
-export function BossTile({
-  s,
-  comfortable,
-  flash,
-  lock,
-  ladder,
-  baseMark,
-  onOpen,
-  hidden,
-  onToggleHidden
-}: EntryProps): JSX.Element {
-  const { store, sticky } = useDetail()
+export function BossTile(props: EntryProps): JSX.Element {
+  return props.large ? <BossLargeTile {...props} /> : <BossSmallTile {...props} />
+}
+
+/** Compact and Comfortable: the redesign's portrait tile. */
+function BossSmallTile({ s, comfortable, flash, lock, ladder, baseMark, onOpen, hidden, onToggleHidden }: EntryProps): JSX.Element {
   const chip = chipFacts(s, lock)
   const { w } = comfortable ? SIZE.comfortable : SIZE.compact
   const { v } = useBossVoidling(s.target)
   const view = useBossFacts(s.target)
+  const { hover, shown } = useBossHover(s.target.name, onOpen)
   return (
     <Box
       data-testid="boss-card"
-      title={entryTitle(s.target.name)}
+      {...entryLabel(s.target.name)}
       onClick={onOpen}
-      onMouseEnter={() => store.enter(s.target.name)}
-      onMouseLeave={() => store.leave(sticky)}
+      {...hover}
       sx={{
         width: w,
         position: 'relative',
         cursor: 'pointer',
         opacity: hidden ? 0.45 : 1,
+        borderRadius: 1.5,
+        // the tile the panel shows: a ring outside the portrait, so nothing moves
+        outline: shown ? '2px solid rgba(111,179,210,0.55)' : 'none',
+        outlineOffset: 2,
+        '&:focus-visible': { outline: '2px solid', outlineColor: 'secondary.main' },
         '&:hover > .boss-tile-pic': { transform: flash ? undefined : 'translateY(-2px)' },
         // opacity, never display: the eye stays clickable (and visible to the e2e's click), it only fades in
         '&:hover > .boss-tile-hide': { opacity: 1 }

@@ -1,7 +1,8 @@
 // bosses/raidBoard.ts — the Raid Targets board's layout rules (owner approved the List / Tile redesign,
 // 2026-12-11, from the clickable mockup): which way the roster is drawn and how that choice is stored, the
-// zone sections of one era in progression order, the zone header's count in the mode's reading, and which
-// side the List's detail overlay docks on. Pure, so tests read it; the views only draw what it says.
+// zone sections of one era in progression order, the zone header's count in the mode's reading, and the
+// density (Compact / Comfortable, and Large for Tile since 2026-12-12). Pure, so tests read it; the views
+// only draw what it says.
 
 import type { RaidEra } from '@shared/types'
 import type { TargetStatus } from './bossStatus'
@@ -51,7 +52,28 @@ export function zoneCount(rows: readonly TargetStatus[], lockOf?: (s: TargetStat
   return `${String(n)}/${String(rows.length)}`
 }
 
-/** The List's overlay docks AWAY from the pointer, so it never covers the i being hovered. */
-export function overlaySide(clientX: number, width: number): 'left' | 'right' {
-  return clientX > width * 0.55 ? 'left' : 'right'
+/**
+ * How much each boss shows. LARGE (owner, 2026-12-12) is the pre-redesign card, Tile only: List offers
+ * Compact and Comfortable and draws a stored Large as Comfortable, so the choice survives a trip to List.
+ */
+export type BossDensity = 'compact' | 'comfortable' | 'large'
+
+/** Stored as before the redesign, and shared in a settings bundle. */
+export const BOSS_DENSITY_KEY = 'eq.bossDensity'
+
+/** The stored density: absent or foreign is Compact, the tab's default. */
+export function parseBossDensity(v: string | null): BossDensity {
+  return v === 'comfortable' || v === 'large' ? v : 'compact'
 }
+
+/** The density a layout draws: List has no Large, so it reads as Comfortable there. */
+export function densityFor(layout: BossLayout, d: BossDensity): BossDensity {
+  return layout === 'list' && d === 'large' ? 'comfortable' : d
+}
+
+/**
+ * The detail panel's column on the right, per layout, and the List's column width per density. Measured at
+ * 1280 in the app frame (see BRANCH_NOTES "Raid board redesign" for the counts these give).
+ */
+export const DETAIL_PANEL_WIDTH: Record<BossLayout, number> = { tile: 340, list: 300 }
+export const LIST_COLUMN = { compact: 272, comfortable: 470 } as const
