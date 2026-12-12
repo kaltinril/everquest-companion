@@ -1,16 +1,12 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku",
-    "sonnet"
-  ],
-  "note": "The checklist lines bundle several acts each and the detail sits in the Parts; the parser kept few of them. The Iksar Broodling's origin (golems in the checklist, a guard's corpse in Part 10) disagrees, so it is left out.",
+  "by": "owner",
+  "note": "Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release)",
   "override": {
     "factionGates": [
       {
         "faction": "True Spirit",
         "standing": "Ally",
-        "text": "Before you proceed, you MUST get MAX ALLY with True Spirit"
+        "text": "*** Before you proceed, you MUST get MAX ALLY with True Spirit ***"
       }
     ],
     "handIns": [
@@ -21,7 +17,7 @@
         "item": "Opaque Gem"
       },
       {
-        "item": "Small Gem"
+        "item": "A Small Gem"
       },
       {
         "item": "Envy"
@@ -39,7 +35,7 @@
         "item": "Black Dire Pelt"
       },
       {
-        "item": "completed booklet"
+        "item": "booklet"
       },
       {
         "item": "Icon of the High Scale"
@@ -59,11 +55,65 @@
     ],
     "steps": [
       {
+        "factions": [
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          },
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          }
+        ],
+        "id": "3237ee95",
+        "kind": "kill",
+        "note": "at location +800, -5400",
+        "npc": "Capt Surestout",
+        "optional": true,
+        "order": 0,
+        "part": "Part 1 - Beginning the Quest",
+        "text": "Kill Capt Surestout",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "e10ca3f3",
+        "kind": "kill",
+        "note": "+3087, +1302 (on cyclops hill)",
+        "npc": "Blinde the Cutpurse",
+        "optional": true,
+        "order": 1,
+        "part": "Part 1 - Beginning the Quest",
+        "text": "Kill Blinde the Cutpurse",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "310b4e00",
+        "kind": "kill",
+        "note": "at location +260, +1650",
+        "npc": "Peg Leg",
+        "optional": true,
+        "order": 2,
+        "part": "Part 1 - Beginning the Quest",
+        "text": "Kill Peg Leg",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "id": "b0c1864c",
+        "kind": "kill",
+        "note": "in the marauder cave, pather near the entrance or any of the ones in the back room",
+        "npc": "an iksar manslayer",
+        "optional": true,
+        "order": 3,
+        "part": "Part 1 - Beginning the Quest",
+        "text": "Kill an iksar manslayer",
+        "zone": "Field of Bone"
+      },
+      {
         "id": "3a991088",
         "kind": "talk",
         "note": "after killing one of the mobs in RM, OoT, BBM, or FoB",
         "npc": "a lesser spirit",
-        "order": 0,
+        "order": 4,
         "receives": [
           "Tiny Gem"
         ],
@@ -85,22 +135,23 @@
         ],
         "id": "2f833eb8",
         "kind": "give",
-        "note": "who will lead you to the Jade Tiger and spawn Greater Spirits",
+        "note": "he then leads you to the Jade Tiger's Den",
         "npc": "Bondl Felligan",
-        "order": 1,
+        "order": 5,
         "text": "Take gem to North Freeport and give the gem to Bondl Felligan who will lead you to the Jade Tiger and spawn Greater Spirits.",
         "zone": "North Freeport"
       },
       {
         "id": "24e5f071",
         "kind": "talk",
-        "npc": "Greater Spirit",
-        "order": 2,
+        "note": "If you are a Barbarian, choose justice. If you are an Ogre, choose war.",
+        "npc": "a greater spirit",
+        "order": 6,
         "receives": [
           "Opaque Gem"
         ],
         "text": "Talk to the proper Greater Spirit for your god until you get an Opaque Gem.",
-        "warn": "DO NOT say the following line until you have received the gem."
+        "zone": "North Freeport"
       },
       {
         "factions": [
@@ -114,24 +165,40 @@
             "item": "Opaque Gem"
           }
         ],
-        "id": "a4a2c8c4",
+        "id": "931fa621",
         "kind": "give",
-        "note": "a female ogre shaman, on the island (location -900, +1600); if she isn't up, her spawn time is 2 hours",
+        "note": "on the island at -900, +1600; if she isn't up, her spawn time is 2 hours",
         "npc": "Ooglyn",
-        "order": 3,
+        "order": 7,
+        "part": "Part 3 - The Test of Patience",
         "text": "Give the Opaque Gem to Ooglyn",
+        "warn": "Watch out for a killer shark, it cannot be rooted and chain dispels.",
         "zone": "Erud's Crossing"
       },
       {
-        "id": "e38454ba",
-        "kind": "other",
-        "note": "Only one shaman can benefit from the Test of Patience at a time.",
-        "order": 4,
+        "id": "3c85ce88",
+        "kind": "talk",
+        "npc": "Abe the Abandoned",
+        "order": 8,
+        "part": "Part 3 - The Test of Patience",
         "receives": [
-          "Small Gem"
+          "A Broken Arrow"
         ],
-        "text": "Complete the Test of Patience",
-        "warn": "Do NOT move from this spot or you will have to start over.",
+        "say": "I will give them the arrow.",
+        "text": "Talk to Abe the Abandoned",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "72314bed",
+        "kind": "talk",
+        "note": "Only one shaman can benefit from the Test of Patience at a time.",
+        "npc": "a greater spirit",
+        "order": 9,
+        "part": "Checklist",
+        "receives": [
+          "A Small Gem"
+        ],
+        "text": "Hail the greater spirit after the wait",
         "zone": "Erud's Crossing"
       },
       {
@@ -143,40 +210,41 @@
         ],
         "gives": [
           {
-            "item": "Small Gem"
+            "item": "A Small Gem"
           }
         ],
         "id": "c8b4b95b",
         "kind": "give",
-        "note": "you can stand at -500, -5300 and the spirit will wander by you; this can take up to 30 minutes",
+        "note": "hail it at close range to get him to stop moving",
         "npc": "a wandering spirit",
-        "order": 5,
+        "order": 10,
         "text": "Turn gem into a wandering spirit in West Karana.",
         "zone": "West Karana"
+      },
+      {
+        "id": "0dcbae22",
+        "kind": "kill",
+        "note": "level 32, at location +6300, +1550",
+        "npc": "Tabien the Goodly",
+        "order": 11,
+        "part": "Checklist",
+        "receives": [
+          "Marr's Promise"
+        ],
+        "text": "Kill Tabien the Goodly",
+        "zone": "Rathe Mountains"
       },
       {
         "id": "1790edff",
         "kind": "kill",
         "note": "level 32, at location +2900, -1900",
         "npc": "Glaron the Wicked",
-        "order": 6,
+        "order": 12,
         "receives": [
           "Envy",
           "Woe"
         ],
         "text": "Kill Glaron the Wicked (drops Envy & Woe) and Tabien the Goodly (drops Marr's Promise) in Rathe Mountains.",
-        "zone": "Rathe Mountains"
-      },
-      {
-        "id": "00f795fe",
-        "kind": "kill",
-        "note": "level 32, at location +6300, +1550",
-        "npc": "Tabien the Goodly",
-        "order": 7,
-        "receives": [
-          "Marr's Promise"
-        ],
-        "text": "Kill Tabien the Goodly",
         "zone": "Rathe Mountains"
       },
       {
@@ -201,7 +269,7 @@
         "kind": "give",
         "note": "generally between Qeynos hills and bandit camp in the mountains",
         "npc": "a wandering spirit",
-        "order": 8,
+        "order": 13,
         "receives": [
           "Shield of Falsehood",
           "Sparkling Gem"
@@ -221,21 +289,22 @@
             "item": "Sparkling Gem"
           }
         ],
-        "id": "ed9f7e08",
+        "id": "5017638e",
         "kind": "give",
         "note": "at location +1250, +300, in a cylinder shaped building",
         "npc": "Spirit Sentinel",
-        "order": 9,
+        "order": 14,
         "text": "Give the Sparkling Gem to Spirit Sentinel",
         "zone": "Emerald Jungle"
       },
       {
-        "id": "7b49e9b3",
+        "id": "4c47c44b",
         "kind": "kill",
-        "note": "spawns every four hours since last time of death",
+        "note": "He spawns every four hours since last time of death.",
         "npc": "an advisor",
-        "order": 10,
-        "text": "Kill an advisor in the castle library",
+        "order": 15,
+        "part": "Black Dire",
+        "text": "Kill an advisor in room 19.a of the Mistmoore library",
         "zone": "Mistmoore"
       },
       {
@@ -243,12 +312,12 @@
         "kind": "kill",
         "note": "minimum level 5 to zone into Mistmoore",
         "npc": "Black Dire",
-        "order": 11,
+        "order": 16,
         "receives": [
           "Black Dire Pelt"
         ],
         "text": "Kill Black Dire in Mistmoore (minimum level 5 to zone into Mistmoore), loot Black Dire Pelt.",
-        "warn": "Hailing him is not required and is actually not recommended",
+        "warn": "hailing him is not required and is actually not recommended",
         "zone": "Mistmoore"
       },
       {
@@ -267,7 +336,7 @@
         "kind": "give",
         "note": "you need faction for this turn in",
         "npc": "Spirit Sentinel",
-        "order": 12,
+        "order": 17,
         "receives": [
           "Black Fur Boots",
           "booklet"
@@ -280,7 +349,7 @@
           "standing": "Kindly",
           "text": "turn in is KINDLY or better"
         },
-        "id": "f6f1bf0b",
+        "id": "a6265fc0",
         "kind": "get",
         "needs": [
           {
@@ -302,41 +371,22 @@
             "item": "Student's Log"
           }
         ],
-        "note": "Student's Log only drops from a Spectral Courier (level 34), a rare spawn in the western half of the stables",
-        "order": 13,
-        "text": "Collect 6 reports from the City of Mist",
+        "note": "Student's Log drops only from a Spectral Courier (level 34)",
+        "order": 18,
+        "part": "Checklist",
+        "text": "Collect 6 reports from the City of Mist for the booklet",
         "zone": "City of Mist"
       },
       {
-        "id": "52c27923",
+        "id": "55450e6e",
         "kind": "craft",
         "needs": [
           {
             "item": "booklet"
-          },
-          {
-            "item": "Personal Diary Page"
-          },
-          {
-            "item": "Crier's Scroll"
-          },
-          {
-            "item": "Merchant's Letter"
-          },
-          {
-            "item": "Written Announcement"
-          },
-          {
-            "item": "Priest's Diary Page"
-          },
-          {
-            "item": "Student's Log"
           }
         ],
-        "order": 14,
-        "receives": [
-          "completed booklet"
-        ],
+        "order": 19,
+        "part": "Checklist",
         "text": "Combine the 6 pages in the booklet"
       },
       {
@@ -348,23 +398,25 @@
         ],
         "gives": [
           {
-            "item": "completed booklet"
+            "item": "booklet"
           }
         ],
-        "id": "e1529879",
+        "id": "a7a58066",
         "kind": "give",
         "note": "at location +1250, +300",
         "npc": "Spirit Sentinel",
-        "order": 15,
-        "text": "Turn in the diary to Spirit Sentinel in the Emerald Jungle pond. (EQL: This step gives +1000 faction moving it toward maximum)",
+        "order": 20,
+        "part": "Part 6 - The City of Mist Reports",
+        "text": "Give the completed booklet to the Spirit Sentinel",
+        "warn": "At Amiable faction: This is a sad day. You have failed and strayed from the path set before you.",
         "zone": "Emerald Jungle"
       },
       {
         "id": "89a52a19",
         "kind": "kill",
-        "note": "to get into the castle, you will need a rogue to picklock the door open",
+        "note": "To get into the castle, you will need a rogue to picklock the door open.",
         "npc": "Lord Ghiosk",
-        "order": 16,
+        "order": 21,
         "text": "Kill Lord Ghiosk in the City of Mist and loot the 3 books.",
         "zone": "City of Mist"
       },
@@ -377,9 +429,9 @@
         ],
         "id": "a93cea41",
         "kind": "give",
-        "note": "at the bottom of a pond in the Emerald Jungle, at +3685, -640",
+        "note": "at the bottom of a pond, location +3685, -640",
         "npc": "Spirit Sentinel",
-        "order": 17,
+        "order": 22,
         "text": "Take gem to Spirit Sentinel in Emerald Jungle.",
         "warn": "DO NOT give the 3 books to the Spirit Sentinel near CoM, this is NOT the right npc.",
         "zone": "Emerald Jungle"
@@ -393,7 +445,7 @@
           }
         ],
         "note": "ground spawn in the temple",
-        "order": 18,
+        "order": 23,
         "text": "Obtain Icon of the High Scale from the City of Mist (ground spawn in the temple).",
         "warn": "the golems of the area can see through Invisibility to Undead",
         "zone": "City of Mist"
@@ -412,9 +464,9 @@
         ],
         "id": "5ba5f4fe",
         "kind": "give",
-        "note": "Kirn's respawn time is four hours",
+        "note": "NOTE: THIS TURN IN REQUIRES TRUE SPIRIT FACTION. IT CANNOT BE MQ'd BY SOMEONE WITHOUT TP FACTION.",
         "npc": "High Scale Kirn",
-        "order": 19,
+        "order": 24,
         "receives": [
           "Engraved Ring"
         ],
@@ -436,9 +488,9 @@
         ],
         "id": "45a81c35",
         "kind": "give",
-        "note": "travel up to the final platform, then pull the Black Reaver",
+        "note": "After all Black Reavers are dead, Neh`Ashiir will spawn.",
         "npc": "Neh`Ashiir",
-        "order": 20,
+        "order": 25,
         "receives": [
           "Neh`Ashiir's Diary"
         ],
@@ -458,27 +510,21 @@
             "item": "Neh`Ashiir's Diary"
           }
         ],
-        "id": "c25e5bea",
+        "id": "6a8975b1",
         "kind": "give",
-        "note": "EQL: This step gives +1000 faction moving it toward maximum",
+        "note": "under the pond at location +3685, -640. EQL: This step gives +1000 faction moving it toward maximum",
         "npc": "Spirit Sentinel",
-        "order": 21,
-        "text": "Give the diary to Spirit Sentinel",
+        "order": 26,
+        "part": "Checklist",
+        "text": "Give the diary to the Spirit Sentinel",
         "zone": "Emerald Jungle"
-      },
-      {
-        "id": "b58ee714",
-        "kind": "kill",
-        "note": "you have to be level 46 to enter the Plane of Fear to get the tear",
-        "order": 22,
-        "text": "Slay Dread, Fright, or Terror",
-        "zone": "Plane of Fear"
       },
       {
         "id": "5a5b3377",
         "kind": "kill",
+        "note": "you do have to be level 46 to enter the Plane of Fear",
         "npc": "Iksar Broodling",
-        "order": 23,
+        "order": 27,
         "receives": [
           "Child's Tear"
         ],
@@ -495,15 +541,15 @@
             "item": "Child's Tear"
           }
         ],
-        "id": "5f34c714",
+        "id": "4cf284f6",
         "kind": "give",
-        "note": "can be found at the end of any Black Reaver cycle",
+        "note": "EQL: Faction was sufficient before the +900 hit for turning in Neh's Diary",
         "npc": "Lord Rak`Ashiir",
-        "order": 24,
+        "order": 28,
         "receives": [
           "Iksar Scale"
         ],
-        "text": "Give the tear to Lord Rak`Ashiir in City of Mist, kill him and loot his Iksar Scale. YOU NEED ALLY FACTION FOR THIS TURN IN -- JUST NOT MAXED ALLY [EQL: Faction was sufficient before the +900 hit for turning in Neh's Diary, after having done all the previous…",
+        "text": "Give the tear to Lord Rak`Ashiir in City of Mist, kill him and loot his Iksar Scale. YOU NEED ALLY FACTION FOR THIS TURN IN -- JUST NOT MAXED ALLY",
         "warn": "will attack you immediately after you give him the Child's Tear",
         "zone": "City of Mist"
       },
@@ -517,15 +563,15 @@
             "item": "Iksar Scale"
           }
         ],
-        "id": "55a24241",
+        "id": "6f7b1afd",
         "kind": "give",
-        "note": "under the pond, at location +3685, -640",
+        "note": "in the pond, location +3685, -640. No faction farming needed if you just do the quest",
         "npc": "Spirit Sentinel",
-        "order": 25,
+        "order": 29,
         "receives": [
           "Spear of Fate"
         ],
-        "text": "Take Scale to Spirit Sentinel wolf in Emerald Jungle IN THE POND to receive your epic! YOU NEED MAX ALLY, NOT JUST ALLY (No faction farming needed if you just do the quest)",
+        "text": "Take Scale to Spirit Sentinel wolf in Emerald Jungle IN THE POND to receive your epic! YOU NEED MAX ALLY, NOT JUST ALLY",
         "warn": "IF YOU DON'T HAVE MAX ALLY, YOUR SCALE WILL BE EATEN.",
         "zone": "Emerald Jungle"
       }
@@ -534,549 +580,16 @@
   "page": "Shaman Epic Quest",
   "pageRev": 204092,
   "pageid": 15208,
-  "reading": {
-    "factionGates": [
-      {
-        "faction": "True Spirit",
-        "standing": "Ally",
-        "text": "Before you proceed, you MUST get MAX ALLY with True Spirit"
-      }
-    ],
-    "handIns": [
-      {
-        "item": "Tiny Gem"
-      },
-      {
-        "item": "Opaque Gem"
-      },
-      {
-        "item": "Small Gem"
-      },
-      {
-        "item": "Envy"
-      },
-      {
-        "item": "Woe"
-      },
-      {
-        "item": "Marr's Promise"
-      },
-      {
-        "item": "Sparkling Gem"
-      },
-      {
-        "item": "Black Dire Pelt"
-      },
-      {
-        "item": "completed booklet"
-      },
-      {
-        "item": "Icon of the High Scale"
-      },
-      {
-        "item": "Engraved Ring"
-      },
-      {
-        "item": "Neh`Ashiir's Diary"
-      },
-      {
-        "item": "Child's Tear"
-      },
-      {
-        "item": "Iksar Scale"
-      }
-    ],
-    "page": "Shaman Epic Quest",
-    "pageRev": 204092,
-    "prereqQuests": [],
-    "problems": [
-      "Part 1 faction receipts (Pirates of Gunthak got worse, Inhabitants of Firiona Vie got better) follow the death of Capt Surestout, one of four starting kills that no checklist line names, so they are left out.",
-      "The checklist names the starting mobs only as RM, OoT, BBM, FoB; Part 1 names Capt Surestout, Blinde the Cutpurse, Peg Leg and an iksar manslayer.",
-      "The checklist says the Iksar Broodling is a random spawn from killing Golems; Part 10 says it spawns by the corpse after you kill Dread, Fright or Terror.",
-      "The three books Lord Ghiosk drops are not named on the page, so no item name is given for them.",
-      "The ring drops as Engraved Ring and identifies as Promise Ring of Neh`Ashiir; the drop name is used.",
-      "The diary turn-in conflicts: the checklist says it gives +1000 faction, while the Child's Tear step mentions a +900 hit for turning in Neh's Diary.",
-      "Part 5 says Amiable may be needed for the gem hand-in, confirmation pending; no gate is written for it.",
-      "The Kirn turn-in requires True Spirit faction, but the page gives no standing for it.",
-      "The standing list has no max value: the Child's Tear step needs Ally but not max, the Iksar Scale step needs max Ally.",
-      "The final step says 'No faction farming needed if you just do the quest' next to 'YOU NEED MAX ALLY, NOT JUST ALLY'.",
-      "Three receipt lines read 'You receive the .' with no item name (Shield of Falsehood, Black Fur Boots, Spear of Fate).",
-      "The checklist names the books' turn-in NPC only as 'Spirit (in lake)'; Part 7 names a Spirit Sentinel at the pond at +3685, -640.",
-      "The combined booklet has no item name on the page; 'completed booklet' is the checklist wording."
-    ],
-    "steps": [
-      {
-        "kind": "talk",
-        "note": "after killing one of the mobs in RM, OoT, BBM, or FoB",
-        "npc": "a lesser spirit",
-        "part": "Checklist",
-        "receives": [
-          "Tiny Gem"
-        ],
-        "say": "Hail, a lesser spirit; Yes; He threatened my life; Who are you?; I wish to know more",
-        "text": "Talk to a lesser spirit",
-        "warn": "On EverQuest Legends a wrong answer (for example dislike) ends the talk"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Tiny Gem"
-          }
-        ],
-        "kind": "give",
-        "note": "who will lead you to the Jade Tiger and spawn Greater Spirits",
-        "npc": "Bondl Felligan",
-        "part": "Checklist",
-        "text": "Give the Tiny Gem to Bondl Felligan",
-        "zone": "North Freeport"
-      },
-      {
-        "kind": "talk",
-        "npc": "Greater Spirit",
-        "part": "Checklist",
-        "receives": [
-          "Opaque Gem"
-        ],
-        "text": "Talk to the proper Greater Spirit for your god",
-        "warn": "DO NOT say the following line until you have received the gem."
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Opaque Gem"
-          }
-        ],
-        "kind": "give",
-        "note": "a female ogre shaman, on the island (location -900, +1600); if she isn't up, her spawn time is 2 hours",
-        "npc": "Ooglyn",
-        "part": "Part 3 - The Test of Patience",
-        "text": "Give the Opaque Gem to Ooglyn",
-        "zone": "Erud's Crossing"
-      },
-      {
-        "kind": "other",
-        "note": "Only one shaman can benefit from the Test of Patience at a time.",
-        "part": "Checklist",
-        "receives": [
-          "Small Gem"
-        ],
-        "text": "Complete the Test of Patience",
-        "warn": "Do NOT move from this spot or you will have to start over.",
-        "zone": "Erud's Crossing"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Small Gem"
-          }
-        ],
-        "kind": "give",
-        "note": "you can stand at -500, -5300 and the spirit will wander by you; this can take up to 30 minutes",
-        "npc": "a wandering spirit",
-        "part": "Checklist",
-        "text": "Turn the Small Gem into a wandering spirit",
-        "zone": "West Karana"
-      },
-      {
-        "kind": "kill",
-        "note": "level 32, at location +2900, -1900",
-        "npc": "Glaron the Wicked",
-        "part": "Checklist",
-        "receives": [
-          "Envy",
-          "Woe"
-        ],
-        "text": "Kill Glaron the Wicked",
-        "zone": "Rathe Mountains"
-      },
-      {
-        "kind": "kill",
-        "note": "level 32, at location +6300, +1550",
-        "npc": "Tabien the Goodly",
-        "part": "Checklist",
-        "receives": [
-          "Marr's Promise"
-        ],
-        "text": "Kill Tabien the Goodly",
-        "zone": "Rathe Mountains"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Envy"
-          },
-          {
-            "item": "Woe"
-          },
-          {
-            "item": "Marr's Promise"
-          }
-        ],
-        "kind": "give",
-        "note": "generally between Qeynos hills and bandit camp in the mountains",
-        "npc": "a wandering spirit",
-        "part": "Checklist",
-        "receives": [
-          "Shield of Falsehood",
-          "Sparkling Gem"
-        ],
-        "text": "Take Envy, Woe, and Marr's Promise to the wandering spirit",
-        "zone": "West Karana"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Sparkling Gem"
-          }
-        ],
-        "kind": "give",
-        "note": "at location +1250, +300, in a cylinder shaped building",
-        "npc": "Spirit Sentinel",
-        "part": "Checklist",
-        "text": "Give the Sparkling Gem to Spirit Sentinel",
-        "zone": "Emerald Jungle"
-      },
-      {
-        "kind": "kill",
-        "note": "spawns every four hours since last time of death",
-        "npc": "an advisor",
-        "part": "Black Dire",
-        "text": "Kill an advisor in the castle library",
-        "zone": "Mistmoore"
-      },
-      {
-        "kind": "kill",
-        "note": "minimum level 5 to zone into Mistmoore",
-        "npc": "Black Dire",
-        "part": "Checklist",
-        "receives": [
-          "Black Dire Pelt"
-        ],
-        "text": "Kill Black Dire",
-        "warn": "Hailing him is not required and is actually not recommended",
-        "zone": "Mistmoore"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Black Dire Pelt"
-          }
-        ],
-        "kind": "give",
-        "note": "you need faction for this turn in",
-        "npc": "Spirit Sentinel",
-        "part": "Checklist",
-        "receives": [
-          "Black Fur Boots",
-          "booklet"
-        ],
-        "text": "Turn in the pelt to Spirit Sentinel",
-        "zone": "Emerald Jungle"
-      },
-      {
-        "gate": {
-          "standing": "Kindly",
-          "text": "turn in is KINDLY or better"
-        },
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Personal Diary Page"
-          },
-          {
-            "item": "Crier's Scroll"
-          },
-          {
-            "item": "Merchant's Letter"
-          },
-          {
-            "item": "Written Announcement"
-          },
-          {
-            "item": "Priest's Diary Page"
-          },
-          {
-            "item": "Student's Log"
-          }
-        ],
-        "note": "Student's Log only drops from a Spectral Courier (level 34), a rare spawn in the western half of the stables",
-        "part": "Checklist",
-        "text": "Collect 6 reports from the City of Mist",
-        "zone": "City of Mist"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "booklet"
-          },
-          {
-            "item": "Personal Diary Page"
-          },
-          {
-            "item": "Crier's Scroll"
-          },
-          {
-            "item": "Merchant's Letter"
-          },
-          {
-            "item": "Written Announcement"
-          },
-          {
-            "item": "Priest's Diary Page"
-          },
-          {
-            "item": "Student's Log"
-          }
-        ],
-        "part": "Checklist",
-        "receives": [
-          "completed booklet"
-        ],
-        "text": "Combine the 6 pages in the booklet"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "completed booklet"
-          }
-        ],
-        "kind": "give",
-        "note": "at location +1250, +300",
-        "npc": "Spirit Sentinel",
-        "part": "Checklist",
-        "text": "Turn in the completed booklet to Spirit Sentinel",
-        "warn": "If you hand the combined pages in at Amiable faction",
-        "zone": "Emerald Jungle"
-      },
-      {
-        "kind": "kill",
-        "note": "to get into the castle, you will need a rogue to picklock the door open",
-        "npc": "Lord Ghiosk",
-        "part": "Checklist",
-        "text": "Kill Lord Ghiosk and loot the 3 books",
-        "zone": "City of Mist"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "kind": "give",
-        "note": "at the bottom of a pond in the Emerald Jungle, at +3685, -640",
-        "npc": "Spirit Sentinel",
-        "part": "Checklist",
-        "text": "Turn in the books to Spirit Sentinel",
-        "warn": "DO NOT give the 3 books to the Spirit Sentinel near CoM, this is NOT the right npc.",
-        "zone": "Emerald Jungle"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Icon of the High Scale"
-          }
-        ],
-        "note": "ground spawn in the temple",
-        "part": "Checklist",
-        "text": "Obtain Icon of the High Scale",
-        "warn": "the golems of the area can see through Invisibility to Undead",
-        "zone": "City of Mist"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Icon of the High Scale"
-          }
-        ],
-        "kind": "give",
-        "note": "Kirn's respawn time is four hours",
-        "npc": "High Scale Kirn",
-        "part": "Checklist",
-        "receives": [
-          "Engraved Ring"
-        ],
-        "text": "Give Icon to High Scale Kirn and kill him",
-        "warn": "will attack you the instant you hand him the Icon",
-        "zone": "The Hole"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Engraved Ring"
-          }
-        ],
-        "kind": "give",
-        "note": "travel up to the final platform, then pull the Black Reaver",
-        "npc": "Neh`Ashiir",
-        "part": "Checklist",
-        "receives": [
-          "Neh`Ashiir's Diary"
-        ],
-        "text": "Give the ring to Neh`Ashiir and kill her",
-        "warn": "She is non-KoS, but will attack immediately after you give her the ring",
-        "zone": "City of Mist"
-      },
-      {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Neh`Ashiir's Diary"
-          }
-        ],
-        "kind": "give",
-        "note": "EQL: This step gives +1000 faction moving it toward maximum",
-        "npc": "Spirit Sentinel",
-        "part": "Checklist",
-        "text": "Give the diary to Spirit Sentinel",
-        "zone": "Emerald Jungle"
-      },
-      {
-        "kind": "kill",
-        "note": "you have to be level 46 to enter the Plane of Fear to get the tear",
-        "part": "Checklist",
-        "text": "Slay Dread, Fright, or Terror",
-        "zone": "Plane of Fear"
-      },
-      {
-        "kind": "kill",
-        "note": "spawns by the corpse after you kill one of the three guards",
-        "npc": "Iksar Broodling",
-        "part": "Checklist",
-        "receives": [
-          "Child's Tear"
-        ],
-        "text": "Kill the Iksar Broodling",
-        "zone": "Plane of Fear"
-      },
-      {
-        "gate": {
-          "standing": "Ally",
-          "text": "YOU NEED ALLY FACTION FOR THIS TURN IN -- JUST NOT MAXED ALLY"
-        },
-        "gives": [
-          {
-            "item": "Child's Tear"
-          }
-        ],
-        "kind": "give",
-        "note": "can be found at the end of any Black Reaver cycle",
-        "npc": "Lord Rak`Ashiir",
-        "part": "Checklist",
-        "receives": [
-          "Iksar Scale"
-        ],
-        "text": "Give the Child's Tear to Lord Rak`Ashiir and kill him",
-        "warn": "will attack you immediately after you give him the Child's Tear",
-        "zone": "City of Mist"
-      },
-      {
-        "gate": {
-          "standing": "Ally",
-          "text": "YOU NEED MAX ALLY, NOT JUST ALLY"
-        },
-        "gives": [
-          {
-            "item": "Iksar Scale"
-          }
-        ],
-        "kind": "give",
-        "note": "under the pond, at location +3685, -640",
-        "npc": "Spirit Sentinel",
-        "part": "Checklist",
-        "receives": [
-          "Spear of Fate"
-        ],
-        "text": "Give the Iksar Scale to Spirit Sentinel",
-        "warn": "IF YOU DON'T HAVE MAX ALLY, YOUR SCALE WILL BE EATEN.",
-        "zone": "Emerald Jungle"
-      }
-    ],
-    "wikiFix": "Give each act its own checklist line (the two Rathe kills, the advisor and Ooglyn hand-ins, the give-then-kill lines), name each turn-in NPC the same way at every step, and state the diary faction number once."
-  },
-  "reason": "prose",
+  "reason": "contradiction",
   "reviewedAt": "2026-12-12",
-  "ruled": [
-    "steps: drops the rule step craft (\"Combine and turn in completed booklet to Spirit Sentinel in \")",
-    "steps: drops the rule step other (\"Collect 6 reports from the City of Mist for booklet. (turn i\")",
-    "steps: step \"Go to Fear to kill the Iksar Broodling, loot Child\": kind kill against the rules' loot",
-    "steps: the steps both sides have stand in a different order"
-  ],
   "rulesHash": "9b2c9180cb98",
-  "signals": [
-    "proseSteps",
-    "unaccountedItems",
-    "factionHitNoStep",
-    "pageChanged"
-  ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
+      "item \"A Broken Arrow\": not in our data",
       "item \"Sparkling Gem\": not in our data",
-      "item \"booklet\": not in our data",
-      "item \"completed booklet\": not in our data"
+      "item \"booklet\": not in our data"
     ]
   },
   "verdict": "override",

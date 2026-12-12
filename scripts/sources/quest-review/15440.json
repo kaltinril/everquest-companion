@@ -19,13 +19,6 @@
         "item": "Trakanon's Tooth"
       }
     ],
-    "spellings": [
-      {
-        "kind": "npc",
-        "means": "Drusella Sathir",
-        "page": "Drusilla Sathir"
-      }
-    ],
     "steps": [
       {
         "id": "cf18fdaa",
@@ -184,7 +177,7 @@
     ]
   },
   "page": "Sebilis and Veeshan's Peak Key Quest",
-  "pageRev": 202759,
+  "pageRev": 203668,
   "pageid": 15440,
   "reason": "format",
   "reviewedAt": "2026-12-12",
