@@ -385,10 +385,30 @@ interface SayCtx {
   seen: Set<string>
 }
 
+/** Who say line `i` is said to: the NPC who answers it, else the one it greets. */
+function answered(lines: readonly string[], i: number, say: string, known: ReadonlyMap<string, string>, isNpc: (name: string) => boolean): { reply?: Spoken; npc?: string } {
+  const reply = replyAfter(lines, i)
+  return { reply, npc: (reply ? speakerOf(reply.npc, known, isNpc) : undefined) ?? hailed(say, known) }
+}
+
+/**
+ * Line `i` as a say line, its words and whom they are said to as `parseSayLines` reads them (`known`: the page's header
+ * NPCs by `titleKey`); undefined when it is no say line. The walkthrough's say-then-receive step (audit B7) reads it.
+ */
+export function sayLineAt(lines: readonly string[], i: number, known: ReadonlyMap<string, string>, isNpc: (name: string) => boolean): { say: string; npc?: string } | undefined {
+  const say = sayOf(lines[i])
+  return say === undefined ? undefined : { say, npc: answered(lines, i, say, known, isNpc).npc }
+}
+
+/** The NPC who speaks a chat line, named as `parseSayLines` names a speaker; undefined for any other line or an unknown speaker. */
+export function speakerOfLine(line: string, known: ReadonlyMap<string, string>, isNpc: (name: string) => boolean): string | undefined {
+  const spoken = spokenOf(line)
+  return spoken === undefined ? undefined : speakerOf(spoken.npc, known, isNpc)
+}
+
 /** Say line `i` with its NPC and reply, or none when the same words were kept already (`seen`). */
 function newSayLine(lines: readonly string[], i: number, say: string, c: SayCtx): QuestSayLine | undefined {
-  const reply = replyAfter(lines, i)
-  const npc = (reply ? speakerOf(reply.npc, c.known, c.isNpc) : undefined) ?? hailed(say, c.known)
+  const { reply, npc } = answered(lines, i, say, c.known, c.isNpc)
   // The same words again are a new line only when another NPC answers them.
   const key = `${npc ?? ''}\n${say}`.toLowerCase()
   const plain = `\n${say}`.toLowerCase()
