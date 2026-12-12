@@ -109,7 +109,7 @@
         "note": "a barbarian mercenary despawns",
         "npc": "a barbarian mercenary",
         "order": 6,
-        "text": "Give Field Supplies to Korakaz",
+        "text": "Give the Field Supplies to a barbarian mercenary",
         "zone": "Kael Drakkel"
       }
     ]
@@ -118,7 +118,7 @@
   "pageRev": 31367,
   "pageid": 15659,
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "950181e881dc",
   "validation": {
     "ok": true,

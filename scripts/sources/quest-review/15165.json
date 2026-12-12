@@ -241,6 +241,9 @@
         "gives": [
           {
             "item": "Note for Baenar"
+          },
+          {
+            "item": "A Letter of Introduction"
           }
         ],
         "id": "40e68464",
@@ -611,7 +614,7 @@
   "pageRev": 202629,
   "pageid": 15165,
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "b44fe874eefa",
   "validation": {
     "ok": true,

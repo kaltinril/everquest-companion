@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "The quest coin (550 gold) is Genni's: \"For the Fire Opal, give 550 gold to Genni\"; Ostorm takes the Fire Opals. It was drawn on the final Vilissia hand-in. Each gem hand-in names its Lambent gem (the page: \"For the Lambent Fire Opal, give ... to Ostorm\"), so the four are drawn as four pieces, not a chain.",
+  "note": "The quest coin (550 gold) is Genni's: \"For the Fire Opal, give 550 gold to Genni\"; Ostorm takes the Fire Opals. It was drawn on the final Vilissia hand-in. Each gem hand-in names its Lambent gem. The four gem hand-ins are separate turn-ins, but the graph still draws them as a chain with Lambent Stone x1 (each later hand-in reads the Lambent Stone as handed back by the one before); the page needs one Lambent Stone per gem.",
   "override": {
     "steps": [
       {
@@ -116,7 +116,7 @@
   "pageRev": 31469,
   "pageid": 15710,
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "4315cc65720a",
   "validation": {
     "ok": true,

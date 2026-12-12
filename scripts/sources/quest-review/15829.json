@@ -89,7 +89,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "407c3265",
+        "id": "5d33b8ca",
         "kind": "give",
         "npc": "Karn Tassen",
         "order": 3,
@@ -130,7 +130,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "cbfe49f1",
+        "id": "357639be",
         "kind": "give",
         "npc": "Voleen Tassen",
         "order": 4,
@@ -171,7 +171,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "a82f74bb",
+        "id": "89d393f2",
         "kind": "give",
         "npc": "Innkeep James",
         "order": 5,
@@ -206,7 +206,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "e1db50a2",
+        "id": "54f77dfe",
         "kind": "give",
         "npc": "Winda Lylil",
         "order": 6,
@@ -241,7 +241,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "5cf2ccc0",
+        "id": "5bebd698",
         "kind": "give",
         "npc": "Innkeep Paggie",
         "order": 7,
@@ -277,7 +277,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "23e694c0",
+        "id": "b01fafa7",
         "kind": "give",
         "npc": "Innkeep Rastle",
         "order": 8,
@@ -313,7 +313,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "65d5d5a6",
+        "id": "05c701d7",
         "kind": "give",
         "npc": "Innkeep Nasumi",
         "order": 9,
@@ -349,7 +349,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "5d76605f",
+        "id": "37971189",
         "kind": "give",
         "npc": "Gern Tassel",
         "order": 10,
@@ -380,7 +380,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "0df8dac5",
+        "id": "94991d98",
         "kind": "give",
         "npc": "Hetie McDonald",
         "order": 11,
@@ -411,7 +411,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "e88e8c81",
+        "id": "fee0d973",
         "kind": "give",
         "npc": "Innkeep Morpa",
         "order": 12,
@@ -442,7 +442,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "0496a2ed",
+        "id": "85174202",
         "kind": "give",
         "npc": "Innkeep Gub",
         "order": 13,
@@ -473,7 +473,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "6072d1be",
+        "id": "ab97f3a4",
         "kind": "give",
         "npc": "Sal Drana",
         "order": 14,
@@ -501,7 +501,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "ce3f8bab",
+        "id": "cad733aa",
         "kind": "give",
         "npc": "Innkeep Wuleran",
         "order": 15,
@@ -532,7 +532,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "a0513ed1",
+        "id": "7c77dfad",
         "kind": "give",
         "npc": "Beth Breadmaker",
         "order": 16,
@@ -573,7 +573,7 @@
             "item": "Full Muffin Crate"
           }
         ],
-        "id": "0d185747",
+        "id": "6d03dbde",
         "kind": "give",
         "npc": "Innkeep Rislarn",
         "order": 17,
@@ -627,7 +627,7 @@
   "pageRev": 201743,
   "pageid": 15829,
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "bdf6d4f44c76",
   "validation": {
     "ok": true,

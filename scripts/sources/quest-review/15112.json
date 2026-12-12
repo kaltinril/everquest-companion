@@ -54,15 +54,14 @@
             "item": "Glamour Stone"
           }
         ],
-        "id": "a344cd60-2",
+        "id": "2997dbdc",
         "kind": "give",
         "npc": "Tarn Visilin",
         "order": 3,
-        "part": "Glowing Glamour Stone by handing Tarn Visilin in High Keep 5 pp and a Glamour Stone",
         "receives": [
           "Glowing Glamour Stone"
         ],
-        "text": "Glamour Stone by handing Cynthia in Rathe Mountains 5 pp and a Shining Stone",
+        "text": "Glowing Glamour Stone by handing Tarn Visilin in High Keep 5 pp and a Glamour Stone",
         "zone": "High Keep"
       },
       {
@@ -90,14 +89,14 @@
             "item": "Glowing Glamour Stone"
           }
         ],
-        "id": "2997dbdc",
+        "id": "9b1181ed",
         "kind": "give",
         "npc": "Sultin",
         "order": 4,
         "receives": [
           "Rod of Insidious Glamour"
         ],
-        "text": "Glowing Glamour Stone by handing Tarn Visilin in High Keep 5 pp and a Glamour Stone",
+        "text": "Give Sultin the Golden Rod and Glowing Glamour Stone to receive the Rod of Insidious Glamour",
         "warn": "DO NOT TURN IN TO SULTIN WITHOUT AMIABLE FACTION OR YOU MAY LOSE BOTH ITEMS",
         "zone": "The Temple of Solusek Ro"
       }
@@ -107,7 +106,7 @@
   "pageRev": 166834,
   "pageid": 15112,
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "68eb961ef87f",
   "validation": {
     "ok": true,
