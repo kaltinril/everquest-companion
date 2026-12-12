@@ -414,3 +414,30 @@ test('a Class: NONE item is never a pick, held or not; the wearable form it conv
   assert.ok(!flagged.includes('amulet of necropotence') && !flagged.includes('guise of the deceiver'))
   assert.ok((corpus.find((r) => r.key === 'amulet of necropotence')?.classes.length ?? 0) > 0, 'the wearable form states classes')
 })
+
+// Owner, 2026-12-11: EAR 2 held Earring of Bashing and EAR 1's next best offered it again.
+function earSheet(bashingFlags: string[], extra: Partial<BisOptions> = {}): BisSheet {
+  const ears = [row('Bashing', { slots: ['EAR'], flags: bashingFlags, stats: { STR: 30 } })]
+  for (let i = 1; i <= 8; i++) ears.push(row(`Ear ${i}`, { slots: ['EAR'], stats: { STR: 20 - i } }))
+  return sheet(ears, setup({ STR: 'S' }), extra)
+}
+const names = (s: BisSheet, cell: PlanSlotId): string[] => s.cells.find((c) => c.cell === cell)?.runnersUp.map((r) => r.row.name) ?? []
+
+test('a Lore item planned in one ear is not offered as the other ear\'s next best, and the list stays full', () => {
+  const s = earSheet(['Lore Item'])
+  const [a, b] = [pickOf(s, 'EAR'), pickOf(s, 'EAR2')]
+  assert.ok(a === 'Bashing' || b === 'Bashing')
+  assert.ok(!names(s, 'EAR').includes('Bashing') && !names(s, 'EAR2').includes('Bashing'))
+  assert.equal(names(s, 'EAR').length, 5)
+  assert.equal(names(s, 'EAR2').length, 5)
+})
+
+test('a plain item held once and planned in one ear is not offered for the other; held twice it is', () => {
+  const once = earSheet([], { held: new Map([['bashing', 1]]) })
+  assert.ok(!names(once, 'EAR').includes('Bashing') && !names(once, 'EAR2').includes('Bashing'))
+  const twice = earSheet([], { held: new Map([['bashing', 2]]) })
+  const [x, y] = [pickOf(twice, 'EAR'), pickOf(twice, 'EAR2')]
+  assert.ok(x === 'Bashing' || y === 'Bashing')
+  const other = x === 'Bashing' ? 'EAR2' : 'EAR'
+  assert.ok(names(twice, other).includes('Bashing') || pickOf(twice, other) === 'Bashing')
+})

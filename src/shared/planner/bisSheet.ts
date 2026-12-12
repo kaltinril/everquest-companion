@@ -351,10 +351,10 @@ function solveWithCaps(lists: readonly Scored[][], start: readonly number[], rul
 const RUNNER_POOL = 40
 
 /** One cell read back; `ordered` keeps the list's own order for the runners-up (the arrows, by damage). */
-function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered }: { otherHaste: number; opts: BisOptions; ordered?: boolean }): BisCell {
+function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered, taken }: { otherHaste: number; opts: BisOptions; ordered?: boolean; taken?: ReadonlySet<string> }): BisCell {
   const picked = index >= 0 ? list[index] : undefined
   const scored = list
-    .filter((s) => s !== picked)
+    .filter((s) => s !== picked && !(taken?.has(s.key) ?? false))
     .slice(0, RUNNER_POOL)
     .map((s) => {
       const c = cellScore(s.row, cell, otherHaste, opts)
@@ -367,6 +367,22 @@ function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { ot
   const reasons = c.terms.filter((t) => t.points > 0).slice(0, REASONS)
   const pick = { row: picked.row, score: c.score, hasteCounted: c.hasteCounted, reasons, ...(picked.prio > 0 ? { damageFirst: picked.prio } : {}) }
   return { cell, pick, runnersUp, otherHaste }
+}
+
+/**
+ * Per cell, the item keys a runner-up list must not offer: planned in its paired cell (`PAIRS`) and no second copy
+ * to put here. Lore is always one; a plain item needs two held (`owned`, else `held`; none known = one).
+ * Owner, 2026-12-11: *"no reason to recommend bashing on the other ear if it's already on."*
+ */
+function takenElsewhere(order: readonly PlanSlotId[], picks: readonly (Scored | undefined)[], opts: BisOptions): ReadonlySet<string>[] {
+  const counts = opts.owned ?? opts.held
+  return order.map((cell) => {
+    const keys = new Set<string>()
+    const sibling = PAIRS.find((pair) => pair.includes(cell))?.find((c) => c !== cell)
+    const p = sibling === undefined ? undefined : picks[order.indexOf(sibling)]
+    if (p !== undefined && (isLoreRow(p.row) || (counts?.get(p.key) ?? 0) < 2)) keys.add(p.key)
+    return keys
+  })
 }
 
 /** Per cell, the best positive haste among the picks in every OTHER cell. */
@@ -452,10 +468,12 @@ export function buildBisSheet(opts: BisOptions): BisSheet {
   const byCell = new Map<PlanSlotId, BisCell>()
   const totals: Partial<Record<TierChip, number>> = {}
   const other = othersHaste(order.map((_, i) => (choice[i] >= 0 ? lists[i][choice[i]] : undefined)))
+  const planned = order.map((_, i) => (choice[i] >= 0 ? lists[i][choice[i]] : undefined))
+  const taken = takenElsewhere(order, planned, opts)
   order.forEach((cell, i) => {
     const onArrows = bowUp && i === ammo && arrows.length > 0
     const index = onArrows && choice[i] >= 0 ? arrows.indexOf(lists[i][choice[i]]) : choice[i]
-    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows })
+    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i] })
     if (onArrows && read.pick !== undefined) read.arrowForBow = true
     if (read.pick !== undefined) addTotals(totals, read.pick.row, opts)
     byCell.set(cell, read)
