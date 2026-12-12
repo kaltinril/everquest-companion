@@ -59,7 +59,7 @@ test('the epic alone keeps its own steps (nothing planned to stand in)', () => {
 
 test('a page that makes the same hand-in twice keeps both (Trueshot: two spools of Dwarven Wire, not a copy)', () => {
   const keys = new Set(nodesOf(['Trueshot Longbow Quest', 'Tumpy Tonics']).map((n) => n.key))
-  assert.ok(keys.has('i:dwarven wire') && keys.has('s:Trueshot Longbow Quest:793d9681'))
+  assert.ok(keys.has('i:dwarven wire') && keys.has('s:Trueshot Longbow Quest:6137b960'))
 })
 
 test("the copying page's own steps before the hand-in still show, under the planned hand-in (Armor of Ro)", () => {
