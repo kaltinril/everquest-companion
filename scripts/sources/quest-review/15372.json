@@ -3,42 +3,6 @@
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where the Bone Chips are obtained; a decaying skeleton is listed only as a related NPC.",
-  "override": {
-    "stepFacts": [
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Legion of Cabilis",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Cabilis Residents",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Scaled Mystics",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Crusaders Of Greenmist",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Swift Tails",
-            "up": true
-          }
-        ],
-        "id": "330eab86",
-        "note": "unstacked"
-      }
-    ]
-  },
   "page": "Bone Chips Field of Bone",
   "pageRev": 202210,
   "pageid": 15372,
@@ -110,17 +74,10 @@
     ],
     "wikiFix": "Add a step saying where to get the Bone Chips, since the page names only a decaying skeleton as a related NPC."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-09",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "710dc5c52d3f",
   "signals": [
     "pageChanged"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a step saying where to get the Bone Chips, since the page names only a decaying skeleton as a related NPC."
+  "verdict": "agrees"
 }

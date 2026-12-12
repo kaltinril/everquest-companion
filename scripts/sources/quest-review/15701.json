@@ -98,19 +98,12 @@
       }
     ]
   },
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "40869d095ba1",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps",
     "pageChanged"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": [
-      "count 4 of \"Explorer Survival Knife\": not stated with it on the page, dropped"
-    ]
-  },
   "verdict": "agrees"
 }

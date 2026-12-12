@@ -33,9 +33,10 @@ const markAt = (text: string): RegExpExecArray | null => re(`^(?:the\\s+|a\\s+|a
 
 // ---- the verb ---------------------------------------------------------------------------------
 
-type Verb = QuestStepKind | 'bare' | 'receive' | 'make'
+export type Verb = QuestStepKind | 'bare' | 'receive' | 'make'
 
-const VERBS: [RegExp, Verb][] = [
+/** Each act's opening verbs, in the order they are tried (questWalkthrough.ts reads prose sentences that open with one). */
+export const VERBS: [RegExp, Verb][] = [
   [/^(?:talk to,? and kill|find and kill|kill|slay|defeat|hunt)\b/i, 'kill'],
   [/^(?:turn in in|turn in|turn|hand in|hand over|hand|give|deliver|bring|take|trade|offer)\b/i, 'give'],
   [/^(?:say|tell|ask|hail|talk to|talk with|talk|speak with|speak to|speak)\b/i, 'talk'],
@@ -50,8 +51,8 @@ const VERBS: [RegExp, Verb][] = [
 
 const NUMBER_TWICE_RE = /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*\(\d{1,3}\)/gi
 /** `(optional) Hail ...`, and `OR Kill [[Kazen Fecae]]`: another way to do the line before, not a step of the chain. */
-const OPTIONAL_RE = /^\W*(?:optional|or)\b\W*/i
-const FILLER_RE = /^(?:\d{1,2}[.)]\s+)?(?:(?:then|next|now|finally|first|also|afterwards?|lastly)\b[,:]?\s*)?/i
+export const OPTIONAL_RE = /^\W*(?:optional|or)\b\W*/i
+export const FILLER_RE = /^(?:\d{1,2}[.)]\s+)?(?:(?:then|next|now|finally|first|also|afterwards?|lastly)\b[,:]?\s*)?/i
 const BARE_RE = re(`^(?:\\d{1,4}\\s*x?\\s+)?(?:(?:[Aa]n?|[Tt]he|[Ss]ome)\\s+)?(?:[A-Z][a-z]+\\s+)?${M}`, '')
 const BARE_TAIL_RE = /^\s*(?:$|[(:,.;-]|x\s*\d|from\b|s\b)/i
 

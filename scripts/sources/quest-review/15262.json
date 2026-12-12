@@ -152,6 +152,7 @@
         "zone": "Greater Faydark"
       },
       {
+        "container": "Soul Trap",
         "id": "f6cab194",
         "kind": "craft",
         "needs": [
@@ -421,7 +422,7 @@
     ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-05",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "196cfa68a000",
   "signals": [
     "unaccountedItems",

@@ -342,7 +342,7 @@
     "wikiFix": "Name the item received at the Trilani hand-in, and state the Keepers of the Art standing as one named level."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "e9eee6e31d49",
   "signals": [
     "uncoveredHandIn",
@@ -354,9 +354,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "note \"ogres also drop it\": not the page's words (also), dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the item received at the Trilani hand-in, and state the Keepers of the Art standing as one named level."

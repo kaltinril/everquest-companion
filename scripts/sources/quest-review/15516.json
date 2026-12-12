@@ -89,6 +89,7 @@
         "zone": "Erud's Crossing"
       },
       {
+        "container": "Incomplete Tool Kit",
         "id": "04d7a9dc",
         "kind": "craft",
         "needs": [
@@ -307,7 +308,7 @@
     ]
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "c3d5ceb081d6",
   "signals": [
     "unaccountedItems"

@@ -52,41 +52,38 @@
         "zone": "Qeynos"
       },
       {
-        "id": "2a4df62f",
+        "id": "ddb06fd7",
         "kind": "kill",
         "npc": "Purchin Oddsbot",
         "order": 3,
-        "part": "Walkthrough",
         "receives": [
           "Human Decapitated Head"
         ],
-        "text": "Kill Purchin Oddsbot and loot the Human Decapitated Head",
+        "text": "Kill Purchin Oddsbot and loot Human Decapitated Head",
         "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
         "zone": "High Keep"
       },
       {
-        "id": "59a81a9f",
+        "id": "86327ce6",
         "kind": "kill",
         "npc": "Jogl Doobraugh",
         "order": 4,
-        "part": "Walkthrough",
         "receives": [
           "Gnome Decapitated Head"
         ],
-        "text": "Kill Jogl Doobraugh and loot the Gnome Decapitated Head",
+        "text": "Kill Jogl Doobraugh and loot Gnome Decapitated Head",
         "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
         "zone": "Steamfont Mountains"
       },
       {
-        "id": "f6bd6ef1",
+        "id": "064398f6",
         "kind": "kill",
         "npc": "Trantor Everhot",
         "order": 5,
-        "part": "Walkthrough",
         "receives": [
           "Dwarf Decapitated Head"
         ],
-        "text": "Kill Trantor Everhot and loot the Dwarf Decapitated Head",
+        "text": "Kill Trantor Everhot and loot Dwarf Decapitated Head",
         "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
         "zone": "Kaladim"
       },
@@ -279,8 +276,8 @@
     "wikiFix": "Use one name for the list: change the final give line to Sealed List, or rename the item in the infobox and the pick-up line to Sealed Letter."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "f6b2839f35c3",
+  "reviewedAt": "2026-12-12",
+  "rulesHash": "3c70d2dd5481",
   "signals": [
     "unaccountedItems"
   ],

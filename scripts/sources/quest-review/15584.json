@@ -474,8 +474,8 @@
     "wikiFix": "Name the note Zeegarn gives, say which NPC takes the final bag, and add the Warrior and Shaman final hand-ins or say there are none."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
-  "rulesHash": "8b9b74201d19",
+  "reviewedAt": "2026-12-12",
+  "rulesHash": "b3dd342a9b75",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
