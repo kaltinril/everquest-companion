@@ -684,21 +684,32 @@ Traps
 
 - LAYOUT. List or Tile is `eq.bossView` ('list' | 'tile'; absent or unknown = tile, the look the tab had), shared in
   settings bundles like `eq.bossDensity`. Pure rules in `features/bosses/raidBoard.ts`. Zone header counts follow the
-  mode (`zoneCount(rows, lockOf)`: defeated on Overall, locked on This Week). List column widths are measured against
-  the app frame at 1280 (nav rail open, ~1010px): 290 Compact = 3 columns (the whole roster on one screen), 470
-  Comfortable = 2. Comfortable rows put the date or the rungs under the name and wrap name, subline and drop chips
-  (max 3, `chipName` cuts past 22 chars, the hover has the full name), so nothing is clipped in 470px.
-- THE PANEL. Hover / pin state is a store (`detailStore.ts`) passed by context (`BossInfo.tsx`), never BossView state,
-  so a hover re-renders the panel and the icons, not the roster. List previews close after `PREVIEW_GRACE_MS` (300);
-  Tile is sticky unless something is pinned (then it falls back to the pin). Focus previews, blur ends it, Escape
-  closes; `pin()` is the Tile notepad's door. The panel is a column in Tile and an overlay docked away from the
-  pointer in List, drawn only while hovered or pinned.
+  mode (`zoneCount(rows, lockOf)`: defeated on Overall, locked on This Week).
+- DENSITY (owner 2026-12-12, "a LARGE mode for tiles"). `eq.bossDensity` is compact | comfortable | large
+  (`parseBossDensity`: absent or unknown = compact; share bundles carry the raw string, `replace` merge, no schema
+  change). LARGE is Tile only: the pre-redesign card (`BossLargeTile.tsx`, from 167236dae^ `TargetCard` at Compact:
+  120px wide, 70px portrait, tier chip top-right, tick top-left, name, date or the week's ladder, eye bottom-right)
+  inside the zone-box packing, icons row under it. List offers Compact / Comfortable and draws a stored Large as
+  Comfortable (`densityFor`) without rewriting the key, so Tile comes back Large.
+- THE PANEL (owner 2026-12-12: "hovering also shows the details on the right, and remove the i"). A fixed column on
+  the right in BOTH layouts (`BossBoard.tsx`; `DETAIL_PANEL_WIDTH` tile 340, list 300); the roster reflows into the
+  rest. Hover / pin state is a store (`detailStore.ts`) passed by context (`BossInfo.tsx`), never BossView state, so
+  a hover re-renders the panel and the one lit row. Resting on a row or tile `HOVER_DWELL_MS` (120) shows it; every
+  move restarts the wait and leaving drops it, so a pointer crossing rows on its way into the panel does not take
+  it. Sticky: it keeps the last boss shown. Focus shows at once (rows and tiles are tabIndex 0; Enter opens the mob
+  page, as a click does). The header pin (`boss-detail-pin`) keeps a boss while others are hovered; unpinning leaves
+  it shown. ✕ and Escape go back to the summary. The Tile notepad and the summary chips `pin()`. No circle-i.
+- LIST COLUMNS at 1280x800 (measured in the app frame, panel 300): nav rail OPEN, list 702px: Compact 2 columns
+  (`LIST_COLUMN.compact` 272), the roster scrolls (933px of 621); Comfortable 1 column (470), 5096px. Nav rail
+  COLLAPSED, list 869px: Compact 3 columns, the whole roster on one screen (640 of 640) but names cut near 9
+  characters (the panel has the full name); Comfortable 1 column. Comfortable at 330 gave 2 unreadable columns.
 - ONE LIST OF SHOWN DROPS. `bossDrops.ts`: main's `lookupMob` with the item pages' era evidence when it resolves the
   same page, else the catalog list, split by the mob page's `splitDropsByEra`; per-page snapshots, notifications
   coalesced to one per frame. Every reader goes through `useBossFacts`: Needed for, the row's drops, the star, the
-  gold i, the loot table, the Tile summary. `bossQuests` joins related quests + `requiredItems` over the SHOWN drops
+  quest scroll, the loot table, the Tile summary. `bossQuests` joins related quests + `requiredItems` over the SHOWN drops
   only, so no quest is named for a hidden item.
-- MARKS. Gold i = `questClassSet(quest.classes)` (quests.json, never the quest name) against the loadout's resolved
+- MARKS. Gold quest scroll (`boss-icon-quest`, drawn only when it applies; hover lists the quests; it replaced the
+  gold i) = `questClassSet(quest.classes)` (quests.json, never the quest name) against the loadout's resolved
   classes; "All" or unreadable never counts. Star = a shown drop on the wish list. `raidVoidlingFor(t, spots, roster)`
   falls back to a roster target in the same ZONE that a voidling names (Fear minis take the Feerrott voidling, Hate
   minis Innoruuk's; Open World is four zones and never shares); written as a loop, since `.filter` over RaidTarget
@@ -710,10 +721,12 @@ Traps
   store `useRaidNotes.ts`: saves 400 ms after typing, flushes on blur, close and unload (one module-scope listener),
   retries a failed load. Not in share bundles (the player's writing, not a setting).
 - E2E CONTRACT. Tiles keep `boss-card`, the `<name> - ...` title, a portrait img, the words "not defeated", and the
-  ladder alone in its box; the tile eye fades by opacity, never `display`, so Playwright can click it. Ids: rows
-  `boss-row`, the i `boss-info` (data-mine, data-pinned), panel `boss-detail-panel` / `boss-detail` (data-boss), note
-  `boss-note` (data-has-note) / `boss-note-text` / `boss-note-popover`. `tests/e2e/bosses-board.e2e.mts` covers the
-  panel and a note surviving a restart.
+  ladder alone in its box (Large too: `data-density="large"`); the tile eye fades by opacity, never `display`, so
+  Playwright can click it. Ids: rows `boss-row` (data-shown), panel `boss-detail-panel` (data-layout) / `boss-detail`
+  (data-boss) / `boss-detail-summary` / `boss-detail-pin` (aria-pressed) / `boss-detail-close`, density
+  `boss-density` / `boss-density-large`, note `boss-note` (data-has-note) / `boss-note-text` / `boss-note-popover`.
+  `tests/e2e/bosses-board.e2e.mts` covers row hover, pin, close, Escape, focus, Large and its List fallback, and a
+  note and the density surviving a restart.
 
 ## Voidlings (2026-12-08; requirements voidlings.md)
 

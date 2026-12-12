@@ -1,10 +1,12 @@
 // BossListRow — one boss in the LIST view (owner-approved mockup, 2026-12-11). Compact is one 24px line:
-// the kill badge, the name, the icons (voidling, wish star, circle-i, notepad: BossIcons.tsx), the tier chip, then the date (Overall) or the week's five rungs
-// (This Week), and the hide eye - so the whole roster fits one screen at 1280. Comfortable adds the
+// the kill badge, the name, the icons (voidling, wish star, class-quest scroll, notepad: BossIcons.tsx), the
+// tier chip, then the date (Overall) or the week's five rungs (This Week), and the hide eye. Comfortable adds the
 // portrait, a subline (zone, level and class, the other name, the quests that need the boss) and a second
 // line with the voidling and up to three drops worth a glance (wish-listed first, then quest items), then
 // the first line of your note.
-// The row's left edge and badge wear the tier colour of what the mode counts; a click opens the mob page.
+// The row's left edge and badge wear the tier colour of what the mode counts. Resting the pointer on the row
+// (or focusing it) shows the boss in the detail panel on the right (BossInfo.useBossHover); a click, or Enter,
+// opens the mob page.
 
 import { type JSX, useMemo } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
@@ -13,6 +15,7 @@ import type { TargetStatus } from './bossStatus'
 import { chipFacts, chipName, entryTitle, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { BossIcons, VoidlingGlyph, useBossVoidling, voidlingTitle } from './BossIcons'
+import { useBossHover } from './BossInfo'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import DifficultyLadder from './DifficultyLadder'
 import { voidlingShort } from './raidEras'
@@ -181,8 +184,9 @@ function NoteLine({ name }: { name: string }): JSX.Element | null {
   )
 }
 
-/** The row's look: the tier edge, the hover, the live-kill flash, the dimmed hidden state. */
-function rowSx(chip: ChipFacts, flash: boolean, hidden: boolean, comfortable: boolean): object {
+/** The row's look: the tier edge, the hover, the one the panel shows, the live-kill flash, the dimmed hidden state. */
+function rowSx(chip: ChipFacts, flash: boolean, hidden: boolean, look: { comfortable: boolean; shown: boolean }): object {
+  const { comfortable, shown } = look
   const tc = chip.style.bg
   return {
     borderLeft: '2px solid',
@@ -196,7 +200,10 @@ function rowSx(chip: ChipFacts, flash: boolean, hidden: boolean, comfortable: bo
     opacity: hidden ? 0.45 : 1,
     boxShadow: flash ? `0 0 18px ${tc}, inset 0 0 8px ${tc}` : 'none',
     transition: 'box-shadow 200ms',
-    '&:hover': { bgcolor: 'action.hover' }
+    bgcolor: shown ? 'rgba(111,179,210,0.12)' : 'transparent',
+    outline: 'none',
+    '&:hover': { bgcolor: shown ? 'rgba(111,179,210,0.16)' : 'action.hover' },
+    '&:focus-visible': { outline: '1px solid', outlineColor: 'secondary.main', outlineOffset: -1 }
   }
 }
 
@@ -273,8 +280,9 @@ export function BossListRow(props: EntryProps): JSX.Element {
   const { s, comfortable, flash, lock, onOpen, hidden, onToggleHidden } = props
   const chip = chipFacts(s, lock)
   const view = useBossFacts(s.target)
+  const { hover, shown } = useBossHover(s.target.name, onOpen)
   return (
-    <Box data-testid="boss-row" title={entryTitle(s.target.name)} onClick={onOpen} sx={rowSx(chip, flash, hidden, comfortable)}>
+    <Box data-testid="boss-row" title={entryTitle(s.target.name)} onClick={onOpen} {...hover} sx={rowSx(chip, flash, hidden, { comfortable, shown })}>
       <Stack direction="row" spacing={comfortable ? 1 : 0.5} sx={{ alignItems: comfortable ? 'flex-start' : 'center', minHeight: 24 }}>
         <RowHead s={s} chip={chip} comfortable={comfortable} view={view} week={{ ladder: props.ladder, baseMark: props.baseMark }} />
         <BossIcons target={s.target} view={view} size={comfortable ? 14 : 12} popover />

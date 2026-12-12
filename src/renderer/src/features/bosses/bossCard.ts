@@ -20,6 +20,8 @@ import { formatDateTime } from '../../lib/formatDate'
 export interface EntryProps {
   s: TargetStatus
   comfortable: boolean
+  /** Tile only: the pre-redesign card (BossLargeTile.tsx); List draws a large density as Comfortable */
+  large?: boolean
   flash: boolean
   /** present = THIS WEEK: the difficulties this entry is locked at (empty = open) */
   lock?: TierLock[]

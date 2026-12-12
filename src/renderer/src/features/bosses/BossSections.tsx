@@ -58,6 +58,8 @@ interface GridProps {
   /** LIST rows or TILE portraits (the toolbar's remembered choice) */
   layout: BossLayout
   comfortable: boolean
+  /** Tile at the Large density: the pre-redesign card (Compact and Comfortable leave it false) */
+  large: boolean
   flashing: Set<string>
   onOpenMob: (t: MobTarget) => void
   /**
@@ -102,6 +104,7 @@ function entryOf(row: CardRow, g: GridProps): EntryProps {
   return {
     s: row.s,
     comfortable: g.comfortable,
+    large: g.large,
     flash: g.flashing.has(row.s.target.name),
     lock: lockOf?.(row.s),
     // THE LADDER READS `whole`, NOT `s` (JOS-152). "Which of this boss's difficulties has my week taken"
@@ -135,7 +138,7 @@ function Section({ header, rows, ...g }: GridProps & { header: JSX.Element; rows
   return (
     <Box data-testid="boss-section">
       <Box sx={{ mb: 0.5 }}>{header}</Box>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: g.comfortable ? 1.25 : 0.75, maxWidth: g.comfortable ? 'none' : 760 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: g.large ? 1 : g.comfortable ? 1.25 : 0.75, maxWidth: g.comfortable || g.large ? 'none' : 760 }}>
         {rows.map((row) => (
           <BossTile key={`${row.s.target.name}:${String(row.s.bestTier)}`} {...entryOf(row, g)} />
         ))}

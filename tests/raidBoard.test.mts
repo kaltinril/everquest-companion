@@ -1,12 +1,13 @@
 // RAID TARGETS REDESIGN (owner approved the List / Tile mockup, 2026-12-11): the layout rules (the stored
-// view, the zone sections, the zone count in the mode's reading, the overlay's side), what one entry says
-// in either view (bossCard.ts), and the detail panel's hover / pin rules (detailStore.ts).
+// view and density, the zone sections, the zone count in the mode's reading), what one entry says in either
+// view (bossCard.ts), and the detail panel's hover / pin rules (detailStore.ts; hover in both views and the
+// panel's own pin since 2026-12-12).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { KillTierRun, RaidTarget } from '../src/shared/types.ts'
 import type { TargetStatus } from '../src/renderer/src/features/bosses/bossStatus.ts'
-import { BOSS_LAYOUT_KEY, overlaySide, parseBossLayout, zoneCount, zoneSections } from '../src/renderer/src/features/bosses/raidBoard.ts'
+import { BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, densityFor, parseBossDensity, parseBossLayout, zoneCount, zoneSections } from '../src/renderer/src/features/bosses/raidBoard.ts'
 import { CHIP_NAME_MAX, bossInitials, chipName, tierWord, chipFacts, entryTitle, killCountText, killDateTitle, mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
 import { raidVoidlingFor, voidlingLine, voidlingShort } from '../src/renderer/src/features/bosses/raidEras.ts'
 import { LOCKOUT_RESET_HOUR, LOCKOUT_RESET_WEEKDAY, resetSentence } from '../src/renderer/src/features/bosses/lockout.ts'
@@ -14,7 +15,7 @@ import { TIER_STYLES, OPEN_WORLD_STYLE } from '../src/renderer/src/lib/tierChip.
 import { voidlingSpots } from '../src/shared/voidlings.ts'
 import { readFileSync } from 'node:fs'
 import type { BossData } from '../src/shared/types.ts'
-import { PREVIEW_GRACE_MS, createDetailStore, shownBoss, type DetailTimers } from '../src/renderer/src/features/bosses/detailStore.ts'
+import { HOVER_DWELL_MS, createDetailStore, shownBoss, type DetailTimers } from '../src/renderer/src/features/bosses/detailStore.ts'
 
 const run = (count: number, ts: number): KillTierRun => ({ count, firstTs: ts, lastTs: ts, credited: count, lastCreditedTs: ts }) as KillTierRun
 
@@ -58,9 +59,15 @@ test('a zone count follows the mode: defeated on Overall, locked this week on Th
   assert.equal(zoneCount([], () => []), '0/0')
 })
 
-test('the List overlay docks away from the pointer', () => {
-  assert.equal(overlaySide(100, 1280), 'right')
-  assert.equal(overlaySide(1000, 1280), 'left')
+test('the stored density: Compact by default; Large is Tile only and List draws it as Comfortable', () => {
+  assert.equal(BOSS_DENSITY_KEY, 'eq.bossDensity')
+  assert.equal(parseBossDensity(null), 'compact')
+  assert.equal(parseBossDensity('comfortable'), 'comfortable')
+  assert.equal(parseBossDensity('large'), 'large')
+  assert.equal(parseBossDensity('huge'), 'compact')
+  assert.equal(densityFor('tile', 'large'), 'large')
+  assert.equal(densityFor('list', 'large'), 'comfortable')
+  assert.equal(densityFor('list', 'compact'), 'compact')
 })
 
 test('the entry chip: Overall = highest tier ever, else "not defeated"; This Week = highest lock, else "open"', () => {
@@ -96,7 +103,7 @@ function fakeTimers(): DetailTimers & { fire: () => void; pending: () => number 
   let next = 1
   return {
     set: (fn, ms) => {
-      assert.equal(ms, PREVIEW_GRACE_MS)
+      assert.equal(ms, HOVER_DWELL_MS)
       live.set(next, fn)
       return next++
     },
@@ -112,55 +119,58 @@ function fakeTimers(): DetailTimers & { fire: () => void; pending: () => number 
   }
 }
 
-test('List: hovering an i previews it; leaving closes after the grace unless the pointer reaches the panel', () => {
+test('a boss is shown once the pointer RESTS on it; passing over it on the way to the panel shows nothing', () => {
   const t = fakeTimers()
   const store = createDetailStore(t)
   let changes = 0
   store.subscribe(() => changes++)
-  store.enter('Innoruuk', 'left')
-  assert.equal(shownBoss(store.get()), 'Innoruuk')
-  assert.equal(store.get().side, 'left')
-  store.leave(false)
-  store.hold() // the pointer reached the panel in time
+  store.enter('Innoruuk')
+  assert.equal(shownBoss(store.get()), null, 'not before the dwell')
   t.fire()
   assert.equal(shownBoss(store.get()), 'Innoruuk')
-  store.leave(false)
+  // on the way to the panel the pointer crosses Dread's row and leaves it before the dwell
+  store.enter('Dread')
+  store.leave()
+  assert.equal(t.pending(), 0)
+  assert.equal(shownBoss(store.get()), 'Innoruuk', 'sticky: the panel keeps the last boss rested on')
+  // moving on the same row restarts the wait; resting on an already-shown boss sets no timer
+  store.enter('Terror')
+  store.enter('Terror')
+  assert.equal(t.pending(), 1)
   t.fire()
-  assert.equal(shownBoss(store.get()), null)
-  assert.ok(changes >= 2)
+  assert.equal(shownBoss(store.get()), 'Terror')
+  store.enter('Terror')
+  assert.equal(t.pending(), 0)
+  assert.equal(changes, 2)
 })
 
-test('a click pins; a second click unpins; the close clears both; a pin keeps the overlay side', () => {
-  const t = fakeTimers()
-  const store = createDetailStore(t)
-  store.togglePin('Trakanon', 'right')
-  assert.deepEqual(store.get(), { hover: 'Trakanon', pinned: 'Trakanon', side: 'right' })
-  // previewing another boss while pinned shows it, on the pinned side, then falls back to the pin
-  store.enter('Faydedar', 'left')
-  assert.equal(shownBoss(store.get()), 'Faydedar')
-  assert.equal(store.get().side, 'right')
-  store.leave(false)
-  t.fire()
-  assert.equal(shownBoss(store.get()), 'Trakanon')
-  store.togglePin('Trakanon')
-  assert.equal(store.get().pinned, null)
-  store.togglePin('Dread')
-  store.close()
-  assert.deepEqual([store.get().hover, store.get().pinned], [null, null])
-})
-
-test('Tile: the panel is sticky while nothing is pinned, and goes back to the pin when one is', () => {
+test('focus shows at once; the close and Escape clear both and go back to the summary', () => {
   const t = fakeTimers()
   const store = createDetailStore(t)
   store.enter('Dread')
-  store.leave(true)
-  assert.equal(t.pending(), 0)
-  assert.equal(shownBoss(store.get()), 'Dread')
-  store.togglePin('Terror')
-  store.enter('Fright')
-  store.leave(true)
+  store.show('Trakanon')
+  assert.equal(t.pending(), 0, 'focus drops a pending hover')
+  assert.equal(shownBoss(store.get()), 'Trakanon')
+  store.togglePin('Trakanon')
+  store.close()
+  assert.deepEqual(store.get(), { hover: null, pinned: null })
+  assert.equal(shownBoss(store.get()), null)
+})
+
+test('the panel pin keeps its boss while others are hovered; unpinning leaves it showing', () => {
+  const t = fakeTimers()
+  const store = createDetailStore(t)
+  store.show('Trakanon')
+  store.togglePin('Trakanon')
+  assert.deepEqual(store.get(), { hover: 'Trakanon', pinned: 'Trakanon' })
+  store.enter('Faydedar')
   t.fire()
-  assert.equal(shownBoss(store.get()), 'Terror')
+  assert.equal(shownBoss(store.get()), 'Trakanon', 'the pin wins over the hover')
+  store.togglePin('Trakanon')
+  assert.deepEqual(store.get(), { hover: 'Trakanon', pinned: null }, 'unpinned, it stays until another boss is rested on')
+  store.enter('Faydedar')
+  t.fire()
+  assert.equal(shownBoss(store.get()), 'Faydedar')
 })
 
 test('a dense row shortens the voidling line only when it stands in the boss zone itself', () => {
@@ -170,11 +180,11 @@ test('a dense row shortens the voidling line only when it stands in the boss zon
   assert.equal(voidlingShort({ zone: 'Paineel', source: 'x' }, 'Paineel'), 'Voidling: Paineel (no /loc yet)')
 })
 
-test('pin pins whatever was pinned (the Tile notepad opens the note in the panel)', () => {
+test('pin pins whatever was pinned (the Tile notepad, a summary chip)', () => {
   const store = createDetailStore(fakeTimers())
   store.togglePin('Dread')
   store.pin('Terror')
-  assert.deepEqual([store.get().hover, store.get().pinned], ['Terror', 'Terror'])
+  assert.deepEqual(store.get(), { hover: 'Terror', pinned: 'Terror' })
   store.pin('Terror')
   assert.equal(store.get().pinned, 'Terror')
 })

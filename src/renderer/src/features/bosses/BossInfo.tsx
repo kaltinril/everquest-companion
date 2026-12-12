@@ -1,25 +1,20 @@
-// BossInfo — the circle-i on every boss in both views, and the context that ties it to the detail panel
-// (detailStore.ts holds the rules). Hover previews the boss in the panel; a click pins it, a second click
-// unpins; the pinned i wears a ring. The i stops its click, so the row or tile under it does not also open
-// the mob page. No tooltip: the panel is the answer.
+// BossInfo — the context that ties every boss row (List) and tile (Tile) to the detail panel on the right
+// (detailStore.ts holds the rules), and the hover / focus wiring each entry spreads on itself. The circle-i
+// that used to open the panel is gone (owner, 2026-12-12): resting the pointer on the boss shows it, focus
+// shows it, and the panel's own pin keeps one there. A click on the entry still opens the mob page.
 
-import { createContext, type JSX, useContext, useSyncExternalStore } from 'react'
-import { Box } from '@mui/material'
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
+import { createContext, type KeyboardEvent, useContext, useSyncExternalStore } from 'react'
 import { createDetailStore, shownBoss, type DetailStore } from './detailStore'
-import { overlaySide } from './raidBoard'
 
 export interface DetailContextValue {
   store: DetailStore
-  /** Tile: the panel keeps the last boss hovered (sticky); List: a preview closes when the pointer leaves */
-  sticky: boolean
 }
 
-const FALLBACK: DetailContextValue = { store: createDetailStore(), sticky: true }
+const FALLBACK: DetailContextValue = { store: createDetailStore() }
 
 export const DetailContext = createContext<DetailContextValue>(FALLBACK)
 
-/** The board's detail store and whether it is sticky. */
+/** The board's detail store. */
 export const useDetail = (): DetailContextValue => useContext(DetailContext)
 
 /** One boss's place in the store: shown in the panel now, and pinned. Re-renders only when either flips. */
@@ -32,59 +27,37 @@ export function useDetailFlags(name: string): { shown: boolean; pinned: boolean 
   return { shown: (code & 1) === 1, pinned: (code & 2) === 2 }
 }
 
-const sideOf = (clientX: number): 'left' | 'right' => overlaySide(clientX, window.innerWidth)
+/** What a row or tile spreads on itself: the pointer's rest and the keyboard's focus show the boss; Enter opens it. */
+export interface BossHoverProps {
+  tabIndex: number
+  'data-shown'?: 'true'
+  onMouseEnter: () => void
+  onMouseMove: () => void
+  onMouseLeave: () => void
+  onFocus: () => void
+  onKeyDown: (e: KeyboardEvent<HTMLElement>) => void
+}
 
 /**
- * @param mine  a quest offered to one of your classes needs this boss: the i turns gold
+ * @param onOpen  the entry's click (the mob page): Enter or Space on the focused entry does the same
  */
-export function BossInfoButton({ name, size = 16, mine = false }: { name: string; size?: number; mine?: boolean }): JSX.Element {
-  const { store, sticky } = useDetail()
-  const { shown, pinned } = useDetailFlags(name)
-  return (
-    <Box
-      component="span"
-      role="button"
-      tabIndex={0}
-      data-testid="boss-info"
-      data-pinned={pinned ? 'true' : undefined}
-      data-mine={mine ? 'true' : undefined}
-      aria-pressed={pinned}
-      aria-label={mine ? `Details for ${name} (a quest for your class needs it)` : `Details for ${name}`}
-      onMouseEnter={(e) => store.enter(name, sideOf(e.clientX))}
-      onMouseLeave={() => store.leave(sticky)}
-      // the keyboard's hover: focus previews, leaving ends the preview
-      onFocus={(e) => store.enter(name, sideOf(e.currentTarget.getBoundingClientRect().left))}
-      onBlur={() => store.leave(sticky)}
-      onClick={(e) => {
-        e.stopPropagation()
-        store.togglePin(name, sideOf(e.clientX))
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          store.close()
-          return
-        }
-        if (e.key !== 'Enter' && e.key !== ' ') return
-        e.preventDefault()
-        e.stopPropagation()
-        store.togglePin(name)
-      }}
-      sx={{
-        width: size + 4,
-        height: size + 4,
-        flexShrink: 0,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: '50%',
-        cursor: 'pointer',
-        color: mine ? 'primary.main' : shown ? 'secondary.main' : 'text.disabled',
-        bgcolor: shown ? (mine ? 'rgba(217,178,95,0.2)' : 'rgba(111,179,210,0.18)') : 'transparent',
-        boxShadow: pinned ? (mine ? '0 0 0 1.5px #d9b25f' : '0 0 0 1.5px #6fb3d2') : 'none',
-        '&:hover': mine ? { bgcolor: 'rgba(217,178,95,0.2)' } : { color: 'secondary.main', bgcolor: 'rgba(111,179,210,0.18)' }
-      }}
-    >
-      <InfoOutlinedIcon sx={{ fontSize: size }} />
-    </Box>
-  )
+export function useBossHover(name: string, onOpen: () => void): { hover: BossHoverProps; shown: boolean } {
+  const { store } = useDetail()
+  const { shown } = useDetailFlags(name)
+  const hover: BossHoverProps = {
+    tabIndex: 0,
+    'data-shown': shown ? 'true' : undefined,
+    onMouseEnter: () => store.enter(name),
+    // every move restarts the dwell, so a pointer only passing over the entry never takes the panel
+    onMouseMove: () => store.enter(name),
+    onMouseLeave: () => store.leave(),
+    // a control inside the entry (the notepad, the eye) focusing is the same boss
+    onFocus: () => store.show(name),
+    onKeyDown: (e) => {
+      if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+      e.preventDefault()
+      onOpen()
+    }
+  }
+  return { hover, shown }
 }

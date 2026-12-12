@@ -23,7 +23,7 @@ import { useBossKills } from './useBossKills'
 import type { BossKill, TargetStatus } from './bossStatus'
 import { CategorySection, LoadoutSections, type SectionProps } from './BossSections'
 import { BossBoard } from './BossBoard'
-import { BOSS_LAYOUT_KEY, parseBossLayout, zoneSections, type BossLayout } from './raidBoard'
+import { BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, LIST_COLUMN, densityFor, parseBossDensity, parseBossLayout, zoneSections, type BossDensity, type BossLayout } from './raidBoard'
 import { untilReset, hasCreditedAmbiguousKill, type LockoutWindow, type TierLock } from './lockout'
 import { useLockoutWeek } from './useLockoutWeek'
 import { useWeekClears, type WeekClearsApi } from './useWeekClears'
@@ -40,9 +40,6 @@ import type { ZoneShort } from '@shared/maps'
 import Confetti from '../../lib/Confetti'
 import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import { ClearFilters } from '../../lib/ClearFilters'
-
-const DENSITY_KEY = 'eq.bossDensity'
-type Density = 'compact' | 'comfortable'
 
 /**
  * The two readings of the same roster (JOS-74). OVERALL is the default: it is the view this tab
@@ -145,14 +142,13 @@ function EraRoster({
 }
 
 /**
- * How an era's sections share the width. LIST: zones flow into as many columns as fit (three at 1280 in
- * Compact, two in Comfortable), a zone never split across two. TILE: zone boxes pack side by side, so one-boss zones share a row.
+ * How an era's sections share the width. LIST: zones flow into as many columns as fit beside the detail
+ * panel, a zone never split across two. TILE: zone boxes pack side by side, so one-boss zones share a row.
  */
 function EraFlow({ layout, comfortable, children }: { layout: BossLayout; comfortable: boolean; children: ReactNode }): JSX.Element {
   if (layout === 'list') {
-    // Widths measured against the app's own frame (the nav rail leaves ~1010px at 1280): three Compact
-    // columns, two Comfortable ones.
-    return <Box sx={{ columnWidth: comfortable ? 470 : 290, columnGap: comfortable ? '22px' : '18px' }}>{children}</Box>
+    // LIST_COLUMN (raidBoard.ts) says what these widths give at 1280.
+    return <Box sx={{ columnWidth: comfortable ? LIST_COLUMN.comfortable : LIST_COLUMN.compact, columnGap: comfortable ? '22px' : '18px' }}>{children}</Box>
   }
   return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: comfortable ? '14px 22px' : '10px 18px', alignItems: 'flex-start' }}>{children}</Box>
 }
@@ -161,8 +157,9 @@ function EraFlow({ layout, comfortable, children }: { layout: BossLayout; comfor
 interface ViewChoice {
   layout: BossLayout
   onLayoutChange: (l: BossLayout | null) => void
-  density: Density
-  onDensityChange: (d: Density | null) => void
+  /** the density this layout draws (a stored Large reads as Comfortable in List) */
+  density: BossDensity
+  onDensityChange: (d: BossDensity | null) => void
 }
 
 function ViewToggles({ view }: { view: ViewChoice }): JSX.Element {
@@ -183,9 +180,15 @@ function ViewToggles({ view }: { view: ViewChoice }): JSX.Element {
           Tile
         </ToggleButton>
       </ToggleButtonGroup>
-      <ToggleButtonGroup size="small" exclusive value={view.density} onChange={(_e, v: Density | null) => view.onDensityChange(v)}>
+      <ToggleButtonGroup data-testid="boss-density" size="small" exclusive value={view.density} onChange={(_e, v: BossDensity | null) => view.onDensityChange(v)}>
         <ToggleButton value="compact">Compact</ToggleButton>
         <ToggleButton value="comfortable">Comfortable</ToggleButton>
+        {/* Large is the pre-redesign card: Tile only (raidBoard.densityFor) */}
+        {view.layout === 'tile' && (
+          <ToggleButton data-testid="boss-density-large" value="large">
+            Large
+          </ToggleButton>
+        )}
       </ToggleButtonGroup>
     </>
   )
@@ -295,11 +298,12 @@ function BossToolbar({
 /**
  * The two remembered drawing choices, each a localStorage key read once on mount: the layout
  * (`eq.bossView`, default Tile - the look the tab had) and the density (`eq.bossDensity`, default
- * Compact). A null is MUI re-clicking the active button: not a choice, so nothing is written.
+ * Compact; Large is Tile only and List draws it as Comfortable without rewriting it). A null is MUI
+ * re-clicking the active button: not a choice, so nothing is written.
  */
 function useBoardView(): ViewChoice {
   const [layout, setLayout] = useState<BossLayout>(() => parseBossLayout(localStorage.getItem(BOSS_LAYOUT_KEY)))
-  const [density, setDensity] = useState<Density>(() => (localStorage.getItem(DENSITY_KEY) as Density) || 'compact')
+  const [density, setDensity] = useState<BossDensity>(() => parseBossDensity(localStorage.getItem(BOSS_DENSITY_KEY)))
   return {
     layout,
     onLayoutChange: (l) => {
@@ -307,10 +311,10 @@ function useBoardView(): ViewChoice {
       localStorage.setItem(BOSS_LAYOUT_KEY, l)
       setLayout(l)
     },
-    density,
+    density: densityFor(layout, density),
     onDensityChange: (d) => {
       if (!d) return
-      localStorage.setItem(DENSITY_KEY, d)
+      localStorage.setItem(BOSS_DENSITY_KEY, d)
       setDensity(d)
     }
   }
@@ -424,6 +428,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   const section = {
     layout: view.layout,
     comfortable: view.density === 'comfortable',
+    large: view.density === 'large',
     flashing,
     onOpenMob,
     hiddenOf: hidden.has,

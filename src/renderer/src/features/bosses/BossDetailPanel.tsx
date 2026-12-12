@@ -1,7 +1,7 @@
-// BossDetailPanel — everything the app knows about one raid boss, beside the roster (owner-approved
-// mockup, 2026-12-11). TILE: a fixed column on the right; with nothing hovered or pinned it shows the
-// board's summary (targets per difficulty). LIST: an overlay docked away from the pointer, drawn only
-// while an i is hovered or a boss is pinned, so the list keeps its full width otherwise.
+// BossDetailPanel — everything the app knows about one raid boss, in a column on the right of the roster in
+// both layouts (owner-approved mockup, 2026-12-11; hover in List too since 2026-12-12). It shows the boss the
+// pointer last rested on (sticky, so the pointer can travel into it), or the one pinned with its header's
+// pin; with nothing shown yet, or after its close / Escape, the board's summary (targets per difficulty).
 //
 // What it shows: the portrait and the page's identity (level, class, era, zone, other names); your kills
 // in the mode's reading (highest tier ever, or locked this week) with first and last kill, the count and
@@ -11,6 +11,8 @@
 import type { JSX } from 'react'
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
+import PushPinIcon from '@mui/icons-material/PushPin'
+import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import type { ZoneShort } from '@shared/maps'
 import { useSyncExternalStore } from 'react'
@@ -62,7 +64,25 @@ function Heading({ children, note }: { children: string; note?: string }): JSX.E
   )
 }
 
-/** Portrait, name, the page's identity line, other names, the pin mark and the close. */
+/** The header's pin: keeps this boss in the panel while others are hovered; again to let hover move it. */
+function PinToggle({ name, pinned }: { name: string; pinned: boolean }): JSX.Element {
+  const { store } = useDetail()
+  return (
+    <IconButton
+      size="small"
+      data-testid="boss-detail-pin"
+      aria-pressed={pinned}
+      aria-label={pinned ? `Unpin ${name}` : `Pin ${name} here`}
+      title={pinned ? 'Pinned: stays here while you hover other bosses (click to unpin)' : 'Pin: keep this boss here while you hover others'}
+      onClick={() => store.togglePin(name)}
+      sx={{ p: 0.25, color: pinned ? 'secondary.main' : 'text.disabled', '&:hover': { color: 'secondary.main' } }}
+    >
+      {pinned ? <PushPinIcon fontSize="small" /> : <PushPinOutlinedIcon fontSize="small" />}
+    </IconButton>
+  )
+}
+
+/** Portrait, name, the page's identity line, other names, the pin and the close. */
 function PanelHeader({ s, intel, pinned, borderColor }: { s: TargetStatus; intel: BossIntel | undefined; pinned: boolean; borderColor: string | undefined }): JSX.Element {
   const { store } = useDetail()
   const line = [intel ? levelClassText(intel) : '', ERA_LABEL[targetEra(s.target)], s.target.zone ?? ''].filter(Boolean).join(' · ')
@@ -76,8 +96,8 @@ function PanelHeader({ s, intel, pinned, borderColor }: { s: TargetStatus; intel
         <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{line}</Typography>
         {intel && intel.otherNames.length > 0 && <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>aka {intel.otherNames.join(', ')}</Typography>}
       </Box>
-      {pinned && <Typography sx={{ fontSize: 11, color: 'secondary.main', flexShrink: 0 }}>pinned</Typography>}
-      <IconButton size="small" aria-label="Close the details" data-testid="boss-detail-close" onClick={() => store.close()} sx={{ p: 0.25 }}>
+      <PinToggle name={s.target.name} pinned={pinned} />
+      <IconButton size="small" aria-label="Close the details" title="Back to the summary (Escape)" data-testid="boss-detail-close" onClick={() => store.close()} sx={{ p: 0.25 }}>
         <CloseIcon fontSize="small" />
       </IconButton>
     </Stack>
@@ -298,7 +318,7 @@ function SummaryList({ roster, pick }: { roster: readonly TargetStatus[]; pick: 
   )
 }
 
-/** The Tile column with nothing hovered: targets per difficulty, in the mode's reading. */
+/** The panel with no boss shown: targets per difficulty, in the mode's reading. */
 function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?: (s: TargetStatus) => TierLock[] }): JSX.Element {
   const counts = [4, 3, 2, 1, 0].map((t) => ({
     t,
@@ -307,7 +327,7 @@ function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?:
   const max = Math.max(1, ...counts.map((c) => c.n))
   return (
     <Box data-testid="boss-detail-summary">
-      <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>Hover a portrait or its i for everything the app knows about it; click the i to pin it here.</Typography>
+      <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>Hover a boss for everything the app knows about it; its pin keeps it here while you hover others.</Typography>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', columnGap: 1, rowGap: 0.6, alignItems: 'center', mt: 1.25, fontSize: 12 }}>
         {counts.map(({ t, n }) => (
           <Box key={t} sx={{ display: 'contents' }}>
@@ -330,12 +350,12 @@ function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?:
   )
 }
 
-/** The panel's content: the shown boss, else (Tile only) the summary, else nothing (the List overlay). */
-export function BossDetailContent({ props, summary }: { props: PanelProps; summary: boolean }): JSX.Element | null {
+/** The panel's content: the shown boss, else the summary. */
+export function BossDetailContent({ props }: { props: PanelProps }): JSX.Element {
   const { store } = useDetail()
   const state = useSyncExternalStore(store.subscribe, store.get)
   const name = shownBoss(state)
   const s = name === null ? undefined : props.statuses.find((x) => x.target.name === name)
   if (s) return <BossDetail key={s.target.name} s={s} pinned={state.pinned === name} props={props} />
-  return summary ? <Summary roster={props.roster} lockOf={props.lockOf} /> : null
+  return <Summary roster={props.roster} lockOf={props.lockOf} />
 }
