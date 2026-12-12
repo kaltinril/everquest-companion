@@ -127,3 +127,14 @@ test('a receipt more than six lines below the say line is not its result', () =>
   const page = ["You say, 'I'll help with today's collections'", ": Vicus Nonad says 'Here.'", '', '', '', '', '', '', "'''You receive a [[Tax Collection Box]].'''"].join('\n')
   assert.deepEqual(talks(stepsFromWalkthrough(page, { names: NAMES, npcs: ['Vicus Nonad'] })), [])
 })
+
+test("Scouts Cape: a say line whose quote an apostrophe cut short (\"the Scouts' cause\") is no talk step: the player could not say it", () => {
+  const page = [
+    "You say, 'I have contributed to the Scouts' cause'",
+    '',
+    ": Vicus Nonad says, 'So we have heard. Here, then. Take this coin.'",
+    '',
+    "'''You receive a [[Tax Collection Box]].'''"
+  ].join('\n')
+  assert.deepEqual(talks(stepsFromWalkthrough(page, { names: NAMES, npcs: ['Vicus Nonad'] })), [])
+})

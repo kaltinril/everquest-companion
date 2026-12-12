@@ -160,6 +160,19 @@ function receivedItem(w: Walk, line: string): string | undefined {
   return w.seeds.names.isItem(target) ? target : undefined
 }
 
+/** After the words read, the say line holds only its closing quote, a full stop or a note in brackets. */
+const SAY_END_RE = /^\s*['"]?\s*[.!?]?\s*(?:\(.*\)\s*)?$/
+
+/**
+ * The words read are the whole saying: `You say, 'I have contributed to the Scouts' cause'` reads as "... the Scouts"
+ * (the apostrophe closes the quote), a step the player could not say; none is made.
+ */
+function saysItAll(line: string, say: string): boolean {
+  const plain = stripMarkup(line.replace(/'{2,}/g, '')).replace(/<[^>]+>/g, '')
+  const at = plain.lastIndexOf(say)
+  return at >= 0 && SAY_END_RE.test(plain.slice(at + say.length))
+}
+
 /**
  * A say line, then the game's `You receive [[X]]` (audit B7, 2026-12-11): a talk step to the NPC who answers it that
  * yields X. Only blank lines and that NPC's own lines may stand between them, within `RECEIPT_REACH` lines: a hand-in,
@@ -167,7 +180,7 @@ function receivedItem(w: Walk, line: string): string | undefined {
  */
 function readSayReceipt(w: Walk, lines: readonly string[], i: number): void {
   const said = sayLineAt(lines, i, w.known, (name) => w.seeds.names.isNpc(name))
-  if (said?.npc === undefined) return
+  if (said?.npc === undefined || !saysItAll(lines[i], said.say)) return
   for (let j = i + 1; j < lines.length && j <= i + RECEIPT_REACH; j++) {
     const item = receivedItem(w, lines[j])
     if (item !== undefined) {
