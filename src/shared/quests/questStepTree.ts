@@ -345,9 +345,8 @@ class StepTree {
       for (const g of loose) {
         const n = Math.max(0, (g.count ?? 1) - questLaterNeed(this.steps, s, g.item, (t) => this.nodes.has(t.id) && this.nodes.get(t.id)?.kind !== 'gate'))
         if (n === 0) continue
-        const src = this.source(g.item, s)
-        addEdge(target, src, n)
-        noteYieldEdge(target, src, g.item, n)
+        addEdge(target, this.source(g.item, s), n)
+        noteYieldEdge(target, this.source(g.item, s), g.item, n)
       }
     }
   }
@@ -501,7 +500,6 @@ function dropIfLed(p: TNode, t: TNode): void {
   const [edge] = p.kids.splice(at, 1)
   if (!reaches(p, t)) p.kids.splice(at, 0, edge)
 }
-
 
 /** One quest's own inputs, as the root builders take them. */
 interface QuestIn {
