@@ -79,6 +79,8 @@ interface Walk {
   part?: string
   speaker?: string
   inFacblock: boolean
+  /** say, NPC and item of each say-then-receive talk read (audit B7): one step per act */
+  talked: Set<string>
 }
 
 /** The sentence only says what the one before it yields: the line reader took it with that one. */
@@ -175,19 +177,25 @@ function saysItAll(line: string, say: string): boolean {
 
 /**
  * A say line, then the game's `You receive [[X]]` (audit B7, 2026-12-11): a talk step to the NPC who answers it that
- * yields X. Only blank lines and that NPC's own lines may stand between them, within `RECEIPT_REACH` lines: a hand-in,
+ * yields X. Only blank lines and that NPC's one answer may stand between them, within `RECEIPT_REACH` lines: a hand-in,
  * an emote, another speaker or the next say line means the item came of something else, and no step is guessed.
  */
 function readSayReceipt(w: Walk, lines: readonly string[], i: number): void {
   const said = sayLineAt(lines, i, w.known, (name) => w.seeds.names.isNpc(name))
   if (said?.npc === undefined || !saysItAll(lines[i], said.say)) return
+  let answers = 0
   for (let j = i + 1; j < lines.length && j <= i + RECEIPT_REACH; j++) {
     const item = receivedItem(w, lines[j])
     if (item !== undefined) {
-      pushStep(w, { kind: 'talk', text: '', npc: said.npc, say: said.say, receives: [item], headingLike: false })
+      // the same words to the same NPC for the same item again (under a faction's part) is the same act
+      const act = titleKey(`${said.npc}|${said.say}|${item}`)
+      if (!w.talked.has(act)) pushStep(w, { kind: 'talk', text: '', npc: said.npc, say: said.say, receives: [item], headingLike: false })
+      w.talked.add(act)
       return
     }
-    if (!BLANK_RE.test(lines[j]) && speakerOfLine(lines[j], w.known, (name) => w.seeds.names.isNpc(name)) !== said.npc) return
+    if (BLANK_RE.test(lines[j])) continue
+    // only the NPC's one answer: a second line of theirs answers something else (a hand-in: `Thank thee for this tome`)
+    if (speakerOfLine(lines[j], w.known, (name) => w.seeds.names.isNpc(name)) !== said.npc || ++answers > 1) return
   }
 }
 
@@ -385,7 +393,7 @@ export function stepsFromWalkthrough(wikitext: string, seeds: StepSeeds): QuestS
   for (const npc of seeds.npcs) memory.noteNpc(npc)
   for (const item of seeds.items ?? []) memory.noteNamed(item)
   const known = new Map(seeds.npcs.map((n) => [titleKey(n), n]))
-  const w: Walk = { seeds, known, memory, steps: [], seen: new Set(), inFacblock: false }
+  const w: Walk = { seeds, known, memory, steps: [], seen: new Set(), inFacblock: false, talked: new Set() }
   const lines = bodyLines(wikitext)
   for (let i = 0; i < lines.length; i++) walkLine(w, lines, i)
   return w.steps

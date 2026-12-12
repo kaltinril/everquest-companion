@@ -7,16 +7,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildQuestNames } from '../scripts/sources/questNames'
+import { parseSayLines } from '../scripts/sources/questSay'
 import { stepsFromWalkthrough } from '../scripts/sources/questWalkthrough'
 import type { QuestStep } from '../src/shared/quests/types'
 
 const NAMES = buildQuestNames({
   itemTitles: [
     'tax collection box', 'a tattered book', 'low quality cougarskin', 'fatty walrus meat', 'cougarskin sleeves', 'snake scales', 'snake fang',
-    'bag of snake parts', "rebby's rat whiskers", 'empty shark bag', 'heretic shark skin'
+    'bag of snake parts', "rebby's rat whiskers", 'empty shark bag', 'heretic shark skin', 'glowing torch', "di'zok signet of service"
   ],
   items: {},
-  mobs: ['Vicus Nonad', 'Ernax the Scholar', 'Ergrez Shortpaw', 'Hekzin G`Zule', 'Rebby Willend', 'Weligon Steelherder', 'diseased shark'].map((page) => ({
+  mobs: ['Vicus Nonad', 'Oracle of K`Arnon', 'Herald Telcha', 'Ernax the Scholar', 'Ergrez Shortpaw', 'Hekzin G`Zule', 'Rebby Willend', 'Weligon Steelherder', 'diseased shark'].map((page) => ({
     page,
     name: page,
     zones: [],
@@ -128,13 +129,47 @@ test('a receipt more than six lines below the say line is not its result', () =>
   assert.deepEqual(talks(stepsFromWalkthrough(page, { names: NAMES, npcs: ['Vicus Nonad'] })), [])
 })
 
-test("Scouts Cape: a say line whose quote an apostrophe cut short (\"the Scouts' cause\") is no talk step: the player could not say it", () => {
+test('a say line that holds more than the words read (a second saying after the first) is no talk step: which one yields is not said', () => {
   const page = [
-    "You say, 'I have contributed to the Scouts' cause'",
+    "You say, 'I have contributed' and then 'I am ready'",
     '',
     ": Vicus Nonad says, 'So we have heard. Here, then. Take this coin.'",
     '',
     "'''You receive a [[Tax Collection Box]].'''"
   ].join('\n')
   assert.deepEqual(talks(stepsFromWalkthrough(page, { names: NAMES, npcs: ['Vicus Nonad'] })), [])
+})
+
+test("Book of Turmoil: the NPC's second line is the hand-in's answer, so the receipt under it is that hand-in's reward, no talk step", () => {
+  const page = [
+    "You say, 'What about the Book of Turmoil?' ",
+    '',
+    ": Oracle of K`Arnon says 'Ah, yes! The Book of Turmoil. I seek this book, and should you find it and return it to me, I will reward you with secret knowledge.'",
+    '',
+    ": Oracle of K`Arnon says 'Thank thee for this tome. Be sure to check back with me later, as I might have another task for thee.'",
+    '',
+    'You receive a [[Glowing Torch]].'
+  ].join('\n')
+  assert.deepEqual(talks(stepsFromWalkthrough(page, { names: NAMES, npcs: ['Oracle of K`Arnon'] })), [])
+})
+
+test("Di'Zok Signet of Service: the same say, NPC and receipt again under a faction part is the same act, one step", () => {
+  const telcha = ": Herald Telcha says 'Indeed you do my friend, indeed you do! Walk among us in safety, wear this ring as a symbol of your service to our cause.'"
+  const ring = "'''You receive the first ring: [[Di'Zok Signet of Service]].'''"
+  const page = ["You say, 'I serve the sarnak'", '', telcha, '', ring, '', '----', ';At warmly faction, above Level 50 (To get the ring): ', "You say, 'I serve the sarnak'", '', telcha, '', ring].join('\n')
+  const steps = talks(stepsFromWalkthrough(page, { names: NAMES, npcs: ['Herald Telcha'] }))
+  assert.deepEqual(steps.map((s) => s.text), ['Say "I serve the sarnak" to Herald Telcha'])
+})
+
+test("the say reader: a plural's apostrophe inside the words (\"the Scouts' cause\") does not end the saying", () => {
+  const page = ["You say, 'I have contributed to the Scouts' cause'", '', ": Geeda says, 'So we have heard. Here, then. Take this coin.'"].join('\n')
+  assert.deepEqual(parseSayLines(page, ['Geeda']).sayLines.map((l) => l.say), ["I have contributed to the Scouts' cause"])
+  // a closing quote with an editor's note or a second saying after it still ends it
+  assert.deepEqual(parseSayLines("You say, 'I willin ta test.' (Note: The phrase \"I'm willing\" also works)", []).sayLines.map((l) => l.say), ['I willin ta test.'])
+  assert.deepEqual(parseSayLines("You say, 'Hail, Geeda' and then 'I am ready'", []).sayLines.map((l) => l.say), ['Hail, Geeda'])
+})
+
+test('Scouts Cape: with the whole saying read, the talk step is made', () => {
+  const page = ["You say, 'I have contributed to the Scouts' cause'", '', ": Vicus Nonad says, 'So we have heard.'", '', "'''You receive a [[Tax Collection Box]].'''"].join('\n')
+  assert.deepEqual(talks(stepsFromWalkthrough(page, { names: NAMES, npcs: ['Vicus Nonad'] })).map((s) => s.say), ["I have contributed to the Scouts' cause"])
 })

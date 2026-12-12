@@ -68,9 +68,22 @@ function quoted(text: string): string {
   if (open !== "'" && open !== '"') return t
   // The first closing quote ends it: what follows is the editor's note (`'I willin ta test.' (Note:
   // The phrase "I'm willing ..." also works)`) or a second saying. A single quote with a letter
-  // after it is an apostrophe inside the words (`Teir'Dal`), not the end.
-  const close = open === '"' ? t.indexOf(open, 1) : t.slice(1).search(/'(?![A-Za-z])/) + 1
+  // after it is an apostrophe inside the words (`Teir'Dal`), not the end; nor is a plural's (`singleClose`).
+  const close = open === '"' ? t.indexOf(open, 1) : singleClose(t)
   return (close > 0 ? t.slice(1, close) : t.slice(1)).trim()
+}
+
+/**
+ * Where a single-quoted saying ends: the first quote with no letter after it, except a plural's apostrophe (an `s`
+ * before it, a lower-case word after it, another quote later: `'I have contributed to the Scouts' cause'`).
+ */
+function singleClose(t: string): number {
+  for (let k = 1; k < t.length; k++) {
+    if (t[k] !== "'" || /[A-Za-z]/.test(t[k + 1] ?? '')) continue
+    const plural = /s/i.test(t[k - 1]) && /^\s+[a-z]/.test(t.slice(k + 1)) && t.indexOf("'", k + 1) > 0
+    if (!plural) return k
+  }
+  return -1
 }
 
 function sayOf(line: string): string | undefined {
