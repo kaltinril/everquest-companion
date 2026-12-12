@@ -4605,6 +4605,35 @@ Quest parser B7 (merged e6ee86b13)
   lists, items for others). DROPPED by the owner 2026-12-11: "use what the players write in quest steps mainly, infer
   which items etc if we can when needed"; the prototype was about 1 right of 15.
 
+## Release 0.1.72 gate findings (2026-12-12)
+
+- GEAR TABLE FIT: in pixel mode a stated set of widths narrower than the pane is stretched, so drawn
+  widths are not the stated ones. Both grip gestures start from `gearHeaders.gripSeedWidths` (drawn
+  widths in percent mode, stated ones in pixel mode). Starting from the drawn widths made each second
+  double-click fit drift (216 -> 207 px; gear.e2e red after the lighter default columns of 2026-12-11).
+- SPELL CARD: the picker row for the Rune line is "Rune I", a numbered spell of its own, so its card
+  states no rank (D9 in spellDetailFacts; ruling of 2026-12-11). The bare rank is pinned by the Buffs
+  step (Clarity III reads Rank III).
+- PRELOAD MODULES: every `src/preload/*.ts` that preload/index.ts imports must be listed in
+  `tsconfig.web.json`, or the full `npm run typecheck` fails with TS6307 (raidNotes.ts was missed on
+  2026-12-11; `tsc --composite false` does NOT catch it, so gate with `npm run typecheck`).
+- DELTA 2026-12-12 (470 pages): numbers written with a thousands comma ("by 1,044") were read as 1;
+  `spellPoolLine.ts dropThousands` folds whole d,ddd groups only (teleport coordinates untouched).
+  The wiki moved "Chardok (Pre-Revamp)" to plain "Chardok", and `gen-zone-recommended.mts` reads ZEM
+  only from the item cache, so Chardok's ZEM row (85, 113%) dropped out of `zoneRecommended.json`;
+  reading the page cache too adds 27 unrelated ZEM rows, so it was left as a follow-up.
+- QUEST REVIEW 2026-12-12: the Sonnet judges dropped steps the pages still state (Shaman Epic: the
+  four optional pirate/manslayer kills, Abe's arrow talk, the booklet combine and hand-in, the greater
+  spirit's Small Gem; Magician: Vira, Kihun Solstin's say; Ranger: Niola Impholder). Restored as owner
+  overrides from the previous review (Shaman rebuilt from it, plus the page's three checklist edits).
+  `loss` lists only lost STEPS and facts: the Shaman judge also dropped a step's giver (greater spirit)
+  that no LOST line named; the quest tests caught it.
+- MELEE MODEL (wiki, 2026-12-12) supersedes the 2026-09-04 Cursed Blade ruling that a stated "Dmg Bon"
+  rides the ratio: that figure is the viewer's own level bonus, not an item stat. Berserker left the
+  dual-wield list because the wiki names no Dual Wield for it (silence, not a statement): re-check
+  with the owner. The Gear tab EFF columns and the plan route use the cap tables, not the logged
+  skills the BiS board uses, so the two can differ for one character.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`

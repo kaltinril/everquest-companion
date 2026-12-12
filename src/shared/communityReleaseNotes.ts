@@ -28,6 +28,107 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.72",
+    "date": "2026-12-12",
+    "title": "Raid Targets redesign, wiki-based melee scoring, quest graph fixes",
+    "groups": [
+      {
+        "heading": "Raid Targets",
+        "items": [
+          {
+            "text": "New layout: pick List or Tile, and Compact, Medium, Comfortable or Large. Large tiles are much bigger than before; Compact fits every boss on one screen."
+          },
+          {
+            "text": "Hover a boss to see its details on the right: your kills, lockout, voidling, the quests that need it, its loot table and faction hits. Pin one to keep it while you hover others."
+          },
+          {
+            "text": "Small icons on each boss: a red voidling, a star when a wish-list item drops, and a gold quest scroll when a quest for your class needs it."
+          },
+          {
+            "text": "A notepad per boss for your own notes, shared by all your characters."
+          },
+          {
+            "text": "Classic raids show their voidling's zone. Known voidling /locs ship with the app until the wiki has them; your own log always wins."
+          }
+        ]
+      },
+      {
+        "heading": "Gear and Best in slot",
+        "items": [
+          {
+            "text": "Melee weapons are scored by the wiki's Dual Wield model: main hands and two-handers get the level and delay damage bonus, and the off hand counts only as often as it swings (your Dual Wield / 400, more with Ambidexterity). A two-hander now needs about 1.5 times a one-hander's ratio to beat a pair, not 2 times."
+          },
+          {
+            "text": "Uses your logged Dual Wield, Double Attack and Triple Attack (the highest seen). New \"I have Ambidexterity\" box, ticked for you when your AAs show it."
+          },
+          {
+            "text": "A weapon whose skill you have barely trained gets a warning."
+          },
+          {
+            "text": "The \"Dmg Bonus\" an item window shows is your own level's bonus, not an item stat, so it no longer raises that item's score."
+          },
+          {
+            "text": "Next best no longer offers a Lore item you already wear in the other ear, wrist or finger."
+          },
+          {
+            "text": "The hover compare shows the STA inside HP and the WIS/INT inside Mana."
+          },
+          {
+            "text": "Fixed: one-handers could disappear from the main hand when many two-handers ranked higher."
+          }
+        ]
+      },
+      {
+        "heading": "Quests",
+        "items": [
+          {
+            "text": "A reward in the middle of a quest no longer ends the graph: the steps that use it follow (Spirit Aid, the Veeshan's Peak key, Bloody Shank and others)."
+          },
+          {
+            "text": "Bard Lambent Gems and Lambent Armor are lists of options: each piece stands alone, the quest is done when you make one, and shared items are not added up."
+          },
+          {
+            "text": "An item you forage or loot and then use counts once (Ranger and Druid Epics and others)."
+          },
+          {
+            "text": "66 new talk steps from \"You say... You receive\" lines, and many quest data fixes."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "A bug sweep and UI review across Loot, Spells, Tradeskills, Maps, Alerts, Pets and Alt. Adv."
+          },
+          {
+            "text": "Drusella Sathir is in Karnor's Castle."
+          },
+          {
+            "text": "Spell numbers written with a comma (\"1,044\") are read right."
+          },
+          {
+            "text": "Wiki data refreshed (470 pages)."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Classic raid voidlings have no /loc yet."
+          },
+          {
+            "text": "Chardok's ZEM figure is missing from the zone level table (the wiki moved the page)."
+          },
+          {
+            "text": "Berserkers are not treated as dual wielders; the wiki lists no Dual Wield skill for them."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.71",
     "date": "2026-12-11",
     "title": "Rulers of Kunark raid targets, hide-all-overlays hotkey, quest fixes",
