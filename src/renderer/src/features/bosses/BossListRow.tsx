@@ -83,7 +83,7 @@ function DateCell({ s, comfortable }: { s: TargetStatus; comfortable: boolean })
   if (!s.killed) {
     return (
       <Typography component="span" title="not defeated" sx={{ ...sx, color: 'text.disabled', fontStyle: 'italic' }}>
-        {comfortable ? 'not defeated' : '—'}
+        {comfortable ? 'not defeated' : '-'}
       </Typography>
     )
   }
