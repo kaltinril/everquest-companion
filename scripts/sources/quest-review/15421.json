@@ -209,7 +209,7 @@
   "ruled": [
     "steps: step \"Kill ice goblin whelp and loot Goblin Ice Necklace\": npc (none) against the rules' ice goblin whelp"
   ],
-  "rulesHash": "d0efc01afa9c",
+  "rulesHash": "5a5dc31cf9fa",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

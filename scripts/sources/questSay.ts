@@ -68,9 +68,22 @@ function quoted(text: string): string {
   if (open !== "'" && open !== '"') return t
   // The first closing quote ends it: what follows is the editor's note (`'I willin ta test.' (Note:
   // The phrase "I'm willing ..." also works)`) or a second saying. A single quote with a letter
-  // after it is an apostrophe inside the words (`Teir'Dal`), not the end.
-  const close = open === '"' ? t.indexOf(open, 1) : t.slice(1).search(/'(?![A-Za-z])/) + 1
+  // after it is an apostrophe inside the words (`Teir'Dal`), not the end; nor is a plural's (`singleClose`).
+  const close = open === '"' ? t.indexOf(open, 1) : singleClose(t)
   return (close > 0 ? t.slice(1, close) : t.slice(1)).trim()
+}
+
+/**
+ * Where a single-quoted saying ends: the first quote with no letter after it, except a plural's apostrophe (an `s`
+ * before it, a lower-case word after it, another quote later: `'I have contributed to the Scouts' cause'`).
+ */
+function singleClose(t: string): number {
+  for (let k = 1; k < t.length; k++) {
+    if (t[k] !== "'" || /[A-Za-z]/.test(t[k + 1] ?? '')) continue
+    const plural = /s/i.test(t[k - 1]) && /^\s+[a-z]/.test(t.slice(k + 1)) && t.indexOf("'", k + 1) > 0
+    if (!plural) return k
+  }
+  return -1
 }
 
 function sayOf(line: string): string | undefined {
@@ -385,10 +398,30 @@ interface SayCtx {
   seen: Set<string>
 }
 
+/** Who say line `i` is said to: the NPC who answers it, else the one it greets. */
+function answered(lines: readonly string[], i: number, say: string, c: Pick<SayCtx, 'known' | 'isNpc'>): { reply?: Spoken; npc?: string } {
+  const reply = replyAfter(lines, i)
+  return { reply, npc: (reply ? speakerOf(reply.npc, c.known, c.isNpc) : undefined) ?? hailed(say, c.known) }
+}
+
+/**
+ * Line `i` as a say line, its words and whom they are said to as `parseSayLines` reads them (`known`: the page's header
+ * NPCs by `titleKey`); undefined when it is no say line. The walkthrough's say-then-receive step (audit B7) reads it.
+ */
+export function sayLineAt(lines: readonly string[], i: number, known: ReadonlyMap<string, string>, isNpc: (name: string) => boolean): { say: string; npc?: string } | undefined {
+  const say = sayOf(lines[i])
+  return say === undefined ? undefined : { say, npc: answered(lines, i, say, { known, isNpc }).npc }
+}
+
+/** The NPC who speaks a chat line, named as `parseSayLines` names a speaker; undefined for any other line or an unknown speaker. */
+export function speakerOfLine(line: string, known: ReadonlyMap<string, string>, isNpc: (name: string) => boolean): string | undefined {
+  const spoken = spokenOf(line)
+  return spoken === undefined ? undefined : speakerOf(spoken.npc, known, isNpc)
+}
+
 /** Say line `i` with its NPC and reply, or none when the same words were kept already (`seen`). */
 function newSayLine(lines: readonly string[], i: number, say: string, c: SayCtx): QuestSayLine | undefined {
-  const reply = replyAfter(lines, i)
-  const npc = (reply ? speakerOf(reply.npc, c.known, c.isNpc) : undefined) ?? hailed(say, c.known)
+  const { reply, npc } = answered(lines, i, say, c)
   // The same words again are a new line only when another NPC answers them.
   const key = `${npc ?? ''}\n${say}`.toLowerCase()
   const plain = `\n${say}`.toLowerCase()

@@ -111,16 +111,15 @@
           "standing": "Warmly",
           "text": "Once you achieve Warmly faction, and you are Level 51+"
         },
-        "id": "5d1bf3a9",
+        "id": "d525bedd",
         "kind": "talk",
         "npc": "Herald Telcha",
         "order": 4,
-        "part": "Walkthrough",
         "receives": [
           "Di'Zok Signet of Service"
         ],
         "say": "I serve the sarnak",
-        "text": "Say 'I serve the sarnak' to Herald Telcha"
+        "text": "Say \"I serve the sarnak\" to Herald Telcha"
       },
       {
         "gives": [
@@ -281,8 +280,8 @@
     "wikiFix": "Name the item Telcha gives for the Head of Skargus and say where the head drops."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-11",
-  "rulesHash": "01c2aa6fe0b5",
+  "reviewedAt": "2026-12-12",
+  "rulesHash": "8266700b2134",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

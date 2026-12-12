@@ -631,7 +631,7 @@
     "steps: step \"Make Magical Suspension Fluid\": receives drops Magical Suspension Fluid",
     "steps: the steps both sides have stand in a different order"
   ],
-  "rulesHash": "400324db9bf8",
+  "rulesHash": "2fd92f6b7f98",
   "validation": {
     "ok": true,
     "unmatched": [],

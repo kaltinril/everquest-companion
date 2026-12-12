@@ -10,6 +10,11 @@
  *
  *   Kill Pungla, loot the [[Ogre Head]], then return to [[Oggok]] and give it to [[Clurg (NPC)|Clurg]]:
  *
+ * and, since audit B7 (2026-12-11), a say line followed by the game's receipt of a linked item, as a talk step that yields it:
+ *
+ *   You say, 'I'll help with today's collections'      (answered by `: Vicus Nonad says '...'`)
+ *   '''You receive a [[Tax Collection Box]].'''
+ *
  * Each goes through the checklist's own line reader (questStepLine.ts) and is kept only when it
  * read as a whole act: a hand-in with its NPC, a kill with its mob, a say with its words and NPC,
  * an item to obtain. A hand-in line that names no NPC is to the NPC who spoke last above it
@@ -26,6 +31,7 @@ import { FILLER_RE, OPTIONAL_RE, readStepLine, VERBS } from './questStepLine'
 import type { StepDraft } from './questStepLine'
 import { StepMemory } from './questStepMemory'
 import { withoutMadeVia } from './questCombine'
+import { sayLineAt, speakerOfLine } from './questSay'
 import { stepId } from './questSteps'
 import type { StepSeeds } from './questSteps'
 
@@ -73,6 +79,8 @@ interface Walk {
   part?: string
   speaker?: string
   inFacblock: boolean
+  /** say, NPC and item of each say-then-receive talk read (audit B7): one step per act */
+  talked: Set<string>
 }
 
 /** The sentence only says what the one before it yields: the line reader took it with that one. */
@@ -135,12 +143,70 @@ function namesPartOrSpeaker(w: Walk, line: string): boolean {
   return part !== null || speaker !== null
 }
 
-function walkLine(w: Walk, line: string): void {
+/** How far below a say line its receipt may stand (`You say ...`, its answer, blank lines between). */
+const RECEIPT_REACH = 6
+/** The game's line for an item handed to the player: `'''You receive a [[Tax Collection Box]].'''`, `You recieve: [[X]]`. */
+const RECEIPT_RE = /^[\s:;*#']*(?:<[^>]+>\s*)*'*\s*You\s+(?:receive|recieve)d?\b:?\s*/i
+/** What may stand between "You receive" and the item's link: `a`, `a 2-slot`, `a flask of`, `the first ring:`, a quote. */
+const RECEIPT_LEAD_RE = /^["'\s]*(?:[\w`'-]+:?\s+){0,4}["'\s]*$/
+const BLANK_RE = /^[\s:;*']*(?:<br\s*\/?>)?\s*$/i
+
+/** The item a receipt line hands the player, linked right after "You receive"; undefined for any other line. */
+function receivedItem(w: Walk, line: string): string | undefined {
+  const head = RECEIPT_RE.exec(line)
+  if (head === null) return undefined
+  const rest = line.slice(head[0].length)
+  const link = /\[\[([^\]|#]+)/.exec(rest)
+  if (link === null || !RECEIPT_LEAD_RE.test(rest.slice(0, link.index))) return undefined
+  const target = link[1].trim()
+  return w.seeds.names.isItem(target) ? target : undefined
+}
+
+/** After the words read, the say line holds only its closing quote, a full stop or a note in brackets. */
+const SAY_END_RE = /^\s*['"]?\s*[.!?]?\s*(?:\(.*\)\s*)?$/
+
+/**
+ * The words read are the whole saying: `You say, 'I have contributed to the Scouts' cause'` reads as "... the Scouts"
+ * (the apostrophe closes the quote), a step the player could not say; none is made.
+ */
+function saysItAll(line: string, say: string): boolean {
+  const plain = stripMarkup(line.replace(/'{2,}/g, '')).replace(/<[^>]+>/g, '')
+  const at = plain.lastIndexOf(say)
+  return at >= 0 && SAY_END_RE.test(plain.slice(at + say.length))
+}
+
+/**
+ * A say line, then the game's `You receive [[X]]` (audit B7, 2026-12-11): a talk step to the NPC who answers it that
+ * yields X. Only blank lines and that NPC's one answer may stand between them, within `RECEIPT_REACH` lines: a hand-in,
+ * an emote, another speaker or the next say line means the item came of something else, and no step is guessed.
+ */
+function readSayReceipt(w: Walk, lines: readonly string[], i: number): void {
+  const said = sayLineAt(lines, i, w.known, (name) => w.seeds.names.isNpc(name))
+  if (said?.npc === undefined || !saysItAll(lines[i], said.say)) return
+  let answers = 0
+  for (let j = i + 1; j < lines.length && j <= i + RECEIPT_REACH; j++) {
+    const item = receivedItem(w, lines[j])
+    if (item !== undefined) {
+      // the same words to the same NPC for the same item again (under a faction's part) is the same act
+      const act = titleKey(`${said.npc}|${said.say}|${item}`)
+      if (!w.talked.has(act)) pushStep(w, { kind: 'talk', text: '', npc: said.npc, say: said.say, receives: [item], headingLike: false })
+      w.talked.add(act)
+      return
+    }
+    if (BLANK_RE.test(lines[j])) continue
+    // only the NPC's one answer: a second line of theirs answers something else (a hand-in: `Thank thee for this tome`)
+    if (speakerOfLine(lines[j], w.known, (name) => w.seeds.names.isNpc(name)) !== said.npc || ++answers > 1) return
+  }
+}
+
+function walkLine(w: Walk, lines: readonly string[], i: number): void {
+  const line = lines[i]
   if (FACBLOCK_OPEN_RE.test(line)) w.inFacblock = true
   if (w.inFacblock) {
     if (FACBLOCK_CLOSE_RE.test(line)) w.inFacblock = false
     return
   }
+  readSayReceipt(w, lines, i)
   if (namesPartOrSpeaker(w, line)) return
   const instruction = boldLine(line) ?? NUMBERED_RE.exec(line)?.[1]
   if (instruction !== undefined) addStep(w, instruction)
@@ -327,8 +393,9 @@ export function stepsFromWalkthrough(wikitext: string, seeds: StepSeeds): QuestS
   for (const npc of seeds.npcs) memory.noteNpc(npc)
   for (const item of seeds.items ?? []) memory.noteNamed(item)
   const known = new Map(seeds.npcs.map((n) => [titleKey(n), n]))
-  const w: Walk = { seeds, known, memory, steps: [], seen: new Set(), inFacblock: false }
-  for (const line of bodyLines(wikitext)) walkLine(w, line)
+  const w: Walk = { seeds, known, memory, steps: [], seen: new Set(), inFacblock: false, talked: new Set() }
+  const lines = bodyLines(wikitext)
+  for (let i = 0; i < lines.length; i++) walkLine(w, lines, i)
   return w.steps
 }
 
