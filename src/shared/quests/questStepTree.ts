@@ -487,10 +487,12 @@ class StepTree {
   }
 }
 
-/** `to` waits on `from`, which spawns its NPC: an edge unless a path already leads there; false when that would close a loop. */
+/** `to` waits on `from`, which spawns its NPC: an edge unless a path already leads there; false when that would close a loop.
+ *  The edge is an order, not an input (count 0, as linkGiveThenKill's): Qeynos Badge Quests' Guard Helminth, who hands
+ *  the Seal back and turns into the NPC the next kill needs, read x2 down the whole badge chain. */
 function linkSpawn(from: TNode, to: TNode, npc: string): boolean {
   if (from === to || reaches(from, to)) return false
-  if (!reaches(to, from)) addEdge(to, from)
+  if (!reaches(to, from)) addEdge(to, from, 0, false)
   to.spawnedBy = [...new Set([...(to.spawnedBy ?? []), from])]
   if (!(from.spawns ?? []).includes(npc)) from.spawns = [...(from.spawns ?? []), npc]
   return true

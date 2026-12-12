@@ -181,14 +181,17 @@ test('a trigger kill on the shipped data: Cleric Epic Quest, "Kill Shmendrik Lav
   const crown = node(none, (n) => n.item === 'Damaged Goblin Crown', 'the crown')
   // the crown is a plain item from the spirit, or the spirit's own looting kill (the 2026-12-07 review reads it so)
   assert.equal(questDropFrom(crown), 'A Spirit of Flame', 'the graph ties the crown to the NPC the kill spawns')
-  assert.ok(crown.need > 1, 'the crown is needed more than once')
-  // one crown proves the spirit died, so the kill that spawns it happened; the steps that take the crown still count its need
+  // the page asks for one crown (Natasha takes it); the spawn edge is an order and doubles nothing (it read x2 before
+  // 2026-12-11, linkSpawn's count 1)
+  assert.equal(crown.need, 1, 'the crown is needed once')
+  // one crown proves the spirit died, so the kill that spawns it happened
   const g = real('Cleric Epic Quest', { 'damaged goblin crown': 1 })
-  // not done: 'todo' as a plain item, 'ready' as the spirit's looting kill (Shmendrik's kill under it is done)
-  assert.ok(['todo', 'ready'].includes(must(g.byKey, crown.key).state), `the crown itself reads 1 of ${String(crown.need)}`)
+  assert.equal(must(g.byKey, crown.key).state, 'held', 'the one crown the page asks for is held')
   const shm = shmOf(g)
   assert.equal(shm.state, 'done')
-  assert.equal(questNodeLog(shm, undefined).text, 'Done: you have Damaged Goblin Crown, which drops from A Spirit of Flame')
+  // the one crown held covers every step under it (the trigger-kill proof, "Done: you have ..., which drops from ...",
+  // showed only while the crown read x2 and so was short)
+  assert.equal(questNodeLog(shm, undefined).text, 'Covered: you hold Damaged Goblin Crown, which this step goes into')
   assert.equal(questFocusStatus(shm, { byKey: g.byKey, standings: {} }).text, 'Done')
 })
 
