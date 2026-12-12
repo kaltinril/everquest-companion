@@ -97,8 +97,8 @@ const MAX_HOVER_DEPTH = 0
 const ITEM_KNOWLEDGE = new Map<string, ItemKnowledge>()
 const ITEM_PENDING = new Map<string, Promise<ItemKnowledge | null>>()
 
-/** Resolve an item's knowledge, at most once per name. Never rejects — a failure resolves null. */
-function lookupItemCached(name: string): Promise<ItemKnowledge | null> {
+/** Resolve an item's knowledge, at most once per name (also the Raid Targets loot table's slot and classes). Never rejects — a failure resolves null. */
+export function lookupItemCached(name: string): Promise<ItemKnowledge | null> {
   const key = name.toLowerCase()
   const hit = ITEM_KNOWLEDGE.get(key)
   if (hit) return Promise.resolve(hit)

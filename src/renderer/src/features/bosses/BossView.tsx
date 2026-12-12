@@ -7,7 +7,7 @@
 // about RAID PROGRESSION again — and its cards now route to the same mob page everything else
 // does, instead of opening a modal only this tab knew how to open.
 
-import { type JSX, useCallback, useMemo, useState } from 'react'
+import { type JSX, type ReactNode, useCallback, useMemo, useState } from 'react'
 import {
   Box,
   FormControlLabel,
@@ -22,13 +22,15 @@ import { getBossData } from '../../data'
 import { useBossKills } from './useBossKills'
 import type { BossKill, TargetStatus } from './bossStatus'
 import { CategorySection, LoadoutSections, type SectionProps } from './BossSections'
+import { BossBoard } from './BossBoard'
+import { BOSS_LAYOUT_KEY, parseBossLayout, zoneSections, type BossLayout } from './raidBoard'
 import { untilReset, hasCreditedAmbiguousKill, type LockoutWindow, type TierLock } from './lockout'
 import { useLockoutWeek } from './useLockoutWeek'
 import { useWeekClears, type WeekClearsApi } from './useWeekClears'
 import { bossClearKey } from './weekClears'
 import { defeatedThisWeek, everDefeated, filterRoster } from './rosterFilter'
 import { useHiddenRoster } from './useHiddenTargets'
-import { byEra, categoryRank, erasInPlay, targetEra } from './raidEras'
+import { byEra, erasInPlay, targetEra } from './raidEras'
 import { expansionInPlay } from '@shared/eraScope'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { EraPanel, useEraOpen } from './EraPanel'
@@ -130,28 +132,72 @@ function EraRoster({
   // kills that took no lockout this week sitting under "Defeated this week" — grey, chipped `open`,
   // and drawn only because ANOTHER of the target's runs was cleared. The same predicate, applied at
   // the same grain the cards are.
-  if (byLoadout) return <LoadoutSections {...section} list={list} keep={keep} />
-  const map = new Map<string, TargetStatus[]>()
-  for (const s of list) map.set(s.target.category, [...(map.get(s.target.category) ?? []), s])
-  const byCategory = [...map.entries()].sort((a, b) => categoryRank(era, a[0]) - categoryRank(era, b[0]))
+  return (
+    <EraFlow layout={section.layout} comfortable={section.comfortable}>
+      {byLoadout ? (
+        <LoadoutSections {...section} list={list} keep={keep} />
+      ) : (
+        zoneSections(era, list).map(({ category, rows }) => <CategorySection key={category} {...section} category={category} list={rows} />)
+      )}
+    </EraFlow>
+  )
+}
+
+/**
+ * How an era's sections share the width. LIST: zones flow into as many columns as fit (three at 1280 in
+ * Compact, two in Comfortable), a zone never split across two. TILE: zone boxes pack side by side, so one-boss zones share a row.
+ */
+function EraFlow({ layout, comfortable, children }: { layout: BossLayout; comfortable: boolean; children: ReactNode }): JSX.Element {
+  if (layout === 'list') {
+    // Widths measured against the app's own frame (the nav rail leaves ~1010px at 1280): three Compact
+    // columns, two Comfortable ones.
+    return <Box sx={{ columnWidth: comfortable ? 470 : 290, columnGap: comfortable ? '22px' : '18px' }}>{children}</Box>
+  }
+  return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: comfortable ? '14px 22px' : '10px 18px', alignItems: 'flex-start' }}>{children}</Box>
+}
+
+/** The two remembered drawing choices: LIST | TILE (owner-approved redesign, 2026-12-11), then the density. */
+interface ViewChoice {
+  layout: BossLayout
+  onLayoutChange: (l: BossLayout | null) => void
+  density: Density
+  onDensityChange: (d: Density | null) => void
+}
+
+function ViewToggles({ view }: { view: ViewChoice }): JSX.Element {
   return (
     <>
-      {byCategory.map(([category, rows]) => (
-        <CategorySection key={category} {...section} category={category} list={rows} />
-      ))}
+      <ToggleButtonGroup
+        data-testid="boss-layout"
+        size="small"
+        exclusive
+        value={view.layout}
+        onChange={(_e, v: BossLayout | null) => view.onLayoutChange(v)}
+        title="How the roster is drawn (remembered)"
+      >
+        <ToggleButton data-testid="boss-layout-list" value="list">
+          List
+        </ToggleButton>
+        <ToggleButton data-testid="boss-layout-tile" value="tile">
+          Tile
+        </ToggleButton>
+      </ToggleButtonGroup>
+      <ToggleButtonGroup size="small" exclusive value={view.density} onChange={(_e, v: Density | null) => view.onDensityChange(v)}>
+        <ToggleButton value="compact">Compact</ToggleButton>
+        <ToggleButton value="comfortable">Comfortable</ToggleButton>
+      </ToggleButtonGroup>
     </>
   )
 }
 
-// Mode / search / defeated-only / grouping / density, plus the running tally on the right.
+// Mode / search / defeated-only / grouping / layout / density, plus the running tally on the right.
 function BossToolbar({
   mode,
   onModeChange,
   query,
   onQueryChange,
   filters,
-  density,
-  onDensityChange,
+  view,
   tally
 }: {
   mode: Mode
@@ -169,8 +215,7 @@ function BossToolbar({
     showHidden: boolean
     onShowHiddenChange: (v: boolean) => void
   }
-  density: Density
-  onDensityChange: (d: Density | null) => void
+  view: ViewChoice
   tally: string
 }): JSX.Element {
   return (
@@ -237,21 +282,37 @@ function BossToolbar({
           label={`Hidden (${String(filters.hiddenCount)})`}
         />
       )}
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        value={density}
-        onChange={(_e, v: Density | null) => onDensityChange(v)}
-      >
-        <ToggleButton value="compact">Compact</ToggleButton>
-        <ToggleButton value="comfortable">Comfortable</ToggleButton>
-      </ToggleButtonGroup>
+      <ViewToggles view={view} />
       <Box sx={{ flexGrow: 1 }} />
       <Typography data-testid="boss-tally" variant="body2" sx={{ color: 'text.secondary' }}>
         {tally}
       </Typography>
     </Stack>
   )
+}
+
+/**
+ * The two remembered drawing choices, each a localStorage key read once on mount: the layout
+ * (`eq.bossView`, default Tile - the look the tab had) and the density (`eq.bossDensity`, default
+ * Compact). A null is MUI re-clicking the active button: not a choice, so nothing is written.
+ */
+function useBoardView(): ViewChoice {
+  const [layout, setLayout] = useState<BossLayout>(() => parseBossLayout(localStorage.getItem(BOSS_LAYOUT_KEY)))
+  const [density, setDensity] = useState<Density>(() => (localStorage.getItem(DENSITY_KEY) as Density) || 'compact')
+  return {
+    layout,
+    onLayoutChange: (l) => {
+      if (!l) return
+      localStorage.setItem(BOSS_LAYOUT_KEY, l)
+      setLayout(l)
+    },
+    density,
+    onDensityChange: (d) => {
+      if (!d) return
+      localStorage.setItem(DENSITY_KEY, d)
+      setDensity(d)
+    }
+  }
 }
 
 /**
@@ -287,9 +348,7 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
   // Sectioning: progression category (the default — it is what the roster is for) or the class
   // loadout you were running. A DISPLAY choice; nothing about the kills themselves changes.
   const [byLoadout, setByLoadout] = useHistoryState('bosses', 'byLoadout', false)
-  const [density, setDensity] = useState<Density>(
-    () => (localStorage.getItem(DENSITY_KEY) as Density) || 'compact'
-  )
+  const view = useBoardView()
   // Names of bosses currently flashing, and the id of the active confetti burst.
   const [flashing, setFlashing] = useState<Set<string>>(new Set())
   const [burst, setBurst] = useState<number | null>(null)
@@ -328,13 +387,6 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
   const eraPanels = erasInPlay(expansionInPlay)
   const roster = useMemo(() => visibleRoster.filter((s) => eraPanels.includes(targetEra(s.target))), [visibleRoster, eraPanels.join()]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setDensityPersist = (d: Density | null): void => {
-    if (!d) return
-    localStorage.setItem(DENSITY_KEY, d)
-    setDensity(d)
-  }
-  const compact = density === 'compact'
-
   // The week's clock, and it is the ONLY one on this view: the ladder, the chips, the tally and
   // — since JOS-237 — the "Defeated only" filter all read this same window. Idle on OVERALL.
   const { week, lockOf } = useLockoutWeek(mode === 'week')
@@ -368,8 +420,8 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
   const eraCount = (era: RaidEra): string | null =>
     loaded ? `${String(tallyCount(mode, rosterByEra[era], lockOf))}/${String(rosterByEra[era].length)}` : null
   const section = {
-    compact,
-    minCol: compact ? 116 : 180,
+    layout: view.layout,
+    comfortable: view.density === 'comfortable',
     flashing,
     onOpenMob,
     hiddenOf: hidden.has,
@@ -404,12 +456,14 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
           showHidden,
           onShowHiddenChange: setShowHidden
         }}
-        density={density}
-        onDensityChange={setDensityPersist}
+        view={view}
         tally={tally}
       />
 
-      <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
+      <BossBoard
+        layout={view.layout}
+        panel={{ statuses, roster, hiddenOf: hidden.has, onToggleHidden: hidden.toggle, onOpenMob, ...(mode === 'week' ? { lockOf, manualClear } : {}) }}
+      >
         {eraPanels.map((era) => (
           <EraPanel key={era} era={era} count={eraCount(era)} open={eraOpen.open[era]} onToggle={() => eraOpen.toggle(era)}>
             {loaded && (
@@ -423,7 +477,7 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
             )}
           </EraPanel>
         ))}
-      </Box>
+      </BossBoard>
     </Stack>
   )
 }
