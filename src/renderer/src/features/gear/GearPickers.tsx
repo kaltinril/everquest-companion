@@ -27,7 +27,7 @@
 import { type JSX, type RefObject, useMemo, useState } from 'react'
 import { Checkbox, Chip, Divider, Menu, MenuItem, Typography } from '@mui/material'
 import { HIDEABLE_COLUMNS, PICKABLE_COLUMNS, columnLabel, type GearColumn } from './gearColumns'
-import { GEAR_CONTROLS, GEAR_CONTROL_LABEL, toggleColumn, toggleControl, toggleHiddenColumn } from './gearPrefs'
+import { DEFAULT_HIDDEN_COLUMNS, GEAR_CONTROLS, GEAR_CONTROL_LABEL, toggleColumn, toggleControl, toggleHiddenColumn } from './gearPrefs'
 import type { GearListSortKey } from './gearFilter'
 import { columnName } from './gearHeaders'
 import { fitTableWidths } from './GearTableHead'
@@ -64,7 +64,7 @@ export interface GearPickerProps<T extends string> {
  * THE COLUMNS PICKER'S OTHER LIST (owner, 2026-12-10: "hide any column"). Wish list, Owned, Source,
  * Slot and Classes are not stat columns: they are on unless hidden, and stored as the HIDDEN list
  * (`gearPrefs.sanitizeHiddenColumns`), so they cannot ride the main list's absent-or-explicit
- * choice. They get their own ticks above it, and the reset puts them back too.
+ * choice. They get their own ticks above it, and the reset puts them back to the default set (`DEFAULT_HIDDEN_COLUMNS`).
  */
 export interface PickerGroup {
   options: readonly string[]
@@ -163,7 +163,7 @@ function useIdentityGroup(prefs: GearPrefs): PickerGroup {
       optionLabel: columnName,
       on: new Set(HIDEABLE_COLUMNS.filter((k) => !hidden.includes(k))),
       onToggle: (key) => setHidden(toggleHiddenColumn(hidden, key as GearListSortKey)),
-      reset: () => setHidden([])
+      reset: () => setHidden([...DEFAULT_HIDDEN_COLUMNS])
     }),
     [hidden, setHidden]
   )
@@ -183,7 +183,7 @@ function fitColumns(prefs: GearPrefs, scrollRef: RefObject<HTMLDivElement | null
  * nothing is chosen shows exactly the columns on screen ticked, and the first click promotes that
  * list rather than replacing it. Its GROUP is the identity columns (owner, 2026-12-10: "hide any
  * column"): Wish list, Owned, Source, Slot and Classes tick off and on above the stats, and its
- * reset brings them all back with the derived stats. The chip's count stays the stat columns.
+ * reset returns them to the default hidden set (Source and Classes) with the derived stats. The chip's count stays the stat columns.
  */
 export function ShapePickers({
   prefs,

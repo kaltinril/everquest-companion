@@ -1,3 +1,4 @@
+import { noBuffsText } from './buffsEmptyText'
 import type { JSX } from 'react'
 import { memo, useEffect, useMemo, useState } from 'react'
 import {
@@ -418,7 +419,7 @@ export default function BuffsView({ onGo }: { onGo: (v: View) => void }): JSX.El
         {active.length === 0 ? (
           <LogReadInline module="buffs" served={served !== null}>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              No active buffs.
+              {noBuffsText(snap.active.length, permanentCount, showPermanent)}
             </Typography>
           </LogReadInline>
         ) : (

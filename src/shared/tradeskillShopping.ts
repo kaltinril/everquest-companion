@@ -202,7 +202,7 @@ export function totalText(list: ShoppingList): string {
  */
 export function haveFromText(dumped: string | null, logInUse: boolean): string {
   if (dumped === null) return logInUse ? 'Have is the depot count your log last stated, for the materials it names.' : ''
-  return `Have is from your inventory dump of ${dumped}.${logInUse ? ' Where your log states a newer depot count for a material, that count is used.' : ''}`
+  return `Have is from your inventory dump of ${dumped}.${logInUse ? ' Where your log states a newer depot count for a material, it replaces the dump\'s depot count and bags and bank stay the dump\'s.' : ''}`
 }
 
 export const HAVE_UNKNOWN_TEXT = 'A blank Have is not known: there is no inventory dump to count it from, so its To buy is the full need.'

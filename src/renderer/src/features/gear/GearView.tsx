@@ -156,6 +156,7 @@ import {
 } from './gearData'
 import { equippedHaste, ownedCellText, ownershipFor, uncountedNote, type GearOwnershipMap } from './gearOwnership'
 import type { OwnershipEntry } from '@shared/planner/ownership'
+import { useDeity } from '../character/useDeity'
 import type { GearRow } from '@shared/planner/gear'
 import {
   DEFAULT_GEAR_FILTERS,
@@ -390,8 +391,11 @@ function CountLine({
   scrollRef: React.RefObject<HTMLDivElement | null>
 }): JSX.Element {
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', mb: 0.5, flexShrink: 0 }}>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="gear-count">
+    // WRAPS (owner UI review, 2026-12-11): at 900px the line overlapped the Columns chip and broke
+    // one word per line. Each piece is its own unbreakable `nowrap` item, so a narrow pane moves a
+    // whole piece to the next line instead of splitting it.
+    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'baseline', flexWrap: 'wrap', rowGap: 0.5, mb: 0.5, flexShrink: 0 }}>
+      <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }} data-testid="gear-count">
         {counts.shown.toLocaleString()} of {counts.total.toLocaleString()} items
       </Typography>
       {searchedInstead !== null && (
@@ -401,7 +405,7 @@ function CountLine({
       )}
       {/* WHEN the data is from, never when the index was built — the corpus's own `scrapedAt`. */}
       {scrapedAt !== null && (
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
           · wiki data from {scrapedAt.slice(0, 10)}
         </Typography>
       )}
@@ -410,7 +414,9 @@ function CountLine({
           exactly what this line answers — so nothing in this feature restates an age, and the
           looted-not-in-dump wording points here instead of guessing. `loadedAt` is THIS window's
           own read instant, which is the fact the prop is documented to want. */}
-      <OutputKindLine kind="inventory" quiet loadedAt={ownership.readAt} testId="gear-dump-line" />
+      <Box sx={{ whiteSpace: 'nowrap', flexShrink: 0, '& *': { whiteSpace: 'nowrap' } }}>
+        <OutputKindLine kind="inventory" quiet loadedAt={ownership.readAt} testId="gear-dump-line" />
+      </Box>
 
       <ShapePickers prefs={prefs} columns={columns} scrollRef={scrollRef} />
     </Stack>
@@ -607,7 +613,8 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   const ownedHaste = useOwnedHaste(ownership.payload.entries, compare.byKey)
   // BEST reads the Best in slot tab's board (useBisData.ts), the same answer that tab ranks by.
   const tier = useTierScoring(rows, classes.classes)
-  const deps = useMemo(() => ({ ...era, ...owned, ownedHaste, tier }), [era, owned, ownedHaste, tier])
+  const deity = useDeity()
+  const deps = useMemo(() => ({ ...era, ...owned, ownedHaste, tier, deity }), [era, owned, ownedHaste, tier, deity])
   const marks = useSortMarks(wishes.wished, ownership.map)
   const shape = { chosen: prefs.columns, showDrops: prefs.dropCols, hidden: prefs.hiddenSet }
   const table = useTableRows(rows, state, filters, { sort, deps, ...shape, marks })

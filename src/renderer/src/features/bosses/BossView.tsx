@@ -28,7 +28,9 @@ import { useWeekClears, type WeekClearsApi } from './useWeekClears'
 import { bossClearKey } from './weekClears'
 import { defeatedThisWeek, everDefeated, filterRoster } from './rosterFilter'
 import { useHiddenRoster } from './useHiddenTargets'
-import { ERA_PANEL_ORDER, byEra, categoryRank } from './raidEras'
+import { byEra, categoryRank, erasInPlay, targetEra } from './raidEras'
+import { expansionInPlay } from '@shared/eraScope'
+import { useMetVersion } from '../../lib/useMetInLog'
 import { EraPanel, useEraOpen } from './EraPanel'
 import type { RaidEra } from '@shared/types'
 import type { MobTarget } from '../mobs/mobTarget'
@@ -320,7 +322,11 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
   const eraOpen = useEraOpen()
   // Hidden targets (issue #32): the persisted set, the unpersisted peek, and the visible
   // roster the tally reads. The bundle's doc (useHiddenTargets.ts) carries the rules.
-  const { hidden, showHidden, setShowHidden, roster } = useHiddenRoster(statuses)
+  const { hidden, showHidden, setShowHidden, roster: visibleRoster } = useHiddenRoster(statuses)
+  // An era step left out of Preferences > Expansions hides that era's panel and leaves the tally (owner, 2026-12-11).
+  useMetVersion()
+  const eraPanels = erasInPlay(expansionInPlay)
+  const roster = useMemo(() => visibleRoster.filter((s) => eraPanels.includes(targetEra(s.target))), [visibleRoster, eraPanels.join()]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setDensityPersist = (d: Density | null): void => {
     if (!d) return
@@ -404,7 +410,7 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
       />
 
       <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
-        {ERA_PANEL_ORDER.map((era) => (
+        {eraPanels.map((era) => (
           <EraPanel key={era} era={era} count={eraCount(era)} open={eraOpen.open[era]} onToggle={() => eraOpen.toggle(era)}>
             {loaded && (
               <EraRoster

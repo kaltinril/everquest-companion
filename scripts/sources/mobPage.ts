@@ -67,6 +67,15 @@ export function splitZones(zone: string | undefined): string[] {
   return zones
 }
 
+/**
+ * Mob pages whose `|zone` the wiki still states from before the revamp, corrected by the owner's own log
+ * (2026-12-11). Keyed by page title; remove a row once the wiki page agrees. Report each to the owner as a wiki fix.
+ */
+export const MOB_ZONE_FIXES: Readonly<Record<string, string[]>> = {
+  // Log 2026-12-09: "You have entered Karnor's Castle - Group." 19:04:02, "Drusella Sathir has been slain by Malkil!" 19:31:54.
+  'Drusella Sathir': ["Karnor's Castle"]
+}
+
 /** A stated amount, `(-10)` or `(-5?)`; a `?` after the number marks a guess. */
 const AMOUNT_RE = /\(\s*([+-]?\d+)\s*(\?*)\s*\)/g
 /** An amount alone after the name without brackets: `<span class='profac'>-15</span>`, `+7`. */
@@ -177,7 +186,7 @@ export function parseMobPage(title: string, wikitext: string): MobEntry | null {
   const eraTag = parsePageEraTag(wikitext)
   const entry: MobEntry = { page: title, ...(eraTag !== undefined && { eraTag }), name: stated.length > 0 ? stated : title }
   if (facts.levelText) entry.level = facts.levelText
-  const zones = splitZones(facts.zone)
+  const zones = MOB_ZONE_FIXES[title] ?? splitZones(facts.zone)
   if (zones.length) entry.zones = zones
   const drops = (facts.dropsWiki ?? []).map((d) => d.item)
   if (drops.length) entry.drops = drops

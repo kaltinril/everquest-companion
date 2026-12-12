@@ -93,6 +93,22 @@ export function sanitizeHiddenColumns(raw: unknown): GearListSortKey[] {
   return HIDEABLE_COLUMNS.filter((k) => on.has(k))
 }
 
+/**
+ * The identity columns a player who never touched the Columns picker does not see (owner UI review,
+ * 2026-12-11: the table drew twelve columns and squeezed the item name). Source and Classes are the
+ * least asked-for; both are one click in the picker.
+ */
+export const DEFAULT_HIDDEN_COLUMNS: readonly GearListSortKey[] = ['source', 'classes']
+
+/**
+ * The stored hidden list, or the lighter default when NOTHING is stored. A saved choice is never
+ * overridden: the writer stores an explicit `[]` for "nothing hidden" (useGearPrefs.setHidden), so
+ * an absent key means exactly "never chose".
+ */
+export function hiddenColumnsOrDefault(raw: unknown): GearListSortKey[] {
+  return Array.isArray(raw) ? sanitizeHiddenColumns(raw) : [...DEFAULT_HIDDEN_COLUMNS]
+}
+
 /** Hide a shown identity column or show a hidden one, in draw order. */
 export function toggleHiddenColumn(hidden: readonly GearListSortKey[], key: GearListSortKey): GearListSortKey[] {
   return toggleInOrder(HIDEABLE_COLUMNS, hidden, key)

@@ -293,20 +293,22 @@ export function madeByYouText(made: number): string {
 
 export interface HaveNow {
   count: number
-  /** `depot`: the log's newest `leaving N`, which counts the tradeskill depot only. */
+  /** `depot`: the log's newest `leaving N`, which counts the tradeskill depot only; with a dump it replaces the dump's depot part (bags and bank stay the dump's). */
   source: 'dump' | 'depot'
   /** When that source was written, epoch ms; null for a dump whose time could not be read. */
   ts: number | null
 }
 
 /**
- * How many of a material the player holds: the inventory dump's count, or the log's depot count
- * when that line is newer than the dump (or there is no dump). A dump whose time is unknown is
- * kept: nothing says the log is newer.
+ * How many of a material the player holds: the inventory dump's count, or, when the log's depot line is newer than
+ * the dump, the dump's bags and bank plus the log's depot count (dump count - the dump's depot part + `leaving N`;
+ * `dump.depot` is that depot part, 0 when absent). With no dump the log's depot count stands alone. A dump whose
+ * time is unknown is kept: nothing says the log is newer.
  */
-export function haveNow(dump: { count: number; at: number | null } | null, depot: DepotRow | undefined): HaveNow | null {
+export function haveNow(dump: { count: number; depot: number; at: number | null } | null, depot: DepotRow | undefined): HaveNow | null {
   if (depot !== undefined && (dump === null || (dump.at !== null && depot.ts > dump.at))) {
-    return { count: depot.left, source: 'depot', ts: depot.ts }
+    const count = dump === null ? depot.left : Math.max(0, dump.count - dump.depot) + depot.left
+    return { count, source: 'depot', ts: depot.ts }
   }
   return dump === null ? null : { count: dump.count, source: 'dump', ts: dump.at }
 }
@@ -314,7 +316,8 @@ export function haveNow(dump: { count: number; at: number | null } | null, depot
 /** The hover of a count taken from the log; the dates come already formatted. */
 export function depotTip(when: string, dumped: string): string {
   const than = dumped === '' ? '' : `, newer than your inventory dump of ${dumped}`
-  return `Your log's depot count on ${when}${than}. It counts the tradeskill depot only, not bags or bank.`
+  const rest = dumped === '' ? 'It counts the tradeskill depot only, not bags or bank.' : 'The log counts the tradeskill depot only; bags and bank are from your dump.'
+  return `Your log's depot count on ${when}${than}. ${rest}`
 }
 
 /** A depot line in the log is newer than the dump (or there is no dump): some count may be the log's. */
@@ -329,5 +332,5 @@ export function logCountsInUse(craft: CraftBook, dump: { at: number | null } | n
 export function haveSourceText(dumped: string | null, logInUse: boolean): string {
   const log = logInUse ? 'A count marked log is the depot count your log stated last.' : ''
   if (dumped === null) return log
-  return `Have is from your inventory dump of ${dumped}.${logInUse ? ' A count marked log is the depot count your log stated after it.' : ''}`
+  return `Have is from your inventory dump of ${dumped}.${logInUse ? ' A count marked log uses your log\'s newer depot count in place of the dump\'s depot copies.' : ''}`
 }
