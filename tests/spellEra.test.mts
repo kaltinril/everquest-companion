@@ -66,8 +66,9 @@ const combo = (...resolved: ClassAbbr[]): ComboClasses => ({ resolved, candidate
 test('the spells table is the same fetch as the pages and mobs beside it', () => {
   // One file, one `eraRevision` — the citation the item corpus already stands on. A spells table
   // fetched at a different revision of `Template:PageEra` would be a second opinion.
-  // 202481 since the 2026-12-10 delta (202116 on 2026-12-09, 156232 before the wiki's Kunark switch)
-  assert.equal(SIDECAR.eraRevision, 202481)
+  // 203758 since the 2026-12-12 delta (202481 on 2026-12-10, 202116 on 2026-12-09, 156232 before
+  // the wiki's Kunark switch)
+  assert.equal(SIDECAR.eraRevision, 203758)
   const size = Object.keys(SIDECAR.spells).length
   assertCorpusFloor(size, 2104, 'spell pages with a verdict')
   // Every value is a BOOLEAN. The mobs table's shape, for the mobs table's reason: only the OUT
@@ -189,14 +190,17 @@ const data = buildLevelUnlocks()
 test('the unlock dataset carries the verdict, positive-only', () => {
   const sloths = data.spells.find((s) => s.name === 'Sloths Healing')
   assert.equal(sloths?.outOfEra, true)
-  assert.deepEqual(sloths?.at, [{ cls: 'SHM', level: 50 }])
+  // Level 58 since the 2026-12-12 delta (the page said 50+ before)
+  assert.deepEqual(sloths?.at, [{ cls: 'SHM', level: 58 }])
   assert.equal('outOfEra' in (data.spells.find((s) => s.name === 'Snails Healing') ?? {}), false)
   const marked = data.spells.filter((s) => s.outOfEra === true).length
   assert.ok(marked >= 100, `only ${marked} rows of the unlock dataset are badged`)
 })
 
 test('THE REPORT: a shaman at 50 is not offered Sloths Healing, and is still told it exists', () => {
-  const at50 = unlocksAtLevel(data, combo('SHM'), 50)
+  // The report was at 50; the page moved the spell to 58 on 2026-12-12, so the check runs at the
+  // level the page states now.
+  const at50 = unlocksAtLevel(data, combo('SHM'), 58)
   const shown = at50.spells.map((r) => r.name)
   const folded = at50.outOfEraSpells.map((r) => r.name)
   assert.equal(shown.includes('Sloths Healing'), false, 'the level list still offers it')
