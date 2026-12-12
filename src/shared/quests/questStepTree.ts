@@ -32,6 +32,7 @@ import { questAfterContainerCombines, questAfterNodes, questPlaceAfters, reaches
 import { questHailNpcs } from './questTalk'
 import { questAddObserved, questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
+import { questRootStep } from './questRootStep'
 import { questEndsHere, questMarkSwap, questSwapSteps } from './questSwap'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSayLine, QuestStep } from './types'
 
@@ -293,22 +294,15 @@ class StepTree {
     if (s.coin) addEdge(node, coinNode(s.coin, this.page))
     if (s.gate) addEdge(node, this.gate(s.gate))
   }
-
-  /** The last step yielding a reward, else the last step drawn as something other than a gate. */
-  rootStep(rewards: Set<string>): QuestStep | undefined {
-    // a sub-quest's node is another quest's: never this one's root
-    const drawn = this.steps.filter((s) => this.nodes.has(s.id) && !NO_ROOT.has(this.nodes.get(s.id)?.kind ?? 'gate'))
-    const rewarding = drawn.filter((s) => s.receives?.some((r) => rewards.has(lower(r))))
-    return rewarding.length ? rewarding[rewarding.length - 1] : drawn[drawn.length - 1]
-  }
-
   /** The root step (the last piece when there are several) and the pieces; all marked parented. */
-  pickRoots(rewards: Set<string>): { pieces: QuestStep[]; rootStep: QuestStep | undefined } {
+  pickRoots(rewards: Set<string>): { pieces: QuestStep[]; rootStep: QuestStep | undefined; late: boolean } {
     const found = this.pieceSteps(rewards)
     const pieces = found.length > 1 ? found : []
-    const rootStep = pieces.length ? pieces[pieces.length - 1] : this.rootStep(rewards)
+    // a sub-quest's node is another quest's: never this one's root
+    const last = questRootStep(this.steps.filter((s) => this.nodes.has(s.id) && !NO_ROOT.has(this.nodes.get(s.id)?.kind ?? 'gate')), rewards, (s) => this.afters.has(s.id))
+    const rootStep = pieces.length ? pieces[pieces.length - 1] : last.step
     for (const p of [...pieces, ...(rootStep ? [rootStep] : [])]) this.parented.add(p.id)
-    return { pieces, rootStep }
+    return { pieces, rootStep, late: !pieces.length && last.late }
   }
 
   /** Final steps that each yield a different reward and feed no other step (an armour set's pieces). */
@@ -512,6 +506,7 @@ interface QuestIn {
   q: QuestEntry
   detail: QuestDetail | undefined
   ctx: TemplateCtx
+  late?: boolean // the root is a step after the one yielding the reward
 }
 
 /** Hand-ins the page states that no node of the tree names. */
@@ -534,9 +529,10 @@ function addHandIns(to: TNode, missing: readonly QuestItemNeed[], x: QuestIn): v
 function finalRoot(root: TNode, x: QuestIn): TNode {
   const rewards = new Set((x.q.rewards ?? []).map((r) => lower(r.name)))
   const missing = missingHandIns(root, x.detail)
+  if (x.late === true) return root.kind === 'hand' ? (addHandIns(root, missing, x), root) : root // ends after the reward's step: no turn-in
   // the last hand-in that yields nothing named IS the final turn-in: it yields the reward
   if (root.kind === 'hand' && !root.item && rewards.size) root.item = x.q.rewards?.[0]?.name
-  // a quest ending in a swap ends at the step making its first form: no turn-in the page never states (questSwap.ts)
+  // a swap's quest ends at the step making its first form: no turn-in the page never states (questSwap.ts)
   if (questEndsHere(root, rewards) || (!rewards.size && !missing.length)) {
     addHandIns(root, missing, x)
     return root
@@ -564,7 +560,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.makeNodes()
   questMarkSwap(tree.nodes, swapped.swap)
   for (const s of withAfters.steps) tree.wireKids(s)
-  const { pieces, rootStep } = tree.pickRoots(new Set((q.rewards ?? []).map((r) => lower(r.name))))
+  const { pieces, rootStep, late } = tree.pickRoots(new Set((q.rewards ?? []).map((r) => lower(r.name))))
   const multi = pieces.length > 1
   const first = (rootStep && tree.nodes.get(rootStep.id)) ?? syntheticRoot(q)
   tree.forwardNeeds(first)
@@ -574,7 +570,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.linkGiveThenKill()
   questPlaceAfters(tree.afters, tree.nodes, first, { parentsOf: (t) => tree.parentsOf(t, first), stepOf: (t) => withAfters.steps.find((s) => s.id === t.stepId) })
   questAddObserved(tree.nodes.values(), detail) // the owner's log notes on their steps
-  const x: QuestIn = { q, detail, ctx }
+  const x: QuestIn = { q, detail, ctx, late }
   const root = multi ? first : finalRoot(first, x)
   addQuestExtras(root, q, detail, ctx)
   // Keyed by page only now the tree is wired (edges hold the node itself, not its key).

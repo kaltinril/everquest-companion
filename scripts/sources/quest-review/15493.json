@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "The danger on the Giang Yin hand-in read \"tested with Prowler and ate the hammer and Ghostback also ate it\", cut mid-meaning: the page says only Giang Yin works, other avatars (Prowler, Ghostback) ate the hammer.",
+  "note": "The forge combines need the Soulforge Hammer (and the Fading/Crystallized item), so the hammer is a tool the later hand-ins follow from (owner 2026-12-11).",
   "override": {
     "factionGates": [
       {
@@ -137,6 +137,11 @@
       {
         "id": "96a5e36d",
         "kind": "craft",
+        "needs": [
+          {
+            "item": "Soulforge Hammer"
+          }
+        ],
         "order": 7,
         "part": "Walkthrough",
         "text": "Place the Soulforge Hammer and one Crystallized or Fading Shadow item into the forge in Kejek Village and combine (trivial 15, no-fail; the hammer returns)",
@@ -145,6 +150,14 @@
       {
         "id": "3559e081",
         "kind": "craft",
+        "needs": [
+          {
+            "item": "Soulforge Hammer"
+          },
+          {
+            "item": "Fading Shadow Weapon"
+          }
+        ],
         "order": 8,
         "part": "Walkthrough",
         "receives": [
@@ -156,6 +169,11 @@
       {
         "id": "4e71a1f3",
         "kind": "craft",
+        "needs": [
+          {
+            "item": "Soulforge Hammer"
+          }
+        ],
         "order": 9,
         "part": "Walkthrough",
         "receives": [
@@ -167,6 +185,14 @@
       {
         "id": "79daeb5c",
         "kind": "craft",
+        "needs": [
+          {
+            "item": "Soulforge Hammer"
+          },
+          {
+            "item": "Crystallized Shadow Armor"
+          }
+        ],
         "order": 10,
         "part": "Walkthrough",
         "receives": [
@@ -255,14 +281,16 @@
   "pageRev": 166374,
   "pageid": 15493,
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "6b4964f6486f",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
+      "item \"Fading Shadow Weapon\": not in our data",
       "item \"Purified Weapons\": not in our data",
       "item \"Purified Crystal Weapons\": not in our data",
+      "item \"Crystallized Shadow Armor\": not in our data",
       "item \"Purified Spirit Armor\": not in our data"
     ]
   },
