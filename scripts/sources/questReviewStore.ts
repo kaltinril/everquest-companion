@@ -156,6 +156,9 @@ function pairedText(read: string, rule: string | undefined): string {
   return questWordedOtherWay(read) && !questWordedOtherWay(rule) ? read : rule
 }
 
+/** A paired rule step, unless an own step stands for it (its id): then the pairing is no pairing. */
+const unclaimed = (r: QuestStep | undefined, claimed: ReadonlySet<string>): QuestStep | undefined => (r === undefined || claimed.has(r.id) ? undefined : r)
+
 /**
  * A reading's steps as `QuestStep`s. A step the comparison paired with a rule step keeps that
  * step's id, text and part (text-only differences do not count), so a player's ticks survive;
@@ -165,10 +168,16 @@ function pairedText(read: string, rule: string | undefined): string {
  */
 export function toOverrideSteps(read: readonly ReaderStep[], rules: readonly QuestStep[], pairs: ReadonlyMap<number, number>): QuestStep[] {
   const ids = new Ids()
+  const idOf = (s: ReaderStep): string | undefined => {
+    const id = (s as Partial<QuestStep>).id
+    return typeof id === 'string' ? id : undefined
+  }
+  // a rule step an own step stands for (its id) pairs with no other step: that step would take its id and text
+  const claimed = new Set(read.map(idOf).filter((x) => x !== undefined))
   return read.map((s, i) => {
     const j = pairs.get(i)
-    const own = typeof (s as Partial<QuestStep>).id === 'string' ? (s as QuestStep) : undefined
-    const r = own || j === undefined ? undefined : rules[j]
+    const own = idOf(s) === undefined ? undefined : (s as QuestStep)
+    const r = own ? undefined : unclaimed(j === undefined ? undefined : rules[j], claimed)
     const { part: _p, text: _t, ...facts } = s
     const part = r ? r.part : s.part
     const text = pairedText(s.text, r?.text)

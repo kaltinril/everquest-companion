@@ -62,3 +62,29 @@ test('an override step worded as another way keeps its "Or ..." words over the p
     ]
   )
 })
+
+test('an owner step may carry its id: it keeps its id and its own text, and a new step never takes a claimed rule id or text', () => {
+  // Rod of Insidious Glamour, 2026-12-11: the owner steps carried no ids, so pairing gave Sultin Tarn's id and text and
+  // Tarn a "-2" copy of Cynthia's
+  const rules: QuestStep[] = [
+    { id: 'cyn', order: 0, kind: 'give', text: 'Glamour Stone by handing Cynthia', npc: 'Cynthia', gives: [{ item: 'Shining Stone' }], receives: ['Glamour Stone'] },
+    { id: 'tarn', order: 1, kind: 'give', text: 'Glowing Glamour Stone by handing Tarn Visilin', npc: 'Tarn Visilin', gives: [{ item: 'Glamour Stone' }], receives: ['Glowing Glamour Stone'] }
+  ]
+  const read = [
+    { id: 'cyn', kind: 'give' as const, text: 'Glamour Stone by handing Cynthia', npc: 'Cynthia', gives: [{ item: 'Shining Stone' }], receives: ['Glamour Stone'] },
+    { id: 'tarn', kind: 'give' as const, text: 'Glowing Glamour Stone by handing Tarn Visilin', npc: 'Tarn Visilin', gives: [{ item: 'Glamour Stone' }], receives: ['Glowing Glamour Stone'] },
+    { id: 'sul', kind: 'give' as const, text: 'Give Sultin the Golden Rod and Glowing Glamour Stone', npc: 'Sultin', gives: [{ item: 'Glowing Glamour Stone' }], receives: ['Rod'] },
+    { kind: 'give' as const, text: 'Give Tarn Visilin a second Glamour Stone', npc: 'Tarn Visilin', gives: [{ item: 'Glamour Stone' }] }
+  ]
+  assert.equal(checkOwnerInput({ override: { steps: read }, reason: 'prose', note: 'ids' }).ok, true)
+  // a reader writes no ids
+  assert.equal(checkReadingFields({ steps: read }).ok, false)
+  const cmp = compareReading({ steps: read }, { pageRev: 1, steps: rules })
+  const out = toOverrideSteps(read, rules, cmp.pairs)
+  assert.deepEqual(
+    out.slice(0, 3).map((s) => [s.id, s.text]),
+    read.slice(0, 3).map((s) => [s.id, s.text])
+  )
+  assert.equal(out[3].text, 'Give Tarn Visilin a second Glamour Stone')
+  assert.ok(!['cyn', 'tarn', 'sul'].includes(out[3].id) && !out[3].id.includes('-'), out[3].id)
+})

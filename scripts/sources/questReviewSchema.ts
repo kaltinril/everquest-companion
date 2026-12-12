@@ -186,7 +186,7 @@ const loc = obj({ y: [num, 'req'], x: [num, 'req'], z: [num, 'opt'] })
 const sayLine = obj({ npc: [str, 'opt'], say: [str, 'req'], reply: [str, 'opt'] })
 const stepFaction = obj({ faction: [str, 'req'], up: [bool, 'req'], amount: [nonZeroInt, 'opt'] })
 const spelling = obj({ kind: [oneOf(SPELLING_KINDS), 'req'], page: [str, 'req'], means: [str, 'req'] })
-const step = obj({
+const STEP_SPEC: Record<string, Field> = {
   kind: [oneOf(STEP_KINDS), 'req'],
   part: [str, 'opt'],
   text: [str, 'req'],
@@ -204,16 +204,22 @@ const step = obj({
   warn: [str, 'opt'],
   note: [str, 'opt'],
   role: [oneOf(STEP_ROLES), 'opt']
-})
-const fields = obj({
-  steps: [arr(step), 'opt'],
-  handIns: [arr(need), 'opt'],
-  factionGates: [arr(gate), 'opt'],
-  prereqQuests: [arr(str), 'opt'],
-  giverLoc: [loc, 'opt'],
-  sayLines: [arr(sayLine), 'opt'],
-  spellings: [arr(spelling), 'opt']
-})
+}
+const step = obj(STEP_SPEC)
+/** An owner step may name the stored step it stands for (`id`): it keeps that id and its own text (questReviewStore.ts
+ *  `toOverrideSteps`), so a hand-written override never re-pairs a tick key to another step's text. A reader writes none. */
+const ownerStep = obj({ ...STEP_SPEC, id: [str, 'opt'] })
+const fieldsOf = (stepCheck: Check): Check =>
+  obj({
+    steps: [arr(stepCheck), 'opt'],
+    handIns: [arr(need), 'opt'],
+    factionGates: [arr(gate), 'opt'],
+    prereqQuests: [arr(str), 'opt'],
+    giverLoc: [loc, 'opt'],
+    sayLines: [arr(sayLine), 'opt'],
+    spellings: [arr(spelling), 'opt']
+  })
+const fields = fieldsOf(step)
 
 const reader = obj({
   page: [str, 'req'],
@@ -241,7 +247,7 @@ const judge = obj({
 })
 
 const owner = obj({
-  override: [fields, 'req'],
+  override: [fieldsOf(ownerStep), 'req'],
   reason: [oneOf(REASONS), 'req'],
   note: [str, 'req'],
   wikiFix: [str, 'opt'],
