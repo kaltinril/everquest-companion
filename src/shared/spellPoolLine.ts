@@ -63,6 +63,15 @@ const HP_HEAD_RE = /^(increase|decrease|reduce)s?\s+(?:current\s+)?hit\s?points?
  */
 const MANA_HEAD_RE = /^(increase|decrease)s?\s+(?:current\s+)?mana\b/i
 
+/**
+ * `1,044` is the number 1044: the wiki's newer spell pages (2026-12-12 delta: Aid of Khurenz,
+ * Blessing of Aegolism, Moonfire) group thousands with a comma. Only a whole `d,ddd` group is
+ * folded, so a teleport's `1384,539,-664` coordinates are left as they are.
+ */
+export function dropThousands(s: string): string {
+  return s.replace(/\b\d{1,3}(?:,\d{3})+\b/g, (m) => m.replace(/,/g, ''))
+}
+
 /** `@L44` is the same statement as `(L44)` (`Skin Like Wood`: `by 11 @L1 to 20 @L10`). */
 export function atLevelShorthand(s: string): string {
   return s.replace(/@\s*l(\d+)/gi, '(L$1)')
@@ -183,7 +192,7 @@ const MAX_HP_RE = /^increase\s+max\s+(?:hp|hit\s?points?)\s+by\s+(\d+)\s*$/i
  * shaman's Harnessing of Spirit (251 and 251); nothing else has both lines.
  */
 export function maxHpFillLines(effects: readonly string[]): Set<string> {
-  const pools = new Set(effects.map((e) => MAX_HP_RE.exec(e.trim())?.[1]).filter((n) => n !== undefined).map(Number))
+  const pools = new Set(effects.map((e) => MAX_HP_RE.exec(dropThousands(e.trim()))?.[1]).filter((n) => n !== undefined).map(Number))
   const out = new Set<string>()
   if (pools.size === 0) return out
   for (const e of effects) {
@@ -216,7 +225,7 @@ export function parseManaLine(line: string, level: number): HpLine | null {
 }
 
 function parsePoolLine(headRe: RegExp, line: string, level: number): HpLine | null {
-  const s = line.trim()
+  const s = dropThousands(line.trim())
   const head = headRe.exec(s)
   if (!head) return null
   const tail = s.slice(head[0].length)
