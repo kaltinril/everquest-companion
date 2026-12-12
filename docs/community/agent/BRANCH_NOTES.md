@@ -4444,7 +4444,19 @@ Quest parser B4 (merged c1a444711)
   italic line shapes and TIP_RE/ESTIMATE_RE live in questPage.ts (one copy).
 - 138 new rule steps on 90 pages; 121 hashes moved; redecide plus 18 pages judged again (Sonnet, ~47k tokens). Loss
   left one judged drop for the owner: Captain Nealith's Brother's Drolvarg Teeth prereq.
-- Next: B7 (say then "You receive") and B3 (an NPC's ask) go in `proseSentences` / `readAct`.
+- B7 landed after (below); B3 measured and not landed.
+
+Quest parser B7 (merged e6ee86b13)
+- A say line, then a linked `You receive [[X]]` within 6 lines, with only blank lines and the NPC's one answer between,
+  is a talk step yielding X (`readSayReceipt`; the NPC from questSay `sayLineAt`). A second line from that NPC ends the
+  reach (Book of Turmoil: the torch is the hand-in's reward). The same act under another part is one step.
+- questSay `quoted()`: a plural's apostrophe no longer ends a say ("the Scouts' cause").
+- 66 new rule steps on 60 pages, 0 ids lost; redecide settled 39, 16 judged again (Sonnet, ~48k tokens). Judged drops
+  accepted: Note for Janam's gate and danger (the page contradicts itself on Dubious and Indifferent), the no-faction
+  gates of Crush the Undead and HEHE Meat, The Bridge's Sealed Letter read as the Sealed List.
+- The Bridge's Deep Six Cutlass talk stays: "the next line links a quest" also hits Muffin Quests' right crate.
+- B3 (NPC asks as give steps) was measured and not landed: about 1 right of 15 (ingredient lists, bag fills, partial
+  lists, items for others). Owner question: drop it, or build it with those two exclusions.
 
 ## Open items with no feature area yet
 
