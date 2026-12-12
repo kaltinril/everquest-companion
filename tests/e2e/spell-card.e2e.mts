@@ -246,24 +246,32 @@ async function checkTheSong(page: Page): Promise<void> {
 }
 
 /**
- * THE RANK STATEMENT, as the picker shows it — the plain rank and NOTHING more.
+ * A NUMBERED SPELL, as the picker shows it — no rank block and no members.
  *
  * OWNER RULING 2026-08-13: ranks (the upgrade mechanic) are orthogonal to spell LINES, and the
  * card must not conflate them — so the member list and the "replaces" phrase came off the card
- * (the derivation survives in shared/spellDetail.ts for any future power-user surface). What the
- * card states is the bare rank of the name it was asked about.
+ * (the derivation survives in shared/spellDetail.ts for any future power-user surface).
+ *
+ * REWRITTEN 2026-12-12. A suggestion row is a LINE and prints the line's own row, `Rune I` (the
+ * search for `Rune III` lands on it). This step pinned that card at "Rank I", the family reading.
+ * Since 2026-12-11 every DB name ending in a numeral is a spell of its own (spellNumeralNames.json;
+ * BRANCH_NOTES "Spell names that end in a numeral": "A numbered spell (Clarity II, Burnout III,
+ * Rune III) states no rank"; unit pin D9 in tests/spellDetailFacts.test.mts): Rune I is upgrade 0
+ * of the spell Rune I, and "Rank I" would claim the upgrade `Rune I I`. So the card states no
+ * rank here. The bare rank is pinned by the Buffs step below, where the cast line spells one.
  */
 async function checkTheLineRanks(page: Page): Promise<void> {
-  const card = await openCardFor(page, 'Rune III')
+  const card = await openCardFor(page, 'Rune I')
   if (!check('pointing at the Rune line opens its card', card.present, JSON.stringify(card))) return
+  check('…for the line’s own row, Rune I', card.spell === 'Rune I', `card says ${card.spell || '(nothing)'}`)
   check(
     'the card lists NO rank members (owner ruling: ranks are not lines)',
     card.members.length === 0,
     card.members.join(' | ') || '(none)'
   )
   check(
-    '…and states the bare rank with no replaces phrase',
-    card.lineage === 'Rank I',
+    '…and states no rank: Rune I is a numbered spell of its own, not rank I of Rune',
+    card.lineage === '',
     card.lineage || '(no lineage line)'
   )
   await closeCard(page)

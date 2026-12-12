@@ -7,7 +7,7 @@
 // are never cut off), and so is the arithmetic of the double-click fit and of Fit columns; this file
 // is the DOM half of both.
 
-import { memo, useEffect, useRef, type JSX } from 'react'
+import { memo, useEffect, useMemo, useRef, type JSX } from 'react'
 import { Box, TableCell, TableHead, TableRow, TableSortLabel, tableSortLabelClasses } from '@mui/material'
 import { autoWidth, type GearTableLayout } from './gearColumns'
 import { type CellMeasure, type GearColumnWidths } from './gearPrefs'
@@ -16,6 +16,7 @@ import {
   dragColumnPx,
   fitAllWidths,
   fitColumnPx,
+  gripSeedWidths,
   headerLabel,
   headerTitle,
   statedColumnPx
@@ -43,14 +44,21 @@ const HEADER_TEST_ID: Readonly<Partial<Record<string, string>>> = {
   source: 'gear-source-header'
 }
 
-/** Every header's rendered width, read off the DOM — the seed both gestures start from. */
-function seedWidths(headRow: HTMLElement): GearColumnWidths {
-  const seed: GearColumnWidths = {}
+/** The seed both gestures start from: every drawn header, read off the DOM, as `gripSeedWidths`
+ *  states it (the drawn width in percent mode, the stated one in pixel mode). */
+function seedWidths(headRow: HTMLElement, stated: StatedWidths): GearColumnWidths {
+  const rendered: Record<string, number> = {}
   for (const cell of headRow.querySelectorAll('th[data-col]')) {
     const id = cell.getAttribute('data-col')
-    if (id !== null) seed[id] = Math.round(cell.getBoundingClientRect().width)
+    if (id !== null) rendered[id] = cell.getBoundingClientRect().width
   }
-  return seed
+  return gripSeedWidths(rendered, stated.widths, stated.pixel)
+}
+
+/** What the table states its widths from: the stored map, and whether it is in pixel mode. */
+interface StatedWidths {
+  widths: GearColumnWidths | null
+  pixel: boolean
 }
 
 /** The padding an element states on its two horizontal edges, as the browser resolved it. */
@@ -166,7 +174,13 @@ function gripTarget(e: { target: EventTarget | null }): { th: HTMLTableCellEleme
  * columns do not need their default room); Alt+double-click clears the map, the way back to
  * automatic.
  */
-function ResizeHandle({ onWidths }: { onWidths: (next: GearColumnWidths | null) => void }): JSX.Element {
+function ResizeHandle({
+  onWidths,
+  stated
+}: {
+  onWidths: (next: GearColumnWidths | null) => void
+  stated: StatedWidths
+}): JSX.Element {
   // THE DRAG IN FLIGHT, so an unmount mid-drag can end it. The two document listeners a drag
   // installs used to be removed only by `mouseup`; a header that unmounted with the button still
   // down (the table re-keyed under a character rebuild, a tab switch by keyboard) left both
@@ -185,14 +199,14 @@ function ResizeHandle({ onWidths }: { onWidths: (next: GearColumnWidths | null) 
         }
         const hit = gripTarget(e)
         if (hit === null) return
-        onWidths({ ...seedWidths(hit.headRow), [hit.id]: fitColumnPx(hit.id, columnCells(hit.th)) })
+        onWidths({ ...seedWidths(hit.headRow, stated), [hit.id]: fitColumnPx(hit.id, columnCells(hit.th)) })
       }}
       onMouseDown={(e) => {
         e.preventDefault()
         e.stopPropagation()
         const hit = gripTarget(e)
         if (hit === null) return
-        const seed = seedWidths(hit.headRow)
+        const seed = seedWidths(hit.headRow, stated)
         const startX = e.clientX
         const startW = seed[hit.id] ?? 0
         // Never narrower than the header (2026-12-10): the drag stops at the header floor.
@@ -262,7 +276,8 @@ function SortHeader({
   width,
   hint,
   onSort,
-  onWidths
+  onWidths,
+  stated
 }: {
   id: GearSortKey
   sort: GearSort
@@ -271,6 +286,8 @@ function SortHeader({
   hint?: string
   onSort: (key: GearSortKey) => void
   onWidths: (next: GearColumnWidths | null) => void
+  /** the stored map and the mode, which the grip seeds from (`gripSeedWidths`) */
+  stated: StatedWidths
 }): JSX.Element {
   const active = sort.key === id
   return (
@@ -291,7 +308,7 @@ function SortHeader({
       >
         {headerLabel(id)}
       </TableSortLabel>
-      <ResizeHandle onWidths={onWidths} />
+      <ResizeHandle onWidths={onWidths} stated={stated} />
     </TableCell>
   )
 }
@@ -336,6 +353,8 @@ export const GearHead = memo(function GearHead({
   scrolled: boolean
 }): JSX.Element {
   const pixel = widths !== null || layout.mode === 'pixel'
+  // One identity per (widths, pixel), so the grips' prop does not change on a scroll tick.
+  const stated = useMemo(() => ({ widths, pixel }), [widths, pixel])
   return (
     <TableHead sx={{ '& th': { boxShadow: scrolled ? 3 : 'none' } }}>
       <TableRow>
@@ -348,6 +367,7 @@ export const GearHead = memo(function GearHead({
             hint={id === 'owned' ? ownedHint : HEADER_HINT[id]}
             onSort={onSort}
             onWidths={onWidths}
+            stated={stated}
           />
         ))}
       </TableRow>
