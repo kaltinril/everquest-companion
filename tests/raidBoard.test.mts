@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import type { KillTierRun, RaidTarget } from '../src/shared/types.ts'
 import type { TargetStatus } from '../src/renderer/src/features/bosses/bossStatus.ts'
 import { BOSS_LAYOUT_KEY, overlaySide, parseBossLayout, zoneCount, zoneSections } from '../src/renderer/src/features/bosses/raidBoard.ts'
-import { bossInitials, tierWord, chipFacts, entryTitle, killCountText, killDateTitle, mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
+import { CHIP_NAME_MAX, bossInitials, chipName, tierWord, chipFacts, entryTitle, killCountText, killDateTitle, mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
 import { raidVoidlingFor, voidlingLine, voidlingShort } from '../src/renderer/src/features/bosses/raidEras.ts'
 import { LOCKOUT_RESET_HOUR, LOCKOUT_RESET_WEEKDAY, resetSentence } from '../src/renderer/src/features/bosses/lockout.ts'
 import { TIER_STYLES, OPEN_WORLD_STYLE } from '../src/renderer/src/lib/tierChip.ts'
@@ -203,4 +203,11 @@ test('classic voidlings: a boss shares the voidling a roster target in the SAME 
   // the four Open World bosses are four zones: each its own voidling or none, never a neighbour's
   const ow = roster.filter((t) => t.category === 'Open World').map((t) => raidVoidlingFor(t, spots, roster)?.zone)
   assert.equal(new Set(ow.filter(Boolean)).size, ow.filter(Boolean).length)
+})
+
+test('a Comfortable drop chip keeps the full name up to the cap, then ends in an ellipsis', () => {
+  assert.equal(chipName('Red Dragon Scales'), 'Red Dragon Scales')
+  const long = 'Shield of the Ancient Wyrm Lord'
+  assert.equal(chipName(long).length <= CHIP_NAME_MAX, true)
+  assert.ok(chipName(long).endsWith('…') && long.startsWith(chipName(long).slice(0, -1)))
 })

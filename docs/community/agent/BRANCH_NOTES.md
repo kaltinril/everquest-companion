@@ -680,6 +680,41 @@ Traps
   pack chunks (the World view reads the plan), which the Zone view alone never did.
 - Painted draws ~860k pixels once per layout and style change; finished rasters are kept (6), so a style switch back is instant.
 
+## Raid board redesign (List/Tile, detail panel, notes; owner-approved mockup 2026-12-11, branch raid-board-redesign-1211)
+
+- LAYOUT. List or Tile is `eq.bossView` ('list' | 'tile'; absent or unknown = tile, the look the tab had), shared in
+  settings bundles like `eq.bossDensity`. Pure rules in `features/bosses/raidBoard.ts`. Zone header counts follow the
+  mode (`zoneCount(rows, lockOf)`: defeated on Overall, locked on This Week). List column widths are measured against
+  the app frame at 1280 (nav rail open, ~1010px): 290 Compact = 3 columns (the whole roster on one screen), 470
+  Comfortable = 2. Comfortable rows put the date or the rungs under the name and wrap name, subline and drop chips
+  (max 3, `chipName` cuts past 22 chars, the hover has the full name), so nothing is clipped in 470px.
+- THE PANEL. Hover / pin state is a store (`detailStore.ts`) passed by context (`BossInfo.tsx`), never BossView state,
+  so a hover re-renders the panel and the icons, not the roster. List previews close after `PREVIEW_GRACE_MS` (300);
+  Tile is sticky unless something is pinned (then it falls back to the pin). Focus previews, blur ends it, Escape
+  closes; `pin()` is the Tile notepad's door. The panel is a column in Tile and an overlay docked away from the
+  pointer in List, drawn only while hovered or pinned.
+- ONE LIST OF SHOWN DROPS. `bossDrops.ts`: main's `lookupMob` with the item pages' era evidence when it resolves the
+  same page, else the catalog list, split by the mob page's `splitDropsByEra`; per-page snapshots, notifications
+  coalesced to one per frame. Every reader goes through `useBossFacts`: Needed for, the row's drops, the star, the
+  gold i, the loot table, the Tile summary. `bossQuests` joins related quests + `requiredItems` over the SHOWN drops
+  only, so no quest is named for a hidden item.
+- MARKS. Gold i = `questClassSet(quest.classes)` (quests.json, never the quest name) against the loadout's resolved
+  classes; "All" or unreadable never counts. Star = a shown drop on the wish list. `raidVoidlingFor(t, spots, roster)`
+  falls back to a roster target in the same ZONE that a voidling names (Fear minis take the Feerrott voidling, Hate
+  minis Innoruuk's; Open World is four zones and never shares); written as a loop, since `.filter` over RaidTarget
+  trips `eqc/no-domain-munging`. The panel's voidling box copies the loc and opens the Maps tab at the zone
+  (`BossView.onOpenMapZone`).
+- NOTEPAD. `settingsStore.raidNotes`: one note per boss per install, shared by every character (owner's default),
+  keyed by the lowercased boss name through `shared/raidNotes.ts` (`normalizeRaidNotes` / `withRaidNote`; note 4000
+  chars, 500 notes, a key past 120 chars is rejected, never cut). IPC `raidNotes:get` / `raidNotes:set`. Renderer
+  store `useRaidNotes.ts`: saves 400 ms after typing, flushes on blur, close and unload (one module-scope listener),
+  retries a failed load. Not in share bundles (the player's writing, not a setting).
+- E2E CONTRACT. Tiles keep `boss-card`, the `<name> - ...` title, a portrait img, the words "not defeated", and the
+  ladder alone in its box; the tile eye fades by opacity, never `display`, so Playwright can click it. Ids: rows
+  `boss-row`, the i `boss-info` (data-mine, data-pinned), panel `boss-detail-panel` / `boss-detail` (data-boss), note
+  `boss-note` (data-has-note) / `boss-note-text` / `boss-note-popover`. `tests/e2e/bosses-board.e2e.mts` covers the
+  panel and a note surviving a restart.
+
 ## Voidlings (2026-12-08; requirements voidlings.md)
 
 - ONE SOURCE OF SIGHTINGS, the engine (`voidlings.rs`, module `voidlings`): a voidling's own `says` line, the
@@ -2580,8 +2615,9 @@ Laws
   changed (Barnacle Breastplate, Coldain Ring, Druid Epic, Gnoll Fur, Hsagra's Wrath, Ivy Etched Armor, Monk Shackle,
   Porlos' Fury, Rogue Redemption, Sebilis and VP Key, Shaman Skull, Sparring Armor, Sword of Nobility, Warrior Pike,
   Wooly Fungus), all read right by the page. Shaman Skull's Mendglow Clay read x3-4 from the doubled totem gives of the
-  last hand-in, not the forage line; it is x2 now (override 15147 also states Piece of Totem x3). OPEN for the owner:
-  Warrior Pike's Forging Hammer reads x5 (one per combine, page-faithful) though it is a tool kept in use.
+  last hand-in, not the forage line; it is x2 now (override 15147 also states Piece of Totem x3). Warrior Pike's
+  Forging Hammer x5 stays page-faithful; the owner does not know whether the hammer is kept (2026-12-11), so it is not
+  an open question any more.
 - A LIST OF RECIPES IS OPTIONS (owner 2026-12-11, Bard Lambent Gems: "these look like a list of options, not steps"): an
   owner override on 15710 carries `"options": true` (`QuestDetail.options`, a pack flag bit, validated like the other
   override keys; set by `decideOwner`). With it no hand-in takes an item back from another (`handedBack`), each gem
@@ -2590,8 +2626,13 @@ Laws
   (`QuestGraph.questOptions`). The steps carry the page's own "For the X, give ..." wording. The Fire Opal purchase
   (550 gold, two Fire Opals needed) feeds only the Lambent Fire Opal root; its coin node still reads 550 gold once, not
   1100 (a coin is one requirement graph-wide and its words are shared with the hand-in line: not narrow, left).
-  Lambent Armor Quests is another shape (armor pieces, each with its gem hand-in) and is left alone. No other
-  "For the X, give ..." page exists in the cache.
+  No other "For the X, give ..." page exists in the cache.
+- Lambent Armor Quests (page 15090) is a list of options like Bard Lambent Gems: owner override `"options": true` plus
+  one 'Turn in ... to Cryssia/Walthin for the <piece>' step per piece (our wording; the page has no per-piece final
+  line); 7 independent roots, done when any is made; shared inputs asked once at the largest option (Lambent Stone 1,
+  Fire Opal 2, Ruby 2; before 7, 6, 14). The options rule reaches inputs under a gem hand-in
+  (`questGraphOptions.ts` `optionOwners` / `optionAsked`). Rune of the One Eye (Top) and (Middle) share a name and
+  draw as one input (pre-existing).
 - A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
   serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
 - FAVORITE = PIN (owner 2026-12-04, "make it so i can make a quest favorite"; the pin was Malkil's "keep them at

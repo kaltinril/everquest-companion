@@ -17,12 +17,21 @@ import { splitDropsByEra } from '../mobs/dropEra'
 const DROPS = new Map<string, MobDrop[] | null>()
 const ASKED = new Set<string>()
 const subs = new Set<() => void>()
-let version = 0
+let queued = false
 
+/**
+ * A landed lookup is stored at once and ANNOUNCED once a frame: ~40 answers arriving together make one
+ * notification, and each reader's snapshot is its OWN page's entry, so only the entries whose page
+ * answered re-render (never the whole board per answer).
+ */
 function settle(page: string, drops: MobDrop[] | null): void {
   DROPS.set(page, drops)
-  version++
-  for (const fn of [...subs]) fn()
+  if (queued) return
+  queued = true
+  window.requestAnimationFrame(() => {
+    queued = false
+    for (const fn of [...subs]) fn()
+  })
 }
 
 function ask(page: string): void {
@@ -50,14 +59,13 @@ export interface ShownDrops {
 const NONE: readonly string[] = []
 
 export function useBossDrops(page: string | undefined, catalog: readonly string[] = NONE): ShownDrops {
-  const v = useSyncExternalStore(subscribe, () => version)
+  // this page's own entry: undefined while asked, then the drops or null (both stable identities)
+  const got = useSyncExternalStore(subscribe, () => (page === undefined ? undefined : DROPS.get(page)))
   useEffect(() => {
     if (page !== undefined) ask(page)
   }, [page])
   return useMemo(() => {
-    const got = page === undefined ? undefined : DROPS.get(page)
     const split = splitDropsByEra(got ?? catalog.map((item) => ({ item })))
     return { shown: split.shown.map((d) => d.item), out: split.out.map((d) => d.item) }
-    // `v` is the store's version: a lookup landing re-reads DROPS
-  }, [page, catalog, v]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [got, catalog])
 }

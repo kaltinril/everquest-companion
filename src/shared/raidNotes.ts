@@ -14,8 +14,18 @@ export const RAID_NOTE_MAX_CHARS = 4000
 /** The most notes kept: far past any roster, a bound on what a renderer may write. */
 export const RAID_NOTES_MAX = 500
 
-/** The key: the boss's roster name, trimmed and lowercased (the hidden-targets set's casing armour). */
-export const raidNoteKey = (name: string): string => name.trim().toLowerCase()
+/** A boss name's longest kept form (characters): roster names are under 40; past this it is not a name. */
+export const RAID_NOTE_KEY_MAX_CHARS = 120
+
+/**
+ * The key: the boss's roster name, trimmed and lowercased (the hidden-targets set's casing armour). A name
+ * past `RAID_NOTE_KEY_MAX_CHARS` is REJECTED ('' - no note is read or kept under it), never cut: two long
+ * names sharing a prefix must not share a note.
+ */
+export function raidNoteKey(name: string): string {
+  const key = name.trim().toLowerCase()
+  return key.length > RAID_NOTE_KEY_MAX_CHARS ? '' : key
+}
 
 /** A stored value, read safely: only string notes under string keys, bounded, blanks dropped. */
 export function normalizeRaidNotes(v: unknown): RaidNotes {
@@ -46,7 +56,10 @@ export function withRaidNote(notes: RaidNotes, name: string, text: string): Raid
 }
 
 /** One boss's note, '' when it has none. */
-export const raidNoteOf = (notes: RaidNotes, name: string): string => notes[raidNoteKey(name)] ?? ''
+export function raidNoteOf(notes: RaidNotes, name: string): string {
+  const key = raidNoteKey(name)
+  return key === '' ? '' : (notes[key] ?? '')
+}
 
 /** The note's first written line: the icon's hover and the Comfortable row's line. */
 export function noteFirstLine(text: string): string {
