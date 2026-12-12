@@ -63,6 +63,16 @@ export function voidlingLine(v: RaidVoidling): string {
   return `Voidling: ${v.zone}${at}`
 }
 
+/**
+ * The short form a dense row has room for: `Voidling /loc -381, -328` when the voidling stands in the
+ * target's own zone (Lake of Ill Omen, Sebilis), else the whole `voidlingLine`.
+ */
+export function voidlingShort(v: RaidVoidling, targetZone: string | undefined): string {
+  const bare = (z: string): string => z.replace(/^The /, '').toLowerCase()
+  if (targetZone === undefined || v.loc === undefined || bare(v.zone) !== bare(targetZone)) return voidlingLine(v)
+  return `Voidling /loc ${String(Math.round(v.loc[0]))}, ${String(Math.round(v.loc[1]))}`
+}
+
 /** The panels in play, in panel order: an era whose ladder step the player left out of Preferences > Expansions drops
  *  out (`eraFilterChoices` is the one owner of "ladder eras in play"). */
 export function erasInPlay(inPlay: (id: ExpansionId) => boolean): RaidEra[] {
