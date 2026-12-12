@@ -32,7 +32,7 @@ The book can be bought from [[a forbidden scribe]]. Reading the book starts the 
 = Summary =
 {{CheckboxList}}
 * Slay [[Atheling Plague]], who is skilled in the ways of the Summoner Arte. ([[Burning Woods]])
-* ???
+* Slay [[Soothsayer Dregzak]], who is skilled in the ways of the Summoner Arte. ([[Temple of Droga]])
 * ???
 * ???
 * ???

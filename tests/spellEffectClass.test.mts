@@ -86,6 +86,7 @@ const RESEARCH_CHARMS = [
   'Dictate', // Enchanter 60
   'Dominate Undead', // Necromancer 18
   'Enslave Death', // Necromancer 60
+  'Ordinance', // Enchanter 52 — a new page in the 2026-12-12 delta, after the research
   // Bard 39 — the JOS-200 reversal, and the wiki carries the page twice. Since the 2026-10-10 delta
   // run the scrape names a row by its PAGE TITLE, and the two pages now carry two names: the 18 s
   // page `Solon's Bravura` and the April-2000 page `Solon's Bewitching Bravura` (the game's
@@ -102,16 +103,18 @@ const NPC_CHARMS = ['Alluring Whispers', 'Dragon Charm', 'Vampire Charm']
 
 test('JOS-251 R1: the derived charm roster IS the researched roster, name for name', () => {
   assert.deepEqual(names('charm'), RESEARCH_CHARMS)
-  // Twenty-one NAMES, twenty SPELLS: the two Bravura titles are one song (see the roster above).
-  assert.equal(RESEARCH_CHARMS.length, 21, 'twenty-one raw names')
+  // Twenty-two NAMES, twenty-one SPELLS: the two Bravura titles are one song (see the roster above).
+  // (21 and 20 until the 2026-12-12 delta added Ordinance.)
+  assert.equal(RESEARCH_CHARMS.length, 22, 'twenty-two raw names')
   const spells = new Set(RESEARCH_CHARMS.map((n) => (n === "Solon's Bravura" ? "Solon's Bewitching Bravura" : n)))
-  assert.equal(spells.size, 20, 'twenty player-castable charms')
+  assert.equal(spells.size, 21, 'twenty-one player-castable charms')
 })
 
 test('JOS-251 R1b: …and its class breakdown is the research`s, re-derived from the DB', () => {
   const per = (cls: string): string[] =>
     names('charm').filter((n) => RAW.some((s) => s.name === n && new RegExp(`\\*\\s*\\[*${cls}`).test(s.classes ?? '')))
-  assert.equal(per('Enchanter').length, 6, 'Charm 11 → Dictate 60')
+  // 7 since the 2026-12-12 delta's Ordinance (Enchanter 52); the research counted 6.
+  assert.equal(per('Enchanter').length, 7, 'Charm 11 → Dictate 60')
   assert.equal(per('Druid').length, 7, 'three of these had no stem at all')
   assert.deepEqual(per('Shaman'), ['Befriend Animal', 'Charm Animals'], 'both shared with the druid list')
   assert.equal(per('Necromancer').length, 5)

@@ -154,13 +154,13 @@ Say, 'No'
 : Walnan says 'Only a few elementalists and followers outside our circle know what truly happened to Magi'kot. Even now, many are fearful to speak of his name. If you truly wish to continue, here is what you must do. Gather the Power of the Earth, warded by a fae creature. Then seek the Power of Fire, held by an elemental. Next you will need the Power of Wind, held by a twirling and prancing wanderer who has been corrupted. Finally, the Power of Water, held by a ravenous beast who is the minion of a fallen Sarnak. Bring them all to me, and I shall give you the Power of the Elements.
 
 * [[Power of Wind]]
-** Dropped by [[Gypsy Dancer]]s in Mistmoore. They are level 25 and spawn inside the castle close to the piano.
+** Dropped by [[Gypsy dancer]]s in Mistmoore. They are level 25 and spawn inside the castle close to the piano.
 
 * [[Power of Fire]]
 ** Dropped by [[Lava elemental]] inside [[Solusek's Eye]] (Sol A).
 
 * [[Power of Water]]
-** Dropped by the [[Famished Ravener]] or [[Hungered Ravener]] or [[Gorged Ravener]] within [[Kaesora]]. Often found in the hut near the library.
+** Dropped by the [[famished ravener]], [[Hungered Ravener]], [[Gorged Ravener]], or an [[enraged ravener]] within [[Kaesora]]. Often found in the hut near the library.
 
 * [[Power of Earth]]
 ** Dropped by [[A Fairy Guard]] or [[a faerie guard]] in [[Lesser Faydark]]. They spawn in the northwest corner of the zone in the Faerie Village.
@@ -195,9 +195,9 @@ Head to Najena and find [[Akksstaff]]. He is in the back caves near the widows a
 He will give you [[Words of Mastery]].
 
 ==== Magi`Kot's Fate ====
-Now go back to [[Rykas]] in Lake Rathetear and give him the three items you received from the previous quests: the [[Words of Magi'kot]], the [[Power of the Elements]], and the [[Words of Mastery]]. He will then give you the Power of the Orb.
+Now go back to [[Rykas]] in Lake Rathetear and give him the three items you received from the previous quests: the [[Words of Magi'kot]], the [[Power of the Elements]], and the [[Words of Mastery]]. He will then give you a book called Power of the Orb.
 
-: Rykas says 'I see that you have completed the quest I laid before you. That speaks well of your dedication, yet you do not realize your journey has just begun. Study this tome.
+: Rykas says, 'I see that you have completed the quest I laid before you.  That speaks well of your dedication, yet you do not realize your journey has just begun. This tool may aid your efforts and is yours to keep.   I suggest  you study this tome as well.'
 
 Rykas gives you the tome - [[Power of the Orb]].
 
@@ -223,11 +223,11 @@ You say, 'I wish to obtain the element of fire'
 
 : Jennus Lyklobar says 'The Element of Fire I can provide you, but you must prove you are able to contain its power. Bring me the Torch of the Elements now kept by a doomed lord of merchants, the burning embers from a notable member of wurmkind who can be found a short journey from here and a blazing wand, which you should be familiar with. And you must surrender the tome Rykas gave you. But I think you would be happier if you stayed with me and learned more of the beauty of the one true element, FIRE! FIRE! Hahahahahahah!
 
-* The Torch of Elements is dropped off of Neh'Ashiir within the City of Mist. He is a level 53 monster that is both a cleric and an enchanter, so be careful if you're killing him with less than a solid group.  You also may want a rogue with 201+ Lockpicking to make getting to him a lot easier. 
-* The Burning Embers come from Phurzikon, Nezekezena or Gylton in the Burning Woods. If you go to Phurzikon's spawn location (about -450, -2550 in Burning Woods) and kill everything in sight, eventually Phurzikon or his placeholders will start spawning with a cycle time of 90 seconds. The main placeholder for Phurz is Nezekezena.   She is level 48-50. Be careful when killing her, because she can gate and summon.  Phurzikon is much easier than Nez, so you don't have to worry about summoning. Gylton is the easiest of all, as both he and his placeholder Entalon are level 41 non-casters.
-* The Blazing Wand can be found off of Undertow in Kedge Keep. This level 49 seahorse looking wizard, can be found at the temple (+250, -250). He spawns every 8 hours or at least his placeholders do.
+* The [[Torch of Elements]] is dropped off of [[Neh'Ashiir]] within the City of Mist.
+* The [[Burning Embers]] come from [[Phurzikon]], [[Nezekezena]] or [[Gylton]] in the [[Burning Woods]]. If you go to Phurzikon's spawn location (about -450, -2550 in Burning Woods) and kill everything in sight, eventually Phurzikon or his placeholders will start spawning with a cycle time of 90 seconds.
+* The [[Blazing Wand]] can be found off of [[Undertow]] in [[Kedge Keep]].
 
-Take these three items and the Power of the Orb from Rykas, and give them to Jennus Lyklobar. He will give you the Element of Fire.
+Take these three items and the Power of the Orb from Rykas, and give them to Jennus Lyklobar. He will give you the [[Element of Fire]].
 
 ====Element of Earth====
 <Not Updated for EQ Legends>

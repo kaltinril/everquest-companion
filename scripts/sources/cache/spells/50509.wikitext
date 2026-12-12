@@ -8,7 +8,7 @@
 | TableLevel = {{{TableLevel|}}}
 | classes = 
 
-* [[Wizard]] - Level 39
+* [[Wizard]] - Level 38
 
 | slots = 
 

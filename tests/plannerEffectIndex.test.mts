@@ -316,7 +316,12 @@ test('THE EPIC PIN: a dropperless epic reward is out-of-era on a classic server 
   // `{{Epics Era}}` banner is the ONLY witness the planner has. While `Epics` mapped to classic it
   // rendered CLEAN with the era filter ON — a level-46 rogue epic offered as farmable loot on a
   // server whose epic chains do not exist (owner, 2026-08-05).
-  for (const key of ['ragebringer', 'spear of fate']) {
+  // Since the 2026-12-12 delta the wiki tags Ragebringer `{{Kunark Era}}`, not `{{Epics Era}}`, so the
+  // warrior's Jagged Blade of War stands in for it; Ragebringer stays out-of-era on the Kunark tag.
+  const rage = donors.find((d) => d.key === 'ragebringer')
+  assert.equal(rage?.eraTag, 'Kunark')
+  assert.equal(layeredVerdict([], rage?.eraTag), 'out-of-era', 'ragebringer')
+  for (const key of ['jagged blade of war', 'spear of fate']) {
     const row = donors.find((d) => d.key === key)
     assert.ok(row, `${key} is no longer a donor`)
     assert.equal(row.quest, true, `${key} must still read as a quest reward`)

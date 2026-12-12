@@ -54,6 +54,8 @@
     "src/preload/uiScale.ts",
     // …and `overviewLayout.ts` (the Overview's card layout), likewise.
     "src/preload/overviewLayout.ts",
+    // …and `raidNotes.ts` (the Raid Targets notepad), likewise.
+    "src/preload/raidNotes.ts",
     // …and the Dungeon Crawl 100% marks (crawlMarks.ts), likewise.
     "src/preload/crawlMarks.ts",
     // …and the Raid Targets boss notepad (raidNotes.ts), likewise.

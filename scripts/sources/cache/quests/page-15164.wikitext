@@ -79,7 +79,7 @@ These sections of the quest are the most difficult parts.  Unlike the rest of th
 :* Acquire some [[Platinum Speckled Powder]]
 ::* Forage a [[Rose of Firiona]] from [[Firiona Vie]].
 ::* Hail [[Merdan Fleetfoot]] in [[Surefall Glade]], ask him "Who is Niera?", then hand him the Rose of Firiona to receive a [[Wood Painting]].
-::* Give [[a human skeleton]] in [[Frontier Mountains]] (behind the giant fort) the Wood Painting to receive a [[Silver Chained Locket]].
+::* Give [[a human skeleton]] (-814, -899) in [[Frontier Mountains]] (next to the giant fort) the Wood Painting to receive a [[Silver Chained Locket]].
 ::* Give [[Niera Farbreeze]] in [[Surefall Glade]] the Silver Chained Locket to receive [[Platinum Speckled Powder]].
 
 :* Acquire some [[Enchanted Clay]]
@@ -206,7 +206,7 @@ The pattern says that you have to combine it with a piece of enchanted clay and 
 
 [[Platinum Speckled Powder]] can be obtained through the following sub quest:
 
-Forage a [[Rose of Firiona]] in [[Firiona Vie]] and give it to [[Merdan Fleetfoot]] in [[Surefall Glade]], a male ranger in the back of the zone, near the water. In return he will give you a [[Wood Painting]]. You may find it beneficial to bind your self in Surefall at this point to save time running back from [[Frontier Mountains]]. The Wood Painting that you get from Merdan has to be brought to the human skeleton (Level 40) lives in [[Frontier Mountains]]. It can be found at (-261, -574) behind the giant fort (along the outside of the fort's West wall).
+Forage a [[Rose of Firiona]] in [[Firiona Vie]] and give it to [[Merdan Fleetfoot]] in [[Surefall Glade]], a male ranger in the back of the zone, near the water. In return he will give you a [[Wood Painting]]. You may find it beneficial to bind your self in Surefall at this point to save time running back from [[Frontier Mountains]]. The Wood Painting that you get from Merdan has to be brought to the human skeleton (Level 40) lives in [[Frontier Mountains]]. It can be found at (-814, -899) next to the giant fort (along the outside of the fort's South wall).
 
 Invis yourself to be left alone by the wandering mobs. Look for "A Human Skeleton" on track. Give him the painting and he will crumble, and you'll have a silver chained locket in your inventory.
 

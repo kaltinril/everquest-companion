@@ -101,7 +101,10 @@ test('THE SHIPPED DATA resolves what it names for certain and refuses what it do
   const r = createTitleResolver(shipped())
   assert.equal(r.zone('Befallen'), 'Befallen')
   assert.equal(r.zone('The Plane of Hate'), 'Plane of Hate')
-  assert.equal(r.zone('Chardok'), undefined)
+  // The 2026-12-12 delta: the wiki moved `Chardok (Pre-Revamp)` to `Chardok`, so the bare name now
+  // has its own zone page, and the old title (a redirect now) is no zone page.
+  assert.equal(r.zone('Chardok'), 'Chardok')
+  assert.equal(r.zone('Chardok (Pre-Revamp)'), undefined)
   assert.equal(r.npc('a bandit', 'The Eastern Plains of Karana'), 'A bandit (Eastern Karana)')
   assert.equal(r.npc('a bandit', 'Befallen'), undefined)
   assert.equal(r.npc('Lord Nagafen', "Nagafen's Lair"), 'Lord Nagafen')

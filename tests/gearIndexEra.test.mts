@@ -129,7 +129,8 @@ test('layer 3 is counted in the build census, and only its two definitive edges 
     assert.notEqual(eraChip(row)?.unknown, true, `${row.name} derived an edge and still reads era?`)
   }
   // 1,409 measured 2026-12-09 (over 1,500 before): the 575 Kunark mobs in era since the launch (plannerEraCorpus.test.mts)
-  assertCorpusFloor(definitive, 1409, 'definitive edges that reached the rows')
+  // 1,267 since the 2026-12-12 delta: 111 more Kunark mobs filed in era (plannerEraCorpus.test.mts)
+  assertCorpusFloor(definitive, 1267, 'definitive edges that reached the rows')
 
   // AND THE IN-ERA DIRECTION IS REAL AND SMALL: 40 rows are shown BECAUSE a page the wiki files as
   // classic content vouches for them. Each one carries no chip at all, which is what in-era means.

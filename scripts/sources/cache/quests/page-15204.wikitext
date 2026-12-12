@@ -1,5 +1,5 @@
 {{Kunark Era}}
-[[File:npc_lord_gikzic.png|thumb|200px|Lord Gikzic]]
+[[File:lord_gikzic.png|thumb|200px|Lord Gikzic]]
 <div style="float:right; padding:15pt">__TOC__</div>
 {| class="questTopTable"
 ! ''' Start Zone: '''

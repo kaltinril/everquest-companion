@@ -104,8 +104,9 @@ test('bold steps are steps: the Wizard epic (every step bold) and The Lost Map (
 
 test('every class epic: its checklist section, the group headings and the rows it shows', () => {
   // [page id, checklist section titles, headings in them, rows]; measured 2026-12-08 on the committed cache (Cleric 23 and
-  // Ranger 66 rows since the 2026-12-10 delta: the wiki edited both checklists; Druid 55 since the second
-  // 2026-12-10 delta: the wiki commented out the Venril Sathir and Dolgin Codslayer rows, 5 of them)
+  // Ranger 66 rows since the 2026-12-10 delta: the wiki edited both checklists, 65 since the 2026-12-12 delta dropped
+  // "Purchase a Multi-quested one"; Druid 55 since the second 2026-12-10 delta: the wiki commented out the Venril
+  // Sathir and Dolgin Codslayer rows, 5 of them)
   const EPICS: [string, number, string, number, number][] = [
     ['Bard', 15165, 'Checklist', 8, 31],
     ['Cleric', 15166, 'Checklist', 4, 23],
@@ -115,7 +116,7 @@ test('every class epic: its checklist section, the group headings and the rows i
     ['Monk', 15741, 'Short Walkthrough/Checklist', 9, 26],
     ['Necromancer', 15171, 'Checklist', 6, 30],
     ['Paladin', 15195, 'Checklist', 6, 13],
-    ['Ranger', 15200, 'Highlights/Making the Hardened Mixture/Making the Runecrested Bowl/Making Swiftwind/Making Refined Mithril Blade/Making Earthcaller', 4, 66],
+    ['Ranger', 15200, 'Highlights/Making the Hardened Mixture/Making the Runecrested Bowl/Making Swiftwind/Making Refined Mithril Blade/Making Earthcaller', 4, 65],
     ['Rogue', 15202, 'High-level Checklist', 7, 25],
     ['Shadow Knight', 56658, 'Checklist', 5, 34],
     ['Shaman', 15208, 'Checklist', 0, 21],

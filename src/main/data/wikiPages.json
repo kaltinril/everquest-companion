@@ -1,4 +1,4 @@
-{"scrapedAt":"2026-12-11T10:10:09.225Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1216,"pages":[
+{"scrapedAt":"2026-12-12T11:02:06.420Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1219,"pages":[
 {"title":"A drolvarg protector","categories":[]},
 {"title":"A froglok tuk warrior (Swamp of No Hope)","categories":[]},
 {"title":"A nisch mas mender","categories":[]},
@@ -134,8 +134,8 @@
 {"title":"Character Classes","categories":["Character"]},
 {"title":"Character Options","categories":[]},
 {"title":"Character Races","categories":["Character"]},
+{"title":"Chardok","categories":["Zones","Loc Mapped"]},
 {"title":"Chardok (Post-Revamp)","categories":["Zones","Loc Mapped"]},
-{"title":"Chardok (Pre-Revamp)","categories":["Zones","Loc Mapped"]},
 {"title":"Chat variables","categories":[]},
 {"title":"Chetari","categories":[]},
 {"title":"Chipped Onyx","categories":[]},
@@ -449,6 +449,7 @@
 {"title":"Hasten Bootstrutter and Brother Zephyl Cycle","categories":["Rathe Mountains","Zone Guides"]},
 {"title":"Haunting Corpse Summon","categories":["Summoned Pet","Necromancer Pet"]},
 {"title":"Haze Panther Armor","categories":["Armor Sets"]},
+{"title":"Head of Guard Nash","categories":[]},
 {"title":"Heavy Dragon Armor","categories":["Armor Sets"]},
 {"title":"Heavy Dragon Armor Set","categories":["Armor Sets"]},
 {"title":"Heavy Velium Weapons","categories":["Armor Sets"]},
@@ -1041,6 +1042,8 @@
 {"title":"Split Paw Hide Armor Set","categories":["Armor Sets"]},
 {"title":"Splitpaw Lair","categories":["Zones","Loc Mapped"]},
 {"title":"Sporali","categories":[]},
+{"title":"Staff of Cancellation","categories":[]},
+{"title":"Staff of the Plaguecaller","categories":[]},
 {"title":"Stances & Invocations","categories":["Character"]},
 {"title":"Starting Faction Standings","categories":["Guides","Factions"]},
 {"title":"Statistics","categories":["Guides","Character"]},

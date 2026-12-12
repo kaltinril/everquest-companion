@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T10:10:42.479Z",
+  "generatedAt": "2026-12-12T11:07:24.179Z",
   "note": "Images shipped with the app so it never fetches art at runtime. Every file states the exact upstream URL it came from. Item icons are taken from the GitHub data pack the wiki publishes when it holds them (the same wiki files), else fetched from that URL. Regenerate with `npm run fetch:images`.",
   "sources": [
     "https://eqlwiki.com/",
@@ -7,8 +7,8 @@
     "https://wiki.project1999.com/"
   ],
   "totals": {
-    "files": 828,
-    "bytes": 2075045
+    "files": 831,
+    "bytes": 2077936
   },
   "images": [
     {
@@ -1685,6 +1685,13 @@
       "sha256": "0da2404160831b864f8e1a4209619ffb750de709724277930db09e62a5dfa280"
     },
     {
+      "file": "item-1266.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1266.png",
+      "kind": "item",
+      "bytes": 332,
+      "sha256": "93abb9e201c94b2811947d35d4b2f1abe8d35e28bd8cfebd115c321c53d4c3a2"
+    },
+    {
       "file": "item-1282.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_1282.png",
       "kind": "item",
@@ -1888,6 +1895,13 @@
       "sha256": "746789eb37d037044310a062bf762e4446839a69e5fd5ab3befb1347eed2dded"
     },
     {
+      "file": "item-2087.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2087.png",
+      "kind": "item",
+      "bytes": 1736,
+      "sha256": "20e59e4f735a2c49cb4ea7c0811aff82b3a8058c1d43d266e629e2640a33a0eb"
+    },
+    {
       "file": "item-2200.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2200.png",
       "kind": "item",
@@ -1935,6 +1949,13 @@
       "kind": "item",
       "bytes": 1005,
       "sha256": "785a470b3a6c85d5e89f7df232c874c08c70c64ca50789f4accb43c801da8363"
+    },
+    {
+      "file": "item-2868.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_2868.png",
+      "kind": "item",
+      "bytes": 823,
+      "sha256": "4319cc90d6fc83b95f442927c9c5857f4de4d6af252bd4391b0e8ccde86f8a02"
     },
     {
       "file": "item-2869.png",

@@ -541,10 +541,11 @@ test('CHEST by AC surfaces no wiki-badged out-of-era row (the JOS-298 report, as
 
   // AND THE REPORTED ROWS ARE GONE FROM IT BY NAME. Before this wave these were, in order, #1, #2,
   // #4 and #7 of the visible list; the two below them were untagged rows that stayed.
+  // Legionnaire Scale Breastplate (#4) left the list on the 2026-12-12 delta: the wiki now tags it
+  // `{{Kunark Era}}`, in era by default.
   for (const name of [
     'Breastplate of the Righteous',
     'Breastplate of the Untamed',
-    'Legionnaire Scale Breastplate',
     'Greenmist Breastplate'
   ]) {
     const row = chest.find((r) => r.name === name)

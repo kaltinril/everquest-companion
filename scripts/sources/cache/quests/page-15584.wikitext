@@ -38,10 +38,11 @@
 
 ''This quest lets you get back your newbie robe/weapon in case you lost it so that you can do the quests that require it.  Hail your Guild Master to start the quest.  Each class starts a little different, but the phrases are pretty obvious ("I do not have my _____"). Once you get to the toilmaster, the path is the same.''
 
-* [[Squire Gristle]] is for shadow knights
-* [[Master Niska]] for monks
-* [[Hierophant Zand]] for shamans
-* [[Nihilist Zeegarn]] for necros
+* [[Squire Gristle]] is for Shadow Knights
+* [[Master Niska]] for Monks
+* [[Hierophant Zand]] for Shamans
+* [[Nihilist Zeegarn]] for Necros
+* [[Crusader Zixo]] for Warriors
 
 '''As an example, here is the necromancer version:'''
 

@@ -262,8 +262,9 @@ test("the rule is the Buff set's: the Pet set keeps a short pet buff", () => {
 
 const permNames = new Set(REAL.spells.filter((s) => s.permanent === true).map((s) => s.name))
 
-test('the catalog marks the self buffs the page calls Permanent (62 rows less the NPC-only Fire Elemental Aura), and nothing timed', () => {
-  assert.equal(permNames.size, 61)
+test('the catalog marks the self buffs the page calls Permanent (65 rows less the NPC-only Fire Elemental Aura), and nothing timed', () => {
+  // 64 since the 2026-12-12 delta's new pages Blessed Armor of the Risen, Elemental Cloak and Yaulp V (61 before)
+  assert.equal(permNames.size, 64)
   for (const n of ['Yaulp', 'Rage', 'Divine Might', 'Valor of Marr', 'Instrument of Nife', 'Thistlecoat', 'Arch Shielding']) {
     assert.ok(permNames.has(n), `${n} is permanent`)
   }
