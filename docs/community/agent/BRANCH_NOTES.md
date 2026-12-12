@@ -265,6 +265,45 @@ where one exists.
     is no longer read. Crafted (`GearRow.playerCrafted`, the item page's `craftedBy`) is always kept.
     Required items resolve gear row, then mob catalog (`catalogDrops`), then the Sky test's own
     who/where (`planData.poskyItemDrops`).
+- **Melee model: the wiki's Dual Wield calculator** (owner, 2026-12-12: "fix our calculation with
+  the real facts ... based on what the wiki says"; branch `melee-wiki-model-1212`;
+  `shared/planner/meleeModel.ts`, tests `tests/meleeModel.test.mts`). Sources: eqlwiki "Skill Dual
+  Wield" page 48628 rev 171562 and "Game Mechanics" page 50577 rev 178303 (repo cache).
+  - Damage bonus = hand (0.8 1H, 1.1 2H) x max(level, DMG) x min(delay, 50)/40 x level/100, 0 below
+    level 28, unrounded; main hand and two-hander only. It enters a ratio as bonus / (2 x delay), the
+    wiki's 2 x DMG benchmark (`BENCHMARK_HIT`). `AVG_HIT_MULTIPLIER` 17 is retired. UNCONFIRMED, NOT
+    USED: the owner's log averages ~5 x DMG a punch (17,236 hits, Dec 9-11).
+  - The corpus `DMG_BONUS` ("Dmg Bon") is NOT scored: it is the item window's bonus at the viewer's
+    level (the 66 pages fit the formula at 50). Shown as text; the DMG bonus chip stays on the board
+    (text format) and no item fills it.
+  - Off hand: plain ratio x weight, weight = DW skill / 400 (x 1.32 Ambidexterity, at most 1) x
+    (1 + pDA) / (1 + pDA + pDA x pTA). Best picked class's cap (WAR/RNG/BRD/BST 210, ROG 210, MNK
+    252 at 50; per-level L x 5 (6 ROG, 7 MNK) + 5). Berserker is NOT a dual wielder (wiki list; its
+    page has no Dual Wield). Above 50 the 50 cap, labelled unconfirmed, except the owner's measured
+    level-55 Skills window (`MEASURED_AT_55`: DW 252 MNK, DA 250, TA 175 WAR/MNK).
+  - The character's LOGGED skills beat the tables: engine `skills` rows' `best` (Dual Wield, Double
+    Attack, Triple Attack), read by `useBisData.useLoggedSkills` into `TierModel.melee.skills`. A
+    weapon whose logged skill is under half the best logged weapon skill gets a warning on the card,
+    the next-best row and the hover (`weaponSkillGap`); the score is not changed (no to-hit formula
+    on the wiki). A skill the log never stated: no warning.
+  - Best in slot: a 1H/2H ratio chip's value is the main-hand ratio with the bonus; in SECONDARY
+    `tierWeights.cellRatio` (plain x weight). `ratioWeight` is the weight, `ratioCounts` stays the
+    yes/no. `damageFirst` reads the cell ratio, so the search's 2H variant weighs 2H against main +
+    weighted off hand. "I have Ambidexterity" box (`BisPrefs.ambidexterity`), turned on by the AA
+    ranks when they show the AA. TRAP fixed: the search cut PRIMARY to its top 12 BEFORE the 2H/1H
+    variant filter, so twelve better-ratio two-handers left the 1H variant no main hand
+    (`bisSheet.searchIndices` now takes the top 12 of each kind, PRIMARY and RANGE).
+  - Role model (Plan route, Gear EFF DMG/BEST without a board): the same ratio via `slotRatio`, at
+    `RoleContext.level` (default 50; the route's pool is level-free) and no logged skills. Ratio
+    weight 40 NOT re-tuned: a main-hand weapon's term rose ~0.25-0.34 x 40 at 50, an off-hand's halved.
+  - Engine `skills` rows carry `best` (largest level ever stated; owner: "keep the largest and never
+    re-read"). `value` is unchanged (newest). Old saved state reads best 0 and is published as
+    max(value, firstValue); archives merge it (`mergeSkills.withBest`). No epoch raise; the fold
+    stamp's one live-log read after any engine update applies as always.
+  - Owner's board (WAR/MNK/SHM 55, +10, his stored lanes: 1H S, 2H A): no pick changes (Wu's Fist
+    both hands; off hand 1.45 -> 0.86 counted). With both ratios in S, Bo Staff of Trorsmang (84/35,
+    3.04 with bonus) beats the Wu pair (1.76 + 0.86 = 2.62).
+
 ## Alt. Advancement tab (owner, 2026-11-25; requirements/alt-advancement.md)
 
 - View `aa`, Stats/Data row after Skills. `features/aa/AaView.tsx`, `AaRows.tsx`, `useAaRanks.ts`;

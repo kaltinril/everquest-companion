@@ -12,9 +12,11 @@ import { Box, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
-import { isRatioChip, type TierSetup } from '@shared/planner/tierChips'
-import { itemBudget, ratioCounts, type TierModel } from '@shared/planner/tierWeights'
-import { budgetText, compareHints, compareRows, hasteNote, sourceText, type CompareRow, type Tone } from './bisText'
+import type { TierSetup } from '@shared/planner/tierChips'
+import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/planner/tierWeights'
+import { equipSlotOf, isAnyCell } from '@shared/planner/types'
+import { weaponSkillGap } from '@shared/planner/meleeModel'
+import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, sourceText, weaponSkillText, type CompareRow, type Tone } from './bisText'
 
 /** What the dump says is worn in a cell: the name and tier as worn, and the item data's row when it knows it. */
 export interface WornCell {
@@ -57,17 +59,35 @@ function compareModel({ cell, worn, model, setup, classes, hasteRoom, level }: B
   const wornRow = worn?.row
   const wornScore = wornRow === undefined ? undefined : cellScore(wornRow, cell.cell, cell.otherHaste, { model, setup, classes, hasteRoom })
   const same = pick !== undefined && wornRow?.key === pick.row.key
-  const rows = compareRows(
-    pick === undefined ? {} : model.valuesOf(pick.row),
-    wornRow === undefined ? {} : model.valuesOf(wornRow),
-    setup,
-    { ratioShown: (chip) => !isRatioChip(chip) || ratioCounts(chip, cell.cell, classes), best: pick?.row, worn: wornRow }
-  )
+  // Ratios as they count in THIS cell (`cellValues`: the main hand's with its damage bonus, the off hand's weighted); left out where they do not swing.
+  const ctx = { model, slot: cell.cell, classes }
+  const rows = compareRows(pick === undefined ? {} : cellValues(pick.row, ctx), wornRow === undefined ? {} : cellValues(wornRow, ctx), setup, {
+    ratioShown: () => true,
+    best: pick?.row,
+    worn: wornRow
+  })
   const notes = [
+    untrainedNote(cell, model),
     pick === undefined ? undefined : hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste),
     wornRow === undefined || wornScore === undefined || same ? undefined : hasteNote(wornRow.stats.HASTE, wornScore.hasteCounted, cell.otherHaste)
   ].filter((n): n is string => n !== undefined)
-  return { wornScore, same, rows, hints: compareHints(rows, model.conv, level), notes, budget: pick === undefined ? undefined : budgetText(itemBudget(pick.row, model)) }
+  const hints = [...compareHints(rows, model.conv, level), ...ratioHint(rows, cell.cell, model)]
+  return { wornScore, same, rows, hints, notes, budget: pick === undefined ? undefined : budgetText(itemBudget(pick.row, model)) }
+}
+
+/** The untrained-weapon warning for the hovered item where it swings (never an Any cell; `meleeModel.weaponSkillGap`). */
+function untrainedNote(cell: BisCell, model: TierModel): string | undefined {
+  if (cell.pick === undefined || isAnyCell(cell.cell)) return undefined
+  const gap = weaponSkillGap(cell.pick.row.skill, model.melee.skills)
+  return gap === undefined ? undefined : weaponSkillText(gap)
+}
+
+/** Under the table when a hand's ratio is compared: why it is worth what it is in this hand (eqlwiki's Dual Wield model). */
+function ratioHint(rows: readonly CompareRow[], cell: BisCell['cell'], model: TierModel): string[] {
+  if (!rows.some((r) => r.chip === 'RATIO_1H' || r.chip === 'RATIO_2H')) return []
+  const hand = equipSlotOf(cell)
+  if (hand === 'SECONDARY') return [offHandText(modelOffHand(model))]
+  return hand === 'PRIMARY' ? [mainHandText(model.melee.level)] : []
 }
 
 /** Which tier the numbers are at, and the tier the worn copy really is when that differs. */

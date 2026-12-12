@@ -404,7 +404,7 @@ export function derivedOpts(filters: Pick<GearFilters, 'ignoreHaste' | 'classes'
  * by the worn-haste rule, and the Ignore haste chip drops it), else the old balanced score.
  */
 function bestValue(row: GearRow, opts: GearDerivedOpts): number | undefined {
-  if (opts.tier === undefined) return gearBisValue(row.stats, opts)
+  if (opts.tier === undefined) return gearBisValue(row.stats, opts, row.skill)
   const ownedHaste = opts.ignoreHaste === true ? Number.POSITIVE_INFINITY : opts.ownedHaste
   const v = tierScore(row, { model: opts.tier.model, setup: opts.tier.setup, classes: opts.classes, ownedHaste })
   return v === 0 ? undefined : v
@@ -639,7 +639,7 @@ export function sortValue(row: GearRow, key: GearSortKey, opts: GearDerivedOpts 
   if (key === 'name' || isDropSortKey(key) || isListSortKey(key)) return undefined
   if (key === 'RATIO') return gearRatio(row.stats)
   if (key === 'EFF_HP') return gearEffectiveHp(row.stats)
-  if (key === 'EFF_DMG') return gearEffectiveDamage(row.stats, opts)
+  if (key === 'EFF_DMG') return gearEffectiveDamage(row.stats, opts, row.skill)
   if (key === 'BIS') return bestValue(row, opts)
   if (key === 'SKILL_MOD') return skillModPercent(row.skillMods)
   return row.stats[key]

@@ -61,6 +61,12 @@ export interface BisPrefs {
    * obtainable while leveling the first time"*). A store written before it reads the default.
    */
   obtainableMargin: number
+  /**
+   * "I have Ambidexterity" (2026-12-12): the AA raises the dual wield chance by 32% (eqlwiki Alternate
+   * Advancement; `meleeModel.AMBIDEXTERITY_FACTOR`), so an off-hand weapon counts more. Off by default;
+   * the Alt. Advancement tab's ranks turn it on by themselves when they show the AA (`useAmbidexterity`).
+   */
+  ambidexterity: boolean
 }
 
 /** Legends' published attribute cap (agent/MEASURED.md, "BiS sheet research"; eqlwiki's Statistics page). */
@@ -70,7 +76,7 @@ export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
  * The board as a new player gets it. The level is the cap, 55 (Rulers of Kunark; Kunark plan item 6).
  */
 export function defaultBisPrefs(): BisPrefs {
-  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN }
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -136,7 +142,8 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
     statCap: typeof raw.statCap === 'number' && Number.isFinite(raw.statCap) && raw.statCap > 0 ? Math.round(raw.statCap) : LEGENDS_STAT_CAP,
     spellHaste: typeof raw.spellHaste === 'number' ? clampSpellHaste(raw.spellHaste) : 0,
     obtainable: raw.obtainable === true,
-    obtainableMargin: clampObtainableMargin(raw.obtainableMargin)
+    obtainableMargin: clampObtainableMargin(raw.obtainableMargin),
+    ambidexterity: raw.ambidexterity === true
   }
 }
 

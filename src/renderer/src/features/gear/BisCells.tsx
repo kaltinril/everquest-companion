@@ -23,7 +23,9 @@ import { actionSentence, ownedNote } from '@shared/owned'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
 import BisCompare, { type WornCell } from './BisCompare'
-import { arrowText, cellLabel, hasteNote, termText } from './bisText'
+import { arrowText, cellLabel, hasteNote, termText, weaponSkillText } from './bisText'
+import { weaponSkillGap } from '@shared/planner/meleeModel'
+import { isAnyCell } from '@shared/planner/types'
 
 export type { WornCell } from './BisCompare'
 
@@ -55,6 +57,13 @@ export interface BisCellsProps {
 }
 
 const KIND_LABEL = { '1h': 'one-hander', '2h': 'two-hander', ranged: 'ranged' } as const
+
+/** The untrained-weapon warning for a row in a cell where it swings (never an Any cell); undefined when none. */
+function skillWarning(row: GearRow, cell: PlanSlotId, model: TierModel): string | undefined {
+  if (isAnyCell(cell)) return undefined
+  const gap = weaponSkillGap(row.skill, model.melee.skills)
+  return gap === undefined ? undefined : weaponSkillText(gap)
+}
 
 /** Is this row what the dump says is worn in the cell? By key when the data knows the worn item, else by name. */
 function isWorn(row: GearRow, worn: WornCell | undefined): boolean {
@@ -164,6 +173,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
       {cell.runnersUp.length === 0 && <Typography variant="caption" sx={{ color: 'text.secondary' }}>None.</Typography>}
       {cell.runnersUp.map((r) => {
         const on = isWorn(r.row, worn)
+        const warn = skillWarning(r.row, cell.cell, props.model)
         return (
           <Tooltip
             key={r.row.key}
@@ -186,6 +196,9 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
               {r.row.name}
               {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>worn</Box>}
             </Typography>
+            {warn !== undefined && (
+              <Typography variant="caption" title={warn} sx={{ color: 'warning.main' }} data-testid="bis-skill-warning">untrained</Typography>
+            )}
             {r.damageFirst !== undefined && <Typography variant="caption" sx={{ color: 'info.main', fontVariantNumeric: 'tabular-nums' }}>{`ratio ${r.damageFirst.toFixed(2)}`}</Typography>}
             <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>{r.score.toFixed(1)}</Typography>
             <WishButton row={r.row} wishes={props.wishes} />
@@ -208,9 +221,15 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
     )
   }
   const note = hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste)
+  const untrained = skillWarning(pick.row, cell.cell, props.model)
   return (
     <>
       <ItemLine row={pick.row} props={props} />
+      {untrained !== undefined && (
+        <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="bis-skill-warning">
+          {untrained}
+        </Typography>
+      )}
       <Tags cell={cell} owned={props.owned} collected={props.collected} worn={pickWorn} obtainNote={props.obtainNote} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{pick.reasons.map((t) => termText(pick.row, t)).join('  ·  ')}</Typography>
       {note !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{note}</Typography>}

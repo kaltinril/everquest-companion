@@ -14,6 +14,8 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { candidatePool, roleValue, type PlanCorpora } from '../src/shared/planner/progressionPlan'
 import type { GearOwnership, GearOwnershipMap, OwnedFact } from '../src/renderer/src/features/gear/gearOwnership'
 import { ownedKeysOf, ownedSide, ownedUpgrades } from '../src/renderer/src/features/plan/planOwned'
+import { offHandWeight } from '../src/shared/planner/meleeModel'
+import { gearEffectiveRatio } from '../src/shared/planner/gearScale'
 
 function row(over: Partial<GearRow> & Pick<GearRow, 'key' | 'name'>): GearRow {
   return { searchKey: over.name.toLowerCase(), slots: ['CHEST'], classes: [], races: ['ALL'], flags: [], quest: false, playerCrafted: false, stats: {}, effects: [], ...over }
@@ -40,9 +42,15 @@ test('a 1H ratio counts in SECONDARY only for a dual-wield class (or no class pi
   const main = (classes: readonly ('CLR' | 'ROG' | 'WAR' | 'BRD' | 'WIZ')[]): number => roleValue(DAGGER, 'dps', { slot: 'PRIMARY', classes, skill: '1H Piercing' })
   assert.equal(offhand(['CLR']), roleValue(DAGGER, 'dps', { slot: 'CHEST', classes: ['CLR'] }))
   assert.equal(offhand(['CLR', 'WIZ']), roleValue(DAGGER, 'dps', { slot: 'CHEST', classes: ['CLR', 'WIZ'] }))
-  for (const cls of ['ROG', 'WAR', 'BRD'] as const) assert.equal(offhand([cls]), main([cls]), cls)
-  assert.equal(offhand(['CLR', 'ROG']), main(['CLR', 'ROG']))
-  assert.equal(offhand([]), main([]))
+  // 2026-12-12, the wiki's model: the off hand counts the plain ratio times its weight (dual wield
+  // chance x its round factor, `meleeModel.offHandWeight`), the main hand adds the damage bonus.
+  const mainRatio = gearEffectiveRatio(DAGGER, '1h') ?? 0
+  for (const classes of [['ROG'], ['WAR'], ['BRD'], ['CLR', 'ROG'], []] as const) {
+    const weight = offHandWeight(classes, 50).weight
+    assert.ok(weight > 0.5 && weight < 0.6, `${classes.join('/')}: ${String(weight)}`)
+    // Both are weapon rows (the same damped garnish), so they differ by the ratio term alone.
+    assert.ok(Math.abs(main(classes) - offhand(classes) - (mainRatio - weight * (6 / 20)) * 40) < 0.002, classes.join('/'))
+  }
 })
 
 test('a 2H ratio never counts in SECONDARY; a bow`s counts in RANGE and not in the hands', () => {
@@ -55,9 +63,12 @@ test('a 2H ratio never counts in SECONDARY; a bow`s counts in RANGE and not in t
   assert.equal(roleValue(BOW, 'dps', { slot: 'PRIMARY', classes: ['RNG'], skill: 'Archery' }), roleValue(BOW, 'dps', { slot: 'CHEST', classes: ['RNG'] }))
 })
 
-test('a row with no skill keeps the old reading: its ratio counts in every weapon slot', () => {
+test('a row with no skill keeps the old reading: its plain ratio counts in every weapon slot, the off hand by dual wield', () => {
   const free = roleValue(DAGGER, 'dps', { classes: ['CLR'] })
-  for (const slot of ['PRIMARY', 'SECONDARY', 'RANGE'] as const) assert.equal(roleValue(DAGGER, 'dps', { slot, classes: ['CLR'] }), free, slot)
+  for (const slot of ['PRIMARY', 'RANGE'] as const) assert.equal(roleValue(DAGGER, 'dps', { slot, classes: ['CLR'] }), free, slot)
+  // No known hand, so no damage bonus; in the off hand it swings only for a dual wielder, at the off hand's weight (2026-12-12).
+  assert.equal(roleValue(DAGGER, 'dps', { slot: 'SECONDARY', classes: ['CLR'] }), roleValue(DAGGER, 'dps', { slot: 'CHEST', classes: ['CLR'] }))
+  assert.ok(roleValue(DAGGER, 'dps', { slot: 'SECONDARY', classes: ['ROG'] }) < roleValue(DAGGER, 'dps', { slot: 'PRIMARY', classes: ['ROG'] }))
 })
 
 test('the equip advisory does not put a banked melee dagger in a cleric`s Range or off hand on its ratio', () => {
