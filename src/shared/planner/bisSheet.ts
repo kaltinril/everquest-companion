@@ -30,7 +30,7 @@ import { gearHandedness } from './roleWeights'
 import { HARD_STAT_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
 import { unusableReasons } from './usability'
 import { CHIP_KEYS, RATIO_CHIPS, activeChips, isRatioChip, tierWeight, type TierChip, type TierSetup } from './tierChips'
-import { chipUnit, ratioCounts, round3, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
+import { cellRatio, chipUnit, round3, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
 import { PLAN_SLOTS, equipSlotOf, isAnyCell, type PlanSlotId } from './types'
 
 export interface BisOptions {
@@ -195,13 +195,19 @@ export function cellScore(row: GearRow, cell: PlanSlotId, otherHaste: number, op
  */
 export const DAMAGE_FIRST = 1_000_000
 
-/** The ratio an item is ranked by first in this cell (two places), or 0 when no S ratio chip counts there. */
+/**
+ * The ratio an item is ranked by first in this cell (two places), or 0 when no S ratio chip counts there.
+ * It is the ratio AS IT COUNTS IN THE CELL (`tierWeights.cellRatio`, the wiki's model, 2026-12-12): the
+ * main hand's and a two-hander's with their damage bonus, an off-hand one-hander's plain ratio times the
+ * off hand's weight. So the search's two-hander variant weighs the 2H's ratio against the main hand's
+ * plus the weighted off hand's, and the assignment tries both one-handers in either hand (`bisSearch.ts`).
+ */
 export function damageFirst(row: GearRow, cell: PlanSlotId, opts: Pick<BisOptions, 'setup' | 'model' | 'classes'>): number {
-  const values = opts.model.valuesOf(row)
   let best = 0
   for (const chip of RATIO_CHIPS) {
-    const v = values[chip]
-    if (opts.setup.board[chip] === 'S' && v !== undefined && v > best && ratioCounts(chip, cell, opts.classes)) best = v
+    if (opts.setup.board[chip] !== 'S') continue
+    const v = cellRatio(row, chip, { model: opts.model, slot: cell, classes: opts.classes })?.value
+    if (v !== undefined && v > best) best = v
   }
   return Math.round(best * 100) / 100
 }
@@ -429,9 +435,33 @@ export function alignPairsToWorn(sheet: BisSheet, wornKey: (cell: PlanSlotId) =>
  * per cell (AMMO offered `arrow` for a bow), the arrow's index read back onto AMMO's list when the bow
  * variant won, then the caps pass when a cap is set.
  */
+/**
+ * The indices into a cell's list the exact search tries: its top `SEARCH_WIDTH`, and in PRIMARY the top
+ * `SEARCH_WIDTH` of EACH kind (one-handed or not, two-handed), in RANGE of bows and of the rest. The
+ * search's variants filter PRIMARY to one kind and RANGE to the other, so a cut taken before that
+ * filter could leave a variant nothing: on a board with both ratios in S, twelve two-handers above the
+ * best one-hander's ratio left the one-hander variant no main hand, and a two-hander won PRIMARY
+ * against a pair that out-scored it (found 2026-12-12 replaying the owner's board).
+ */
+function searchIndices(cell: PlanSlotId, list: readonly Scored[]): number[] {
+  const split = cell === 'PRIMARY' ? (s: Scored) => s.twoHand : cell === 'RANGE' ? (s: Scored) => s.bow === true : undefined
+  if (split === undefined) return list.slice(0, SEARCH_WIDTH).map((_, i) => i)
+  const kinds = [0, 0]
+  const out: number[] = []
+  list.forEach((s, i) => {
+    const k = split(s) ? 1 : 0
+    if (kinds[k] < SEARCH_WIDTH) {
+      kinds[k]++
+      out.push(i)
+    }
+  })
+  return out
+}
+
 function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, opts: BisOptions): { choice: number[]; total: number } {
+  const pools = order.map((cell, i) => searchIndices(cell, lists[i]))
   const cells: SearchCell[] = order.map((cell, i) => ({
-    candidates: lists[i].slice(0, SEARCH_WIDTH),
+    candidates: pools[i].map((j) => lists[i][j]),
     isPrimary: cell === 'PRIMARY',
     isSecondary: cell === 'SECONDARY',
     isRange: cell === 'RANGE',
@@ -439,7 +469,7 @@ function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][],
   }))
   const exact = searchLoadout(cells, { perPercent: hastePerPercent(opts) })
   const ammo = order.indexOf('AMMO')
-  const start = exact.choice.map((idx, i) => (exact.bow && i === ammo && idx >= 0 && arrow !== undefined ? lists[i].indexOf(arrow) : idx))
+  const start = exact.choice.map((idx, i) => (exact.bow && i === ammo && idx >= 0 && arrow !== undefined ? lists[i].indexOf(arrow) : idx >= 0 ? pools[i][idx] : idx))
   const total = exact.total + withArrow(start, lists, arrow, [order.indexOf('RANGE'), ammo])
   const rules = capRules(opts)
   return rules === undefined ? { choice: start, total } : solveWithCaps(lists, start, rules, arrow)

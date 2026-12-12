@@ -20,7 +20,7 @@ import {
   type TierSetup,
   type TierStep
 } from '@shared/planner/tierChips'
-import { chipUnit, type TierModel } from '@shared/planner/tierWeights'
+import { chipUnit, modelOffHand, type TierModel } from '@shared/planner/tierWeights'
 import { LANE_COLOUR, LANE_INK, LANE_TRAY, chipFamily, chipHint, unitText } from './bisText'
 
 export interface TierBoardProps {
@@ -123,7 +123,7 @@ function Lane({ tier, props, onOpen }: { tier: Tier; props: TierBoardProps; onOp
 
 function ChipMenu({ chip, anchor, props, onClose }: { chip: TierChip; anchor: HTMLElement; props: TierBoardProps; onClose: () => void }): JSX.Element {
   const [cap, setCap] = useState(props.setup.caps[chip] === undefined ? '' : String(props.setup.caps[chip]))
-  const hint = chipHint(chip, props.model.conv, props.level)
+  const hint = chipHint(chip, props.model.conv, props.level, modelOffHand(props.model))
   const applyCap = (): void => {
     const n = Number(cap)
     props.onCap(chip, cap.trim() === '' || !Number.isFinite(n) ? undefined : n)

@@ -26,6 +26,10 @@ import { reincarnations } from '@shared/reincarnationClimbs'
 import type { CharacterSnap, LevelingSnap } from '@shared/types'
 import { sourceItemKey, sourcesFor } from '../../lib/itemSources'
 import { useModule } from '../../lib/useModule'
+import { aaRankOf } from '@shared/aaRanks'
+import type { LoggedSkills } from '@shared/planner/meleeModel'
+import { SKILLS_MODULE, loggedSkillsOf, type SkillsSnap } from '@shared/skills'
+import { useAaRanks } from '../aa/useAaRanks'
 import { poskyItemDrops, questSourcesOf, zoneProfiles } from '../plan/planData'
 import { activeSetup, clampLevel, readBisPrefs, writeBisPrefs, type BisPrefs } from './bisPrefs'
 import { useEraHidden } from './gearData'
@@ -44,13 +48,40 @@ export function useBisPrefs(): [BisPrefs, (next: BisPrefs) => void] {
  * The model for the classes and level: units and budgets measured over the IN-ERA rows whatever the
  * tab's era toggle says, so the meaning of "S" does not move when the player shows old items.
  */
-export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAbbr[], level: number): TierModel {
+export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAbbr[], level: number, melee: { ambidexterity?: boolean; skills?: LoggedSkills } = {}): TierModel {
   const { eraHidden } = useEraHidden()
   const key = classes.join(' ')
+  const { ambidexterity = false, skills } = melee
   return useMemo(
-    () => buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, (r) => !eraHidden(r as GearRow)),
-    [rows, eraHidden, key, level]
+    () => buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, { admit: (r) => !eraHidden(r as GearRow), ambidexterity, skills }),
+    [rows, eraHidden, key, level, ambidexterity, skills]
   )
+}
+
+/**
+ * THE CHARACTER'S LOGGED SKILLS (owner, 2026-12-12: use the player's real skills, the largest the log
+ * ever stated, never re-read for it): the engine `skills` module's `best` per skill, for the melee
+ * model's Dual Wield, Double Attack, Triple Attack and the weapon-skill warning. Undefined before the
+ * module is served; a skill the log never raised is simply absent.
+ */
+export function useLoggedSkills(): LoggedSkills | undefined {
+  const snap = useModule<SkillsSnap>(SKILLS_MODULE)
+  return useMemo(() => (snap === null ? undefined : loggedSkillsOf(snap.rows)), [snap])
+}
+
+/** The AA's name in the wiki's AA table and the game's `/alt list`. */
+const AMBIDEXTERITY_AA = 'Ambidexterity'
+
+/**
+ * DOES THE CHARACTER HAVE AMBIDEXTERITY (dual wield chance x 1.32, `meleeModel.ts`)? The Alt.
+ * Advancement tab's ranks first (the log's `/alt list`, purchases, uses, or the player's own pick
+ * there); when they show no rank, the board's own "I have Ambidexterity" box. `fromAas` says the
+ * ranks decided it, so the box can say so instead of asking.
+ */
+export function useAmbidexterity(pref: boolean): { on: boolean; fromAas: boolean } {
+  const { ranked } = useAaRanks()
+  const fromAas = aaRankOf(ranked, AMBIDEXTERITY_AA) > 0
+  return { on: fromAas || pref, fromAas }
 }
 
 /** The Obtainable filter's gate (undefined while it is off), the card's note, and the reach in use. */
@@ -146,7 +177,9 @@ export interface TierScoring {
  */
 export function useTierScoring(rows: readonly GearRow[], classes: readonly ClassAbbr[]): TierScoring {
   const [prefs] = useState<BisPrefs>(readBisPrefs)
-  const model = useTierModel(rows, classes, prefs.level)
+  const ambidexterity = useAmbidexterity(prefs.ambidexterity).on
+  const skills = useLoggedSkills()
+  const model = useTierModel(rows, classes, prefs.level, { ambidexterity, skills })
   const key = classes.join(' ')
   return useMemo(() => ({ model, setup: activeSetup(prefs, key === '' ? [] : (key.split(' ') as ClassAbbr[])) }), [model, prefs, key])
 }

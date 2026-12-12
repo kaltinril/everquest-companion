@@ -13,7 +13,8 @@
 import type { ClassAbbr } from '../classCombo'
 import { GEAR_STAT_KEYS, type GearRow, type GearStatKey, type GearStats } from './gear'
 import type { EquipSlot } from './types'
-import { gearEffectiveHp, gearEffectiveRatio } from './gearScale'
+import { gearEffectiveHp, gearEffectiveRatio, gearRatio } from './gearScale'
+import { MELEE_REFERENCE_LEVEL, offHandWeight } from './meleeModel'
 // The skill vocabulary is NOT restated here — `weaponType.ts` measured it and folded it, and one
 // fold is what keeps the Gear tab's weapon filter and this policy answering the same question.
 import { WEAPON_CATEGORY_MEMBERS, weaponTypeOf } from './weaponType'
@@ -197,7 +198,7 @@ interface RoleWeights {
   manaStat: number
   /** coefficient on `gearEffectiveHp` (HP + STA); why HP/STA are not in `stats` is below */
   ehp: number
-  /** coefficient on `gearEffectiveRatio` (weapons only — a non-weapon contributes nothing) */
+  /** coefficient on the ratio in the slot (`slotRatio`: weapons only — a non-weapon contributes nothing) */
   ratio: number
   /** what everything that is NOT damage counts for ON A WEAPON ROW (a row stating DMG and DELAY).
    *  A damage focus's weapon is a damage instrument, so its attribute garnish is damped — the
@@ -221,11 +222,17 @@ const SAVE_KEYS: readonly GearStatKey[] = GEAR_STAT_KEYS.filter((k) => k.startsW
  * Change a number here and every surface moves together; there is no second table.
  *
  * WHAT EACH ROW MEANS IN THE GAME, so a number can be argued with rather than guessed at:
- *   * `ratio` (weapons only) — effective DMG over DELAY, the foundation of melee damage; nothing
- *     on a glove competes with it, hence 40 on the melee focuses (20 until 2026-09-04, tuned when
- *     the flat bonus rode beside it at ×3; raised with the bonus fold and again with the
- *     weapon-garnish damp, so a real blade still outranks a breastplate in a damage focus —
- *     see the DMG_BONUS and DEX rows and `weaponGarnish`).
+ *   * `ratio` (weapons only) — DMG over DELAY as it counts IN THE SLOT (`slotRatio`, the wiki's
+ *     model, 2026-12-12): in the main hand and as a two-hander with the wiki's damage bonus over
+ *     2 x delay, in the off hand the plain ratio times the off hand's weight (about half at level
+ *     50: dual wield 210/400 for a warrior, 252/400 for a monk). The foundation of melee damage;
+ *     nothing on a glove competes with it, hence 40 on the melee focuses (20 until 2026-09-04,
+ *     tuned when the flat bonus rode beside it at ×3; raised with the bonus fold and again with the
+ *     weapon-garnish damp, so a real blade still outranks a breastplate in a damage focus — see
+ *     the DMG_BONUS and DEX rows and `weaponGarnish`). NOT RE-TUNED FOR THE WIKI MODEL: at level 50
+ *     every main-hand one-hander's ratio now reads about 0.25 higher (a two-hander's about 0.34,
+ *     the bonus over 2 x delay is flat in delay up to 50), so a main-hand weapon's term grew by
+ *     about that x 40, and an off-hand one's halved. No measurement says the 40 should move.
  *   * HASTE — a straight multiplier on swings, and WORN HASTE DOES NOT STACK, so `roleValue`
  *     credits it only above what the player already owns (the 2026-08-22 ruling, below) — and on
  *     a WEAPON row it prices at NOTHING (fork ruling 2026-09-05, the Fangol case, argued at the
@@ -234,10 +241,13 @@ const SAVE_KEYS: readonly GearStatKey[] = GEAR_STAT_KEYS.filter((k) => k.startsW
  *     weapon is ~11 points, and the flat 4 this table carried priced one haste belt at SIX
  *     weapons — the whole-corpus audit (2026-09-05) had haste gear as the top of every glass-
  *     cannon list, above every actual weapon.
- *   * DMG_BONUS — a flat add per hit, applied AFTER the multiplied roll. It rides through the
- *     ratio (`gearEffectiveRatio`, at its measured 1/17th-of-a-DMG-point worth) and appears in NO
- *     `stats` row (fork decision, kaltinril 2026-09-04): weighted flat at 3 it outranked eight
- *     points of multiplied DMG, and the route sent a level-50 to Unrest for a downgrade.
+ *   * DMG_BONUS — a flat add per main-hand hit, applied AFTER the multiplied roll. It rides through
+ *     the ratio and appears in NO `stats` row (fork decision, kaltinril 2026-09-04: weighted flat at
+ *     3 it outranked eight points of multiplied DMG, and the route sent a level-50 to Unrest for a
+ *     downgrade). SINCE 2026-12-12 it is the wiki's bonus for EVERY weapon of a hand, computed from
+ *     level, DMG, delay and hand at the wiki's 2 x DMG benchmark (`gearEffectiveRatio`,
+ *     `meleeModel.ts`); the page's own "Dmg Bon" (the item window's bonus for the viewer's level)
+ *     is not read, and the old 1/17th-of-a-DMG-point worth (`AVG_HIT_MULTIPLIER`) is retired.
  *   * ATTACK — the number the hit and damage rolls actually read; STR feeds it by proxy, so ATTACK
  *     outweighs STR per point.
  *   * DEX — proc rate, and the accuracy stat for archery and throwing. It does NOT raise melee hit
@@ -554,6 +564,11 @@ export interface RoleContext {
   skillMods?: readonly SkillMod[]
   /** the row's weapon skill (`GearRow.skill`): with `slot`, says whether the ratio swings there (`slotRatio`); absent keeps the slot-only reading */
   skill?: string
+  /** the level the damage bonus and the dual wield cap read (`meleeModel.ts`); absent is `MELEE_REFERENCE_LEVEL` 50. The
+   *  plan route's pool is scored once for every bracket, so it reads the default */
+  level?: number
+  /** the character has the Ambidexterity AA (dual wield chance x 1.32); absent is no */
+  ambidexterity?: boolean
 }
 
 /**
@@ -588,13 +603,23 @@ const WEAPON_SLOTS: ReadonlySet<EquipSlot> = new Set<EquipSlot>(['PRIMARY', 'SEC
  * hands only, a one-hander in SECONDARY only for a dual-wield class (or no class picked), a two-hander
  * never there. Chill Dagger states RANGE and SECONDARY, and was advised into a cleric's Range on its
  * melee ratio. A row whose skill names no weapon kind keeps the slot-only reading.
+ *
+ * HOW MUCH, BY THE WIKI'S MODEL (2026-12-12, `meleeModel.ts`): in SECONDARY the plain DMG/delay times
+ * the off hand's weight (no damage bonus, the off hand's dual wield chance and its lost triple
+ * attacks), and nothing when no picked class dual wields; anywhere else the main-hand ratio with the
+ * wiki's damage bonus for the weapon's hand (none for a bow or a row of no known hand).
  */
-function slotRatio(stats: GearStats, at: RoleAt, classes: readonly ClassAbbr[] | undefined): number | undefined {
+function slotRatio(stats: GearStats, at: RoleAt, scorer: Pick<Scorer, 'classes' | 'level' | 'ambidexterity'>): number | undefined {
   const { slot } = at
   if (slot !== undefined && !WEAPON_SLOTS.has(slot)) return undefined
   const kind = weaponKindOf(at.skill)
-  if (kind !== null && !ratioCounts(RATIO_CHIP_OF[kind], slot, classes)) return undefined
-  return gearEffectiveRatio(stats)
+  if (kind !== null && !ratioCounts(RATIO_CHIP_OF[kind], slot, scorer.classes)) return undefined
+  if (slot === 'SECONDARY') {
+    const plain = gearRatio(stats)
+    const weight = offHandWeight(scorer.classes, scorer.level, scorer.ambidexterity).weight
+    return plain === undefined || weight === 0 ? undefined : plain * weight
+  }
+  return gearEffectiveRatio(stats, kind === '1h' || kind === '2h' ? kind : null, scorer.level)
 }
 
 /**
@@ -639,7 +664,7 @@ export type RoleAt = Pick<RoleContext, 'slot' | 'ownedHaste' | 'skillMods' | 'sk
  * plan fold priced ~7k rows per pool and rebuilt the weights, the gate and the stat key list for
  * every one). The same number as `roleValue(stats, role, { ...ctx, ...at })`.
  */
-export function roleValuer(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability'> = {}): (stats: GearStats, at?: RoleAt) => number {
+export function roleValuer(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability' | 'level' | 'ambidexterity'> = {}): (stats: GearStats, at?: RoleAt) => number {
   const scorer = scorerOf(role, ctx)
   return (stats, at = {}) => valueOf(stats, scorer, at)
 }
@@ -652,17 +677,20 @@ interface Scorer {
   keys: readonly GearStatKey[]
   /** the picked classes, for the off hand's dual-wield rule (`slotRatio`) */
   classes: readonly ClassAbbr[] | undefined
+  /** the level and Ambidexterity the hands are read at (`slotRatio`) */
+  level: number
+  ambidexterity: boolean
 }
 
-function scorerOf(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability'>): Scorer {
+function scorerOf(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability' | 'level' | 'ambidexterity'>): Scorer {
   const weights = focusWeights(role, ctx.survivability)
   const keys = (Object.keys(weights.stats) as GearStatKey[]).filter((key) => key !== 'HASTE')
-  return { role, weights, gate: liveGate(ctx.classes ?? []), keys, classes: ctx.classes }
+  return { role, weights, gate: liveGate(ctx.classes ?? []), keys, classes: ctx.classes, level: ctx.level ?? MELEE_REFERENCE_LEVEL, ambidexterity: ctx.ambidexterity === true }
 }
 
 function valueOf(stats: GearStats, scorer: Scorer, at: RoleAt): number {
   const { role, weights, gate, keys } = scorer
-  const ratio = slotRatio(stats, at, scorer.classes)
+  const ratio = slotRatio(stats, at, scorer)
   // HASTE PRICES AT NOTHING ON A WEAPON ROW (fork ruling, kaltinril 2026-09-05: *"i'd obviously
   // put a haste belt or cape on when i get the fangol"*). Worn haste does not stack, the same
   // percentage lives on belts, capes and gloves, so it is a property of the LOADOUT and not of the

@@ -29,7 +29,7 @@ function setup(lanes: Partial<Record<TierChip, Tier>>, over: Partial<TierSetup> 
 /** Units of 1, so points read as lane weight x value (S 64, C 1). */
 function flatModel(classes: readonly ClassAbbr[] = []): TierModel {
   const conv = conversionsFor(classes, 60)
-  return { conv, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv) }
+  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
 }
 
 function pickOf(sheet: BisSheet, cell: PlanSlotId): string | undefined {
@@ -145,7 +145,8 @@ test('damage first: with the 1H ratio in S, the best ratio wins the hands over a
   assert.equal(pickOf(s, 'PRIMARY'), "Wu's Fist")
   assert.equal(pickOf(s, 'SECONDARY'), "Wu's Fist", 'a monk dual wields it')
   const primary = s.cells.find((c) => c.cell === 'PRIMARY')
-  assert.equal(primary?.pick?.damageFirst, 0.73)
+  // 16/22 = 0.73 plus the wiki's 1H damage bonus at level 60 (0.8 x 60 x 22/40 x 0.6 = 15.84, over 2 x 22): 1.09.
+  assert.equal(primary?.pick?.damageFirst, 1.09)
   assert.ok(s.total < DAMAGE_FIRST, 'the ranking weight is not in the total')
   assert.equal(primary?.runnersUp[0]?.row.name, "Blood's Unity", 'runners-up in damage order too')
   const notS = sheet([wu, blood], setup({ ...lanes, RATIO_1H: 'A' }), { classes: ['MNK'] })
