@@ -44,7 +44,7 @@ export interface StepFacts {
   role?: QuestStep['role']
 }
 
-export type QuestOverride = Partial<Pick<QuestDetail, 'steps' | 'handIns' | 'factionGates' | 'sayLines' | 'prereqQuests' | 'giverLoc' | 'spellings'>> & {
+export type QuestOverride = Partial<Pick<QuestDetail, 'steps' | 'handIns' | 'factionGates' | 'sayLines' | 'prereqQuests' | 'giverLoc' | 'spellings' | 'options'>> & {
   /** FACT patches over the rule steps (an override with no SERIOUS difference never states `steps`) */
   stepFacts?: StepFacts[]
 }

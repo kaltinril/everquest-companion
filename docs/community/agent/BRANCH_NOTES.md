@@ -2549,8 +2549,39 @@ Laws
   last two combines undoing each other (the 2H into the two 1H and back) fold into a note on the step making the
   first form, which is the quest's last node with no invented giver turn-in; either form held completes it
   (`questSwap.ts`, `swapWith`, questState.ts `rootHeldProves`). Only Warrior Epic Quest has one (measured 2026-12-10).
-  Other quests whose last step is a combine yielding the reward are still wrapped in a giver turn-in (12 of them:
-  Trueshot Longbow, Peacekeeper Staff, Library Book ...); left as is, some have a real hand-in after.
+- A REWARD IN THE MIDDLE NEEDS THE STEPS THAT USE IT (owner 2026-12-11, "if a reward is in the middle then we need the
+  steps after"; Spirit Aid's Soulforge Hammer is a tool kept in use, the Veeshan's Peak key is followed by the disguise).
+  From the last step yielding a reward, the graph follows later steps in page order, any part, that give or need what
+  the chain holds, or kill/loot the NPC a joined hand-in went to; it ends on the last such step and adds no turn-in
+  after it (questRootStep.ts; finalRoot `late`). Optional, "Or" and generated follow-up steps never join. 11 graphs
+  changed (merge bf9cb8721). Essence Lens, Errand for Wolten, Scholar Darnath, Tome of Ages, Coldain Wristguard keep
+  their old ends; Coldain's loot-before-kill order stays because its swap override is refused on a faction line. No
+  reward-alias mechanism exists for quest rewards: a reward spelled differently from the step that yields it needs the
+  step's receives set to the reward's name (VP key override 15440).
+- AN OBTAINED ITEM THEN USED IS ONE ITEM (owner 2026-12-11: "if a single step says 'give 2 ABC to NPC' then a single step
+  [count 2]; if it says 'Give ABC to NPC 1' and later 'Give ABC to NPC 2' that's 2 steps"). An obtain line (get, forage,
+  loot, buy: needs X, yields nothing) asks only what it has beyond the later steps that need X, added up until a step gets
+  X again or the next obtain line of X, those of its own part first (`questLaterNeed`, questSameItem.ts, used by
+  `forwardNeeds`); separate hand-ins of X still add up. Ranger Epic's four foraged items read x2 before. Known limit: a
+  count a later step multiplies down a chain (Gnoll Fur's 4 x 4 x 4 patches, "Loot 64") is the graph's
+  (`multiplyNeeds`), not the step-level sum, so an obtain line of 64 over such combines would add 60 on top. A step naming an
+  item twice in `gives` is one hand-in of the summed count (`questMergedGives`: Shaman Skull's two Ton Warrior Totems,
+  which the count validator cannot keep as `count: 2`: the page states "two keys" in another sentence). 16 other graphs
+  changed (Barnacle Breastplate, Coldain Ring, Druid Epic, Gnoll Fur, Hsagra's Wrath, Ivy Etched Armor, Monk Shackle,
+  Porlos' Fury, Rogue Redemption, Sebilis and VP Key, Shaman Skull, Sparring Armor, Sword of Nobility, Warrior Pike,
+  Wooly Fungus), all read right by the page. Shaman Skull's Mendglow Clay read x3-4 from the doubled totem gives of the
+  last hand-in, not the forage line; it is x2 now (override 15147 also states Piece of Totem x3). OPEN for the owner:
+  Warrior Pike's Forging Hammer reads x5 (one per combine, page-faithful) though it is a tool kept in use.
+- A LIST OF RECIPES IS OPTIONS (owner 2026-12-11, Bard Lambent Gems: "these look like a list of options, not steps"): an
+  owner override on 15710 carries `"options": true` (`QuestDetail.options`, a pack flag bit, validated like the other
+  override keys; set by `decideOwner`). With it no hand-in takes an item back from another (`handedBack`), each gem
+  hand-in is a root of its own (the `alsoRoots` pieces shape), an item shared only by option roots is asked the most any
+  one asks (`multiplyNeeds`: Lambent Stone x1, not x4), and `questDone` counts the quest done when ANY root is
+  (`QuestGraph.questOptions`). The steps carry the page's own "For the X, give ..." wording. The Fire Opal purchase
+  (550 gold, two Fire Opals needed) feeds only the Lambent Fire Opal root; its coin node still reads 550 gold once, not
+  1100 (a coin is one requirement graph-wide and its words are shared with the hand-in line: not narrow, left).
+  Lambent Armor Quests is another shape (armor pieces, each with its gem hand-in) and is left alone. No other
+  "For the X, give ..." page exists in the cache.
 - A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
   serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
 - FAVORITE = PIN (owner 2026-12-04, "make it so i can make a quest favorite"; the pin was Malkil's "keep them at
@@ -4401,7 +4432,8 @@ Owner rulings (merged 753de3895)
   log's count is the DEPOT only".
 - Gear tab: `GearFilterDeps.deity` (from `useDeity()`) feeds `deityFits` in `matchesIdentity`; a null deity passes.
 - Chardok and Karnor's Castle stay out of `RAID_ZONES` (3 of 154 and 1 of 39 mobs are raid encounters; both have
-  group instances). Add them only on the owner's word that trash is raid-locked.
+  group instances). Owner 2026-12-11: raid lockouts cover "usually a main boss, and puts a few other mobs in with it";
+  zone trash is not raid-locked, so they stay out.
 
 Drusella (merged f82293d9b)
 - `MOB_ZONE_FIXES` (scripts/sources/mobPage.ts) corrects a mob page's stale wiki `|zone`, keyed by page title, each row
@@ -4456,7 +4488,8 @@ Quest parser B7 (merged e6ee86b13)
   gates of Crush the Undead and HEHE Meat, The Bridge's Sealed Letter read as the Sealed List.
 - The Bridge's Deep Six Cutlass talk stays: "the next line links a quest" also hits Muffin Quests' right crate.
 - B3 (NPC asks as give steps) was measured and not landed: about 1 right of 15 (ingredient lists, bag fills, partial
-  lists, items for others). Owner question: drop it, or build it with those two exclusions.
+  lists, items for others). DROPPED by the owner 2026-12-11: "use what the players write in quest steps mainly, infer
+  which items etc if we can when needed"; the prototype was about 1 right of 15.
 
 ## Open items with no feature area yet
 

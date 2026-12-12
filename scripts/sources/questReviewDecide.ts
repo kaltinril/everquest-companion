@@ -183,6 +183,8 @@ export function decideOwner(raw: unknown, ctx: PageContext): OwnerResult {
   if (cmp.differences.length === 0) return { ok: false, faults: ['the rules already read the page this way: nothing to override'] }
   const review: QuestReview = { page: ctx.page, pageid: ctx.pageid, pageRev: ctx.pageRev, rulesHash: ctx.rulesHash, reviewedAt: ctx.today, by, verdict: 'override', override: overrideFrom(fields, ctx.rules, cmp), reason: o.reason, note: o.note, validation }
   if (o.wikiFix) review.wikiFix = o.wikiFix
+  // a list of options (owner overrides only): a flag on the page, not a difference the comparison reads
+  if (o.override.options === true && review.override) review.override.options = true
   if (by === 'log') review.evidence = o.evidence
   return { ok: true, review }
 }

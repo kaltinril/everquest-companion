@@ -39,12 +39,13 @@ const STANDINGS = enumOf<string>(['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indiff
 const EPIC = 1
 const UNSOLVED = 2
 const PARTIAL = 4
+const OPTIONS = 8
 const OPTIONAL = 1
 const UP = 1
 const DOWN = 2
 const FROM_MOB = 1
 
-const DETAIL_KEYS = new Set(['pageId', 'pageRev', 'epic', 'giverLoc', 'sayLines', 'keywords', 'factionGates', 'steps', 'stepsFrom', 'handIns', 'mentioned', 'checklist', 'prereqQuests', 'unsolved', 'stepsPartial', 'wikiDeleted'])
+const DETAIL_KEYS = new Set(['pageId', 'pageRev', 'epic', 'giverLoc', 'sayLines', 'keywords', 'factionGates', 'steps', 'stepsFrom', 'handIns', 'mentioned', 'checklist', 'prereqQuests', 'unsolved', 'stepsPartial', 'wikiDeleted', 'options'])
 const STEP_KEYS = new Set(['id', 'order', 'part', 'group', 'optional', 'kind', 'text', 'npc', 'zone', 'loc', 'gives', 'receives', 'needs', 'gate', 'say', 'coin', 'container', 'factions', 'warn', 'note', 'role'])
 /** `QuestStep.role` (an AI reading's label for a line with nothing to link) */
 const ROLES = enumOf<NonNullable<QuestStep['role']>>(['action', 'advice'])
@@ -114,7 +115,7 @@ function packSteps(d: SlimQuestDetail, t: Tables): Cell {
   return d.steps.map((s, i) => packStep(s, t, lines, derived[i]))
 }
 
-const flagsOf = (d: SlimQuestDetail): number => (d.epic ? EPIC : 0) | (d.unsolved ? UNSOLVED : 0) | (d.stepsPartial ? PARTIAL : 0)
+const flagsOf = (d: SlimQuestDetail): number => (d.epic ? EPIC : 0) | (d.unsolved ? UNSOLVED : 0) | (d.stepsPartial ? PARTIAL : 0) | (d.options ? OPTIONS : 0)
 
 /**
  * `[pageId, pageRev, flags, stepsFrom, giverLoc, sayLines, keywords, factionGates, steps, handIns,
@@ -251,6 +252,7 @@ function unpackDetail(d: readonly Cell[], n: Names): SlimQuestDetail {
       ['prereqQuests', namesOf(n.quests, d[12])],
       ['unsolved', flag(d[2], UNSOLVED)],
       ['stepsPartial', flag(d[2], PARTIAL)],
+      ['options', flag(d[2], OPTIONS)],
       ['wikiDeleted', str(d[13])]
     ]),
     ...extrasIn(d[14])

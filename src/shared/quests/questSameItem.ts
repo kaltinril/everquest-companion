@@ -148,3 +148,31 @@ export function questSameItemCounts(made: readonly QuestStep[], consumer: QuestS
     return p === rest ? Math.max(1, n - (main.length - 1)) : 1
   })
 }
+
+/**
+ * An obtain line ("Chilled Tundra Root from Everfrost", needs X) followed by steps that need X (the combine) is ONE X,
+ * not two (owner 2026-12-11, Ranger Epic: four foraged items, then "combine all four"; a single step's count is its
+ * own, two hand-ins of X are two asks). What the later steps (`drawn` ones, not another way, not optional) take in, added
+ * up until a step gets X again or the next obtain line of X; those of the obtain line's part when it has any.
+ * The caller adds only what the obtain line asks beyond it. A count a later step multiplies down a chain (Gnoll Fur's
+ * 4 x 4 x 4 patches) is the graph's, not this sum.
+ */
+export function questLaterNeed(steps: readonly QuestStep[], s: QuestStep, item: string, drawn: (t: QuestStep) => boolean): number {
+  const x = lower(item)
+  const later = steps.filter((t) => t.order > s.order)
+  const stop = later.findIndex((t) => !!t.receives?.some((r) => lower(r) === x) || (!drawn(t) && !!t.needs?.some((n) => lower(n.item) === x)))
+  const window = (stop < 0 ? later : later.slice(0, stop)).filter((t) => drawn(t) && t.optional !== true && !questWordedOtherWay(t.text) && !!t.needs?.some((n) => lower(n.item) === x))
+  const mine = window.filter((t) => t.part === s.part)
+  return (mine.length > 0 ? mine : window).reduce((sum, t) => sum + (t.needs ?? []).filter((n) => lower(n.item) === x).reduce((a, n) => a + questNeedCount(steps, n, t), 0), 0)
+}
+
+/** A step's hand-ins with an item named twice as one entry of the summed count ("gives: Totem, Totem" is two Totems). */
+export function questMergedGives(gives: readonly QuestItemNeed[] | undefined): QuestItemNeed[] {
+  const out: QuestItemNeed[] = []
+  for (const g of gives ?? []) {
+    const at = out.findIndex((o) => lower(o.item) === lower(g.item))
+    if (at < 0) out.push(g)
+    else out[at] = { ...out[at], count: (out[at].count ?? 1) + (g.count ?? 1) }
+  }
+  return out
+}

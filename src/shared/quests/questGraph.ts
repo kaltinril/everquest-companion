@@ -371,12 +371,14 @@ function orderQs(qs: Set<string>, order: readonly string[]): string[] {
  * count times that parent's need (SoulFire x2 in a plan makes Drom's Champagne 4 x 2 = 8). A step yielding several
  * items is run as often as its most-asked item needs (questYieldSplit.ts `questYieldsNeed`), not once per consumer.
  */
-function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>, takes: (key: string) => ReadonlyMap<string, QuestItemNeed[]> | undefined): void {
+function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>, takes: (key: string) => ReadonlyMap<string, QuestItemNeed[]> | undefined, optionRoots: ReadonlySet<string> = new Set()): void {
   for (const n of nodes) {
     // a standing or a coin cost is one requirement however many steps ask for it
     if (!n.parents.length || n.kind === 'gate' || n.kind === 'coin') continue
     // a quest's link to a planned quest and its copied hand-in ask once (questGraphStandIn.ts parentsNeed)
-    n.need = Math.max(1, questYieldsNeed(n, byKey, takes(n.key)) ?? parentsNeed(n, byKey))
+    // only options ask it (a list of options, owner 2026-12-11): one need, the most any one of them asks, not their sum
+    const asked = n.parents.length > 1 && n.parents.every((p) => optionRoots.has(p)) ? Math.max(...n.parents.map((p) => parentsNeed({ ...n, parents: [p] }, byKey))) : undefined
+    n.need = Math.max(1, questYieldsNeed(n, byKey, takes(n.key)) ?? asked ?? parentsNeed(n, byKey))
   }
 }
 
@@ -452,6 +454,11 @@ function setSourceWords(n: QuestGraphNode, items: QuestItemIndex, npcs: QuestNpc
   if (words !== undefined) n.sourceWords = words
 }
 
+/** The quests in view whose page is a list of options (`QuestDetail.options`) and that have roots. */
+function optionQuests(input: QuestGraphInput, rootKeys: Record<string, string[]>): string[] {
+  return input.quests.filter((q) => input.details[q.page]?.options === true && rootKeys[q.page] !== undefined).map((q) => q.page)
+}
+
 /** Build the graph for the quests in view. */
 export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const w = new Walker(input)
@@ -471,7 +478,8 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const order = parentsFirst(rootAccs, w.map)
   const nodes = order.map((a) => toNode(a, w))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
-  multiplyNeeds(nodes, byKey, (key) => w.map.get(key)?.takes)
+  const questOptions = optionQuests(input, questRootKeys)
+  multiplyNeeds(nodes, byKey, (key) => w.map.get(key)?.takes, new Set(questOptions.flatMap((p) => questRootKeys[p])))
   shareSameItem(nodes, byKey)
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
   const sc = makeStateCtx({
@@ -509,6 +517,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     roots: rootAccs.map((a) => a.key),
     questRoots,
     questRootKeys,
+    questOptions,
     maxDepth,
     sparse: sparseQuests.length > 0,
     sparseQuests,

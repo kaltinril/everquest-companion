@@ -235,6 +235,8 @@ export interface QuestGraph {
   questRoots: Record<string, string>
   /** every root of each quest (an armour set has one per piece; the first is `questRoots`) */
   questRootKeys: Record<string, string[]>
+  /** the quests (pages) that are a list of options: done when any root is, a shared leaf asked the most one root asks */
+  questOptions?: string[]
   maxDepth: number
   /** true when any quest in view was built from its item list only */
   sparse: boolean

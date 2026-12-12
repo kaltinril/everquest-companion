@@ -63,13 +63,14 @@ export function questStepCount(g: QuestGraph): { done: number; total: number } {
   return { done: g.nodes.filter((n) => !OPEN_STATES.has(n.state)).length, total: g.nodes.length }
 }
 
-/** A quest counts as done when every one of its roots is (an armour set: every piece). */
+/** A quest counts as done when every one of its roots is (an armour set: every piece); a list of options, when any is. */
 export function questDone(g: QuestGraph, page: string): boolean {
   const keys = g.questRootKeys[page] ?? []
-  return keys.length > 0 && keys.every((k) => {
+  const closed = (k: string): boolean => {
     const n = g.byKey.get(k)
     return n !== undefined && !OPEN_STATES.has(n.state)
-  })
+  }
+  return keys.length > 0 && (g.questOptions?.includes(page) === true ? keys.some(closed) : keys.every(closed))
 }
 
 /** One row of the indented list; a node already listed shows again only as "(shown above)". */

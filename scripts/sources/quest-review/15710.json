@@ -1,7 +1,8 @@
 {
   "by": "owner",
-  "note": "The quest coin (550 gold) is Genni's: \"For the Fire Opal, give 550 gold to Genni\"; Ostorm takes the Fire Opals. It was drawn on the final Vilissia hand-in. Each gem hand-in names its Lambent gem. The four gem hand-ins are separate turn-ins, but the graph still draws them as a chain with Lambent Stone x1 (each later hand-in reads the Lambent Stone as handed back by the one before); the page needs one Lambent Stone per gem.",
+  "note": "The page is a list of recipes, not steps (\"For the X, give ... to Y\", one line per gem): four independent options, and you make only the gems you want. \"options\": true draws each gem hand-in as a root of its own (none takes the Lambent Stone back from another), asks the one shared Lambent Stone the most one option asks, and counts the quest done when any gem is made. The Lambent Stone drops from Antonican giants (hill, ice, sand). The 550 gold buys the Fire Opal for the Lambent Fire Opal option only (Genni).",
   "override": {
+    "options": true,
     "steps": [
       {
         "coin": "550 gold",
@@ -31,7 +32,7 @@
         "receives": [
           "Lambent Fire Opal"
         ],
-        "text": "Give 2x Fire Opal, Lambent Stone to Ostorm"
+        "text": "For the Lambent Fire Opal, give two fire opals and one Lambent Stone to Ostorm"
       },
       {
         "gives": [
@@ -50,7 +51,7 @@
         "receives": [
           "Lambent Star Ruby"
         ],
-        "text": "Give 2x Star Ruby, Lambent Stone to Genni"
+        "text": "For the Lambent Star Ruby, give two Star Rubies and one Lambent Stone to Genni"
       },
       {
         "factions": [
@@ -79,7 +80,7 @@
         "receives": [
           "Lambent Sapphire"
         ],
-        "text": "Give 2x Sapphire, Lambent Stone to Gardern"
+        "text": "For the Lambent Sapphire, give two sapphires and one Lambent Stone to Gardern"
       },
       {
         "factions": [
@@ -108,7 +109,7 @@
         "receives": [
           "Lambent Ruby"
         ],
-        "text": "Give 2x Ruby, Lambent Stone to Vilissia"
+        "text": "For the Lambent Ruby, give two rubies and one Lambent Stone to Vilissia"
       }
     ]
   },

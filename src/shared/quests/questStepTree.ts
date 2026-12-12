@@ -23,7 +23,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
-import { questMadeSince, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
+import { questMadeSince, questLaterNeed, questMergedGives, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './questSubQuest'
@@ -32,7 +32,7 @@ import { questAfterContainerCombines, questAfterNodes, questPlaceAfters, reaches
 import { questHailNpcs } from './questTalk'
 import { questAddObserved, questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
-import { questRootStep } from './questRootStep'
+import { questPieceSteps, questRootStep } from './questRootStep'
 import { questEndsHere, questMarkSwap, questSwapSteps } from './questSwap'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSayLine, QuestStep } from './types'
 
@@ -69,6 +69,8 @@ class StepTree {
   /** the page's say lines: their NPCs, with its steps' NPCs, are whom a hail line can name (`hailsOf`); a wordless
    *  talk shows those to its NPC (`addSayChains`) */
   sayLines: readonly QuestSayLine[] = []
+  /** a list of options (`QuestDetail.options`): no hand-in takes an item back from another */
+  options = false
 
   /** each hand-in's follow-up talk step (questSayChain.ts `questStepsWithAfterGives`), by the follow-up's step id;
    *  placed by questAfterGivePlace.ts, never a loose step's next (`nextInPart`) */
@@ -241,7 +243,7 @@ class StepTree {
    * copy or another way to the one copy (questSameItem.ts); one source is `source`'s, as before.
    */
   sources(item: string, consumer: QuestStep, n: number): [TNode, number][] {
-    const made = questMadeSince(this.steps, item, consumer, (s) => this.nodes.has(s.id) && this.nodes.get(s.id)?.kind !== 'gate')
+    const made = questMadeSince(this.steps, item, consumer, this.drawn)
     if (made.length < 2) return [[this.source(item, consumer), n]]
     const counts = questSameItemCounts(made, consumer, n)
     return made.flatMap((p, i): [TNode, number][] => {
@@ -259,7 +261,7 @@ class StepTree {
    * alternative, not a run: it hands nothing back, and takes nothing back from the hand-in before it.
    */
   handedBack(item: string, consumer: QuestStep): QuestStep | undefined {
-    if (questWordedOtherWay(consumer.text)) return undefined
+    if (this.options || questWordedOtherWay(consumer.text)) return undefined
     const gave = this.steps.filter(
       (s) =>
         s.order < consumer.order &&
@@ -287,7 +289,7 @@ class StepTree {
         noteYieldEdge(node, src, item, m)
       }
     }
-    for (const g of s.gives ?? []) link(g.item, g.count ?? 1)
+    for (const g of questMergedGives(s.gives)) link(g.item, g.count ?? 1)
     // a container lent to this combine is no copy of its own; a step taking one a combine gave back comes after it
     for (const g of questNewNeeds(this.steps, s, given)) link(g.item, questNeedCount(this.steps, g, s))
     questAfterContainerCombines(this.steps, s, node, this.nodes)
@@ -296,25 +298,13 @@ class StepTree {
   }
   /** The root step (the last piece when there are several) and the pieces; all marked parented. */
   pickRoots(rewards: Set<string>): { pieces: QuestStep[]; rootStep: QuestStep | undefined; late: boolean } {
-    const found = this.pieceSteps(rewards)
+    const found = questPieceSteps(this.steps, this.drawn, this.parented, rewards)
     const pieces = found.length > 1 ? found : []
     // a sub-quest's node is another quest's: never this one's root
     const last = questRootStep(this.steps.filter((s) => this.nodes.has(s.id) && !NO_ROOT.has(this.nodes.get(s.id)?.kind ?? 'gate')), rewards, (s) => this.afters.has(s.id))
     const rootStep = pieces.length ? pieces[pieces.length - 1] : last.step
     for (const p of [...pieces, ...(rootStep ? [rootStep] : [])]) this.parented.add(p.id)
     return { pieces, rootStep, late: !pieces.length && last.late }
-  }
-
-  /** Final steps that each yield a different reward and feed no other step (an armour set's pieces). */
-  pieceSteps(rewards: Set<string>): QuestStep[] {
-    const byReward = new Map<string, QuestStep>()
-    for (const s of this.steps) {
-      const n = this.nodes.get(s.id)
-      const r = s.receives?.find((x) => rewards.has(lower(x)))
-      if (!n || n.kind === 'gate' || !r || this.parented.has(s.id)) continue
-      byReward.set(lower(r), s)
-    }
-    return [...byReward.values()].sort((a, b) => a.order - b.order)
   }
 
   /** The next step of the same part with a node (a step of the same any-order group is skipped). */
@@ -334,7 +324,10 @@ class StepTree {
     return t && this.nodes.get(t.id)
   }
 
-  /** An "Obtain X" line whose X a later step hands over is already wired there: only the rest is forwarded. */
+  /** A step with a node that is no faction gate. */
+  drawn = (s: QuestStep): boolean => this.nodes.has(s.id) && this.nodes.get(s.id)?.kind !== 'gate'
+  /** An "Obtain X" line is forwarded only for what a later step does not already take: handed over (wired there), or
+   *  needed (`questLaterNeed`: obtained, then used, is one X). */
   forwardNeeds(root: TNode): void {
     const given = new Set(this.steps.flatMap((s) => (s.gives ?? []).map((g) => lower(g.item))))
     for (const s of this.steps) {
@@ -343,9 +336,11 @@ class StepTree {
       if (!loose.length) continue
       const target = this.nextInPart(s, consumes) ?? root
       for (const g of loose) {
+        const n = Math.max(0, (g.count ?? 1) - questLaterNeed(this.steps, s, g.item, this.drawn))
+        if (n === 0) continue
         const src = this.source(g.item, s)
-        addEdge(target, src, g.count ?? 1)
-        noteYieldEdge(target, src, g.item, g.count ?? 1)
+        addEdge(target, src, n)
+        noteYieldEdge(target, src, g.item, n)
       }
     }
   }
@@ -500,7 +495,6 @@ function dropIfLed(p: TNode, t: TNode): void {
   if (!reaches(p, t)) p.kids.splice(at, 0, edge)
 }
 
-
 /** One quest's own inputs, as the root builders take them. */
 interface QuestIn {
   q: QuestEntry
@@ -556,6 +550,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   const withAfters = questStepsWithAfterGives(swapped.steps, sayLines)
   const tree = new StepTree(q.page, withAfters.steps, ctx, folded.notes)
   tree.sayLines = sayLines
+  tree.options = detail?.options === true
   tree.afters = withAfters.after
   tree.makeNodes()
   questMarkSwap(tree.nodes, swapped.swap)

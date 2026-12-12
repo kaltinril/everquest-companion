@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Five skull quests in prose; the parser kept a few steps. The page says the Cursed Wafers Quest is not needed. Quest 4: the step line says give the Iron Cudgel of the Mystic to Dovan, his dialogue says the Seer; that cudgel is left off the step.",
+  "note": "Five skull quests in prose; the parser kept a few steps. The page says the Cursed Wafers Quest is not needed. Quest 4: the step line says give the Iron Cudgel of the Mystic to Dovan, his dialogue says the Seer; that cudgel is left off the step. The Piece of Totem takes its stated count of 3.",
   "override": {
     "handIns": [
       {
@@ -470,6 +470,7 @@
         "kind": "craft",
         "needs": [
           {
+            "count": 3,
             "item": "Piece of Totem"
           },
           {
@@ -534,7 +535,7 @@
   "pageid": 15147,
   "reason": "prose",
   "reviewedAt": "2026-12-12",
-  "rulesHash": "a4a32c985309",
+  "rulesHash": "da3803a6c0eb",
   "validation": {
     "ok": true,
     "unmatched": [],

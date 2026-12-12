@@ -207,6 +207,9 @@ export interface QuestDetail {
   checklist?: [number, string][]
   /** quests this one needs first, by wiki page title */
   prereqQuests?: string[]
+  /** the page is a list of options, not steps (an owner override, owner 2026-12-11, Bard Lambent Gems): its roots are
+   *  independent, no hand-in takes an item back from another, and the quest is done when any root is */
+  options?: true
   /** the page carries `{{Unsolved}}` */
   unsolved?: boolean
   /** the walkthrough names more hand-ins than the steps cover */
