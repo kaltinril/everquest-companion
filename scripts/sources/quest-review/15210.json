@@ -189,8 +189,8 @@
     "wikiFix": "Name the faction level the Rebby hand-in needs in that turn-in's own line, in place of the 'reportedly' note."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "4ad328e4733c",
+  "reviewedAt": "2026-12-12",
+  "rulesHash": "d1ebbf0b5b37",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems"

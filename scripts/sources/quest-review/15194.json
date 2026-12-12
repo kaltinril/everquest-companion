@@ -1264,7 +1264,7 @@
     "wikiFix": "Put the Shovel of Ponz and Broom of Trilon ingredients and the Temple of Solusek Ro standing on the checklist, not only in the story, and give the Master of Elements a zone."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-10",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "f871ce517bc4",
   "signals": [
     "proseSteps",
@@ -1275,8 +1275,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Manifest Elements\": not in our data",
-      "note \"You can MQ this step; she roams between the docks and Kaladi\": not the page's words (handed), dropped"
+      "item \"Manifest Elements\": not in our data"
     ]
   },
   "verdict": "override",

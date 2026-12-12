@@ -237,6 +237,7 @@
         "text": "Get Summoned: Globe of Water"
       },
       {
+        "container": "Holy Cask",
         "id": "0b79bde2",
         "kind": "craft",
         "order": 14,
@@ -547,7 +548,7 @@
     "wikiFix": "Use one casing for Freeport stout and Dwarven ale on every line, spell Serilis in the final turn-in line, and add a Checklist section for the Disciple quest with the Holy Cask receipt on its own line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-05",
+  "reviewedAt": "2026-12-12",
   "rulesHash": "4baadba2fa04",
   "signals": [
     "stepsPartial"

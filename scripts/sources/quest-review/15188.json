@@ -1349,8 +1349,8 @@
     "wikiFix": "Fill the blank item names in the Rank 2 hand-in and the Rank 8 loot lines, and name the item the Rank 4 combine yields."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
-  "rulesHash": "0efa9ccfcd15",
+  "reviewedAt": "2026-12-12",
+  "rulesHash": "90b1d03f836a",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
