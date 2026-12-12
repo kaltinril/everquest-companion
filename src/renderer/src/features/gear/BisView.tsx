@@ -36,7 +36,7 @@ import { useEraHidden, useGearClasses, useGearCompare, useGearIndex, useGearOwne
 import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
-import { useAmbidexterity, useBisPrefs, useObtainableGate, useTierModel } from './useBisData'
+import { useAmbidexterity, useBisPrefs, useLoggedSkills, useObtainableGate, useTierModel } from './useBisData'
 import { EraWarning } from '../../components/EraWarning'
 import { currentEraLabel, levelCapNow } from '@shared/eraScope'
 import { OBTAINABLE_MARGIN_MAX, clampObtainableMargin, reachText, type ObtainableReach } from '@shared/planner/bisObtainable'
@@ -257,7 +257,9 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const plus = useDeferredValue(upgrade.state)
   // Ambidexterity raises the off hand's weight (the wiki's dual wield model): the AA ranks, else the box.
   const ambi = useAmbidexterity(prefs.ambidexterity)
-  const model = useTierModel(rows, classes.classes, prefs.level, ambi.on)
+  // The character's logged skills (largest stated) beat the cap tables for Dual Wield, Double and Triple Attack.
+  const skills = useLoggedSkills()
+  const model = useTierModel(rows, classes.classes, prefs.level, { ambidexterity: ambi.on, skills })
   const wishes = useBisWishes()
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()

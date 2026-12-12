@@ -30,6 +30,25 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { ClassAbbr } from '../classCombo'
+import { WEAPON_PICK_LABEL, WEAPON_TYPES, weaponTypeOf, type WeaponType } from './weaponType'
+
+/**
+ * THE CHARACTER'S OWN SKILLS, from its log (owner, 2026-12-12: use the player's real skills; *"it
+ * should just keep the largest and never re-read to figure it out"*): skill name, lower case, to the
+ * LARGEST level the log ever stated (the engine `skills` module's `best`). A skill the log never
+ * raised is absent, and the cap tables below stand in for it.
+ */
+export type LoggedSkills = Readonly<Record<string, number>>
+
+/** A logged skill by any of its spellings; undefined when the log never stated it. */
+export function loggedSkill(skills: LoggedSkills | undefined, ...names: string[]): number | undefined {
+  if (skills === undefined) return undefined
+  for (const n of names) {
+    const v = skills[n.toLowerCase()]
+    if (v !== undefined && v > 0) return v
+  }
+  return undefined
+}
 
 export type Hand = '1h' | '2h'
 
@@ -135,8 +154,8 @@ export const MEASURED_AT_55 = {
   tripleAttack: { MNK: 175, WAR: 175 } as Readonly<Partial<Record<ClassAbbr, number>>>
 }
 
-/** Where a skill value comes from: the wiki, the owner's Skills window, or the wiki's level-50 value carried past 50. */
-export type SkillSource = 'wiki' | 'measured' | 'unconfirmed'
+/** Where a skill value comes from: the character's log, the wiki, the owner's Skills window, or the wiki's level-50 value carried past 50. */
+export type SkillSource = 'log' | 'wiki' | 'measured' | 'unconfirmed'
 
 function measuredAt(table: Readonly<Partial<Record<ClassAbbr, number>>>, cls: ClassAbbr, level: number): number | undefined {
   return level >= MEASURED_AT_55.level ? table[cls] : undefined
@@ -198,11 +217,11 @@ export function tripleAttackSkill(classes: readonly ClassAbbr[], level: number):
  * pDA = (Level + DA skill) / 500, pTA = TA skill / (TA skill + 800). Burst of Power (a flurry after a
  * triple) is left out: it would lower the off hand a little more.
  */
-export function offHandRoundFactor(classes: readonly ClassAbbr[], level: number): number {
-  const da = doubleAttackSkill(classes, level)
+export function offHandRoundFactor(classes: readonly ClassAbbr[], level: number, logged?: LoggedSkills): number {
+  const da = loggedSkill(logged, 'Double Attack') ?? doubleAttackSkill(classes, level)
   if (da === 0) return 1
   const pDA = Math.min(1, (level + da) / 500)
-  const ta = tripleAttackSkill(classes, level)
+  const ta = loggedSkill(logged, 'Triple Attack') ?? tripleAttackSkill(classes, level)
   const pTA = ta / (ta + 800)
   return (1 + pDA) / (1 + pDA + pDA * pTA)
 }
@@ -223,8 +242,10 @@ export interface OffHand {
   ambidexterity: boolean
   /** the off hand's round multiplier over the main hand's (`offHandRoundFactor`) */
   roundFactor: number
-  /** where the dual wield skill comes from: the wiki (through 50), the owner's level-55 Skills window, or the wiki's 50 cap carried past 50 */
+  /** where the dual wield skill comes from: the character's log, the wiki (through 50), the owner's level-55 Skills window, or the wiki's 50 cap carried past 50 */
   source: SkillSource
+  /** double or triple attack came from the character's log */
+  attacksFromLog: boolean
 }
 
 /** No class picked is unknown, not nobody (law 1): a warrior stands in, the common 210 cap. */
@@ -235,7 +256,7 @@ const STAND_IN: ClassAbbr = 'WAR'
  * by any selected class. Class caps are not added together." Double attack likewise takes the best
  * picked class.
  */
-export function offHandWeight(classes: readonly ClassAbbr[] | undefined, level: number, ambidexterity = false): OffHand {
+export function offHandWeight(classes: readonly ClassAbbr[] | undefined, level: number, ambidexterity = false, logged?: LoggedSkills): OffHand {
   const picked = classes ?? []
   const pool = picked.length === 0 ? [STAND_IN] : picked
   let from: ClassAbbr | null = null
@@ -247,11 +268,47 @@ export function offHandWeight(classes: readonly ClassAbbr[] | undefined, level: 
       from = c
     }
   }
-  const roundFactor = offHandRoundFactor(pool, level)
-  if (skill === 0 || from === null) return { weight: 0, chance: 0, skill: 0, from: null, level, ambidexterity, roundFactor, source: level > CAP_STATED_TO ? 'unconfirmed' : 'wiki' }
-  const source = dualWieldSource(from, level)
-  const chance = Math.min(1, (skill / DUAL_WIELD_DIVISOR) * (ambidexterity ? AMBIDEXTERITY_FACTOR : 1))
-  return { weight: chance * roundFactor, chance, skill, from: picked.length === 0 ? null : from, level, ambidexterity, roundFactor, source }
+  const roundFactor = offHandRoundFactor(pool, level, logged)
+  const attacksFromLog = loggedSkill(logged, 'Double Attack', 'Triple Attack') !== undefined
+  const base = { level, ambidexterity, roundFactor, attacksFromLog }
+  // No picked class dual wields: the log's Dual Wield (a skill the class list does not grant) is not read.
+  if (skill === 0 || from === null) return { ...base, weight: 0, chance: 0, skill: 0, from: null, source: level > CAP_STATED_TO ? 'unconfirmed' : 'wiki' }
+  const fromLog = loggedSkill(logged, 'Dual Wield')
+  const used = fromLog ?? skill
+  const source = fromLog !== undefined ? 'log' : dualWieldSource(from, level)
+  const chance = Math.min(1, (used / DUAL_WIELD_DIVISOR) * (ambidexterity ? AMBIDEXTERITY_FACTOR : 1))
+  return { ...base, weight: chance * roundFactor, chance, skill: used, from: picked.length === 0 ? null : from, source }
+}
+
+// ---- the weapon's own skill ---------------------------------------------------------------------
+
+/** How the client spells each weapon skill in "You have become better at X!"; 1H Piercing's older spelling too. */
+function skillNames(t: WeaponType): readonly string[] {
+  return t === '1HP' ? [WEAPON_PICK_LABEL[t], 'Piercing'] : [WEAPON_PICK_LABEL[t]]
+}
+
+/** A weapon whose skill the character has barely trained: the skill, its logged level and the character's best weapon skill. */
+export interface WeaponSkillGap {
+  skill: string
+  value: number
+  best: number
+}
+
+/**
+ * IS THE CHARACTER UNTRAINED IN THIS WEAPON'S SKILL? The rule (2026-12-12): the log states the skill
+ * and it is under HALF the character's best logged weapon skill. A warning only, the score is not
+ * changed: eqlwiki states no to-hit formula, and its damage roll (Game Mechanics, "Working Melee
+ * Damage Roll", inherited and "not yet independently verified on EverQuest Legends") puts weapon skill
+ * into the offense sum without constants this planner could stand on. A skill the log never stated
+ * gives no warning (unknown, not untrained). The owner's case: 2H Blunt 10 beside Hand to Hand 285.
+ */
+export function weaponSkillGap(itemSkill: string | undefined, logged: LoggedSkills | undefined): WeaponSkillGap | undefined {
+  const type = weaponTypeOf(itemSkill)
+  if (type === null || logged === undefined) return undefined
+  const value = loggedSkill(logged, ...skillNames(type))
+  if (value === undefined) return undefined
+  const best = Math.max(...WEAPON_TYPES.map((t) => loggedSkill(logged, ...skillNames(t)) ?? 0))
+  return value < best / 2 ? { skill: WEAPON_PICK_LABEL[type], value, best } : undefined
 }
 
 /** The level the role model reads when nobody states one: the route's and the BiS tab's level-50 reference, the last level the wiki states caps for. */

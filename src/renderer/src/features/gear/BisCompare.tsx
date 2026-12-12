@@ -14,8 +14,9 @@ import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisShee
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
 import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/planner/tierWeights'
-import { equipSlotOf } from '@shared/planner/types'
-import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, sourceText, type CompareRow, type Tone } from './bisText'
+import { equipSlotOf, isAnyCell } from '@shared/planner/types'
+import { weaponSkillGap } from '@shared/planner/meleeModel'
+import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, sourceText, weaponSkillText, type CompareRow, type Tone } from './bisText'
 
 /** What the dump says is worn in a cell: the name and tier as worn, and the item data's row when it knows it. */
 export interface WornCell {
@@ -66,11 +67,19 @@ function compareModel({ cell, worn, model, setup, classes, hasteRoom, level }: B
     worn: wornRow
   })
   const notes = [
+    untrainedNote(cell, model),
     pick === undefined ? undefined : hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste),
     wornRow === undefined || wornScore === undefined || same ? undefined : hasteNote(wornRow.stats.HASTE, wornScore.hasteCounted, cell.otherHaste)
   ].filter((n): n is string => n !== undefined)
   const hints = [...compareHints(rows, model.conv, level), ...ratioHint(rows, cell.cell, model)]
   return { wornScore, same, rows, hints, notes, budget: pick === undefined ? undefined : budgetText(itemBudget(pick.row, model)) }
+}
+
+/** The untrained-weapon warning for the hovered item where it swings (never an Any cell; `meleeModel.weaponSkillGap`). */
+function untrainedNote(cell: BisCell, model: TierModel): string | undefined {
+  if (cell.pick === undefined || isAnyCell(cell.cell)) return undefined
+  const gap = weaponSkillGap(cell.pick.row.skill, model.melee.skills)
+  return gap === undefined ? undefined : weaponSkillText(gap)
 }
 
 /** Under the table when a hand's ratio is compared: why it is worth what it is in this hand (eqlwiki's Dual Wield model). */

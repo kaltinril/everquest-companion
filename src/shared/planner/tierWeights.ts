@@ -31,7 +31,7 @@
 import type { ClassAbbr } from '../classCombo'
 import type { GearRow, GearStats } from './gear'
 import { gearRatio } from './gearScale'
-import { DUAL_WIELD_CAPS, MELEE_REFERENCE_LEVEL, mainHandRatio, offHandWeight, type OffHand } from './meleeModel'
+import { DUAL_WIELD_CAPS, MELEE_REFERENCE_LEVEL, mainHandRatio, offHandWeight, type LoggedSkills, type OffHand } from './meleeModel'
 import { gearHandedness, hasteCredit, isRangedWeapon } from './roleWeights'
 import {
   CHIP_KEYS,
@@ -179,11 +179,13 @@ export function levelBand(item: TierItem): LevelBand | undefined {
   return level <= 50 ? 'lvl 36-50' : 'lvl 51+'
 }
 
-/** What the hands are scored at: the board's level, its classes, and whether the character has Ambidexterity. */
+/** What the hands are scored at: the board's level, its classes, whether the character has Ambidexterity, and its logged skills. */
 export interface MeleeSetup {
   level: number
   classes: readonly ClassAbbr[]
   ambidexterity: boolean
+  /** Dual Wield, Double Attack, Triple Attack and the weapon skills as the log stated them (largest); absent = the cap tables */
+  skills?: LoggedSkills
 }
 
 export interface TierModel {
@@ -259,14 +261,14 @@ function budgetKey(item: TierItem): string | undefined {
  * verdict). Units and budgets depend on the classes because HP and MANA do.
  */
 /** `buildTierModel`'s last argument: the era gate alone (the original shape), or it with Ambidexterity. */
-export type TierModelOptions = ((row: TierItem) => boolean) | { admit?: (row: TierItem) => boolean; ambidexterity?: boolean }
+export type TierModelOptions = ((row: TierItem) => boolean) | { admit?: (row: TierItem) => boolean; ambidexterity?: boolean; skills?: LoggedSkills }
 
 export function buildTierModel(all: readonly TierItem[], classes: readonly ClassAbbr[], level: number, options?: TierModelOptions): TierModel {
   const opts = typeof options === 'function' ? { admit: options } : (options ?? {})
   const admit = opts.admit
   const rows = admit === undefined ? all : all.filter(admit)
   const conv = conversionsFor(classes, level)
-  const melee: MeleeSetup = { level, classes, ambidexterity: opts.ambidexterity === true }
+  const melee: MeleeSetup = { level, classes, ambidexterity: opts.ambidexterity === true, ...(opts.skills === undefined ? {} : { skills: opts.skills }) }
   const cache = new WeakMap<TierItem, ChipValues>()
   const valuesOf = (item: TierItem): ChipValues => {
     let v = cache.get(item)
@@ -344,15 +346,15 @@ export function ratioCounts(chip: RatioChip, slot: PlanSlotId | undefined, class
  * the best picked class's dual wield cap / 400, x 1.32 with Ambidexterity, x the off hand's round
  * factor), else 1. No class picked reads as a dual wielder with a 210 cap (law 1: unknown, not nobody).
  */
-export function ratioWeight(chip: RatioChip, slot: PlanSlotId | undefined, classes: readonly ClassAbbr[] | undefined, melee: Pick<MeleeSetup, 'level' | 'ambidexterity'>): number {
+export function ratioWeight(chip: RatioChip, slot: PlanSlotId | undefined, classes: readonly ClassAbbr[] | undefined, melee: Pick<MeleeSetup, 'level' | 'ambidexterity' | 'skills'>): number {
   if (!ratioCounts(chip, slot, classes)) return 0
   if (slot === undefined || equipSlotOf(slot) !== 'SECONDARY') return 1
-  return offHandWeight(classes, melee.level, melee.ambidexterity).weight
+  return offHandWeight(classes, melee.level, melee.ambidexterity, melee.skills).weight
 }
 
 /** The off hand the board's classes, level and Ambidexterity give (for the words that explain it). */
 export function modelOffHand(model: Pick<TierModel, 'melee'>): OffHand {
-  return offHandWeight(model.melee.classes, model.melee.level, model.melee.ambidexterity)
+  return offHandWeight(model.melee.classes, model.melee.level, model.melee.ambidexterity, model.melee.skills)
 }
 
 /** A ratio as it counts in a cell: `value = weight x (plain + bonus)`. */

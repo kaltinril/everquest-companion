@@ -4,7 +4,7 @@
 import type { GearRow } from '../../../../shared/planner/gear'
 import { chipGroup, chipLabel, isRatioChip, isSplitResist, activeChips, RANKED_TIERS, type TierChip, type TierSetup } from '../../../../shared/planner/tierChips'
 import type { Conversions, ItemBudget, TierModel, TierTerm } from '../../../../shared/planner/tierWeights'
-import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand } from '../../../../shared/planner/meleeModel'
+import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand, type WeaponSkillGap } from '../../../../shared/planner/meleeModel'
 import { planSlotLabel, type PlanSlotId } from '../../../../shared/planner/types'
 import type { GearOwnershipMap } from './gearOwnership'
 
@@ -70,6 +70,7 @@ export function mainHandText(level: number): string {
 }
 
 const SKILL_SOURCE_TEXT: Readonly<Record<OffHand['source'], string>> = {
+  log: 'from your log',
   wiki: 'eqlwiki Skill Dual Wield',
   measured: 'measured in game at level 55',
   unconfirmed: "the wiki's level-50 cap; above 50 it is unconfirmed"
@@ -80,8 +81,15 @@ export function offHandText(o: OffHand): string {
   if (o.weight === 0) return 'Off hand counts nothing: no picked class dual wields (eqlwiki Skill Dual Wield).'
   const ambi = o.ambidexterity ? ' x 1.32 Ambidexterity' : ''
   const who = o.from === null ? ', no class picked so a 210 cap is assumed' : ''
-  const lost = o.roundFactor < 0.995 ? `, and it never triple attacks (x ${o.roundFactor.toFixed(2)})` : ''
-  return `Off hand counts ${String(Math.round(o.weight * 100))}%: dual wield ${String(o.skill)}/400${ambi} at level ${String(o.level)} (${SKILL_SOURCE_TEXT[o.source]}${who}). It gets no damage bonus${lost}.`
+  const attacks = o.attacksFromLog ? ', double and triple attack from your log' : ''
+  const lost = o.roundFactor < 0.995 ? `, and it never triple attacks (x ${o.roundFactor.toFixed(2)}${attacks})` : ''
+  const skill = o.source === 'log' ? `Dual Wield ${String(o.skill)} from your log, /400${ambi}` : `dual wield ${String(o.skill)}/400${ambi} at level ${String(o.level)} (${SKILL_SOURCE_TEXT[o.source]}${who})`
+  return `Off hand counts ${String(Math.round(o.weight * 100))}%: ${skill}. It gets no damage bonus${lost}.`
+}
+
+/** The untrained-weapon warning (`meleeModel.weaponSkillGap`): it changes no score. */
+export function weaponSkillText(gap: WeaponSkillGap): string {
+  return `Your ${gap.skill} is ${String(gap.value)} (your best weapon skill is ${String(gap.best)}): you would miss a lot until you train it. Not counted in the score.`
 }
 
 /** What a chip's menu explains: how the game turns it into something, for the classes picked. `offHand` words the 1H ratio's off hand. */

@@ -10,9 +10,10 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { buildBisSheet } from '../src/shared/planner/bisSheet'
 import { uniformBoard } from '../src/shared/planner/tierChips'
 import { buildTierModel, cellRatio, ratioWeight } from '../src/shared/planner/tierWeights'
-import { doubleAttackSkill, dualWieldSkill, mainHandRatio, offHandWeight, tripleAttackSkill, wikiDamageBonus } from '../src/shared/planner/meleeModel'
+import { doubleAttackSkill, dualWieldSkill, mainHandRatio, offHandWeight, tripleAttackSkill, weaponSkillGap, wikiDamageBonus } from '../src/shared/planner/meleeModel'
 import { gearEffectiveRatio } from '../src/shared/planner/gearScale'
-import { chipHint, offHandText, termText } from '../src/renderer/src/features/gear/bisText'
+import { chipHint, offHandText, termText, weaponSkillText } from '../src/renderer/src/features/gear/bisText'
+import { loggedSkillsOf } from '../src/shared/skills'
 import { conversionsFor } from '../src/shared/planner/tierWeights'
 
 const near = (actual: number, expected: number, tol: number, msg?: string): void => assert.ok(Math.abs(actual - expected) <= tol, `${msg ?? ''} ${String(actual)} vs ${String(expected)}`)
@@ -179,4 +180,50 @@ test('Best in slot: twelve better-ratio two-handers do not crowd the pair out of
   // 1H 1.00 + 0.25 bonus + 0.52 x 1.00 off hand = 1.77 against a two-hander's ~1.37.
   assert.equal(s.cells.find((c) => c.cell === 'PRIMARY')?.pick?.row.name, 'Pair Blade')
   assert.equal(s.cells.find((c) => c.cell === 'SECONDARY')?.pick?.row.name, 'Pair Blade')
+})
+
+test('the character`s logged skills (largest stated) beat the cap tables; a skill the log never stated falls back', () => {
+  const trio: ClassAbbr[] = ['WAR', 'MNK', 'SHM']
+  const logged = loggedSkillsOf([
+    { skill: 'Dual Wield', value: 230, best: 240, lastTs: 1, sessionUps: 0 },
+    { skill: 'Double Attack', value: 200, lastTs: 1, sessionUps: 0, firstValue: 210 }
+  ])
+  assert.deepEqual(logged, { 'dual wield': 240, 'double attack': 210 })
+  const o = offHandWeight(trio, 55, false, logged)
+  assert.equal(o.skill, 240, 'the largest the log stated, not the newest')
+  assert.equal(o.source, 'log')
+  assert.ok(o.attacksFromLog)
+  // DA 210 from the log, TA 175 from the measured level-55 table (the log never stated it).
+  const pDA = (55 + 210) / 500
+  const pTA = 175 / 975
+  near(o.weight, (240 / 400) * ((1 + pDA) / (1 + pDA + pDA * pTA)), 1e-9)
+  assert.match(offHandText(o), /Dual Wield 240 from your log/)
+  // Nothing logged: the tables, exactly as before.
+  assert.deepEqual(offHandWeight(trio, 55, false, {}), offHandWeight(trio, 55))
+  assert.equal(offHandWeight(trio, 55, false, {}).source, 'measured')
+  // A trio with no dual wield class ignores a logged Dual Wield.
+  assert.equal(offHandWeight(['CLR'], 50, false, { 'dual wield': 200 }).weight, 0)
+  // Through the tier model: the off hand's weight follows the log.
+  const model = buildTierModel([], trio, 55, { skills: logged })
+  near(ratioWeight('RATIO_1H', 'SECONDARY', trio, model.melee), o.weight, 1e-12)
+})
+
+test('untrained weapon skill: a warning for 2H Blunt 10 beside Hand to Hand 285, none for Hand to Hand, none when unknown', () => {
+  const logged = loggedSkillsOf([
+    { skill: 'Hand to Hand', value: 285, lastTs: 1, sessionUps: 0 },
+    { skill: '2H Blunt', value: 10, lastTs: 1, sessionUps: 0 },
+    { skill: '1H Slashing', value: 250, lastTs: 1, sessionUps: 0 }
+  ])
+  const gap = weaponSkillGap('2H Blunt', logged)
+  assert.deepEqual(gap, { skill: '2H Blunt', value: 10, best: 285 })
+  assert.equal(weaponSkillText(gap!), 'Your 2H Blunt is 10 (your best weapon skill is 285): you would miss a lot until you train it. Not counted in the score.')
+  assert.equal(weaponSkillGap('Hand to Hand', logged), undefined)
+  assert.equal(weaponSkillGap('1H Slashing', logged), undefined, '250 is over half of 285')
+  assert.equal(weaponSkillGap('2H Slashing', logged), undefined, 'never stated: unknown, not untrained')
+  assert.equal(weaponSkillGap('2H Blunt', undefined), undefined)
+  // The score is not changed by it: the model with and without the skills scores a 2H the same in Primary.
+  const maul = weapon('Blackstone Maul', '2H Blunt', [60, 40], ['PRIMARY'])
+  const withSkills = buildTierModel([maul], ['WAR'], 50, { skills: logged })
+  const without = buildTierModel([maul], ['WAR'], 50)
+  assert.equal(cellRatio(maul, 'RATIO_2H', { model: withSkills, slot: 'PRIMARY', classes: ['WAR'] })?.value, cellRatio(maul, 'RATIO_2H', { model: without, slot: 'PRIMARY', classes: ['WAR'] })?.value)
 })
