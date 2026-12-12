@@ -3,6 +3,7 @@
 // card shows. Pure, so tests read it.
 
 import type { RaidEra, RaidTarget, RaidVoidling } from '@shared/types'
+import { VOIDLING_SOURCE_LABEL, raidVoidling, type VoidlingSpot } from '../../../../shared/voidlings'
 import { eraFilterChoices } from '../../../../shared/itemEra'
 import type { ExpansionId } from '../../../../shared/expansions'
 
@@ -43,6 +44,17 @@ export const CATEGORY_ORDER: Record<RaidEra, readonly string[]> = {
 
 export function categoryRank(era: RaidEra, category: string): number {
   return CATEGORY_ORDER[era].indexOf(category) + 1 || 99
+}
+
+/**
+ * The voidling a raid target's card shows: the spots' `/loc` for its raid (your log, else a wiki coordinate, else the
+ * seed: shared/voidlings.ts) with where it came from, else the target's own `bosses.json` entry (written from the same
+ * maintainer log by scrape-bosses.ts; tests keep the two equal).
+ */
+export function raidVoidlingFor(t: RaidTarget, spots: readonly VoidlingSpot[]): RaidVoidling | undefined {
+  const v = raidVoidling(spots, t.name, t.category)
+  if (v === undefined) return t.voidling
+  return { zone: v.zone, loc: v.loc, source: VOIDLING_SOURCE_LABEL[v.source] }
 }
 
 /** `Voidling: The Dreadlands /loc 484, -1854` — the loc in `/loc` order (y, x), rounded; no loc, the zone alone. */

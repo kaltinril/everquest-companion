@@ -150,7 +150,7 @@ function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: Ct
 function VoidlingMark({ spot, r, ctx }: { spot: VoidlingSpot; r: number; ctx: Ctx }): JSX.Element {
   const sk = Math.sqrt(ctx.k)
   const rr = 6.5 / sk
-  const seen = spot.lastTs !== undefined
+  const seen = spot.lastTs !== undefined || spot.seed.length > 0
   return (
     <g transform={`translate(0,${f(-(r + 9 / sk))})`} data-testid="world-voidling-mark" data-seen={seen ? '1' : undefined} style={{ cursor: 'help' }}>
       <title>{voidlingSummary(spot)}</title>

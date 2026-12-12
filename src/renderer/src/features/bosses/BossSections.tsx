@@ -43,7 +43,8 @@ import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import type { RaidTarget } from '@shared/types'
 import type { TargetStatus } from './bossStatus'
-import { voidlingLine } from './raidEras'
+import { raidVoidlingFor, voidlingLine } from './raidEras'
+import { useVoidlingSpots } from '../maps/useVoidlings'
 import { tierLadder, type LadderRung, type TierLock } from './lockout'
 import DifficultyLadder, { type BaseRungMark } from './DifficultyLadder'
 import { loadoutGroups, type LoadoutCard, type LoadoutGrouping } from './loadoutGroups'
@@ -226,6 +227,8 @@ function TargetCardCaption({
   /** the d0 hand-mark affordance (week view only), forwarded straight to DifficultyLadder. */
   baseMark?: BaseRungMark
 }): JSX.Element {
+  const spots = useVoidlingSpots()
+  const voidling = useMemo(() => raidVoidlingFor(s.target, spots), [s.target, spots])
   return (
     <Box sx={{ p: compact ? 0.75 : 1 }}>
       <Typography
@@ -241,15 +244,9 @@ function TargetCardCaption({
           {s.target.zone ?? ''}
         </Typography>
       )}
-      {!compact && s.target.voidling !== undefined && (
-        <Typography
-          variant="caption"
-          data-testid="boss-card-voidling"
-          title={s.target.voidling.source}
-          sx={{ color: 'text.secondary', display: 'block' }}
-          noWrap
-        >
-          {voidlingLine(s.target.voidling)}
+      {!compact && voidling !== undefined && (
+        <Typography variant="caption" data-testid="boss-card-voidling" title={voidling.source} sx={{ color: 'text.secondary', display: 'block' }} noWrap>
+          {voidlingLine(voidling)}
         </Typography>
       )}
       {/* The five difficulties, every week, whether or not any of them is taken (JOS-152) — and
