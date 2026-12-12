@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import type { KillTierRun, RaidTarget } from '../src/shared/types.ts'
 import type { TargetStatus } from '../src/renderer/src/features/bosses/bossStatus.ts'
 import { BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, densityFor, parseBossDensity, parseBossLayout, zoneCount, zoneSections } from '../src/renderer/src/features/bosses/raidBoard.ts'
-import { CHIP_NAME_MAX, bossInitials, chipName, tierWord, chipFacts, entryTitle, killCountText, killDateTitle, mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
+import { CHIP_NAME_MAX, bossInitials, chipName, tierWord, chipFacts, entryLabel, killCountText, killDateTitle, mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
 import { raidVoidlingFor, voidlingLine, voidlingShort } from '../src/renderer/src/features/bosses/raidEras.ts'
 import { LOCKOUT_RESET_HOUR, LOCKOUT_RESET_WEEKDAY, resetSentence } from '../src/renderer/src/features/bosses/lockout.ts'
 import { TIER_STYLES, OPEN_WORLD_STYLE } from '../src/renderer/src/lib/tierChip.ts'
@@ -89,8 +89,8 @@ test('what an entry says: the date hover, the count, the title, the initials, th
   assert.match(killDateTitle(many), /^First .+ · Last /)
   assert.equal(killCountText(1), '1 kill')
   assert.equal(killCountText(12), '12 kills')
-  // bosses-week.e2e reads the name back as the text before " - "
-  assert.equal(entryTitle('Lord Nagafen').split(' - ')[0], 'Lord Nagafen')
+  // the e2e reads the name from data-boss; no hover title (it popped over the detail panel)
+  assert.deepEqual(entryLabel('Lord Nagafen'), { 'data-boss': 'Lord Nagafen' })
   assert.equal(bossInitials('Queen Velazul Di`Zok'), 'QV')
   assert.equal(bossInitials('Lord Nagafen'), 'LN')
   assert.deepEqual(mobTargetForStatus(many), { mob: 'B', kill: { count: 6, bestTier: 4, firstTs: many.firstTs, lastTs: many.lastTs } })

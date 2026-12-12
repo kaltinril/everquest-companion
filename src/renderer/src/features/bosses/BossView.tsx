@@ -150,7 +150,7 @@ function EraFlow({ layout, comfortable, children }: { layout: BossLayout; comfor
     // LIST_COLUMN (raidBoard.ts) says what these widths give at 1280.
     return <Box sx={{ columnWidth: comfortable ? LIST_COLUMN.comfortable : LIST_COLUMN.compact, columnGap: comfortable ? '22px' : '18px' }}>{children}</Box>
   }
-  return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: comfortable ? '14px 22px' : '10px 18px', alignItems: 'flex-start' }}>{children}</Box>
+  return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: comfortable ? '14px 22px' : '10px 18px', alignItems: 'flex-start', minWidth: 0 }}>{children}</Box>
 }
 
 /** The two remembered drawing choices: LIST | TILE (owner-approved redesign, 2026-12-11), then the density. */
@@ -441,7 +441,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   // "nothing eligible this week" (fine) from "the store never bootstrapped" (Critical 1 regressed).
   const weekClearsReady = mode === 'week' ? String(weekClears.canToggle) : undefined
   return (
-    <Stack data-testid="boss-view" data-week-clears-ready={weekClearsReady} spacing={1.5} sx={{ height: '100%', position: 'relative' }}>
+    <Stack data-testid="boss-view" data-week-clears-ready={weekClearsReady} spacing={1.5} sx={{ height: '100%', position: 'relative', width: '100%', minWidth: 0, maxWidth: '100%', contain: 'inline-size' }}>
       {burst != null && <Confetti key={burst} onDone={() => setBurst(null)} />}
       <BossToolbar
         mode={mode}

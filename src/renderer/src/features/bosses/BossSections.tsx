@@ -136,7 +136,7 @@ function Section({ header, rows, ...g }: GridProps & { header: JSX.Element; rows
     )
   }
   return (
-    <Box data-testid="boss-section">
+    <Box data-testid="boss-section" sx={{ minWidth: 0, maxWidth: '100%' }}>
       <Box sx={{ mb: 0.5 }}>{header}</Box>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: g.large ? 1 : g.comfortable ? 1.25 : 0.75, maxWidth: g.comfortable || g.large ? 'none' : 760 }}>
         {rows.map((row) => (

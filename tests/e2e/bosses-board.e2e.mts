@@ -49,10 +49,9 @@ async function openBosses(page: Page): Promise<boolean> {
   )
 }
 
-/** The row's boss name (its title reads `<name> - drops, quests, your kills`). */
+/** The row's boss name (`data-boss`; rows carry no hover title, it popped over the panel). */
 async function rowName(page: Page, n: number): Promise<string> {
-  const title = (await page.getAttribute(`${ROW} >> nth=${String(n)}`, 'title')) ?? ''
-  return title.split(' - ')[0]
+  return (await page.getAttribute(`${ROW} >> nth=${String(n)}`, 'data-boss')) ?? ''
 }
 
 /** Rest the pointer on a row's name (its middle-left, away from the icons) and wait for the panel. */
@@ -71,6 +70,7 @@ async function stepPanel(page: Page): Promise<void> {
   if (!check('the List toggle draws rows', rows > 2, `${String(rows)} rows`)) return
   check('…with the detail panel on the right, showing the summary', (await countOf(page, PANEL)) === 1 && (await countOf(page, SUMMARY)) === 1)
   check('…and no circle-i anywhere', (await countOf(page, '[data-testid="boss-info"]')) === 0)
+  check('…and no native hover title on a row (it popped over the panel)', (await countOf(page, `${ROW}[title]`)) === 0)
   const box = await page.locator(PANEL).boundingBox()
   const row = await page.locator(ROW).first().boundingBox()
   check('the panel is a column right of the rows', box !== null && row !== null && box.x > row.x + row.width - 1, `${String(box?.x)} vs ${String(row?.x)}+${String(row?.width)}`)
@@ -144,7 +144,7 @@ async function launchTwo(log: FixtureLog, userData: string, name: string): Promi
       await settle(() => countOf(page as Page, ROW), (n) => n > 0, { timeoutMs: 30_000 })
       check('…on the List the player chose (remembered)', (await countOf(page, ROW)) > 0)
       const title = await settle(
-        () => page?.getAttribute(`${ROW}[title^="${name} - "] ${NOTE}`, 'title') ?? Promise.resolve(null),
+        () => page?.getAttribute(`${ROW}[data-boss="${name}"] ${NOTE}`, 'title') ?? Promise.resolve(null),
         (v) => v?.includes(NOTE_LINE) === true,
         { timeoutMs: 10_000 }
       )

@@ -24,8 +24,14 @@ export function BossBoard({ layout, panel, children }: { layout: BossLayout; pan
   const value = useMemo(() => ({ store }), [store])
   return (
     <DetailContext.Provider value={value}>
-      <Stack direction="row" spacing={1.75} sx={{ flexGrow: 1, minHeight: 0 }}>
-        <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto' }}>{children}</Box>
+      {/* THE FRAME'S WIDTH, NEVER THE ROSTER'S (owner 2026-12-12: at ~2300px the panel and the tally ran off the
+          window's right edge). The roster column is `flex: 1 1 0` with `width: 0`, so its content (a zone box's
+          one-line row of tiles, a long name) adds nothing to the board's own width: it wraps or scrolls inside,
+          and the panel keeps its fixed column at the right edge. */}
+      <Stack direction="row" spacing={1.75} sx={{ flexGrow: 1, minHeight: 0, width: '100%', minWidth: 0 }}>
+        <Box data-testid="boss-roster" sx={{ flex: '1 1 0', width: 0, minWidth: 0, overflowX: 'hidden', overflowY: 'auto' }}>
+          {children}
+        </Box>
         <Paper
           variant="outlined"
           data-testid="boss-detail-panel"

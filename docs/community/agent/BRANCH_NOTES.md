@@ -699,6 +699,10 @@ Traps
   it. Sticky: it keeps the last boss shown. Focus shows at once (rows and tiles are tabIndex 0; Enter opens the mob
   page, as a click does). The header pin (`boss-detail-pin`) keeps a boss while others are hovered; unpinning leaves
   it shown. ✕ and Escape go back to the summary. The Tile notepad and the summary chips `pin()`. No circle-i.
+- WIDTH. The board is the frame's width, never the roster's: the roster column is `flex: 1 1 0; width: 0;
+  min-width: 0` (`boss-roster`) and `boss-view` has `contain: inline-size`, so no zone box or long name can push
+  the panel or the toolbar tally past the window (owner report at ~2300px, 2026-12-12; not reproduced on the
+  e2e fixture at 1280 / 1600 / 1920 / 2304, This Week, by loadout, zoom 1.5 - fixed defensively).
 - LIST COLUMNS at 1280x800 (measured in the app frame, panel 300): nav rail OPEN, list 702px: Compact 2 columns
   (`LIST_COLUMN.compact` 272), the roster scrolls (933px of 621); Comfortable 1 column (470), 5096px. Nav rail
   COLLAPSED, list 869px: Compact 3 columns, the whole roster on one screen (640 of 640) but names cut near 9
@@ -720,7 +724,9 @@ Traps
   chars, 500 notes, a key past 120 chars is rejected, never cut). IPC `raidNotes:get` / `raidNotes:set`. Renderer
   store `useRaidNotes.ts`: saves 400 ms after typing, flushes on blur, close and unload (one module-scope listener),
   retries a failed load. Not in share bundles (the player's writing, not a setting).
-- E2E CONTRACT. Tiles keep `boss-card`, the `<name> - ...` title, a portrait img, the words "not defeated", and the
+- E2E CONTRACT. Rows and tiles carry the boss name in `data-boss` and NO `title` (owner 2026-12-12: the native
+  "<name> - drops, quests, your kills" tooltip popped over the panel; bosses-board checks no row has one). Tiles
+  keep `boss-card`, a portrait img, the words "not defeated", and the
   ladder alone in its box (Large too: `data-density="large"`); the tile eye fades by opacity, never `display`, so
   Playwright can click it. Ids: rows `boss-row` (data-shown), panel `boss-detail-panel` (data-layout) / `boss-detail`
   (data-boss) / `boss-detail-summary` / `boss-detail-pin` (aria-pressed) / `boss-detail-close`, density

@@ -6,12 +6,12 @@
 // What is new around it is the redesign's: the zone-box packing, the icons row under the card, and the
 // detail panel on the right that the card's hover fills.
 //
-// The e2e contract is the Tile's (BossTile.tsx): `boss-card` with the `<name> - ...` title, a portrait img,
+// The e2e contract is the Tile's (BossTile.tsx): `boss-card` with `data-boss`, a portrait img,
 // `not defeated` on an undefeated Overall card (the chip), and the ladder alone at the end of its box.
 
 import type { JSX } from 'react'
 import { Box, Paper, Typography } from '@mui/material'
-import { chipFacts, entryTitle, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
+import { chipFacts, entryLabel, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useBossHover } from './BossInfo'
 import { BossIcons } from './BossIcons'
@@ -84,7 +84,7 @@ export function BossLargeTile({ s, flash, lock, ladder, baseMark, onOpen, hidden
     <Box
       data-testid="boss-card"
       data-density="large"
-      title={entryTitle(s.target.name)}
+      {...entryLabel(s.target.name)}
       onClick={onOpen}
       {...hover}
       sx={{ width: LARGE_CARD.w, cursor: 'pointer', opacity: hidden ? 0.45 : 1, outline: 'none', borderRadius: 1, '&:focus-visible > .boss-large-card': { outline: '1px solid', outlineColor: 'secondary.main' } }}

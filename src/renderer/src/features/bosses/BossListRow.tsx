@@ -12,7 +12,7 @@ import { type JSX, useMemo } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import { hasWish } from '@shared/planner/wishlist'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, chipName, entryTitle, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
+import { chipFacts, chipName, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { BossIcons, VoidlingGlyph, useBossVoidling, voidlingTitle } from './BossIcons'
 import { useBossHover } from './BossInfo'
@@ -282,7 +282,7 @@ export function BossListRow(props: EntryProps): JSX.Element {
   const view = useBossFacts(s.target)
   const { hover, shown } = useBossHover(s.target.name, onOpen)
   return (
-    <Box data-testid="boss-row" title={entryTitle(s.target.name)} onClick={onOpen} {...hover} sx={rowSx(chip, flash, hidden, { comfortable, shown })}>
+    <Box data-testid="boss-row" {...entryLabel(s.target.name)} onClick={onOpen} {...hover} sx={rowSx(chip, flash, hidden, { comfortable, shown })}>
       <Stack direction="row" spacing={comfortable ? 1 : 0.5} sx={{ alignItems: comfortable ? 'flex-start' : 'center', minHeight: 24 }}>
         <RowHead s={s} chip={chip} comfortable={comfortable} view={view} week={{ ladder: props.ladder, baseMark: props.baseMark }} />
         <BossIcons target={s.target} view={view} size={comfortable ? 14 : 12} popover />

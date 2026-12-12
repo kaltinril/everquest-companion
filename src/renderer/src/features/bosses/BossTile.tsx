@@ -7,13 +7,13 @@
 // click, or Enter, opens the mob page, as every roster card always has. LARGE is the pre-redesign card
 // (BossLargeTile.tsx).
 //
-// The e2e reads it as before: `boss-card` with the `<name> - ...` title, a portrait `img`, the words
+// The e2e reads it as before: `boss-card` with the boss name in `data-boss`, a portrait `img`, the words
 // `not defeated` on an undefeated Overall tile, and the ladder alone in its box (bosses-week.e2e.mts).
 
 import type { JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, entryTitle, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
+import { chipFacts, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useBossHover } from './BossInfo'
 import { BossLargeTile } from './BossLargeTile'
@@ -127,7 +127,7 @@ function BossSmallTile({ s, comfortable, flash, lock, ladder, baseMark, onOpen, 
   return (
     <Box
       data-testid="boss-card"
-      title={entryTitle(s.target.name)}
+      {...entryLabel(s.target.name)}
       onClick={onOpen}
       {...hover}
       sx={{
