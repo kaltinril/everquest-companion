@@ -3,20 +3,20 @@
   "models": [
     "haiku"
   ],
-  "note": "The Summary lists five steps written only as '???', with no text; the quest's other steps cannot be read from this page.",
+  "note": "Summary lines 3 to 6 read ??? and name no step, so the quest's remaining steps cannot be read. The page names no turn-in or reward claim after the two slays, and the Walkthrough section is empty.",
   "override": {
     "steps": [
       {
-        "id": "d981fff5",
+        "id": "15c19b8b",
         "kind": "buy",
-        "note": "Reading the book starts the quest, adding it to your quest log",
+        "note": "Reading the book starts the quest, adding it to your quest log.",
         "npc": "a forbidden scribe",
         "order": 0,
         "part": "Treatise on the Summoner Arte Text",
         "receives": [
           "Treatise on the Summoner Arte"
         ],
-        "text": "Buy the Treatise on the Summoner Arte from a forbidden scribe"
+        "text": "Buy the Treatise on the Summoner Arte"
       },
       {
         "id": "ee8528de",
@@ -25,31 +25,40 @@
         "order": 1,
         "text": "Slay Atheling Plague, who is skilled in the ways of the Summoner Arte. (Burning Woods)",
         "zone": "Burning Woods"
+      },
+      {
+        "id": "33648ad1",
+        "kind": "kill",
+        "npc": "Soothsayer Dregzak",
+        "order": 2,
+        "text": "Slay Soothsayer Dregzak, who is skilled in the ways of the Summoner Arte. (Temple of Droga)",
+        "zone": "Temple of Droga"
       }
     ]
   },
   "page": "Summoner Arte Quest",
-  "pageRev": 203338,
+  "pageRev": 204097,
   "pageid": 73749,
   "reading": {
     "factionGates": [],
     "handIns": [],
     "page": "Summoner Arte Quest",
-    "pageRev": 203338,
+    "pageRev": 204097,
     "prereqQuests": [],
     "problems": [
-      "The Summary lists five steps written only as '???', with no text; the quest's other steps cannot be read from this page."
+      "Summary lines 3 to 6 read ??? and name no step, so the quest's remaining steps cannot be read.",
+      "The page names no turn-in or reward claim after the two slays, and the Walkthrough section is empty."
     ],
     "steps": [
       {
         "kind": "buy",
-        "note": "Reading the book starts the quest, adding it to your quest log",
+        "note": "Reading the book starts the quest, adding it to your quest log.",
         "npc": "a forbidden scribe",
         "part": "Treatise on the Summoner Arte Text",
         "receives": [
           "Treatise on the Summoner Arte"
         ],
-        "text": "Buy the Treatise on the Summoner Arte from a forbidden scribe"
+        "text": "Buy the Treatise on the Summoner Arte"
       },
       {
         "kind": "kill",
@@ -57,13 +66,20 @@
         "part": "Summary",
         "text": "Slay Atheling Plague",
         "zone": "Burning Woods"
+      },
+      {
+        "kind": "kill",
+        "npc": "Soothsayer Dregzak",
+        "part": "Summary",
+        "text": "Slay Soothsayer Dregzak",
+        "zone": "Temple of Droga"
       }
     ],
-    "wikiFix": "Replace the five ??? lines in the Summary with the real steps, or delete them."
+    "wikiFix": "Replace the four ??? Summary lines with the real steps and add the turn-in step with its NPC and zone."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
-  "rulesHash": "5734d782c278",
+  "reviewedAt": "2026-12-12",
+  "rulesHash": "992ef96caac3",
   "signals": [
     "proseSteps",
     "pageChanged"
@@ -74,5 +90,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Replace the five ??? lines in the Summary with the real steps, or delete them."
+  "wikiFix": "Replace the four ??? Summary lines with the real steps and add the turn-in step with its NPC and zone."
 }
