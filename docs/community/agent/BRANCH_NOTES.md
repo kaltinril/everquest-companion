@@ -4393,6 +4393,59 @@ Quest graph (merged a3ddc1df8)
 - Open: Qeynos Badge Quests still shows "need 2" on some steps (another cause); Ranger Epic keeps two residuals
   (Usbak spawn edge, forage items taken by the root); `questSay.ts` keeps `gave` across kills (A8, parser round).
 
+Owner rulings (merged 753de3895)
+- Raid Targets: eras in play come from `raidEras.erasInPlay(expansionInPlay)` on `eraFilterChoices`. An unticked ladder
+  step hides its era panel and leaves the tally; kill detection still reads every era.
+- Tradeskills Have: when the log's depot line is newer than the dump, Have = dump count − the dump's depot rows + the
+  log's `leaving N` (`tradeskillHistory.haveNow`, `tradeskillBook.dumpHeld`; `depot` is required). This replaces "the
+  log's count is the DEPOT only".
+- Gear tab: `GearFilterDeps.deity` (from `useDeity()`) feeds `deityFits` in `matchesIdentity`; a null deity passes.
+- Chardok and Karnor's Castle stay out of `RAID_ZONES` (3 of 154 and 1 of 39 mobs are raid encounters; both have
+  group instances). Add them only on the owner's word that trash is raid-locked.
+
+Drusella (merged f82293d9b)
+- `MOB_ZONE_FIXES` (scripts/sources/mobPage.ts) corrects a mob page's stale wiki `|zone`, keyed by page title, each row
+  citing the owner's log; a row goes once the wiki agrees. Drusella Sathir is in Karnor's Castle (log 2026-12-09
+  19:04:02 zone entry, 19:31:54 kill).
+
+UI review fixes (merged f14945867, 6b3ee29c9)
+- `ChipMultiSelect` is the one class picker (Gear, Spells, ClassPicker): 2 chips then "+N" with an aria-label, no
+  placeholder once picked. MUI 9 uses `renderValue`, not `renderTags`. Loot `ItemChips` cap at 2 + "+N"; the
+  tradeskill chip is first so it never folds away.
+- `eq.gear.hiddenCols`: absent = never chose (Source and Classes hidden); an explicit `[]` = show all; Columns reset
+  restores the defaults. Item column floor 160px in percent mode. `AreaTabs` is scrollable (Gear and Spells).
+- The Loot data-source toggle shows only with `DEV_TOOLS` or `window.eq.isE2E` (the e2e drives it).
+- Progress tracks share `components/progressTrack.ts`. Alerts: one no-pack banner after `packsLoaded`; rows show
+  `playerTriggerLine` (app signals by `APP_SIGNAL_LABEL`, now in conditionDraft.ts); the tooltip keeps `triggerBadge`.
+- AA Spend card lists `aaSpendRows` (rank → reach and the points spent); `cheapestStep` breaks price ties by points to
+  max, as the Recommendations list sorts. The Maps "Leveling guide" placeholder tab is gone.
+- Achievements "N shown" counts rows (Keys sit in two groups) against a distinct rail count, on purpose. Unlocks
+  "done" is the server's latched flag even when live standing is lower.
+
+Quest data and graph (merged 9f731e68a)
+- questSay: a Kill or Loot line after a hand-in ends that hand-in's reach for the next say line (`gave`, `go`, `lead`).
+- An "Or …" worded hand-in is an alternative: it never hands an item back (`handedBack`), and takes the item with count
+  0 when a plain step hands in the same item. Override steps worded "Or …" keep their words (`pairedText`).
+- A spawn edge is an order, not an item need: it counts 0, like the hand-in-then-kill edge (Qeynos Badge, Ranger,
+  Cleric and Enchanter epics; 21 graphs, needs only fell).
+- The review schema carries a step `group` (any order; MINOR in the compare, so only an owner override sets it; first
+  use Call for Aid). An owner override step may carry its stored `id` and keeps its id and text.
+- Owner overrides to re-check when their page moves: Rod of Insidious Glamour, Necromancer Epic, Bard Epic, Bard Lambent
+  Gems, Muffin Quests, Field Supplies, Spirit Aid, Call for Aid, Shaman Skull Quests, The Gnoll Slayer.
+- Open: Ranger Epic forage items ×2 (a get line plus a later combine both count; needs a "keep the larger count" rule,
+  17 graphs); Lambent Gems still chain (22 graphs to change); Spirit Aid and Tunare Symbol Quests root on the
+  first rewarding step (multi-reward pages); the Cleric Epic Shmendrik kill reads the generic "Covered" line.
+
+Quest parser B4 (merged c1a444711)
+- A walkthrough's prose or italic sentence that opens with a `VERBS` verb is a step when it is a whole act. "him/her"
+  is the NPC the line named last, but nobody when that NPC is named in brackets or a death/spawn clause; "…and give
+  it to X" is a second act. Tips (if / bear in mind / roughly) and "one of" / "A or B" hand-ins are no steps.
+- Prose short forms are trusted only when the item is linked on the line or written in full in the sentence. Bold and
+  italic line shapes and TIP_RE/ESTIMATE_RE live in questPage.ts (one copy).
+- 138 new rule steps on 90 pages; 121 hashes moved; redecide plus 18 pages judged again (Sonnet, ~47k tokens). Loss
+  left one judged drop for the owner: Captain Nealith's Brother's Drolvarg Teeth prereq.
+- Next: B7 (say then "You receive") and B3 (an NPC's ask) go in `proseSentences` / `readAct`.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`
