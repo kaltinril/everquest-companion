@@ -403,7 +403,9 @@ test('layer 3 speaks into silence — and over it for exactly two edges', () => 
   }
   // 1,801 measured 2026-12-09 (over 2,000 before): the delta's sidecar, at the wiki's Template:PageEra revision 202116, files
   // 575 Kunark mobs as in era since the launch, so a drop whose dropper was a Kunark mob is no definitive edge any more
-  assertCorpusFloor(definitive, 1801, 'definitive edges')
+  // 1,610 since the 2026-12-12 delta (Template:PageEra 203758): 111 more Kunark mobs filed in era
+  // (Chardok's chokidai and Di'Zok among them), 1,313 out-of-era mobs down to 1,206
+  assertCorpusFloor(definitive, 1610, 'definitive edges')
 })
 
 test('THE IN-ERA DIRECTION refuses a page that merely failed to be out', () => {
@@ -458,7 +460,8 @@ test('THE CENSUS: what layer 3 costs the default era-filtered table', () => {
   const byBasis = new Map<string, number>()
   for (const d of derivations.values()) byBasis.set(d.basis, (byBasis.get(d.basis) ?? 0) + 1)
   // 1,617 measured 2026-12-09 (over 2,000 before): the 575 Kunark mobs in era since the launch (the definitive edges above)
-  assertCorpusFloor(byBasis.get('drop-mob'), 1617, 'dropper edges')
+  // 1,426 since the 2026-12-12 delta: the 111 mobs the wiki filed in era (the definitive edges above)
+  assertCorpusFloor(byBasis.get('drop-mob'), 1426, 'dropper edges')
   assert.ok((byBasis.get('page') ?? 0) >= 380, `only ${String(byBasis.get('page'))} page edges`)
   // component read 308 on 2026-08-13 and 279 against the 2026-09-27 top-up.
   assert.ok((byBasis.get('component') ?? 0) >= 250, `only ${String(byBasis.get('component'))} component edges`)
