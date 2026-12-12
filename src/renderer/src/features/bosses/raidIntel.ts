@@ -29,8 +29,8 @@ export interface BossIntel {
   /** the page's redirect titles: the names players also call it (`Naggy`) */
   otherNames: string[]
   factions: FactionHit[]
-  /** quest names, keys first, then epics, then by name */
-  quests: string[]
+  /** the page's own `|related_quests`, as linked */
+  related: string[]
   /** the page's loot table, page order (item names as the page transcludes them) */
   drops: string[]
 }
@@ -84,21 +84,29 @@ function factionHits(row: MobEntry): FactionHit[] {
 }
 
 /** Everything the board knows about one boss; an empty record when the catalog has no page for it. */
-export function bossIntel(target: Pick<RaidTarget, 'name' | 'match'>, catalog: readonly MobEntry[], byItem: QuestsByItem): BossIntel {
+export function bossIntel(target: Pick<RaidTarget, 'name' | 'match'>, catalog: readonly MobEntry[]): BossIntel {
   const row = catalogRowFor(target, catalog)
-  if (!row) return { otherNames: [], factions: [], quests: [], drops: [] }
-  const drops = row.drops ?? []
-  const quests = [...(row.relatedQuests ?? [])]
-  for (const item of drops) quests.push(...(byItem.get(itemJoinKey(item)) ?? []))
+  if (!row) return { otherNames: [], factions: [], related: [], drops: [] }
   return {
     page: row.page,
     ...(row.level ? { level: row.level } : {}),
     ...(row.class ? { cls: row.class } : {}),
     otherNames: row.otherNames ?? [],
     factions: factionHits(row),
-    quests: sortQuests(quests),
-    drops
+    related: row.relatedQuests ?? [],
+    drops: row.drops ?? []
   }
+}
+
+/**
+ * The quests that need a boss: its page's related quests, and every quest requiring one of `shown` - the
+ * drops the board SHOWS, out-of-era ones already taken out (bossDrops.ts), so "Needed for" never names a
+ * quest whose item the loot table hides.
+ */
+export function bossQuests(related: readonly string[], shown: readonly string[], byItem: QuestsByItem): string[] {
+  const quests = [...related]
+  for (const item of shown) quests.push(...(byItem.get(itemJoinKey(item)) ?? []))
+  return sortQuests(quests)
 }
 
 /** Does some quest require this item? */
@@ -106,16 +114,15 @@ export const questNeeds = (byItem: QuestsByItem, item: string): boolean => (byIt
 
 /**
  * Up to `n` drops worth a glance on a Comfortable row: wish-listed first, then the ones a quest needs,
- * then the rest in page order. Out-of-era drops never appear (`isOut`).
+ * then the rest in page order. `drops` is the SHOWN list (out-of-era ones already out).
  */
 export function notableDrops(
   drops: readonly string[],
-  rank: { wished: (item: string) => boolean; quest: (item: string) => boolean; isOut: (item: string) => boolean },
+  rank: { wished: (item: string) => boolean; quest: (item: string) => boolean },
   n: number
 ): string[] {
   const score = (item: string): number => (rank.wished(item) ? 2 : 0) + (rank.quest(item) ? 1 : 0)
   return drops
-    .filter((item) => !rank.isOut(item))
     .map((item, i) => ({ item, i, s: score(item) }))
     .sort((a, b) => b.s - a.s || a.i - b.i)
     .slice(0, n)
@@ -135,4 +142,31 @@ export function levelClassText(intel: Pick<BossIntel, 'level' | 'cls'>): string 
 export function yoursToUse(statClasses: readonly string[] | undefined, mine: readonly ClassAbbr[]): boolean {
   if (mine.length === 0 || !statClasses?.length) return false
   return normalizeClasses([...statClasses]).some((c) => mine.includes(c))
+}
+
+/** The board's per-boss marks, from the shown drops: what the indicators and the panel say. */
+export interface BossFacts {
+  /** the quests that need the boss (bossQuests) */
+  quests: string[]
+  /** those offered to one of YOUR classes - the gold i (quests.json `classes`, never the name) */
+  classQuests: string[]
+  /** shown drops on your wish list - the gold star */
+  wished: string[]
+}
+
+/**
+ * One boss's marks. `classesOf` reads a quest's `classes` into class codes (null = open to all or
+ * unreadable: never "yours"), `mine` is the loadout's resolved classes, `isWished` the wish list.
+ */
+export function bossFacts(
+  intel: Pick<BossIntel, 'related'>,
+  shown: readonly string[],
+  ctx: { byItem: QuestsByItem; classesOf: (quest: string) => ReadonlySet<ClassAbbr> | null; mine: readonly ClassAbbr[]; isWished: (item: string) => boolean }
+): BossFacts {
+  const quests = bossQuests(intel.related, shown, ctx.byItem)
+  const classQuests = ctx.mine.length === 0 ? [] : quests.filter((q) => {
+    const set = ctx.classesOf(q)
+    return set !== null && ctx.mine.some((c) => set.has(c))
+  })
+  return { quests, classQuests, wished: shown.filter(ctx.isWished) }
 }

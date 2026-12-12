@@ -41,7 +41,6 @@
 import { type JSX, useMemo } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import type { TargetStatus } from './bossStatus'
-import { useVoidlingSpots } from '../maps/useVoidlings'
 import { tierLadder, type TierLock } from './lockout'
 import { loadoutGroups, type LoadoutCard, type LoadoutGrouping } from './loadoutGroups'
 import type { MobTarget } from '../mobs/mobTarget'
@@ -52,7 +51,6 @@ import { Tooltip } from '../../lib/Tooltip'
 import { mobTargetForStatus, type EntryProps } from './bossCard'
 import { BossTile } from './BossTile'
 import { BossListRow } from './BossListRow'
-import { useRaidIntel } from './useRaidIntel'
 import { zoneCount, type BossLayout } from './raidBoard'
 
 /** The board's presentation knobs - everything a section needs except its rows. */
@@ -124,14 +122,12 @@ function entryOf(row: CardRow, g: GridProps): EntryProps {
  * neighbours, so single-boss zones share a row.
  */
 function Section({ header, rows, ...g }: GridProps & { header: JSX.Element; rows: CardRow[] }): JSX.Element {
-  const spots = useVoidlingSpots()
-  const raid = useRaidIntel()
   if (g.layout === 'list') {
     return (
       <Box data-testid="boss-section" sx={{ breakInside: 'avoid', mb: 1.25, display: 'block' }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 0.5, pb: 0.25, mb: 0.25 }}>{header}</Box>
         {rows.map((row) => (
-          <BossListRow key={`${row.s.target.name}:${String(row.s.bestTier)}`} {...entryOf(row, g)} spots={spots} raid={raid} />
+          <BossListRow key={`${row.s.target.name}:${String(row.s.bestTier)}`} {...entryOf(row, g)} />
         ))}
       </Box>
     )
@@ -141,7 +137,7 @@ function Section({ header, rows, ...g }: GridProps & { header: JSX.Element; rows
       <Box sx={{ mb: 0.5 }}>{header}</Box>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: g.comfortable ? 1.25 : 0.75, maxWidth: g.comfortable ? 'none' : 760 }}>
         {rows.map((row) => (
-          <BossTile key={`${row.s.target.name}:${String(row.s.bestTier)}`} {...entryOf(row, g)} spots={spots} />
+          <BossTile key={`${row.s.target.name}:${String(row.s.bestTier)}`} {...entryOf(row, g)} />
         ))}
       </Box>
     </Box>

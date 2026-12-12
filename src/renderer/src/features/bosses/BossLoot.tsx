@@ -3,56 +3,25 @@
 // your loadout's classes can use it, and the wish star (the one wish list). Out-of-era drops are left out
 // and counted, by the mob page's own era split (mobs/dropEra.ts), so the panel and the page agree.
 //
-// The list is main's mob lookup when it resolves the same page (its drops carry the item pages' era
-// evidence, which a revamp needs: Cazic Thule's Fear-revamp table), else the catalog's own list.
+// The list is bossDrops.ts's (main's mob lookup with the item pages' era evidence when it resolves the
+// same page, else the catalog's), the same list every row and indicator of the board reads.
 
 import { type JSX, useEffect, useMemo, useState } from 'react'
 import { Box, Typography } from '@mui/material'
-import type { ItemKnowledge, MobDrop, MobKnowledge } from '@shared/types'
+import type { ItemKnowledge } from '@shared/types'
 import { hasWish } from '@shared/planner/wishlist'
 import { itemBaseName } from '@shared/itemStats'
-import { resolvedClasses, type ClassAbbr } from '@shared/classCombo'
+import type { ClassAbbr } from '@shared/classCombo'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip, lookupItemCached } from '../../lib/KnownItemTooltip'
 import { sourceItemKey } from '../../lib/itemSources'
-import { useComboSnap } from '../profiles/ClassComboData'
-import { outOfEraLabel, splitDropsByEra } from '../mobs/dropEra'
+import { outOfEraLabel } from '../mobs/dropEra'
+import type { ShownDrops } from './bossDrops'
+import { useMyClasses } from './useBossFacts'
 import WishStar from '../wishlist/WishStar'
 import { useWishlist } from '../wishlist/useWishlist'
 import { wishFromGear } from '../wishlist/wishSearch'
 import { questNeeds, yoursToUse, type QuestsByItem } from './raidIntel'
-
-/** main's mob record per page, asked at most once a window (committed data and your loot; cheap to keep). */
-const MOBS = new Map<string, Promise<MobKnowledge | null>>()
-
-function lookupMobCached(page: string): Promise<MobKnowledge | null> {
-  let p = MOBS.get(page)
-  if (!p) {
-    p = window.eq.lookupMob(page).catch(() => null)
-    MOBS.set(page, p)
-  }
-  return p
-}
-
-/** The boss's drops: the era-annotated lookup when it is the same page, else the catalog list. */
-function useBossDrops(page: string | undefined, catalog: readonly string[]): MobDrop[] {
-  const [got, setGot] = useState<{ page: string; k: MobKnowledge | null } | null>(null)
-  useEffect(() => {
-    if (page === undefined) return
-    let alive = true
-    void lookupMobCached(page).then((k) => {
-      if (alive) setGot({ page, k })
-    })
-    return () => {
-      alive = false
-    }
-  }, [page])
-  return useMemo(() => {
-    const k = got !== null && got.page === page ? got.k : null
-    if (k !== null && k.page === page && k.dropsWiki?.length) return k.dropsWiki
-    return catalog.map((item) => ({ item }))
-  }, [got, page, catalog])
-}
 
 /** One item's page record (slot, classes), from the window's one item cache. */
 function useItemRecord(name: string): ItemKnowledge | null {
@@ -103,18 +72,15 @@ function LootRow({ item, quest, mine }: { item: string; quest: boolean; mine: re
   )
 }
 
-export function BossLoot({ page, drops, byItem }: { page: string | undefined; drops: readonly string[]; byItem: QuestsByItem }): JSX.Element {
-  const list = useBossDrops(page, drops)
-  const combo = useComboSnap()
-  const mine = useMemo(() => (combo.current ? resolvedClasses(combo.current) : []), [combo])
+export function BossLoot({ drops, byItem }: { drops: ShownDrops; byItem: QuestsByItem }): JSX.Element {
+  const mine = useMyClasses()
   const wishlist = useWishlist()
-  const split = useMemo(() => splitDropsByEra(list), [list])
   const shown = useMemo(() => {
     const rank = (item: string): number =>
       (wishlist.ready && hasWish(wishlist.list, sourceItemKey(item)) ? 2 : 0) + (questNeeds(byItem, item) ? 1 : 0)
-    return split.shown.map((d, i) => ({ item: d.item, i, r: rank(d.item) })).sort((a, b) => b.r - a.r || a.i - b.i)
-  }, [split, wishlist, byItem])
-  if (list.length === 0) {
+    return drops.shown.map((item, i) => ({ item, i, r: rank(item) })).sort((a, b) => b.r - a.r || a.i - b.i)
+  }, [drops, wishlist, byItem])
+  if (drops.shown.length + drops.out.length === 0) {
     return (
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         The wiki page lists no loot for this boss.
@@ -126,9 +92,9 @@ export function BossLoot({ page, drops, byItem }: { page: string | undefined; dr
       {shown.map(({ item }) => (
         <LootRow key={item} item={item} quest={questNeeds(byItem, item)} mine={mine} />
       ))}
-      {split.out.length > 0 && (
-        <Typography variant="caption" title={split.out.map((d) => d.item).join(', ')} sx={{ color: 'text.disabled', px: 0.4 }}>
-          {outOfEraLabel(split.out.length)} (not shown)
+      {drops.out.length > 0 && (
+        <Typography variant="caption" title={drops.out.join(', ')} sx={{ color: 'text.disabled', px: 0.4 }}>
+          {outOfEraLabel(drops.out.length)} (not shown)
         </Typography>
       )}
     </Box>

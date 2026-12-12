@@ -7,8 +7,13 @@ import assert from 'node:assert/strict'
 import type { KillTierRun, RaidTarget } from '../src/shared/types.ts'
 import type { TargetStatus } from '../src/renderer/src/features/bosses/bossStatus.ts'
 import { BOSS_LAYOUT_KEY, overlaySide, parseBossLayout, zoneCount, zoneSections } from '../src/renderer/src/features/bosses/raidBoard.ts'
-import { bossInitials, chipFacts, entryTitle, killCountText, killDateTitle, mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
-import { voidlingLine, voidlingShort } from '../src/renderer/src/features/bosses/raidEras.ts'
+import { bossInitials, tierWord, chipFacts, entryTitle, killCountText, killDateTitle, mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
+import { raidVoidlingFor, voidlingLine, voidlingShort } from '../src/renderer/src/features/bosses/raidEras.ts'
+import { LOCKOUT_RESET_HOUR, LOCKOUT_RESET_WEEKDAY, resetSentence } from '../src/renderer/src/features/bosses/lockout.ts'
+import { TIER_STYLES, OPEN_WORLD_STYLE } from '../src/renderer/src/lib/tierChip.ts'
+import { voidlingSpots } from '../src/shared/voidlings.ts'
+import { readFileSync } from 'node:fs'
+import type { BossData } from '../src/shared/types.ts'
 import { PREVIEW_GRACE_MS, createDetailStore, shownBoss, type DetailTimers } from '../src/renderer/src/features/bosses/detailStore.ts'
 
 const run = (count: number, ts: number): KillTierRun => ({ count, firstTs: ts, lastTs: ts, credited: count, lastCreditedTs: ts }) as KillTierRun
@@ -163,4 +168,39 @@ test('a dense row shortens the voidling line only when it stands in the boss zon
   assert.equal(voidlingShort(v, 'The Ruins of Sebilis'), 'Voidling /loc -1327, 93')
   assert.equal(voidlingShort({ ...v, zone: 'The Dreadlands' }, "Karnor's Castle"), voidlingLine({ ...v, zone: 'The Dreadlands' }))
   assert.equal(voidlingShort({ zone: 'Paineel', source: 'x' }, 'Paineel'), 'Voidling: Paineel (no /loc yet)')
+})
+
+test('pin pins whatever was pinned (the Tile notepad opens the note in the panel)', () => {
+  const store = createDetailStore(fakeTimers())
+  store.togglePin('Dread')
+  store.pin('Terror')
+  assert.deepEqual([store.get().hover, store.get().pinned], ['Terror', 'Terror'])
+  store.pin('Terror')
+  assert.equal(store.get().pinned, 'Terror')
+})
+
+test('the kill facts name the tier once: the chip says D1, the words say Awakened', () => {
+  assert.equal(tierWord(TIER_STYLES[1]), 'Awakened')
+  assert.equal(tierWord(TIER_STYLES[4]), 'Refined')
+  assert.equal(tierWord(OPEN_WORLD_STYLE), 'Open world · no lockout')
+})
+
+test('the reset sentence is spelled from the lockout constants', () => {
+  const s = resetSentence({ start: 0, now: 0, next: (3 * 1440 + 18 * 60) * 60_000 })
+  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][LOCKOUT_RESET_WEEKDAY]
+  const hour = LOCKOUT_RESET_HOUR % 12 === 0 ? 12 : LOCKOUT_RESET_HOUR % 12
+  assert.equal(s, `weekly, resets ${day} ${String(hour)} ${LOCKOUT_RESET_HOUR < 12 ? 'AM' : 'PM'} PT (in 3d 18h)`)
+})
+
+test('classic voidlings: a boss shares the voidling a roster target in the SAME ZONE names; Open World never shares', () => {
+  const roster = (JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends/bosses.json', import.meta.url), 'utf8')) as BossData).targets
+  const spots = voidlingSpots(null)
+  const by = (n: string): (typeof roster)[number] => roster.find((t) => t.name === n) as (typeof roster)[number]
+  const cazic = raidVoidlingFor(by('Cazic Thule'), spots, roster)
+  assert.ok(cazic !== undefined, 'the Fear raid has a voidling (seed)')
+  assert.deepEqual(raidVoidlingFor(by('Dread'), spots, roster), cazic)
+  assert.equal(raidVoidlingFor(by('Dread'), spots), undefined, 'without the roster, no fallback')
+  // the four Open World bosses are four zones: each its own voidling or none, never a neighbour's
+  const ow = roster.filter((t) => t.category === 'Open World').map((t) => raidVoidlingFor(t, spots, roster)?.zone)
+  assert.equal(new Set(ow.filter(Boolean)).size, ow.filter(Boolean).length)
 })

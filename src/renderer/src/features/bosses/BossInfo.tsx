@@ -34,7 +34,10 @@ export function useDetailFlags(name: string): { shown: boolean; pinned: boolean 
 
 const sideOf = (clientX: number): 'left' | 'right' => overlaySide(clientX, window.innerWidth)
 
-export function BossInfoButton({ name, size = 16 }: { name: string; size?: number }): JSX.Element {
+/**
+ * @param mine  a quest offered to one of your classes needs this boss: the i turns gold
+ */
+export function BossInfoButton({ name, size = 16, mine = false }: { name: string; size?: number; mine?: boolean }): JSX.Element {
   const { store, sticky } = useDetail()
   const { shown, pinned } = useDetailFlags(name)
   return (
@@ -44,15 +47,23 @@ export function BossInfoButton({ name, size = 16 }: { name: string; size?: numbe
       tabIndex={0}
       data-testid="boss-info"
       data-pinned={pinned ? 'true' : undefined}
+      data-mine={mine ? 'true' : undefined}
       aria-pressed={pinned}
-      aria-label={`Details for ${name}`}
+      aria-label={mine ? `Details for ${name} (a quest for your class needs it)` : `Details for ${name}`}
       onMouseEnter={(e) => store.enter(name, sideOf(e.clientX))}
       onMouseLeave={() => store.leave(sticky)}
+      // the keyboard's hover: focus previews, leaving ends the preview
+      onFocus={(e) => store.enter(name, sideOf(e.currentTarget.getBoundingClientRect().left))}
+      onBlur={() => store.leave(sticky)}
       onClick={(e) => {
         e.stopPropagation()
         store.togglePin(name, sideOf(e.clientX))
       }}
       onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          store.close()
+          return
+        }
         if (e.key !== 'Enter' && e.key !== ' ') return
         e.preventDefault()
         e.stopPropagation()
@@ -67,10 +78,10 @@ export function BossInfoButton({ name, size = 16 }: { name: string; size?: numbe
         justifyContent: 'center',
         borderRadius: '50%',
         cursor: 'pointer',
-        color: shown ? 'secondary.main' : 'text.disabled',
-        bgcolor: shown ? 'rgba(111,179,210,0.18)' : 'transparent',
-        boxShadow: pinned ? '0 0 0 1.5px #6fb3d2' : 'none',
-        '&:hover': { color: 'secondary.main', bgcolor: 'rgba(111,179,210,0.18)' }
+        color: mine ? 'primary.main' : shown ? 'secondary.main' : 'text.disabled',
+        bgcolor: shown ? (mine ? 'rgba(217,178,95,0.2)' : 'rgba(111,179,210,0.18)') : 'transparent',
+        boxShadow: pinned ? (mine ? '0 0 0 1.5px #d9b25f' : '0 0 0 1.5px #6fb3d2') : 'none',
+        '&:hover': mine ? { bgcolor: 'rgba(217,178,95,0.2)' } : { color: 'secondary.main', bgcolor: 'rgba(111,179,210,0.18)' }
       }}
     >
       <InfoOutlinedIcon sx={{ fontSize: size }} />

@@ -1099,6 +1099,12 @@ export const IPC = {
   // renderer -> main: store a layout. Returns what was stored, normalized.
   overviewLayoutSet: 'overviewLayout:set',
 
+  // ---- the Raid Targets notepad (shared/raidNotes.ts, main/ipc/raidNotes.ts) ---------------------
+  // renderer -> main: every boss note, normalized. Returns RaidNotes.
+  raidNotesGet: 'raidNotes:get',
+  // renderer -> main: set one boss's note (blank removes it). Returns every note as stored.
+  raidNoteSet: 'raidNotes:set',
+
   // ---- the Dungeon Crawl 100% marks (shared/crawlMark.ts, main/ipc/crawlMarks.ts) -----------
   // renderer -> main: the kept marks, newest first. Returns CrawlMark[].
   crawlMarksGet: 'crawlMarks:get',

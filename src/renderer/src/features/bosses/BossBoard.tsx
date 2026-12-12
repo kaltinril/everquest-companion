@@ -47,6 +47,14 @@ export function BossBoard({ layout, panel, children }: { layout: BossLayout; pan
   const store = useMemo(() => createDetailStore(), [])
   // A new layout starts clean: a pin from the other layout would open an overlay nobody asked for.
   useEffect(() => store.close(), [layout, store])
+  // Escape closes a pinned panel (and a preview): the keyboard's way out of the overlay.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape' && shownBoss(store.get()) !== null) store.close()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [store])
   const value = useMemo(() => ({ store, sticky: layout === 'tile' }), [store, layout])
   return (
     <DetailContext.Provider value={value}>

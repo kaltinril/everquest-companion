@@ -46,13 +46,27 @@ export function categoryRank(era: RaidEra, category: string): number {
   return CATEGORY_ORDER[era].indexOf(category) + 1 || 99
 }
 
+/** The first voidling another roster target in `t`'s zone names (its raid's task is that target's). */
+function sameZoneVoidling(t: RaidTarget, spots: readonly VoidlingSpot[], roster: readonly RaidTarget[]): ReturnType<typeof raidVoidling> {
+  if (t.zone === undefined) return undefined
+  for (const r of roster) {
+    if (r.zone !== t.zone || r.name === t.name) continue
+    const v = raidVoidling(spots, r.name)
+    if (v !== undefined) return v
+  }
+  return undefined
+}
+
 /**
- * The voidling a raid target's card shows: the spots' `/loc` for its raid (your log, else a wiki coordinate, else the
+ * The voidling a raid target's entry shows (`roster` = the whole roster, for the same-zone fallback below): the spots' `/loc` for its raid (your log, else a wiki coordinate, else the
  * seed: shared/voidlings.ts) with where it came from, else the target's own `bosses.json` entry (written from the same
  * maintainer log by scrape-bosses.ts; tests keep the two equal).
  */
-export function raidVoidlingFor(t: RaidTarget, spots: readonly VoidlingSpot[]): RaidVoidling | undefined {
-  const v = raidVoidling(spots, t.name, t.category)
+export function raidVoidlingFor(t: RaidTarget, spots: readonly VoidlingSpot[], roster: readonly RaidTarget[] = []): RaidVoidling | undefined {
+  // A boss that is not the raid's own name (Dread, Terror: the Fear raid's task names Cazic Thule) shares
+  // the voidling of a roster target in the SAME ZONE that the voidling names (not the same section: Open
+  // World is four zones). A rule over the roster and the spots, never a boss list.
+  const v = raidVoidling(spots, t.name, t.category) ?? sameZoneVoidling(t, spots, roster)
   if (v === undefined) return t.voidling
   return { zone: v.zone, ...(v.loc === undefined ? {} : { loc: v.loc }), source: VOIDLING_SOURCE_LABEL[v.source] }
 }

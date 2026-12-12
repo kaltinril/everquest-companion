@@ -5,12 +5,16 @@
 
 import { useEffect, useState } from 'react'
 import type { MobEntry, QuestData, RaidTarget } from '@shared/types'
+import type { ClassAbbr } from '@shared/classCombo'
+import { questClassSet } from '@shared/quests/questBrowse'
 import { loadMobCatalog } from '../mobs/mobCatalog'
 import { bossIntel, questsByItem, type BossIntel, type QuestsByItem } from './raidIntel'
 
 export interface RaidIntel {
   of: (target: RaidTarget) => BossIntel
   byItem: QuestsByItem
+  /** a quest's `classes` as class codes; null = open to all, unreadable, or unknown quest */
+  classesOf: (quest: string) => ReadonlySet<ClassAbbr> | null
 }
 
 let LOADED: RaidIntel | null = null
@@ -19,12 +23,14 @@ let LOADING: Promise<RaidIntel> | null = null
 function build(catalog: readonly MobEntry[], quests: QuestData['quests']): RaidIntel {
   const byItem = questsByItem(quests)
   const cache = new Map<string, BossIntel>()
+  const classes = new Map<string, Set<ClassAbbr> | null>(quests.map((q) => [q.name, questClassSet(q.classes)]))
   return {
     byItem,
+    classesOf: (quest) => classes.get(quest) ?? null,
     of: (target) => {
       const hit = cache.get(target.name)
       if (hit) return hit
-      const intel = bossIntel(target, catalog, byItem)
+      const intel = bossIntel(target, catalog)
       cache.set(target.name, intel)
       return intel
     }

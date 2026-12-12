@@ -11,7 +11,7 @@
 //   - TILE: the panel is a fixed column, and it is sticky - it keeps the last boss hovered while nothing
 //     is pinned; with a pin, leaving a portrait goes back to the pin (else a pin would last one hover).
 //
-// Pure (timers injected), so tests/bossDetailStore.test.mts drives every rule without a DOM.
+// Pure (timers injected), so tests/raidBoard.test.mts drives every rule without a DOM.
 
 /** How long a List preview outlives the pointer leaving its i (ms): time to reach the panel. */
 export const PREVIEW_GRACE_MS = 300
@@ -41,6 +41,8 @@ export interface DetailStore {
   hold: () => void
   /** click on an i: pin it, or unpin it when it is the pin */
   togglePin: (name: string, side?: 'left' | 'right') => void
+  /** pin it whatever was pinned (the Tile's notepad opens the note in the panel) */
+  pin: (name: string) => void
   /** the panel's close: nothing pinned, nothing previewed */
   close: () => void
 }
@@ -92,6 +94,10 @@ export function createDetailStore(timers: DetailTimers = browserTimers): DetailS
       cancel()
       if (state.pinned === name) publish({ ...state, pinned: null })
       else publish({ hover: name, pinned: name, side: side ?? state.side })
+    },
+    pin: (name) => {
+      cancel()
+      publish({ ...state, hover: name, pinned: name })
     },
     close: () => {
       cancel()

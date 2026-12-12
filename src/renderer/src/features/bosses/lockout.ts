@@ -338,6 +338,18 @@ export function rungTitle(rung: LadderRung): string | undefined {
   return rung.cleared ? formatDate(rung.ts, RUNG_DAY) : undefined
 }
 
+const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
+
+/**
+ * `weekly, resets Tue 8 AM PT (in 3d 18h)` - spelled from the two constants above, so a corrected reset
+ * day or hour corrects the sentence too (the raid board's detail panel).
+ */
+export function resetSentence(w: LockoutWindow): string {
+  const h = LOCKOUT_RESET_HOUR
+  const clock = `${String(h % 12 === 0 ? 12 : h % 12)} ${h < 12 ? 'AM' : 'PM'}`
+  return `weekly, resets ${WEEKDAY_SHORT[LOCKOUT_RESET_WEEKDAY]} ${clock} PT (in ${untilReset(w)})`
+}
+
 /** Coarse time remaining in the window: "3d 4h" / "4h 12m" / "12m". */
 export function untilReset(w: LockoutWindow): string {
   const mins = Math.floor(Math.max(0, w.next - w.now) / 60_000)

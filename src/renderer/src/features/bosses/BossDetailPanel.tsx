@@ -11,22 +11,25 @@
 import type { JSX } from 'react'
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
+import ContentCopyIcon from '@mui/icons-material/ContentCopy'
+import type { ZoneShort } from '@shared/maps'
 import { useSyncExternalStore } from 'react'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, killCountText, mobTargetForStatus } from './bossCard'
+import { chipFacts, killCountText, mobTargetForStatus, tierWord } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useDetail } from './BossInfo'
 import { shownBoss } from './detailStore'
 import { BossLoot } from './BossLoot'
+import { NoteEditor, VoidlingGlyph, useBossVoidling } from './BossIcons'
 import { TierPill } from './BossListRow'
 import DifficultyLadder from './DifficultyLadder'
-import { lockoutWindow, tierLadder, untilReset, type TierLock } from './lockout'
-import { ERA_LABEL, raidVoidlingFor, targetEra, voidlingLine } from './raidEras'
+import { lockoutWindow, resetSentence, tierLadder, type TierLock } from './lockout'
+import { ERA_LABEL, targetEra, voidlingLine } from './raidEras'
 import { levelClassText, type BossIntel } from './raidIntel'
-import { useRaidIntel, type RaidIntel } from './useRaidIntel'
+import { useBossFacts } from './useBossFacts'
+import { copyText } from '../../lib/clipboard'
 import { TIER_STYLES } from '../../lib/tierChip'
 import { formatDateTime } from '../../lib/formatDate'
-import { useVoidlingSpots } from '../maps/useVoidlings'
 import type { MobTarget } from '../mobs/mobTarget'
 
 /** What the panel needs from the board: the statuses, the mode's readers, and the two actions. */
@@ -40,6 +43,8 @@ export interface PanelProps {
   hiddenOf: (name: string) => boolean
   onToggleHidden: (name: string) => void
   onOpenMob: (t: MobTarget) => void
+  /** the Maps tab at a zone (the voidling's "Show on map"); absent = no such door here */
+  onOpenMapZone?: (zone: ZoneShort) => void
 }
 
 const H4 = { fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'text.disabled', fontWeight: 700, mt: 1.5, mb: 0.6 } as const
@@ -89,7 +94,7 @@ function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined 
         <>
           <TierPill chip={chip} />{' '}
           <Box component="span" sx={{ color: 'text.secondary' }}>
-            {chip.style.long}
+            {tierWord(chip.style)}
           </Box>
         </>
       ) : (
@@ -100,7 +105,7 @@ function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined 
     ]
   ]
   if (s.killed) rows.push(['First kill', formatDateTime(s.firstTs)], ['Last kill', formatDateTime(s.lastTs)], ['Kills', killCountText(s.count)])
-  rows.push(['Lockout', `weekly, resets Tue 8 AM PT (in ${untilReset(lockoutWindow(Date.now()))})`])
+  rows.push(['Lockout', resetSentence(lockoutWindow(Date.now()))])
   return (
     <Box data-testid="boss-detail-kills" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 1.25, rowGap: 0.4, fontSize: 12 }}>
       {rows.map(([k, v]) => (
@@ -113,23 +118,41 @@ function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined 
   )
 }
 
-/** The Kunark voidling where the board knows it (raidEras.raidVoidlingFor: your log > the wiki > the seed > bosses.json). */
-function VoidlingBox({ s }: { s: TargetStatus }): JSX.Element | null {
-  const spots = useVoidlingSpots()
-  const v = raidVoidlingFor(s.target, spots)
+/** The voidling where the board knows it (raidEras.raidVoidlingFor), with the loc's copy and the map. */
+function VoidlingBox({ s, onOpenMapZone }: { s: TargetStatus; onOpenMapZone?: (zone: ZoneShort) => void }): JSX.Element | null {
+  const { v, short } = useBossVoidling(s.target)
   if (v === undefined) return null
+  const loc = v.loc === undefined ? undefined : `${String(Math.round(v.loc[0]))}, ${String(Math.round(v.loc[1]))}`
   return (
     <>
       <Heading>Voidling</Heading>
-      <Box data-testid="boss-detail-voidling" sx={{ bgcolor: 'rgba(110,18,34,0.5)', border: '1px solid rgba(224,90,107,0.45)', borderRadius: 1.5, px: 1, py: 0.75 }}>
-        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>{voidlingLine(v)}</Typography>
-        <Typography sx={{ fontSize: 10, color: 'text.disabled' }}>{v.source}</Typography>
+      <Box data-testid="boss-detail-voidling" sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', bgcolor: 'rgba(110,18,34,0.5)', border: '1px solid rgba(224,90,107,0.45)', borderRadius: 1.5, px: 1, py: 0.75 }}>
+        <VoidlingGlyph size={30} />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>{voidlingLine(v)}</Typography>
+          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 0.25 }}>
+            {loc !== undefined && (
+              <Button size="small" color="inherit" startIcon={<ContentCopyIcon sx={{ fontSize: 12 }} />} onClick={() => void copyText(loc)} sx={{ fontSize: 11, color: '#ffd6db', p: 0, minWidth: 0 }} title="Copy the loc">
+                {loc}
+              </Button>
+            )}
+            {short !== undefined && onOpenMapZone && (
+              <Button size="small" color="inherit" onClick={() => onOpenMapZone(short)} sx={{ fontSize: 11, color: '#e05a6b', p: 0, minWidth: 0 }}>
+                Show on map
+              </Button>
+            )}
+          </Box>
+          <Typography sx={{ fontSize: 10, color: 'text.disabled' }}>{v.source}</Typography>
+        </Box>
       </Box>
     </>
   )
 }
 
-function QuestChips({ quests }: { quests: readonly string[] }): JSX.Element {
+/** A key quest opens content (blue); one offered to your class is gold. */
+const isKeyQuest = (q: string): boolean => /\bKeys?\b/.test(q)
+
+function QuestChips({ quests, mine }: { quests: readonly string[]; mine: readonly string[] }): JSX.Element {
   if (quests.length === 0) {
     return (
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -139,11 +162,29 @@ function QuestChips({ quests }: { quests: readonly string[] }): JSX.Element {
   }
   return (
     <Box data-testid="boss-detail-quests" sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-      {quests.map((q) => (
-        <Box key={q} component="span" sx={{ fontSize: 11, lineHeight: '18px', borderRadius: 2.5, px: 0.9, bgcolor: 'rgba(255,255,255,0.06)', color: 'text.secondary' }}>
-          {q}
-        </Box>
-      ))}
+      {[...mine, ...quests.filter((q) => !mine.includes(q))].map((q) => {
+        const yours = mine.includes(q)
+        const key = !yours && isKeyQuest(q)
+        return (
+          <Box
+            key={q}
+            component="span"
+            data-mine={yours ? 'true' : undefined}
+            title={yours ? `${q} - offered to one of your classes` : q}
+            sx={{
+              fontSize: 11,
+              lineHeight: '18px',
+              borderRadius: 2.5,
+              px: 0.9,
+              fontWeight: yours || key ? 600 : 400,
+              bgcolor: yours ? 'rgba(217,178,95,0.18)' : key ? 'rgba(111,179,210,0.16)' : 'rgba(255,255,255,0.06)',
+              color: yours ? 'primary.main' : key ? 'secondary.main' : 'text.secondary'
+            }}
+          >
+            {q}
+          </Box>
+        )
+      })}
     </Box>
   )
 }
@@ -171,11 +212,12 @@ function Factions({ intel }: { intel: BossIntel }): JSX.Element | null {
 }
 
 /** One boss, in full. */
-function BossDetail({ s, raid, pinned, props }: { s: TargetStatus; raid: RaidIntel | null; pinned: boolean; props: PanelProps }): JSX.Element {
+function BossDetail({ s, pinned, props }: { s: TargetStatus; pinned: boolean; props: PanelProps }): JSX.Element {
   const { lockOf, manualClear } = props
   const lock = lockOf?.(s)
   const chip = chipFacts(s, lock)
-  const intel = raid?.of(s.target)
+  const view = useBossFacts(s.target)
+  const intel = view?.intel
   const hidden = props.hiddenOf(s.target.name)
   return (
     <Box data-testid="boss-detail" data-boss={s.target.name}>
@@ -194,11 +236,13 @@ function BossDetail({ s, raid, pinned, props }: { s: TargetStatus; raid: RaidInt
           />
         </>
       )}
-      <VoidlingBox s={s} />
-      <Heading note="the wiki: the mob page's related quests, and quests that need one of its drops">Needed for</Heading>
-      {intel ? <QuestChips quests={intel.quests} /> : <Typography variant="caption">Reading the quest data…</Typography>}
+      <Heading note="shared by all your characters">Your notes</Heading>
+      <NoteEditor name={s.target.name} />
+      <VoidlingBox s={s} onOpenMapZone={props.onOpenMapZone} />
+      <Heading note="the wiki: the mob page's related quests, and quests that need one of its drops; gold = your class">Needed for</Heading>
+      {view ? <QuestChips quests={view.facts.quests} mine={view.facts.classQuests} /> : <Typography variant="caption">Reading the quest data…</Typography>}
       <Heading note="the wiki page's loot; blue = one of your classes can use it">Loot table</Heading>
-      {intel && raid ? <BossLoot page={intel.page} drops={intel.drops} byItem={raid.byItem} /> : <Typography variant="caption">Reading the mob data…</Typography>}
+      {view ? <BossLoot drops={view.drops} byItem={view.raid.byItem} /> : <Typography variant="caption">Reading the mob data…</Typography>}
       {intel && <Factions intel={intel} />}
       <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
         <Button size="small" variant="outlined" sx={{ flex: 1 }} onClick={() => props.onOpenMob(mobTargetForStatus(s))}>
@@ -208,6 +252,48 @@ function BossDetail({ s, raid, pinned, props }: { s: TargetStatus; raid: RaidInt
           {hidden ? 'Unhide' : 'Hide'}
         </Button>
       </Stack>
+    </Box>
+  )
+}
+
+/** One boss in a summary list, when it qualifies: the class quests that need it, or a wished drop. A click pins it. */
+function SummaryPick({ s, pick }: { s: TargetStatus; pick: 'class' | 'wish' }): JSX.Element | null {
+  const view = useBossFacts(s.target)
+  const { store } = useDetail()
+  const why = pick === 'class' ? (view?.facts.classQuests ?? []) : (view?.facts.wished ?? [])
+  if (why.length === 0) return null
+  return (
+    <Box
+      component="span"
+      role="button"
+      tabIndex={0}
+      title={why.join(', ')}
+      onClick={() => store.pin(s.target.name)}
+      sx={{
+        fontSize: 11,
+        lineHeight: '18px',
+        borderRadius: 2.5,
+        px: 0.9,
+        cursor: 'pointer',
+        bgcolor: pick === 'class' ? 'rgba(217,178,95,0.18)' : 'rgba(255,255,255,0.06)',
+        color: pick === 'class' ? 'primary.main' : 'text.secondary'
+      }}
+    >
+      {s.target.name}
+    </Box>
+  )
+}
+
+/** The bosses that qualify, as chips; an empty list says "none" (the `:empty` rule, so nothing counts first). */
+function SummaryList({ roster, pick }: { roster: readonly TargetStatus[]; pick: 'class' | 'wish' }): JSX.Element {
+  return (
+    <Box
+      data-testid={`boss-summary-${pick}`}
+      sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, '&:empty::after': { content: '"none of these bosses"', fontSize: 12, color: 'text.disabled' } }}
+    >
+      {roster.map((s) => (
+        <SummaryPick key={s.target.name} s={s} pick={pick} />
+      ))}
     </Box>
   )
 }
@@ -236,6 +322,10 @@ function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?:
       <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.75 }}>
         {lockOf ? 'Targets with each difficulty locked this week.' : 'Targets by highest difficulty ever killed.'}
       </Typography>
+      <Heading>Bosses your class quests need</Heading>
+      <SummaryList roster={roster} pick="class" />
+      <Heading>Wish-list items drop from</Heading>
+      <SummaryList roster={roster} pick="wish" />
     </Box>
   )
 }
@@ -244,9 +334,8 @@ function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?:
 export function BossDetailContent({ props, summary }: { props: PanelProps; summary: boolean }): JSX.Element | null {
   const { store } = useDetail()
   const state = useSyncExternalStore(store.subscribe, store.get)
-  const raid = useRaidIntel()
   const name = shownBoss(state)
   const s = name === null ? undefined : props.statuses.find((x) => x.target.name === name)
-  if (s) return <BossDetail s={s} raid={raid} pinned={state.pinned === name} props={props} />
+  if (s) return <BossDetail key={s.target.name} s={s} pinned={state.pinned === name} props={props} />
   return summary ? <Summary roster={props.roster} lockOf={props.lockOf} /> : null
 }

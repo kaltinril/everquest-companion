@@ -2,7 +2,7 @@
 // 56px Compact / 96px Comfortable, framed and lit in the tier colour of what the mode counts (highest tier
 // ever on Overall, highest locked this week on This Week), greyed when that is nothing. The tier label
 // sits on the portrait's foot; the kill badge in its corner; the hide eye top-right on hover (always on a
-// hidden tile); the week's ladder under it; then the circle-i. Hovering the tile fills the detail column;
+// hidden tile); the week's ladder under it; then the icons row (BossIcons.tsx: voidling, wish star, circle-i, notepad). Hovering the tile fills the detail column;
 // a click opens the mob page, as every roster card always has.
 //
 // The e2e reads it as before: `boss-card` with the `<name> - ...` title, a portrait `img`, the words
@@ -13,13 +13,14 @@ import { Box, Typography } from '@mui/material'
 import type { TargetStatus } from './bossStatus'
 import { chipFacts, entryTitle, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
-import { BossInfoButton, useDetail } from './BossInfo'
+import { useDetail } from './BossInfo'
+import { BossIcons, useBossVoidling } from './BossIcons'
+import { useBossFacts } from './useBossFacts'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import DifficultyLadder from './DifficultyLadder'
 import { formatDate } from '../../lib/formatDate'
 import { Tooltip } from '../../lib/Tooltip'
-import { raidVoidlingFor, voidlingLine } from './raidEras'
-import type { VoidlingSpot } from '@shared/voidlings'
+import { voidlingLine } from './raidEras'
 
 const SIZE = { compact: { w: 56, h: 56 }, comfortable: { w: 96, h: 76 } } as const
 
@@ -111,7 +112,6 @@ function TileHide({ name, hidden, onToggle }: { name: string; hidden: boolean; o
 
 export function BossTile({
   s,
-  spots,
   comfortable,
   flash,
   lock,
@@ -120,11 +120,12 @@ export function BossTile({
   onOpen,
   hidden,
   onToggleHidden
-}: EntryProps & { spots: readonly VoidlingSpot[] }): JSX.Element {
+}: EntryProps): JSX.Element {
   const { store, sticky } = useDetail()
   const chip = chipFacts(s, lock)
   const { w } = comfortable ? SIZE.comfortable : SIZE.compact
-  const v = comfortable ? raidVoidlingFor(s.target, spots) : undefined
+  const { v } = useBossVoidling(s.target)
+  const view = useBossFacts(s.target)
   return (
     <Box
       data-testid="boss-card"
@@ -155,7 +156,7 @@ export function BossTile({
         </Box>
       )}
       <Box sx={{ display: 'flex', justifyContent: comfortable ? 'flex-start' : 'center', mt: 0.25 }}>
-        <BossInfoButton name={s.target.name} size={comfortable ? 14 : 12} />
+        <BossIcons target={s.target} view={view} size={comfortable ? 13 : 10} popover={false} />
       </Box>
     </Box>
   )
