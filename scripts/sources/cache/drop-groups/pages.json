@@ -168,10 +168,6 @@
   "content": ""
  },
  {
-  "title": "Chrysanthemum Flower Katana",
-  "content": ""
- },
- {
   "title": "Classic Mid-Tier Treasures",
   "content": "These are treasure loot that drop from higher end monsters in Everquest. Typically they can be found on monsters in the level 25-35 range.  The gems can be used for [[Jewelcrafting]] but they are typically just sold to vendors.\n\n<ul><li> {{:Amber}}\n</li><li> {{:Topaz}}\n</li><li> {{:Gold Ring}}\n</li><li> {{:Jade}}\n</li><li> {{:Pearl}}\n</li><li> {{:Peridot}}\n</li><li> {{:Silver Amulet}}\n</li><li> {{:Mithril Earring}}\n</li><li> {{:Jade Earring}}\n</li><li> {{:Flame Agate}}\n</li><li> {{:Ivory}}\n</li></ul>"
  },
@@ -193,7 +189,7 @@
  },
  {
   "title": "Color Slant",
-  "content": "{{Spellpage|\n\n| spellname = Color Slant\n| spellicon = D\n| description = Creates a wave of intense color around you that assaults your opponent's senses, briefly stunning all nearby creatures, as well as draining their mana. Works on mobs up to level 55.\n\n| classes = \n\n* [[Enchanter]] - Level 52\n\n| slots = \n\n{{SpellSlotRow | 1 | Stun for 8.0 seconds }}\n{{SpellSlotRow | 2 | Decrease Mana by 100 }}\n\n| skill = [[Skill Divination | Divination]]\n\n| mana = 125\n| range = 35 (AOE)\n| casting_time = 1.50\n| fizzle_time = 2.25\n| recast_time = 12.00\n| duration = Instant\n| target_type = PB AE\n| spell_type = Detrimental\n| resist = Magic (0)\n\n| msg_cast_on_you = Scintillating colors dazzle your brain.\n| msg_cast_on_other = Someone  is dazzled by scintillating colors.\n| msg_wears_off = The pretty colors fade.\n\n| where_to_obtain = \n\n* Kunark Level 50+ Mob Drop\n\n\n==Related Quests==\n\n* [[Enchanter Spells (Good)]]\n* [[Enchanter Spells (Evil)]]\n\n}}"
+  "content": "{{Spellpage|\n\n| spellname = Color Slant\n| spellicon = D\n| description = Creates a wave of intense color around you that assaults your opponent's senses, briefly stunning all nearby creatures, as well as draining their mana. Works on mobs up to level 55.\n\n| classes = \n\n* [[Enchanter]] - Level 52\n\n| slots = \n\n{{SpellSlotRow | 1 | Stun for 8.0 seconds }}\n{{SpellSlotRow | 2 | Decrease Mana by 100 }}\n{{SpellSlotRow | 3 | Hits up to 8 targets }}\n\n| skill = [[Skill Divination | Divination]]\n\n| mana = 125\n| range = 35 (AOE)\n| casting_time = 1.50\n| fizzle_time = 2.25\n| recast_time = 12.00\n| duration = Instant\n| target_type = PB AE\n| spell_type = Detrimental\n| resist = Magic (0)\n\n| msg_cast_on_you = Scintillating colors dazzle your brain.\n| msg_cast_on_other = Someone  is dazzled by scintillating colors.\n| msg_wears_off = The pretty colors fade.\n\n| where_to_obtain = \n\n* Kunark Level 50+ Mob Drop\n\n\n==Related Quests==\n\n* [[Enchanter Spells (Good)]]\n* [[Enchanter Spells (Evil)]]\n\n}}"
  },
  {
   "title": "Composition of Ervaj",
@@ -242,6 +238,10 @@
  {
   "title": "Doll",
   "content": "{{Classic Era}}\n<onlyinclude>{{Itempage\n|notes       = \n|itemname    = A Doll\n|lucy_img_ID = 720\n|statsblock  = \nWT: 1.0  Size: TINY<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[East Freeport]]\n\n* [[a shark]]\n\n[[Erudin]]\n\n* [[a sand shark]]\n* [[a young shark]]\n\n[[Ocean of Tears]]\n\n* [[a shark]]\n\n[[Qeynos Aqueducts]]\n\n* [[a shark]]\n\n|relatedquests = \n\n* [[Indaria's Doll]]\n\n}}</onlyinclude>\n\n\n[[Category:Erudin]]\n[[Category:Ocean of Tears]]\n[[Category:East Freeport]]\n\n[[Category:Quest Items]]"
+ },
+ {
+  "title": "Engraved Di'Zok Deathbringer",
+  "content": "{{Kunark Era}}\n<onlyinclude>{{Itempage\n|notes       = {{Item Lore|An inscription reads `The dead must rest`}}\n|itemname    = Engraved Di`Zok Deathbringer\n|lucy_img_ID = 581\n|statsblock  = \nMAGIC ITEM  LORE ITEM  NO DROP<br>\nSlot: PRIMARY<br>\nSkill: 1H Blunt  Atk Delay: 22<br>\nDMG: 16 <br>\nWIS: +15  INT: +15<br>\nEffect:  [[Expel Undead]] (Combat, Casting Time: Instant) at Level 50<br>\nWT: 5.0  Size: TINY<br>\nClass: CLR PAL SHD<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Chardok]]\n\n* [[Grave Master Zo`lun]]\n\n}}</onlyinclude>\n\n[[Category:Cleric Equipment]]\n[[Category:Paladin Equipment]]\n[[Category:Shadow Knight Equipment]]\n[[Category:Primary]]\n[[Category:1H Blunt]]\n[[Category:Chardok]]"
  },
  {
   "title": "Etched Iron Armor",
@@ -330,6 +330,10 @@
  {
   "title": "Gypsy Medallion",
   "content": "{{Classic Era}}\n<onlyinclude>{{Itempage\n|notes       = \n|itemname    = A Gypsy Medallion\n|lucy_img_ID = 566\n|statsblock  = \nMAGIC ITEM<br>\nSlot: NECK<br>\nAC: 2<br>\nCHA: +9<br>\nSV DISEASE: +10<br>\nWT: 0.1  Size: SMALL<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Northern Karana]]\n\n* [[Korvik the Cursed]]\n\n}}</onlyinclude>\n\n[[Category:Bard Equipment]]\n[[Category:Cleric Equipment]]\n[[Category:Druid Equipment]]\n[[Category:Enchanter Equipment]]\n[[Category:Magician Equipment]]\n[[Category:Monk Equipment]]\n[[Category:Necromancer Equipment]]\n[[Category:Paladin Equipment]]\n[[Category:Ranger Equipment]]\n[[Category:Rogue Equipment]]\n[[Category:Shaman Equipment]]\n[[Category:Shadow Knight Equipment]]\n[[Category:Warrior Equipment]]\n[[Category:Wizard Equipment]]\n[[Category:Neck]]\n[[Category:Northern Karana]]"
+ },
+ {
+  "title": "Head of Guard Nash",
+  "content": "[[File:Head of Guard Nash.png|thumb]]"
  },
  {
   "title": "High Quality Bear Pelt",
@@ -490,6 +494,10 @@
  {
   "title": "Lustrous Russet Armor",
   "content": "{{Classic Era}}\n\n[[File:Lustrous_Russet_Armor.png|thumb|[[Half Elf]] in a Lustrous Russet set.|left]]\n\nA planar armor set for chain and plate wearing classes; similar to how Midnight Armor is for cloth and leather classes. It drops as part of [[Classic Planar Armor: Group 1|Group 1 Armor Sets]] in the [[Plane of Fear]] and [[Plane of Hate]]. Additionally, this armor set can be farmed by hunting [[A Haunted Chest|haunted chests]] in non-raid instances of [[Plane of Hate]].\n\n{{Gear Set\n|Lustrous Russet Boots\n|Lustrous Russet Bracer\n|Lustrous Russet Breastplate\n|Lustrous Russet Gauntlets\n|Lustrous Russet Greaves\n|Lustrous Russet Helm\n|Lustrous Russet Vambraces\n}}\n\n== Farming Lustrous Russet Armor ==\n\n{{#lsth:A Haunted Chest|Notes}}\n\n[[Category: Armor Sets]]"
+ },
+ {
+  "title": "Manna Robe",
+  "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes       = \n|itemname    = Mana Robe\n|lucy_img_ID = 838\n|statsblock  = \nMAGIC ITEM<br>\nSlot: CHEST<br>\nAC: 14<br>\nINT: +8  MANA: +500<br>\nEffect:  [[Mana Conversion]] (Must Equip, Casting Time: 3.0) at Level 50<br>\nWT: 3.5  Size: MEDIUM<br>\nClass: NEC WIZ MAG ENC<br>\nRace: ALL<br>\n\n|dropsfrom = \n\n[[Old Sebilis]]\n\n* [[Trakanon]]\n\n}}</onlyinclude>\n\n[[Category:Enchanter Equipment]]\n[[Category:Magician Equipment]]\n[[Category:Necromancer Equipment]]\n[[Category:Wizard Equipment]]\n[[Category:Chest]]\n[[Category:Old Sebilis]]"
  },
  {
   "title": "Medium Quality Bear Pelt",
@@ -928,10 +936,6 @@
   "content": "{{Classic Era}}\n<onlyinclude>{{Itempage\n|notes       = '''Note: There Are Multiple Versions of This Item.'''\n\nMost Classes start of with a tattered note to give to their respective guild master for starting armor and some are dropped.\n\n|itemname    = A Tattered Note\n|lucy_img_ID = 504\n|statsblock  = \nQuest<br>\nWT: 0.1  Size: TINY<br>\n\n|dropsfrom = \n\n[[Ocean of Tears]]\n\n* [[Boog Mudtoe]]\n\n[[Lake of Ill Omen]]\n\n* [[a sarnak revenant]]\n\n[[Kaesora]]\n\n* [[failed crypt raider]] (\"Journal Page\")\n\n[[Qeynos Hills]]\n* [[Gnasher Furgutt]] (Lore of \"Order Slip\")\n\n|relatedquests = \n\n* [[Crusader's Tests]] (\"Journal Page\")\n* [[Karana Clovers]]\n* [[Gnasher's Head]]\n\n}}</onlyinclude>\n\n<h1>Identify & Text of A Tattered Note</h1>\n\n{{Item Lore|Message to Clan McMannus}}\n: To Einhorst McMannus Please give our delivery of Karana Clovers to this courier. We await our shipmetn. Jinkus of the Shaman of Justice\n\n{{Item Lore|Boog Mudtoe's Tattered Note}}\n: HELLO GOOB. COME VISIT YER BROTHER'S ISLAND. ME CLOSE BY YOU. LONG LIVE MUDTOES. BOOG MUDTOE\n\n{{Item Lore|Memo To The Keepmaster}}\n: Must deliver word to the all-father of the loss of the base of the artifact from Kor Sha. The band of Iksar adventurers overtook the main chamber as most of the dragoons were on a mission. I shall remember the one who snached the base, but he and his watcher robe shall be difficult to track.\n\n{{Item Lore|Journal Page}}\n: I have found one more of the scrolls and have learned the final three were en route to be rescribed in some ancient city called Torsis. <br> When I find them I shall see that the final four are rejoined in my masters realm.\n\nHuman Monk (Freeport) Tattered Note\n: Unleash the rare power of your physical and spiritual being. Join the Ashen Order. Go to the east side of WestFreeport, and across from the Theater of the Tranquil, to the Ashen House. Find Master Closk, give him this note and he shall train you well.\n\nOgre Shaman (Oggok) Tattered Note\n: Find Zulort...Give note...Follow Zulort...Follow Greenbloods.\n\n[[Gnasher Furgutt]]<br>\n{{Item Lore|Order Slip}}\n: 1 case Blackburrow Stout for McNeal Jocub of Qeynos\n\n\n[[Category:Book]]\n\n[[Category:Quest Items]]"
  },
  {
-  "title": "The Jagged Scimitar of Slaying",
-  "content": ""
- },
- {
   "title": "Tijoely`s Bracelet",
   "content": "{{Velious Era}}\n\n<onlyinclude>{{Itempage\n|notes       = \n|itemname    = Tijoely's Bracelet\n|lucy_img_ID = 1071\n|statsblock  = \nLORE ITEM  NO DROP<br>\nSlot: WRIST<br>\nAC: 20<br>\nSTR: +3  DEX: +3<br>\nSV MAGIC: +7<br>\nWT: 0.5  Size: SMALL<br>\nClass: WAR MNK<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Velketor's Labyrinth]]\n\n* [[Tijoely]]\n\n}}</onlyinclude>\n\n[[Category:Monk Equipment]]\n[[Category:Warrior Equipment]]\n[[Category:Wrist]]\n[[Category:Velketor's Labyrinth]]\n[[Category:Fashion: Velious Leather 2]]"
  },
@@ -961,7 +965,7 @@
  },
  {
   "title": "Translocate: Combine",
-  "content": "{{Kunark Era}}{{Spellpagesmart|\n\n| spellname = Translocate: Combine\n| spellicon = V\n| description = Opens an arcane portal that teleports your target to the Dreadlands.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n| classes = \n\n* [[Wizard]] - Level 39\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Translocate to 3047,9658,1052 in dreadlands | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Alteration | Alteration]]\n\n| mana = 225\n| range = 100\n| casting_time = 10.00\n| fizzle_time = 2.25\n| recast_time = 6.00\n| duration = Instant\n| target_type = Single\n| spell_type = Beneficial\n| resist = Unresistable\n\n| msg_cast_on_you =  \n| msg_cast_on_other = Someone  fades away.\n| msg_wears_off =  \n\n| where_to_obtain = \n\n{{SpellWhereTable|\n{{SpellWhereRowB | [[Temple of Solusek Ro]] | [[Terblyn Zelbus]] | Caster Quest NPC Area (unconfirmed for Kunark) | (441,-72) }}\n{{SpellWhereRowB | [[Cabilis|Cabilis]] | [[Scribe Traxiss]] | Southwest region | (-105,490) }}\n}}\n| TableLocations = Temple of Solusek Ro\n| TableEra = {{{TableEra|Kunark}}}\n\n}}"
+  "content": "{{Kunark Era}}{{Spellpagesmart|\n\n| spellname = Translocate: Combine\n| spellicon = V\n| description = Opens an arcane portal that teleports your target to the Dreadlands.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n| classes = \n\n* [[Wizard]] - Level 38\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Translocate to 3047,9658,1052 in dreadlands | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Alteration | Alteration]]\n\n| mana = 225\n| range = 100\n| casting_time = 10.00\n| fizzle_time = 2.25\n| recast_time = 6.00\n| duration = Instant\n| target_type = Single\n| spell_type = Beneficial\n| resist = Unresistable\n\n| msg_cast_on_you =  \n| msg_cast_on_other = Someone  fades away.\n| msg_wears_off =  \n\n| where_to_obtain = \n\n{{SpellWhereTable|\n{{SpellWhereRowB | [[Temple of Solusek Ro]] | [[Terblyn Zelbus]] | Caster Quest NPC Area (unconfirmed for Kunark) | (441,-72) }}\n{{SpellWhereRowB | [[Cabilis|Cabilis]] | [[Scribe Traxiss]] | Southwest region | (-105,490) }}\n}}\n| TableLocations = Temple of Solusek Ro\n| TableEra = {{{TableEra|Kunark}}}\n\n}}"
  },
  {
   "title": "Translocate: Common",
@@ -1017,7 +1021,7 @@
  },
  {
   "title": "Upheaval",
-  "content": "{{Classic Era}}\n{{Spellpagesmart|\n\n| spellname = Upheaval\n| spellicon = 161\n| description = Causes the earth to tremble around you, causing between 648 and 728 (Level 59) damage to all nearby enemies.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n\n| classes = \n\n* [[Druid]] - Level 48\n* [[Cleric]] - Level 52\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Decrease Hitpoints by 618 (L48) to 638 (L50) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Evocation | Evocation]]\n\n| mana = 625\n| range =  \n| casting_time = 5.00\n| fizzle_time = 2.50\n| recast_time = 24.00\n| duration = Instant\n| target_type = PB AE\n| spell_type = Detrimental\n| resist = Magic (0)\n\n| msg_cast_on_you = You feel the ground scream and heave.\n| msg_cast_on_other = Someone  is mauled by the moving ground.\n| msg_wears_off =  \n\n| where_to_obtain = \n\n<ul>\n<li>[[Cleric#Spell Vendors|Cleric Spell Vendors]]</li>\n<li>[[Druid#Spell Vendors|Druid Spell Vendors]]</li>\n</ul>\n}}"
+  "content": "{{Classic Era}}\n{{Spellpagesmart|\n\n| spellname = Upheaval\n| spellicon = 161\n| description = Causes the earth to tremble around you, causing between 648 and 728 (Level 59) damage to all nearby enemies.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n\n| classes = \n\n* [[Druid]] - Level 48\n* [[Cleric]] - Level 52\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Decrease Hitpoints by 618 (L48) to 688 (L55) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n{{SpellSlotRowSmart | 2 | Hits up to 8 targets | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Evocation | Evocation]]\n\n| mana = 625\n| range =  \n| casting_time = 5.00\n| fizzle_time = 2.50\n| recast_time = 24.00\n| duration = Instant\n| target_type = PB AE\n| spell_type = Detrimental\n| resist = Magic (0)\n\n| msg_cast_on_you = You feel the ground scream and heave.\n| msg_cast_on_other = Someone  is mauled by the moving ground.\n| msg_wears_off =  \n\n| where_to_obtain = \n\n<ul>\n<li>[[Cleric#Spell Vendors|Cleric Spell Vendors]]</li>\n<li>[[Druid#Spell Vendors|Druid Spell Vendors]]</li>\n</ul>\n}}"
  },
  {
   "title": "Velishoul's Tome Pg.109",

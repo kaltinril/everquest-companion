@@ -48,10 +48,10 @@ __NOTOC__
 * Obtain [[Icon of the High Scale]] from the City of Mist (ground spawn in the temple).
 * Give Icon to [[High Scale Kirn]] in the Hole, kill him and loot his ring.
 * Give the ring to [[Neh`Ashiir]] in the City of Mist, kill her, loot her diary.
-* Turn in the diary to [[Spirit Sentinel]] in Emerald Jungle.
+* Turn in the diary to [[Spirit Sentinel]] in the Emerald Jungle pond. (EQL: This step gives +1000 faction moving it toward maximum)
 * Go to Fear to kill the [[Iksar Broodling]], loot [[Child's Tear]] (random spawn from killing Golems, slay either [[Dread]], [[Fright]], or [[Terror]]).
-* Give the tear to [[Lord Rak`Ashiir]] in City of Mist, kill him and loot his [[Iksar Scale]]. '''''YOU NEED ALLY FACTION FOR THIS TURN IN -- JUST NOT MAXED ALLY'''''
-* Take Scale to [[Spirit Sentinel]] wolf in Emerald Jungle '''IN THE POND''' to receive your epic! ''''' YOU NEED MAX ALLY, NOT JUST ALLY'''''
+* Give the tear to [[Lord Rak`Ashiir]] in City of Mist, kill him and loot his [[Iksar Scale]]. '''''YOU NEED ALLY FACTION FOR THIS TURN IN -- JUST NOT MAXED ALLY''''' [EQL: Faction was sufficient before the +900 hit for turning in Neh's Diary, after having done all the previous steps)
+* Take Scale to [[Spirit Sentinel]] wolf in Emerald Jungle '''IN THE POND''' to receive your epic! ''''' YOU NEED MAX ALLY, NOT JUST ALLY''''' (No faction farming needed if you just do the quest)
 {{end}}
 
 == Short Faction Walkthrough ==

@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-11T10:10:05.252Z",
+  "scrapedAt": "2026-12-12T11:02:00.694Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -7285,7 +7285,8 @@
       "otherNames": [
         "Coerced Penkeeper"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "A coerced revenant",
@@ -9017,7 +9018,8 @@
         "Chardok (Pre-Revamp)"
       ],
       "drops": [
-        "Golem Tear Ring"
+        "Golem Tear Ring",
+        "Straps of Savagery"
       ],
       "factions": [
         "Brood of Di`Zok",
@@ -17211,7 +17213,6 @@
         "-"
       ],
       "image": "npc_a_frenzied_gnawer.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -33365,9 +33366,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Human skeleton"
-      ],
       "image": "npc_a_human_skeleton.png",
       "relatedQuests": [
         "Brain Bite (Good)",
@@ -33375,8 +33373,10 @@
         "Ranger Epic Quest",
         "Druid Epic Quest"
       ],
-      "noImage": true,
-      "class": "Wizard"
+      "otherNames": [
+        "Human skeleton"
+      ],
+      "noImage": true
     },
     {
       "page": "A Hungry Cube",
@@ -33605,7 +33605,8 @@
         "Spider Silk",
         "Spider Legs",
         "Black Spider Silk",
-        "Spiderling Silk"
+        "Spiderling Silk",
+        "Pristine Spider Silk"
       ],
       "image": "npc_a_jungle_spider.png",
       "noImage": true,
@@ -41558,10 +41559,6 @@
       ],
       "outOfEra": true,
       "merchant": true,
-      "image": "npc_a_mortician.png",
-      "relatedQuests": [
-        "The Penance"
-      ],
       "sells": [
         "Autopsy Apron",
         "Body Bag",
@@ -41570,6 +41567,10 @@
         "Surgical Cleaver",
         "Surgical Saw",
         "Embalming fluid mixture"
+      ],
+      "image": "npc_a_mortician.png",
+      "relatedQuests": [
+        "The Penance"
       ],
       "noImage": true,
       "class": "Merchant"
@@ -79583,7 +79584,10 @@
         "Obsidian Drake Wing",
         "Star Rose Quartz"
       ],
-      "image": "npc_an_obsidian_drake.png"
+      "image": "npc_an_obsidian_drake.png",
+      "commonDrops": [
+        "Bloodstone Ring"
+      ]
     },
     {
       "page": "An odd mole",
@@ -85043,7 +85047,6 @@
       "relatedQuests": [
         "Monk Epic Quest"
       ],
-      "noImage": true,
       "class": "Monk"
     },
     {
@@ -91439,7 +91442,7 @@
       "loc": [
         {
           "ns": -1700,
-          "ew": -15
+          "ew": 2000
         }
       ],
       "outOfEra": true,
@@ -91447,7 +91450,6 @@
       "relatedQuests": [
         "Bard Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -101847,7 +101849,8 @@
       "relatedQuests": [
         "Key to Charasis Quest"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Shaman"
     },
     {
       "page": "Chanda Miller",
@@ -108568,6 +108571,12 @@
         "Ruby",
         "Ocean of Tears Seavines"
       ],
+      "loc": [
+        {
+          "ns": 1183,
+          "ew": -5978
+        }
+      ],
       "image": "npc_corrupted_seafury_cyclops.png",
       "relatedQuests": [
         "Druid Epic Quest"
@@ -110517,7 +110526,12 @@
         {
           "ns": -437,
           "ew": -34,
-          "pct": 100
+          "pct": 50
+        },
+        {
+          "ns": -432,
+          "ew": -215,
+          "pct": 50
         }
       ],
       "outOfEra": true,
@@ -110586,7 +110600,6 @@
         "10"
       ],
       "image": "npc_crypt_caretaker.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -113829,7 +113842,6 @@
       ],
       "outOfEra": true,
       "image": "npc_decayed_kylong_iksar.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -120846,7 +120858,10 @@
         "Spirit Wracked Cord Quest"
       ],
       "noImage": true,
-      "class": "Necromancer"
+      "class": "Necromancer",
+      "categoryZones": [
+        "Howling Stones (Charasis)"
+      ]
     },
     {
       "page": "Druushk",
@@ -120993,7 +121008,8 @@
       "image": "npc_dugroz.png",
       "relatedQuests": [
         "Key to Charasis Quest"
-      ]
+      ],
+      "class": "Necromancer"
     },
     {
       "page": "Dulcyna Blackhand",
@@ -124875,16 +124891,7 @@
         }
       ],
       "outOfEra": true,
-      "factions": [
-        "Horde of Xalgoz",
-        "Venril Sathir"
-      ],
-      "factionAmounts": [
-        "-30",
-        "-30"
-      ],
       "image": "npc_enraged_ravener.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -153516,6 +153523,11 @@
       "zones": [
         "Qeynos Hills"
       ],
+      "drops": [
+        "Head of Guard Nash",
+        "Qeynos Kite Shield",
+        "Fine Steel Short Sword"
+      ],
       "loc": [
         {
           "ns": 493,
@@ -153527,15 +153539,15 @@
         "Antonius Bayle",
         "Guards of Qeynos",
         "Merchants of Qeynos",
-        "Circle of Unseen Hands",
-        "Corrupt Qeynos Guards"
+        "Corrupt Qeynos Guards",
+        "Circle of Unseen Hands"
       ],
       "factionAmounts": [
         "-30",
-        "-30",
-        "-30",
-        "10",
-        "10"
+        "-200",
+        "-20",
+        "30",
+        "50"
       ],
       "image": "npc_guard_nash.png",
       "noImage": true,
@@ -165635,19 +165647,10 @@
         }
       ],
       "outOfEra": true,
-      "factions": [
-        "Horde of Xalgoz",
-        "Venril Sathir"
-      ],
-      "factionAmounts": [
-        "-30",
-        "-30"
-      ],
       "image": "npc_hungered_ravener.png",
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -166982,7 +166985,6 @@
         "10"
       ],
       "image": "npc_iksar_bandit_lord.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -174110,23 +174112,12 @@
       ],
       "loc": [
         {
-          "ns": -36,
-          "ew": 508
+          "ns": 439,
+          "ew": 534
         }
       ],
       "outOfEra": true,
       "merchant": true,
-      "factions": [
-        "Brood of Kotiz"
-      ],
-      "factionAmounts": [
-        "-"
-      ],
-      "image": "npc_jondin.png",
-      "relatedQuests": [
-        "Bone Granite Powder Quest",
-        "Fern Flower Collection"
-      ],
       "sells": [
         "Bark Potion",
         "Chipped Bone Rod",
@@ -174144,6 +174135,17 @@
         "Spring Crystal",
         "Vial of Swirling Smoke",
         "Wrist Pouch"
+      ],
+      "factions": [
+        "Brood of Kotiz"
+      ],
+      "factionAmounts": [
+        "-"
+      ],
+      "image": "npc_jondin.png",
+      "relatedQuests": [
+        "Bone Granite Powder Quest",
+        "Fern Flower Collection"
       ],
       "noImage": true,
       "class": "Merchant"
@@ -177703,7 +177705,6 @@
       "relatedQuests": [
         "Paladin Epic Quest"
       ],
-      "noImage": true,
       "class": "Shadowknight"
     },
     {
@@ -178518,7 +178519,6 @@
       "relatedQuests": [
         "Trooper Scale Armor Quests"
       ],
-      "noImage": true,
       "class": "Rogue"
     },
     {
@@ -189889,8 +189889,9 @@
       ],
       "loc": [
         {
-          "ns": 1037,
-          "ew": -206
+          "ns": 958,
+          "ew": 296,
+          "z": 32
         }
       ],
       "outOfEra": true,
@@ -192835,7 +192836,7 @@
       "page": "Lord Gikzic",
       "eraTag": "Kunark",
       "name": "Lord Gikzic",
-      "level": "61",
+      "level": "70",
       "zones": [
         "East Cabilis"
       ],
@@ -192858,7 +192859,6 @@
       "relatedQuests": [
         "Crusader's Tests"
       ],
-      "noImage": true,
       "class": "GM Shadow Knight"
     },
     {
@@ -193495,7 +193495,7 @@
       "page": "Lord Qyzar",
       "eraTag": "Kunark",
       "name": "Lord Qyzar",
-      "level": "61",
+      "level": "70",
       "zones": [
         "East Cabilis"
       ],
@@ -193522,7 +193522,6 @@
         "Crusader's Tests",
         "Visceral Dagger"
       ],
-      "noImage": true,
       "class": "GM Shadow Knight"
     },
     {
@@ -199216,7 +199215,6 @@
         "Shotglass",
         "White Wine"
       ],
-      "noImage": true,
       "class": "Merchant"
     },
     {
@@ -206298,7 +206296,6 @@
       "otherNames": [
         "Fungus king"
       ],
-      "noImage": true,
       "class": "Paladin"
     },
     {
@@ -207795,10 +207792,14 @@
         "Ornate Rune Shield",
         "Woodsman's Staff"
       ],
-      "outOfEra": true,
-      "otherNames": [
-        "Neh'Ashiir"
+      "loc": [
+        {
+          "ns": 144,
+          "ew": 197,
+          "z": 293
+        }
       ],
+      "outOfEra": true,
       "factions": [
         "Trakanon",
         "Legion of Cabilis"
@@ -207812,8 +207813,10 @@
         "Magician Epic Quest",
         "Shaman Epic Quest"
       ],
-      "noImage": true,
-      "class": "Enchanter"
+      "otherNames": [
+        "Neh'Ashiir"
+      ],
+      "noImage": true
     },
     {
       "page": "Nekexin Virulence",
@@ -207981,7 +207984,6 @@
       "relatedQuests": [
         "Paladin Epic Quest"
       ],
-      "noImage": true,
       "class": "Paladin"
     },
     {
@@ -216062,7 +216064,6 @@
       ],
       "outOfEra": true,
       "image": "npc_pendle_dashinger.png",
-      "noImage": true,
       "class": "Bard"
     },
     {
@@ -223323,16 +223324,7 @@
         }
       ],
       "outOfEra": true,
-      "factions": [
-        "Horde of Xalgoz",
-        "Venril Sathir"
-      ],
-      "factionAmounts": [
-        "-30",
-        "-30"
-      ],
       "image": "npc_ravener.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -227740,7 +227732,7 @@
     },
     {
       "page": "Royal Sarnak Herbalist",
-      "eraTag": "EpicQuests",
+      "eraTag": "Epics",
       "name": "Royal Sarnak Herbalist",
       "level": "51-52",
       "zones": [
@@ -227749,6 +227741,13 @@
       "drops": [
         "Manisi Herb",
         "Stave of Shielding"
+      ],
+      "loc": [
+        {
+          "ns": 150,
+          "ew": 18,
+          "z": -286
+        }
       ],
       "placeholders": [
         "an Apprentice Herbalist"
@@ -230766,7 +230765,6 @@
         "10"
       ],
       "image": "sebilite_protector_2.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -246543,14 +246541,13 @@
         "Venril Sathir"
       ],
       "factionAmounts": [
-        "-30",
-        "-30"
+        "-3",
+        "-1"
       ],
       "image": "npc_spectral_librarian.png",
       "relatedQuests": [
         "Enchanter Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -255138,8 +255135,8 @@
       ],
       "loc": [
         {
-          "ns": 950,
-          "ew": 410
+          "ns": -85,
+          "ew": 176
         }
       ],
       "outOfEra": true,
@@ -255150,8 +255147,7 @@
       "otherNames": [
         "Ghost of Kindle"
       ],
-      "noImage": true,
-      "class": "Cleric"
+      "noImage": true
     },
     {
       "page": "The ghoul arch magi",
@@ -256569,7 +256565,6 @@
         "Granite Pebbles",
         "The Penance"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -260883,6 +260878,10 @@
       "raidTarget": true,
       "otherNames": [
         "Trak"
+      ],
+      "class": "Necromancer",
+      "raidZones": [
+        "Old Sebilis"
       ]
     },
     {
@@ -271475,6 +271474,10 @@
       "raidTarget": true,
       "otherNames": [
         "VS"
+      ],
+      "class": "Warrior",
+      "raidZones": [
+        "Karnor's Castle"
       ]
     },
     {

@@ -104,7 +104,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Charm a [[ghoul scribe]].
   ** Use the quest's ink-vial step to obtain [[Ink of the Dark]].
   ** Kill [[the ghoul arch magus]].
-  ** Loot [[Shining Metallic Robes]].
+  ** Loot 2x [[Shining Metallic Robes]] Need one for Rogue too.
 
 * '''Monk — [[Celestial Fists]] | Robe of the Lost Circle subquest'''
   ** Kill [[Raster of Guk]].
@@ -154,6 +154,9 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Kill [[Oracle of K'Arnon]].
   ** Loot [[Robe of the Oracle]].
   ** This robe is one of four components used to obtain [[Cazic Quill]] if it is not obtained from General V'ghera.
+
+* '''Warrior Turn In — [[The Blades]]'''
+  ** Give Block of Permafrost, A Keg of Vox Tail Ale, and the two(2) Rebreathers to [[Denken Strongpick]] in Ocean of Tears.
 
 {{End}}
 
@@ -550,7 +553,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[A Metal Pipe]] (Fi).
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
-  ** Kill [[Grand Herbalist Mak'ha]] or [[Royal Sarnak Herbalist]].
+  ** Kill [[Grand Herbalist Mak'ha]] or [[Royal Sarnak Herbalist]]. (150, 18, -286)
   ** Loot [[Manisi Herb]].
 
 * '''Warrior — [[Jagged Blade of War]]'''
@@ -662,7 +665,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Petrified Werewolf Skull]].
 
 * '''Druid — [[Nature Walkers Scimitar]]'''
-  ** Trigger the spawned [[Venril Sathir]] encounter using the required quest components.
+  ** Trigger the spawned [[Drusella Sathir]] encounter using the required quest components.
   ** Kill the triggered Venril Sathir.
   ** Loot [[Pulsing Green Stone]].
   ** A multiquested Pulsing Green Stone may also be available.
@@ -672,7 +675,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[A Metal Pipe]] (Zan).
 
 * '''Wizard — [[Staff of the Four]]'''
-  ** Kill [[Venril Sathir]].
+  ** Kill [[Drusella Sathir]].
   ** Loot [[Gnarled Staff]].
 
 {{End}}

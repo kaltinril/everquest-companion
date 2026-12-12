@@ -79,9 +79,16 @@ You say, 'What rare items do you need?'
 
 == Tier 3 - ?? ==
 
-====Under Level 20====
+====Under Level 21====
 You say, 'I wish to continue my training'
 : Elder Patriarch Ixthal says, "Ah, you do not yet understand? Everything you do is to better educate you in what responsibilities we have here in the Legion." I have not confirmed yet, but it seems you need to be level 20 before continuing with this quest.
 
-====Level 20+====
+====Level 21+?====
 You say, 'I wish to continue my training'
+
+-- I still have not gotten a response to this, I will keep trying to see if there's a level requirement. However, you can skip to the next quest with the following:
+
+You say, 'What missing member?'
+: Elder Patriarch Ixthal says, 'His name is Welgaz and he tends to roam the continent in search of a perfect training area. We have not heard back from him in a while now and we grow worried. You must now go forth and find him. Tell him I have sent you to find him.'
+
+===Find Welgaz===
