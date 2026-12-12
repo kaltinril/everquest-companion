@@ -135,6 +135,28 @@ export function dragColumnPx(id: string, value: number): number {
   return clampGearWidth(Math.max(value, headerMinPx(id)))
 }
 
+/**
+ * THE MAP A GRIP GESTURE STARTS FROM (drag or double-click fit), one entry per drawn column.
+ *
+ * In percent mode it is what is DRAWN (`rendered`, rounded): the automatic layout's widths are the
+ * ones the user sees, and the first gesture freezes them as pixels. In pixel mode it is what is
+ * STATED (`statedColumnPx`), never the drawn width: a stated set narrower than the pane is
+ * stretched to fill it (`tableLayout: fixed` hands the surplus to every column), so the drawn
+ * widths are the stated ones plus a share of the surplus, and seeding from them stated that share
+ * back on every gesture. A second double-click then drew the Item column at 207px where the first
+ * drew 216 (e2e red 2026-12-12, once the lighter default set of 2026-12-11 left the fitted table
+ * narrower than the pane). Seeded from the stated map, the same content gives the same map.
+ */
+export function gripSeedWidths(
+  rendered: Readonly<Record<string, number>>,
+  widths: GearColumnWidths | null,
+  pixel: boolean
+): GearColumnWidths {
+  const out: GearColumnWidths = {}
+  for (const [id, px] of Object.entries(rendered)) out[id] = pixel ? statedColumnPx(id, widths) : Math.round(px)
+  return out
+}
+
 /** One drawn column as the fit reads it: its id and the measures of its mounted cells. */
 export interface ColumnMeasure {
   id: string

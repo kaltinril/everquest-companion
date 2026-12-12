@@ -14,6 +14,7 @@ import {
   dragColumnPx,
   fitAllWidths,
   fitColumnPx,
+  gripSeedWidths,
   headerFullName,
   headerLabel,
   headerMinPx,
@@ -127,6 +128,42 @@ test('the fit-all width computation: every drawn column fitted at once, the head
   // Same measures, same answer: a second Fit columns lands where the first did.
   assert.deepEqual(fitAllWidths([{ id: 'name', cells: [cell(200.4, 32)] }]), fitAllWidths([{ id: 'name', cells: [cell(200.4, 32)] }]))
   assert.deepEqual(fitAllWidths([]), {})
+})
+
+test('a second double-click fit lands where the first did, in a table the pane stretches (e2e red 2026-12-12)', () => {
+  // A pixel-mode table narrower than its pane is STRETCHED: `tableLayout: fixed` with `minWidth`
+  // hands the surplus to every column in proportion. So the drawn widths are not the stated ones,
+  // and a gesture that re-seeds every column from the DOM states the stretched widths back: the
+  // Item column fitted 294 -> 216 drawn (204 stated), and the second fit drew 207.
+  // What the table draws for a stored map: each column at its stated px (never under its header),
+  // stretched in proportion when the set is narrower than the pane.
+  const stretch = (map: Record<string, number>, pane: number): Record<string, number> => {
+    const stated = Object.keys(map).map((id): [string, number] => [id, statedColumnPx(id, map)])
+    const sum = stated.reduce((a, [, px]) => a + px, 0)
+    const k = Math.max(1, pane / sum)
+    return Object.fromEntries(stated.map(([id, px]) => [id, px * k]))
+  }
+  const pane = 1000
+  // Percent mode: the drawn widths ARE the layout, and fill the pane.
+  const auto = { name: 294, slot: 120, AC: 60, HP: 60, mana: 60, wish: 66, owned: 60, zone: 280 }
+  const fit = (seed: Record<string, number>): Record<string, number> => ({ ...seed, name: 204 })
+  const first = fit(gripSeedWidths(auto, null, false))
+  assert.deepEqual(first, { ...auto, name: 204 }, 'percent mode seeds from what is drawn')
+  const drawn1 = stretch(first, pane)
+  assert.ok(drawn1.name > 204, 'the pane stretches the stated set')
+  // THE BUG: seeding from the drawn (stretched) widths drifts the second fit.
+  const drifted = stretch(fit(Object.fromEntries(Object.entries(drawn1).map(([id, px]) => [id, Math.round(px)]))), pane)
+  assert.notEqual(Math.round(drifted.name), Math.round(drawn1.name))
+  // THE FIX: in pixel mode the seed is the STATED widths, so the same content gives the same map.
+  const second = fit(gripSeedWidths(drawn1, first, true))
+  assert.deepEqual(stretch(second, pane), drawn1)
+  const third = fit(gripSeedWidths(stretch(second, pane), second, true))
+  assert.deepEqual(third, second, 'and from then on the stored map itself stands still')
+  // A column the stored map has no entry for seeds at its stated default, never its stretched draw.
+  assert.equal(gripSeedWidths({ name: 300, HP: 99 }, { name: 204 }, true).HP, statedColumnPx('HP', { name: 204 }))
+  // Pixel mode with no stored map (a set too wide for percentages) seeds at the stated defaults.
+  assert.equal(gripSeedWidths({ slot: 131.6 }, null, true).slot, statedColumnPx('slot', null))
+  assert.equal(gripSeedWidths({ slot: 131.6 }, null, false).slot, 132)
 })
 
 test('hiding a non-stat column: Slot leaves the roster, a sort on it falls to a drawn column, and the choice is stored as the HIDDEN list', () => {
