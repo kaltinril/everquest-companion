@@ -1,18 +1,39 @@
-// shared/quest./questRootStep.ts — where a quest's graph ends. PURE.
+// shared/quests/questRootStep.ts — where a quest's graph ends. PURE.
 
 import { questWordedOtherWay } from './questSameItem'
 import type { QuestStep } from './types'
 
+const lower = (s: string): string => s.toLowerCase()
+
 /**
- * The quest's last step among the `drawn` ones: the last REAL step after the last step yielding a reward, in that
- * step's part (owner 2026-12-11: "if a reward is in the middle then we need the steps after"; `late` then), else that
- * paying step, else the last drawn. Not real: an optional step, one worded as another way ("Or give ..."), one of the
- * paying step's own any-order group.
+ * The quest's last step among the `drawn` ones. It ends past the last step yielding a reward (owner 2026-12-11: "if a
+ * reward is in the middle then we need the steps after") only along what that reward is USED for: a later step (page
+ * order, any part) joins when it hands over or needs an item the chain holds (the Soulforge Hammer, the Key to the
+ * Peak), or kills or loots the NPC a joined hand-in went to (Bronin, handed the Shank, attacks); what a joined step
+ * yields joins the chain. Optional steps, "Or ..." steps and `skip` (a follow-up talk placed elsewhere) never join. The
+ * end is the last joined step (`late`), else the paying step, else the last drawn one.
  */
-export function questRootStep(drawn: readonly QuestStep[], rewards: ReadonlySet<string>): { step: QuestStep | undefined; late: boolean } {
-  const paying = drawn.filter((s) => s.receives?.some((r) => rewards.has(r.toLowerCase())))
+export function questRootStep(drawn: readonly QuestStep[], rewards: ReadonlySet<string>, skip: (s: QuestStep) => boolean = () => false): { step: QuestStep | undefined; late: boolean } {
+  const paying = drawn.filter((s) => s.receives?.some((r) => rewards.has(lower(r))))
   const last = paying[paying.length - 1]
   if (last === undefined) return { step: drawn[drawn.length - 1], late: false }
-  const after = drawn.filter((s) => s.order > last.order && s.part === last.part && s.optional !== true && !questWordedOtherWay(s.text) && !(s.group !== undefined && s.group === last.group))
-  return after.length ? { step: after[after.length - 1], late: true } : { step: last, late: false }
+  const held = new Set((last.receives ?? []).map(lower))
+  const handedTo = new Set<string>(handsTo(last))
+  let end = last
+  for (const s of drawn) {
+    if (s.order <= last.order || s.optional === true || questWordedOtherWay(s.text) || skip(s) || !joins(s, held, handedTo)) continue
+    end = s
+    for (const r of s.receives ?? []) held.add(lower(r))
+    for (const n of handsTo(s)) handedTo.add(n)
+  }
+  return { step: end, late: end !== last }
+}
+
+/** The NPC a hand-in goes to. */
+const handsTo = (s: QuestStep): string[] => (s.kind === 'give' && s.npc !== undefined ? [s.npc] : [])
+
+/** The step uses what the chain holds, or kills or loots an NPC a joined hand-in went to. */
+function joins(s: QuestStep, held: ReadonlySet<string>, handedTo: ReadonlySet<string>): boolean {
+  if ([...(s.gives ?? []), ...(s.needs ?? [])].some((g) => held.has(lower(g.item)))) return true
+  return (s.kind === 'kill' || s.kind === 'loot') && s.npc !== undefined && handedTo.has(s.npc)
 }

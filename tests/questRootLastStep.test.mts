@@ -19,12 +19,35 @@ function realRoot(page: string): { text?: string; kids: string[]; item?: string;
   assert.ok(q, page)
   const g = buildQuestGraph({ quests: [q], catalog: (p) => catalog.quests.find((x) => x.page === p), ...pack })
   const root = must(g.byKey, g.questRootKeys[page][0])
-  return { text: root.text, kids: root.kids, item: root.item, keys: new Set(g.byKey.keys()) }
+  return { text: root.text ?? root.item, kids: root.kids, item: root.item, keys: new Set(g.byKey.keys()) }
 }
 
 test('Spirit Aid ends on its last real step, not on the hammer hand-in that yields Soulforge Hammer', () => {
   const r = realRoot('Spirit Aid')
   assert.match(r.text ?? '', /Mrowro/)
+})
+
+test('Spirit Aid: the Soulforge Hammer is a tool the forge combines need, so the Mrowro hand-in is the end', () => {
+  assert.match(realRoot('Spirit Aid').text ?? '', /Fading Soul Orb to Mrowro/)
+})
+
+test('The Bloody Shank ends on the Halfling Head return (Bronin, handed the Shank, is killed)', () => {
+  assert.match(realRoot('The Bloody Shank').text ?? '', /Return the Halfling Head to Captain Boshinko/)
+})
+
+test('The Regurgitonic ends on the Bayle List II hand-in (the Regurgitonic is given on)', () => {
+  assert.match(realRoot('The Regurgitonic').text ?? '', /Bayle List II to Te'Anara/)
+})
+
+test('steps after the reward that do not use it leave the end where it was', () => {
+  const was: [string, RegExp][] = [
+    ['Essence Lens Quest', /Prismatic Dragon Scale and the Sleepers Key to Melalafen/],
+    ['Errand for Wolten', /Hand Wolten's scroll to Eestyana/],
+    ["Scholar Darnath's Help", /Whispers of the Icestar/],
+    ['Coldain Military Wristguard Quest', /Coldain Military Wristguard/],
+    ['Tome of Ages', /Give the Book of Scale to the Oracle/]
+  ]
+  for (const [page, text] of was) assert.match(realRoot(page).text ?? '', text, page)
 })
 
 test('Library Book ends on the return of the book, the combine yielding it stays a step', () => {

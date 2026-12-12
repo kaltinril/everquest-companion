@@ -987,7 +987,6 @@
 "Deepwater Goblin Net": {"sources":[{"kind":"dropped","from":"A Deepwater Goblin","zone":"Lake Rathetear","level":"36 (there is lvl variation, some light blue to a 52 mage others not)","witness":"both"},{"kind":"dropped","from":"A goblin net master","zone":"Lake Rathetear","level":"32","witness":"both"}],"flags":["No Drop"]},
 "Deepwater Harpoon": {"sources":[{"kind":"questReward","from":"Sentry Xyrin Quest"}],"flags":["Lore Item"]},
 "Defiled Fish Scales": {"sources":[{"kind":"dropped","from":"A ghost gill","zone":"Lake Nerius","level":"5-15","witness":"both"}],"flags":["No Trade","Quest"]},
-"Defiled Key to the Peak": {"sources":[],"noPage":true},
 "Defoliation": {"sources":[],"noPage":true},
 "Degenerated Guk Weed": {"sources":[{"kind":"dropped","from":"A Fungus Mutant","zone":"Upper Guk","level":"23","witness":"both"}],"flags":["Lore Item","No Drop"]},
 "Delius Thyme's Diary Pg. 74-76": {"sources":[],"noPage":true},
