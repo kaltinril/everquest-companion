@@ -148,3 +148,17 @@ export function questSameItemCounts(made: readonly QuestStep[], consumer: QuestS
     return p === rest ? Math.max(1, n - (main.length - 1)) : 1
   })
 }
+
+/**
+ * An obtain line ("Chilled Tundra Root from Everfrost", needs X) followed by a step that needs X (the combine) is ONE X,
+ * not two (owner 2026-12-11, Ranger Epic: four foraged items, then "combine all four"; a single step's count is its
+ * own, two hand-ins of X are two asks). The count the next later step (`drawn`, not another way, not optional) takes in.
+ */
+export function questLaterNeed(steps: readonly QuestStep[], s: QuestStep, item: string, drawn: (t: QuestStep) => boolean): number {
+  for (const t of steps) {
+    if (t.order <= s.order || !drawn(t) || t.optional === true || questWordedOtherWay(t.text)) continue
+    const g = t.needs?.find((n) => lower(n.item) === lower(item))
+    if (g !== undefined) return questNeedCount(steps, g, t)
+  }
+  return 0
+}

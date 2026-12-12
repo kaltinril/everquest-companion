@@ -23,7 +23,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
-import { questMadeSince, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
+import { questMadeSince, questLaterNeed, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './questSubQuest'
@@ -343,9 +343,11 @@ class StepTree {
       if (!loose.length) continue
       const target = this.nextInPart(s, consumes) ?? root
       for (const g of loose) {
+        const n = Math.max(0, (g.count ?? 1) - questLaterNeed(this.steps, s, g.item, (t) => this.nodes.has(t.id) && this.nodes.get(t.id)?.kind !== 'gate'))
+        if (n === 0) continue
         const src = this.source(g.item, s)
-        addEdge(target, src, g.count ?? 1)
-        noteYieldEdge(target, src, g.item, g.count ?? 1)
+        addEdge(target, src, n)
+        noteYieldEdge(target, src, g.item, n)
       }
     }
   }
