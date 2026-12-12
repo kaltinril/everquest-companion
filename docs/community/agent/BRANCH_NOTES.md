@@ -699,6 +699,16 @@ Traps
   The Oasis of Marr (Innoruuk, Plane of Hate), The Feerrott (Cazic Thule, Plane of Fear), Nagafen's Lair (Lord
   Nagafen), Permafrost Keep (Lady Vox, Permafrost Caverns), Kedge Keep (instance only), The Field of Bone and The
   Dreadlands (Kunark day, no expedition yet: "There is no expedition currently available for you.").
+- THE MAINTAINER'S SPOTS SHIP AS A SEED (owner 2026-12-11: "build MY locations into the app until the wiki has
+  it"; branch voidling-seed-1211). `src/shared/voidlingSeed.json`: zone, raid, instance, inside, loc, first/last
+  date, visit count; no names, chat or lines. Rebuild with `scripts/community/voidling-seed.mts` (folds every
+  history file of one character, `--char`, through `parity.exe --snapshots`; exits when parity is older than the
+  engine sources: `cargo build --release -p parity`). Precedence per zone and per raid: your own log > a wiki
+  coordinate (`VoidlingWikiNote.loc`) > the seed. Inside (way-out) rows never make a spot. Seed spots read "the
+  app's maintainer" and draw a dashed hollow V; the raid board falls back to a zone-only line ("(no /loc yet)").
+  Seed rows also appear in every player's "for the wiki" export as "Seen in a player's log" (intended). Retire a
+  row by filling `VoidlingWikiNote.loc` once the wiki states the spot. As built: /loc only for the Kunark spots
+  (Lake of Ill Omen, Dreadlands, Sebilis, Skyfire); the classic voidlings need a `/loc` typed beside them.
 
 ## Map waypoints and the Map pins overlay (was map-waypoints)
 
