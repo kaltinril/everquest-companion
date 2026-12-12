@@ -15,7 +15,7 @@
 // in engine/.
 
 import { spawnSync } from 'node:child_process'
-import { createReadStream, createWriteStream, existsSync, linkSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createReadStream, createWriteStream, existsSync, linkSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
@@ -28,16 +28,34 @@ const arg = (name: string): string | undefined => {
 }
 
 const logs = arg('--logs') ?? 'C:/Users/Public/Daybreak Game Company/Installed Games/EverQuest Legends/Logs'
-const parity = arg('--parity') ?? resolve('engine/target/release/parity' + (process.platform === 'win32' ? '.exe' : ''))
+// the repo root is two folders above this file; a worktree with no engine build falls back to the main clone's
+// (the worktree's own .git file points at it: <main>/.git/worktrees/<name>)
+const root = resolve(import.meta.dirname, '../..')
+const exe = 'engine/target/release/parity' + (process.platform === 'win32' ? '.exe' : '')
+const mainClone = (): string | undefined => {
+  const g = join(root, '.git')
+  if (!existsSync(g) || statSync(g).isDirectory()) return undefined
+  const m = /gitdir:\s*(.+?)[\\/]\.git[\\/]worktrees/i.exec(readFileSync(g, 'utf8'))
+  return m === null ? undefined : m[1]
+}
+const main = mainClone()
+const parity = arg('--parity') ?? [join(root, exe), ...(main === undefined ? [] : [join(main, exe)])].find((p) => existsSync(p)) ?? join(root, exe)
 const out = arg('--out') ?? resolve('src/shared/voidlingSeed.json')
-if (!existsSync(parity)) throw new Error(`no parity binary at ${parity}`)
+if (!existsSync(parity)) throw new Error(`no parity binary at ${parity}: build it with \`cargo build --release -p parity\` in engine/`)
+// a binary older than the engine's sources would fold with stale rules: stop rather than write a stale seed
+const newestSource = (dir: string): number =>
+  readdirSync(dir, { withFileTypes: true }).reduce((m, d) => (d.name === 'target' ? m : Math.max(m, d.isDirectory() ? newestSource(join(dir, d.name)) : d.name.endsWith('.rs') ? statSync(join(dir, d.name)).mtimeMs : 0)), 0)
+const engineDir = join(parity.includes('target') ? resolve(parity, '../../..') : join(root, 'engine'), 'crates')
+if (!arg('--parity') && existsSync(engineDir) && newestSource(engineDir) > statSync(parity).mtimeMs) {
+  throw new Error(`${parity} is older than the engine sources in ${engineDir}: run \`cargo build --release -p parity\` in engine/ first (there is no build script)`)
+}
 
 const who = arg('--char') ?? 'Drywrought_oggok' // <Name>_<server>: the log files are eqlog_<Name>_<server>*
 const live = `eqlog_${who}.txt`
 if (!existsSync(join(logs, live))) throw new Error(`no ${live} in ${logs}`)
 const archive = join(logs, 'companion-archive')
 const sources: { path: string; gz: boolean }[] = [
-  ...(existsSync(archive) ? readdirSync(archive).filter((f) => f.endsWith('.log.gz')).sort().map((f) => ({ path: join(archive, f), gz: true })) : []),
+  ...(existsSync(archive) ? readdirSync(archive).filter((f) => f.startsWith(`eqlog_${who}_`) && f.endsWith('.log.gz')).sort().map((f) => ({ path: join(archive, f), gz: true })) : []),
   ...readdirSync(logs).filter((f) => f.endsWith('.bak') && f.startsWith(`eqlog_${who}`)).sort().map((f) => ({ path: join(logs, f), gz: false })),
   { path: join(logs, live), gz: false }
 ]

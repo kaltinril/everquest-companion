@@ -49,7 +49,7 @@ test('voidling locs are /loc order (y, x, z), as the log printed them', () => {
   assert.deepEqual(by.get('Faydedar')?.loc, [-380.6, -327.86, 39.7])
   assert.deepEqual(by.get('Severilous'), by.get('Gorenaire'))
   assert.equal(voidlingLine(by.get('Drusella Sathir')!), 'Voidling: The Dreadlands /loc 484, -1854')
-  assert.equal(voidlingLine({ zone: 'Chardok', source: 'x' }), 'Voidling: Chardok')
+  assert.equal(voidlingLine({ zone: 'Chardok', source: 'x' }), 'Voidling: Chardok (no /loc yet)')
 })
 
 test('sections sort by the era order', () => {

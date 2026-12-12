@@ -113,9 +113,8 @@ export interface VoidlingSpot {
   locSource?: VoidlingSource
   /** the `/loc` known per raid boss (the same precedence) */
   raidLocs: VoidlingRaidLoc[]
-  /** the seed's rows for this zone: the voidlings that open a raid, and (apart) the way-out ones inside it */
+  /** the seed's rows for this zone (the way-out rows inside an instance are not kept: they are not a place to look for) */
   seed: VoidlingSeedEntry[]
-  seedInside: VoidlingSeedEntry[]
   /** the newest day the seed saw it (`2026-12-01`), '' when the seed has no row */
   seedLast: string
   /** the raids and the instances it opened, first seen first */
@@ -132,14 +131,13 @@ const addOnce = (list: string[], v: string | undefined): void => {
 /** A new spot for `zone`, with its map stem and era when the zone table knows it. */
 function newSpot(zone: string): VoidlingSpot {
   const entry = zoneEntryFor(zone)
-  return { zone, visits: 0, raids: [], instances: [], wiki: [], raidLocs: [], seed: [], seedInside: [], seedLast: '', ...(entry === null ? {} : { short: entry.short, ...(entry.era === undefined ? {} : { era: entry.era }) }) }
+  return { zone, visits: 0, raids: [], instances: [], wiki: [], raidLocs: [], seed: [], seedLast: '', ...(entry === null ? {} : { short: entry.short, ...(entry.era === undefined ? {} : { era: entry.era }) }) }
 }
 
-/** The newest log `/loc` time per zone and raid while one call folds its visits (cleared per call). */
-const raidLocTs = new Map<string, number>()
-
 /** The newest log `/loc` seen for one raid of a zone. */
-function addLogRaidLoc(s: VoidlingSpot, raid: string, loc: [number, number, number], locTs: number): void {
+function addLogRaidLoc(s: VoidlingSpot, v: VoidlingVisit & { raid: string; loc: [number, number, number] }, raidLocTs: Map<string, number>): void {
+  const { raid, loc } = v
+  const locTs = v.locTs ?? v.ts
   const key = `${s.zone}|${raid}`
   const at = s.raidLocs.find((r) => r.raid === raid)
   if (at === undefined) s.raidLocs.push({ raid, loc, source: 'log' })
@@ -157,7 +155,7 @@ function addFallbackLoc(s: VoidlingSpot, raid: string | undefined, loc: [number,
 }
 
 /** One visit added to its zone's spot. */
-function addVisit(s: VoidlingSpot, v: VoidlingVisit): void {
+function addVisit(s: VoidlingSpot, v: VoidlingVisit, raidLocTs: Map<string, number>): void {
   s.visits += 1
   s.firstTs = Math.min(s.firstTs ?? v.ts, v.ts)
   s.lastTs = Math.max(s.lastTs ?? v.last, v.last)
@@ -167,17 +165,14 @@ function addVisit(s: VoidlingSpot, v: VoidlingVisit): void {
     s.locTs = locTs
     s.locSource = 'log'
   }
-  if (v.loc !== undefined && v.raid !== undefined) addLogRaidLoc(s, v.raid, v.loc, locTs)
+  if (v.loc !== undefined && v.raid !== undefined) addLogRaidLoc(s, { ...v, raid: v.raid, loc: v.loc }, raidLocTs)
   addOnce(s.raids, v.raid)
   addOnce(s.instances, v.instance === undefined ? undefined : zoneBaseName(v.instance))
 }
 
-/** One seed row into its zone's spot. The way-out rows join only a zone that has a spot of its own (the way out is not a place to look for). */
-function addSeedRow(e: VoidlingSeedEntry, by: ReadonlyMap<string, VoidlingSpot>, spot: (zone: string) => VoidlingSpot): void {
-  if (e.inside === true) {
-    by.get(zoneBaseName(e.zone))?.seedInside.push(e)
-    return
-  }
+/** One seed row into its zone's spot; the way-out rows (inside an instance) are not a place to look for, so they add nothing. */
+function addSeedRow(e: VoidlingSeedEntry, spot: (zone: string) => VoidlingSpot): void {
+  if (e.inside === true) return
   const s = spot(e.zone)
   s.seed.push(e)
   addOnce(s.raids, e.raid)
@@ -189,7 +184,7 @@ function addSeedRow(e: VoidlingSeedEntry, by: ReadonlyMap<string, VoidlingSpot>,
 /**
  * One spot per zone (the log's spelling without an instance or tier mark): the log's visits (the inside-the-raid
  * ones left out: that voidling is the way out), the wiki's notes, and the seed. Per `/loc`, the log beats a wiki
- * coordinate, which beats the seed; the seed's inside rows stay apart (`seedInside`) and never set a loc.
+ * coordinate, which beats the seed; the seed's inside rows (the way out) are left out like the log's.
  * Zones the log saw come first, newest first; the others after, A to Z.
  */
 export function voidlingSpots(
@@ -204,9 +199,8 @@ export function voidlingSpots(
     by.set(name, s)
     return s
   }
-  raidLocTs.clear()
-  for (const v of visits ?? []) if (v.inside !== true && v.zone !== '') addVisit(spot(v.zone), v)
-  raidLocTs.clear()
+  const raidLocTs = new Map<string, number>()
+  for (const v of visits ?? []) if (v.inside !== true && v.zone !== '') addVisit(spot(v.zone), v, raidLocTs)
   for (const w of wiki) {
     const s = spot(w.zone)
     s.wiki.push(w)
@@ -214,7 +208,7 @@ export function voidlingSpots(
     if (w.loc !== undefined) addFallbackLoc(s, w.raid, w.loc, 'wiki')
   }
   // newest seed row first, so the first row with a loc is the one kept
-  for (const e of [...seed].sort((x, y) => y.last.localeCompare(x.last))) addSeedRow(e, by, spot)
+  for (const e of [...seed].sort((x, y) => y.last.localeCompare(x.last))) addSeedRow(e, spot)
   return [...by.values()].sort((x, y) => (y.lastTs ?? -1) - (x.lastTs ?? -1) || x.zone.localeCompare(y.zone))
 }
 
@@ -222,10 +216,15 @@ export function voidlingSpots(
  * The voidling that opens one raid boss, for the raid board: its zone, `/loc` and source, found by the boss's own
  * name or its raid group's (the log's task names `Guardians of the Peak`, not each boss). Same precedence as the spots.
  */
-export function raidVoidling(spots: readonly VoidlingSpot[], boss: string, group?: string): { zone: string; loc: [number, number, number]; source: VoidlingSource } | undefined {
+export function raidVoidling(spots: readonly VoidlingSpot[], boss: string, group?: string): { zone: string; loc?: [number, number, number]; source: VoidlingSource } | undefined {
   for (const s of spots) {
     const r = s.raidLocs.find((x) => x.raid === boss) ?? (group === undefined ? undefined : s.raidLocs.find((x) => x.raid === group))
     if (r !== undefined) return { zone: s.zone, loc: r.loc, source: r.source }
+  }
+  // no `/loc` anywhere, but a zone that names the raid: the zone alone
+  for (const s of spots) {
+    const named = (r: string): boolean => r === boss || r === group
+    if (s.raids.some(named)) return { zone: s.zone, source: s.lastTs !== undefined ? 'log' : s.seed.some((e) => e.raid !== undefined && named(e.raid)) ? 'seed' : 'wiki' }
   }
   return undefined
 }

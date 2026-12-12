@@ -6,7 +6,7 @@
 import { useMemo, type JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { ZoneShort } from '@shared/maps'
-import { VOIDLING_SOURCE_LABEL, voidlingDay, voidlingSummary } from '@shared/voidlings'
+import { voidlingDay, voidlingSummary } from '@shared/voidlings'
 import { Tooltip } from '../../lib/Tooltip'
 import { mapFromLoc } from './mapGeometry'
 import type { MapViewport } from './useMapViewport'
@@ -25,7 +25,7 @@ export function MapVoidlingMark({ zone, vp }: { zone: ZoneShort; vp: MapViewport
   }, [spot, toScreen])
   if (spot === undefined) return null
   const title = voidlingSummary(spot)
-  const words = spot.lastTs !== undefined ? `Voidling here (seen ${voidlingDay(spot.lastTs)})` : spot.seedLast !== '' ? `Voidling here (seen ${spot.seedLast}, ${VOIDLING_SOURCE_LABEL.seed})` : 'Voidling here (wiki)'
+  const words = spot.lastTs !== undefined ? `Voidling here (seen ${voidlingDay(spot.lastTs)})` : spot.seedLast !== '' ? `Voidling here (the app's maintainer, ${spot.seedLast})` : 'Voidling here (wiki)'
   return (
     <>
       <Tooltip title={title}>

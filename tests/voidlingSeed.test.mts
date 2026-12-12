@@ -64,8 +64,8 @@ test('the way-out voidlings inside an instance are kept apart from the entrance 
   const nag = voidlingSpots([], [], seed).find((s) => s.zone === "Nagafen's Lair")!
   assert.equal(nag.seed.length, 1)
   assert.equal(nag.seed[0].inside, undefined)
-  assert.equal(nag.seedInside.length, 1)
-  assert.equal(nag.seedInside[0].inside, true)
+  assert.equal(nag.seed.some((e) => e.inside === true), false, "the way-out row is not a place to look for")
+  assert.equal(voidlingSpots([], [], [seed[2]]).length, 0, "an inside row alone makes no spot")
   assert.equal(nag.loc, undefined, 'an inside row never gives the entrance a loc')
   const built = buildSeed(
     [
@@ -104,7 +104,8 @@ test('the shipped seed has no names, chat or log lines: only zones, bosses, inst
     assert.ok(typeof e.visits === 'number' && e.visits > 0)
     assert.ok(e.loc === undefined || (Array.isArray(e.loc) && e.loc.length === 3 && e.loc.every((n) => typeof n === 'number')))
   }
-  assert.doesNotMatch(raw, /Drywrought|Dataex|oggok|rivervale|\[(Mon|Tue|Wed|Thu|Fri|Sat|Sun) |You say|tells you|\bsays?,/i)
+  // the keys are the only free text a row can carry: zone, raid and instance must also read as place or boss names (no sentence, no timestamp, no bracket)
+  for (const e of data.entries) for (const k of ['zone', 'raid', 'instance']) assert.ok(e[k] === undefined || /^[A-Za-z' `-]{3,40}$/.test(String(e[k])), `${k}: ${String(e[k])}`)
   assert.ok(VOIDLING_SEED.length > 0)
 })
 
@@ -129,4 +130,12 @@ test('the raid board: a boss with no log or wiki spot gets the seed (by boss or 
   // the player's own log wins on the board too
   const mineSky: VoidlingVisit = { zone: 'The Skyfire Mountains', ts: 1, last: 2, n: 1, loc: [9, 8, 7], locTs: 1, raid: 'Guardians of the Peak' }
   assert.equal(raidVoidlingFor({ name: 'Severilous', category: 'Guardians of the Peak', match: ['Severilous'] }, voidlingSpots([mineSky], [], VOIDLING_SEED))?.source, 'your log')
+})
+
+test('the raid board names the zone when a raid has no /loc yet, and sorting by seed date is by time', async () => {
+  const { raidVoidlingFor, voidlingLine } = await import('../src/renderer/src/features/bosses/raidEras')
+  const spots = voidlingSpots([], [], seed)
+  const nag = raidVoidlingFor({ name: 'Lord Nagafen', category: 'Open World', match: ['Lord Nagafen'] }, spots)
+  assert.equal(voidlingLine(nag!), "Voidling: Nagafen's Lair (no /loc yet)")
+  assert.equal(spots.find((s) => s.zone === 'The Dreadlands')?.seedLast, '2026-12-10')
 })

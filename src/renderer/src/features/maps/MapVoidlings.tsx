@@ -29,7 +29,7 @@ function value(s: VoidlingSpot, k: VoidCol): SortValue {
   if (k === 'loc') return s.loc === undefined ? undefined : `${String(Math.round(s.loc[0]))}, ${String(Math.round(s.loc[1]))}`
   if (k === 'opens') return s.raids[0] ?? s.instances[0]
   if (k === 'source') return s.lastTs !== undefined ? 'your log' : s.seed.length > 0 ? 'seed' : 'wiki'
-  return s.lastTs ?? (s.seedLast === '' ? undefined : Number(s.seedLast.replace(/-/g, '')))
+  return s.lastTs ?? (s.seedLast === '' ? undefined : Date.parse(s.seedLast))
 }
 
 function Sources({ s }: { s: VoidlingSpot }): JSX.Element {
@@ -73,7 +73,7 @@ function Row({ s, onPick }: { s: VoidlingSpot; onPick: (zone: string) => void })
       <TableCell>
         <Sources s={s} />
       </TableCell>
-      <TableCell sx={{ whiteSpace: 'nowrap' }}>{s.lastTs !== undefined ? voidlingDay(s.lastTs) : s.seedLast}</TableCell>
+      <TableCell sx={{ whiteSpace: 'nowrap' }}>{s.lastTs !== undefined ? voidlingDay(s.lastTs) : s.seedLast === '' ? '' : `${s.seedLast} (maintainer)`}</TableCell>
     </TableRow>
   )
 }
@@ -117,7 +117,7 @@ export default function MapVoidlings({ onPick }: { onPick: (zone: string) => voi
   return (
     <Box sx={{ display: 'grid', gap: 1.5, overflow: 'auto', minHeight: 0 }} data-testid="maps-voidlings">
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        Where a voidling stands: zones where your own log met one (hail it, or hear it speak), and what the wiki&apos;s pages say. Type /loc beside a voidling and the spot is kept too.
+        Where a voidling stands: zones where your own log met one (hail it, or hear it speak), the spots the app&apos;s maintainer found in his own log, and what the wiki&apos;s pages say. Your log comes first, then the wiki, then the maintainer&apos;s spots. Type /loc beside a voidling and the spot is kept too.
       </Typography>
       <Table size="small" stickyHeader>
         <TableHead>

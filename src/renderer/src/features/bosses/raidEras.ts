@@ -54,12 +54,12 @@ export function categoryRank(era: RaidEra, category: string): number {
 export function raidVoidlingFor(t: RaidTarget, spots: readonly VoidlingSpot[]): RaidVoidling | undefined {
   const v = raidVoidling(spots, t.name, t.category)
   if (v === undefined) return t.voidling
-  return { zone: v.zone, loc: v.loc, source: VOIDLING_SOURCE_LABEL[v.source] }
+  return { zone: v.zone, ...(v.loc === undefined ? {} : { loc: v.loc }), source: VOIDLING_SOURCE_LABEL[v.source] }
 }
 
-/** `Voidling: The Dreadlands /loc 484, -1854` — the loc in `/loc` order (y, x), rounded; no loc, the zone alone. */
+/** `Voidling: The Dreadlands /loc 484, -1854` — the loc in `/loc` order (y, x), rounded; no loc, the zone and "(no /loc yet)". */
 export function voidlingLine(v: RaidVoidling): string {
-  const at = v.loc === undefined ? '' : ` /loc ${String(Math.round(v.loc[0]))}, ${String(Math.round(v.loc[1]))}`
+  const at = v.loc === undefined ? ' (no /loc yet)' : ` /loc ${String(Math.round(v.loc[0]))}, ${String(Math.round(v.loc[1]))}`
   return `Voidling: ${v.zone}${at}`
 }
 
