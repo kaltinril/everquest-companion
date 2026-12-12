@@ -43,7 +43,9 @@ import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import type { RaidTarget } from '@shared/types'
 import type { TargetStatus } from './bossStatus'
-import { voidlingLine } from './raidEras'
+import { raidVoidlingFor, voidlingLine } from './raidEras'
+import { useVoidlingSpots } from '../maps/useVoidlings'
+import type { VoidlingSpot } from '@shared/voidlings'
 import { tierLadder, type LadderRung, type TierLock } from './lockout'
 import DifficultyLadder, { type BaseRungMark } from './DifficultyLadder'
 import { loadoutGroups, type LoadoutCard, type LoadoutGrouping } from './loadoutGroups'
@@ -216,16 +218,20 @@ function TargetKillDate({ s, compact }: { s: TargetStatus; compact: boolean }): 
 // stated when the kill landed and it stays exactly as it was.
 function TargetCardCaption({
   s,
+  spots,
   compact,
   ladder,
   baseMark
 }: {
   s: TargetStatus
+  /** the voidling spots, derived once by the section */
+  spots: readonly VoidlingSpot[]
   compact: boolean
   ladder?: LadderRung[]
   /** the d0 hand-mark affordance (week view only), forwarded straight to DifficultyLadder. */
   baseMark?: BaseRungMark
 }): JSX.Element {
+  const voidling = useMemo(() => raidVoidlingFor(s.target, spots), [s.target, spots])
   return (
     <Box sx={{ p: compact ? 0.75 : 1 }}>
       <Typography
@@ -241,15 +247,9 @@ function TargetCardCaption({
           {s.target.zone ?? ''}
         </Typography>
       )}
-      {!compact && s.target.voidling !== undefined && (
-        <Typography
-          variant="caption"
-          data-testid="boss-card-voidling"
-          title={s.target.voidling.source}
-          sx={{ color: 'text.secondary', display: 'block' }}
-          noWrap
-        >
-          {voidlingLine(s.target.voidling)}
+      {!compact && voidling !== undefined && (
+        <Typography variant="caption" data-testid="boss-card-voidling" title={voidling.source} sx={{ color: 'text.secondary', display: 'block' }} noWrap>
+          {voidlingLine(voidling)}
         </Typography>
       )}
       {/* The five difficulties, every week, whether or not any of them is taken (JOS-152) — and
@@ -289,6 +289,7 @@ function mobTargetForStatus(t: TargetStatus): MobTarget {
 
 function TargetCard({
   s,
+  spots,
   compact,
   flash,
   lock,
@@ -299,6 +300,7 @@ function TargetCard({
   onToggleHidden
 }: {
   s: TargetStatus
+  spots: readonly VoidlingSpot[]
   compact: boolean
   flash?: boolean
   /** present ⇒ THIS WEEK view; the difficulties this card is locked at (empty = open). */
@@ -347,7 +349,7 @@ function TargetCard({
       {chip.on && <TargetKilledBadge tier={tier} />}
       {onToggleHidden && <HideTargetButton name={s.target.name} hidden={hidden} onToggle={onToggleHidden} />}
       <TargetCardMedia s={s} chip={chip} height={imgH} />
-      <TargetCardCaption s={s} compact={compact} ladder={ladder} baseMark={baseMark} />
+      <TargetCardCaption s={s} spots={spots} compact={compact} ladder={ladder} baseMark={baseMark} />
     </Paper>
   )
 }
@@ -398,6 +400,7 @@ function wholeRows(list: TargetStatus[]): CardRow[] {
 
 /** A header plus the grid under it. The ONE grid in this feature; both groupings use it. */
 function Section({ header, rows, compact, minCol, flashing, onOpenMob, lockOf, manualClear, hiddenOf, onToggleHidden }: GridProps & { header: JSX.Element; rows: CardRow[] }): JSX.Element {
+  const spots = useVoidlingSpots()
   return (
     <Box sx={{ mb: compact ? 1.5 : 2.5 }}>
       {header}
@@ -412,6 +415,7 @@ function Section({ header, rows, compact, minCol, flashing, onOpenMob, lockOf, m
           <TargetCard
             key={row.s.target.name}
             s={row.s}
+            spots={spots}
             compact={compact}
             flash={flashing.has(row.s.target.name)}
             lock={lockOf?.(row.s)}

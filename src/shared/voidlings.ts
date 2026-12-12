@@ -1,18 +1,25 @@
 // shared/voidlings.ts — WHERE THE VOIDLINGS ARE (owner, 2026-12-08, Kunark launch: voidlings are the most-asked
 // "where is it" of the day; "lets do it, do we have the locations or do we need to somehow gather and add to wiki?").
 //
-// Two sources, never chat (the owner's rule: app data comes from his own log, the wiki and the game's files):
+// Three sources, never chat (the owner's rule: app data comes from his own log, the wiki and the game's files):
 //   1. THE LOG: the engine's `voidlings` module (`voidlings.rs`): one row per visit, the zone the log last stated,
 //      the `/loc` nearest in time (within two minutes), the raid task and instance the game opened after `danger`.
 //      Captured and merged across archives (`logArchive/mergeVoidlings.ts`), so the whole history counts.
 //   2. THE WIKI: the boss pages that name their voidling's spot in free text, kept as text notes with the page cited
 //      (VOIDLING_WIKI_NOTES). Never a coordinate the wiki did not write.
+//   3. THE SEED (owner 2026-12-11, "build my locations into the app until the wiki has it"): the spots the app
+//      maintainer's own log found, shipped as data (voidlingSeed.json, written by scripts/community/voidling-seed.mts)
+//      so a player sees them before finding the voidlings themselves.
+//   PRECEDENCE, per zone and per raid: your own log (freshest) > a wiki coordinate > the seed. The wiki's words are
+//   always shown beside; the seed only fills what the other two do not say, and a seed row never counts as your visit.
 //
 // The Maps tab reads `voidlingSpots` (a World map mark per zone, a badge or a pin on the zone map, the list), and
 // `voidlingWikiTable` is the "for the wiki" export. Pure, relative imports.
 
 import { zoneBaseName, zoneEntryFor, type ZoneEra } from './zones'
 import type { ZoneShort } from './maps'
+import type { VoidlingSeedEntry } from './voidlingSeed'
+import seedJson from './voidlingSeed.json'
 
 export const VOIDLINGS_MODULE = 'voidlings'
 
@@ -53,6 +60,24 @@ export interface VoidlingWikiNote {
   note: string
   /** the raid it opens, when the page is that boss's own */
   raid?: string
+  /** a coordinate the page itself writes, `/loc` order (y, x, z); none of the cached pages gives one in a form we can trust */
+  loc?: [number, number, number]
+}
+
+/** Where a fact about a voidling came from. */
+export type VoidlingSource = 'log' | 'wiki' | 'seed'
+
+/** Plain player words for each source (no names). */
+export const VOIDLING_SOURCE_LABEL: Record<VoidlingSource, string> = { log: 'your log', wiki: 'wiki', seed: "seen by the app's maintainer" }
+
+/** The seed the app ships (`voidlingSeed.json`). */
+export const VOIDLING_SEED: readonly VoidlingSeedEntry[] = (seedJson as { entries: VoidlingSeedEntry[] }).entries
+
+/** A `/loc` for one raid, with where it came from. */
+export interface VoidlingRaidLoc {
+  raid: string
+  loc: [number, number, number]
+  source: VoidlingSource
 }
 
 /**
@@ -81,9 +106,17 @@ export interface VoidlingSpot {
   lastTs?: number
   firstTs?: number
   visits: number
-  /** the newest `/loc` read beside it, y, x, z */
+  /** the best `/loc` known (your log's newest, else a wiki coordinate, else the seed's), y, x, z */
   loc?: [number, number, number]
   locTs?: number
+  /** where `loc` came from */
+  locSource?: VoidlingSource
+  /** the `/loc` known per raid boss (the same precedence) */
+  raidLocs: VoidlingRaidLoc[]
+  /** the seed's rows for this zone (the way-out rows inside an instance are not kept: they are not a place to look for) */
+  seed: VoidlingSeedEntry[]
+  /** the newest day the seed saw it (`2026-12-01`), '' when the seed has no row */
+  seedLast: string
   /** the raids and the instances it opened, first seen first */
   raids: string[]
   instances: string[]
@@ -98,11 +131,31 @@ const addOnce = (list: string[], v: string | undefined): void => {
 /** A new spot for `zone`, with its map stem and era when the zone table knows it. */
 function newSpot(zone: string): VoidlingSpot {
   const entry = zoneEntryFor(zone)
-  return { zone, visits: 0, raids: [], instances: [], wiki: [], ...(entry === null ? {} : { short: entry.short, ...(entry.era === undefined ? {} : { era: entry.era }) }) }
+  return { zone, visits: 0, raids: [], instances: [], wiki: [], raidLocs: [], seed: [], seedLast: '', ...(entry === null ? {} : { short: entry.short, ...(entry.era === undefined ? {} : { era: entry.era }) }) }
+}
+
+/** The newest log `/loc` seen for one raid of a zone. */
+function addLogRaidLoc(s: VoidlingSpot, v: VoidlingVisit & { raid: string; loc: [number, number, number] }, raidLocTs: Map<string, number>): void {
+  const { raid, loc } = v
+  const locTs = v.locTs ?? v.ts
+  const key = `${s.zone}|${raid}`
+  const at = s.raidLocs.find((r) => r.raid === raid)
+  if (at === undefined) s.raidLocs.push({ raid, loc, source: 'log' })
+  else if (locTs > (raidLocTs.get(key) ?? -1)) at.loc = loc
+  raidLocTs.set(key, Math.max(locTs, raidLocTs.get(key) ?? -1))
+}
+
+/** A `/loc` from the wiki or the seed: it fills the zone's loc and the raid's only where nothing better is set. */
+function addFallbackLoc(s: VoidlingSpot, raid: string | undefined, loc: [number, number, number], source: 'wiki' | 'seed'): void {
+  if (s.loc === undefined) {
+    s.loc = loc
+    s.locSource = source
+  }
+  if (raid !== undefined && !s.raidLocs.some((r) => r.raid === raid)) s.raidLocs.push({ raid, loc, source })
 }
 
 /** One visit added to its zone's spot. */
-function addVisit(s: VoidlingSpot, v: VoidlingVisit): void {
+function addVisit(s: VoidlingSpot, v: VoidlingVisit, raidLocTs: Map<string, number>): void {
   s.visits += 1
   s.firstTs = Math.min(s.firstTs ?? v.ts, v.ts)
   s.lastTs = Math.max(s.lastTs ?? v.last, v.last)
@@ -110,17 +163,35 @@ function addVisit(s: VoidlingSpot, v: VoidlingVisit): void {
   if (v.loc !== undefined && (s.locTs === undefined || locTs > s.locTs)) {
     s.loc = v.loc
     s.locTs = locTs
+    s.locSource = 'log'
   }
+  if (v.loc !== undefined && v.raid !== undefined) addLogRaidLoc(s, { ...v, raid: v.raid, loc: v.loc }, raidLocTs)
   addOnce(s.raids, v.raid)
   addOnce(s.instances, v.instance === undefined ? undefined : zoneBaseName(v.instance))
 }
 
+/** One seed row into its zone's spot; the way-out rows (inside an instance) are not a place to look for, so they add nothing. */
+function addSeedRow(e: VoidlingSeedEntry, spot: (zone: string) => VoidlingSpot): void {
+  if (e.inside === true) return
+  const s = spot(e.zone)
+  s.seed.push(e)
+  addOnce(s.raids, e.raid)
+  addOnce(s.instances, e.instance)
+  if (e.last > s.seedLast) s.seedLast = e.last
+  if (e.loc !== undefined) addFallbackLoc(s, e.raid, e.loc, 'seed')
+}
+
 /**
  * One spot per zone (the log's spelling without an instance or tier mark): the log's visits (the inside-the-raid
- * ones left out: that voidling is the way out) and the wiki's notes. Zones the log saw come first, newest first;
- * the wiki-only ones after, A to Z.
+ * ones left out: that voidling is the way out), the wiki's notes, and the seed. Per `/loc`, the log beats a wiki
+ * coordinate, which beats the seed; the seed's inside rows (the way out) are left out like the log's.
+ * Zones the log saw come first, newest first; the others after, A to Z.
  */
-export function voidlingSpots(visits: readonly VoidlingVisit[] | null | undefined, wiki: readonly VoidlingWikiNote[] = VOIDLING_WIKI_NOTES): VoidlingSpot[] {
+export function voidlingSpots(
+  visits: readonly VoidlingVisit[] | null | undefined,
+  wiki: readonly VoidlingWikiNote[] = VOIDLING_WIKI_NOTES,
+  seed: readonly VoidlingSeedEntry[] = VOIDLING_SEED
+): VoidlingSpot[] {
   const by = new Map<string, VoidlingSpot>()
   const spot = (zone: string): VoidlingSpot => {
     const name = zoneBaseName(zone)
@@ -128,13 +199,34 @@ export function voidlingSpots(visits: readonly VoidlingVisit[] | null | undefine
     by.set(name, s)
     return s
   }
-  for (const v of visits ?? []) if (v.inside !== true && v.zone !== '') addVisit(spot(v.zone), v)
+  const raidLocTs = new Map<string, number>()
+  for (const v of visits ?? []) if (v.inside !== true && v.zone !== '') addVisit(spot(v.zone), v, raidLocTs)
   for (const w of wiki) {
     const s = spot(w.zone)
     s.wiki.push(w)
     addOnce(s.raids, w.raid)
+    if (w.loc !== undefined) addFallbackLoc(s, w.raid, w.loc, 'wiki')
   }
-  return [...by.values()].sort((a, b) => (b.lastTs ?? -1) - (a.lastTs ?? -1) || a.zone.localeCompare(b.zone))
+  // newest seed row first, so the first row with a loc is the one kept
+  for (const e of [...seed].sort((x, y) => y.last.localeCompare(x.last))) addSeedRow(e, spot)
+  return [...by.values()].sort((x, y) => (y.lastTs ?? -1) - (x.lastTs ?? -1) || x.zone.localeCompare(y.zone))
+}
+
+/**
+ * The voidling that opens one raid boss, for the raid board: its zone, `/loc` and source, found by the boss's own
+ * name or its raid group's (the log's task names `Guardians of the Peak`, not each boss). Same precedence as the spots.
+ */
+export function raidVoidling(spots: readonly VoidlingSpot[], boss: string, group?: string): { zone: string; loc?: [number, number, number]; source: VoidlingSource } | undefined {
+  for (const s of spots) {
+    const r = s.raidLocs.find((x) => x.raid === boss) ?? (group === undefined ? undefined : s.raidLocs.find((x) => x.raid === group))
+    if (r !== undefined) return { zone: s.zone, loc: r.loc, source: r.source }
+  }
+  // no `/loc` anywhere, but a zone that names the raid: the zone alone
+  for (const s of spots) {
+    const named = (r: string): boolean => r === boss || r === group
+    if (s.raids.some(named)) return { zone: s.zone, source: s.lastTs !== undefined ? 'log' : s.seed.some((e) => e.raid !== undefined && named(e.raid)) ? 'seed' : 'wiki' }
+  }
+  return undefined
 }
 
 /** The spots keyed by map stem, for the World map and the zone map. */
@@ -160,8 +252,9 @@ export function voidlingLocText(loc: readonly [number, number, number]): string 
 export function voidlingSummary(s: VoidlingSpot): string {
   const parts: string[] = []
   if (s.lastTs !== undefined) parts.push(`Voidling seen here ${voidlingDay(s.lastTs)} (your log, ${String(s.visits)} visit${s.visits === 1 ? '' : 's'})`)
+  else if (s.seedLast !== '') parts.push(`Voidling here (${VOIDLING_SOURCE_LABEL.seed}, last ${s.seedLast})`)
   else parts.push('Voidling here (the wiki)')
-  if (s.loc !== undefined) parts.push(`/loc ${voidlingLocText(s.loc)}`)
+  if (s.loc !== undefined) parts.push(`/loc ${voidlingLocText(s.loc)}${s.locSource === undefined || s.locSource === 'log' ? '' : ` (${VOIDLING_SOURCE_LABEL[s.locSource]})`}`)
   if (s.raids.length > 0) parts.push(`opens ${s.raids.join(', ')}`)
   else if (s.instances.length > 0) parts.push(`opens ${s.instances.join(', ')}`)
   for (const w of s.wiki) parts.push(`wiki, ${w.page}: "${w.note}"`)
@@ -186,6 +279,7 @@ export function voidlingWikiTable(spots: readonly VoidlingSpot[], zoneName: (raw
     const src: string[] = []
     if (s.lastTs !== undefined) src.push(`Seen in a player's log, last ${voidlingDay(s.lastTs)}`)
     for (const w of s.wiki) if (!src.includes(`[[${w.page}]]`)) src.push(`[[${w.page}]]`)
+    if (src.length === 0 && s.seed.length > 0) src.push("Seen in a player's log")
     out.push('|-', `| ${zoneLink(zoneName(s.zone))} || ${where} || ${opens} || ${src.join(', ')}`)
   }
   out.push('|}')

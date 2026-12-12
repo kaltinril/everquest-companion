@@ -7,7 +7,7 @@
 
 import { useMemo, useState, type JSX } from 'react'
 import { Box, Button, Chip, Link, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
-import { VOIDLING_WIKI_EDIT, VOIDLING_WIKI_PAGE, voidlingDay, voidlingWikiTable, type VoidlingSpot } from '@shared/voidlings'
+import { VOIDLING_SOURCE_LABEL, VOIDLING_WIKI_EDIT, VOIDLING_WIKI_PAGE, voidlingDay, voidlingWikiTable, type VoidlingSpot } from '@shared/voidlings'
 import { catalogZoneCounts, wikiZoneLink, wikiZoneNamer } from '@shared/gapWikiZone'
 import { wikiPageUrl } from '@shared/wiki'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
@@ -28,14 +28,15 @@ function value(s: VoidlingSpot, k: VoidCol): SortValue {
   if (k === 'zone') return s.zone
   if (k === 'loc') return s.loc === undefined ? undefined : `${String(Math.round(s.loc[0]))}, ${String(Math.round(s.loc[1]))}`
   if (k === 'opens') return s.raids[0] ?? s.instances[0]
-  if (k === 'source') return s.lastTs !== undefined ? 'your log' : 'wiki'
-  return s.lastTs
+  if (k === 'source') return s.lastTs !== undefined ? 'your log' : s.seed.length > 0 ? 'seed' : 'wiki'
+  return s.lastTs ?? (s.seedLast === '' ? undefined : Date.parse(s.seedLast))
 }
 
 function Sources({ s }: { s: VoidlingSpot }): JSX.Element {
   return (
     <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-      {s.lastTs !== undefined && <Chip size="small" sx={TINY} color="success" variant="outlined" label="your log" />}
+      {s.lastTs !== undefined && <Chip size="small" sx={TINY} color="success" variant="outlined" label={VOIDLING_SOURCE_LABEL.log} />}
+      {s.seed.length > 0 && <Chip size="small" sx={TINY} variant="outlined" label={VOIDLING_SOURCE_LABEL.seed} title="Where the app's maintainer met this voidling; the wiki's words win once it has the spot." data-testid="voidling-seed-chip" />}
       {s.wiki.map((w) => (
         <Chip key={`${w.page}|${w.note}`} size="small" sx={TINY} variant="outlined" label={`wiki: ${w.page}`} title={w.note} component="a" href={wikiPageUrl(w.page)} target="_blank" rel="noopener noreferrer" clickable />
       ))}
@@ -72,7 +73,7 @@ function Row({ s, onPick }: { s: VoidlingSpot; onPick: (zone: string) => void })
       <TableCell>
         <Sources s={s} />
       </TableCell>
-      <TableCell sx={{ whiteSpace: 'nowrap' }}>{s.lastTs === undefined ? '' : voidlingDay(s.lastTs)}</TableCell>
+      <TableCell sx={{ whiteSpace: 'nowrap' }}>{s.lastTs !== undefined ? voidlingDay(s.lastTs) : s.seedLast === '' ? '' : `${s.seedLast} (maintainer)`}</TableCell>
     </TableRow>
   )
 }
@@ -116,7 +117,7 @@ export default function MapVoidlings({ onPick }: { onPick: (zone: string) => voi
   return (
     <Box sx={{ display: 'grid', gap: 1.5, overflow: 'auto', minHeight: 0 }} data-testid="maps-voidlings">
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        Where a voidling stands: zones where your own log met one (hail it, or hear it speak), and what the wiki&apos;s pages say. Type /loc beside a voidling and the spot is kept too.
+        Where a voidling stands: zones where your own log met one (hail it, or hear it speak), the spots the app&apos;s maintainer found in his own log, and what the wiki&apos;s pages say. Your log comes first, then the wiki, then the maintainer&apos;s spots. Type /loc beside a voidling and the spot is kept too.
       </Typography>
       <Table size="small" stickyHeader>
         <TableHead>

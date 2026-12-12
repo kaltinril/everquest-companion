@@ -25,7 +25,7 @@ export function MapVoidlingMark({ zone, vp }: { zone: ZoneShort; vp: MapViewport
   }, [spot, toScreen])
   if (spot === undefined) return null
   const title = voidlingSummary(spot)
-  const words = spot.lastTs === undefined ? 'Voidling here (wiki)' : `Voidling here (seen ${voidlingDay(spot.lastTs)})`
+  const words = spot.lastTs !== undefined ? `Voidling here (seen ${voidlingDay(spot.lastTs)})` : spot.seedLast !== '' ? `Voidling here (the app's maintainer, ${spot.seedLast})` : 'Voidling here (wiki)'
   return (
     <>
       <Tooltip title={title}>

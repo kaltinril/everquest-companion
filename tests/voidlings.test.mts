@@ -19,7 +19,7 @@ const inside: VoidlingVisit = { zone: "Nagafen's Lair - Group 4 (Refined)", ts: 
 const fieldOfBone: VoidlingVisit = { zone: 'The Field of Bone', ts: at('2026-12-08T13:39:22'), last: at('2026-12-08T13:39:49'), n: 5, loc: [1497.82, -235.19, -68.35], locTs: at('2026-12-08T13:40:10') }
 
 test('one spot per zone, newest first, the raid and the instance it opened; the voidling inside a raid is left out', () => {
-  const spots = voidlingSpots([nagafen, inside, paineel, fieldOfBone], [])
+  const spots = voidlingSpots([nagafen, inside, paineel, fieldOfBone], [], [])
   assert.deepEqual(
     spots.map((s) => s.zone),
     ['The Field of Bone', 'Paineel', "Nagafen's Lair"]
@@ -34,7 +34,7 @@ test('one spot per zone, newest first, the raid and the instance it opened; the 
 })
 
 test("the wiki's notes join the log's zone; a wiki-only zone still shows, after the seen ones", () => {
-  const spots = voidlingSpots([paineel])
+  const spots = voidlingSpots([paineel], VOIDLING_WIKI_NOTES, [])
   assert.equal(spots[0].zone, 'Paineel')
   assert.equal(spots[0].wiki[0]?.page, 'Master Yael')
   assert.deepEqual(spots[0].raids, ['Master Yael'])
@@ -47,20 +47,20 @@ test("the wiki's notes join the log's zone; a wiki-only zone still shows, after 
 })
 
 test('the summary says when, the loc, what it opens', () => {
-  const [fob] = voidlingSpots([fieldOfBone], [])
+  const [fob] = voidlingSpots([fieldOfBone], [], [])
   assert.match(voidlingSummary(fob), /^Voidling seen here 2026-12-08 \(your log, 1 visit\) · \/loc \(1498, -235\)$/)
-  const [p] = voidlingSpots([paineel], [])
+  const [p] = voidlingSpots([paineel], [], [])
   assert.match(voidlingSummary(p), /opens Master Yael$/)
 })
 
 test('keyed by map stem for the maps', () => {
-  const by = voidlingsByStem(voidlingSpots([paineel, fieldOfBone], []))
+  const by = voidlingsByStem(voidlingSpots([paineel, fieldOfBone], [], []))
   assert.equal(by.get('paineel')?.zone, 'Paineel')
   assert.ok(by.has('fieldofbone'))
 })
 
 test('the wiki table: zone, location, opens, source, with the page to paste it on', () => {
-  const text = voidlingWikiTable(voidlingSpots([paineel, fieldOfBone]), (z) => (z === 'The Oasis of Marr' ? 'Oasis of Marr' : z))
+  const text = voidlingWikiTable(voidlingSpots([paineel, fieldOfBone], VOIDLING_WIKI_NOTES, []), (z) => (z === 'The Oasis of Marr' ? 'Oasis of Marr' : z))
   assert.match(text, /^== Voidling locations ==\n\{\| class="wikitable sortable"\n! Zone !! Location !! Opens !! Source\n/)
   assert.match(text, /\| \[\[Paineel\]\] \|\| voidling is \*outside\* The Hole.* \|\| \[\[Master Yael\]\] \|\| Seen in a player's log, last 2026-12-01, \[\[Master Yael\]\]/)
   assert.match(text, /\| \[\[The Field of Bone\]\] \|\| \(1498, -235\) \|\| {2}\|\| Seen in a player's log, last 2026-12-08/)

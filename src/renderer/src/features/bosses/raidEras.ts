@@ -3,6 +3,7 @@
 // card shows. Pure, so tests read it.
 
 import type { RaidEra, RaidTarget, RaidVoidling } from '@shared/types'
+import { VOIDLING_SOURCE_LABEL, raidVoidling, type VoidlingSpot } from '../../../../shared/voidlings'
 import { eraFilterChoices } from '../../../../shared/itemEra'
 import type { ExpansionId } from '../../../../shared/expansions'
 
@@ -45,9 +46,20 @@ export function categoryRank(era: RaidEra, category: string): number {
   return CATEGORY_ORDER[era].indexOf(category) + 1 || 99
 }
 
-/** `Voidling: The Dreadlands /loc 484, -1854` — the loc in `/loc` order (y, x), rounded; no loc, the zone alone. */
+/**
+ * The voidling a raid target's card shows: the spots' `/loc` for its raid (your log, else a wiki coordinate, else the
+ * seed: shared/voidlings.ts) with where it came from, else the target's own `bosses.json` entry (written from the same
+ * maintainer log by scrape-bosses.ts; tests keep the two equal).
+ */
+export function raidVoidlingFor(t: RaidTarget, spots: readonly VoidlingSpot[]): RaidVoidling | undefined {
+  const v = raidVoidling(spots, t.name, t.category)
+  if (v === undefined) return t.voidling
+  return { zone: v.zone, ...(v.loc === undefined ? {} : { loc: v.loc }), source: VOIDLING_SOURCE_LABEL[v.source] }
+}
+
+/** `Voidling: The Dreadlands /loc 484, -1854` — the loc in `/loc` order (y, x), rounded; no loc, the zone and "(no /loc yet)". */
 export function voidlingLine(v: RaidVoidling): string {
-  const at = v.loc === undefined ? '' : ` /loc ${String(Math.round(v.loc[0]))}, ${String(Math.round(v.loc[1]))}`
+  const at = v.loc === undefined ? ' (no /loc yet)' : ` /loc ${String(Math.round(v.loc[0]))}, ${String(Math.round(v.loc[1]))}`
   return `Voidling: ${v.zone}${at}`
 }
 

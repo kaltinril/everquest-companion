@@ -146,15 +146,16 @@ function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: Ct
 }
 
 /** The Voidlings layer's mark: a dark violet V below the zone, its hover the spot's summary (seen when, the /loc,
- *  what it opens, the wiki's words). Hollow when only the wiki names it. */
+ *  what it opens, the wiki's words). Filled when your own log saw it; hollow when only the wiki names it; hollow and dashed when only the maintainer's seed does. */
 function VoidlingMark({ spot, r, ctx }: { spot: VoidlingSpot; r: number; ctx: Ctx }): JSX.Element {
   const sk = Math.sqrt(ctx.k)
   const rr = 6.5 / sk
   const seen = spot.lastTs !== undefined
+  const maintainer = !seen && spot.seed.length > 0
   return (
     <g transform={`translate(0,${f(-(r + 9 / sk))})`} data-testid="world-voidling-mark" data-seen={seen ? '1' : undefined} style={{ cursor: 'help' }}>
       <title>{voidlingSummary(spot)}</title>
-      <circle r={rr} fill={seen ? '#4b2a6b' : ctx.theme.halo} stroke={seen ? ctx.theme.badgeStroke : '#9b6bd1'} strokeWidth={1.4 / sk} />
+      <circle r={rr} fill={seen ? '#4b2a6b' : ctx.theme.halo} stroke={seen ? ctx.theme.badgeStroke : '#9b6bd1'} strokeDasharray={maintainer ? `${String(2 / sk)} ${String(1.4 / sk)}` : undefined} strokeWidth={1.4 / sk} />
       <text y={rr * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill={seen ? '#e7d6ff' : '#b58ae6'} style={{ stroke: 'none' }}>
         V
       </text>
