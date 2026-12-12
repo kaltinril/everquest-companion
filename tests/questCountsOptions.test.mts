@@ -123,3 +123,24 @@ test('Bard Lambent Gems: the quest is done when any one gem is made, not all', (
   const set = { ...g, questOptions: undefined }
   assert.equal(questDone(set, 'Bard Lambent Gems'), false)
 })
+
+test('Lambent Armor Quests: seven independent piece roots, nothing chained between pieces, shared inputs asked once', () => {
+  const g = realGraph('Lambent Armor Quests')
+  const keys = must(new Map(Object.entries(g.questRootKeys)), 'Lambent Armor Quests')
+  assert.equal(keys.length, 7)
+  assert.deepEqual(g.questOptions, ['Lambent Armor Quests'])
+  // no piece's subtree reaches another piece's root or hand-in
+  const reach = (k: string, seen = new Set<string>()): Set<string> => { if (!seen.has(k)) { seen.add(k); for (const c of g.byKey.get(k)?.kids ?? []) reach(c, seen) } return seen }
+  for (const k of keys) for (const other of keys.filter((x) => x !== k)) assert.equal(reach(k).has(other), false, k + ' does not hang on ' + other)
+  assert.equal(must(g.byKey, 'i:lambent stone').need, 1, 'one stone, not one per piece')
+  assert.equal(must(g.byKey, 'i:fire opal').need, 2, 'two opals for the largest hand-in, not the sum of Bracers and Greaves')
+  assert.equal(must(g.byKey, 'i:ruby').need, 2)
+})
+
+test('Lambent Armor Quests: done when any one piece is made', () => {
+  const g = realGraph('Lambent Armor Quests')
+  const keys = must(new Map(Object.entries(g.questRootKeys)), 'Lambent Armor Quests')
+  assert.equal(questDone(g, 'Lambent Armor Quests'), false)
+  must(g.byKey, keys[3]).state = 'done'
+  assert.equal(questDone(g, 'Lambent Armor Quests'), true)
+})
