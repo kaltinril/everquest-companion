@@ -309,7 +309,7 @@ function ViewContent({
           nav={routing.nav} onOpenLoot={routing.openLoot} onOpenMapZone={routing.openMapZone}
         />
       )}
-      {view === 'bosses' && <BossView key={viewKey} onOpenMob={routing.openMob} />}
+      {view === 'bosses' && <BossView key={viewKey} onOpenMob={routing.openMob} onOpenMapZone={routing.openMapZone} />}
       {/* Sky quest items name the mob that drops them, so the tracker links out to the Mobs
           tab exactly the way the boss roster does — and, since 2026-08-04, out to the LOOT
           drill-down for the item itself (owner: clicking a Sky item you are hovering should

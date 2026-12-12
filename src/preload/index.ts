@@ -93,6 +93,8 @@ import { updatesBridge } from './updates'
 import { uiScaleBridge } from './uiScale'
 // …and the Overview's card layout (./overviewLayout.ts), likewise.
 import { overviewLayoutBridge } from './overviewLayout'
+// …and the Raid Targets notepad (./raidNotes.ts), likewise.
+import { raidNotesBridge } from './raidNotes'
 import { crawlMarksBridge } from './crawlMarks'
 // …and the overlay-snapping preference (./overlaySnap.ts), likewise (JOS-217).
 import { overlaySnapBridge } from './overlaySnap'
@@ -219,6 +221,8 @@ const api = {
   ...uiScaleBridge,
   // …and the Overview's card layout (./overviewLayout.ts), likewise.
   ...overviewLayoutBridge,
+  // …and the Raid Targets notepad (./raidNotes.ts).
+  ...raidNotesBridge,
   // …and the Dungeon Crawl 100% marks (./crawlMarks.ts).
   ...crawlMarksBridge,
   // …and the overlay-snapping switch (./overlaySnap.ts), likewise.

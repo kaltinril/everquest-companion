@@ -1,29 +1,29 @@
 // BossListRow — one boss in the LIST view (owner-approved mockup, 2026-12-11). Compact is one 24px line:
-// the kill badge, the name, the circle-i, the tier chip, then the date (Overall) or the week's five rungs
+// the kill badge, the name, the icons (voidling, wish star, circle-i, notepad: BossIcons.tsx), the tier chip, then the date (Overall) or the week's five rungs
 // (This Week), and the hide eye - so the whole roster fits one screen at 1280. Comfortable adds the
 // portrait, a subline (zone, level and class, the other name, the quests that need the boss) and a second
-// line with the Kunark voidling and up to three drops worth a glance (wish-listed first, then quest items).
+// line with the voidling and up to three drops worth a glance (wish-listed first, then quest items), then
+// the first line of your note.
 // The row's left edge and badge wear the tier colour of what the mode counts; a click opens the mob page.
 
 import { type JSX, useMemo } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import { hasWish } from '@shared/planner/wishlist'
-import type { VoidlingSpot } from '@shared/voidlings'
 import type { TargetStatus } from './bossStatus'
 import { chipFacts, entryTitle, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
-import { BossInfoButton } from './BossInfo'
+import { BossIcons, VoidlingGlyph, useBossVoidling, voidlingTitle } from './BossIcons'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import DifficultyLadder from './DifficultyLadder'
-import { raidVoidlingFor, voidlingLine, voidlingShort } from './raidEras'
-import { levelClassText, notableDrops, questNeeds, type BossIntel } from './raidIntel'
-import type { RaidIntel } from './useRaidIntel'
+import { voidlingShort } from './raidEras'
+import { levelClassText, notableDrops, questNeeds } from './raidIntel'
+import { useBossFacts, useIsWished, type BossView } from './useBossFacts'
+import { useRaidNote } from './useRaidNotes'
 import { formatDate } from '../../lib/formatDate'
 import { Tooltip } from '../../lib/Tooltip'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { sourceItemKey } from '../../lib/itemSources'
 import { itemBaseName } from '@shared/itemStats'
-import { dropIsOutOfEra } from '../mobs/dropEra'
 import WishStar from '../wishlist/WishStar'
 import { useWishlist } from '../wishlist/useWishlist'
 import { wishFromGear } from '../wishlist/wishSearch'
@@ -51,8 +51,15 @@ export function TierPill({ chip }: { chip: ChipFacts }): JSX.Element {
 }
 
 /** Overall's tail: the last kill's date (hover: first and last), or the undefeated mark. */
+/** Compact's date: month and day, the year only when it is not this one (the hover has the full date). */
+const SHORT_DAY: Intl.DateTimeFormatOptions = { month: 'numeric', day: 'numeric' }
+function rowDate(ts: number, comfortable: boolean): string {
+  if (comfortable || new Date(ts).getFullYear() !== new Date().getFullYear()) return formatDate(ts)
+  return formatDate(ts, SHORT_DAY)
+}
+
 function DateCell({ s, comfortable }: { s: TargetStatus; comfortable: boolean }): JSX.Element {
-  const sx = { width: 74, flexShrink: 0, textAlign: 'right', fontSize: 12, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const
+  const sx = { width: comfortable ? 74 : 44, flexShrink: 0, textAlign: 'right', fontSize: 12, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const
   if (!s.killed) {
     return (
       <Typography component="span" title="not defeated" sx={{ ...sx, color: 'text.disabled', fontStyle: 'italic' }}>
@@ -63,17 +70,18 @@ function DateCell({ s, comfortable }: { s: TargetStatus; comfortable: boolean })
   return (
     <Tooltip title={killDateTitle(s)}>
       <Typography component="span" sx={{ ...sx, color: 'text.secondary' }}>
-        {formatDate(s.lastTs || s.firstTs)}
+        {rowDate(s.lastTs || s.firstTs, comfortable)}
       </Typography>
     </Tooltip>
   )
 }
 
-/** Comfortable's subline: zone, level and class, the other name, the quests that need the boss. */
-function Subline({ s, intel }: { s: TargetStatus; intel: BossIntel | undefined }): JSX.Element {
-  const quests = intel?.quests ?? []
-  const parts = [s.target.zone ?? '', intel ? levelClassText(intel) : '', intel?.otherNames[0] ? `aka ${intel.otherNames[0]}` : '']
-  const forText = quests.length ? `for ${quests.slice(0, 3).join(', ')}${quests.length > 3 ? ` +${String(quests.length - 3)}` : ''}` : ''
+/** Comfortable's subline: zone, level and class, the other name, the quests that need the boss (yours gold, first). */
+function Subline({ s, view }: { s: TargetStatus; view: BossView | null }): JSX.Element {
+  const intel = view?.intel
+  const mine = view?.facts.classQuests ?? []
+  const quests = [...mine, ...(view?.facts.quests ?? []).filter((q) => !mine.includes(q))]
+  const parts = [s.target.zone ?? '', intel ? levelClassText(intel) : '', intel?.otherNames[0] ? `aka ${intel.otherNames[0]}` : ''].filter(Boolean)
   return (
     <Typography
       component="span"
@@ -81,7 +89,15 @@ function Subline({ s, intel }: { s: TargetStatus; intel: BossIntel | undefined }
       title={quests.length ? `Needed for: ${quests.join(', ')}` : undefined}
       sx={{ display: 'block', fontSize: 11, color: 'text.secondary' }}
     >
-      {[...parts, forText].filter(Boolean).join(' · ')}
+      {parts.join(' · ')}
+      {quests.length > 0 && ' · for '}
+      {quests.slice(0, 3).map((q, i) => (
+        <Box key={q} component="span" sx={mine.includes(q) ? { color: 'primary.main', fontWeight: 600 } : undefined}>
+          {i > 0 && ', '}
+          {q}
+        </Box>
+      ))}
+      {quests.length > 3 && ` +${String(quests.length - 3)}`}
     </Typography>
   )
 }
@@ -128,25 +144,13 @@ function DropChip({ item }: { item: string }): JSX.Element | null {
 }
 
 /** Comfortable's second line: the voidling where the board knows it, then the drops worth a glance. */
-function SecondLine({ s, spots, raid }: { s: TargetStatus; spots: readonly VoidlingSpot[]; raid: RaidIntel | null }): JSX.Element | null {
-  const wishlist = useWishlist()
-  const v = raidVoidlingFor(s.target, spots)
-  const intel = raid?.of(s.target)
-  // Memoized: the era verdict per drop is the planner's join, and a Comfortable board asks it for every drop.
+function SecondLine({ s, view }: { s: TargetStatus; view: BossView | null }): JSX.Element | null {
+  const { v } = useBossVoidling(s.target)
+  const isWished = useIsWished()
+  // The SHOWN drops (bossDrops.ts), the panel's own list: a row never offers a drop the panel hides.
   const drops = useMemo(
-    () =>
-      intel && raid
-        ? notableDrops(
-            intel.drops,
-            {
-              wished: (item) => wishlist.ready && hasWish(wishlist.list, sourceItemKey(item)),
-              quest: (item) => questNeeds(raid.byItem, item),
-              isOut: (item) => dropIsOutOfEra({ item })
-            },
-            3
-          )
-        : [],
-    [intel, raid, wishlist]
+    () => (view ? notableDrops(view.drops.shown, { wished: isWished, quest: (item) => questNeeds(view.raid.byItem, item) }, 3) : []),
+    [view, isWished]
   )
   if (v === undefined && drops.length === 0) return null
   return (
@@ -156,9 +160,10 @@ function SecondLine({ s, spots, raid }: { s: TargetStatus; spots: readonly Voidl
           component="span"
           noWrap
           data-testid="boss-card-voidling"
-          title={`${voidlingLine(v)} (${v.source})`}
-          sx={{ flexShrink: 0, fontSize: 11, lineHeight: '20px', px: 0.75, borderRadius: 2.5, color: '#ffd6db', bgcolor: 'rgba(110,18,34,0.5)', border: '1px solid rgba(224,90,107,0.5)' }}
+          title={voidlingTitle(v)}
+          sx={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 0.4, fontSize: 11, lineHeight: '20px', pl: 0.4, pr: 0.75, borderRadius: 2.5, color: '#ffd6db', bgcolor: 'rgba(110,18,34,0.5)', border: '1px solid rgba(224,90,107,0.5)' }}
         >
+          <VoidlingGlyph size={14} />
           {voidlingShort(v, s.target.zone)}
         </Typography>
       )}
@@ -166,6 +171,17 @@ function SecondLine({ s, spots, raid }: { s: TargetStatus; spots: readonly Voidl
         <DropChip key={item} item={item} />
       ))}
     </Stack>
+  )
+}
+
+/** Comfortable: the first line of your note, under the drops; a click opens it like the icon does. */
+function NoteLine({ name }: { name: string }): JSX.Element | null {
+  const note = useRaidNote(name)
+  if (note.text === '') return null
+  return (
+    <Typography noWrap data-testid="boss-row-note" title={note.text} sx={{ ml: '66px', mt: 0.4, fontSize: 12, color: '#e8d9a8' }}>
+      {note.firstLine}
+    </Typography>
   )
 }
 
@@ -189,7 +205,7 @@ function rowSx(chip: ChipFacts, flash: boolean, hidden: boolean, comfortable: bo
 }
 
 /** The row's head: the badge cell, the portrait (Comfortable), the name and its subline. */
-function RowHead({ s, chip, comfortable, raid }: { s: TargetStatus; chip: ChipFacts; comfortable: boolean; raid: RaidIntel | null }): JSX.Element {
+function RowHead({ s, chip, comfortable, view }: { s: TargetStatus; chip: ChipFacts; comfortable: boolean; view: BossView | null }): JSX.Element {
   return (
     <>
       <Box sx={{ width: 18, flexShrink: 0, display: 'flex', justifyContent: 'center', pt: comfortable ? 0.5 : 0 }}>
@@ -204,7 +220,7 @@ function RowHead({ s, chip, comfortable, raid }: { s: TargetStatus; chip: ChipFa
         <Typography noWrap sx={{ fontSize: comfortable ? 14 : 13, fontWeight: chip.on ? 600 : 500, color: chip.on ? 'text.primary' : 'text.secondary', lineHeight: comfortable ? 1.3 : '24px' }}>
           {s.target.name}
         </Typography>
-        {comfortable && <Subline s={s} intel={raid?.of(s.target)} />}
+        {comfortable && <Subline s={s} view={view} />}
       </Box>
     </>
   )
@@ -218,7 +234,7 @@ function RowTail({ s, chip, comfortable, ladder, baseMark }: Pick<EntryProps, 's
         <Box sx={{ width: comfortable ? 40 : 34, flexShrink: 0, textAlign: 'center' }}>
           <TierPill chip={chip} />
         </Box>
-        <Box sx={{ width: comfortable ? 110 : 96, flexShrink: 0 }}>
+        <Box sx={{ width: comfortable ? 110 : 84, flexShrink: 0 }}>
           <DifficultyLadder rungs={ladder} compact={!comfortable} baseMark={baseMark} rungSize={14} cornerPad={false} />
         </Box>
       </>
@@ -237,18 +253,20 @@ function RowTail({ s, chip, comfortable, ladder, baseMark }: Pick<EntryProps, 's
   )
 }
 
-export function BossListRow(props: EntryProps & { spots: readonly VoidlingSpot[]; raid: RaidIntel | null }): JSX.Element {
-  const { s, spots, raid, comfortable, flash, lock, onOpen, hidden, onToggleHidden } = props
+export function BossListRow(props: EntryProps): JSX.Element {
+  const { s, comfortable, flash, lock, onOpen, hidden, onToggleHidden } = props
   const chip = chipFacts(s, lock)
+  const view = useBossFacts(s.target)
   return (
     <Box data-testid="boss-row" title={entryTitle(s.target.name)} onClick={onOpen} sx={rowSx(chip, flash, hidden, comfortable)}>
-      <Stack direction="row" spacing={comfortable ? 1 : 0.75} sx={{ alignItems: comfortable ? 'flex-start' : 'center', minHeight: 24 }}>
-        <RowHead s={s} chip={chip} comfortable={comfortable} raid={raid} />
-        <BossInfoButton name={s.target.name} size={14} />
+      <Stack direction="row" spacing={comfortable ? 1 : 0.5} sx={{ alignItems: comfortable ? 'flex-start' : 'center', minHeight: 24 }}>
+        <RowHead s={s} chip={chip} comfortable={comfortable} view={view} />
+        <BossIcons target={s.target} view={view} size={comfortable ? 14 : 12} popover />
         <RowTail s={s} chip={chip} comfortable={comfortable} ladder={props.ladder} baseMark={props.baseMark} />
         {onToggleHidden && <HideTargetButton name={s.target.name} hidden={hidden} onToggle={onToggleHidden} place="inline" />}
       </Stack>
-      {comfortable && <SecondLine s={s} spots={spots} raid={raid} />}
+      {comfortable && <SecondLine s={s} view={view} />}
+      {comfortable && <NoteLine name={s.target.name} />}
     </Box>
   )
 }

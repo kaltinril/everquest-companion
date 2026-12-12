@@ -26,6 +26,7 @@ import type { BazaarWatchlist } from '../shared/bazaarWatch'
 import type { SoundPackPrefs } from '../shared/soundPacks'
 import type { SettingsRecoveryNotice } from '../shared/settingsRecovery'
 import type { OverviewLayout } from '../shared/overviewLayout'
+import type { RaidNotes } from '../shared/raidNotes'
 import type { WindowBounds } from './store'
 
 export interface StoreShape {
@@ -329,4 +330,10 @@ export interface StoreShape {
    * page before widgets existed. Not part of the shared settings profile.
    */
   overviewLayout?: OverviewLayout
+  /**
+   * The player's own note per raid boss (shared/raidNotes.ts), one per install and shared by every
+   * character (owner's default, 2026-12-11). Additive and optional: absent reads as no notes. Not part
+   * of the shared settings profile: it is the player's writing, not a setting.
+   */
+  raidNotes?: RaidNotes
 }

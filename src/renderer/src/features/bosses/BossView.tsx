@@ -36,6 +36,7 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import { EraPanel, useEraOpen } from './EraPanel'
 import type { RaidEra } from '@shared/types'
 import type { MobTarget } from '../mobs/mobTarget'
+import type { ZoneShort } from '@shared/maps'
 import Confetti from '../../lib/Confetti'
 import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import { ClearFilters } from '../../lib/ClearFilters'
@@ -339,8 +340,9 @@ function weekManualClear(
 /**
  * @param onOpenMob  route a roster card to the app-wide mob page (the Mobs tab). This view no
  *                   longer owns a detail surface of its own — one mob, one page, everywhere.
+ * @param onOpenMapZone  the Maps tab at a zone: the detail panel's voidling "Show on map".
  */
-export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => void }): JSX.Element {
+export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: MobTarget) => void; onOpenMapZone?: (zone: ZoneShort) => void }): JSX.Element {
   const [mode, setMode] = useState<Mode>(loadMode)
   // The search and the unstored switches ride the history entry a link leaves (lib/viewHistory.ts).
   const [query, setQuery] = useFilterState('bosses', 'query', '')
@@ -462,7 +464,7 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
 
       <BossBoard
         layout={view.layout}
-        panel={{ statuses, roster, hiddenOf: hidden.has, onToggleHidden: hidden.toggle, onOpenMob, ...(mode === 'week' ? { lockOf, manualClear } : {}) }}
+        panel={{ statuses, roster, hiddenOf: hidden.has, onToggleHidden: hidden.toggle, onOpenMob, onOpenMapZone, ...(mode === 'week' ? { lockOf, manualClear } : {}) }}
       >
         {eraPanels.map((era) => (
           <EraPanel key={era} era={era} count={eraCount(era)} open={eraOpen.open[era]} onToggle={() => eraOpen.toggle(era)}>

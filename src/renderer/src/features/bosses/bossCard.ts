@@ -67,6 +67,9 @@ export function killDateTitle(s: Pick<TargetStatus, 'firstTs' | 'lastTs'>): stri
     : `Defeated ${formatDateTime(s.lastTs || s.firstTs)}`
 }
 
+/** The tier's word without its label, for beside its own chip: `D1 · Awakened` → `Awakened`. */
+export const tierWord = (style: TierStyle): string => style.long.replace(/^D\d+ · /, '')
+
 /** `1 kill` / `12 kills`. */
 export const killCountText = (n: number): string => `${String(n)} kill${n === 1 ? '' : 's'}`
 
