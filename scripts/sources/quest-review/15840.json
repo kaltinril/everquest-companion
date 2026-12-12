@@ -18,17 +18,16 @@
     ],
     "steps": [
       {
-        "id": "3870041e",
+        "id": "0ec5331f",
         "kind": "talk",
         "note": "in the building on the right when you enter the Temple of Life complex",
         "npc": "Roesager Thusten",
         "order": 0,
-        "part": "Walkthrough",
         "receives": [
           "Note to Niclaus"
         ],
         "say": "Who is Niclaus Ressinn?",
-        "text": "Say 'Who is Niclaus Ressinn?' to Roesager Thusten",
+        "text": "Say \"Who is Niclaus Ressinn?\" to Roesager Thusten",
         "zone": "Qeynos"
       },
       {
@@ -338,7 +337,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-12",
-  "rulesHash": "8a6f70283135",
+  "rulesHash": "99255c10967f",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

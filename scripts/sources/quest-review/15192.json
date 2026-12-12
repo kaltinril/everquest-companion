@@ -468,16 +468,15 @@
         "text": "In the forge, combine Iron Rod, Forging Hammer and Soldier's Pike Head into a Soldier's Pike (trivial under 63)"
       },
       {
-        "id": "6ebab95d",
+        "id": "c1f4ca78",
         "kind": "talk",
         "npc": "Drill Master Kyg",
         "order": 22,
-        "part": "Trooper's Pike (#4)",
         "receives": [
           "A Sealed Note"
         ],
         "say": "I will assist Warlord Hikyg",
-        "text": "Ask Drill Master Kyg about Footman Moglok and agree to assist Warlord Hikyg",
+        "text": "Say \"I will assist Warlord Hikyg\" to Drill Master Kyg",
         "zone": "East Cabilis"
       },
       {
@@ -1767,8 +1766,8 @@
     "wikiFix": "Split the page into one Checklist per pike with one line per hand-in, buy and combine; give the zone of each kill, a count for each turn-in, and name which note the Partisan's Pike hand-in uses."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-05",
-  "rulesHash": "be617cd6d5e4",
+  "reviewedAt": "2026-12-12",
+  "rulesHash": "eaafa3361234",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
