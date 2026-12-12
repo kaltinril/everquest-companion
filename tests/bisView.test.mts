@@ -9,7 +9,7 @@ import { CHIP_KEYS, boardToText, uniformBoard, type TierChip } from '../src/shar
 import { defaultBoard } from '../src/shared/planner/tierDefaults'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 import { CAPPED_ATTRIBUTES, defaultBisPrefs, LEGENDS_STAT_CAP, activeSetup, tankResistTargets, withCaps, clampLevel, typedLevel, sanitizeBisPrefs, matchesSaved, sanitizeSaved, withCleared, withLoadedBoard, withPasted, withSavedBoard, withSplit } from '../src/renderer/src/features/gear/bisPrefs'
-import { budgetText, chipHint, chipValueText, compareRows, hasteNote, loadoutTotals, ownedCopies, sourceText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
+import { budgetText, chipHint, chipValueText, compareHints, compareRows, hasteNote, loadoutTotals, ownedCopies, sourceText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
 import { levelCapNow } from '../src/shared/eraScope'
 import { sortValue } from '../src/renderer/src/features/gear/gearFilter'
 import type { GearOwnershipMap } from '../src/renderer/src/features/gear/gearOwnership'
@@ -175,9 +175,27 @@ test('named tier lists: saved resolved, same name replaced, sorted, sanitized, l
 
 test('the hover compare: board stats either item states, best lane first, ratios only where they swing', () => {
   const setup = { board: { ...uniformBoard('Off'), DEX: 'S' as const, AC: 'C' as const, RATIO_1H: 'A' as const }, step: 4 as const, split: false, caps: {} }
-  const rows = compareRows({ DEX: 9, AC: 5, STR: 4, RATIO_1H: 0.4 }, { DEX: 9, AC: 8 }, setup, () => false)
+  const rows = compareRows({ DEX: 9, AC: 5, STR: 4, RATIO_1H: 0.4 }, { DEX: 9, AC: 8 }, setup, { ratioShown: () => false })
   assert.deepEqual(rows.map((r) => [r.chip, r.best, r.worn, r.ahead]), [['DEX', '+9', '+9', 'same'], ['AC', '+5', '+8', 'worn']], 'STR is Unassigned, the ratio does not swing here')
-  assert.equal(compareRows({ RATIO_1H: 0.4 }, {}, setup, () => true)[0].worn, '-')
+  assert.equal(compareRows({ RATIO_1H: 0.4 }, {}, setup, { ratioShown: () => true })[0].worn, '-')
+})
+
+test('the hover compare says what is inside HP and Mana, as the cards do (owner 2026-12-12: where did the STA go)', () => {
+  const m = model()
+  const setup = { board: { ...uniformBoard('Off'), HP: 'A' as const, MANA: 'B' as const, STR: 'C' as const }, step: 4 as const, split: false, caps: {} }
+  const hammerhead = row('Hammerhead Helm', { stats: { STR: 17, STA: 17, AC: 26 } })
+  const crown = row('Crown of Rile', { stats: { STR: 40, INT: 24, WIS: 24, MANA: 90, HP: 150 } })
+  const rows = compareRows(m.valuesOf(crown), m.valuesOf(hammerhead), setup, { ratioShown: () => false, best: crown, worn: hammerhead })
+  const hp = rows.find((r) => r.chip === 'HP')
+  const mana = rows.find((r) => r.chip === 'MANA')
+  assert.match(hp?.worn ?? '', /^\+\d+ \(STA 17\)$/, 'worn HP is STA only, and says so')
+  assert.match(mana?.best ?? '', /\(WIS 24, INT 24\)$/)
+  assert.equal(mana?.worn, '-')
+  assert.equal(rows.find((r) => r.chip === 'STR')?.best, '+40', 'other stats are unchanged')
+  const hints = compareHints(rows, m.conv, 55)
+  assert.equal(hints.length, 2)
+  assert.match(hints[0], /^Includes STA: 1 STA is .* HP for your classes at level 55\.$/)
+  assert.deepEqual(compareHints(compareRows({ STR: 4 }, {}, setup, { ratioShown: () => false }), m.conv, 55), [])
 })
 
 test('the haste note says why haste counted less: it does not stack', () => {

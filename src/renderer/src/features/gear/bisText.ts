@@ -122,13 +122,24 @@ export function compareRows(
   best: Partial<Record<TierChip, number>>,
   worn: Partial<Record<TierChip, number>>,
   setup: TierSetup,
-  ratioShown: (chip: TierChip) => boolean
+  /** `ratioShown`: the does-it-swing-here verdict. `best`/`worn`: the two items, so HP and Mana cells carry the `(STA 15)` / `(WIS 24, INT 24)` the cards do. */
+  items: { ratioShown: (chip: TierChip) => boolean; best?: Pick<GearRow, 'stats'>; worn?: Pick<GearRow, 'stats'> }
 ): CompareRow[] {
+  const ratioShown = items.ratioShown
   const chips = activeChips(setup.split).filter(
     (c) => setup.board[c] !== 'Off' && (best[c] !== undefined || worn[c] !== undefined) && (!isRatioChip(c) || ratioShown(c))
   )
   const rank = (c: TierChip): number => RANKED_TIERS.indexOf(setup.board[c] as never)
   chips.sort((a, b) => rank(a) - rank(b))
+  const cell = (item: Pick<GearRow, 'stats'> | undefined, chip: TierChip, v: number | undefined): string => {
+    if (v === undefined) return '-'
+    const value = chipValueText(chip, v)
+    if (item === undefined) return value
+    // termText is the one place the annotation is worded; what it adds after the plain value is the suffix
+    const full = termText(item, { chip, value: v })
+    const plain = `${shortLabel(chip)} ${value}`
+    return full.startsWith(plain) ? `${value}${full.slice(plain.length)}` : value
+  }
   return chips.map((chip) => {
     const b = best[chip] ?? 0
     const w = worn[chip] ?? 0
@@ -136,11 +147,23 @@ export function compareRows(
     return {
       chip,
       label: shortLabel(chip),
-      best: best[chip] === undefined ? '-' : chipValueText(chip, b),
-      worn: worn[chip] === undefined ? '-' : chipValueText(chip, w),
+      best: cell(items.best, chip, best[chip]),
+      worn: cell(items.worn, chip, worn[chip]),
       ahead: Math.abs(b - w) < eps ? 'same' : b > w ? 'best' : 'worn'
     }
   })
+}
+
+/** Under the compare table: the card's own "Includes STA: ..." line, when an HP or Mana cell carries attributes. */
+export function compareHints(rows: readonly CompareRow[], conv: Conversions, level: number | undefined): string[] {
+  if (level === undefined) return []
+  const hints: string[] = []
+  for (const chip of ['HP', 'MANA'] as const) {
+    if (!rows.some((r) => r.chip === chip && (r.best.includes('(') || r.worn.includes('(')))) continue
+    const h = chipHint(chip, conv, level)
+    if (h !== undefined) hints.push(h)
+  }
+  return hints
 }
 
 export function cellLabel(cell: PlanSlotId): string {
