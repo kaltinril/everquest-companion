@@ -37,3 +37,13 @@ function joins(s: QuestStep, held: ReadonlySet<string>, handedTo: ReadonlySet<st
   if ([...(s.gives ?? []), ...(s.needs ?? [])].some((g) => held.has(lower(g.item)))) return true
   return (s.kind === 'kill' || s.kind === 'loot') && s.npc !== undefined && handedTo.has(s.npc)
 }
+
+/** Final steps (with a node, no gate) that each yield a different reward and feed no other step (`parented`): an armour set's pieces, in page order. */
+export function questPieceSteps(steps: readonly QuestStep[], drawn: (s: QuestStep) => boolean, parented: ReadonlySet<string>, rewards: ReadonlySet<string>): QuestStep[] {
+  const byReward = new Map<string, QuestStep>()
+  for (const s of steps) {
+    const r = s.receives?.find((x) => rewards.has(lower(x)))
+    if (drawn(s) && r !== undefined && !parented.has(s.id)) byReward.set(lower(r), s)
+  }
+  return [...byReward.values()].sort((a, b) => a.order - b.order)
+}

@@ -56,6 +56,8 @@ export interface ReadingFields {
   prereqQuests?: string[]
   giverLoc?: QuestLoc
   sayLines?: QuestSayLine[]
+  /** the page is a list of options, not steps (owner overrides only; `QuestDetail.options`) */
+  options?: boolean
   /** names the page misspells and the record of our data each means (READER.md; questReviewValidate.ts
    *  holds each to the page, our data and questResolve.ts `spellingClose`). Additive, never judged alone. */
   spellings?: QuestSpelling[]
@@ -217,6 +219,7 @@ const fieldsOf = (stepCheck: Check): Check =>
     prereqQuests: [arr(str), 'opt'],
     giverLoc: [loc, 'opt'],
     sayLines: [arr(sayLine), 'opt'],
+    options: [bool, 'opt'],
     spellings: [arr(spelling), 'opt']
   })
 const fields = fieldsOf(step)

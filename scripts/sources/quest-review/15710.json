@@ -1,7 +1,8 @@
 {
   "by": "owner",
-  "note": "The page is a list of recipes, not steps (\"For the X, give ... to Y\", one line per gem): four independent options, and you make only the gems you want. Each gem turn-in is worded \"Or\" so the graph draws four separate roots instead of a chain with the Lambent Stone handed back from one to the next, and the Lambent Stone (dropped by Antonican giants: hill, ice, sand) is one shared note, not four needed. The 550 gold buys the Fire Opal for the Lambent Fire Opal option only (Genni).",
+  "note": "The page is a list of recipes, not steps (\"For the X, give ... to Y\", one line per gem): four independent options, and you make only the gems you want. \"options\": true draws each gem hand-in as a root of its own (none takes the Lambent Stone back from another), asks the one shared Lambent Stone the most one option asks, and counts the quest done when any gem is made. The Lambent Stone drops from Antonican giants (hill, ice, sand). The 550 gold buys the Fire Opal for the Lambent Fire Opal option only (Genni).",
   "override": {
+    "options": true,
     "steps": [
       {
         "coin": "550 gold",
@@ -31,7 +32,7 @@
         "receives": [
           "Lambent Fire Opal"
         ],
-        "text": "For the Lambent Fire Opal, give two Fire Opals and one Lambent Stone to Ostorm"
+        "text": "For the Lambent Fire Opal, give two fire opals and one Lambent Stone to Ostorm"
       },
       {
         "gives": [
@@ -50,7 +51,7 @@
         "receives": [
           "Lambent Star Ruby"
         ],
-        "text": "Or, for the Lambent Star Ruby, give two Star Rubies and one Lambent Stone to Genni"
+        "text": "For the Lambent Star Ruby, give two Star Rubies and one Lambent Stone to Genni"
       },
       {
         "factions": [
@@ -79,7 +80,7 @@
         "receives": [
           "Lambent Sapphire"
         ],
-        "text": "Or, for the Lambent Sapphire, give two Sapphires and one Lambent Stone to Gardern"
+        "text": "For the Lambent Sapphire, give two sapphires and one Lambent Stone to Gardern"
       },
       {
         "factions": [
@@ -108,7 +109,7 @@
         "receives": [
           "Lambent Ruby"
         ],
-        "text": "Or, for the Lambent Ruby, give two Rubies and one Lambent Stone to Vilissia"
+        "text": "For the Lambent Ruby, give two rubies and one Lambent Stone to Vilissia"
       }
     ]
   },

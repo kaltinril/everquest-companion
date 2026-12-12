@@ -2560,18 +2560,28 @@ Laws
   step's receives set to the reward's name (VP key override 15440).
 - AN OBTAINED ITEM THEN USED IS ONE ITEM (owner 2026-12-11: "if a single step says 'give 2 ABC to NPC' then a single step
   [count 2]; if it says 'Give ABC to NPC 1' and later 'Give ABC to NPC 2' that's 2 steps"). An obtain line (get, forage,
-  loot, buy: needs X, yields nothing) followed by a step that needs X counts X once, the larger count (`questLaterNeed`, questSameItem.ts;
-  questStepTree.ts `forwardNeeds`); separate hand-ins of X still add up. Ranger Epic's four foraged items read x2 before.
-  15 other graphs changed (Barnacle Breastplate, Coldain Ring, Druid Epic, Gnoll Fur, Hsagra's Wrath, Ivy Etched Armor,
-  Monk Shackle, Porlos' Fury, Rogue Redemption, Sebilis and VP Key, Shaman Skull, Sparring Armor, Sword of Nobility,
-  Warrior Pike, Wooly Fungus), all read right by the page; doubtful: Warrior Pike's Forging Hammer (a tool, x5) and
-  Shaman Skull's Mendglow Clay (x3).
+  loot, buy: needs X, yields nothing) asks only what it has beyond the later steps that need X, added up until a step gets
+  X again or the next obtain line of X, those of its own part first (`questLaterNeed`, questSameItem.ts, used by
+  `forwardNeeds`); separate hand-ins of X still add up. Ranger Epic's four foraged items read x2 before. Known limit: a
+  count a later step multiplies down a chain (Gnoll Fur's 4 x 4 x 4 patches, "Loot 64") is the graph's
+  (`multiplyNeeds`), not the step-level sum, so an obtain line of 64 over such combines would add 60 on top. A step naming an
+  item twice in `gives` is one hand-in of the summed count (`questMergedGives`: Shaman Skull's two Ton Warrior Totems,
+  which the count validator cannot keep as `count: 2`: the page states "two keys" in another sentence). 16 other graphs
+  changed (Barnacle Breastplate, Coldain Ring, Druid Epic, Gnoll Fur, Hsagra's Wrath, Ivy Etched Armor, Monk Shackle,
+  Porlos' Fury, Rogue Redemption, Sebilis and VP Key, Shaman Skull, Sparring Armor, Sword of Nobility, Warrior Pike,
+  Wooly Fungus), all read right by the page. Shaman Skull's Mendglow Clay read x3-4 from the doubled totem gives of the
+  last hand-in, not the forage line; it is x2 now (override 15147 also states Piece of Totem x3). OPEN for the owner:
+  Warrior Pike's Forging Hammer reads x5 (one per combine, page-faithful) though it is a tool kept in use.
 - A LIST OF RECIPES IS OPTIONS (owner 2026-12-11, Bard Lambent Gems: "these look like a list of options, not steps"): an
-  owner override on 15710 words the last three gem hand-ins "Or ...", so no hand-in reads the Lambent Stone as handed back
-  by the one before and the page draws four separate roots (the existing pieces/`alsoRoots` shape); the Fire Opal
-  purchase (550 gold) feeds only the Lambent Fire Opal root. The one Lambent Stone leaf is asked x1 by the first gem
-  and x0 by the others (an order, not four stones). No code: the existing "Or" wording does it. Lambent Armor Quests
-  is another shape (armor pieces, each with its gem hand-in) and is left alone. No other "For the X, give ..." page.
+  owner override on 15710 carries `"options": true` (`QuestDetail.options`, a pack flag bit, validated like the other
+  override keys; set by `decideOwner`). With it no hand-in takes an item back from another (`handedBack`), each gem
+  hand-in is a root of its own (the `alsoRoots` pieces shape), an item shared only by option roots is asked the most any
+  one asks (`multiplyNeeds`: Lambent Stone x1, not x4), and `questDone` counts the quest done when ANY root is
+  (`QuestGraph.questOptions`). The steps carry the page's own "For the X, give ..." wording. The Fire Opal purchase
+  (550 gold, two Fire Opals needed) feeds only the Lambent Fire Opal root; its coin node still reads 550 gold once, not
+  1100 (a coin is one requirement graph-wide and its words are shared with the hand-in line: not narrow, left).
+  Lambent Armor Quests is another shape (armor pieces, each with its gem hand-in) and is left alone. No other
+  "For the X, give ..." page exists in the cache.
 - A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
   serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
 - FAVORITE = PIN (owner 2026-12-04, "make it so i can make a quest favorite"; the pin was Malkil's "keep them at
