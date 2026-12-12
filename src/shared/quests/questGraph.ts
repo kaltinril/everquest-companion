@@ -18,6 +18,7 @@ import { questRaidMobs } from './questRaidMark'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { parentsNeed, pieceOf, StandIns, takenBy } from './questGraphStandIn'
+import { optionAsked, optionOwners } from './questGraphOptions'
 import { itemSourceWords, nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
@@ -372,12 +373,13 @@ function orderQs(qs: Set<string>, order: readonly string[]): string[] {
  * items is run as often as its most-asked item needs (questYieldSplit.ts `questYieldsNeed`), not once per consumer.
  */
 function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>, takes: (key: string) => ReadonlyMap<string, QuestItemNeed[]> | undefined, optionRoots: ReadonlySet<string> = new Set()): void {
+  const optionOf = optionOwners(optionRoots, byKey)
   for (const n of nodes) {
     // a standing or a coin cost is one requirement however many steps ask for it
     if (!n.parents.length || n.kind === 'gate' || n.kind === 'coin') continue
     // a quest's link to a planned quest and its copied hand-in ask once (questGraphStandIn.ts parentsNeed)
-    // only options ask it (a list of options, owner 2026-12-11): one need, the most any one of them asks, not their sum
-    const asked = n.parents.length > 1 && n.parents.every((p) => optionRoots.has(p)) ? Math.max(...n.parents.map((p) => parentsNeed({ ...n, parents: [p] }, byKey))) : undefined
+    // only options ask it (a list of options, owner 2026-12-11): one need, the most any one option asks (all its steps summed), not the options' sum
+    const asked = optionAsked(n, byKey, optionOf)
     n.need = Math.max(1, questYieldsNeed(n, byKey, takes(n.key)) ?? asked ?? parentsNeed(n, byKey))
   }
 }
