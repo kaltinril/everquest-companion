@@ -36,7 +36,7 @@ import { useEraHidden, useGearClasses, useGearCompare, useGearIndex, useGearOwne
 import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
-import { useBisPrefs, useObtainableGate, useTierModel } from './useBisData'
+import { useAmbidexterity, useBisPrefs, useObtainableGate, useTierModel } from './useBisData'
 import { EraWarning } from '../../components/EraWarning'
 import { currentEraLabel, levelCapNow } from '@shared/eraScope'
 import { OBTAINABLE_MARGIN_MAX, clampObtainableMargin, reachText, type ObtainableReach } from '@shared/planner/bisObtainable'
@@ -49,6 +49,20 @@ import { useDeity } from '../character/useDeity'
 const OBTAINABLE_TITLE =
   "Only items with a source within reach: the Level box or your highest level so far, whichever is higher, plus the levels beside the box. A source is the dropping mob's level (low end of a range), else its zone's lowest, else the rewarding quest's minimum level, else the highest level of the items the quest asks for. Crafted items, items no source states a level for, and worn or owned items always count; at the level cap everything does."
 const MARGIN_TITLE = `Levels above your reach a source may sit and still count (0 to ${String(OBTAINABLE_MARGIN_MAX)}).`
+const AMBI_TITLE = 'The Ambidexterity AA raises your dual wield chance by 32% (eqlwiki), so an off-hand weapon counts more.'
+const AMBI_FROM_AAS = 'Your Alt. Advancement ranks show Ambidexterity, so it counts. ' + AMBI_TITLE
+
+/** "I have Ambidexterity": checked and fixed when the AA ranks show it, else the player's own box. */
+function AmbidexterityBox({ prefs, setPrefs, ambi }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; ambi: { on: boolean; fromAas: boolean } }): JSX.Element {
+  return (
+    <FormControlLabel
+      control={<Checkbox size="small" checked={ambi.on} disabled={ambi.fromAas} onChange={(e) => setPrefs({ ...prefs, ambidexterity: e.target.checked })} data-testid="bis-ambidexterity" />}
+      label="I have Ambidexterity"
+      title={ambi.fromAas ? AMBI_FROM_AAS : AMBI_TITLE}
+      sx={{ mr: 0 }}
+    />
+  )
+}
 
 export interface BisViewProps {
   onOpenLoot?: (item: string) => void
@@ -157,7 +171,7 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
   )
 }
 
-function Controls({ prefs, setPrefs, classes, setup, reach }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach }): JSX.Element {
+function Controls({ prefs, setPrefs, classes, setup, reach, ambi }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean } }): JSX.Element {
   return (
     <Stack spacing={0.5}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap data-testid="bis-controls">
@@ -187,6 +201,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach }: { prefs: BisPrefs;
           sx={{ width: 120 }}
           slotProps={{ htmlInput: { min: 0, max: 100, 'data-testid': 'bis-spell-haste' } }}
         />
+        <AmbidexterityBox prefs={prefs} setPrefs={setPrefs} ambi={ambi} />
         <Chip size="small" label="Current era" title={`Only items in ${currentEraLabel()}`} data-testid="bis-era" color={prefs.era ? 'primary' : 'default'} variant={prefs.era ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, era: !prefs.era })} />
         <EraWarning />
         <Chip size="small" label="Owned only" data-testid="bis-owned" color={prefs.owned ? 'primary' : 'default'} variant={prefs.owned ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, owned: !prefs.owned })} />
@@ -240,7 +255,9 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const [prefs, setPrefs] = useBisPrefs()
   const upgrade = useUpgradeState()
   const plus = useDeferredValue(upgrade.state)
-  const model = useTierModel(rows, classes.classes, prefs.level)
+  // Ambidexterity raises the off hand's weight (the wiki's dual wield model): the AA ranks, else the box.
+  const ambi = useAmbidexterity(prefs.ambidexterity)
+  const model = useTierModel(rows, classes.classes, prefs.level, ambi.on)
   const wishes = useBisWishes()
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()
@@ -262,7 +279,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   return (
     <Box data-testid="bis-view" sx={{ display: 'flex', flexDirection: 'column', gap: 1, height: '100%', minHeight: 0, overflow: 'auto', pr: 0.5 }}>
       <OutputKindLine kind="inventory" quiet testId="bis-dump-line" />
-      <Controls prefs={prefs} setPrefs={setPrefs} classes={classes} setup={setup} reach={reach} />
+      <Controls prefs={prefs} setPrefs={setPrefs} classes={classes} setup={setup} reach={reach} ambi={ambi} />
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
         <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" />
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Every item, worn ones too, is scored at this tier, so the comparison is like for like.</Typography>
@@ -290,7 +307,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
           </Typography>
           <BisCells sheet={sheet} worn={worn.cells} model={model} setup={setup} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} plus={plus.full} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot. A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
+            Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
           </Typography>
         </Stack>
       </Box>

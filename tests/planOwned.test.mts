@@ -175,7 +175,10 @@ test('vacra av svim loses the offhand to whitened treant fists: weapon garnish i
   const byKey = new Map([[FISTS.key, FISTS]])
   const bar = ownedSide({ worn: new Set([FISTS.key]), wornAny: new Set() }, byKey, { role: 'dps1h', classes: ['WAR', 'MNK', 'SHM'] }).bars.get('SECONDARY')
   assert.ok(bar !== undefined)
-  const challenger = roleValue(VACRA.stats, 'dps1h', { classes: ['WAR', 'MNK', 'SHM'] })
+  // Scored IN THE OFF HAND, where the bar is (2026-12-12: an off-hand weapon counts its plain ratio
+  // times the off hand's weight, ~0.62 for this trio at level 50, and the corpus DMG_BONUS 13 on the
+  // fists is no longer read; the slot-free score is the main-hand one).
+  const challenger = roleValue(VACRA.stats, 'dps1h', { classes: ['WAR', 'MNK', 'SHM'], slot: 'SECONDARY' })
   assert.ok(
     challenger < bar,
     `the stat-stick (${challenger.toFixed(1)}) must not clear the offhand bar (${bar.toFixed(1)})`
@@ -301,7 +304,8 @@ test('fangol clears the monsoon bar: a weapon never wins the hand on haste', () 
   const side = ownedSide(keys, byKey, scope)
   const bar = side.bars.get('PRIMARY')
   assert.ok(bar !== undefined)
-  const challenger = roleValue(FANGOL, 'dps2h', { classes: scope.classes })
+  // Fangol is a 2H slasher: with its skill stated it carries the wiki's 2H damage bonus as the incumbent does (2026-12-12).
+  const challenger = roleValue(FANGOL, 'dps2h', { classes: scope.classes, skill: '2H Slashing' })
   assert.ok(challenger > bar, `the better ratio (${challenger.toFixed(1)}) clears the haste incumbent (${bar.toFixed(1)})`)
   // …and the monsoon's 36% is still haste the player OWNS: an offered belt gets no credit past it.
   assert.deepEqual(side.haste, [{ haste: 36, slots: ['PRIMARY'] }])
@@ -538,8 +542,8 @@ test('two worn weapons that state both hands: the main hand bars PRIMARY, the we
   const scope = { role: 'dualwield' as const, classes: ['ROG' as const] }
   const side = ownedSide(keys, byKey, scope)
   const ctx = { classes: scope.classes }
-  assert.equal(side.bars.get('PRIMARY'), roleValue(GREAT.stats, scope.role, { ...ctx, slot: 'PRIMARY' }))
-  assert.equal(side.bars.get('SECONDARY'), roleValue(WEAK.stats, scope.role, { ...ctx, slot: 'SECONDARY' }))
+  assert.equal(side.bars.get('PRIMARY'), roleValue(GREAT.stats, scope.role, { ...ctx, slot: 'PRIMARY', skill: GREAT.skill }))
+  assert.equal(side.bars.get('SECONDARY'), roleValue(WEAK.stats, scope.role, { ...ctx, slot: 'SECONDARY', skill: WEAK.skill }))
   const ups = ownedUpgrades(keys, byKey, side, scope)
   assert.deepEqual(ups.map((u) => `${u.name}:${u.slot}`), ['Mid Blade:SECONDARY'])
 })

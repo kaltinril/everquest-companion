@@ -33,6 +33,7 @@ import {
 } from '../itemUpgrade'
 import type { ClassAbbr } from '../classCombo'
 import { damageRatio } from '../itemStats'
+import { MELEE_REFERENCE_LEVEL, mainHandRatio, type Hand } from './meleeModel'
 import type { TierSetup } from './tierChips'
 import type { TierModel } from './tierWeights'
 import { GEAR_STAT_KEYS, type GearRow, type GearStatKey, type GearStats } from './gear'
@@ -113,22 +114,24 @@ export function gearRatio(stats: GearStats): number | undefined {
 }
 
 /**
- * What one point of flat DMG_BONUS is worth in points of DMG at endgame. DMG is multiplied by the
- * whole attack roll; the bonus is added once, flat, after it. Measured, not invented (fork
- * measurement, kaltinril 2026-09-04): 85 plain mainhand hits with a 19-DMG blade at level 50
- * averaged 341, so a bonus point buys about a seventeenth of what a DMG point does.
+ * THE RATIO A WEAPON SCORES BY IN THE MAIN HAND (or as a two-hander): `gearRatio` plus the wiki's
+ * damage bonus for this hand at `level`, counted at the wiki's 2 x DMG benchmark
+ * (`meleeModel.mainHandRatio`; eqlwiki "Skill Dual Wield" rev 171562 and "Game Mechanics" rev 178303,
+ * the "Working Legends Damage Bonus Model"). Every weapon of a hand gets the bonus, so it is computed
+ * here from level, DMG, delay and hand, never read off the item.
+ *
+ * THE CORPUS'S `DMG_BONUS` IS NOT SCORED (2026-12-12). It is the item window's "Dmg Bon" line, which
+ * shows the VIEWER's bonus at the uploader's level: the 66 pages that state one fit the wiki formula
+ * at level 50 (1H: delay / 2; 2H: 0.6875 x delay), so reading it as an item stat credited 66 weapons
+ * with what every weapon of that hand and delay gets. It stays on the row and in the Gear table as
+ * the page's text. `hand` null (a row that names no weapon skill) gets no bonus: it has not been
+ * shown to be a weapon of either hand. The Gear tab's Ratio column stays `gearRatio`, the game's own
+ * spelling.
  */
-export const AVG_HIT_MULTIPLIER = 17
-
-/**
- * The ratio a ROLE scores by: `gearRatio` with the weapon's own flat DMG_BONUS folded in at its
- * measured worth (fork decision, kaltinril 2026-09-04). The fix this carries: a flat 17 scored as
- * `DMG_BONUS × 3` outranked eight points of multiplied DMG, and the route sent a level-50 to
- * Unrest for a downgrade. The Gear tab's Ratio column stays `gearRatio` — the game's own spelling.
- */
-export function gearEffectiveRatio(stats: GearStats): number | undefined {
-  if (stats.DMG === undefined || stats.DMG_BONUS === undefined) return gearRatio(stats)
-  return damageRatio(stats.DMG + stats.DMG_BONUS / AVG_HIT_MULTIPLIER, stats.DELAY)
+export function gearEffectiveRatio(stats: GearStats, hand: Hand | null, level: number = MELEE_REFERENCE_LEVEL): number | undefined {
+  if (hand === null) return gearRatio(stats)
+  const r = mainHandRatio(stats.DMG, stats.DELAY, hand, level)
+  return r === undefined ? gearRatio(stats) : r.plain + r.bonus
 }
 
 /**
@@ -200,10 +203,11 @@ export interface GearDerivedOpts {
 }
 
 /** The role model's context for these knobs — the chip is an infinite owned haste, see above. */
-function roleContext(opts: GearDerivedOpts): RoleContext {
+function roleContext(opts: GearDerivedOpts, skill: string | undefined): RoleContext {
   return {
     ownedHaste: opts.ignoreHaste === true ? Number.POSITIVE_INFINITY : opts.ownedHaste,
-    classes: opts.classes
+    classes: opts.classes,
+    ...(skill === undefined ? {} : { skill })
   }
 }
 
@@ -214,9 +218,9 @@ function roleContext(opts: GearDerivedOpts): RoleContext {
  * here, off the vector: does the item state ANY key the focus weighs, or a weapon block, or a
  * pool the effective-HP term reads?
  */
-function roleScore(stats: GearStats, role: GearRole, opts: GearDerivedOpts): number | undefined {
+function roleScore(stats: GearStats, role: GearRole, opts: GearDerivedOpts, skill: string | undefined): number | undefined {
   if (!focusInputs(role).some((k) => stats[k] !== undefined)) return undefined
-  return roleValue(stats, role, roleContext(opts))
+  return roleValue(stats, role, roleContext(opts, skill))
 }
 
 /**
@@ -239,9 +243,10 @@ function focusInputs(role: GearRole): readonly GearStatKey[] {
  * EFFECTIVE DAMAGE — the role model's `dps` focus (fork decision, kaltinril 2026-08-15: *the
  * combined total effective increase to damage an item would give*). Heuristic, and it says so in
  * `roleWeights.ts`: the weapon's own output enters ONCE, as the ratio, never as raw DMG beside it.
+ * `skill` is the row's weapon skill: it names the hand, and so the damage bonus the ratio carries.
  */
-export function gearEffectiveDamage(stats: GearStats, opts: GearDerivedOpts = {}): number | undefined {
-  return roleScore(stats, 'dps', opts)
+export function gearEffectiveDamage(stats: GearStats, opts: GearDerivedOpts = {}, skill?: string): number | undefined {
+  return roleScore(stats, 'dps', opts, skill)
 }
 
 /**
@@ -251,6 +256,6 @@ export function gearEffectiveDamage(stats: GearStats, opts: GearDerivedOpts = {}
  * best in slot*). The gesture is unchanged: filter to a slot, sort BEST descending, weigh the top
  * rows by eye.
  */
-export function gearBisValue(stats: GearStats, opts: GearDerivedOpts = {}): number | undefined {
-  return roleScore(stats, 'balanced', opts)
+export function gearBisValue(stats: GearStats, opts: GearDerivedOpts = {}, skill?: string): number | undefined {
+  return roleScore(stats, 'balanced', opts, skill)
 }

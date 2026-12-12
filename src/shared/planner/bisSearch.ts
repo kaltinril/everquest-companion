@@ -21,6 +21,14 @@
 // loadout, equal to it when the forced item is the loadout's best haste, so the maximum over the
 // enumeration is exact.
 //
+// TWO-HANDER OR A PAIR, BY THE WIKI'S DUAL WIELD CALCULATOR (eqlwiki "Skill Dual Wield" rev 171562,
+// 2026-12-12): nothing here is weapon arithmetic. Each candidate's `base` is its points IN ITS CELL
+// (`bisSheet.damageFirst`, `tierWeights.cellRatio`): in PRIMARY a one-hander's or a two-hander's ratio
+// with its own damage bonus, in SECONDARY a one-hander's plain ratio times the off hand's weight. So the
+// two-hander variant weighs the 2H's ratio against main hand + weighted off hand, and the assignment
+// places a pair's two one-handers whichever way round scores more, the calculator's "tests both
+// one-handed arrangements".
+//
 // PURE, no imports.
 
 export interface SearchCandidate {

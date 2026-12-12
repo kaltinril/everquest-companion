@@ -26,6 +26,8 @@ import { reincarnations } from '@shared/reincarnationClimbs'
 import type { CharacterSnap, LevelingSnap } from '@shared/types'
 import { sourceItemKey, sourcesFor } from '../../lib/itemSources'
 import { useModule } from '../../lib/useModule'
+import { aaRankOf } from '@shared/aaRanks'
+import { useAaRanks } from '../aa/useAaRanks'
 import { poskyItemDrops, questSourcesOf, zoneProfiles } from '../plan/planData'
 import { activeSetup, clampLevel, readBisPrefs, writeBisPrefs, type BisPrefs } from './bisPrefs'
 import { useEraHidden } from './gearData'
@@ -44,13 +46,28 @@ export function useBisPrefs(): [BisPrefs, (next: BisPrefs) => void] {
  * The model for the classes and level: units and budgets measured over the IN-ERA rows whatever the
  * tab's era toggle says, so the meaning of "S" does not move when the player shows old items.
  */
-export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAbbr[], level: number): TierModel {
+export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAbbr[], level: number, ambidexterity = false): TierModel {
   const { eraHidden } = useEraHidden()
   const key = classes.join(' ')
   return useMemo(
-    () => buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, (r) => !eraHidden(r as GearRow)),
-    [rows, eraHidden, key, level]
+    () => buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, { admit: (r) => !eraHidden(r as GearRow), ambidexterity }),
+    [rows, eraHidden, key, level, ambidexterity]
   )
+}
+
+/** The AA's name in the wiki's AA table and the game's `/alt list`. */
+const AMBIDEXTERITY_AA = 'Ambidexterity'
+
+/**
+ * DOES THE CHARACTER HAVE AMBIDEXTERITY (dual wield chance x 1.32, `meleeModel.ts`)? The Alt.
+ * Advancement tab's ranks first (the log's `/alt list`, purchases, uses, or the player's own pick
+ * there); when they show no rank, the board's own "I have Ambidexterity" box. `fromAas` says the
+ * ranks decided it, so the box can say so instead of asking.
+ */
+export function useAmbidexterity(pref: boolean): { on: boolean; fromAas: boolean } {
+  const { ranked } = useAaRanks()
+  const fromAas = aaRankOf(ranked, AMBIDEXTERITY_AA) > 0
+  return { on: fromAas || pref, fromAas }
 }
 
 /** The Obtainable filter's gate (undefined while it is off), the card's note, and the reach in use. */
@@ -146,7 +163,8 @@ export interface TierScoring {
  */
 export function useTierScoring(rows: readonly GearRow[], classes: readonly ClassAbbr[]): TierScoring {
   const [prefs] = useState<BisPrefs>(readBisPrefs)
-  const model = useTierModel(rows, classes, prefs.level)
+  const ambidexterity = useAmbidexterity(prefs.ambidexterity).on
+  const model = useTierModel(rows, classes, prefs.level, ambidexterity)
   const key = classes.join(' ')
   return useMemo(() => ({ model, setup: activeSetup(prefs, key === '' ? [] : (key.split(' ') as ClassAbbr[])) }), [model, prefs, key])
 }

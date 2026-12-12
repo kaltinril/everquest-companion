@@ -4,6 +4,7 @@
 import type { GearRow } from '../../../../shared/planner/gear'
 import { chipGroup, chipLabel, isRatioChip, isSplitResist, activeChips, RANKED_TIERS, type TierChip, type TierSetup } from '../../../../shared/planner/tierChips'
 import type { Conversions, ItemBudget, TierModel, TierTerm } from '../../../../shared/planner/tierWeights'
+import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand } from '../../../../shared/planner/meleeModel'
 import { planSlotLabel, type PlanSlotId } from '../../../../shared/planner/types'
 import type { GearOwnershipMap } from './gearOwnership'
 
@@ -36,9 +37,18 @@ export function shortLabel(chip: TierChip): string {
   return chipLabel(chip).replace(/ \(.*\)$/, '')
 }
 
-/** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)`, `DEX +9`. */
-export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'value'>): string {
+/** A ratio's parts in a reason: `(0.55 + 0.25 damage bonus)` in the main hand, `(0.55 x 52% off hand)` in the off hand. */
+function ratioParts(term: Pick<TierTerm, 'ratio'>): string {
+  const r = term.ratio
+  if (r === undefined) return ''
+  if (r.weight < 1) return ` (${r.plain.toFixed(2)} x ${String(Math.round(r.weight * 100))}% off hand)`
+  return r.bonus > 0 ? ` (${r.plain.toFixed(2)} + ${r.bonus.toFixed(2)} damage bonus)` : ''
+}
+
+/** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)`, `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
+export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'value' | 'ratio'>): string {
   const base = `${shortLabel(term.chip)} ${chipValueText(term.chip, term.value)}`
+  if (isRatioChip(term.chip)) return `${base}${ratioParts(term)}`
   const { STA, WIS, INT } = row.stats
   if (term.chip === 'HP' && STA !== undefined && STA !== 0) return `${base} (STA ${String(STA)})`
   if (term.chip === 'MANA') {
@@ -48,8 +58,34 @@ export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip
   return base
 }
 
-/** What a chip's menu explains: how the game turns it into something, for the classes picked. */
-export function chipHint(chip: TierChip, conv: Conversions, level: number): string | undefined {
+/** What the damage bonus adds to a ratio at `level` for a weapon of DMG at most the level and delay at most 50: `hand x level^2 / 4000 / 2`. */
+function bonusShare(hand: '1h' | '2h', level: number): string {
+  return (level < BONUS_FROM_LEVEL ? 0 : (HAND_MODIFIER[hand] * level * level) / 4000 / BENCHMARK_HIT).toFixed(2)
+}
+
+/** The main hand's and a two-hander's damage bonus, in words (eqlwiki's working model). */
+export function mainHandText(level: number): string {
+  if (level < BONUS_FROM_LEVEL) return `No damage bonus below level ${String(BONUS_FROM_LEVEL)} (eqlwiki's Damage Bonus model).`
+  return `Primary and a two-hander add the damage bonus every weapon gets (eqlwiki's working model: 0.8 one-hand, 1.1 two-hand x max(level, DMG) x min(delay, 50)/40 x level/100, weighed at 2 x DMG a hit): at level ${String(level)} about +${bonusShare('1h', level)} to a 1H ratio, +${bonusShare('2h', level)} to a 2H.`
+}
+
+const SKILL_SOURCE_TEXT: Readonly<Record<OffHand['source'], string>> = {
+  wiki: 'eqlwiki Skill Dual Wield',
+  measured: 'measured in game at level 55',
+  unconfirmed: "the wiki's level-50 cap; above 50 it is unconfirmed"
+}
+
+/** How much the off hand counts and why: `Off hand counts 52%: dual wield 210/400 at level 50 (eqlwiki Skill Dual Wield), ...`. */
+export function offHandText(o: OffHand): string {
+  if (o.weight === 0) return 'Off hand counts nothing: no picked class dual wields (eqlwiki Skill Dual Wield).'
+  const ambi = o.ambidexterity ? ' x 1.32 Ambidexterity' : ''
+  const who = o.from === null ? ', no class picked so a 210 cap is assumed' : ''
+  const lost = o.roundFactor < 0.995 ? `, and it never triple attacks (x ${o.roundFactor.toFixed(2)})` : ''
+  return `Off hand counts ${String(Math.round(o.weight * 100))}%: dual wield ${String(o.skill)}/400${ambi} at level ${String(o.level)} (${SKILL_SOURCE_TEXT[o.source]}${who}). It gets no damage bonus${lost}.`
+}
+
+/** What a chip's menu explains: how the game turns it into something, for the classes picked. `offHand` words the 1H ratio's off hand. */
+export function chipHint(chip: TierChip, conv: Conversions, level: number, offHand?: OffHand): string | undefined {
   if (chip === 'HP') return `Includes STA: 1 STA is ${conv.hpPerSta.toFixed(1)} HP for your classes at level ${String(level)}.`
   if (chip === 'MANA') {
     const p = [conv.manaPerWis > 0 ? `WIS ${conv.manaPerWis.toFixed(1)}` : '', conv.manaPerInt > 0 ? `INT ${conv.manaPerInt.toFixed(1)}` : ''].filter((s) => s !== '')
@@ -62,7 +98,15 @@ export function chipHint(chip: TierChip, conv: Conversions, level: number): stri
   if (chip === 'AGI') return 'Avoidance up to 200; below 75 it costs AC.'
   if (chip === 'RESISTS') return 'The average of fire, cold, magic, disease and poison. About 6 points is 1% resist.'
   if (chip === 'HASTE') return 'Haste does not stack: only your highest worn haste counts. A slot is credited only for haste above what your other slots already give.'
-  if (isRatioChip(chip)) return 'Never counted in an Any slot.'
+  return weaponHint(chip, level, offHand)
+}
+
+/** The weapon chips' hints: the wiki's damage bonus and off hand (2026-12-12), and why DMG bonus scores nothing. */
+function weaponHint(chip: TierChip, level: number, offHand: OffHand | undefined): string | undefined {
+  if (chip === 'RATIO_RANGED') return "A bow's plain DMG/delay: archery uses the main hand's damage bonus, not the bow's (eqlwiki Game Mechanics). Never counted in an Any slot."
+  if (chip === 'RATIO_2H') return `${mainHandText(level)} Never counted in an Any slot.`
+  if (chip === 'RATIO_1H') return `${mainHandText(level)}${offHand === undefined ? '' : ` ${offHandText(offHand)}`} Never counted in an Any slot.`
+  if (chip === 'DMG_BONUS') return `Not scored: an item page's "Dmg Bon" is the item window's bonus for the viewer's level, which every weapon of that hand and delay gets. The 1H and 2H ratios count the damage bonus for every weapon instead.`
   return undefined
 }
 

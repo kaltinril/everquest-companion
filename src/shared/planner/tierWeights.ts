@@ -21,11 +21,17 @@
 // SECONDARY only for a class that dual wields; worn haste does not stack (`hasteCredit` for one item,
 // the sheet's once-per-loadout rule for many).
 //
+// THE HANDS BY THE WIKI'S MODEL (owner, 2026-12-12; `meleeModel.ts` has the sources): a 1H or 2H
+// ratio is its MAIN-HAND ratio, DMG/delay plus the wiki's damage bonus at the board's level over
+// 2 x delay; in SECONDARY a one-hander counts its plain DMG/delay times the off hand's weight (dual
+// wield chance and the off hand's lost triple attacks), never the bonus. A bow's ratio is plain.
+//
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { ClassAbbr } from '../classCombo'
 import type { GearRow, GearStats } from './gear'
 import { gearRatio } from './gearScale'
+import { DUAL_WIELD_CAPS, MELEE_REFERENCE_LEVEL, mainHandRatio, offHandWeight, type OffHand } from './meleeModel'
 import { gearHandedness, hasteCredit, isRangedWeapon } from './roleWeights'
 import {
   CHIP_KEYS,
@@ -89,8 +95,14 @@ export function weaponKindOf(skill: string | undefined): WeaponKind | null {
   return gearHandedness(skill)
 }
 
+/**
+ * The chips an item's own stat line fills. DMG_BONUS IS NOT ONE (2026-12-12): the page's "Dmg Bon" is
+ * the item window's bonus for the VIEWER's level, which every weapon of that hand and delay gets
+ * (`gearScale.gearEffectiveRatio`). The ratio chips carry the wiki's bonus for every weapon instead, so
+ * the DMG bonus chip stays on the board (its text format is fixed) and no item fills it.
+ */
 const STATED: readonly (TierChip & keyof GearStats)[] = [
-  'AC', 'AGI', 'STR', 'DEX', 'ATTACK', 'HASTE', 'DMG_BONUS', 'BACKSTAB', 'MANA_REGEN', 'HP_REGEN', 'END', 'END_REGEN', 'CHA', 'SV_VOID'
+  'AC', 'AGI', 'STR', 'DEX', 'ATTACK', 'HASTE', 'BACKSTAB', 'MANA_REGEN', 'HP_REGEN', 'END', 'END_REGEN', 'CHA', 'SV_VOID'
 ]
 const ALL_RESIST_KEYS: readonly (keyof GearStats)[] = ['SV_ALL', 'SV_CHROMATIC', 'SV_PRISMATIC']
 
@@ -110,8 +122,21 @@ function pools(stats: GearStats, conv: Conversions, out: ChipValues): void {
   if (stats.MP !== undefined || fromStats !== 0) out.MANA = (stats.MP ?? 0) + fromStats
 }
 
-/** Every chip's value on an item, both RESISTS and the five split chips. */
-export function deriveChips(item: TierItem, conv: Conversions): ChipValues {
+/**
+ * A weapon's slot-free ratio: a 1H or 2H one's main-hand ratio with the wiki's damage bonus at `level`
+ * (`meleeModel.mainHandRatio`), a bow's plain DMG/delay (the wiki: archery uses the primary hand's
+ * bonus, not the bow's). Undefined for anything that is not a weapon of a known kind.
+ */
+export function weaponRatio(item: TierItem, level: number): number | undefined {
+  const kind = weaponKindOf(item.skill)
+  if (kind === null) return undefined
+  if (kind === 'ranged') return gearRatio(item.stats)
+  const r = mainHandRatio(item.stats.DMG, item.stats.DELAY, kind, level)
+  return r === undefined ? undefined : r.plain + r.bonus
+}
+
+/** Every chip's value on an item, both RESISTS and the five split chips; ratios at `level` (`weaponRatio`). */
+export function deriveChips(item: TierItem, conv: Conversions, level: number = MELEE_REFERENCE_LEVEL): ChipValues {
   const { stats } = item
   const out: ChipValues = {}
   for (const chip of STATED) if (stats[chip] !== undefined) out[chip] = stats[chip]
@@ -127,7 +152,7 @@ export function deriveChips(item: TierItem, conv: Conversions): ChipValues {
   }
   if (any) out.RESISTS = sum / SPLIT_RESISTS.length
   const kind = weaponKindOf(item.skill)
-  const ratio = kind === null ? undefined : gearRatio(stats)
+  const ratio = weaponRatio(item, level)
   if (kind !== null && ratio !== undefined) out[RATIO_CHIP_OF[kind]] = ratio
   return out
 }
@@ -154,8 +179,17 @@ export function levelBand(item: TierItem): LevelBand | undefined {
   return level <= 50 ? 'lvl 36-50' : 'lvl 51+'
 }
 
+/** What the hands are scored at: the board's level, its classes, and whether the character has Ambidexterity. */
+export interface MeleeSetup {
+  level: number
+  classes: readonly ClassAbbr[]
+  ambidexterity: boolean
+}
+
 export interface TierModel {
   conv: Conversions
+  /** the level, classes and Ambidexterity the ratio chips are worked out at (`meleeModel.ts`) */
+  melee: MeleeSetup
   /** one good endgame piece of each chip */
   units: Readonly<Record<TierChip, number>>
   /** the median stat budget per `slot|band` */
@@ -224,14 +258,20 @@ function budgetKey(item: TierItem): string | undefined {
  * The model for the picked classes and level, over the rows `admit` lets in (the caller's era
  * verdict). Units and budgets depend on the classes because HP and MANA do.
  */
-export function buildTierModel(all: readonly TierItem[], classes: readonly ClassAbbr[], level: number, admit?: (row: TierItem) => boolean): TierModel {
+/** `buildTierModel`'s last argument: the era gate alone (the original shape), or it with Ambidexterity. */
+export type TierModelOptions = ((row: TierItem) => boolean) | { admit?: (row: TierItem) => boolean; ambidexterity?: boolean }
+
+export function buildTierModel(all: readonly TierItem[], classes: readonly ClassAbbr[], level: number, options?: TierModelOptions): TierModel {
+  const opts = typeof options === 'function' ? { admit: options } : (options ?? {})
+  const admit = opts.admit
   const rows = admit === undefined ? all : all.filter(admit)
   const conv = conversionsFor(classes, level)
+  const melee: MeleeSetup = { level, classes, ambidexterity: opts.ambidexterity === true }
   const cache = new WeakMap<TierItem, ChipValues>()
   const valuesOf = (item: TierItem): ChipValues => {
     let v = cache.get(item)
     if (v === undefined) {
-      v = deriveChips(item, conv)
+      v = deriveChips(item, conv, level)
       cache.set(item, v)
     }
     return v
@@ -244,7 +284,7 @@ export function buildTierModel(all: readonly TierItem[], classes: readonly Class
   }
   const typicalBudget = new Map<string, number>()
   for (const [key, list] of groups) if (list.length >= 5) typicalBudget.set(key, median(list) ?? 0)
-  return { conv, units, typicalBudget, valuesOf }
+  return { conv, melee, units, typicalBudget, valuesOf }
 }
 
 export interface ItemBudget {
@@ -264,8 +304,13 @@ export function itemBudget(item: TierItem, model: TierModel): ItemBudget | undef
 
 // ---- the score -----------------------------------------------------------------------------------
 
-/** The classes that swing a second one-hander (plan question 4, the classic list, Berserker included). */
-export const DUAL_WIELD_CLASSES: ReadonlySet<ClassAbbr> = new Set<ClassAbbr>(['WAR', 'MNK', 'ROG', 'RNG', 'BRD', 'BST', 'BER'])
+/**
+ * The classes that swing a second one-hander: eqlwiki "Skill Dual Wield" rev 171562's six (Bard,
+ * Beastlord, Monk, Ranger, Rogue, Warrior; `meleeModel.DUAL_WIELD_CAPS`). The plan's bracketed default
+ * (question 4) also named Berserker; the wiki does not, and its Berserker page lists no Dual Wield
+ * skill (2026-12-12).
+ */
+export const DUAL_WIELD_CLASSES: ReadonlySet<ClassAbbr> = new Set<ClassAbbr>(Object.keys(DUAL_WIELD_CAPS) as ClassAbbr[])
 
 /** No class picked is UNKNOWN, never "nobody" (law 1): it dual wields. */
 export function dualWields(classes: readonly ClassAbbr[] | undefined): boolean {
@@ -284,7 +329,7 @@ export interface TierContext {
   skipHaste?: boolean
 }
 
-/** Does a ratio chip count in the context's cell? See the file header. */
+/** Does a ratio chip count in the context's cell at all? See the file header; `ratioWeight` says how much. */
 export function ratioCounts(chip: RatioChip, slot: PlanSlotId | undefined, classes: readonly ClassAbbr[] | undefined): boolean {
   if (slot === undefined) return true
   const equip = equipSlotOf(slot)
@@ -293,15 +338,66 @@ export function ratioCounts(chip: RatioChip, slot: PlanSlotId | undefined, class
   return equip === 'SECONDARY' && chip === 'RATIO_1H' && dualWields(classes)
 }
 
+/**
+ * HOW MUCH a ratio chip counts in a cell (2026-12-12, the wiki's model): 0 where it does not swing
+ * (`ratioCounts`), the off hand's weight for a one-hander in SECONDARY (`meleeModel.offHandWeight`:
+ * the best picked class's dual wield cap / 400, x 1.32 with Ambidexterity, x the off hand's round
+ * factor), else 1. No class picked reads as a dual wielder with a 210 cap (law 1: unknown, not nobody).
+ */
+export function ratioWeight(chip: RatioChip, slot: PlanSlotId | undefined, classes: readonly ClassAbbr[] | undefined, melee: Pick<MeleeSetup, 'level' | 'ambidexterity'>): number {
+  if (!ratioCounts(chip, slot, classes)) return 0
+  if (slot === undefined || equipSlotOf(slot) !== 'SECONDARY') return 1
+  return offHandWeight(classes, melee.level, melee.ambidexterity).weight
+}
+
+/** The off hand the board's classes, level and Ambidexterity give (for the words that explain it). */
+export function modelOffHand(model: Pick<TierModel, 'melee'>): OffHand {
+  return offHandWeight(model.melee.classes, model.melee.level, model.melee.ambidexterity)
+}
+
+/** A ratio as it counts in a cell: `value = weight x (plain + bonus)`. */
+export interface RatioParts {
+  /** DMG / delay */
+  plain: number
+  /** the wiki damage bonus's share: bonus / (2 x delay); 0 in the off hand and on a bow */
+  bonus: number
+  /** 1, or the off hand's weight in SECONDARY */
+  weight: number
+  value: number
+}
+
+/** A weapon's ratio chip as it counts in the context's cell; undefined where it does not count. */
+export function cellRatio(item: TierItem, chip: RatioChip, ctx: Pick<TierContext, 'model' | 'slot' | 'classes'>): RatioParts | undefined {
+  const plain = gearRatio(item.stats)
+  const stated = ctx.model.valuesOf(item)[chip]
+  if (plain === undefined || stated === undefined) return undefined
+  const weight = ratioWeight(chip, ctx.slot, ctx.classes, ctx.model.melee)
+  if (weight === 0) return undefined
+  const offHand = ctx.slot !== undefined && equipSlotOf(ctx.slot) === 'SECONDARY'
+  const bonus = offHand ? 0 : stated - plain
+  return { plain, bonus, weight, value: weight * (plain + bonus) }
+}
+
+/** An item's chip values as they count in the context's cell: a ratio by `cellRatio`, left out where it does not swing. */
+export function cellValues(item: TierItem, ctx: Pick<TierContext, 'model' | 'slot' | 'classes'>): ChipValues {
+  const out: ChipValues = {}
+  for (const [chip, v] of Object.entries(ctx.model.valuesOf(item)) as [TierChip, number][]) {
+    const value = isRatioChip(chip) ? cellRatio(item, chip, ctx)?.value : v
+    if (value !== undefined) out[chip] = value
+  }
+  return out
+}
+
 /** One chip's share of a score — what the sheet's "why" line reads. */
 export interface TierTerm {
   chip: TierChip
   value: number
   points: number
+  /** a ratio chip's parts: what the "why" line explains (the bonus, the off hand's weight) */
+  ratio?: RatioParts
 }
 
 function countedValue(chip: TierChip, value: number, ctx: TierContext): number | undefined {
-  if (isRatioChip(chip)) return ratioCounts(chip, ctx.slot, ctx.classes) ? value : undefined
   if (chip !== 'HASTE') return value
   return ctx.skipHaste === true ? undefined : hasteCredit(value, ctx.ownedHaste ?? 0)
 }
@@ -323,9 +419,11 @@ export function tierTerms(item: TierItem, ctx: TierContext): TierTerm[] {
     const weight = tierWeight(ctx.setup.board[chip], ctx.setup.step)
     const stated = values[chip]
     if (weight === 0 || stated === undefined) continue
-    const value = countedValue(chip, stated, ctx)
+    const ratio = isRatioChip(chip) ? cellRatio(item, chip, ctx) : undefined
+    const value = isRatioChip(chip) ? ratio?.value : countedValue(chip, stated, ctx)
     if (value === undefined || value === 0) continue
-    terms.push({ chip, value, points: (weight * value) / chipUnit(ctx.model.units, chip) })
+    const points = (weight * value) / chipUnit(ctx.model.units, chip)
+    terms.push(ratio === undefined ? { chip, value, points } : { chip, value, points, ratio })
   }
   return terms
 }
