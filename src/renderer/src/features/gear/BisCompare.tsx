@@ -14,7 +14,7 @@ import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisShee
 import type { GearRow } from '@shared/planner/gear'
 import { isRatioChip, type TierSetup } from '@shared/planner/tierChips'
 import { itemBudget, ratioCounts, type TierModel } from '@shared/planner/tierWeights'
-import { budgetText, compareRows, hasteNote, sourceText, type CompareRow, type Tone } from './bisText'
+import { budgetText, compareHints, compareRows, hasteNote, sourceText, type CompareRow, type Tone } from './bisText'
 
 /** What the dump says is worn in a cell: the name and tier as worn, and the item data's row when it knows it. */
 export interface WornCell {
@@ -33,6 +33,8 @@ export interface BisCompareProps {
   plus: number
   /** item haste that can still count (`itemHasteRoom`) */
   hasteRoom?: number
+  /** the board's Level box: the STA/WIS/INT conversion note under the table is worded for it */
+  level?: number
   /** the item's label: "Best:" for the slot's pick, "Next best:" when a runner-up is hovered */
   label?: string
 }
@@ -45,11 +47,12 @@ interface CompareModel {
   /** the best item is the one worn */
   same: boolean
   rows: CompareRow[]
+  hints: string[]
   notes: string[]
   budget?: { text: string; tone: Tone }
 }
 
-function compareModel({ cell, worn, model, setup, classes, hasteRoom }: BisCompareProps): CompareModel {
+function compareModel({ cell, worn, model, setup, classes, hasteRoom, level }: BisCompareProps): CompareModel {
   const pick = cell.pick
   const wornRow = worn?.row
   const wornScore = wornRow === undefined ? undefined : cellScore(wornRow, cell.cell, cell.otherHaste, { model, setup, classes, hasteRoom })
@@ -58,13 +61,13 @@ function compareModel({ cell, worn, model, setup, classes, hasteRoom }: BisCompa
     pick === undefined ? {} : model.valuesOf(pick.row),
     wornRow === undefined ? {} : model.valuesOf(wornRow),
     setup,
-    (chip) => !isRatioChip(chip) || ratioCounts(chip, cell.cell, classes)
+    { ratioShown: (chip) => !isRatioChip(chip) || ratioCounts(chip, cell.cell, classes), best: pick?.row, worn: wornRow }
   )
   const notes = [
     pick === undefined ? undefined : hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste),
     wornRow === undefined || wornScore === undefined || same ? undefined : hasteNote(wornRow.stats.HASTE, wornScore.hasteCounted, cell.otherHaste)
   ].filter((n): n is string => n !== undefined)
-  return { wornScore, same, rows, notes, budget: pick === undefined ? undefined : budgetText(itemBudget(pick.row, model)) }
+  return { wornScore, same, rows, hints: compareHints(rows, model.conv, level), notes, budget: pick === undefined ? undefined : budgetText(itemBudget(pick.row, model)) }
 }
 
 /** Which tier the numbers are at, and the tier the worn copy really is when that differs. */
@@ -132,6 +135,9 @@ export default function BisCompare(props: BisCompareProps): JSX.Element {
       {pick !== undefined && <Line label={props.label ?? 'Best:'} name={pick.row.name} score={pick.score} />}
       <WornPart worn={worn} score={m.wornScore?.score} same={m.same} />
       {m.rows.length > 0 && !m.same && <CompareTable rows={m.rows} head={(props.label ?? 'Best:').replace(/:$/, '')} />}
+      {!m.same && m.hints.map((h) => (
+        <Typography key={h} variant="caption" sx={{ color: 'text.secondary' }}>{h}</Typography>
+      ))}
       {m.notes.map((n) => (
         <Typography key={n} variant="caption" sx={{ color: 'text.secondary' }}>{n}</Typography>
       ))}

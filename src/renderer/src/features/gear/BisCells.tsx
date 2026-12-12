@@ -47,6 +47,8 @@ export interface BisCellsProps {
   plus: number
   /** item haste that can still count (`itemHasteRoom`), for the hover's worn score */
   hasteRoom?: number
+  /** the board's Level box, for the compare's STA note */
+  level?: number
   /** with Obtainable on: why a kept item was not judged by level, a recipe makes it or nothing states one (`planner/bisObtainable`) */
   obtainNote?: (row: GearRow) => ObtainNote | null
   onOpenLoot?: (item: string) => void
@@ -168,7 +170,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             placement="right-start"
             enterDelay={250}
             enterNextDelay={100}
-            title={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} hasteRoom={props.hasteRoom} label="Next best:" />}
+            title={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} hasteRoom={props.hasteRoom} level={props.level} label="Next best:" />}
             slotProps={TIP_SLOT}
           >
           <Stack
@@ -251,7 +253,7 @@ function Card({ cell, props, open, onToggle }: { cell: BisCell; props: BisCellsP
       open={tip && !inner}
       onOpen={() => setTip(true)}
       onClose={() => setTip(false)}
-      title={<BisCompare cell={cell} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} hasteRoom={props.hasteRoom} />}
+      title={<BisCompare cell={cell} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} hasteRoom={props.hasteRoom} level={props.level} />}
       slotProps={TIP_SLOT}
     >
       <Box
