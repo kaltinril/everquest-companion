@@ -3,6 +3,15 @@ import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import { questPackPlugin } from './scripts/vite/questPackPlugin'
 import { questGuidePlugin } from './scripts/vite/questGuidePlugin'
+import { needsX11Relaunch, OZONE_SWITCH } from './src/shared/linuxLaunch'
+
+// Set the platform before electron-vite spawns Electron: relaunching the child closes its dev server.
+if (process.env.NODE_ENV_ELECTRON_VITE === 'development') {
+  const argv = JSON.parse(process.env.ELECTRON_CLI_ARGS ?? '[]') as string[]
+  if (needsX11Relaunch({ platform: process.platform, argv, env: process.env, e2e: process.env.EQ_E2E === '1' })) {
+    process.env.ELECTRON_CLI_ARGS = JSON.stringify([...argv, `--${OZONE_SWITCH}=x11`])
+  }
+}
 
 export default defineConfig({
   main: {
