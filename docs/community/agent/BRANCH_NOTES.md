@@ -9097,13 +9097,13 @@ what a later change must know. Each fix has a unit test that failed before it.
     landed on first. With several pets and none holding it, the expiry says `pet`.
   - ZONING (2026-12-24, fork issue #50). Summoned pets zone with you: in the owner's log (2026-12-06 to
     24, one pet at a time) the same pet spoke after 220 zone lines with no summon between, and never
-    another. They outlive a camp too (12 logins since October), whatever the `OfflineGap` comment in
-    `buffs.rs` says. A row's `disposition` is stamped when the buff lands, and a pet is only known as
-    yours from its first claim (`told you, 'Attacking ...'`, `My leader is`), so buffs cast before
-    that read `hostile` for good and the next zone line dropped them: 267 rows on the owner's own pets
-    over 551 zone lines. Now the claim files them as `summoned` (`BuffInstances::file_as_summoned`),
-    and a pet that has not spoken yet keeps its rows (`PetEntities::unclaimed`: a pet name YOU buffed
-    while a summon of yours waits for its claim). 1 row is still lost, on a pet buffed after a login.
+    another. They outlive a camp too (12 logins since October). A row's `disposition` is stamped when
+    the buff lands, and a pet is only known as yours from its first claim (`told you, 'Attacking ...'`,
+    `My leader is`), so buffs cast before that read `hostile` for good and the next zone line dropped
+    them: 267 rows on the owner's own pets over 551 zone lines. Now the claim files them as `summoned`
+    (`BuffInstances::file_as_summoned`), and a pet that has not spoken yet keeps its rows
+    (`PetEntities::unclaimed`: a pet name YOU buffed while a summon of yours waits for its claim). 1 row
+    is still lost, on a pet buffed after a login.
     - The price: a group buff cast while your summon waits also keeps the rows on your group mates' pets
       over the zone line, until your pet speaks. Keeping only as many names as summons wait was measured
       and lost 62 of the owner's own rows, so it was not taken.
