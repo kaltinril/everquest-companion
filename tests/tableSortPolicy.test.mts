@@ -1,5 +1,5 @@
 // tableSortPolicy — EVERY TABLE SORTS (owner, 2026-12-03, standing: "all tabular grids need columns to be
-// sortable always"; docs/community/agent/WORKFLOW.md, "Owner rulings that shape work").
+// sortable always"; docs/community/agent/STYLE_GUIDE.md, "Tables and long lists").
 //
 // A derived sweep, not a list of tables: every renderer file that draws an MUI `<Table>` must draw a
 // sortable header in the same file (`SortHeadCell`, `SortLabel` or MUI's `TableSortLabel`), or draw its

@@ -259,7 +259,7 @@ test('next level: the estimate, and every assumption it rests on', () => {
   assert.ok(state.etaTitle.includes('29% of level 43'), state.etaTitle)
   assert.ok(state.etaTitle.includes("last hour's pace"), state.etaTitle)
   // One clause, no assumption inventory: the `~` on the value is the estimate marker
-  // (AGENTS.md tooltip and caveat diet).
+  // (STYLE_GUIDE.md, tooltip and caveat diet).
   assert.ok(state.etaTitle.split(/\s+/).length <= 16, state.etaTitle)
 })
 
@@ -416,7 +416,7 @@ test('the card wires the estimate, the history and the verdict together', () => 
   assert.equal(state.verdict, 'ahead of your recent pace')
   assert.ok(state.historyTitle.includes('Median 4h 0m per level'), state.historyTitle)
   // The class-swap rule is enforced by `recentLevelSpans` and documented there; the tooltip
-  // states the median and the comparison, nothing else (AGENTS.md tooltip and caveat diet).
+  // states the median and the comparison, nothing else (STYLE_GUIDE.md, tooltip and caveat diet).
   assert.ok(!state.historyTitle.includes('class swap'), state.historyTitle)
   assert.equal(state.eta, '~41m to level 41')
 })

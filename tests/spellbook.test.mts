@@ -258,7 +258,7 @@ test('the payoff glyphs are five, distinct, and named in user-facing words', () 
   assert.equal(PAYOFF_MARKS.length, 5)
   assert.equal(new Set(PAYOFF_MARKS.map((m) => m.glyph)).size, 5)
   for (const m of PAYOFF_MARKS) {
-    // No em dashes (AGENTS.md, UI conventions).
+    // No em dashes (STYLE_GUIDE.md, Words).
     assert.ok(!/[–—]/.test(m.title), m.title)
   }
 })

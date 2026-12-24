@@ -1,4 +1,4 @@
-// NOTHING IS HIDDEN WITHOUT A WAY BACK, on the Best spells catalogue (owner, 2026-12-15, AGENTS.md "UI conventions").
+// NOTHING IS HIDDEN WITHOUT A WAY BACK, on the Best spells catalogue (owner, 2026-12-15, STYLE_GUIDE.md).
 //
 // The catalogue is scoped to your classes by default. `otherClassesHidden` reads two engine answers to one question,
 // every class and yours, and the catalogue says the difference as "N hidden: other classes · Show", Show being the
