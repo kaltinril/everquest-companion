@@ -12,6 +12,8 @@ import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
 import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
+import { questGraphMarks, questMarkWords } from '../src/shared/quests/questMarks'
+import { questOverlayRows } from '../src/shared/quests/questOverlay'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questGiveTo } from '../src/shared/quests/questPageWarns'
 import { parseSayLines } from '../scripts/sources/questSay'
@@ -92,4 +94,21 @@ test('the parser keeps every warning between two say lines: each hand-in after a
   const done = lines.find((l) => l.say === 'I am done.')
   assert.deepEqual(done?.giveWarn, ['NOTE: DO NOT give the books to the wrong Vex.', 'NOTE: DO NOT give the ring to the wrong Vex.'])
   assert.deepEqual(done?.near, ['Give the books to Vex.', 'Give the ring to Vex.'])
+})
+
+// THE MONK SASHES (owner, 2026-12-24): the page's heading "ATTENTION: DO NOT TURN INTO VELAN TORRESK!" was on no step (the
+// parser reads no heading as a warning). It stands over the Orange Sash hand-in alone: Velan takes the white and yellow
+// sash items, Reyia Beslin the orange and red. The words are the owner override scripts/sources/quest-review/15110.json: red
+// here after a wiki delta means the page moved and the override waits for its re-check.
+test('Monk Sash Quests (shipped data): the Orange Sash hand-in warns not to give its items to Velan Torresk, and no other step does', () => {
+  const g = real('Monk Sash Quests')
+  const words = 'Do not give these items to Velan Torresk: give them to Reyia Beslin.'
+  const warned = g.nodes.filter((n) => n.warn !== undefined)
+  assert.deepEqual(warned.map((n) => [n.kind, n.npc, n.warn]), [['hand', 'Reyia Beslin', words]])
+  assert.deepEqual((warned[0].gives ?? []).map((x) => x.item), ["Legionnaire's Bracer", 'Greater Lightstone', 'Cutthroat Insignia Ring', 'Yellow Sash of Order'])
+  // the Graph's box, the List's row and the overlay's row all draw this one mark
+  const marks = must(questGraphMarks(g, {}), warned[0].key)
+  assert.equal(questMarkWords(marks)[0], `Danger: ${words}`)
+  const rows = questOverlayRows({ graph: g, standings: {}, ticks: {}, full: true, loading: false, npcs: FULL.npcs, recent: [], items: FULL.items })
+  assert.deepEqual(rows.filter((r) => r.marks.danger !== undefined).map((r) => [r.key, r.marks.danger]), [[warned[0].key, words]])
 })
