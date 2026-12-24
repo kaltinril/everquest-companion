@@ -22,6 +22,8 @@ import type { QuestDetailIndex, QuestStep } from './types'
 const READ_ON_PAGE: ReadonlySet<string> = new Set([
   // Bard Epic Quest: "This part of the quest is optional, and is for lore purposes only", to "What doll?"
   ...['cb6f1f43', 'fd524b1a', '44955110'],
+  // Claw of the Spiritual Elder, Hidden Plans: "purely narrative however, not required for the final turn in"
+  ...['5d345d1b', 'ff8e934c'],
   // Coldain Ring Quests: "Step 1 (Optional)"
   '8eca0ed3',
   // "(Optional)" after the line: Gharin's Note (evil), Hukulk's Love, Lenka's Pouch, Plaguebringer Proof
@@ -40,8 +42,10 @@ const WORD = /\boptional(?:ly)?\b/i
 const CONDITION = /\boptional\b[^\])]*\b(?:if|unless)\b|\boptional ending\b/i
 const HEADING = /\(optional\)|^\W*optional\b/i
 
-/** The page calls this step optional, in so many words. */
-export function questPageOptional(s: Pick<QuestStep, 'id' | 'text' | 'part' | 'optional'>): boolean {
+/** The page calls this step optional, in so many words, or it is a talk read as only telling the player what to do
+ *  (`story`, scripts/sources/questTalks.ts; owner 2026-12-24: "Remove useless say commands" that are not needed). */
+export function questPageOptional(s: Pick<QuestStep, 'id' | 'text' | 'part' | 'optional' | 'story'>): boolean {
+  if (s.story === true) return true
   if (s.part !== undefined && HEADING.test(s.part)) return true
   return s.optional === true && (READ_ON_PAGE.has(s.id) || (WORD.test(s.text) && !CONDITION.test(s.text)))
 }
@@ -105,9 +109,11 @@ function hideable(nodes: readonly QuestGraphNode[], c: Ctx): Set<string> {
 /** The steps of the quests in view the page calls optional, taken off `links`: their keys. `details`: the pages' steps. */
 export function questHideOptional(nodes: readonly QuestGraphNode[], links: QuestLinks, roots: ReadonlySet<string>, details: QuestDetailIndex): Set<string> {
   const stepOf = (n: QuestGraphNode): QuestStep | undefined => (n.step === undefined ? undefined : details[n.step.page]?.steps?.find((s) => s.id === n.step?.id))
+  // a talk not needed for its words still shows a warning, a standing or a coin that stands on it
+  const holds = (n: QuestGraphNode): boolean => (n.pageWarns?.length ?? 0) > 0 || links.kids(n.key).some(([k]) => ['gate', 'coin'].includes(links.node(k)?.kind ?? ''))
   const isOptional = (n: QuestGraphNode): boolean => {
     const s = stepOf(n)
-    return s !== undefined && questPageOptional(s)
+    return s !== undefined && questPageOptional(s) && !(s.story === true && holds(n))
   }
   const c: Ctx = { links, roots, stepOf, isOptional }
   const off = hideable(nodes.filter((n) => links.drawn(n.key)), c)

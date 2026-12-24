@@ -11413,3 +11413,17 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Balanced adds up outside the hands on purpose (`besideWorth`), which keeps the set search exact; the brute-force test
   in `petSheet.test.mts` covers all three modes.
 - The stored choice is `eq.pets.mode`; the old `eq.pets.tankMode` is read when it is absent.
+
+## Quest graph: a box per use, and no needless talks (branch `quest-graph-split-1224`, 2026-12-24; requirements/quests.md)
+
+- `questGraphBoxes.ts` changes the DRAWN chart only, after Hide complete and This zone. `QuestGraph` keeps one node per
+  item: the counts, Keep list, Sell warnings and List read that sum. An extra box has `boxOf`; use it for clicks and ticks.
+- Not split: an item with steps under it, a tool used again, a choice of items (need less than the sum of its uses).
+- Putting a talk before the things it asks for was built and removed: the owner wanted two changes only. It sent the player
+  back to town in more zones (452 extra zone pieces to 617). Ask before building it again.
+- Hiding a step moves the Next cards: they rank by how close the parent is to ready, so a gone talk let "kill Lativ" (L50)
+  lead. `questNext.ts farDown` holds such a step back; ranking by depth instead was tried and made some quests worse.
+- Open, from the review: a shared item that is a kill's drop stays one box (Taskmaster Earring's Brass Earring x6); 16 talks
+  stay only because a faction need hangs on them (Armor of Ro).
+- `npm run lint` over the whole tree ran out of memory with a cold cache; the same files in four parts
+  (`src/renderer`, `src/main src/shared src/preload`, `tests`, `scripts` and the root files) pass.

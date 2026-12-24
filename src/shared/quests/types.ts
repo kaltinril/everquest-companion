@@ -90,6 +90,8 @@ export interface QuestStep {
   /** steps sharing a number can be done in any order; absent when the page does not say */
   group?: number
   optional?: boolean
+  /** a talk that only tells the player what to do, read on its page (scripts/sources/questTalks.ts): left out of the graph */
+  story?: true
   kind: QuestStepKind
   /** the page's line, markup stripped */
   text: string

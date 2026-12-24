@@ -91,9 +91,10 @@ function Toggle({ label, on, onClick, title, testId }: { label: string; on: bool
   return <FilterChip label={label} on={on} onChange={onClick} title={title} testId={testId} />
 }
 
-/** On: the items one kill or NPC gives share one step. Off (the default): each item is its own step, with its own count. */
+/** On: the items one kill or NPC gives share one step, and an item several steps use up is one step. Off (the default): each
+ *  is its own step, with its own count (Malkil 2026-12-24: a list of materials is not the steps in a graph). */
 function CombineToggle({ on, onToggle }: { on: boolean; onToggle: (on: boolean) => void }): JSX.Element {
-  const title = on ? 'The items one kill or NPC gives share one step. Click to show each item as its own step' : 'Each item a kill or NPC gives is its own step. Click to show them as one step per source'
+  const title = on ? 'Items from one source, and an item several steps use, are one step. Click to show each on its own' : 'Each item is its own step beside what uses it. Click to join those from one source, or used by several steps'
   return <Toggle label="One step per source" on={on} onClick={() => onToggle(!on)} title={title} testId="quest-combine-yields" />
 }
 

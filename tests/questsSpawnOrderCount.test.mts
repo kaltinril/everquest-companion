@@ -19,9 +19,9 @@ import type { QuestEntry } from '../src/shared/types'
 const REAL: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
 const FULL = hydrateQuestPack(REAL)
 const RCAT = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
-function real(page: string): QuestGraph {
+function real(page: string, optionalSteps = false): QuestGraph {
   const evidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
-  return buildQuestGraph({ quests: [must(RCAT, page)], catalog: (p) => RCAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence, options: { countKey: questCountKey } })
+  return buildQuestGraph({ quests: [must(RCAT, page)], catalog: (p) => RCAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence, options: { countKey: questCountKey, optionalSteps } })
 }
 
 test('Qeynos Badge Quests: every step is needed once (the spawn order doubles nothing)', () => {
@@ -37,9 +37,10 @@ test('Ranger Epic: the Hammer of the Ancients and the Swirling Sphere of Color a
 
 // Malkil, 2026-12-23: "the steps in this image take place before handing the Noodles and Legion Lager to Welgaz (Welgaz
 // is the real name of an injured traveler)". The talks are the last of their part ("Find Welgaz") and hung on the
-// quest's final hand-in (questStepTree.ts laterHandIn).
+// quest's final hand-in (questStepTree.ts laterHandIn). They only tell the story, so they are drawn with Optional steps on
+// (owner, 2026-12-24); the trip to him is not optional, and leads to the hand-in either way.
 test('Claw of the Spiritual Elder: finding Welgaz and offering help come before his Noodles and Lager', () => {
-  const g = real('Claw of the Spiritual Elder Quest')
+  const g = real('Claw of the Spiritual Elder Quest', true)
   const say = (s: string) => {
     const n = g.nodes.find((x) => x.say?.includes(s))
     assert.ok(n, s)
@@ -50,4 +51,6 @@ test('Claw of the Spiritual Elder: finding Welgaz and offering help come before 
   assert.equal(give.npc, 'an injured traveller')
   assert.deepEqual(say('I can try to help you').parents, [give.key])
   assert.deepEqual(say('sent me to find you').parents, [say('I can try to help you').key])
+  const short = real('Claw of the Spiritual Elder Quest')
+  assert.ok(must(short.byKey, give.key).kids.some((k) => short.byKey.get(k)?.text?.startsWith('Travel to Warsliks Woods')))
 })

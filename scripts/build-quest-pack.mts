@@ -29,10 +29,11 @@ import { addItemPages } from './sources/questItemWhere'
 import type { ItemWhereFile } from './sources/questItemWhere'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from './sources/questPack'
 import type { QuestPack } from './sources/questPack'
-import { readQuestPackInputs } from './sources/questPackInputs'
+import { questWikitext, readQuestPackInputs } from './sources/questPackInputs'
 import { buildQuestReads, QUEST_READS_FILE, questReadsJson } from './sources/questReads'
 import { readQuestReviews } from './sources/questReviewStore'
 import { packQuestObservations } from './sources/questObservations'
+import { readTalkVerdicts, withStoryTalks } from './sources/questTalks'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DEFAULT_ITEM_CACHE = 'scripts/sources/cache/items'
@@ -111,6 +112,8 @@ function main(): void {
   const where = itemWhere(opts, writes)
   const packInputs = readQuestPackInputs(ROOT)
   const pack = buildQuestPack(packInputs, where, readQuestReviews(ROOT))
+  // the talks a quest can do without, read on every page (scripts/sources/quest-talks.json)
+  pack.details = withStoryTalks(pack.details, readTalkVerdicts(ROOT), (id) => questWikitext(ROOT, id) ?? undefined)
   // the owner's observations (scripts/sources/quest-observations/): kept through wiki updates until the page says them
   const observed = packQuestObservations(pack.details, ROOT)
   // The files hold the slim form: no step id or order, no `usedBy` (the loader derives them).

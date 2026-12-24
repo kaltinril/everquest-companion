@@ -2,7 +2,7 @@
 //
 // Ranked: ready hand-ins / kills first (0), then sub-quests to do first (0.5), then leaf gets ranked by
 // how close their parent is to ready (1 + todo siblings / 10, deeper first), free-text steps (1.95),
-// factions (2), coin (2.5).
+// factions (2), coin (2.5). A leaf its page puts far after another still open comes after the leaf gets (`farDown`).
 
 import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphTypes'
 import { questItemShownName, questNodeItems } from './questItemCard'
@@ -12,7 +12,7 @@ import { questStepPlace } from './questZone'
 import { questZonesShort } from './questZoneWords'
 import { questFetchWords } from './questAway'
 import { questNodeSays } from './questSay'
-import type { QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
+import type { QuestDetailIndex, QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
 
 export type QuestNextLabel = 'Hand in' | 'Kill' | 'Combine' | 'Talk' | 'Quest first' | 'Get' | 'Faction' | 'Coin' | 'Do'
 
@@ -45,6 +45,8 @@ export interface QuestNextTile {
 export interface NextCtx {
   items: QuestItemIndex
   npcs: QuestNpcIndex
+  /** the pages' steps, whose order holds a late step back; absent, none is */
+  details?: QuestDetailIndex
 }
 
 const READY_LABEL: Partial<Record<QuestNodeKind, QuestNextLabel>> = { kill: 'Kill', combine: 'Combine', talk: 'Talk' }
@@ -124,14 +126,35 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
   }
 }
 
+/** How far down a page (of its whole length) a step is after the first one open there, to wait for the rest. Measured
+ *  2026-12-24 on the 603 quests with two or more tiles: 32 first tiles change, each to a step earlier on its page. */
+const FAR_DOWN = 0.4
+
+/** The leaves far down their page while an earlier one is open: the Claw of the Spiritual Elder said "kill Lativ" (level
+ *  50, its last part) first, as that one kill makes a hand-in ready. A bare item has no place on the page. */
+function farDown(leaves: readonly QuestGraphNode[], details: QuestDetailIndex | undefined): Set<string> {
+  const first = new Map<string, number>()
+  const places = leaves.flatMap((n) => {
+    const steps = n.step === undefined ? undefined : details?.[n.step.page]?.steps
+    const s = steps?.find((x) => x.id === n.step?.id)
+    if (n.step === undefined || steps === undefined || s === undefined) return []
+    const at = s.order / Math.max(1, steps.length - 1)
+    first.set(n.step.page, Math.min(at, first.get(n.step.page) ?? 1))
+    return [{ key: n.key, page: n.step.page, at }]
+  })
+  return new Set(places.filter((x) => x.at - (first.get(x.page) ?? 0) > FAR_DOWN).map((x) => x.key))
+}
+
 /** Todo leaves (no kids, not a sub-quest), ranked by how few todo kids their closest parent has left. */
 function leafTiles(g: QuestGraph, ctx: NextCtx): QuestNextTile[] {
-  return g.nodes
-    .filter((n) => n.state === 'todo' && !n.kids.length && n.kind !== 'quest')
+  const leaves = g.nodes.filter((n) => n.state === 'todo' && !n.kids.length && n.kind !== 'quest')
+  const late = farDown(leaves, ctx.details)
+  return leaves
     .map((n) => {
       const miss = Math.min(9, ...n.parents.map((p) => g.byKey.get(p)?.missing ?? 9))
+      const near = 1 + miss / 10 - n.depth / 100
       // one step in place of many comes before the other things to get
-      return { ...leafTile(n, n.ways?.replaces === undefined ? 1 + miss / 10 - n.depth / 100 : 0.9, ctx), ...wayOf(n, ctx.npcs) }
+      return { ...leafTile(n, n.ways?.replaces === undefined ? (late.has(n.key) ? Math.min(near + 0.45, 1.94) : near) : 0.9, ctx), ...wayOf(n, ctx.npcs) }
     })
 }
 

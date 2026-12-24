@@ -178,10 +178,14 @@ function badgeOf(n: QuestGraphNode, m: QuestMarkColors): [string, string] {
   return [BADGE[n.state], n.state === 'ready' ? m.ready : m.held]
 }
 
+/** A box of an item several steps use opens and ticks that one item (questGraphBoxes.ts). */
+const ownNode = (n: QuestGraphNode): QuestGraphNode => (n.boxOf === undefined ? n : { ...n, key: n.boxOf })
+
 export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box, colors: c, markColors: m, marks = NO_MARKS, dots, plan, onClick, or }: QuestGraphNodeProps): JSX.Element {
   const v = nodeView(n, marks, dots.length, { ev: useQuestStepView().evidence, or })
   const [badge, badgeColor] = badgeOf(n, m)
-  const ring = useQuestGuideRing<HTMLDivElement>(n.key)
+  const own = ownNode(n)
+  const ring = useQuestGuideRing<HTMLDivElement>(own.key)
   // the other ways' blue chips stand under the box's border, in its slot (QuestWayLines.tsx)
   const chips = useWayChipRoom(n)
   return (
@@ -199,7 +203,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
       <Box
         component="button"
         type="button"
-        onClick={() => onClick(n.key)}
+        onClick={() => onClick(own.key)}
         aria-label={v.label}
         // the hover words, placed clear of the box's lines (QuestGraphHover.tsx); the browser's own tooltip sat on them
         data-tip={v.title}
@@ -255,7 +259,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         </Box>
         {v.hurts && <Box component="span" aria-hidden data-testid="quest-node-hurts-bar" sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, bgcolor: m.hurts }} />}
       </Box>
-      <QuestDoneCheck node={n} color={m.done} sx={{ position: 'absolute', right: 6, top: 6 }} />
+      <QuestDoneCheck node={own} color={m.done} sx={{ position: 'absolute', right: 6, top: 6 }} />
       <QuestFirstPlan n={n} up={box.h - box.mid * 2} />
       <QuestWayBoxLines n={n} />
     </Box>

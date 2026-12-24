@@ -9,6 +9,7 @@
 
 import type { QuestGraph, QuestGraphInput, QuestGraphNode } from './questGraphTypes'
 import { questHideOptional } from './questOptionalSteps'
+import { questKeepTips } from './questStoryTips'
 import { questPickWays, type QuestWaysPicked } from './questOtherWays'
 import type { TNode } from './questTemplate'
 import { EMPTY_QUEST_PROGRESS } from './types'
@@ -133,7 +134,9 @@ export function questTrimmed(draw: () => QuestGraph, map: Map<string, TrimAcc>, 
   // on, every way is drawn as well, done or not, and none needs offering on a box (owner 2026-12-18)
   if (optionalSteps === true) return { ...full, optionalSteps: optionalCount(off, picked), ...orStepsOf(picked) }
   writeBack(map, links, picked.ways)
-  return withWays(draw(), full, { picked, off, links })
+  const g = draw()
+  questKeepTips(g, full, off, input.details)
+  return withWays(g, full, { picked, off, links })
 }
 
 /** With every way drawn, the steps of each way not picked: one side of an either/or, the way picked in words (plan W11,

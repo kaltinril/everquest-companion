@@ -23,6 +23,7 @@
 import { type JSX, useCallback, useMemo, useRef, useState } from 'react'
 import { Box, Link, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
+import { questGraphBoxes, questSharedItems } from '@shared/quests/questGraphBoxes'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questEarlierPress, questHandToggle, type QuestEarlier } from '@shared/quests/questEarlier'
 import { questNextSteps } from '@shared/quests/questNext'
@@ -127,12 +128,21 @@ interface StepsPaneProps {
   onExpandNext: (via: string) => void
 }
 
+/** What the chart draws: on a quest page an item two steps use up is a box beside each (questGraphBoxes.ts), unless "One
+ *  step per source" is on. The plan keeps a shared step once (owner 2026-12-01). */
+function useDrawnBoxes(p: QuestWhatToDoProps, shown: QuestGraph): QuestGraph {
+  const { combineYields } = useQuestViewPrefs()
+  const split = p.plan === undefined && !combineYields
+  return useMemo(() => (split ? questGraphBoxes(shown, p.graph) : shown), [split, shown, p.graph])
+}
+
 /** The graph or the list, less the finished steps under "Hide complete" (useHideComplete: a step
  *  finished while it is on waits a few seconds, drawn finished, before it leaves), and "All done"
  *  when nothing is left to draw. Nothing sits between the Graph / List row and this (owner, relayed
  *  2026-12-02: "These buttons need to be DIRECTLY ABOVE the graph/list"). */
 function StepsPane({ p, shown, grouped, mode, width, colors, onNode, usedByName, usedByReward, next, onExpandNext }: StepsPaneProps): JSX.Element {
   const allDone = shown.nodes.length === 0
+  const drawn = useDrawnBoxes(p, shown)
   // what the graph cannot draw beside a final step: all of it in the List view, the hidden ones here
   const undrawn = useMemo(() => questNextUndrawn(next, mode === 'graph' && !allDone ? shown.byKey : null), [next, mode, allDone, shown])
   const list = (title?: string): JSX.Element => <QuestNextList links={undrawn} byPage={p.data.byPage} onOpenQuest={p.onOpenQuest} onExpand={onExpandNext} finals={p.graph.questFinals} {...(title === undefined ? {} : { title })} />
@@ -145,7 +155,7 @@ function StepsPane({ p, shown, grouped, mode, width, colors, onNode, usedByName,
           {list()}
         </Box>
       ) : mode === 'graph' ? (
-        <QuestGraphChart graph={shown} width={width} grouped={grouped} next={next} usedByName={usedByName} usedByReward={usedByReward} onExpandNext={onExpandNext} plan={p.plan} colors={colors} onNode={onNode} onOpenQuest={p.onOpenQuest} />
+        <QuestGraphChart graph={drawn} width={width} grouped={grouped} next={next} usedByName={usedByName} usedByReward={usedByReward} onExpandNext={onExpandNext} plan={p.plan} colors={colors} onNode={onNode} onOpenQuest={p.onOpenQuest} />
       ) : (
         <QuestStepList graph={shown} view={mode} grouped={grouped} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       )}
@@ -206,7 +216,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const { hideComplete: hideDone, combineYields, thisZone, optionalSteps } = useQuestViewPrefs()
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
-  const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
+  const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs, details: p.data.details }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
   const onNode = useNodeClick(p, st)
   const next = useNextInChain(p)
   const { onPageState, data } = p
@@ -233,7 +243,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           hideDone={hideDone}
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
-          {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
+          {...(p.graph.combinable > 0 || (p.plan === undefined && questSharedItems(p.graph) > 0) ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
           zoneChoice={zone.pair}
           {...(p.graph.optionalSteps === undefined ? {} : { optional: { on: optionalSteps, count: p.graph.optionalSteps, onToggle: (on: boolean) => setQuestViewPrefs({ optionalSteps: on }) } })}
           {...(earlier === undefined ? {} : { earlier })}
