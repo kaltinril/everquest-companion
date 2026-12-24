@@ -30,9 +30,11 @@ interface RendererErrorPayload {
   name?: string
 }
 import { fitOverlayHeight, refitStripsForTextScale, restoreOverlayGrowBounds } from '../overlayBounds'
+import { stepOverlayResize } from '../overlayResize'
 import {
   applyOverlayLocked,
   getMainWindow,
+  getOverlayWindow,
   isOverlayOpen,
   overlayStateMap,
   sendToEveryWindow,
@@ -329,6 +331,9 @@ export function registerWindowIpc(): void {
   // second one.
   ipcMain.on(IPC.overlayFitHeight, (_e, kind: OverlayKind, height: unknown) => {
     fitOverlayHeight(kind, height)
+  })
+  ipcMain.on(IPC.overlayResize, (_e, kind: OverlayKind, step: unknown) => {
+    stepOverlayResize(getOverlayWindow(kind), getOverlayConfig(kind).locked, step)
   })
 
   // ---- overlay snapping (JOS-217) ----

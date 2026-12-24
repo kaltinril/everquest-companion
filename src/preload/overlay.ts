@@ -31,6 +31,7 @@ import type { ToastPayload } from '../shared/toast'
 import type { AlertBannerPayload } from '../shared/alertBanner'
 import type { ConCardPayload } from '../shared/conCard'
 import type { LogReadReport } from '../shared/logReadReport'
+import type { OverlayResizeStep } from '../shared/overlayResize'
 import type { SpellIconTable } from '../shared/spellIconIndex'
 
 export type { CombatSnapshot, SnapshotOpts, OverlayConfig, OverlayDrill, OverlayKind, MobKnowledge }
@@ -421,6 +422,9 @@ const overlayApi = {
    * ask about ITSELF. Main ignores it for a kind whose height is the user's business.
    */
   fitHeight: (height: number): void => ipcRenderer.send(IPC.overlayFitHeight, KIND, height),
+
+  /** A drag on this overlay's own edges, on Linux (overlay/ResizeEdges.tsx, issue #49). */
+  resizeStep: (step: OverlayResizeStep): void => ipcRenderer.send(IPC.overlayResize, KIND, step),
 
   /** Put text on the clipboard through main (the web Clipboard API is denied here); true once it is
    *  there. The map pin overlay's click copies a `/waypoint` line. */

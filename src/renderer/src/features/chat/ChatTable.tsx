@@ -232,7 +232,25 @@ function WhoName({ name, onWho, testid }: { name: string; onWho: (name: string) 
   )
 }
 
-const ChatTableRow = memo(function ChatTableRow({ row, q, clean, onWho, lit = false }: { row: ChatRow; q: string; clean: boolean; onWho: (name: string) => void; lit?: boolean }): JSX.Element {
+/** The row's time; while filters hide lines it is a button that shows the chat around this message (issue #48: "jump to
+ *  a point in time in chat to get context"). */
+function JumpTime({ row, onJump }: { row: ChatRow; onJump: ((id: number) => void) | undefined }): JSX.Element {
+  const time = formatDateTime(row.t, {
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
+  if (onJump === undefined) return <>{time}</>
+  return (
+    <Link component="button" underline="hover" onClick={() => onJump(row.i)} title="Show the chat around this message (puts the search and filters away; a button brings them back)" data-testid="chat-jump" sx={{ verticalAlign: 'baseline', fontVariantNumeric: 'inherit' }}>
+      {time}
+    </Link>
+  )
+}
+
+const ChatTableRow = memo(function ChatTableRow({ row, q, clean, onWho, onJump, lit = false }: { row: ChatRow; q: string; clean: boolean; onWho: (name: string) => void; onJump?: ((id: number) => void) | undefined; lit?: boolean }): JSX.Element {
   const key = chatKey(row)
   const shown = clean ? maskProfanity(row.m) : row.m
   // the game's own colour for the channel (eqclient.ini [TextColors], else stock: useChatColors.ts)
@@ -240,13 +258,7 @@ const ChatTableRow = memo(function ChatTableRow({ row, q, clean, onWho, lit = fa
   return (
     <TableRow hover data-testid="chat-row" data-channel={key} data-located={lit ? 'true' : undefined} sx={lit ? FLASH_ROW : FIXED_ROW}>
       <TableCell sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
-        {formatDateTime(row.t, {
-          month: 'numeric',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        })}
+        <JumpTime row={row} onJump={onJump} />
       </TableCell>
       <TableCell sx={{ color: channelColor(key) }}>{chatKeyLabel(key)}</TableCell>
       <TableCell>
@@ -271,6 +283,7 @@ export function ChatTable({
   q,
   clean,
   onWho,
+  onJump,
   gapMinutes,
   locate = null
 }: {
@@ -279,6 +292,8 @@ export function ChatTable({
   q: string
   clean: boolean
   onWho: (name: string) => void
+  /** a time clicked: show the chat around that message; absent while no filter hides anything */
+  onJump?: ((id: number) => void) | undefined
   /** the gap setting: rows further apart get a band between them, while sorted by time */
   gapMinutes: number
   /** the Chat panel message to find: scrolled to the middle of the view and lit for a moment, no filter added */
@@ -349,9 +364,9 @@ export function ChatTable({
           {items.slice(win.start, win.end).map((x) =>
             x.kind === 'gap' ? <GapBand key={x.key} gap={x.gap} from={x.from} to={x.to} /> : x.row.i === lit?.id ? (
               // keyed by the click, so a second click on the same message lights it again
-              <ChatTableRow key={`${String(x.row.i)}:${String(lit.seq)}`} row={x.row} q={q} clean={clean} onWho={onWho} lit />
+              <ChatTableRow key={`${String(x.row.i)}:${String(lit.seq)}`} row={x.row} q={q} clean={clean} onWho={onWho} onJump={onJump} lit />
             ) : (
-              <ChatTableRow key={x.row.i} row={x.row} q={q} clean={clean} onWho={onWho} />
+              <ChatTableRow key={x.row.i} row={x.row} q={q} clean={clean} onWho={onWho} onJump={onJump} />
             )
           )}
           <PadRow height={win.bottomPad} />
