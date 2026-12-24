@@ -11421,5 +11421,9 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Not split: an item with steps under it, a tool used again, a choice of items (need less than the sum of its uses).
 - Putting a talk before the things it asks for was built and removed: the owner wanted two changes only. It sent the player
   back to town in more zones (452 extra zone pieces to 617). Ask before building it again.
+- Hiding a step moves the Next cards: they rank by how close the parent is to ready, so a gone talk let "kill Lativ" (L50)
+  lead. `questNext.ts farDown` holds such a step back; ranking by depth instead was tried and made some quests worse.
+- Open, from the review: a shared item that is a kill's drop stays one box (Taskmaster Earring's Brass Earring x6); 16 talks
+  stay only because a faction need hangs on them (Armor of Ro).
 - `npm run lint` over the whole tree ran out of memory with a cold cache; the same files in four parts
   (`src/renderer`, `src/main src/shared src/preload`, `tests`, `scripts` and the root files) pass.
