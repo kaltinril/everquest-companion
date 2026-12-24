@@ -321,6 +321,8 @@ test('the real files: every quest page keeps the bubble laws, and most zones dra
   }
   // 2026-12-04: 2213 zones, 998 extra pieces before, 418 after; what is left is mostly a zone visited
   // twice with another zone's step between (same colour and name on each piece)
+  // 2026-12-24: 452 before and 617 after a talk that sends the player for things came before those things
+  // (questTalkAsks.ts): the town is visited for the talk and again for the hand-in, one or two pieces a quest
   assert.ok(zones > 1000)
-  assert.ok(extra / zones < 0.25, `extra pieces ${String(extra)} of ${String(zones)} zones`)
+  assert.ok(extra / zones < 0.28, `extra pieces ${String(extra)} of ${String(zones)} zones`)
 })

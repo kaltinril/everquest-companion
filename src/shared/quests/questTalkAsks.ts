@@ -15,8 +15,11 @@ import { reaches } from './questAfterGivePlace'
 import { addEdge, type TNode } from './questTemplate'
 import type { QuestStep } from './types'
 
-/** Steps got or done in the field. A hand-in or another talk is a turn of its own: never moved under a talk. */
-const FIELD = new Set<TNode['kind']>(['item', 'kill', 'combine', 'other'])
+/** Steps got in the field. A hand-in or another talk is a turn of its own: never moved under a talk. */
+const FIELD = new Set<TNode['kind']>(['item', 'kill', 'combine'])
+
+/** A step that gets something: an item, or a kill or combine its page says gives one. A bare kill or a line of travel is nothing the talk sent for. */
+const gets = (tree: QuestAskTree, t: TNode): boolean => FIELD.has(t.kind) && (t.kind === 'item' || (tree.stepOf(t)?.receives?.length ?? 0) > 0)
 
 export interface QuestAskTree {
   steps: readonly QuestStep[]
@@ -62,7 +65,7 @@ export function questPlaceAsks(tree: QuestAskTree): void {
     for (const end of tree.parentsOf(talk)) {
       const h = tree.stepOf(end)
       if (!endsAsk(s, h)) continue
-      const first = firstBetween(tree, s, talk, end).filter((t) => FIELD.has(t.kind) && !reaches(talk, t))
+      const first = firstBetween(tree, s, talk, end).filter((t) => gets(tree, t) && !reaches(talk, t))
       for (const t of first) addEdge(t, talk, 0, false)
       if (first.length === 0) continue
       talk.asks = true
