@@ -11388,3 +11388,13 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   7, kept 1-365), set through `loadoutGear:edit` `{ staleDays }` (`setStaleDays`); `staleReason` / `staleWords` /
   `loadoutsHover` read it off the state. Round 3's localStorage key `eq.inventory.loadoutStaleDays` is gone (never
   shipped in a release).
+
+## Chat jump, and overlays on Linux (2026-12-24, branch `issues-48-49-1224`; forks #48, #49; requirements/chat-tab.md, catch_all.md)
+
+- Chat: `useChatJump.tsx` owns the tab's filters (`useChatFilters`) and the jump. `onJump` keeps one identity (a ref) so the
+  table's memoised rows do not redraw while typing. The button goes once a new filter is set.
+- Electron's `moved`, `resized` and `will-resize` are Windows and Mac only. On Linux `installOverlayBounds` listens to
+  `move` / `resize` and saves after 600 ms still; the applied-bounds marker still keeps our own moves out.
+- Why the borders do not drag on Linux is not known (no Linux desktop here). The page's own edges do not depend on it:
+  `overlay:resize` sends start / move / end with screen deltas, `shared/overlayResize.ts` keeps the size limits. A Wayland
+  session where the app may not place its own windows could still move oddly from the top or left edge.

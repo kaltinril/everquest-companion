@@ -181,4 +181,29 @@ export async function stepMinimumSize(
   )
 
   await askFor(app, kind, start)
+  await stepResizeEdges(app, overlay, kind, label)
+}
+
+/**
+ * The drag the page's own edges send on Linux (issue #49, overlay/ResizeEdges.tsx). Windows draws no such edges, so this
+ * sends what they send: the window grows from the corner taken, and stops with the drag.
+ */
+async function stepResizeEdges(app: ElectronApplication, overlay: Page, kind: string, label: string): Promise<void> {
+  const was = await windowOfKind(app, kind)
+  if (was === null) return
+  await overlay.evaluate(() => {
+    const api = (window as unknown as { eqOverlay: { resizeStep: (s: unknown) => void } }).eqOverlay
+    api.resizeStep({ phase: 'start', edge: 'se' })
+    api.resizeStep({ phase: 'move', dx: 30, dy: 20 })
+    api.resizeStep({ phase: 'end' })
+    api.resizeStep({ phase: 'move', dx: 90, dy: 90 })
+  })
+  const near = (a: number, b: number): boolean => Math.abs(a - b) <= 2
+  const now = await settle(() => windowOfKind(app, kind), (b) => b !== null && near(b.width, was.width + 30), { timeoutMs: 8_000 })
+  check(
+    `${label}: a drag on the page's own corner resizes the window, and nothing after it is let go`,
+    now !== null && near(now.width, was.width + 30) && near(now.height, was.height + 20) && near(now.x, was.x) && near(now.y, was.y),
+    JSON.stringify({ was, now })
+  )
+  await askFor(app, kind, was)
 }

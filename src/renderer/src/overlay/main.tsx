@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react'
+import { ResizeEdges } from './ResizeEdges'
 import ReactDOM from 'react-dom/client'
 import { isHealOverlayKind, type OverlayKind } from '@shared/types'
 import { isTimerOverlayKind } from '@shared/buffTimers'
@@ -138,5 +139,6 @@ ReactDOM.createRoot(container).render(
     <Suspense fallback={null}>
       <Surface />
     </Suspense>
+    <ResizeEdges />
   </React.StrictMode>
 )
