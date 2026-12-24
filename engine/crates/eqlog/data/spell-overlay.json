@@ -973,6 +973,22 @@
     },
     {
       "spells": [
+        "Garrison's Superior Sundering"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s body is torn asunder by a blast of intense heat.",
+      "to": "Someone's body is torn asunder by a blast of intense heat."
+    },
+    {
+      "spells": [
+        "Blood of Hate"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Soandso's blood is seared with hatred.",
+      "to": "Someone's blood is seared with hatred."
+    },
+    {
+      "spells": [
         "Remove Curse"
       ],
       "field": "msgCastOnOther",

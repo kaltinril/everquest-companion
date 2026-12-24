@@ -95,6 +95,22 @@ export const CROPPED_SUBJECT_DRIFTS: readonly SubjectDrift[] = [
     evidence: '1 + 0 lines (2026-12-09), 4 s after an NPC`s Soul Orb cast and in the second of its damage on the same target, with no DB owner before.'
   },
   {
+    spells: ["Garrison's Superior Sundering"],
+    from: "'s body is torn asunder by a blast of intense heat.",
+    to: "Someone's body is torn asunder by a blast of intense heat.",
+    hits: 1,
+    attribution: 'cast',
+    evidence: '1 line in the owner`s log (2026-12-13), 7 s after an NPC`s Garrison`s Superior Sundering cast, with no DB owner before.'
+  },
+  {
+    spells: ['Blood of Hate'],
+    from: "Soandso's blood is seared with hatred.",
+    to: "Someone's blood is seared with hatred.",
+    hits: 1,
+    attribution: 'cast',
+    evidence: '1 line in the owner`s log (2026-12-13), 2 s after an NPC`s Blood of Hate cast and beside its damage on the same target, with no DB owner before.'
+  },
+  {
     spells: ['Remove Curse'],
     from: "Player's aura glows slightly.",
     to: "Someone's aura glows slightly.",

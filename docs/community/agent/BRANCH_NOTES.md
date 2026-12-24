@@ -9141,11 +9141,13 @@ what a later change must know. Each fix has a unit test that failed before it.
   14 as joins (a sibling already owns the sentence; the list admits those on `db`, and the client's
   table proves the name was cropped). SAVAGERY joined them on 2026-12-24 with no line in our logs: a
   player reported it missing on their pets (fork issue #50), and the client's table has the sentence
-  for that spell alone. 21 are left:
-  - 11 would mint a sentence no log has printed, which the evidence rule refuses whatever the client's
-    table says: Aria of Asceticism, Entrancing Lights, Ethereal Elixir, Garrison's Superior
-    Sundering, Gift of Aerr, Illusion: Scaled Wolf, Mark of Retribution, Moonfire, Mud, Night Fire,
-    Ward of Alendar.
+  for that spell alone. Garrison's Superior Sundering joined the same day, on a line logged since
+  (2026-12-13), with Blood of Hate, whose page got its sentence on 2026-12-14. 20 are left:
+  - 10 would mint a sentence no log has printed, which the evidence rule refuses whatever the client's
+    table says. For five the client's table has the sentence for that spell alone, so only the owner's
+    word or a player's report is missing: Aria of Asceticism, Ethereal Elixir, Mark of Retribution,
+    Moonfire, Ward of Alendar. The other five have more against them: Entrancing Lights and Illusion:
+    Scaled Wolf (two client sentences each), Gift of Aerr, Mud (an NPC's), Night Fire (level 65).
   - 6 rogue poisons and strikes, whose lines the poison reader takes first.
   - The 4 ranger arrows (Searing, Flaming, Burning, Scorching), about 33,800 lines. They are NOT
     instant: a hit plus a six-second burn (6 Sec in spells.json), so with the name restored the buff

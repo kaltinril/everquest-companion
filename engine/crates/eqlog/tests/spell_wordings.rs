@@ -97,6 +97,8 @@ const SUBJECTS: &[(&str, &str)] = &[
     ("Ward of Calrena", "Orrinth has been surrounded in a dull blue aura."),
     ("Funeral Pyre of Kelador", "Orrinth is enveloped in a funeral pyre."),
     ("Soul Orb", "Orrinth's soul shivers in pain."),
+    ("Garrison's Superior Sundering", "Orrinth's body is torn asunder by a blast of intense heat."),
+    ("Blood of Hate", "Orrinth's blood is seared with hatred."),
     ("Remove Curse", "Orrinth's aura glows slightly."),
     ("Remove Lesser Curse", "Orrinth's aura glows slightly."),
     ("Remove Minor Curse", "Orrinth's aura glows slightly."),
