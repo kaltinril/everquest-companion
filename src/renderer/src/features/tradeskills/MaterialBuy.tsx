@@ -34,7 +34,7 @@ const LINE_SX = { color: 'text.secondary', display: 'block' } as const
 /** The hover's card: the page's surface, wide enough for a merchant's line with its loc and way there. */
 const BUY_TIP_SLOT = { tooltip: { sx: { ...CARD_TIP_SX, maxWidth: 520, p: 1 } } } as const
 
-const BUY_HEAD_TIP = "Where to buy it: your log's last purchase, else the nearest merchant the item's wiki page lists, else the recipe guide's. Hover a cell for every merchant."
+const BUY_HEAD_TIP = "Your log's last purchase, else the nearest merchant on the wiki, else the recipe guide's; hover a cell for every merchant."
 
 /** How far a seller is from where the character stands ("2 zones", "port to X + 1 zone"), the way spelled out on hover. */
 function TripWords({ seller, travel }: { seller: PlacedSeller; travel: SellerTravelState | null }): JSX.Element | null {

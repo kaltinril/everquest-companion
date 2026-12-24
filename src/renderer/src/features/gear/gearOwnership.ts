@@ -376,7 +376,7 @@ export function ownedCellTitle(o: GearOwnership): string {
   }
   if (o.lootedNotInDump) {
     parts.push(
-      'The log says you looted this and your dump names no copy: sold, traded, consumed into an exaltation - or the dump was written before you looted it. The line above says when it was written and when this app read it.'
+      'Your log saw you loot it, but your export lists no copy: gone since, or looted after the export.'
     )
   } else if (o.looted && o.facts.length > 0) {
     parts.push('The log also saw you loot it.')
@@ -396,5 +396,5 @@ export function ownedCellTitle(o: GearOwnership): string {
 export function uncountedNote(uncounted: readonly UncountedKeyRing[]): string | null {
   if (uncounted.length === 0) return null
   const parts = uncounted.map((u) => `${String(u.rows)} on ${u.category}`)
-  return `Not counted: ${parts.join(', ')}. Those key rings are left out until a dump proves whether they hold copies or receipts - so an item only there reads as not owned here, which is not the same as you not having it.`
+  return `Not counted: ${parts.join(', ')}, which may not be real copies.`
 }

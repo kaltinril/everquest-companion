@@ -53,14 +53,14 @@ import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
 import { useStatedLevel } from '../leveling/useStatedLevel'
 
 const OBTAINABLE_TITLE =
-  "Only items with a source within reach: the Level box or your highest level so far, whichever is higher, plus the levels beside the box. A source is the dropping mob's level (low end of a range), else its zone's lowest, else the rewarding quest's minimum level, else the highest level of the items the quest asks for. Crafted items, items no source states a level for, and worn or owned items always count; at the level cap everything does."
-const MARGIN_TITLE = `Levels above your reach a source may sit and still count (0 to ${String(OBTAINABLE_MARGIN_MAX)}).`
+  'Only items whose source is within your level reach; crafted, owned and unknown-level items always count.'
+const MARGIN_TITLE = `Levels above it a source may still be (0 to ${String(OBTAINABLE_MARGIN_MAX)}).`
 const LIKE_FOR_LIKE = 'Every item, worn ones too, is scored at this tier, so the comparison is like for like.'
 const AMBI_TITLE = 'The Ambidexterity AA raises your dual wield chance by 32% (eqlwiki), so an off-hand weapon counts more.'
-const AMBI_FROM_AAS = 'Your Alt. Advancement ranks show Ambidexterity, so it counts. ' + AMBI_TITLE
+const AMBI_FROM_AAS = 'Always on, because your AA ranks show it: 32% more dual wield chance (eqlwiki), so an off-hand weapon counts more.'
 
 const BUFFS_TITLE =
-  "The buffs Spells > Spell sets suggests for these classes at the Level box's level (Buffs and Permanent), at the ranks your log has seen, fill your stat caps before gear does. Only the ones you can cast now count: in your spellbook (/outputfile spellbook, or seen in your log) and usable at your level at the rank you hold; hover the Race, AAs, buffs column for the ones left out and why. Gear past a cap counts a fifth after a reincarnation, nothing before one. Your race, classes and Innate Eminence always count."
+  'The buffs Spells > Spell sets suggests that you can cast now fill your stat caps before gear does.'
 
 /** "My buffs" (owner, 2026-12-12, "Count my buffs" until 2026-12-13's shorter top): on by default. A switch, like
  *  Ambidexterity: both say what the sheet is worked out from and leave no item out. */

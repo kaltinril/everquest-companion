@@ -283,8 +283,8 @@ async function stepACascadedQuestIsTrackedButNotCounted(page: Page): Promise<voi
   check('…with a count of zero on the chip', u.count === 0, `data-count=${String(u.count)}`)
   check('…labelled as what it is rather than as a turn-in', u.label.includes('Class unlock'), u.label)
   check(
-    '…and saying, on hover, that the class unlock was granted',
-    u.title.includes('NOT counted') && u.title.includes('Primary Class Unlock Token'),
+    '…and saying, on hover, that the class unlock marks it',
+    u.title.includes('NOT counted') && u.title.includes('a class unlock marks every reward of the class'),
     u.title
   )
   const un = await undo(page)

@@ -37,10 +37,7 @@ export const ABSENT = '-'
 /** The same sentence in whichever unit the lane counts (JOS-438) — `Procs per minute …` for the
  *  three proc origins, `Clicks per minute …` for a held clicky. ONE spelling, one place. */
 function activeTimeNote(unit: string): string {
-  return (
-    `${unit[0].toUpperCase()}${unit.slice(1)}s per minute of ACTIVE combat time - the meter’s own ` +
-    'definition: gaps between attributed hits capped at 3s each, incoming damage included.'
-  )
+  return `${unit[0].toUpperCase()}${unit.slice(1)}s per minute of active combat time, incoming damage included.`
 }
 
 /** ONE cell of a rate column: what to draw, whether it is an absence, and what the hover says. */
@@ -63,10 +60,10 @@ export interface RateCell {
  */
 export function sourceNote(rate: ProcRateView): string {
   if (rate.sourceName !== undefined) {
-    return ` Per minute of ${rate.sourceName}’s own observed window (${Math.round(rate.sourceSec ?? 0)}s), not of the whole selection - a proc cannot fire while its source is off.`
+    return ` Counted only while ${rate.sourceName} was up (${Math.round(rate.sourceSec ?? 0)}s), not over the whole selection.`
   }
   if (rate.sourceAmbiguous) {
-    return ' Assumes the source was active the whole fight: nothing in the log bounds when this proc’s source came or went, so the window is the whole selection and this rate is a LOWER bound.'
+    return ' A lower bound: the log does not say when its source was up.'
   }
   return ''
 }
@@ -89,10 +86,8 @@ export function ppmCell(rate: ProcRateView, activeSec: number, origin: ProcOrigi
       text: ABSENT,
       absent: true,
       hint:
-        `No per-minute rate: that needs at least ${MIN_ACTIVE_SEC}s of active combat time and ` +
-        `${rate.sourceName === undefined ? 'this selection' : `${rate.sourceName}’s window`} has ` +
-        `${sec}s. ${plural(rate.count, unit)} counted - the count is exact; only the division ` +
-        'is withheld.'
+        `${plural(rate.count, unit)} counted. A rate needs ${MIN_ACTIVE_SEC}s of active combat time; ` +
+        `${rate.sourceName === undefined ? 'this selection' : `${rate.sourceName}’s window`} has ${sec}s.`
     }
   }
   const wall = rate.ppmWall === undefined ? '' : ` (${fmt(rate.ppmWall)} of wall clock)`
@@ -221,12 +216,11 @@ export function procSummary(p: ProcsView): ProcSummary {
 /** What each origin MEANS, said once, so the drill's hover can never soften it into "it's a
  *  proc". The spell sentence is the only INFERENCE in the feature and says so (law 1). */
 const ORIGIN_NOTE: Record<ProcOrigin, string> = {
-  poison: 'A rogue poison Strike: it printed its landing emote and no cast line, which is the only way a Strike ever appears.',
-  spell: 'Detected as a proc by INFERENCE: this spell effect landed with no “You begin casting” line of yours behind it. The log never names what fired it, so this is a co-occurrence, not a source.',
-  slay: 'The Slay Undead melee proc, counted from the damage taxonomy - it rides an ordinary weapon swing and prints no spell line of its own.',
-  aa: 'An innate AA proc, counted from the “(Finishing Blow)” annotation the game prints on the swing it rode. Its damage stays in the melee lane, where it belongs - a weapon swing is a weapon swing - so the figure here is the damage of the swings that procced, not the damage the proc added. That estimate is the marginal below.',
-  click:
-    'NOT a proc - an item CLICK. It landed with no “You begin casting” line, exactly as a proc does, and your own inventory dump names an instant click effect of this spell that no weapon in the item database procs. The rate below is how often you pressed it, not how often it fired on its own.'
+  poison: 'A rogue poison Strike, counted from its landing emote.',
+  spell: 'Counted as a proc because it landed with no cast of yours before it; the log never names what fired it.',
+  slay: 'The Slay Undead melee proc, counted from the swings it rode.',
+  aa: 'An innate AA proc; its damage is that of the swings it rode, not what the proc added.',
+  click: 'An item click, not a proc: the rate is how often you pressed it.'
 }
 
 /** The WORD a lane's rate is measured in. A proc rate and a click rate are different claims, and
@@ -281,14 +275,14 @@ export function procAnnotationFor(
   const lane =
     t.lane === t.skill
       ? ''
-      : ` Counted in the “${t.lane}” lane: one emote names both Strikes, so the count is exact and the name is not.`
+      : ` Counted under “${t.lane}”: both Strikes print one emote, so only the name is in doubt.`
   // The basis names the denominator the engine ACTUALLY divided by — the source's own window
   // when it knows one, the selection otherwise. `ppm.hint` then says which it was and what it
   // assumed; the two sentences are written once, in ppmCell/sourceNote, and read here.
   const sec = Math.round(t.rate.sourceSec ?? t.activeSec)
   const basis = ppm.absent
     ? ''
-    : `${plural(t.rate.count, unit)} over ${sec}s of active combat in this selection. `
+    : `${plural(t.rate.count, unit)} over ${sec}s. `
   return {
     text: ppm.absent ? unit : `${unit} · ${ppm.text}`,
     hint: `${ORIGIN_NOTE[t.origin]}${lane} ${basis}${ppm.hint}`,

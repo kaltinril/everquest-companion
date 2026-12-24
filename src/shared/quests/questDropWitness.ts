@@ -53,7 +53,7 @@ export function questWitnessNote(r: Pick<QuestItemSourceRow, 'witness'>): string
 
 /** The tooltip under that note: what disagrees, so the wiki can be fixed. */
 export function questWitnessTitle(r: Pick<QuestItemSourceRow, 'witness'>): string | undefined {
-  if (r.witness === 'itemPage') return "The item's wiki page names this mob as a dropper, but the mob's own page does not list the item. Likely a wiki error; the confirmed droppers come first."
+  if (r.witness === 'itemPage') return "The item's wiki page names this mob, but the mob's page does not list the item: likely a wiki error."
   if (r.witness === 'mobPage') return "The mob's wiki page lists this item, but the item's page names other droppers and not this one."
   return undefined
 }

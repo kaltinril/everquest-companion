@@ -361,4 +361,4 @@ export function wornFocusLabel(pcts: readonly number[]): string | null {
 
 /** The longer sentence behind the marker, for its tooltip. Stated once, beside the words. */
 export const WORN_FOCUS_TITLE =
-  'Figures include the focus effects your gear is wearing, applied only where the spell is inside the focus effect level range and faded out above it. A focus rolls a fresh bonus on every cast, so the figure uses the middle of its band rather than its best case.'
+  'Includes your worn focus effects, faded above their level range, at the middle of their random bonus.'

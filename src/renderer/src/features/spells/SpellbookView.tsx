@@ -164,14 +164,14 @@ function SortCell({
 }
 
 const SOURCE_HEADER_TITLE =
-  "Where to get it: a vendor from the wiki's spell page or one your own log saw offer or sell the scroll (seen by you, at your price), Drop only when the wiki says it drops and no vendor is known, else Unknown. A merchant seen once, and no known vendor of the spell's classes, is marked: it may be a scroll a player sold to it."
+  'A vendor from the wiki or your own log, Drop only when no vendor is known, else Unknown.'
 
 const PAYOFF_HEADER_TITLE =
-  'What a mote tier buys: N numbers, T duration, M mana, C cast time, R resist. A dim letter is a gain this spell does not get.'
+  'What a mote tier buys: N numbers, T duration, M mana, C cast time, R resist; dim letters are not gained.'
 
 /** A header's alignment and hover, where it has one (the label is `SPELLBOOK_COLUMN_LABEL`). */
 const HEAD: Partial<Record<SpellbookShown, { align?: 'right'; title?: string }>> = {
-  line: { title: 'The spell line, which is the game\'s own stacking group: two spells on one line never both stand. Hover a row to see what it replaces.' },
+  line: { title: 'Two spells on one line never stack; hover a row to see what it replaces.' },
   figure: { align: 'right' },
   mana: { align: 'right' },
   cast: { align: 'right' },

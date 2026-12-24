@@ -479,8 +479,8 @@ export function membershipText(stats: RangeStats, zoneCaption: string | null | u
  * WHAT "ACTIVE TIME" MEANS, IN ONE SENTENCE, WHEREVER A RATE DIVIDES BY IT (JOS-249).
  *
  * A 0.22.0 user asked the question this string answers — "is that AFK removed, or any time not in
- * combat?" — and neither guess is right, so the sentence says what it IS and then names both
- * guesses to close them out. It is the reading of `progressionStats.rangeStats` exactly:
+ * combat?" — and neither guess is right. The sentence says what it IS; it named both guesses to
+ * close them out until 2026-12-24 (short hovers, owner). It is the reading of `progressionStats.rangeStats` exactly:
  *
  *   activeMs = durationMs - idleMs - offlineMs
  *
@@ -490,7 +490,7 @@ export function membershipText(stats: RangeStats, zoneCaption: string | null | u
  * log closed with a login line. MEASURED while writing this (synthetic snapshots through the real
  * `rangeStats`): a 6-minute hole costs the full 6 minutes, a 4m59s hole costs nothing, loot alone
  * keeps the clock running, and a 30-minute stretch of pure fighting with no kill, exp or loot line
- * scored 0 active — which is why the sentence refuses "out of combat" out loud. Damage is not a
+ * scored 0 active: the clock is not "out of combat" either. Damage is not a
  * column of `ProgressionSnap` at all, so combat can neither start nor stop this clock.
  *
  * ONE SPELLING, ON EVERY SURFACE THAT DIVIDES BY IT — the Leveling range panel, the AA pace,
@@ -499,8 +499,7 @@ export function membershipText(stats: RangeStats, zoneCaption: string | null | u
  * eventually say two things.
  */
 export const ACTIVE_TIME_TITLE =
-  `Active time = the span shown minus every gap over ${IDLE_GAP_MS / MS_PER_MIN} minutes with no experience, credited kill, ` +
-  'or loot line, and minus any stretch the log says you were logged out - not an AFK check, and not out-of-combat time.'
+  `Active time = all but logouts and gaps over ${IDLE_GAP_MS / MS_PER_MIN} minutes without XP, kills or loot.`
 
 /**
  * WHAT THE OTHER DENOMINATOR IS, in one clause, wherever it is shown.
@@ -508,16 +507,14 @@ export const ACTIVE_TIME_TITLE =
  * It was written for the loot ledger (JOS-261, `lootRateText.ts`) and MOVED HERE in JOS-288 — beside
  * its twin, and for the reason the twin's own doc gives: the two sentences define each other's
  * complement, three more surfaces now show them as a pair, and `lootRateText.ts` importing this file
- * while this file imported that one would be a cycle around one string. `lootRateText.ts` re-exports
- * it, so every existing importer is untouched and there is still exactly one spelling.
+ * while this file imported that one would be a cycle around one string.
  *
  * It is `RangeStats.levelsPerHourWall`'s denominator read out loud (`wallMs` = `durationMs -
  * offlineMs`), and the sentence says what stays IN as well as what comes out: the point of this half
  * of the pair is that the medding, the banking and the run back are counted, because you spent them.
  */
 export const ELAPSED_TIME_TITLE =
-  'Elapsed time = the whole stretch the slice covers, including the idle time inside it, minus only ' +
-  'any stretch the log says you were logged out - so medding, banking and travelling stay in this denominator.'
+  'Elapsed time = all but logouts, so medding, banking and travelling stay in.'
 
 /** The defining sentence for each basis. One lookup, so no surface can pair a word with the wrong
  *  definition (JOS-288). */
@@ -697,7 +694,7 @@ export function coinChipText(stats: RangeStats, basis: RateBasis = RATE_BASIS_DE
 export function coinTitle(stats: RangeStats, basis: RateBasis = RATE_BASIS_DEFAULT): string {
   const read = basisRead(basis, stats)
   return withBasis(
-    `Coin received: corpse coin, coin from items and merchants, and auto-sold loot. Rate per hour of ${read.word} time.`,
+    'Coin from corpses, items, merchants and auto-selling, per hour.',
     read
   )
 }

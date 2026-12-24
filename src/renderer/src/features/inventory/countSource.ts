@@ -206,7 +206,7 @@ export function turnedInHover(s: CountSource, count: number, exportLoaded = fals
   }
   if (s === 'both' && exportLoaded) {
     const lead = count > 1 ? `Turned in ${String(count)} times. Their items` : 'Turned in once. Its items'
-    return `${lead} come off your log count. The progress beside this is the higher of that and your export count, which a turn-in recorded by hand does not lower.`
+    return `${lead} come off your log count, not your export count; the higher of the two shows.`
   }
   return count > 1
     ? `Turned in ${String(count)} times. Each turn-in spends the items it required, so the progress beside this is what you hold toward doing it again.`

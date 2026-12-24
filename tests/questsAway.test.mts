@@ -73,10 +73,10 @@ test('Ancient Sword Blade, Block of Permafrost in Bank 4-6: not "3 of 3 in hand"
   assert.equal(own.status.text, 'In bank: take it out of the bank')
 })
 
-test('the hover says the counts are as of the export, since bags change between exports', () => {
+test('the hover says the counts are as of the export', () => {
   const a = questAwayOf('block of permafrost', 1, 1, PERMA_IN_BANK)
   assert.ok(a !== undefined)
-  assert.equal(questAwayWords(a, () => 'Dec 8, 20:12'), 'in bank: take it out of the bank (as of your inventory export, Dec 8, 20:12: bags change between exports)')
+  assert.equal(questAwayWords(a, () => 'Dec 8, 20:12'), 'in bank: take it out of the bank (as of your inventory export, Dec 8, 20:12)')
 })
 
 test('the overlay row and the Next tile say "get from bank first", ranked after the truly ready', () => {

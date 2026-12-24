@@ -64,11 +64,14 @@ says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
 10. **M. Long hovers.** The 31 longest written straight into the page (over 25 words) are one short sentence now (branch
     `short-hovers-1224`). The owner saw before and after pictures and the full list, 2026-12-24: "The shoerter hover text is
     good though". Left:
-    - 86 of the 735 written straight into the page are over 15 words, none over 25 (`tests/hoverLength.test.mts`).
-    - About 55 kept in a constant or built in code are over 25; they were not on that list and the guard cannot read them. The
-      longest: gear/bisText:68 (108 words), gear/BisView:63 (93) and 56 (80), gear/UpgradeSlider:76 (86), gear/BisTargets:45
-      (70), preferences/CombatSection:64 (67), spells/SpellbookView:167 (67), components/ExportsMenu:140 (66),
-      aa/AaUnspentLine:15 (62), buffs/DebuffAlertSetting:14 (60).
+    - 170 of the 865 the guard reads (in the page or in a constant) are over 15 words, 3 over 25 (`tests/hoverLength.test.mts`).
+    - Kept in a constant or built in code (branch `short-hovers-2-1224`; owner, 2026-12-24: "If it makes sense"). A script
+      that follows constants and functions found 182 places over 25 words. 90 have 25 words or fewer now, 17 are partly
+      shorter, 75 are kept: a number's breakdown, a list, a wiki's or an NPC's own words, an AA's description, a credit,
+      Wiki Gaps' "what to do". Two of the ones named here before are no hovers: gear/bisText:68 (a line in the stat chip's
+      menu) and preferences/CombatSection:64 (the caption under the setting).
+    - The guard reads constants too now, with three exempt (a dev-only panel, the class guides' credit, the route to +11).
+      It still cannot read words a function builds, or passed on through a prop.
 11. **S. Four `ZoneLink` components:** factions/FactionWorkPanel:119 (mouse only, no keyboard), maps/TravelRoutes:55,
     timers/timerLinks:23, tradeskills/tradeskillLinks:173. One in `lib/` would do.
 

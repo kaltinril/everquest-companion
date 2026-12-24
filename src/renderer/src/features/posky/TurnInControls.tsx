@@ -38,7 +38,7 @@ const EVIDENCE_HOVER: Record<DerivedEvidence, string> = {
   reward:
     'Turned in at least once: the reward for this quest is in your inventory export, and it cannot be obtained any other way.',
   'class-unlock':
-    'NOT counted as a turn-in. Your achievements export marks this quest’s reward as obtained, but it marks every reward of this class that way: the class unlock was granted (you confirmed the class, or spent a Primary Class Unlock Token) and the game completed its parts for you. Record a turn-in yourself if you did run it.'
+    'NOT counted as a turn-in: a class unlock marks every reward of the class as obtained. Record one yourself if you ran it.'
 }
 
 /**

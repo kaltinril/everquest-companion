@@ -128,7 +128,7 @@ test("THE WIKI'S RULE: with one tradeskill past 200, each other one at or under 
   assert.equal(levelBar(at201, 'Jewelcrafting').cappedBy, null)
   // Worded as the wiki's rule, not as a measurement.
   assert.equal(CAP_NOTE, 'caps at 200 without Crafting Mastery')
-  assert.match(capTip('Jewelcrafting'), /^The wiki's Tradeskills page says: .*Crafting Mastery AA\. Your Jewelcrafting is past 200\.$/)
+  assert.match(capTip('Jewelcrafting'), /^Your Jewelcrafting is past 200, .*Crafting Mastery AA \(wiki\)\.$/)
 })
 
 // ---- pick up where you left off -----------------------------------------------------------------

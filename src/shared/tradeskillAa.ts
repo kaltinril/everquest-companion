@@ -192,7 +192,7 @@ export const AA_NO_PURCHASE_TEXT = 'Your log shows no purchase.'
 
 /** Why "no purchase" is not "you do not have it". */
 export const AA_NO_PURCHASE_TIP =
-  'No purchase line for this AA is in your log. A log that began after the purchase does not show it, so this is not a statement that you lack it.'
+  'You may still have it: a log that began after the purchase does not show it.'
 
 /** The full sentence: what the log shows bought. '' while the purchases are not read yet. */
 export function aaBoughtText(aa: Pick<CraftAa, 'ranks'>, bought: AaBought | null | undefined): string {

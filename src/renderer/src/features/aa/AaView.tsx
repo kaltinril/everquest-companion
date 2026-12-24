@@ -118,7 +118,7 @@ function planningLine(s: AaBoardState): string {
   return `Planning ${s.classes.join('/')}: ${String(d.points)}${d.unknown ? '+' : ''} points to max what this combo adds (${String(d.adds)} AAs).`
 }
 
-const LEVEL_FILTER_TIP = 'Only AAs whose rank 1 asks for this level or lower, by the wiki. The wiki can be wrong: when the game says otherwise, fix the wiki.'
+const LEVEL_FILTER_TIP = 'Only AAs whose first rank needs this level or lower, by the wiki.'
 
 /** "Up to level [ ]": a level, or empty for no filter. */
 function LevelBox({ maxLevel, setMaxLevel }: { maxLevel: number | null; setMaxLevel: (n: number | null) => void }): JSX.Element {

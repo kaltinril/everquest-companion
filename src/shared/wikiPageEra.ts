@@ -107,7 +107,7 @@ function basisWhy(pick: PageEraPick): string {
   if (pick.basis === 'zone') return `it was seen in ${pick.zone ?? ''}, a ${label} zone`
   if (pick.basis === 'before') return `first seen ${minute(pick.seen ?? '')}, before the Kunark launch (${launchDay()}), so it was in the game before Kunark`
   if (pick.basis === 'after') {
-    return `no zone it was seen in states an era, and it was first seen ${minute(pick.seen ?? '')}, after the Kunark launch (${launchDay()}), never before it in the logs and inventory exports the app has read (a classic thing met for the first time after the launch looks the same)`
+    return `first seen ${minute(pick.seen ?? '')}, after the Kunark launch (${launchDay()}), in no zone that states an era`
   }
   return 'no zone or date says which era, so nothing to go on'
 }
@@ -117,7 +117,7 @@ export function eraPickWords(pick: PageEraPick, chosen?: PageEra): { caption: st
   if (chosen !== undefined) {
     return {
       caption: 'your pick',
-      tip: `Your pick: Copy and Publish write ${eraBanner(chosen)}. Without it the app writes ${writes(pick)}. Click ${ERA_LABEL[chosen]} again to drop your pick.`,
+      tip: `Your pick: Copy and Publish write ${eraBanner(chosen)}. Click ${ERA_LABEL[chosen]} again for the app's own pick, ${eraBanner(pick.era)}.`,
       warn: false
     }
   }

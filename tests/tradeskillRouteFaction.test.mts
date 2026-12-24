@@ -299,7 +299,7 @@ test('a row whose page hosts several turn-ins is marked, by what the data gives,
   assert.deepEqual(feast.turnIn.filedAs, ['Guard Feast'])
   assert.equal(
     feast.turnIn.shared,
-    'Shared page: the item\'s own page files this turn-in as "Guard Feast"; its title names several quests; it lists 6 faction changes. Some of the changes on this row may belong to another turn-in on it.'
+    'Shared page: the item\'s own page files this turn-in as "Guard Feast"; its title names several quests; it lists 6 faction changes. Some of these changes may belong to another turn-in.'
   )
   // The whole list is on the row all the same.
   assert.equal(feast.turnIn.changes.length, 6)

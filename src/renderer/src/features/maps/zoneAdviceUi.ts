@@ -16,7 +16,7 @@ export const GOALS: Readonly<Record<ZoneGoal, GoalSpec>> = {
   },
   motes: {
     label: 'Mote grade',
-    hint: 'Harder zones first: the grade floor rises with difficulty, and Superior-and-better come from harder content rather than luckier kills. Which zones offer which instance tier (D0 to D4) is stated in no data this app holds.'
+    hint: 'Harder zones first: mote grades rise with difficulty, not with luckier kills.'
   },
   wish: {
     label: 'Wish list',

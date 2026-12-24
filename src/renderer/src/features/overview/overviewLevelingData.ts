@@ -27,7 +27,7 @@
 // for either would be a fabricated measurement.
 //
 // VOCABULARY: "levels of progress", never "xp" (the log states a percentage of the CURRENT
-// level's bar and nothing else). Silence is "idle", never "AFK" — see `idleRuleCaption`.
+// level's bar and nothing else). Silence is "idle", never "AFK" — see `idleRuleCaption` (leveling/rangeStatsRows.ts).
 //
 // OFFLINE TIME IS NOT IDLE TIME, AND NEITHER IS ACTIVITY
 //
@@ -97,7 +97,7 @@
 
 import type { ProgressionSnap } from '@shared/types'
 import type { RangeStats, ZoneRangeRow } from '@shared/progressionStats'
-import { IDLE_GAP_MS, offlineMsIn, rangeStats } from '../../../../shared/progressionStats'
+import { offlineMsIn, rangeStats } from '../../../../shared/progressionStats'
 // THE PROJECTION ITSELF MOVED (JOS-195) — `shared/levelEta.ts`, because the XP overlay asks the
 // same question from a window that must not import this card's view model. The WORDING stayed
 // here: every sentence below is still this card's, and the four gates are still the one
@@ -120,7 +120,7 @@ import { currentLevelRead, type LevelStatement } from '../../../../shared/curren
 import { aaEta } from '../../../../shared/aaPace'
 import { median } from '../../../../shared/median'
 import { aaPaceLine } from '../leveling/aaPaceRows'
-import { NONE, activeIdleText, idleRuleCaption, offlineText } from '../leveling/rangeStatsRows'
+import { NONE, activeIdleText, offlineText } from '../leveling/rangeStatsRows'
 import { fmtDelta, fmtDuration } from '../leveling/levelChartGeometry'
 import { formatKillRate, formatLevelRate } from '../../lib/formatRate'
 import { formatTime } from '../../lib/formatDate'
@@ -384,9 +384,6 @@ export interface OverviewLevelingState {
   levelTitle: string
   /** '/who' or 'Nh ago' beside the number, '' when the bare number is the whole fact. */
   levelCue: string
-  /** The idle rule, literally — a tooltip/caption on the number it explains, never a caption
-   *  that describes the app's process (AGENTS.md: state, never process). */
-  idleCaption: string
   /** credited kills in window A — context for the rate, so '0 kills' can't read as a bug. */
   kills: number
   /**
@@ -421,7 +418,6 @@ function emptyState(): OverviewLevelingState {
     level: null,
     levelTitle: '',
     levelCue: '',
-    idleCaption: idleRuleCaption(IDLE_GAP_MS),
     kills: 0,
     // No window means no columns to draw: an empty spark, never twelve zero bars implying a
     // measured-quiet hour that was never measured.
@@ -473,7 +469,6 @@ export function overviewLeveling(
   // ONE read of "what level am I" for the whole card — the chip, the tile and the tile's hover
   // all take it, so the card cannot say two levels (JOS-192).
   const lv = levelFields(stated, snap)
-  const idleCaption = idleRuleCaption(a.idleThresholdMs)
   return {
     empty: false,
     rate: rateText,
@@ -491,7 +486,6 @@ export function overviewLeveling(
     verdict: verdict && VERDICT_TEXT[verdict],
     historyTitle: historyTitleText(spans, a.levelsPerHourWall),
     ...lv,
-    idleCaption,
     kills: a.kills,
     tiles: levelingTiles({ ...lv, hour: a, eta, rateText }),
     spark: levelingSpark(snap, hour)

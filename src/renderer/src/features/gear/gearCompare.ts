@@ -411,9 +411,9 @@ function choiceOf(row: GearRow, places: WornPlace[], twoHand: boolean, offHand?:
 
 // ---- the notes -----------------------------------------------------------------------------
 
-/** On screen under a two-hander's table; the full words are its hover title. */
+/** On screen under a two-hander's table; its hover says what the Worn column then holds. */
 export const TWO_HAND_NOTE = 'A two-hander takes both hands'
-export const TWO_HAND_TITLE = "A two-hander takes both hands: the Worn column adds up both hands' stats (haste the higher one); DMG, Delay and Ratio are the main hand's. Both hands adds the off hand's swings (its hover says how)."
+export const TWO_HAND_TITLE = "The Worn column adds up both hands' stats; DMG, Delay and Ratio are the main hand's."
 
 /** The slider line on screen: `Both at +3 (the slider) · 3/8 · +33.3%`; the tiers worn are in its hover (`plusNote`). */
 export function sliderText(state: ItemUpgradeState): string {

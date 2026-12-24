@@ -33,25 +33,16 @@
 import type { WindowLootRates } from '@shared/lootRates'
 import { formatDropRate } from '../../lib/formatRate'
 import { fmtDuration } from '../leveling/levelChartGeometry'
-// ONE SPELLING OF "ACTIVE TIME", ON EVERY SURFACE THAT DIVIDES BY IT (JOS-249) — imported, never
-// re-worded. `NONE` is the same em-dash for the same reason.
-import { ACTIVE_TIME_TITLE, ELAPSED_TIME_TITLE, NONE } from '../leveling/rangeStatsRows'
+// `NONE` is imported so "unknown" has one spelling.
+import { NONE } from '../leveling/rangeStatsRows'
 
 /**
- * WHAT THE WALL DENOMINATOR IS, in one clause, wherever it is shown.
- *
- * THE STRING MOVED, THE SPELLING DID NOT (JOS-288). It was defined here when this line was the only
- * surface showing both denominators; three more now do, and it lives beside `ACTIVE_TIME_TITLE` —
- * which this file already imports — so the pair cannot be separated and this file importing that one
- * while that one imported this one is not a cycle waiting to be discovered. Re-exported so every
- * existing importer of `ELAPSED_TIME_TITLE` is untouched.
+ * The hover sentence for the whole line: both denominators named, and what the numerator counts. The full
+ * definitions are `ACTIVE_TIME_TITLE` and `ELAPSED_TIME_TITLE` (rangeStatsRows.ts), on the pages that offer the
+ * choice; the two together were over 100 words here (owner, 2026-12-24: short hovers).
  */
-export { ELAPSED_TIME_TITLE }
-
-/** The hover sentence for the whole line: both denominators, and what the numerator counts. */
 export const LOOT_RATE_TITLE =
-  `Loot per hour over BOTH denominators, so neither reading can pass for the other. ${ACTIVE_TIME_TITLE} ` +
-  `${ELAPSED_TIME_TITLE} Drops count stack sizes, so one "2 Bone Chips" line is two drops.`
+  'Drops per hour of active time, then of elapsed time (idle counted); a stack of 2 counts as 2.'
 
 /**
  * One half of the pair: the rate, then the span it was measured over, then which hour that is.

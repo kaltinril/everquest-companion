@@ -9,7 +9,7 @@ import { aaPointsWarnOf } from '@shared/aaPointsWarn'
 import { Tooltip } from '../../lib/Tooltip'
 import { useAaCharacter, useAaPointsWarn, useAaUnspent } from './useAaUnspent'
 
-const OFF_HINT = "Not spending them? Switch this warning off on the Alt. Adv. tab's Points card."
+const OFF_HINT = "Switch this off on the Alt. Adv. tab's Points card."
 
 /** Below 45 nothing is read but the count. */
 export default function AaNavBadge(): JSX.Element | null {

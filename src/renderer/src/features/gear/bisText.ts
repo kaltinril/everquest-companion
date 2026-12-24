@@ -391,7 +391,7 @@ export function outsideText(attr: Attribute, o: OutsideStats): string {
 }
 
 /** THE AC ROW'S UNIT (owner, 2026-12-14): AC as an item or a spell states it, not the inventory window's. */
-export const ITEM_AC_NOTE = 'AC here is item AC, the "AC: N" an item and the "Increase AC by N" a buff state, not the AC your inventory window shows.'
+export const ITEM_AC_NOTE = 'AC here is the AC items and buffs state, not the AC your inventory window shows.'
 
 /** The stat a capped chip's surplus sits in: HP's is STA, Mana's the attribute that gives it. */
 function surplusLabel(chip: ScoredChip, rules: CapRules): string {

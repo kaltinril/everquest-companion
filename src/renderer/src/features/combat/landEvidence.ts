@@ -56,9 +56,7 @@ export function landEvidence(s: SkillView, a = ''): LandEvidence {
       text: `${a}${resists} resisted`,
       resistText: `${a}${resists} (no landing recorded - rate unknown)`,
       hint:
-        `${resists} resisted. No landing of this spell is recorded: it prints no damage line and no ` +
-        'landing message, so the log cannot say how many times it succeeded - and a resist RATE ' +
-        'needs that number. The count is exact; only the division is withheld.'
+        `${resists} resisted. The log shows no landing of this spell, so its resist rate is not known.`
     }
   }
   const pct = (resists / attempts) * 100
@@ -72,7 +70,7 @@ export function landEvidence(s: SkillView, a = ''): LandEvidence {
     hint:
       `${landed} landed of ${attempts} attempt${attempts === 1 ? '' : 's'}` +
       (lands > 0
-        ? ' - counted from this proc’s own landing emotes, which is the only line it prints when it works.'
+        ? ' - counted from the landing emotes this proc prints.'
         : '.')
   }
 }

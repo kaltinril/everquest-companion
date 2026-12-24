@@ -109,7 +109,7 @@ function meleeTips(t: OwnTally, u: OwnTally, tanking: boolean): FightTip[] {
       key: 'hit-low',
       tone: hit <= usualHit - FIX_MARGIN ? 'fix' : 'tip',
       text: `Hit ${pctText(hit)} · usual ${pctText(usualHit)}`,
-      detail: `Your hit rate is below your usual; plain misses were ${pctText(pct(t.miss, t.swings))} of swings. A higher-level mob is harder to hit; weapon Accuracy (2.5% a tier, per the wiki) raises it.`
+      detail: `Plain misses were ${pctText(pct(t.miss, t.swings))} of swings. Higher-level mobs are harder to hit; weapon Accuracy (2.5% a tier, per the wiki) helps.`
     })
   } else if (hit >= usualHit + MARGIN) {
     tips.push({ key: 'hit-high', tone: 'good', text: `Hit ${pctText(hit)} · usual ${pctText(usualHit)}`, detail: 'Your hit rate is above your usual.' })
@@ -121,7 +121,7 @@ function meleeTips(t: OwnTally, u: OwnTally, tanking: boolean): FightTip[] {
       key: 'front',
       tone: 'tip',
       text: `Blocked/parried ${pctText(f)} · usual ${pctText(usualF)} → attack from behind`,
-      detail: `${pctText(f)} of your swings were parried, riposted or blocked. If you are not the tank, attack from behind: mobs block, parry and riposte swings from the front.`
+      detail: `Mobs parry, riposte and block swings from the front: ${pctText(f)} of yours. Attack from behind unless you tank.`
     })
   }
   return tips

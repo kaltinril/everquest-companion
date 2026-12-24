@@ -101,7 +101,7 @@ test('the coin chip carries the rate on the basis in force, and drops it when th
   const brief = stats({ durationMs: IDLE_GAP_MS - 1, activeMs: IDLE_GAP_MS - 1 })
   assert.equal(coinChipText(brief, 'elapsed'), '1pp 3gp 6sp 3cp coin')
   assert.equal(coinChipText(stats({ coinCopper: 0 })), null)
-  assert.match(coinTitle(r, 'active'), /auto-sold loot.*per hour of active time/)
+  assert.match(coinTitle(r, 'active'), /auto-selling, per hour\. Active time = /)
 })
 
 test('deaths are always stated, and the hover names who killed you, most first', () => {

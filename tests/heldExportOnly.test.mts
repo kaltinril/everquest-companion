@@ -153,7 +153,7 @@ test('the prompt: none loaded, looted since, or nothing to warn about', () => {
   assert.equal(heldExportWords('fresh'), null)
   assert.deepEqual(heldExportSinceLine(['Minotaur Horn +1', 'Minotaur Horn'], '24 minutes ago'), {
     text: '2 items counted from your log since your export (Minotaur Horn +1 and Minotaur Horn) · /outputfile inventory to confirm',
-    hover: 'Your inventory export is from 24 minutes ago. Minotaur Horn +1 and Minotaur Horn arrived after it, so they are counted from your log until you type /outputfile inventory again, with your Bank, Dragon’s Hoard and Tradeskill Depot open.'
+    hover: 'Minotaur Horn +1 and Minotaur Horn arrived after your inventory export (24 minutes ago). Export again with your Bank, Dragon’s Hoard and Tradeskill Depot open.'
   })
   assert.equal(heldExportSinceLine(['Bat Wing'], '')?.text, '1 item counted from your log since your export (Bat Wing) · /outputfile inventory to confirm')
   assert.equal(heldExportSinceLine([], '3 hours ago'), null)

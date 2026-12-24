@@ -30,7 +30,7 @@ const BEST_TITLE = 'Scored by your tier list (Best in slot tab)'
 /** The headers that explain themselves on hover, beyond a shortened header's full name. Owned's is live (`ownedHint`). */
 const HEADER_HINT: Readonly<Partial<Record<string, string>>> = {
   wish: 'Add to or remove from the wish list',
-  source: 'How you get it: EPIC (an epic quest rewards it), DROP (a mob drops it), QUEST (a quest rewards it); blank when the wiki names no road',
+  source: 'How you get it: epic quest, drop, quest or crafted; blank when the wiki names none',
   zone: 'Where it drops',
   zoneLevel: "The first drop mob's stated level",
   mob: 'Who drops it',

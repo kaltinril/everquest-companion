@@ -137,8 +137,7 @@ const SOURCE_WORDS: Record<LevelSource, { from: string; said: string }> = {
  * the class you swapped in and prints NOTHING, so any statement old enough to have a swap behind
  * it is a level that WAS true. The escape is the one the player can act on.
  */
-const STALE_CAVEAT =
-  'A loadout swap since then would have printed nothing - type /who on yourself to restate it.'
+const STALE_CAVEAT = 'If you swapped loadouts since, type /who on yourself.'
 
 /**
  * The current level, worded. `fact` is `CharacterSnap.level` (the stated truth); `snap` supplies

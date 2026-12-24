@@ -185,13 +185,13 @@ export function confidenceText(confidence: number): string {
 export function uncertainText(interval: ComboInterval): string | null {
   const reasons: string[] = []
   if (interval.startAlso?.includes('overDetermined') === true) {
-    reasons.push('more classes showed up here than a loadout holds')
+    reasons.push('more classes showed up than a loadout holds')
   }
   if (interval.levelRegressed === true) {
-    reasons.push('your level went backwards inside this range, which only a swap does')
+    reasons.push('your level went backwards')
   }
   if (reasons.length === 0) return null
-  return `${reasons.join(', and ')} - so a swap probably happened in here that nothing dated. Treat these classes as a guess, and correct the range if you know better.`
+  return `These classes are a guess: ${reasons.join(' and ')}, so you probably swapped in here.`
 }
 
 /** `levels 10–24`, `level 50`, or null when no level was observed inside the interval. */

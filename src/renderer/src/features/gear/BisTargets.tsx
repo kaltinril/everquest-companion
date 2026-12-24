@@ -42,7 +42,7 @@ function totalsValue(r: TotalsRow, k: TotalsCol, laneRank: ReadonlyMap<string, n
 }
 
 const WITH_BUFFS_TITLE =
-  'The Best in slot gear plus the column beside it: the buffs Spells > Spell sets suggests that you can cast now (hover the column for what is counted and what is not), and on STR, DEX, AGI and CHA your race, classes and Innate Eminence. AC, HP, Mana and the rest leave out what you have with no gear on. Amber is past your cap: hover for how much counts.'
+  'The Best in slot column plus the one beside it; amber is past your cap, and its hover says how much counts.'
 
 export interface BisTargetsProps {
   rows: readonly TotalsRow[]

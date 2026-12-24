@@ -20,7 +20,7 @@ export const SUCCOR_TRICKS_KEY = 'eq.maps.travel.succorTricks'
 
 /** The switch's hover, on the Closest port row and the World map alike. */
 export const SUCCOR_TRICKS_HINT =
-  "Include succor tricks: a route may jump to a zone's succor point by a succor or evacuate spell your loadout on now can cast, or by Pick Difficulty, when that saves at least the seconds set beside it (30 by default). One a route at most; off leaves them out."
+  "A route may jump to a zone's succor point by your succor spell or Pick Difficulty when that saves the seconds beside it."
 
 // One listener set for the switch and the cutoff below: a save of either tells every subscriber of both.
 const listeners = new Set<() => void>()

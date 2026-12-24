@@ -33,7 +33,7 @@ import { useGuidePrefs } from '../leveling/guide/useGuidePrefs'
 import { useLogGuide } from '../leveling/guide/useLogGuide'
 
 const HOW =
-  "From your own log, the Leveling Guide's numbers and settings: levels per hour of active play at your level and 2 either side, solo (S) and group (G) apart, each beside your usual on the same side. A sample under 30 minutes or 30 kills is marked small and ranks last. Then the wiki's zones for the level you have not leveled in there. Hover a row for kills per hour and XP per kill."
+  'Zones by your own levels per hour near this level, then wiki zones for it you have not tried.'
 
 const tipLines = (lines: readonly string[]): JSX.Element => (
   <Box component="span" sx={{ display: 'block', whiteSpace: 'pre-line' }}>

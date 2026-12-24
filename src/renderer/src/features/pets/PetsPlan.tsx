@@ -42,7 +42,7 @@ function Big({ label, value, color, testid }: { label: string; value: string; co
 }
 
 /** Owner, 2026-12-06: the guide by default, so an updated guide is followed; the logs' measure on request. */
-const MEASURED_DW_TIP = "Off hand: the Pet Guide's Dual Wield % by default. Ticked, it uses how often pets really swung the off hand in logs instead. Pet facts shows both."
+const MEASURED_DW_TIP = "Counts the off hand by how often pets swung it in logs, not by the Pet Guide's Dual Wield %."
 
 const signed = (n: number): string => `${n >= 0 ? '+' : ''}${String(Math.round(n))}`
 /** Gains and losses in the good / bad colours (blue / orange with Colorblind-friendly colours on). */

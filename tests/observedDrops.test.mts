@@ -103,7 +103,7 @@ test("THE MOB PAGE'S FIGURE FROM THE PACK: THE PAGE'S ZONE PICKS THE ROWS, EVERY
   assert.equal(wikiPackDate(BUILT), 'Dec 21, 2026')
   assert.equal(
     wikiShareTooltip(p.shares.items[0], p.shares.zones),
-    '70% of 50 loot reports off this mob to the wiki (35 of this item) in Blackburrow, data pack of Dec 21, 2026; a share of reported loot, not a chance per kill'
+    '70% of 50 loot reports off this mob to the wiki (35 of this item) in Blackburrow, data pack of Dec 21, 2026; not a chance per kill'
   )
 })
 

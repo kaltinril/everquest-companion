@@ -19,7 +19,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { WindowLootRates } from '../src/shared/lootRates'
-import { ELAPSED_TIME_TITLE, LOOT_RATE_TITLE, lootRateText } from '../src/renderer/src/features/loot/lootRateText'
+import { LOOT_RATE_TITLE, lootRateText } from '../src/renderer/src/features/loot/lootRateText'
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -87,13 +87,12 @@ test('the numerator is grouped, like every other count on the ledger', () => {
 })
 
 /**
- * THE HOVER SENTENCE CARRIES BOTH DEFINITIONS AND THE APP'S ONE SPELLING OF "ACTIVE TIME"
- * (JOS-249). A surface that defined its own denominator in its own words is how two surfaces end
- * up meaning two things by one phrase.
+ * THE HOVER SENTENCE NAMES BOTH DENOMINATORS, says what sets them apart, and defines neither: the definitions
+ * have one spelling (JOS-249), on the pages where the player picks between them. It carried both in full, over
+ * 100 words, until 2026-12-24.
  */
-test('the hover sentence defines both denominators, in the app’s one spelling', () => {
-  assert.ok(LOOT_RATE_TITLE.includes('Active time = the span shown minus every gap over 5 minutes'))
-  assert.ok(LOOT_RATE_TITLE.includes(ELAPSED_TIME_TITLE))
-  assert.ok(ELAPSED_TIME_TITLE.includes('logged out'), 'the wall half says what it carves out')
-  assert.ok(LOOT_RATE_TITLE.includes('stack sizes'), 'and the numerator says what it counts')
+test('the hover sentence names both denominators and what a drop counts as', () => {
+  assert.match(LOOT_RATE_TITLE, /active time/)
+  assert.match(LOOT_RATE_TITLE, /elapsed time \(idle counted\)/)
+  assert.match(LOOT_RATE_TITLE, /a stack of 2 counts as 2/, 'and the numerator says what it counts')
 })

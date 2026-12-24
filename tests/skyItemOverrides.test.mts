@@ -562,8 +562,8 @@ test('passing the new inputs EMPTY is byte-identical to omitting them', () => {
 
 test('the By hand chip`s hover is true under every count source: it names the setting, not the witnesses', () => {
   const title = handCountChipTitle(5, 'a date')
-  assert.ok(title.startsWith('You stated 5 of these on a date. '), title)
-  assert.ok(title.endsWith(`Remove this to go back to the count your "${COUNT_SOURCE_LABEL}" setting gives.`), title)
+  assert.ok(title.startsWith('You set 5 on a date; '), title)
+  assert.ok(title.endsWith(`Remove it to use your "${COUNT_SOURCE_LABEL}" setting.`), title)
   // Before 2026-11-19 it ended "counting from the log and the export", untrue under Export only and Log only.
   assert.doesNotMatch(title, /the log and the export|from the log|from the export/)
   assert.ok(!title.includes(String.fromCharCode(0x2013)) && !title.includes(String.fromCharCode(0x2014)), 'a dash character')

@@ -246,7 +246,7 @@ test('untrained weapon skill: a warning for 2H Blunt 10 beside Hand to Hand 285,
   ])
   const gap = weaponSkillGap('2H Blunt', logged)
   assert.deepEqual(gap, { skill: '2H Blunt', value: 10, best: 285 })
-  assert.equal(weaponSkillText(gap!), 'Your 2H Blunt is 10 (your best weapon skill is 285): you would miss a lot until you train it. Not counted in the score.')
+  assert.equal(weaponSkillText(gap!), 'Your 2H Blunt is 10 (your best weapon skill is 285), so you would miss a lot; not counted in the score.')
   assert.equal(weaponSkillGap('Hand to Hand', logged), undefined)
   assert.equal(weaponSkillGap('1H Slashing', logged), undefined, '250 is over half of 285')
   assert.equal(weaponSkillGap('2H Slashing', logged), undefined, 'never stated: unknown, not untrained')

@@ -125,11 +125,11 @@ export function liftedNote(rank: number): string {
   return `can pass 200: Crafting Mastery rank ${String(rank)} in your log`
 }
 
-/** That note's hover: the wiki's two sentences, as its pages state them. */
+/** That note's hover: the wiki's Tradeskills page and its Crafting Mastery page, in one sentence. */
 export const LIFTED_TIP =
-  "The wiki's Tradeskills page says the other tradeskills cap at 200 once one passes it, until you buy the Crafting Mastery AA. Its AA page says each rank lets one more standard tradeskill go from 200 to 300."
+  'Once one tradeskill passes 200 the others cap there; each Crafting Mastery rank lets one more reach 300 (wiki).'
 
 /** The note's hover: the wiki's rule, and which of the player's tradeskills brought it on. */
 export function capTip(over: Tradeskill): string {
-  return `The wiki's Tradeskills page says: once one tradeskill passes 200, the others cap at 200 until you buy the Crafting Mastery AA. Your ${over} is past 200.`
+  return `Your ${over} is past 200, so the other tradeskills cap at 200 until you buy the Crafting Mastery AA (wiki).`
 }

@@ -5,7 +5,7 @@
 
 import type { JSX } from 'react'
 import { Chip, Stack } from '@mui/material'
-import { actionSentence, type OwnedNote } from '@shared/owned'
+import type { OwnedNote } from '@shared/owned'
 import { PLAYER_MARKET_MARK, playerMarketTitle, rowPlayerMarket } from '@shared/itemTrade'
 import type { GearRow } from '@shared/planner/gear'
 import { sourceUnknown, type SourceFields } from '@shared/planner/sourceText'
@@ -22,7 +22,7 @@ export interface CardTag {
 
 /** The owned tag: "owned", or its place's own words ("in collection") with the take-out sentence (shared/owned.ts). */
 export function ownedTag(note: OwnedNote | null, where?: string): CardTag {
-  return note === null ? { label: 'owned', color: 'success', ...(where ? { title: where } : {}) } : { label: note.source.toLowerCase(), color: 'success', title: `${actionSentence(note)}. ${note.why}` }
+  return note === null ? { label: 'owned', color: 'success', ...(where ? { title: where } : {}) } : { label: note.source.toLowerCase(), color: 'success', title: note.why }
 }
 
 /**

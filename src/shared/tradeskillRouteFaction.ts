@@ -315,7 +315,7 @@ function sharedText(quest: ItemFactionQuest, filed: readonly string[]): string {
   if (SEVERAL_TITLE.test(quest.page)) signs.push('its title names several quests')
   if (quest.factions.length > LONG_LIST) signs.push(`it lists ${String(quest.factions.length)} faction changes`)
   if (signs.length === 0) return ''
-  return `Shared page: ${signs.join('; ')}. Some of the changes on this row may belong to another turn-in on it.`
+  return `Shared page: ${signs.join('; ')}. Some of these changes may belong to another turn-in.`
 }
 
 /** The one page that ties the item to the quest, in words; '' when both pages do. */

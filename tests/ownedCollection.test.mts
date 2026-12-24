@@ -75,7 +75,7 @@ test('THE OWNER CASE: Pets "Best gear from your storage" offers a collected piec
   assert.ok(monsoon, 'offered')
   assert.equal(monsoon.where, IN_COLLECTION)
   assert.equal(monsoon.note?.action, TAKE_OUT_OF_COLLECTION)
-  assert.match(monsoon.note?.why ?? '', /achievement/)
+  assert.match(monsoon.note?.why ?? '', /^In your collection book, not your inventory export\. /)
   assert.equal(storageCandidates([{ name: 'Bloodstar Pendant +8', searchKey: '', location: 'General 12-Slot21', count: 1, lane: 'bags', line: 2 }], byKey)[0].note, undefined, 'an export copy carries no note')
   // A piece the pet wears is not in the export either: the pet's check wins over the book.
   const onPet = collectedNotOnPet(rows, { ts: 1, items: [{ slot: 'Primary', name: 'Monsoon, Sword of the Swiftwind +10' }] })

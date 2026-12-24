@@ -41,19 +41,22 @@ export interface OwnedNote {
   why: string
 }
 
+const IN_BOOK = 'In your collection book, not your inventory export'
+
 const COLLECTION_NOTE: OwnedNote = {
   source: IN_COLLECTION,
   action: TAKE_OUT_OF_COLLECTION,
-  why: `This piece is in your collection book (its page's achievement, or the log's Auto-collect loot line, says so), so you own it even though your inventory export does not list it. Pieces come out and go back in at will: ${TAKE_OUT_OF_COLLECTION} to use it on you or your pet.`
+  why: `${IN_BOOK}: ${TAKE_OUT_OF_COLLECTION} to use it.`
 }
 
 /** The words for a place (an `OwnershipPlace` or a carry lane); null for the export's own places, which say
  *  where they are already. Every screen that recommends an owned piece reads this, so they all say the same.
- *  `copy`, when given, is the piece's row: its +N and the older export that stated it go into the hover. */
+ *  `copy`, when given, is the piece's row: its +N and the older export that stated it take the hover's second half
+ *  (the pet plan, which writes the action beside the hover). */
 export function ownedNote(place: string, copy?: { tier?: number; tierSeenAt?: string; tierFromLog?: true }): OwnedNote | null {
   if (place !== 'collection' && place !== COLLECTION_LANE) return null
   if (copy === undefined) return COLLECTION_NOTE
-  return { ...COLLECTION_NOTE, why: `${COLLECTION_NOTE.why} ${tierSentence(copy)}` }
+  return { ...COLLECTION_NOTE, why: `${IN_BOOK}. ${tierSentence(copy)}` }
 }
 
 /** The hover line for a piece whose first copy is in the book (Collections tab): its +N and where it is from. */

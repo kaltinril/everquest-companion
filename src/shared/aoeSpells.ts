@@ -130,4 +130,4 @@ export function aoeAssumptionLabel(targetCounts: readonly number[]): string {
 
 /** The longer sentence behind the marker, for its tooltip. Stated once, beside the words. */
 export const AOE_ASSUMPTION_TITLE =
-  'Figures assume every target the spell can hit. Four, or eight for a point-blank spell, unless your game file states a cap for the spell. A rain is capped at four hits in total across its three waves, so a pack takes four and one mob takes three.'
+  'Assumes every target is hit: four, eight point-blank, or your game file\'s cap; a rain makes four hits in total.'

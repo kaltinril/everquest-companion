@@ -55,7 +55,7 @@ test('a hit rate 10 points under your usual is a red fix that quotes both number
   assert.equal(t.tone, 'fix')
   // One short line (owner, 2026-12-22: "it's very wordy"); the reason and what helps on its hover.
   assert.equal(t.text, 'Hit 58% · usual 75%')
-  assert.match(t.detail, /plain misses were 33% of swings/)
+  assert.match(t.detail, /^Plain misses were 33% of swings/)
   assert.match(t.detail, /Accuracy \(2\.5% a tier/)
 })
 
@@ -81,7 +81,7 @@ test('front-side avoidance over your usual says attack from behind, unless you w
   const t = r.tips.find((x) => x.key === 'front')
   assert.ok(t)
   assert.equal(t.text, 'Blocked/parried 21% · usual 2% → attack from behind')
-  assert.match(t.detail, /^21% of your swings were parried, riposted or blocked\. If you are not the tank/)
+  assert.match(t.detail, /swings from the front: 21% of yours\. Attack from behind unless you tank\.$/)
   assert.equal(report(parried, u, true).tips.find((x) => x.key === 'front'), undefined)
 })
 

@@ -231,7 +231,7 @@ test('each denominator button hovers the effect, then the very definition the ca
   assert.match(BASIS_BUTTON_TITLE.elapsed, /Elapsed time = /)
   assert.match(BASIS_BUTTON_TITLE.elapsed, /medding, banking and travelling stay/)
   assert.match(BASIS_BUTTON_TITLE.active, /Active time = /)
-  assert.match(BASIS_BUTTON_TITLE.active, /not an AFK check, and not out-of-combat time/)
+  assert.match(BASIS_BUTTON_TITLE.active, /without XP, kills or loot/)
 })
 
 /** A three-hour range with a two-hour logout in it divides by ONE hour — `wallMs`, not the clock. */
@@ -252,7 +252,7 @@ test('a range shorter than the idle threshold refuses its rate and says why', ()
   )
   assert.equal(heroes[0].value, NONE, 'three minutes is the clock since you arrived, not a rate')
   assert.equal(heroes[0].sub, 'over 3m elapsed - too short to state as a rate')
-  assert.match(heroes[0].title ?? '', /too little to state as a rate per hour/)
+  assert.match(heroes[0].title ?? '', /too short for an hourly rate/)
   // The counting cards are untouched — a short stretch does not un-happen.
   assert.equal(heroes[1].id, 'kills')
   assert.equal(heroes[1].title, undefined)

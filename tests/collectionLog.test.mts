@@ -77,14 +77,14 @@ test('a copy in the inventory export means it was taken back out: no collection 
   assert.equal(held.get(55498)?.[0].place, 'worn', 'the worn copy stays where the export put it')
 })
 
-test('through the owned seam: one "In collection" row per logged piece, with the hover naming the Auto-collect line', () => {
+test('through the owned seam: one "In collection" row per logged piece, with the hover naming the book and what to do', () => {
   const owned = withCollection(NO_OWNERSHIP, collectedItems(cat, new Map(), NOT_DONE, { logged: loggedCollected(LOGGED) }))
   const index = ownershipIndexFrom(owned.entries)
   const coif = index.get('coif of wrath') ?? []
   assert.deepEqual([coif[0]?.place, coif[0]?.location, coif[0]?.itemId], ['collection', 'Collection: Helms', 55498])
   const note = ownedNote(coif[0].place)
   assert.equal(note?.source, IN_COLLECTION)
-  assert.match(note?.why ?? '', /Auto-collect/)
+  assert.equal(note?.why, 'In your collection book, not your inventory export: take it out of the collection window to use it.')
 })
 
 test('the ledger joins across a log archive: a piece filed again keeps its latest filing', () => {
