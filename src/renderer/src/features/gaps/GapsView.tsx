@@ -9,7 +9,7 @@
 // visible rows on the clipboard as tab-separated text.
 
 import { type JSX, useCallback, useMemo, useState } from 'react'
-import { Box, Button, CircularProgress, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, CircularProgress, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { GAPS_MODULE_ID, GAP_DOMAINS, GAP_DOMAIN_HELP, GAP_DOMAIN_LABELS, GAP_SHOWN_NOUN, gapsAsText, hiddenBy, visibleGaps, type GapDomain, type GapRow, type GapsSnap } from '@shared/gaps'
 import { tabLineText } from '@shared/logReadWords'
@@ -157,29 +157,17 @@ function DomainToggle({
   heldOnly: HeldFilter | null
 }): JSX.Element {
   return (
-    <ToggleButtonGroup
-      exclusive
-      size="small"
+    <ViewToggle
+      label="What is missing"
       value={domain}
-      onChange={(_e, next: GapDomain | null) => {
-        if (next !== null) onPick(next)
-      }}
-      data-testid="gaps-domain"
-      sx={{ flexWrap: 'wrap', maxWidth: '100%' }}
-    >
-      {GAP_DOMAINS.map((d) => (
-        <ToggleButton key={d} value={d} sx={{ textTransform: 'none', px: 1.5 }}>
-          <Stack sx={{ alignItems: 'flex-start' }}>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {GAP_DOMAIN_LABELS[d]}
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {d === 'item' && heldOnly !== null ? heldCaption(snap.rows, zone, hidden, heldOnly) : jobCaption(snap, d, { zone, hidden }, CHIP_CONTEXT)}
-            </Typography>
-          </Stack>
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
+      options={GAP_DOMAINS.map((d) => ({
+        value: d,
+        label: GAP_DOMAIN_LABELS[d],
+        note: d === 'item' && heldOnly !== null ? heldCaption(snap.rows, zone, hidden, heldOnly) : jobCaption(snap, d, { zone, hidden }, CHIP_CONTEXT)
+      }))}
+      onChange={onPick}
+      testId="gaps-domain"
+    />
   )
 }
 

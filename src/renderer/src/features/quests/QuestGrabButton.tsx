@@ -4,9 +4,10 @@
 // the Quest overlay shows the same list with the same ticks (overlay/questOverlayGrab.tsx).
 
 import { Fragment, type JSX, useState } from 'react'
-import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material'
 import { QUEST_GRAB_NOTE, questGrabFor, questGrabLeft, questGrabMixed, questGrabReady, questGrabText, questGrabTicked, type QuestGrab, type QuestGrabPlace, type QuestGrabRow, type QuestGrabTicks } from '@shared/quests/questGrabList'
 import OutputKindLine from '../../components/OutputKindLine'
+import { TOGGLE_SX, ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 import { CopyButton } from '../combat/CopyButton'
 import { useOwnedProgress } from '../posky/ownedProgress'
 import type { QuestTabData } from './questData'
@@ -23,7 +24,10 @@ export interface QuestGrabView {
 }
 
 const dim = { color: 'text.secondary', fontSize: 12 } as const
-const CHOICE_SX = { py: 0.25, px: 1.25, fontSize: 13, textTransform: 'none', lineHeight: 1.5 } as const
+const CHOICES: readonly ViewChoiceOption<'all' | 'ready'>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'ready', label: 'Ready now', title: 'Only what makes a step ready once you have it', testId: 'quest-grab-ready-now' }
+]
 
 const refresh = (): void => {
   void window.eq.reloadInventory().catch(() => undefined)
@@ -90,12 +94,7 @@ function PlaceHead({ p }: { p: QuestGrabPlace }): JSX.Element {
 
 /** [All | Ready now], only where it would leave something out and something in. */
 function ReadyChoice({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }): JSX.Element {
-  return (
-    <ToggleButtonGroup exclusive size="small" value={on ? 'ready' : 'all'} onChange={(_e, v: 'ready' | 'all' | null) => v !== null && onChange(v === 'ready')} aria-label="Which items" data-testid="quest-grab-choice">
-      <ToggleButton value="all" sx={CHOICE_SX}>All</ToggleButton>
-      <ToggleButton value="ready" title="Only what makes a step ready once you have it" data-testid="quest-grab-ready-now" sx={CHOICE_SX}>Ready now</ToggleButton>
-    </ToggleButtonGroup>
-  )
+  return <ViewToggle label="Which items" value={on ? 'ready' : 'all'} options={CHOICES} onChange={(v) => onChange(v === 'ready')} testId="quest-grab-choice" />
 }
 
 function GrabDialog({ view, data, ticks, onClose }: Omit<RowsProps, 'onItem'> & { onClose: () => void }): JSX.Element {
@@ -156,7 +155,7 @@ export function QuestGrabButton({ view, data }: { view: QuestGrabView; data: Que
   const left = questGrabLeft(view.list, ticks)
   return (
     <>
-      <Button size="small" variant="outlined" color="inherit" onClick={() => setOpen(true)} title="What these steps need that you own but do not have on you, and where it is" data-testid="quest-grab" data-left={left} sx={{ ...CHOICE_SX, borderColor: 'divider' }}>
+      <Button size="small" variant="outlined" color="inherit" onClick={() => setOpen(true)} title="What these steps need that you own but do not have on you, and where it is" data-testid="quest-grab" data-left={left} sx={{ ...TOGGLE_SX, borderColor: 'divider' }}>
         {`Grab from bank (${String(left)})`}
       </Button>
       {open && <GrabDialog view={view} data={data} ticks={ticks} onClose={() => setOpen(false)} />}

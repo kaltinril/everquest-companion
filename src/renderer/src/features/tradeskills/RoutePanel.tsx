@@ -17,7 +17,7 @@
 
 import type { EraAsk } from '@shared/eraView'
 import { type JSX, useMemo } from 'react'
-import { Box, Chip, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import { useHideTrivial } from './tradeskillMemory'
 import { HELD_ONLY_LABEL, HELD_ONLY_TIP, heldKnown, heldOnlyBlockedText } from '@shared/tradeskillHeld'
 import { haveLookup } from '@shared/tradeskillMaterials'
@@ -49,6 +49,7 @@ import { useGoal, useHeldOnly } from './routeMemory'
 import { ShoppingPanel } from './ShoppingPanel'
 import { ItemLabel, recipeAskOf } from './tradeskillLinks'
 import { FilterChip } from '../../components/FilterChip'
+import { ViewToggle } from '../../components/ViewToggle'
 
 const CHIP_SX = { height: 18, fontSize: 10 } as const
 
@@ -75,25 +76,10 @@ const PANES_SX = {
 
 const PANE_SX = { p: 1.5, minHeight: 0, overflow: { xs: 'visible', lg: 'auto' }, overscrollBehavior: 'contain' } as const
 
+const GOAL_OPTIONS = ROUTE_GOALS.map((id) => ({ value: id, label: GOAL_LABELS[id], testId: `tradeskill-goal-${id}` }))
+
 function GoalSwitch({ goal, onGoal }: { goal: RouteGoal; onGoal: (goal: RouteGoal) => void }): JSX.Element {
-  return (
-    <ToggleButtonGroup
-      size="small"
-      exclusive
-      value={goal}
-      onChange={(_e, next: RouteGoal | null) => {
-        if (next !== null) onGoal(next)
-      }}
-      aria-label="Goal"
-      data-testid="tradeskill-goals"
-    >
-      {ROUTE_GOALS.map((id) => (
-        <ToggleButton key={id} value={id} data-testid={`tradeskill-goal-${id}`}>
-          {GOAL_LABELS[id]}
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
-  )
+  return <ViewToggle label="Goal" value={goal} options={GOAL_OPTIONS} onChange={onGoal} testId="tradeskill-goals" />
 }
 
 interface HeldSwitchProps {

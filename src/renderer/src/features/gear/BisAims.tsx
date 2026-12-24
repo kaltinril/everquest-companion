@@ -4,7 +4,8 @@
 // short. The targets are `BisPrefs.aims`, never the board's caps, so "Best by tier" comes back untouched.
 
 import type { JSX, ReactNode } from 'react'
-import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, Stack, Typography } from '@mui/material'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 import { AIM_PRESETS, presetAims, statCapFor, type BisMode, type BisPrefs } from './bisPrefs'
 import type { TotalsRow } from './bisText'
 
@@ -15,17 +16,15 @@ export interface AimProps {
   statCap: number
 }
 
-/** Best by tier / Hit my targets. Clicking the pressed one keeps it (MUI's null). */
+const MODE_OPTIONS: readonly ViewChoiceOption<BisMode>[] = [
+  { value: 'tier', label: 'Best by tier', testId: 'bis-mode-tier', title: 'The best item in every slot by your tier board' },
+  { value: 'aims', label: 'Hit my targets', testId: 'bis-mode-aims', title: 'The gear that comes closest to numbers you set: so much of each stat, resists, AC and HP. Your tier board decides what gives way.' }
+]
+
+/** Best by tier / Hit my targets. */
 export function ModeToggle({ prefs, setPrefs }: Omit<AimProps, 'statCap'>): JSX.Element {
   return (
-    <ToggleButtonGroup exclusive size="small" value={prefs.mode} aria-label="What the sheet looks for" data-testid="bis-mode" onChange={(_e, v: BisMode | null) => v !== null && setPrefs({ ...prefs, mode: v })}>
-      <ToggleButton value="tier" data-testid="bis-mode-tier" title="The best item in every slot by your tier board">
-        Best by tier
-      </ToggleButton>
-      <ToggleButton value="aims" data-testid="bis-mode-aims" title="The gear that comes closest to numbers you set: so much of each stat, resists, AC and HP. Your tier board decides what gives way.">
-        Hit my targets
-      </ToggleButton>
-    </ToggleButtonGroup>
+    <ViewToggle label="What the sheet looks for" value={prefs.mode} options={MODE_OPTIONS} onChange={(mode) => setPrefs({ ...prefs, mode })} testId="bis-mode" />
   )
 }
 

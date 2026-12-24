@@ -15,10 +15,9 @@ import {
   TableRow,
   TableSortLabel,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography
 } from '@mui/material'
+import { ViewToggle } from '../../components/ViewToggle'
 import type { ProgressionSnap } from '@shared/types'
 import {
   DEFAULT_HISTORY_SORT,
@@ -31,7 +30,6 @@ import {
   PEAK_WINDOW_MS,
   rankHistory,
   zoneHistory,
-  type HistoryGoal,
   type HistorySort,
   type ZoneHistoryRow
 } from '@shared/zoneHistory'
@@ -48,7 +46,7 @@ function sanitizeHistorySort(raw: unknown): ColumnSort<HistorySort> {
 }
 
 /** The goal switch: Leveling, AA, Coin, Motes, Fragments (beside Motes, owner 2026-11-29), Kills. */
-const GOALS = HISTORY_GOAL_CHOICES
+const GOALS = HISTORY_GOAL_CHOICES.map((g) => ({ value: g.goal, label: g.label, testId: `zone-history-goal-${g.goal}` }))
 
 const fixed = (n: number | null, digits: number): string => (n === null ? '-' : n.toFixed(digits))
 
@@ -201,35 +199,25 @@ export default function MapZoneHistory({ onPick }: { onPick?: (zone: string) => 
           sx={{ width: 80 }}
           slotProps={{ htmlInput: { 'data-testid': 'zone-history-level', inputMode: 'numeric' } }}
         />
-        <ToggleButtonGroup
-          size="small"
-          exclusive
+        <ViewToggle
+          label="Rank by"
           value={sort}
-          onChange={(_e, next: HistoryGoal | null) => {
-            if (next !== null) setSorted({ key: next, dir: historySortNatural(next) })
+          options={GOALS}
+          onChange={(goal) => {
+            setSorted({ key: goal, dir: historySortNatural(goal) })
           }}
-        >
-          {GOALS.map((g) => (
-            <ToggleButton key={g.goal} value={g.goal} sx={{ py: 0.25 }} data-testid={`zone-history-goal-${g.goal}`}>
-              {g.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <ToggleButtonGroup
-          size="small"
-          exclusive
+        />
+        <ViewToggle
+          label="Average or best"
           value={best ? 'best' : 'average'}
-          onChange={(_e, next: string | null) => {
-            if (next !== null) setBest(next === 'best')
+          options={[
+            { value: 'average', label: 'Average' },
+            { value: 'best', label: `Best ${String(PEAK_MIN)} min`, testId: 'zone-history-best' }
+          ]}
+          onChange={(next) => {
+            setBest(next === 'best')
           }}
-        >
-          <ToggleButton value="average" sx={{ py: 0.25 }}>
-            Average
-          </ToggleButton>
-          <ToggleButton value="best" sx={{ py: 0.25 }} data-testid="zone-history-best">
-            Best {PEAK_MIN} min
-          </ToggleButton>
-        </ToggleButtonGroup>
+        />
         <TextField
           size="small"
           placeholder="Search zones"

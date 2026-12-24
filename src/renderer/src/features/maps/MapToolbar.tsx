@@ -59,6 +59,7 @@ import {
   ToggleButton,
   ToggleButtonGroup
 } from '@mui/material'
+import { TOGGLE_SX } from '../../components/ViewToggle'
 import ZoomInIcon from '@mui/icons-material/ZoomIn'
 import ZoomOutIcon from '@mui/icons-material/ZoomOut'
 import CenterFocusStrongIcon from '@mui/icons-material/CenterFocusStrong'
@@ -363,6 +364,7 @@ function DrawnControls(props: MapToolbarProps): JSX.Element {
         </span>
       </Box>
 
+      {/* Several at once, so not a ViewToggle; it wears the same look. */}
       <ToggleButtonGroup
         size="small"
         value={on}
@@ -372,7 +374,7 @@ function DrawnControls(props: MapToolbarProps): JSX.Element {
         }}
       >
         {TOGGLEABLE.map((t) => (
-          <ToggleButton key={t.layer} value={String(t.layer)} data-testid={`maps-layer-${String(t.layer)}`}>
+          <ToggleButton key={t.layer} value={String(t.layer)} data-testid={`maps-layer-${String(t.layer)}`} sx={TOGGLE_SX}>
             {t.label}
           </ToggleButton>
         ))}

@@ -23,8 +23,6 @@ import {
   MenuItem,
   Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography
 } from '@mui/material'
 import RefreshIcon from '@mui/icons-material/Refresh'
@@ -54,7 +52,7 @@ import type { EraView } from '@shared/eraView'
 import { useEraView } from '../../lib/useEraFilter'
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { FilterChip, FilterChips } from '../../components/FilterChip'
-import { ViewToggle } from '../../components/ViewToggle'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 
 // The grouped table's order survives restarts, the way the Quests tab's does (useQuestList's
@@ -102,6 +100,11 @@ const ROWS_OPTIONS = [
   { value: 'item', label: 'By item', title: 'One row per item, with how often you looted it', testId: 'loot-group-item' },
   { value: 'each', label: 'Every loot', title: 'Every loot line as it happened, newest first', testId: 'loot-group-each' }
 ] as const
+
+const SOURCE_OPTIONS: readonly ViewChoiceOption<LootSource>[] = [
+  { value: 'app', label: 'App', testId: 'loot-source-app' },
+  { value: 'engine', label: 'Engine', testId: 'loot-source-engine' }
+]
 
 // "Hide tradeskill items". The key is the old strip switch's ("show tradeskill", which hid them in Notable pickups
 // alone), so a choice somebody made there carries over: '1' shows them, '0' hides them, now on the whole tab with the
@@ -169,9 +172,6 @@ export type LootSource = 'app' | 'engine'
  * the `EngineClientContext` holds a live client, which can only be true under `EQC_ENGINE=1` with a
  * built binary and a healthy launch. A control offering a source that is not there would be the
  * worst of both: invisible in every build that matters and a lie in the one that does not.
- *
- * `exclusive` with a null-guarded handler, the MUI idiom: clicking the pressed button yields null,
- * and a ledger with no source at all is not a state this view has.
  */
 export function LootSourceToggle({
   source,
@@ -188,22 +188,7 @@ export function LootSourceToggle({
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         Data source (dev)
       </Typography>
-      <ToggleButtonGroup
-        exclusive
-        size="small"
-        value={source}
-        onChange={(_e, v: LootSource | null) => {
-          if (v !== null) setSource(v)
-        }}
-        data-testid="loot-source"
-      >
-        <ToggleButton value="app" data-testid="loot-source-app">
-          App
-        </ToggleButton>
-        <ToggleButton value="engine" data-testid="loot-source-engine">
-          Engine
-        </ToggleButton>
-      </ToggleButtonGroup>
+      <ViewToggle label="Data source" value={source} options={SOURCE_OPTIONS} onChange={setSource} testId="loot-source" />
     </Stack>
   )
 }

@@ -1,6 +1,6 @@
 # Where the app breaks the style guide (2026-12-24)
 
-Status: a list; only item 5's amber buttons and item 10's longest hovers are fixed. Read on `main_community` at `e208dbedb`
+Status: a list; item 1, item 5's amber buttons and item 10's longest hovers are fixed. Read on `main_community` at `e208dbedb`
 with a script over the TypeScript source, plus a look at the lines named. Not checked in the running app, except where an item
 says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
 
@@ -11,16 +11,11 @@ says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
 
 ## Controls
 
-1. **L. Joined toggles drawn by hand instead of `ViewToggle`:** 41 in 32 files (44 with the time strip, which is right as it
-   is). Same MUI control, but text case, size and padding drift. aa/AaSummary:95, aa/AaView:161, achievements/AchievementList:67,
-   bosses/BossView:202, 218, 265, chat/ChatPeople:206, 221, chat/ChatSourcePicker:33, chat/ChatView:113,
-   collections/CollectionsView:100, factions/FactionRaisePanel:76, gaps/GapEraPick:30, gaps/GapsView:160, gear/BisAims:21,
-   gear/TierBoard:219, leveling/guide/GuideControls:42, 121, 137, leveling/guide/GuideJourneyControls:39,
-   leveling/guide/LevelingGuide:247, loot/LootChrome:191, maps/MapLootHere:206, maps/MapToolbar:366, maps/MapZoneHistory:204,
-   218, maps/world/WorldControls:70, 103, maps/zonePlace:109, overview/OverviewEditBar:110, planner/EffectFilterBar:261,
-   preferences/CombatSection:109, 146, preferences/MeterScopeSetting:36, quests/QuestGrabButton:94, quests/QuestStepsParts:114,
-   126, slayer/ZoneList:235, timers/TimersView:348, tradeskills/RoutePanel:80, components/ChipTermSearch:65.
-2. **S. Combat's pill track used outside Combat:** gear/VoidMotePanel:250.
+1. **Done: joined toggles drawn by hand instead of `ViewToggle`.** The owner's word (2026-12-24): "All buttons should look like
+   that yeah". Branch `toggles-all-1224`: the 40 that pick one are `ViewToggle`; the map layers (several at once) and two lone
+   toggle buttons wear its look (`TOGGLE_SX`). There is one look now, no small and tall. Guard: `tests/viewToggle.test.mts`.
+2. **S. Combat's pill track used outside Combat:** gear/VoidMotePanel:250. The one joined toggle outside Combat and the time strip
+   with a look of its own; item 1 left it, as it is Combat's track.
 3. **M. Search boxes drawn by hand instead of `SearchField`,** nearly all with no X to empty them (aa/AaView:187 and
    maps/world/WorldFilters:177 draw their own X): achievements/AchievementList:37, alerts/SoundPacksDialog:390,
    alerts/SuggestAlertsDialog:109, bosses/BossView:279, buffs/BuffStats:351, character/CarryAll:136,
@@ -129,8 +124,8 @@ window all other text follows, small print, charts and the zone maps too: the si
 ## Rules most worth a guard test
 
 1. No import of MUI's `Tooltip` outside `lib/Tooltip.tsx` (item 9).
-2. No `ToggleButtonGroup` outside `ViewToggle`, the Combat track and the time strip, with the list above as an allowlist that
-   only shrinks (item 1).
+2. Built: no `ToggleButtonGroup` outside `ViewToggle`, the Combat track, the time strip and the map layers, each with its reason
+   (`tests/viewToggle.test.mts`).
 3. Every icon-only button has a name (item 12).
 4. A hover written in the page has at most 15 words, with an allowlist that only shrinks (item 10). Built for 25 words:
    `tests/hoverLength.test.mts`.
@@ -138,9 +133,4 @@ window all other text follows, small print, charts and the zone maps too: the si
 
 ## Questions for the owner
 
-1, 2 and 4 were answered on 2026-12-24 (items 5, 7 and 10).
-
-3. Item 1, the 41 old toggles: one pass, noted in What's new, or each one when its screen is worked on? Recommended: one pass, with
-   `ViewToggle small`. It changes the look of 27 groups on 12 tabs (12 more already look the same, 2 are on no screen), so it
-   needs a yes. The owner saw the full-size one beside the old ones (2026-12-24): "Those things are too tall now"; the small
-   size was built for that and is on the Buffs options only.
+None open. 1 to 4 were answered on 2026-12-24 (items 5, 7, 1 and 10).

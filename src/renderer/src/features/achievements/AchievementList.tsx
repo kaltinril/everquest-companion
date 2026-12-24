@@ -16,8 +16,6 @@ import {
   Box,
   Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography
 } from '@mui/material'
 import AchievementRow, { ROW_HEIGHT } from './AchievementRow'
@@ -27,9 +25,15 @@ import { useListWindow, type ListWindow } from './listWindow'
 import { ClearFilters } from '../../lib/ClearFilters'
 import type { ListBundle, RowContext } from './useAchievementsController'
 import { FilterChip } from '../../components/FilterChip'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 
 /** A heading row's height: the overline at line height 2, and its rule. */
 const HEADING_HEIGHT = 25
+
+const SORT_OPTIONS: readonly ViewChoiceOption<SortOrder>[] = [
+  { value: 'game', label: 'Game order' },
+  { value: 'closest', label: 'Closest first', testId: 'achievements-sort-closest' }
+]
 
 function Controls(props: ListBundle): JSX.Element {
   return (
@@ -64,21 +68,7 @@ function Controls(props: ListBundle): JSX.Element {
         />
         {props.ctx.pickable && <FilterChip label="Checked" count={props.picked} on={props.pickedOnly} onChange={props.onPickedOnly} testId="achievements-show-checked" />}
       </Stack>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        value={props.sort}
-        onChange={(_e, next: SortOrder | null) => {
-          if (next !== null) props.onSort(next)
-        }}
-      >
-        <ToggleButton value="game" sx={{ py: 0.25 }}>
-          Game order
-        </ToggleButton>
-        <ToggleButton value="closest" data-testid="achievements-sort-closest" sx={{ py: 0.25 }}>
-          Closest first
-        </ToggleButton>
-      </ToggleButtonGroup>
+      <ViewToggle label="Order" value={props.sort} options={SORT_OPTIONS} onChange={props.onSort} />
     </Stack>
   )
 }

@@ -25,33 +25,18 @@
 // are: that file sits at the 400-code-line factoring ceiling, and the answer there is to split.
 
 import { type JSX } from 'react'
-import { Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
+import { ViewToggle } from '../../components/ViewToggle'
 import { useMeterScope } from '../combat/useCombatPrefs'
-import { METER_SCOPES, SCOPE_HINT, SCOPE_LABEL, type MeterScope } from '@shared/roster'
+import { METER_SCOPES, SCOPE_HINT, SCOPE_LABEL } from '@shared/roster'
+
+const SCOPE_OPTIONS = METER_SCOPES.map((s) => ({ value: s, label: SCOPE_LABEL[s], testId: `pref-meter-scope-${s}` }))
 
 export function MeterScopeSetting(): JSX.Element {
   const [scope, setScope] = useMeterScope()
   return (
     <Stack spacing={1}>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        value={scope}
-        data-testid="pref-meter-scope"
-        // A group with `exclusive` hands back `null` when the pressed button is the selected one.
-        // Scope has no "off" — every meter is showing SOMEBODY — so a null is a no-op rather than
-        // a fourth state, and the setting can never be left without an answer.
-        onChange={(_e, v: MeterScope | null) => {
-          if (v !== null) setScope(v)
-        }}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        {METER_SCOPES.map((s) => (
-          <ToggleButton key={s} value={s} data-testid={`pref-meter-scope-${s}`} sx={{ px: 1.5, py: 0.25 }}>
-            {SCOPE_LABEL[s]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Whose damage the meters show" value={scope} options={SCOPE_OPTIONS} onChange={setScope} testId="pref-meter-scope" />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {SCOPE_HINT[scope]}.
         {scope === 'group'

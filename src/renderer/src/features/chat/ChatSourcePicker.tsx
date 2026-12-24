@@ -4,9 +4,9 @@
 // archive folds its log, a minute or so; after that it is a file read (main/logArchive/chatArchive.ts).
 
 import type { JSX } from 'react'
-import { Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
 import type { ChatArchiveList } from '@shared/chatArchive'
-import { Tooltip } from '../../lib/Tooltip'
+import { ViewToggle } from '../../components/ViewToggle'
 import { formatDate } from '../../lib/formatDate'
 
 function span(from: number | null, to: number | null): string {
@@ -30,30 +30,17 @@ export function ChatSourcePicker({
   if (!list.on || list.archives.length === 0) return null
   return (
     <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }} useFlexGap>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
+      <ViewToggle
+        label="Which log"
         value={source}
-        onChange={(_e, v: string | null) => {
-          if (v !== null) onSource(v)
-        }}
-        aria-label="Which log"
-        data-testid="chat-source"
-      >
-        <ToggleButton value="live" data-testid="chat-source-live">
-          Current log
-        </ToggleButton>
-        {list.archives.map((a) => (
-          <Tooltip key={a.id} title={span(a.from, a.to)}>
-            <ToggleButton value={`archive:${a.id}`} data-testid={`chat-source-${a.label.replace(' ', '-').toLowerCase()}`}>
-              {a.label}
-            </ToggleButton>
-          </Tooltip>
-        ))}
-        <ToggleButton value="all" data-testid="chat-source-all">
-          All
-        </ToggleButton>
-      </ToggleButtonGroup>
+        options={[
+          { value: 'live', label: 'Current log', testId: 'chat-source-live' },
+          ...list.archives.map((a) => ({ value: `archive:${a.id}`, label: a.label, tip: span(a.from, a.to), testId: `chat-source-${a.label.replace(' ', '-').toLowerCase()}` })),
+          { value: 'all', label: 'All', testId: 'chat-source-all' }
+        ]}
+        onChange={onSource}
+        testId="chat-source"
+      />
       {reading.length > 0 && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="chat-source-reading">
           Reading {reading.join(', ')}… the first time takes a minute or so

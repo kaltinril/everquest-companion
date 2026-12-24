@@ -12,8 +12,6 @@ import {
   Box,
   Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography
 } from '@mui/material'
 import { getBossData } from '../../data'
@@ -48,7 +46,7 @@ import { ClearFilters } from '../../lib/ClearFilters'
 import { useEraView } from '../../lib/useEraFilter'
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { FilterChip, FilterChips } from '../../components/FilterChip'
-import { ViewToggle } from '../../components/ViewToggle'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 
 /**
  * The two readings of the same roster (JOS-74). OVERALL is the default: it is the view this tab
@@ -195,33 +193,24 @@ const SECTION_OPTIONS = [
 ] as const
 
 const DENSITY_LABEL: Record<BossDensity, string> = { compact: 'Compact', medium: 'Medium', comfortable: 'Comfortable', large: 'Large' }
+const DENSITY_OPTIONS = BOSS_DENSITIES.map((d) => ({ value: d, label: DENSITY_LABEL[d], testId: `boss-density-${d}` }))
+
+/** Tile first, the default (owner, 2026-12-15: "flip the order so tile is before list"). */
+const LAYOUT_OPTIONS: readonly ViewChoiceOption<BossLayout>[] = [
+  { value: 'tile', label: 'Tile', testId: 'boss-layout-tile' },
+  { value: 'list', label: 'List', testId: 'boss-layout-list' }
+]
+
+const MODE_OPTIONS: readonly ViewChoiceOption<Mode>[] = [
+  { value: 'overall', label: 'Overall', testId: 'boss-mode-overall' },
+  { value: 'week', label: 'This week', testId: 'boss-mode-week' }
+]
 
 function ViewToggles({ view }: { view: ViewChoice }): JSX.Element {
   return (
     <>
-      <ToggleButtonGroup
-        data-testid="boss-layout"
-        size="small"
-        exclusive
-        value={view.layout}
-        onChange={(_e, v: BossLayout | null) => view.onLayoutChange(v)}
-        title="How the roster is drawn (remembered)"
-      >
-        {/* Tile first, the default (owner, 2026-12-15: "flip the order so tile is before list") */}
-        <ToggleButton data-testid="boss-layout-tile" value="tile">
-          Tile
-        </ToggleButton>
-        <ToggleButton data-testid="boss-layout-list" value="list">
-          List
-        </ToggleButton>
-      </ToggleButtonGroup>
-      <ToggleButtonGroup data-testid="boss-density" size="small" exclusive value={view.density} onChange={(_e, v: BossDensity | null) => view.onDensityChange(v)}>
-        {BOSS_DENSITIES.map((d) => (
-          <ToggleButton key={d} data-testid={`boss-density-${d}`} value={d}>
-            {DENSITY_LABEL[d]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Layout" title="How the roster is drawn (remembered)" value={view.layout} options={LAYOUT_OPTIONS} onChange={view.onLayoutChange} testId="boss-layout" />
+      <ViewToggle label="Size" value={view.density} options={DENSITY_OPTIONS} onChange={view.onDensityChange} testId="boss-density" />
     </>
   )
 }
@@ -262,20 +251,7 @@ function BossToolbar({
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
-      <ToggleButtonGroup
-        data-testid="boss-mode"
-        size="small"
-        exclusive
-        value={mode}
-        onChange={(_e, v: Mode | null) => onModeChange(v)}
-      >
-        <ToggleButton data-testid="boss-mode-overall" value="overall">
-          Overall
-        </ToggleButton>
-        <ToggleButton data-testid="boss-mode-week" value="week">
-          This week
-        </ToggleButton>
-      </ToggleButtonGroup>
+      <ViewToggle label="Which kills" value={mode} options={MODE_OPTIONS} onChange={onModeChange} testId="boss-mode" />
       <TextField
         size="small"
         label="Search target"

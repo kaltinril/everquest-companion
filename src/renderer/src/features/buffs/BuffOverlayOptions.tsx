@@ -6,7 +6,7 @@
 // epoch). The overlay applies them in `shared/buffOverlayOptions.ts`. They ship off and on Everyone.
 //
 // WHOSE BUFFS is three choices since 2026-12-24 (lemurguy, fork issue #50), so it is the app's joined
-// toggle (`ViewToggle`; STYLE_GUIDE.md, "Which control"), small beside the switches and chips: the lit
+// toggle (`ViewToggle`; STYLE_GUIDE.md, "Which control"): the lit
 // one says at a glance which buffs the overlay leaves out. It was a switch, "Only show my buffs".
 //
 // "Missing" is the same switch, caption and hover sentence as the two switches in the header above it
@@ -101,7 +101,6 @@ export function BuffOverlayOptions(): JSX.Element {
           Buffs on:
         </Typography>
         <ViewToggle
-          small
           label="Whose buffs the Buffs overlay shows"
           value={prefs.whose ?? DEFAULT_BUFF_WHOSE}
           options={WHOSE_OPTIONS}

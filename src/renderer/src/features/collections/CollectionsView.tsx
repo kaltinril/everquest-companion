@@ -8,7 +8,7 @@
 // Every count and filter comes from shared/collections/view.ts; this file draws.
 
 import { type JSX, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { Box, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { searchCollections, type CollectionHit } from '@shared/collections/search'
 import { chapterPages, collectionsSummary, hiddenChapters, hiddenCompleted, shownChapter, visibleBooks, visiblePages, type CollectionFilter, type PageView } from '@shared/collections/view'
 import OutputKindLine from '../../components/OutputKindLine'
@@ -94,13 +94,15 @@ function useJump(target: CollectionHit | null): void {
   }, [target])
 }
 
+const LOOKS: readonly ViewChoiceOption<CollectionsLook>[] = [
+  { value: 'case', label: 'Display case', testId: 'collections-look-case' },
+  { value: 'list', label: 'Simple list', testId: 'collections-look-list' }
+]
+
 function LookControls({ s }: { s: ReturnType<typeof useTabState> }): JSX.Element {
   return (
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-      <ToggleButtonGroup size="small" exclusive value={s.look} onChange={(_, v: CollectionsLook | null) => v && s.setLook(v)} aria-label="Look">
-        <ToggleButton value="case" data-testid="collections-look-case">Display case</ToggleButton>
-        <ToggleButton value="list" data-testid="collections-look-list">Simple list</ToggleButton>
-      </ToggleButtonGroup>
+      <ViewToggle label="Look" value={s.look} options={LOOKS} onChange={s.setLook} />
       {s.look === 'case' && (
         <FilterChip label="Compact cases" on={s.prefs.all} onChange={s.compactAll} testId="collections-compact-all" />
       )}

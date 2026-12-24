@@ -3,7 +3,7 @@
 // with an x; with two or more words a small Any / All switch says how they combine. It is the token
 // filter of GitHub's and Jira's filter bars, built from this app's own pieces: the chips-in-the-field
 // look of ChipMultiSelect (its closed-list sibling; here the words are typed, not picked) and the
-// small exclusive ToggleButtonGroup the Loot toolbar already draws (LootChrome's LootSourceToggle).
+// app's joined toggle (ViewToggle).
 //
 // ONE WORD IS A PLAIN SEARCH BOX. The text still in the box is a word too (`searchWords`), so typing
 // filters at once with no Enter, the box looks as it always did, and the switch stays hidden until
@@ -18,8 +18,9 @@
 // does in native `title`s, and with no options the Autocomplete never opens a list.
 
 import type { JSX } from 'react'
-import { Autocomplete, type AutocompleteChangeReason, Chip, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
+import { Autocomplete, type AutocompleteChangeReason, Chip, Stack, TextField } from '@mui/material'
 import { MAX_SEARCH_TERMS, addTerms, searchWords, type MatchMode, type TermSearch } from '../../../shared/searchTerms'
+import { ViewToggle, type ViewChoiceOption } from './ViewToggle'
 
 export interface ChipTermSearchProps {
   value: TermSearch
@@ -59,23 +60,14 @@ export function chipsChanged(value: TermSearch, next: string[], reason: Autocomp
   return value.terms.length >= MAX_SEARCH_TERMS ? value : { ...value, terms: addTerms(value.terms, [value.text]), text: '' }
 }
 
-/** Any / All, shown only with two or more words. Clicking the pressed one keeps it (MUI's null). */
+const MATCH_OPTIONS: readonly ViewChoiceOption<MatchMode>[] = [
+  { value: 'any', label: 'Any', title: 'Match any condition' },
+  { value: 'all', label: 'All', title: 'Match all conditions' }
+]
+
+/** Any / All, shown only with two or more words. */
 function MatchToggle({ mode, onMode, testId }: { mode: MatchMode; onMode: (m: MatchMode) => void; testId?: string }): JSX.Element {
-  return (
-    <ToggleButtonGroup
-      exclusive
-      size="small"
-      value={mode}
-      onChange={(_e, v: MatchMode | null) => {
-        if (v !== null) onMode(v)
-      }}
-      aria-label="Match"
-      data-testid={testId === undefined ? undefined : `${testId}-mode`}
-    >
-      <ToggleButton value="any" title="Match any condition">Any</ToggleButton>
-      <ToggleButton value="all" title="Match all conditions">All</ToggleButton>
-    </ToggleButtonGroup>
-  )
+  return <ViewToggle label="Match" value={mode} options={MATCH_OPTIONS} onChange={onMode} testId={testId === undefined ? undefined : `${testId}-mode`} />
 }
 
 export function ChipTermSearch({ value, onChange, label, placeholder, maxLength, minWidth = 260, fullWidth, testId }: ChipTermSearchProps): JSX.Element {

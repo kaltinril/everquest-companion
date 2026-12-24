@@ -5,15 +5,16 @@
 // Copy and Publish then write; a click on the shown one keeps a guess as his, or drops his pick.
 
 import { type JSX, useMemo } from 'react'
-import { Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
 import type { GapRow } from '@shared/gaps'
 import { eraPickWords, type PageEra, type PageEraPick } from '@shared/wikiPageEra'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 import { Tooltip } from '../../lib/Tooltip'
 import { saveGapEdit } from './gapEditsStore'
 
-const ERAS: readonly [PageEra, string][] = [
-  ['classic', 'Classic'],
-  ['kunark', 'Kunark']
+const ERAS: readonly ViewChoiceOption<PageEra>[] = [
+  { value: 'classic', label: 'Classic', testId: 'gaps-era-classic' },
+  { value: 'kunark', label: 'Kunark', testId: 'gaps-era-kunark' }
 ]
 
 export function GapEraPick({ row, pageEra }: { row: GapRow; pageEra: (row: GapRow) => PageEraPick | undefined }): JSX.Element | null {
@@ -27,13 +28,7 @@ export function GapEraPick({ row, pageEra }: { row: GapRow; pageEra: (row: GapRo
   return (
     <Tooltip title={words.tip}>
       <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', flexShrink: 0 }} data-testid="gaps-era-pick">
-        <ToggleButtonGroup exclusive size="small" value={shown} onChange={(_e, next: PageEra | null) => save(next)} aria-label="Era banner">
-          {ERAS.map(([era, label]) => (
-            <ToggleButton key={era} value={era} sx={{ textTransform: 'none', py: 0, px: 1 }} data-testid={`gaps-era-${era}`}>
-              {label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        <ViewToggle label="Era banner" value={shown} options={ERAS} onChange={save} onNone={() => save(null)} />
         <Typography variant="caption" sx={{ color: words.warn ? 'warning.main' : 'text.secondary', whiteSpace: 'nowrap' }} data-testid="gaps-era-caption">
           {words.caption}
         </Typography>

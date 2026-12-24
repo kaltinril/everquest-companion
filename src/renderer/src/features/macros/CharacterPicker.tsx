@@ -56,7 +56,6 @@ function PickedPanel({ store, group, picked, onSelect }: PanelProps): JSX.Elemen
             options={group.loadouts.map((f) => ({ value: characterFileKey(f), label: loadoutText(f, loadoutLabel(store.library, f)), testId: 'macro-loadout' }))}
             onChange={onSelect}
             testId="macro-loadouts"
-            asWritten
           />
         </Box>
       )}

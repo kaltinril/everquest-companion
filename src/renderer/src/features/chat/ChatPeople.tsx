@@ -7,7 +7,7 @@
 // icon (or a faint one on the row's hover, for a name with none) and a right-click on the name open the popover.
 
 import { createContext, useCallback, useContext, useMemo, useState, type JSX, type MouseEvent } from 'react'
-import { Box, Button, IconButton, Link, Popover, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, IconButton, Link, Popover, Stack, TextField, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
@@ -32,6 +32,7 @@ import {
   type PersonMarker
 } from '@shared/chatPeople'
 import { Tooltip } from '../../lib/Tooltip'
+import { ViewToggle } from '../../components/ViewToggle'
 import { useColorblind } from '../../lib/useColorblind'
 import type { CharacterRef } from '@shared/types'
 import { useChatPeopleMarkers } from './chatPrefs'
@@ -55,6 +56,8 @@ export interface ChatPeople {
   /** open the popover for a name ('' for the list and a blank form), under `anchor` */
   edit: (name: string, anchor: HTMLElement) => void
 }
+
+const TAG_OPTIONS = MARKER_TAGS.map((t) => ({ value: t.tag, label: t.label, testId: `chat-people-tag-${t.tag}` }))
 
 /** The Chat tab's markers, provided once by ChatView; absent, names draw plain. */
 export const ChatPeopleContext = createContext<ChatPeople | null>(null)
@@ -203,28 +206,21 @@ function MarkerForm({ draft, onDraft, has, onSave, onRemove }: { draft: Draft; o
         <Typography variant="caption" sx={ROW_LABEL_SX}>
           Icon
         </Typography>
-        <ToggleButtonGroup size="small" exclusive value={draft.icon} onChange={(_e, v: MarkerIcon | null) => v !== null && onDraft({ ...draft, icon: v })} aria-label="Icon">
-          {MARKER_ICONS.map((icon) => {
+        <ViewToggle
+          label="Icon"
+          value={draft.icon}
+          options={MARKER_ICONS.map((icon) => {
             const Icon = ICONS[icon]
-            return (
-              <ToggleButton key={icon} value={icon} aria-label={ICON_WORDS[icon]} sx={{ p: 0.5 }} data-testid={`chat-people-icon-${icon}`}>
-                <Icon sx={{ fontSize: 16, color: draft.icon === icon ? markerColor(draft.color, colorblind) : undefined }} />
-              </ToggleButton>
-            )
+            return { value: icon, ariaLabel: ICON_WORDS[icon], testId: `chat-people-icon-${icon}`, label: <Icon sx={{ fontSize: 16, color: draft.icon === icon ? markerColor(draft.color, colorblind) : undefined }} /> }
           })}
-        </ToggleButtonGroup>
+          onChange={(icon) => onDraft({ ...draft, icon })}
+        />
       </Stack>
       <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
         <Typography variant="caption" sx={ROW_LABEL_SX}>
           Tag
         </Typography>
-        <ToggleButtonGroup size="small" exclusive value={draft.tag} onChange={(_e, v: MarkerTag | null) => v !== null && onDraft({ ...draft, tag: v })} aria-label="Tag">
-          {MARKER_TAGS.map((t) => (
-            <ToggleButton key={t.tag} value={t.tag} sx={{ py: 0.25, px: 0.75 }} data-testid={`chat-people-tag-${t.tag}`}>
-              {t.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        <ViewToggle label="Tag" value={draft.tag} options={TAG_OPTIONS} onChange={(tag) => onDraft({ ...draft, tag })} />
       </Stack>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Button size="small" variant="contained" disabled={!ok} onClick={onSave} data-testid="chat-people-save">

@@ -110,7 +110,7 @@ function whoseLit(page: Page): Promise<string> {
   return page.evaluate((s) => document.querySelector(`${s} [aria-pressed="true"]`)?.getAttribute('data-testid')?.split('-').pop() ?? '', WHOSE)
 }
 
-/** The choice is the small toggle (ViewToggle.tsx): as tall as the filter chips on the line under it, words as written. */
+/** The choice is the joined toggle (ViewToggle.tsx): as tall as the filter chips on the line under it, words as written. */
 async function stepWhoseSize(page: Page): Promise<void> {
   const size = await page.evaluate((s) => {
     const b = document.querySelector(`${s} button`)

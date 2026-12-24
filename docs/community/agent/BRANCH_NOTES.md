@@ -10996,8 +10996,8 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   toolbars (JOS-127, JOS-143). In a spec a chip is pressed by its own test id and read by `aria-pressed`
   (`tests/e2e/chips.mts`), never by an `input`. `tests/filterChip.test.mts` also lists every chip that fills by a state
   outside `FilterChip` (a label, a mark, a menu opener), with its reason. `ViewToggle` takes `onNone` (pressing the picked
-  one lets it go), `asWritten` (names a player typed), `small` (24 px, beside chips; STYLE_GUIDE.md, "The two sizes of
-  ViewToggle") and a `disabled` option.
+  one lets it go), and an option takes a `note`, a `tip`, an `ariaLabel` or `disabled`. One look since 2026-12-24 (24 px, words
+  as written; STYLE_GUIDE.md, "The one look of a joined toggle"); `TOGGLE_SX` is that look for a button that cannot be one.
 - Two optional levels are `components/LevelRange.tsx` (Quests, Spells to share), on `DraftNumberField`: a value is handed
   on when typing pauses, '' is null. A minimum over the maximum turns both boxes red; the caller says what it lists then.
 - LOOT "Hide tradeskill items": one rule (`shared/itemKnowledge.ts isTradeskillOnlyMarks`, minus what an epic takes,
