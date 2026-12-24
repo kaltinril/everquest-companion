@@ -8,7 +8,6 @@ import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphType
 import { questItemShownName, questNodeItems } from './questItemCard'
 import { questKillWhom } from './questKillSources'
 import { itemSourceLine } from './questText'
-import { questOnlyAsks } from './questState'
 import { questStepPlace } from './questZone'
 import { questZonesShort } from './questZoneWords'
 import { questFetchWords } from './questAway'
@@ -128,7 +127,7 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
 /** Todo leaves (no kids, not a sub-quest), ranked by how few todo kids their closest parent has left. */
 function leafTiles(g: QuestGraph, ctx: NextCtx): QuestNextTile[] {
   return g.nodes
-    .filter((n) => n.state === 'todo' && n.kind !== 'quest' && n.kids.every((k) => questOnlyAsks(n, g.byKey.get(k))))
+    .filter((n) => n.state === 'todo' && !n.kids.length && n.kind !== 'quest')
     .map((n) => {
       const miss = Math.min(9, ...n.parents.map((p) => g.byKey.get(p)?.missing ?? 9))
       // one step in place of many comes before the other things to get

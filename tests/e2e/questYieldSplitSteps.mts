@@ -5,6 +5,8 @@
 // (`stepYieldSplitKept`). The Magician Epic's Torn Page of Mastery Earth panel lists at most five droppers, the page's
 // own first, then "N more sources" (owner: "we don't want to see 500 ways to get an item"). WIRING ONLY: which steps
 // split, the ticks across the switch and the source order are tests/questsYieldSplit.test.mts.
+// Also the Claw of the Spiritual Elder's Water Flask (Malkil and the owner, 2026-12-24): a box beside each step that uses
+// one up, one box under the same chip, and no talk the quest can do without (tests/questsBoxesTalks.test.mts).
 
 import type { Page } from 'playwright-core'
 import { check, settle } from './appHarness.mjs'
@@ -17,6 +19,8 @@ const HEAD = "i:miragul's head"
 const EARTH = 'i:torn page of mastery earth'
 const FIRE = 'i:torn page of mastery fire'
 const CHIP = '[data-testid="quest-combine-yields"]'
+const CLAW = 'Claw of the Spiritual Elder Quest'
+const FLASK = 'i:water flask'
 const EPICS = '[data-testid="quests-chip-epic"]'
 
 const has = (page: Page, sel: string): Promise<boolean> => page.evaluate((s) => document.querySelector(s) !== null, sel)
@@ -60,6 +64,22 @@ async function magicianShots(page: Page): Promise<void> {
   await setEpics(page, false)
 }
 
+const flasks = (page: Page): Promise<number> => page.evaluate((k) => document.querySelectorAll(`[data-testid="quest-node"][data-key^="${k}"]`).length, FLASK)
+
+/** The Claw's chart: two Water Flask boxes, one when combined; the talks not needed are behind Optional steps. */
+async function clawBoxes(page: Page): Promise<void> {
+  if (!check('Claw of the Spiritual Elder opens', await openQuest(page, CLAW))) return
+  check('Claw: a Water Flask box beside each step that uses one', (await settle(() => flasks(page), (n) => n === 2, { timeoutMs: 15_000 })) === 2)
+  const words = await textOf(page, '[data-testid="quest-steps"]')
+  check('Claw: a talk not needed is not drawn, one that hands something over is', !words.includes('I will help aid in our cause') && words.includes('I wish to aid the cause.'))
+  await page.mouse.move(0, 0)
+  await shoot(page, 'claw-split', '[data-testid="quest-steps"]')
+  await page.click(CHIP)
+  check('Claw: one Water Flask box under "One step per source"', (await settle(() => flasks(page), (n) => n === 1, { timeoutMs: 15_000 })) === 1)
+  await page.click(CHIP)
+  await settle(() => flasks(page), (n) => n === 2, { timeoutMs: 15_000 })
+}
+
 export async function stepYieldSplit(page: Page): Promise<void> {
   if (!check('The Fiery Avenger opens', await openQuest(page, FIERY))) return
   const split = await settle(() => has(page, nodeSel(HEAD)), (h) => h, { timeoutMs: 15_000 })
@@ -71,6 +91,7 @@ export async function stepYieldSplit(page: Page): Promise<void> {
   const back = await flip(page, nodeSel(HEAD), true)
   check('off again: the Head is its own node', back && (await pressed(page)) === 'false')
   await magicianShots(page)
+  await clawBoxes(page)
   // left on for the relaunch (stepYieldSplitKept)
   const left = (await openQuest(page, FIERY)) && (await settle(() => has(page, nodeSel(HEAD)), (h) => h, { timeoutMs: 15_000 })) && (await flip(page, nodeSel(HEAD), false))
   check('the switch is left on for the relaunch', left)

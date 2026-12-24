@@ -432,10 +432,6 @@ function feedsHandIn(k: Pick<QuestGraphNode, 'item' | 'yields' | 'gives'>, n: Pi
 }
 const SATISFIED = new Set<QuestNodeState>(['done', 'held', 'met'])
 
-/** `kid` is a talk that sends the player for `n`, giving nothing `n` uses: an order of 0, never a lock (questTalkAsks.ts). */
-export const questOnlyAsks = (n: Pick<QuestGraphNode, 'kids' | 'kidCounts'>, kid: Pick<QuestGraphNode, 'key' | 'asks'> | undefined): boolean =>
-  kid?.asks === true && n.kidCounts[n.kids.indexOf(kid.key)] === 0
-
 /**
  * The kids that are only another way to an item a sibling kid gives with a count: an edge of 0 beside it
  * (questSameItem.ts: "Or kill Vin Moltor", "Alternate: kill Tektite", "Easy way", optional, "If not done already", or a
@@ -457,9 +453,7 @@ export function questOtherWayKeys(n: Pick<QuestGraphNode, 'kids'> & Partial<Pick
  *  step hands over (yields it, or hands it over first and gets it back: Blessed Oil's key, Monk Epic's Trunt's Head);
  *  inside an optional run (the page's "(Optional)" part) every kid still counts. Another way to an item a sibling kid
  *  gives (`questOtherWayKeys`) never counts. */
-export function readyPass(n: QuestGraphNode, allKids: readonly QuestGraphNode[], spawners: readonly QuestGraphNode[] = []): void {
-  // a talk that only sends the player for `n` holds nothing back (questTalkAsks.ts)
-  const kids = allKids.filter((k) => !questOnlyAsks(n, k))
+export function readyPass(n: QuestGraphNode, kids: readonly QuestGraphNode[], spawners: readonly QuestGraphNode[] = []): void {
   const other = questOtherWayKeys(n, (key) => kids.find((k) => k.key === key))
   const needed = kids.filter((k) => !other.has(k.key) && (k.optional !== true || n.optional === true || feedsHandIn(k, n)))
   // enough held for this step, though others want more of it

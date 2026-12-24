@@ -16,6 +16,7 @@ import { rulesHash } from '../scripts/sources/questReviewCompare'
 import { QUEST_WIKI_DELETED_DEFAULT, questHiddenByDefault } from '../src/shared/quests/questWikiDeleted'
 import { readQuestReviews } from '../scripts/sources/questReviewStore'
 import { packQuestObservations } from '../scripts/sources/questObservations'
+import { readTalkVerdicts, withStoryTalks } from '../scripts/sources/questTalks'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import { stepIdsOf } from '../src/shared/quests/questStepId'
 import type { QuestDetail, QuestStep, QuestStepKind } from '../src/shared/quests/types'
@@ -28,6 +29,8 @@ const inputs = readQuestPackInputs(ROOT)
 const where = JSON.parse(committed(ITEM_WHERE_FILE)) as ItemWhereFile
 // As build-quest-pack.mts builds it: the stored review overrides applied over the rules.
 const pack = buildQuestPack(inputs, where, readQuestReviews(ROOT))
+// the talks a quest can do without (scripts/sources/quest-talks.json)
+pack.details = withStoryTalks(pack.details, readTalkVerdicts(ROOT), (id) => questWikitext(ROOT, id) ?? undefined)
 // and the owner's observations store (scripts/sources/quest-observations/)
 packQuestObservations(pack.details, ROOT)
 // The rules alone, with no override: what the parser itself reads (the corpus floors on stepsFrom).

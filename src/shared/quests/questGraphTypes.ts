@@ -216,8 +216,6 @@ export interface QuestGraphNode {
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean
-  /** a talk that sends the player for things: drawn before them, never holding them back (questTalkAsks.ts) */
-  asks?: true
   /** on the drawn chart only: the item this box is one use of (questGraphBoxes.ts) */
   boxOf?: string
   state: QuestNodeState

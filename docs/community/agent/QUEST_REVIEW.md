@@ -446,6 +446,14 @@ builder's step: the override's fields replace the rule-read ones, `reviewRev` se
 `ai` / `owner` / `log` when steps are overridden. Stale (revision, or AI rules hash) and retired
 overrides are skipped and counted.
 
+`withStoryTalks` (`scripts/sources/questTalks.ts`) runs next: a talk with verdict `story` in `scripts/sources/quest-talks.json`
+gets `story` and `optional`, and the graph leaves it out until "Optional steps" is on (`questOptionalSteps.ts`). After a
+delta, a NEW talk has no verdict and is drawn. To add one: read the page, write page > step id > `{verdict, quote, why}`
+(`story` only when the page shows the quest works without it; `needed` when speaking gives, spawns, starts or moves
+something; else `unclear`), then `npm run build:quest-pack`. A verdict lapses by itself when the line's id changes or the
+quote leaves the page; `tests/questTalks.test.mts` then fails and names it. A step that holds more than its talk (the
+Shaman Epic's wait at Srafen's spot) is `needed`.
+
 ## File map
 
 - `scripts/community/quest-review.sh`: the one entry (`npm run quest:review -- <stage>`).

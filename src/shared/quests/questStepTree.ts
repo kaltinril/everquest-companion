@@ -28,7 +28,6 @@ import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './que
 import { questStepSayChains, questStepsWithAfterGives, type QuestAfterGive } from './questSayChain'
 import { questAfterContainerCombines, questAfterNodes, questPlaceAfters, reaches } from './questAfterGivePlace'
 import { questHailNpcs } from './questTalk'
-import { questPlaceAsks } from './questTalkAsks'
 import { questAddObserved, questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import { questPieceSteps, questRootStep } from './questRootStep'
@@ -481,20 +480,6 @@ class StepTree {
     }
   }
 
-  /** A talk that sends the player for things comes before them (questTalkAsks.ts). A bare item is its line's step. */
-  placeAsks(root: TNode): void {
-    const of = new Map<TNode, QuestStep>()
-    for (const [item, s] of this.leafMeta) {
-      const t = this.leaves.get(item)
-      if (t !== undefined) of.set(t, s)
-    }
-    for (const s of this.steps) {
-      const t = this.nodes.get(s.id)
-      if (t !== undefined && t.kind !== 'gate') of.set(t, s)
-    }
-    questPlaceAsks({ steps: this.steps, nodeOf: (s) => this.nodes.get(s.id), stepOf: (t) => of.get(t), parentsOf: (t) => this.parentsOf(t, root), isAfter: (s) => this.afters.has(s.id) })
-  }
-
   /** The next step in page order that draws a node, when it is of the same part (nothing of another part between). */
   adjacent(s: QuestStep): QuestStep | undefined {
     const t = this.steps.slice(this.steps.indexOf(s) + 1).find((x) => this.nodes.has(x.id))
@@ -608,7 +593,6 @@ function stepTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: Templ
   tree.orderSubQuests(first)
   tree.linkSpawns()
   tree.linkGiveThenKill()
-  tree.placeAsks(first)
   questLendMarks(tree) // a needs-only line's note and danger on its item's node
   questPlaceAfters(tree.afters, tree.nodes, first, { parentsOf: (t) => tree.parentsOf(t, first), stepOf: (t) => withAfters.steps.find((s) => s.id === t.stepId) })
   questAddObserved(tree.nodes.values(), detail) // the owner's log notes on their steps

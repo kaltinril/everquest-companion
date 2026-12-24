@@ -17,7 +17,7 @@ import { questGateSure, questGateYou } from './questFactionCon'
 import { questEnoughFor, questKidAsks, questNeedLeft } from './questHeld'
 import { standingFor } from './questPageView'
 import { questSpawnersOf, questSpawnWords } from './questSpawn'
-import { questOnlyAsks, questOtherWayKeys } from './questState'
+import { questOtherWayKeys } from './questState'
 
 export type QuestLackKind = 'item' | 'standing' | 'coin' | 'step' | 'spawn'
 
@@ -93,7 +93,7 @@ export function questStepLacks(
   for (const [i, k] of n.kids.entries()) {
     const kid = g.byKey.get(k)
     const enough = kid !== undefined && questEnoughFor(kid, questKidAsks(n, i))
-    const lack = kid === undefined || enough || questOnlyAsks({ kids: n.kids, kidCounts: n.kidCounts ?? [] }, kid) || spawners.has(k) || other.has(k) ? null : questKidLack(kid, standings)
+    const lack = kid === undefined || enough || spawners.has(k) || other.has(k) ? null : questKidLack(kid, standings)
     if (lack !== null) out.push(lack)
   }
   return [...out, ...questSpawnLacks(n, g.byKey)]

@@ -45,8 +45,6 @@ export interface TNode {
   text?: string
   stepId?: string
   optional?: boolean
-  /** a talk that sends the player for things: it comes before them and holds none of them back (questTalkAsks.ts) */
-  asks?: true
   zone?: string
   how?: QuestNodeHow
   from?: string

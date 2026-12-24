@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Welgaz is an injured traveller: the page says so (\"You will find an injured traveller, this is Welgaz\"), and the wiki page Welgaz redirects there. One name for him on the talks and the hand-in. Reported by the player Malkil, 2026-12-23; written by an agent.",
+  "note": "Welgaz is an injured traveller: the page says so (\"You will find an injured traveller, this is Welgaz\"), and the wiki page Welgaz redirects there. One name for him on the talks and the hand-in. Reported by the player Malkil, 2026-12-23; written by an agent. 2026-12-24: the hand-in of Welgaz's Note gives the Claw of the Apprentice (the page's Tier 3 reward), and Zreezas takes the Hidden Plans (\"Turning in the Hidden Plans should continue the narrative with Zreezas\").",
   "override": {
     "handIns": [
       {
@@ -390,6 +390,9 @@
         "kind": "give",
         "npc": "Elder Patriarch Ixthal",
         "order": 22,
+        "receives": [
+          "Claw of the Apprentice"
+        ],
         "text": "Give Welgaz's Note, Claw of the Scout to Elder Patriarch Ixthal"
       },
       {
@@ -492,6 +495,7 @@
         "id": "ff8e934c",
         "kind": "give",
         "note": "This portion of the story can't seem to be accessed now, unfortunately.",
+        "npc": "Zreezas",
         "optional": true,
         "order": 30,
         "part": "Hidden Plans",
@@ -692,7 +696,7 @@
   "pageRev": 205652,
   "pageid": 73632,
   "reason": "prose",
-  "reviewedAt": "2026-12-23",
+  "reviewedAt": "2026-12-24",
   "rulesHash": "19c76f192a07",
   "validation": {
     "ok": true,

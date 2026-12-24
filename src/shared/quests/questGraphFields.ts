@@ -98,10 +98,9 @@ export function addKillSources(nodes: readonly QuestGraphNode[], input: QuestGra
 }
 
 /** A talk's sub-quests it starts, NPCs it hails (questTalk.ts) and the page's say lines (questSayChain.ts), when it has them. */
-export function talkFields(t: TNode): Pick<QuestGraphNode, 'asks' | 'starts' | 'hails' | 'sayChain' | 'afterLead' | 'pageWarns' | 'waitRun' | 'observed'> {
+export function talkFields(t: TNode): Pick<QuestGraphNode, 'starts' | 'hails' | 'sayChain' | 'afterLead' | 'pageWarns' | 'waitRun' | 'observed'> {
   return {
     ...(t.starts === undefined ? {} : { starts: t.starts }),
-    ...(t.asks === undefined ? {} : { asks: t.asks }),
     ...(t.hails === undefined ? {} : { hails: t.hails }),
     ...(t.sayChain === undefined ? {} : { sayChain: t.sayChain }),
     ...(t.afterLead === undefined ? {} : { afterLead: t.afterLead }),

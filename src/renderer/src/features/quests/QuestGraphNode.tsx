@@ -178,12 +178,14 @@ function badgeOf(n: QuestGraphNode, m: QuestMarkColors): [string, string] {
   return [BADGE[n.state], n.state === 'ready' ? m.ready : m.held]
 }
 
+/** A box of an item several steps use opens and ticks that one item (questGraphBoxes.ts). */
+const ownNode = (n: QuestGraphNode): QuestGraphNode => (n.boxOf === undefined ? n : { ...n, key: n.boxOf })
+
 export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box, colors: c, markColors: m, marks = NO_MARKS, dots, plan, onClick, or }: QuestGraphNodeProps): JSX.Element {
   const v = nodeView(n, marks, dots.length, { ev: useQuestStepView().evidence, or })
   const [badge, badgeColor] = badgeOf(n, m)
-  // a box of an item several steps use opens and ticks that one item (questGraphBoxes.ts)
-  const itemKey = n.boxOf ?? n.key
-  const ring = useQuestGuideRing<HTMLDivElement>(itemKey)
+  const own = ownNode(n)
+  const ring = useQuestGuideRing<HTMLDivElement>(own.key)
   // the other ways' blue chips stand under the box's border, in its slot (QuestWayLines.tsx)
   const chips = useWayChipRoom(n)
   return (
@@ -201,7 +203,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
       <Box
         component="button"
         type="button"
-        onClick={() => onClick(itemKey)}
+        onClick={() => onClick(own.key)}
         aria-label={v.label}
         // the hover words, placed clear of the box's lines (QuestGraphHover.tsx); the browser's own tooltip sat on them
         data-tip={v.title}
@@ -239,7 +241,6 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
           <OrMark or={or} />
           {v.make !== '' && <Box component="span" data-testid="quest-node-make" sx={{ color: c.gold }}>{`${capital(v.make)}: `}</Box>}
           {n.lines[0]}
-          {n.kind === 'talk' && n.optional === true && <Box component="span" data-testid="quest-node-optional">{' · optional'}</Box>}
         </Box>
         <Box className="qn-b" sx={{ display: 'flex', alignItems: 'baseline', fontSize: 13, lineHeight: '19px', height: 19, fontWeight: 600 }}>
           <Box component="span" sx={{ ...LINE, minWidth: 0 }}>
@@ -258,7 +259,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         </Box>
         {v.hurts && <Box component="span" aria-hidden data-testid="quest-node-hurts-bar" sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, bgcolor: m.hurts }} />}
       </Box>
-      <QuestDoneCheck node={n.boxOf === undefined ? n : { ...n, key: n.boxOf }} color={m.done} sx={{ position: 'absolute', right: 6, top: 6 }} />
+      <QuestDoneCheck node={own} color={m.done} sx={{ position: 'absolute', right: 6, top: 6 }} />
       <QuestFirstPlan n={n} up={box.h - box.mid * 2} />
       <QuestWayBoxLines n={n} />
     </Box>
