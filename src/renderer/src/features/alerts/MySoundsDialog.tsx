@@ -155,7 +155,7 @@ function ConfirmRemoveDialog({
       </DialogContent>
       <DialogActions>
         <Button onClick={onCancel}>Cancel</Button>
-        <Button color="warning" variant="contained" onClick={onConfirm}>
+        <Button color="error" variant="contained" onClick={onConfirm}>
           Remove
         </Button>
       </DialogActions>
