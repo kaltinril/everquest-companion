@@ -24,6 +24,7 @@
 import type { Page } from 'playwright-core'
 import { check, note, settle, settleGone } from './appHarness.mjs'
 import type { FixtureLog } from './logFixture.mjs'
+import { stepLinesFollowTextSize } from './overlayTextSteps.mjs'
 
 /** The nudge itself, and the pane it must be laid over. */
 const NUDGE = '[data-testid="overlay-pet-nudge"]'
@@ -98,6 +99,7 @@ export async function stepPetNudge(log: FixtureLog, overlay: Page): Promise<void
   // The whole panel below a pinned meter's header offers no hit target; a coaching hint is exactly
   // the thing that must not become the exception, or it eats a click meant for the game.
   check('and it takes no mouse — the pane stays click-through', box.pointerEvents === 'none', box.pointerEvents)
+  await stepLinesFollowTextSize(overlay, 'the hint', ['overlay-pet-nudge'])
 
   // THE RULING'S OWN WORD: it TIMES OUT. Nobody clicks anything, nothing else is appended, and the
   // sentence leaves by itself.

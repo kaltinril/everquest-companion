@@ -1685,6 +1685,12 @@ Traps
   indicator (`getBoundingClientRect`) on every render, so the tab bar must not render per frame.
 - Locked overlays are click-through except the header strip, so the pin overlay's clicks work
   only unlocked. Open: per-pin capture while locked.
+- Text size (2026-12-24): the overlay has the A− / A+ of the others. It scales the NAMES and notes only
+  (`ScaledContent` round each label, `MapPinsField.tsx`); a mark's spot, its dot and the lines are the map
+  and stay put. `markZones.ts` takes the same `textScale`: pinned, a name's clickable box must be as big as
+  the name. The footer's bg slider gives up its width (64 px, never under 24) so the row stays one line at 380 px.
+- A name flipped to the left of its mark puts the mark 2 px left of its spot (`right: w - px` counts the
+  window, the parent is inside a 1 px border). Older than the text size; a bigger name only flips more often.
 - Auto-hide never hides the overlay while unlocked (2026-10-14): a hidden window draws no chip,
   so unlocked is the way back. Pinned and hidden, the Overlay menu's reset is. A new localStorage
   key the overlay keeps must start with `eq.maps.overlay` (`tests/mapPinsReset.test.mts` checks).

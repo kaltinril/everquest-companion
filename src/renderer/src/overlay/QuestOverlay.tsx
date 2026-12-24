@@ -43,7 +43,7 @@ import {
 } from '@shared/quests/questOverlayView'
 import { OverlayHeader } from './OverlayHeader'
 import { Segment, SegmentGroup, ToolsRow } from './OverlaySegments'
-import { FOOTER_ROW, OverlayContent } from './overlayScale'
+import { FOOTER_ROW, OverlayContent, ScaledContent } from './overlayScale'
 import { QuestOverlayRowLine } from './questOverlayRow'
 import { QuestOverlayStatus } from './questOverlayStatus'
 import { QuestTreeList } from './questOverlayTreeList'
@@ -83,7 +83,7 @@ function requestTick(row: QuestOverlayRow): void {
 type KnobPatch = Partial<QuestOverlayKnobs>
 
 /** This zone: disabled, with the reason on hover, while the app does not know the player's zone. */
-function HereSegment({ on, known, onClick }: { on: boolean; known: boolean; onClick: () => void }): JSX.Element {
+function HereSegment({ on, known, textScale, onClick }: { on: boolean; known: boolean; textScale: number; onClick: () => void }): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   return (
     <span onMouseEnter={known ? undefined : (e) => setAnchor(e.currentTarget)} onMouseLeave={() => setAnchor(null)} style={{ display: 'flex' }}>
@@ -99,9 +99,11 @@ function HereSegment({ on, known, onClick }: { on: boolean; known: boolean; onCl
       </Segment>
       {anchor !== null && (
         <HoverCardLayer anchor={anchor} onDismiss={() => setAnchor(null)}>
-          <div data-testid="quest-overlay-here-why" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '5px 8px', fontSize: 10.5, color: '#f2f2f2' }}>
-            The app does not know your zone yet: it reads it from your log when you zone.
-          </div>
+          <ScaledContent textScale={textScale}>
+            <div data-testid="quest-overlay-here-why" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '5px 8px', fontSize: 10.5, color: '#f2f2f2' }}>
+              The app does not know your zone yet: it reads it from your log when you zone.
+            </div>
+          </ScaledContent>
         </HoverCardLayer>
       )}
     </span>
@@ -129,7 +131,7 @@ const overlayHead = (grab: GrabSwitch | null, sort: QuestOverlaySort, tail: stri
   grab?.on === true ? { title: 'Grab from bank', tail: `${String(grab.left)} to fetch` } : { title: sort === 'zone' ? 'Quests by zone' : 'Next quest steps', tail }
 
 /** The switches under the title bar, while the overlay takes clicks (the Zone & loot tools row). */
-function QuestTools({ k, set, noDrag, zoneKnown, grab }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties; zoneKnown: boolean; grab: GrabSwitch | null }): JSX.Element {
+function QuestTools({ k, set, noDrag, zoneKnown, textScale, grab }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties; zoneKnown: boolean; textScale: number; grab: GrabSwitch | null }): JSX.Element {
   const { sort, ready } = k
   return (
     <ToolsRow noDrag={noDrag}>
@@ -157,7 +159,7 @@ function QuestTools({ k, set, noDrag, zoneKnown, grab }: { k: QuestOverlayKnobs;
         </Segment>
       </SegmentGroup>
       <SegmentGroup>
-        <HereSegment on={k.here} known={zoneKnown} onClick={() => set({ here: !k.here })} />
+        <HereSegment on={k.here} known={zoneKnown} textScale={textScale} onClick={() => set({ here: !k.here })} />
       </SegmentGroup>
       {grab !== null && (
         <SegmentGroup>
@@ -191,11 +193,11 @@ function QuestFooter({ bgAlpha, textScale, patch, noDrag }: { bgAlpha: number; t
 }
 
 /** The notes a waypoint copy and a `/say` copy leave (CopyNote.tsx, the Zone & loot overlay's), while they last. */
-function CopyNotes({ way, say }: { way: string | null; say: string | null }): JSX.Element {
+function CopyNotes({ way, say, textScale }: { way: string | null; say: string | null; textScale: number }): JSX.Element {
   return (
     <>
-      {way !== null && <CopyNote text={way} testId="quest-overlay-note" />}
-      {say !== null && <CopyNote text={say} testId="quest-overlay-say-note" />}
+      {way !== null && <CopyNote text={way} testId="quest-overlay-note" textScale={textScale} />}
+      {say !== null && <CopyNote text={say} testId="quest-overlay-say-note" textScale={textScale} />}
     </>
   )
 }
@@ -381,15 +383,17 @@ export default function QuestOverlay(): JSX.Element {
         iconAccentBg={ACCENT_BG}
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
       />
-      {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} grab={grab} />}
+      {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} textScale={textScale} grab={grab} />}
       {/* the main window's word that the log's ticks are still coming: one quiet line, no tooltip */}
-      <FootLine text={payload.logNote} testId="quest-overlay-log-note" />
+      <ScaledContent textScale={textScale}>
+        <FootLine text={payload.logNote} testId="quest-overlay-log-note" />
+      </ScaledContent>
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
         <QuestBody grab={grab} payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} onWay={way.copy} say={say} />
       </OverlayContent>
-      <CopyNotes way={way.note} say={say.note} />
-      {k.status && <QuestOverlayStatus />}
+      <CopyNotes way={way.note} say={say.note} textScale={textScale} />
+      {k.status && <QuestOverlayStatus textScale={textScale} />}
 
       {!locked && <QuestFooter bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}
     </div>

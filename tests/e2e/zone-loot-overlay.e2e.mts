@@ -20,6 +20,7 @@ import type { Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
+import { stepLinesFollowTextSize } from './overlayTextSteps.mjs'
 
 const OVERLAY = '[data-testid="zone-loot-overlay"]'
 const LIST = '[data-testid="zone-loot-list"]'
@@ -276,6 +277,7 @@ async function main(): Promise<void> {
       await stepControls(overlay)
       await stepSort(overlay)
       await stepEvents(overlay, log)
+      await stepLinesFollowTextSize(overlay, 'the last /con or kill, above the list,', ['zone-loot-event'])
       await stepWatchAndWish(page, overlay)
       await stepScrolls(overlay)
       await stepSpotCopy(app, overlay)

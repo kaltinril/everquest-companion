@@ -18,7 +18,8 @@ const base: MarkZoneInput = {
   mobs: [{ key: 'a#0', name: 'A', x: 50, y: 50 }],
   timers: [],
   tracked: [{ zone: 'z', id: 'T', kind: 'mob', name: 'Tracked One', pins: [{ x: 10, y: 10 }] }],
-  nowMs: 0
+  nowMs: 0,
+  textScale: 1
 }
 
 test('a point is a 16 px square on its dot; a tracked mark also covers its label', () => {
@@ -52,6 +53,25 @@ test('a timer label is covered as drawn: name and clock, flipped by that whole w
   // At px 160 the name alone fits on the right; with its clock it does not, so the mark flips.
   assert.equal(z.x + z.width, 168, 'flipped: the zone ends at the dot')
   assert.equal(z.width, Math.round(text.length * 5.6 + 6 + 16))
+})
+
+test("the player's text size grows a label's zone with the label, and never a mark's own square or its spot", () => {
+  const [poi, tracked] = markZones(base)
+  const [poiBig, trackedBig] = markZones({ ...base, textScale: 2 })
+  assert.deepEqual(poiBig, poi, 'a point with a hover-only name is its dot, at any text size')
+  const width = (font: number): number => Math.round('Tracked One'.length * font * 0.56 + 6 + 16)
+  assert.deepEqual([tracked.width, trackedBig.width], [width(10), width(20)], 'twice the label, the same square and gap')
+  assert.equal(trackedBig.x, tracked.x)
+  assert.equal(trackedBig.y + trackedBig.height / 2, tracked.y + tracked.height / 2, 'still centred on its spot')
+  assert.ok(trackedBig.height > 20, 'as tall as one line of the bigger label')
+})
+
+test('a label that fits beside its mark at 100% flips to the other side once it is too big for the window', () => {
+  const near = { ...base, mobs: [], tracked: [{ ...base.tracked[0], pins: [{ x: 60, y: 10 }] }] }
+  const [z] = markZones(near)
+  assert.equal(z.x, 112, 'on the right')
+  const [big] = markZones({ ...near, textScale: 2 })
+  assert.equal(big.x + big.width, 128, 'on the left, ending at the dot')
 })
 
 test('an Achievements area takes the mouse at its centre dot only, and only while its chip is on', () => {

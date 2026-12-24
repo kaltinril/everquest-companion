@@ -31,6 +31,7 @@ import { stepWayCopy } from './questOverlayWaySteps.mjs'
 import { stepSortFocus } from './questOverlayFocusSteps.mjs'
 import { stepSayLines } from './questOverlaySaySteps.mjs'
 import { stepSeveralZones } from './questOverlayZoneSteps.mjs'
+import { stepLinesFollowTextSize } from './overlayTextSteps.mjs'
 
 const QUEST = "Zimel's Blades (SoulFire)"
 const OVERLAY = '[data-testid="quest-overlay"]'
@@ -233,6 +234,7 @@ async function stepItemWarning(page: Page, overlay: Page, log: FixtureLog): Prom
   const s3 = await settle(() => statusLines(overlay), (l) => (l[0] ?? '').startsWith('Sold:'), { timeoutMs: 10_000 })
   check('the Status section keeps the newest two: the sale, then the offer', s3.length === 2 && (s3[0] ?? '').startsWith("Sold: Drom's Champagne, now") && (s3[1] ?? '').startsWith('Needed:'), s3.join(' | '))
   await shoot(overlay, 'quest-overlay-after-sale')
+  await stepLinesFollowTextSize(overlay, 'the Status section', ['quest-overlay-status'])
   await overlay.click('[data-testid="quest-overlay-focus"]')
   await settle(() => attr(overlay, OVERLAY, 'data-focus'), (s) => s === 'true', { timeoutMs: 10_000 })
   await shoot(overlay, 'quest-overlay-focus-status')

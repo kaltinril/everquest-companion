@@ -302,7 +302,7 @@ export default function OverlayMeter(): JSX.Element {
         locked={locked}
         capture={capture}
         scope={{ label: chipLabel(meterScope, roster) }}
-        notice={<PetNudgeCard nudge={liveNudge(snap)} />}
+        notice={<PetNudgeCard nudge={liveNudge(snap)} textScale={textScale} />}
       >
         <MeterBars
           seg={seg}

@@ -1,8 +1,8 @@
 # Where the app breaks the style guide (2026-12-24)
 
-Status: a list; only item 5's amber buttons and item 10's longest hovers are fixed. Read on `main_community` at `e208dbedb`
-with a script over the TypeScript source, plus a look at the lines named. Not checked in the running app, except where an item
-says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
+Status: a list; item 5's amber buttons, item 10's longest hovers and item 21's overlay lines are fixed. Read on
+`main_community` at `e208dbedb` with a script over the TypeScript source, plus a look at the lines named. Not checked in the
+running app, except where an item says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
 
 - Restyling an old screen needs the owner's word (RULES.md rule 23). Take a whole item in one pass, not drop by drop.
 - Remove an item here when it is fixed. Add what you find.
@@ -106,14 +106,11 @@ says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
 The owner's word (2026-12-24): no smallest size, "as long as it's all relative to the font size the user choses". In the main
 window all other text follows, small print, charts and the zone maps too: the size is a zoom of the whole window.
 
-21. **M. Overlay text outside the part that scales.**
-    - Map pins, the whole overlay: it has no text size at all. overlay/MapPinsField:85 (names, 9 and 10 px),
-      overlay/MapPinsOverlay:165 (notes, 10.5 px).
-    - Quests: overlay/QuestOverlay:386 (the log note), 391 (what was copied), overlay/questOverlayStatus:47 (the Status lines).
-    - Zone & loot: overlay/ZoneLootOverlay:89 (the last /con or kill), 268 (the INTERACT line), 360 (what was copied).
-    - Damage meter: overlay/petNudgeCard:68 (the "Pet summoned" hint). Both meters: overlay/scopeFloor:85 (the "Group" word at
-      the foot), kept small on purpose.
-    - Every overlay's header, on purpose (AGENTS.md, "TWO TEXT SIZES": it must fit the real window): the fight or zone name and
+21. **S. Overlay words outside the part that scales, on purpose.** The ones that were a mistake are fixed (branch
+    `overlay-text-1224`: Map pins, and the lines beside the list on Quests, Zone & loot and the Damage meter), and
+    `tests/overlayTextInScale.test.mts` fails on a new one. What is left:
+    - Both meters: overlay/scopeFloor:85 (the "Group" word at the foot), kept small.
+    - Every overlay's header (AGENTS.md, "TWO TEXT SIZES": it must fit the real window): the fight or zone name and
       the number beside it (overlay/OverlayHeader:505), and the list it opens (overlay/OverlaySelect:90, 112). These are words
       to read, not only controls.
 22. **S. World map names drawn on the picture:** maps/world/WorldSheet:26 (seas), 31 (lakes), 36 (continents). The picture is

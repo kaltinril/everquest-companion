@@ -6,6 +6,8 @@
 import { useCallback, useState, type CSSProperties, type JSX } from 'react'
 import { TRACK_COLOR } from '../features/maps/mapTrack'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
+import { TextScaleStepper } from './TextScaleStepper'
+import type { OverlayChrome } from './useOverlayChrome'
 
 export interface PinLayers {
   lines: boolean
@@ -135,6 +137,8 @@ export function LayerChips({
   onFollow,
   bg,
   onBg,
+  textScale,
+  patch,
   noDrag
 }: {
   layers: PinLayers
@@ -149,10 +153,13 @@ export function LayerChips({
   onFollow: () => void
   bg: number
   onBg: (v: number) => void
+  /** The other overlays' A− / A+ (TextScaleStepper.tsx). */
+  textScale: number
+  patch: OverlayChrome['patch']
   noDrag: CSSProperties
 }): JSX.Element {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '2px 6px', flexWrap: 'wrap', ...noDrag }}>
+    <div style={{ display: 'flex', flexGrow: 1, alignItems: 'center', gap: 4, padding: '2px 6px', flexWrap: 'wrap', color: 'rgba(255,255,255,0.7)', ...noDrag }}>
       {(achievements ? [...CHIPS, ACHIEVEMENTS_CHIP] : CHIPS).map(([k, label]) => (
         <button
           key={k}
@@ -181,7 +188,8 @@ export function LayerChips({
           Fit
         </button>
       )}
-      <span style={{ display: 'flex', alignItems: 'center', gap: 4, font: `600 10px ${OVERLAY_FONT}`, color: 'rgba(255,255,255,0.7)' }}>
+      {/* The slider gives up its width first, so the text size fits beside it in the default window. */}
+      <span style={{ display: 'flex', flexGrow: 1, alignItems: 'center', gap: 4, font: `600 10px ${OVERLAY_FONT}`, color: 'rgba(255,255,255,0.7)' }}>
         bg
         <input
           type="range"
@@ -194,9 +202,10 @@ export function LayerChips({
           onChange={(e) => {
             onBg(Number(e.target.value))
           }}
-          style={{ width: 64, accentColor: TRACK_COLOR, height: 4 }}
+          style={{ width: 24, flexGrow: 1, maxWidth: 64, accentColor: TRACK_COLOR, height: 4 }}
         />
       </span>
+      <TextScaleStepper textScale={textScale} patch={patch} noDrag={noDrag} />
     </div>
   )
 }

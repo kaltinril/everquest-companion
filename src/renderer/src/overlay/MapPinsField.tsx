@@ -5,6 +5,9 @@
 //
 // A label near the right edge is drawn on the pin's LEFT, ending at the pin, so it never runs off
 // the window (owner, 2026-10-13).
+//
+// THE PLAYER'S TEXT SIZE SCALES THE NAMES ONLY (owner, 2026-12-24). A mark's dot, its spot and the
+// lines are the map: they stay where the game draws them at any text size.
 
 import { Fragment, useMemo, useState, type CSSProperties, type JSX } from 'react'
 import type { MapData, MapPoint } from '@shared/maps'
@@ -19,7 +22,8 @@ import { justDue, type TimerPin } from '../features/maps/respawnPins'
 import type { CatalogPin } from '../features/maps/overlayPoints'
 import type { CopySpot } from '../features/maps/waypoint'
 import type { PinLayers } from './mapPinsLayers'
-import { TIMER_SIZE, TRACKED_SIZE, labelFlips, timerLabel } from './markZones'
+import { HOVER_FONT, LABEL_FONT, TIMER_SIZE, TRACKED_SIZE, labelFlips, timerLabel } from './markZones'
+import { ScaledContent } from './overlayScale'
 
 const TEXT = 'rgba(255,255,255,0.88)'
 const SHADOW = '0 0 2px #000, 0 0 2px #000'
@@ -34,6 +38,7 @@ export type CopyPin = (name: string, pin: CopySpot) => void
 interface MarkProps {
   at: { px: number; py: number }
   w: number
+  textScale: number
   text: string
   color: string
   size: number
@@ -79,11 +84,11 @@ function restOpacity(faint: boolean, dim: boolean): number {
   return faint ? 0.75 : 1
 }
 
-function Mark({ at, w, text, color, size, shape, faint = false, dim = false, pulse = false, onClick, testId }: MarkProps): JSX.Element {
+function Mark({ at, w, textScale, text, color, size, shape, faint = false, dim = false, pulse = false, onClick, testId }: MarkProps): JSX.Element {
   const [hot, setHot] = useState(false)
   const showText = !faint || hot
-  const font = faint ? 9 : 10
-  const flip = labelFlips(at.px, w, { size, text, font })
+  const font = faint ? HOVER_FONT : LABEL_FONT
+  const flip = labelFlips(at.px, w, { size, text, font: font * textScale })
   return (
     <div
       data-testid={testId}
@@ -111,12 +116,14 @@ function Mark({ at, w, text, color, size, shape, faint = false, dim = false, pul
     >
       <span data-pulse={pulse ? 'true' : undefined} style={pulseStyle(dotStyle(size, shape, color, flip), pulse)} />
       {showText && (
-        <span
-          data-testid="map-pins-text"
-          style={{ fontSize: font, color: TEXT, textShadow: SHADOW, whiteSpace: 'nowrap', pointerEvents: 'none' }}
-        >
-          {text}
-        </span>
+        <ScaledContent textScale={textScale}>
+          <div
+            data-testid="map-pins-text"
+            style={{ fontSize: font, color: TEXT, textShadow: SHADOW, whiteSpace: 'nowrap', pointerEvents: 'none' }}
+          >
+            {text}
+          </div>
+        </ScaledContent>
       )}
     </div>
   )
@@ -141,6 +148,8 @@ export interface MapPinsFieldProps {
   /** Crawl mode's killed-this-visit mobs (`mobKey`s); empty while it is off (MapPinsCrawl.tsx). */
   crawled: ReadonlySet<string>
   nowMs: number
+  /** the player's text size, for the names (never the marks) */
+  textScale: number
   onCopy: CopyPin
 }
 
@@ -158,7 +167,7 @@ function Lines({ data, ext, fit, w, h }: { data: MapData; ext: ZoneExtent; fit: 
 /** The picked Slayer counters' areas. The circle is inert; its label sits on a faint centre dot
  *  and shows on hover only, like a point's name (owner, 2026-10-29: "no reason to have extra
  *  noise if someone doesn't care about it"). */
-function AreaMarks({ ext, fit, w, areas, onCopy }: MapPinsFieldProps): JSX.Element {
+function AreaMarks({ ext, fit, w, textScale, areas, onCopy }: MapPinsFieldProps): JSX.Element {
   return (
     <>
       {areas.map((a) => {
@@ -171,6 +180,7 @@ function AreaMarks({ ext, fit, w, areas, onCopy }: MapPinsFieldProps): JSX.Eleme
               testId="map-pins-area-mark"
               at={at}
               w={w}
+              textScale={textScale}
               text={a.text}
               color={AREA_COLOR}
               size={5}
@@ -188,7 +198,7 @@ function AreaMarks({ ext, fit, w, areas, onCopy }: MapPinsFieldProps): JSX.Eleme
 }
 
 function PoiMarks(props: MapPinsFieldProps): JSX.Element {
-  const { ext, fit, w, data, mobs, crawled, onCopy } = props
+  const { ext, fit, w, textScale, data, mobs, crawled, onCopy } = props
   const labels = useMemo(() => labelRows(data?.points ?? []).map((r) => r.point), [data])
   return (
     <>
@@ -198,6 +208,7 @@ function PoiMarks(props: MapPinsFieldProps): JSX.Element {
           testId="map-pins-label"
           at={placeInExtent(ext, fit, p)}
           w={w}
+          textScale={textScale}
           text={p.display}
           color={labelColor(p)}
           size={5}
@@ -215,6 +226,7 @@ function PoiMarks(props: MapPinsFieldProps): JSX.Element {
           dim={crawled.size > 0 && crawled.has(mobKey(m.name))}
           at={placeInExtent(ext, fit, m)}
           w={w}
+          textScale={textScale}
           text={m.name}
           color={POI_COLOR}
           size={6}
@@ -229,7 +241,7 @@ function PoiMarks(props: MapPinsFieldProps): JSX.Element {
   )
 }
 
-function TimerMarks({ ext, fit, w, timers, nowMs, onCopy }: MapPinsFieldProps): JSX.Element {
+function TimerMarks({ ext, fit, w, textScale, timers, nowMs, onCopy }: MapPinsFieldProps): JSX.Element {
   return (
     <>
       {timers.flatMap((t) =>
@@ -239,6 +251,7 @@ function TimerMarks({ ext, fit, w, timers, nowMs, onCopy }: MapPinsFieldProps): 
             testId="map-pins-timer"
             at={placeInExtent(ext, fit, pin)}
             w={w}
+            textScale={textScale}
             text={timerLabel(t, nowMs)}
             color={TIMER_COLOR}
             size={TIMER_SIZE}
@@ -254,7 +267,7 @@ function TimerMarks({ ext, fit, w, timers, nowMs, onCopy }: MapPinsFieldProps): 
   )
 }
 
-function TrackedMarks({ ext, fit, w, tracked, timers, layers, onCopy }: MapPinsFieldProps): JSX.Element {
+function TrackedMarks({ ext, fit, w, textScale, tracked, timers, layers, onCopy }: MapPinsFieldProps): JSX.Element {
   // A tracked mob with a running clock is drawn ONCE, as its timer mark (owner, 2026-10-13: the
   // name showed twice, once plain and once with "due"). Timers off, the tracked mark is back.
   const clocked = new Set(layers.timers ? timers.flatMap((t) => t.pins.map((p) => `${String(p.x)},${String(p.y)}`)) : [])
@@ -267,6 +280,7 @@ function TrackedMarks({ ext, fit, w, tracked, timers, layers, onCopy }: MapPinsF
             testId="map-pins-pin"
             at={placeInExtent(ext, fit, pin)}
             w={w}
+            textScale={textScale}
             text={p.name}
             color={TRACK_COLOR}
             size={TRACKED_SIZE}
