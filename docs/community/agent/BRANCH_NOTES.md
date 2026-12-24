@@ -11395,6 +11395,18 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   table's memoised rows do not redraw while typing. The button goes once a new filter is set.
 - Electron's `moved`, `resized` and `will-resize` are Windows and Mac only. On Linux `installOverlayBounds` listens to
   `move` / `resize` and saves after 600 ms still; the applied-bounds marker still keeps our own moves out.
+- Only the HEIGHT of a fit kind (con card, stat line) is ours (branch `linux-overlay-save-1224`, 2026-12-24). A card
+  drawn again during a drag or inside the 600 ms was marked as our own move with the user's new width in it, and the drag
+  was never saved: always on Linux, on Windows when it came at the last width before the mouse was let go. Now
+  `holdsUnsavedDrag` leaves the marker alone and the save still sees a drag. The marker is also set to what was saved,
+  so "differs from the marker" always means "the user's, not saved yet".
+- Windows, mid-drag: Electron keeps the last `setBounds` the app made during a user's drag and applies it AGAIN when the
+  mouse is let go (45.5 `native_window_views_win.cc`, WM_EXITSIZEMOVE; seen on a hidden window fed the drag messages).
+  A card fitted on the way pulled the window back to where that was. The end of a drag now sets the final rectangle
+  last (`fittedSinceDrag`).
+- On Linux a close and a text-size change end the wait at once (`endWait`), the drag written at the text size it was made
+  at. A monitor change and the Recover key do NOT: the desktop itself moves windows off a lost screen, and saving that
+  would destroy the docking round trip. Tests: `tests/overlayBoundsSave.test.mts`, the real module on both platform paths.
 - Why the borders do not drag on Linux is not known (no Linux desktop here). The page's own edges do not depend on it:
   `overlay:resize` sends start / move / end with screen deltas, `shared/overlayResize.ts` keeps the size limits. A Wayland
   session where the app may not place its own windows could still move oddly from the top or left edge.

@@ -25,18 +25,19 @@
 // destroy that layout the first time a cable came out — and it would do it on a laptop screen the
 // user may only be on for the length of a train journey.
 //
-// The mechanism is one remembered rectangle. Every rectangle the APP applies to a window itself is
-// recorded here first, and the move handler refuses to persist the one it recognises as its own —
-// so the only writes that reach the store are the user's own moves and resizes. The marker is
-// dropped the moment a window reports any OTHER rectangle, so a user who later drags a window back
-// onto that exact spot still has it saved. Deliberately not a timer or a re-entrancy flag: Electron
-// may emit 'moved'/'resized' synchronously from `setBounds` or a tick later, and a policy that
-// depended on which would be a policy that worked on one platform.
+// The mechanism is one remembered rectangle: the last one there is nothing to write about. Every
+// rectangle the APP applies to a window itself is recorded here first, a user's own is recorded once
+// it is written down, and the move handler refuses to persist the one it recognises — so the only
+// writes that reach the store are the user's own moves and resizes. Each of those takes the marker's
+// place, so a user who later drags a window back onto an old spot still has it saved. Deliberately
+// not a timer or a re-entrancy flag: Electron may emit 'moved'/'resized' synchronously from
+// `setBounds` or a tick later, and a policy that depended on which would be a policy that worked on
+// one platform.
 //
 // A PIXEL OF SLACK, because `setBounds` is not always an identity: on a scaled display the value
 // makes a round trip through physical pixels and can come back one off. The cost is that a 1px
-// nudge in the instant after a re-placement is not persisted — which is not a position anyone is
-// expressing — and it is paid only until the window next moves anywhere else.
+// nudge off the last spot is not persisted — which is not a position anyone is expressing — and it
+// is paid only until the window next moves anywhere else.
 //
 // ---- JOS-386: THE WINDOW FITS THE CARD --------------------------------------------------------
 //
@@ -59,7 +60,10 @@
 // AND THE HEIGHT NEVER REACHES THE STORE, which is where the two rulings meet:
 //
 //   * the fit's own resize goes through `applyOverlayBounds`, so it is marked as OURS and the move
-//     handler below refuses to write it down — the JOS-187 mechanism, unchanged;
+//     handler below refuses to write it down — the JOS-187 mechanism, unchanged. ONLY THE HEIGHT IS
+//     OURS, though: a card drawn again in the middle of a drag, or before its save, is fitted at the
+//     width the user has just dragged, so then the marker stays where it was and the drag is still
+//     saved (issue #49, `holdsUnsavedDrag`);
 //   * and `storedOverlayBounds` strips the height from the rectangle that IS written down, so a
 //     user's MOVE persists with the kind's default height. Otherwise one tall card would become
 //     the size of every empty window from then on. What persists for a fit kind is position and
@@ -111,8 +115,15 @@ import type { OverlayKind } from '../shared/types'
  *  every consumer below asks `isDestroyed()` first. */
 const overlayWindows = new Map<OverlayKind, BrowserWindow>()
 
-/** The rectangle the APP last applied to each kind — the JOS-187 marker (see the header). */
+/** The rectangle the APP last applied to each kind, or the user's own once it is written down — the
+ *  JOS-187 marker (see the header). */
 const appliedBounds = new Map<OverlayKind, Rectangle>()
+
+/** Linux only: end a kind's wait for a still window now, saving the drag it may hold (`installOverlayBounds`). */
+const endWait = new Map<OverlayKind, () => void>()
+
+/** The kinds whose window `refitOverlay` has sized since their last drag ended. */
+const fittedSinceDrag = new Set<OverlayKind>()
 
 /**
  * THE LAST HEIGHT EACH FIT KIND'S RENDERER ASKED FOR.
@@ -149,34 +160,55 @@ const LINUX_STILL_MS = 600
  */
 export function installOverlayBounds(kind: OverlayKind, w: BrowserWindow): void {
   overlayWindows.set(kind, w)
-  const save = (): void => {
+  const save = (scale = stripTextScale(kind)): void => {
     if (w.isDestroyed()) return
     const dropped = w.getBounds()
     const applied = appliedBounds.get(kind)
     if (applied && sameSpot(applied, dropped)) return
-    appliedBounds.delete(kind)
     // A drag that left the window off a screen is put back at its end (item 8, plan U9): the launch's
     // own fit, so a parked bottom edge stays; the rescued spot is what is written down.
     const fit = overlayDragFit(dropped)
     const b = fit ?? dropped
-    setOverlayConfig(kind, { bounds: storedOverlayBounds(kind, b) })
+    setOverlayConfig(kind, { bounds: storedOverlayBounds(kind, b, scale) })
+    appliedBounds.set(kind, b)
     if (b !== dropped) applyOverlayBounds(kind, b)
     refitOverlay(kind)
   }
   if (process.platform !== 'linux') {
-    w.on('moved', save)
-    w.on('resized', save)
+    const letGo = (): void => {
+      save()
+      // Electron on Windows keeps the last rectangle the app set during a drag and sets it AGAIN once the mouse is let
+      // go, so the window went back to where its card was fitted on the way (measured 2026-12-24). The last one set has
+      // to be where the user let go.
+      if (!fittedSinceDrag.delete(kind) || w.isDestroyed()) return
+      refitOverlay(kind)
+      w.setBounds(w.getBounds())
+    }
+    w.on('moved', letGo)
+    w.on('resized', letGo)
     return
   }
   // Electron sends those two on Windows and Mac only, so on Linux nothing was ever saved (issue #49): the drag is over
-  // once the window has been still for a moment.
+  // once the window has been still for a moment. What would lose it in that moment ends the wait instead: the window
+  // closing, and a new text size, which re-places it from the store (`refitStripsForTextScale`).
   let still: NodeJS.Timeout | undefined
-  const settle = (): void => {
+  /** The text size the drag is made at: by the time it is saved the store may hold another. */
+  let scale = 1
+  const end = (): void => {
+    if (still === undefined) return
     clearTimeout(still)
-    still = setTimeout(save, LINUX_STILL_MS)
+    still = undefined
+    save(scale)
   }
+  const settle = (): void => {
+    if (still === undefined) scale = stripTextScale(kind)
+    clearTimeout(still)
+    still = setTimeout(end, LINUX_STILL_MS)
+  }
+  endWait.set(kind, end)
   w.on('move', settle)
   w.on('resize', settle)
+  w.on('close', end)
   w.on('closed', () => clearTimeout(still))
 }
 
@@ -201,12 +233,22 @@ export function markAppliedBounds(kind: OverlayKind, b: Rectangle): void {
   appliedBounds.set(kind, b)
 }
 
-/** Move a kind's overlay onto `b` without that move being mistaken for the user's own (header). */
+/** Move a kind's overlay onto `b` without that move being mistaken for the user's own (header). A window already there
+ *  is marked too: the desktop may have moved it first, off a screen that went away. */
 export function applyOverlayBounds(kind: OverlayKind, b: Rectangle): void {
   const w = overlayWindows.get(kind)
-  if (!w || w.isDestroyed() || sameSpot(w.getBounds(), b)) return
+  if (!w || w.isDestroyed()) return
   appliedBounds.set(kind, b)
-  w.setBounds(b)
+  if (!sameSpot(w.getBounds(), b)) w.setBounds(b)
+}
+
+/**
+ * Is this window, at `b`, where the user has dragged it and nothing has saved that yet (issue #49)? Asked of what would
+ * be written down, so a fit kind's height, which is never theirs, is no answer.
+ */
+function holdsUnsavedDrag(kind: OverlayKind, b: Rectangle): boolean {
+  const applied = appliedBounds.get(kind)
+  return applied !== undefined && !sameSpot(storedOverlayBounds(kind, applied, 1), storedOverlayBounds(kind, b, 1))
 }
 
 /**
@@ -241,7 +283,11 @@ function refitOverlay(kind: OverlayKind): void {
   const workArea = workAreaFor(b)
   if (!workArea) return
   const next = grownOverlayRect(b, want, workArea, { floor: overlayMinHeight(kind), grow: overlayGrowOf(kind, getOverlayConfig(kind).grow) })
-  if (next.height !== b.height || next.y !== b.y) applyOverlayBounds(kind, next)
+  if (next.height === b.height && next.y === b.y) return
+  fittedSinceDrag.add(kind)
+  // A drag nothing has saved yet stays the user's: marked as ours by `applyOverlayBounds`, it never would be.
+  if (holdsUnsavedDrag(kind, b)) w.setBounds(next)
+  else applyOverlayBounds(kind, next)
 }
 
 /**
@@ -256,8 +302,8 @@ function refitOverlay(kind: OverlayKind): void {
  * In that order, and the order does not actually matter — `stripLayoutBounds` leaves a fit kind's
  * height alone precisely so these two rules cannot fight over the same number.
  */
-function storedOverlayBounds(kind: OverlayKind, b: Rectangle): Rectangle {
-  const layout = isStripKind(kind) ? stripLayoutBounds(kind, b, stripTextScale(kind)) : b
+function storedOverlayBounds(kind: OverlayKind, b: Rectangle, scale = stripTextScale(kind)): Rectangle {
+  const layout = isStripKind(kind) ? stripLayoutBounds(kind, b, scale) : b
   if (!fitsHeightToContent(kind)) return layout
   return storedGrowBounds({ ...layout, height: overlayDefaultSize(kind).height }, layout, overlayGrowOf(kind, getOverlayConfig(kind).grow))
 }
@@ -301,7 +347,10 @@ export function overlayAppliedBounds(kind: OverlayKind): Rectangle | null {
  * on every render and the zoom just changed, so the real height arrives on its own (`fitOverlayHeight`).
  */
 export function refitStripsForTextScale(): void {
-  for (const kind of STRIP_KINDS) replaceOverlay(kind)
+  for (const kind of STRIP_KINDS) {
+    endWait.get(kind)?.()
+    replaceOverlay(kind)
+  }
 }
 
 /**
