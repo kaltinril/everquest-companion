@@ -45,7 +45,7 @@ Owner, 2026-12-16: "we need to conform, some pages have buttons for filters, som
 | Tick rows, or a yes/no field of a form | `Checkbox size="small"` | Wiki Gaps, editing a row |
 | Copy something | [CopyButton](../../../src/renderer/src/features/combat/CopyButton.tsx) (a panel as text), [CopyLoc](../../../src/renderer/src/components/CopyLoc.tsx) (a /loc). The icon flashes a check; no toast | Combat cards |
 
-- A chip filters, a toggle switches the view, a switch is a setting, an outlined button acts. Do not swap them. Guard:
+- A chip filters, a toggle picks one of a few, a switch is an on/off setting, an outlined button acts. Do not swap them. Guard:
   `tests/filterChip.test.mts` lists every file that draws a `Switch`, with its reason.
 - **ViewToggle is the standard for new work.** Two compact looks keep their place and are not copied elsewhere: the pill
   track of the Combat tab's header and cards ([segmented.ts](../../../src/renderer/src/features/combat/segmented.ts)), and the time strip All / Zone
@@ -251,7 +251,7 @@ Overlays are small windows over the game ([src/renderer/src/overlay](../../../sr
 
 1. I looked for the app's own component first, and used it.
 2. Nothing players use was moved, renamed or restyled without the owner's word.
-3. Each control matches the table: a chip filters, a toggle switches the view, a switch is a setting.
+3. Each control matches the table: a chip filters, a toggle picks one of a few, a switch is an on/off setting.
 4. Whatever is hidden has a control, a count with Show, and Clear filters.
 5. Empty, waiting and error states say why, and what to do.
 6. Words are short, in sentence case, with no em dash. A tooltip is one short sentence, or gone.
