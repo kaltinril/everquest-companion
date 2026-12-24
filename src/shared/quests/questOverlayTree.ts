@@ -47,13 +47,15 @@ export interface QuestOverlayTreeRow {
   /** a quest header: its steps done and in all */
   done?: number
   total?: number
+  /** a quest header: the page's warnings about the whole quest (`QuestDetail.warns`), whole */
+  warns?: string[]
 }
 
 const isGate = (n: QuestGraphNode | undefined): boolean => n?.kind === 'gate'
 
 /** The plan as tree rows (see the header). `rows` are the overlay's step rows (open steps and the
  *  steps ticked from the overlay this session); `quests` the plan in order. */
-export function questOverlayTree(x: { graph: QuestGraph; quests: readonly { page: string; name: string }[]; rows: readonly QuestOverlayRow[] }): QuestOverlayTreeRow[] {
+export function questOverlayTree(x: { graph: QuestGraph; quests: readonly { page: string; name: string; warns?: readonly string[] | undefined }[]; rows: readonly QuestOverlayRow[] }): QuestOverlayTreeRow[] {
   const g = x.graph
   const stepKeys = new Set(x.rows.map((r) => r.key))
   // a finished sub-tree goes as a whole (Hide complete's rule), except a step ticked here a moment ago
@@ -62,7 +64,7 @@ export function questOverlayTree(x: { graph: QuestGraph; quests: readonly { page
   const out: QuestOverlayTreeRow[] = []
   for (const q of x.quests) {
     const mine = g.nodes.filter((n) => n.qs.includes(q.page) && !isGate(n))
-    out.push({ key: `q:${q.page}`, kind: 'quest', level: 0, depth: 0, quest: q.page, verb: q.name, done: mine.filter((n) => questNodeFinished(n.state)).length, total: mine.length })
+    out.push({ key: `q:${q.page}`, kind: 'quest', level: 0, depth: 0, quest: q.page, verb: q.name, done: mine.filter((n) => questNodeFinished(n.state)).length, total: mine.length, ...(q.warns === undefined || q.warns.length === 0 ? {} : { warns: [...q.warns] }) })
     const walk = (it: QuestTreeItem, depth: number): void => {
       const n = g.byKey.get(it.key)
       if (n === undefined || isGate(n) || hidden.has(it.key)) return

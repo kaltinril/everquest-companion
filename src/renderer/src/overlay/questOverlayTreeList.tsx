@@ -14,7 +14,10 @@ import type { JSX } from 'react'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
 import type { QuestOverlayNext, QuestOverlayTreeLine } from '@shared/quests/questOverlayTree'
-import { QuestOverlayRowLine, TreeIndent, TWO_LINES } from './questOverlayRow'
+import { questWarnName } from '@shared/quests/questPageWarns'
+import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
+import { HoverCardLayer } from './hoverCardLayer'
+import { CARD_BOX, CARD_LINE, QuestOverlayRowLine, TreeIndent, TWO_LINES, useRowCard } from './questOverlayRow'
 import type { QuestSayCopyState } from './questSayCopy'
 
 type QuestSaySeam = Pick<QuestSayCopyState, 'copied' | 'copy'>
@@ -44,7 +47,32 @@ function NotReadyButton({ line, onReveal, interactive }: { line: QuestOverlayTre
   )
 }
 
-function QuestHeader({ line, onToggle, onReveal, interactive }: { line: QuestOverlayTreeLine; onToggle: (page: string) => void; onReveal: (page: string) => void; interactive: boolean }): JSX.Element {
+/** The page's warnings about the whole quest: the icon a step's danger wears, and the step's hover card with every one of
+ *  them, whole. Like a step's marks, a pinned (click-through) overlay shows the icon and opens no card. */
+function QuestWarnMark({ warns, m, interactive }: { warns: readonly string[] | undefined; m: QuestMarkColors; interactive: boolean }): JSX.Element | null {
+  const { anchor, enter, open, leave } = useRowCard()
+  if (warns === undefined || warns.length === 0) return null
+  const ways = interactive ? { tabIndex: 0, onMouseEnter: (e: React.MouseEvent<HTMLElement>) => enter(e.currentTarget), onMouseLeave: leave, onFocus: (e: React.FocusEvent<HTMLElement>) => open(e.currentTarget), onBlur: leave } : {}
+  return (
+    <span role="img" aria-label={questWarnName(warns)} data-testid="quest-overlay-quest-warn" {...ways} style={{ display: 'inline-flex', flexShrink: 0 }}>
+      <QuestMarkIcon kind="danger" color={m.danger} size={12} />
+      {anchor !== null && (
+        <HoverCardLayer anchor={anchor} onDismiss={leave}>
+          <div data-testid="quest-overlay-quest-warn-card" style={CARD_BOX}>
+            {warns.map((w) => (
+              <div key={w} style={{ ...CARD_LINE, color: m.danger }}>
+                <QuestMarkIcon kind="danger" color={m.danger} size={11} />
+                <span>{w}</span>
+              </div>
+            ))}
+          </div>
+        </HoverCardLayer>
+      )}
+    </span>
+  )
+}
+
+function QuestHeader({ line, m, onToggle, onReveal, interactive }: { line: QuestOverlayTreeLine; m: QuestMarkColors; onToggle: (page: string) => void; onReveal: (page: string) => void; interactive: boolean }): JSX.Element {
   const t = line.tree
   const folded = line.collapsed === true
   return (
@@ -63,6 +91,7 @@ function QuestHeader({ line, onToggle, onReveal, interactive }: { line: QuestOve
         <span aria-hidden style={{ width: 9, flexShrink: 0 }}>{folded ? '▸' : '▾'}</span>
         <span style={{ ...TWO_LINES, flexGrow: 1, minWidth: 0 }}>{t.verb ?? t.quest}</span>
       </button>
+      <QuestWarnMark warns={t.warns} m={m} interactive={interactive} />
       {line.notReady !== undefined && <NotReadyButton line={line} onReveal={onReveal} interactive={interactive} />}
       {t.total !== undefined && <span style={{ flexShrink: 0, fontSize: 10, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{`${String(t.done ?? 0)}/${String(t.total)}`}</span>}
     </div>
@@ -148,7 +177,7 @@ export function QuestTreeList({ lines, next, m, interactive, onTick, onToggleQue
         const n = seen.get(base) ?? 0
         seen.set(base, n + 1)
         const id = `${base}:${String(n)}`
-        if (l.kind === 'quest') return <QuestHeader key={id} line={l} onToggle={onToggleQuest} onReveal={onRevealQuest} interactive={interactive} />
+        if (l.kind === 'quest') return <QuestHeader key={id} line={l} m={m} onToggle={onToggleQuest} onReveal={onRevealQuest} interactive={interactive} />
         if (l.kind === 'then') return <ThenLine key={id} line={l} />
         if (l.row === undefined || l.kind === 'repeat') return <RepeatLine key={id} line={l} />
         return <QuestOverlayRowLine key={id} row={l.row} index={stripe++} m={m} sub="zone" interactive={interactive} onTick={onTick} level={l.level} onWay={onWay} say={say} num={l.num} />

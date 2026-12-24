@@ -311,7 +311,7 @@ function usePrunePlanPages(payload: QuestOverlayPayload, k: QuestOverlayKnobs, s
  * still moves the focus and shows the ring: keyboard use keeps working.
  */
 function keepFocusOnMouse(e: React.MouseEvent): void {
-  if (e.target instanceof Element && e.target.closest('button, input[type="checkbox"]') !== null) e.preventDefault()
+  if (e.target instanceof Element && e.target.closest('button, input[type="checkbox"], [tabindex]') !== null) e.preventDefault()
 }
 
 function useNoStaleFocus(): void {

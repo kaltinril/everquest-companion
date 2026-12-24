@@ -87,12 +87,16 @@ function questOverlayLackLine(l: QuestLack): string {
   return l.unknown === true ? `Cannot tell: ${l.label}` : `Missing: ${l.label}`
 }
 
+/** The hover card's box and one line of it; a quest header's warnings open the same card (questOverlayTreeList.tsx). */
+export const CARD_BOX: React.CSSProperties = { background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '6px 8px', fontSize: 10.5, color: TEXT, maxWidth: 260 }
+export const CARD_LINE: React.CSSProperties = { display: 'flex', gap: 5, alignItems: 'baseline', lineHeight: 1.35 }
+
 /** The hover card: what the step takes and gives (its first line), the step, the marks in words (loud
  *  first), what is missing, the quest, the NPC's spot. */
 function RowCard({ row, m, listed }: { row: QuestOverlayViewRow; m: QuestMarkColors; listed: boolean }): JSX.Element {
-  const line: React.CSSProperties = { display: 'flex', gap: 5, alignItems: 'baseline', lineHeight: 1.35 }
+  const line = CARD_LINE
   return (
-    <div data-testid="quest-overlay-card" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '6px 8px', fontSize: 10.5, color: TEXT, maxWidth: 260 }}>
+    <div data-testid="quest-overlay-card" style={CARD_BOX}>
       <FocusLine row={row} />
       <div style={{ color: DIM, marginBottom: 3 }}>{row.verb}</div>
       {questMarkLines(row.marks).map((l, i) => (
@@ -385,8 +389,8 @@ function ReadyDot({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX
 /** The mouse rests on a row this long before its card opens: crossing rows on the way to a button opens none. */
 const CARD_WAIT_MS = 500
 
-/** The row's hover card: the element it stands by while open, and the two ways in and out. */
-function useRowCard(): { anchor: HTMLElement | null; enter: (el: HTMLElement) => void; leave: () => void } {
+/** The row's hover card: the element it stands by while open, and the ways in and out (`open`: at once, the keyboard's). */
+export function useRowCard(): { anchor: HTMLElement | null; enter: (el: HTMLElement) => void; open: (el: HTMLElement) => void; leave: () => void } {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -398,7 +402,7 @@ function useRowCard(): { anchor: HTMLElement | null; enter: (el: HTMLElement) =>
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setAnchor(el), CARD_WAIT_MS)
   }
-  return { anchor, enter, leave }
+  return { anchor, enter, open: setAnchor, leave }
 }
 
 type SaySeam = Pick<QuestSayCopyState, 'copied' | 'copy'> | undefined
