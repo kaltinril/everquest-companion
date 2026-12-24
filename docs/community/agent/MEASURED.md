@@ -36,6 +36,18 @@ archive folder too. Other players' zips (`player-logs/<name>/`, git-ignored) hav
   rank I 154 (n=3453), IV 172 (n=196), VI 181 (n=1735), which is 154 x 1.12 and x 1.18 floored;
   rank I reads the base. Crits corroborate (400/154 = 472/181 = 2.6). An odd buff rank is not
   measured: half of V is 2.5, and whether that proc is rank II (172) or scaled to 177 is open.
+- **Rank X and XI of a nuke, and the Amplification Glyph** (2026-12-24, the owner's Shock of Venom at level 55, two
+  spell windows, `../screenshots/2026-12-24-spell-rank-11-glyph/`; client row 3573: 400 + 2 a level, so 510; cast 4 s,
+  mana 227, resist 0). X (512/1024): damage 510 (816), resist -150, mana 227 (112), cast 4 (0.78), recovery 1.5 (2.8),
+  reuse 1 (1), range 200 (224). XI (Tier 11/11, "Amplification Glyph: First Glyph"): damage 510 (877), resist -165,
+  mana (112), cast (0.76), recovery (2.7), reuse and range unchanged.
+  Confirmed: damage 6% a rank (floor(510 x 1.60) = 816); resist -15 a rank through XI; no mana cut at XI; the cast's
+  step X to XI is the nuke's 2% a rank (0.78 x 3.12 / 3.20 = 0.76; 4% a rank would read 0.73). The mana, cast, recovery
+  and range in brackets carry the character's own gear, AAs and stance, so only their step from X to XI says anything.
+  OPEN: XI's damage. The model's XI is floor(510 x 1.66) = 846; the window reads 877 = floor(510 x 1.72), 31 more, one
+  extra 6% of base. Either First Glyph adds that 6%, or the X to XI step is itself 12%: no window of an XI without its
+  glyph exists yet, and nothing in the client files names First Glyph. Not built: the app still reads 846. If it is the
+  glyph, it adds nothing to resist, mana, cast, reuse or range. An XI window with the glyph slot empty settles it.
 - **Buff and debuff stats: 3% per tier, rounded** (`statAtRank`, 2026-11-15). The game's spell
   windows print the upgraded figure in green (probably since the 2026-10-22 note below); before
   that they printed base figures.
