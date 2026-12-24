@@ -115,3 +115,15 @@ test('rank XI gets every rank-up gain except a further mana or endurance cut', (
   assert.equal(spellbookRow(BOLT, 11).mana, spellbookRow(BOLT, 10).mana)
   assert.ok(spellbookRow(BOLT, 11).damage! > spellbookRow(BOLT, 10).damage!)
 })
+
+// The owner's two spell windows (2026-12-24, level 55; docs/community/screenshots/2026-12-24-spell-rank-11-glyph/).
+// The XI window's damage, 877, holds an Amplification Glyph, so the plain XI (846 here) has no window: MEASURED.md
+// "Rank X and XI of a nuke" keeps it open, and it is not pinned.
+test("SHOCK OF VENOM X AND XI (THE OWNER'S, 2026-12-24): 816 AT X, RESIST -150 / -165, NO MANA CUT AT XI, CAST 2% A RANK", () => {
+  const ladder = spellTierLadder({ category: 'nuke', mana: 227, castSeconds: 4, damage: 510, resistAdjust: 0 })
+  assert.equal(ladder[10].damage, 816)
+  assert.deepEqual([ladder[10].resistAdjust, ladder[11].resistAdjust], [-150, -165])
+  assert.equal(ladder[11].mana, ladder[10].mana)
+  // The window's 0.78 carries the character's own cast cuts, so the step is what it proves.
+  assert.equal(((0.78 * ladder[11].castSeconds!) / ladder[10].castSeconds!).toFixed(2), '0.76')
+})
