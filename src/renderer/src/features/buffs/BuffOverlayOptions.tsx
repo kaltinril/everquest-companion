@@ -89,7 +89,7 @@ export function BuffOverlayOptions(): JSX.Element {
         label="Show checked buffs when missing"
         tip={
           prefs.optIn
-            ? 'A checked buff that is not on you stays in the Buffs overlay, in red at 0s, until you recast it. Pin some (the pin beside a box) and this character is reminded of those only.'
+            ? 'Keep a checked buff you do not have in the overlay, in red, until recast.'
             : 'Turn on "Only track buffs and debuffs I check" first: only a checked buff can be missing.'
         }
         checked={prefs.showMissing === true}

@@ -612,12 +612,10 @@ export function ApproxChip({
   truncated?: boolean
 }): React.JSX.Element {
   const why = truncated
-    ? `This fight outgrew its event ring, so its OLDEST instants were dropped: ${shown} of ${raw} instants are still held. Numbers below (marked ~) cover only that retained window - read them as LOWER BOUNDS on the fight, not as its totals.`
-    : `This fight's event ring was downsampled: ${shown} of ${raw} instants were kept. Numbers below are scaled sample estimates (marked ~).`
+    ? "The fight's oldest events were dropped, so figures marked ~ may be too low."
+    : 'Too many events to keep them all, so figures marked ~ are estimates.'
   return (
-    <Tooltip
-      title={`${why} Observed maxima are lower bounds and observed minima upper bounds (the true biggest/smallest hit may not be in the sample). The source meter's totals are exact.`}
-    >
+    <Tooltip title={why}>
       <Typography variant="caption" sx={{ color: RESIST_COLOR, whiteSpace: 'nowrap' }}>
         ~ {shown} of {raw} events
       </Typography>

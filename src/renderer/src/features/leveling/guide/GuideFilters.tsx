@@ -88,7 +88,7 @@ export default function GuideFilters({
         onChange={(alternates) => {
           set({ alternates })
         }}
-        title="Mark the 2nd and 3rd fastest zone in each level range, for when you would rather not go to the best one. Best only keeps them on screen too."
+        title="Also mark the 2nd and 3rd fastest zone in each level range."
         testId="guide-alternates"
       />
       <Pick

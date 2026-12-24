@@ -1,8 +1,8 @@
 # Where the app breaks the style guide (2026-12-24)
 
-Status: a list; only item 5's amber buttons are fixed. Read on `main_community` at `e208dbedb` with a script over the
-TypeScript source, plus a look at the lines named. Not checked in the running app, except where an item says so. The rules:
-[../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
+Status: a list; only item 5's amber buttons and item 10's longest hovers are fixed. Read on `main_community` at `e208dbedb`
+with a script over the TypeScript source, plus a look at the lines named. Not checked in the running app, except where an item
+says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
 
 - Restyling an old screen needs the owner's word (RULES.md rule 23). Take a whole item in one pass, not drop by drop.
 - Remove an item here when it is fixed. Add what you find.
@@ -59,11 +59,14 @@ TypeScript source, plus a look at the lines named. Not checked in the running ap
    PerfEngineSection, PerfRenderSection; achievements/AchievementRow; factions/RaceUnlocksPanel; gaps/ForcedQuests,
    SuggestedQuests; gear/BisExcluded, BisParts, BisStartFrom; leveling/guide/GuideControls; overview/CrawlStrip, FriendsOnline;
    preferences/CursorRingSetting, VoiceSetting; slayer/ZoneList; unlocks/UnlockChips, UnlockRow. The fix is one import line each.
-10. **M. Long hovers:** of 464 written straight into the page, 88 are over 15 words and 23 over 25 (hovers built in code were
-    not counted). The longest: spells/SpellbookToolbar:195 (85 words), leveling/guide/GuideZoneBar:96 (52),
-    spells/SuggestedSpellSet:260 (47), leveling/SpellRankSlider:56 (46), spells/SpellUpgradePanel:228 (40),
-    spells/SuggestedSpellSet:106 (37), factions/FactionControls:154, leveling/RangeStatsPanel:344 and posky/QuestFilterBar:343
-    (36 each).
+10. **M. Long hovers.** The 31 longest written straight into the page (over 25 words) are one short sentence now (branch
+    `short-hovers-1224`). The owner saw before and after pictures and the full list, 2026-12-24: "The shoerter hover text is
+    good though". Left:
+    - 86 of the 735 written straight into the page are over 15 words, none over 25 (`tests/hoverLength.test.mts`).
+    - About 55 kept in a constant or built in code are over 25; they were not on that list and the guard cannot read them. The
+      longest: gear/bisText:68 (108 words), gear/BisView:63 (93) and 56 (80), gear/UpgradeSlider:76 (86), gear/BisTargets:45
+      (70), preferences/CombatSection:64 (67), spells/SpellbookView:167 (67), components/ExportsMenu:140 (66),
+      aa/AaUnspentLine:15 (62), buffs/DebuffAlertSetting:14 (60).
 11. **S. Four `ZoneLink` components:** factions/FactionWorkPanel:119 (mouse only, no keyboard), maps/TravelRoutes:55,
     timers/timerLinks:23, tradeskills/tradeskillLinks:173. One in `lib/` would do.
 
@@ -129,13 +132,15 @@ window all other text follows, small print, charts and the zone maps too: the si
 2. No `ToggleButtonGroup` outside `ViewToggle`, the Combat track and the time strip, with the list above as an allowlist that
    only shrinks (item 1).
 3. Every icon-only button has a name (item 12).
-4. A hover written in the page has at most 15 words, with an allowlist that only shrinks (item 10).
+4. A hover written in the page has at most 15 words, with an allowlist that only shrinks (item 10). Built for 25 words:
+   `tests/hoverLength.test.mts`.
 5. No `@mui` import under `overlay/`. It holds today, and only comments say so.
 
 ## Questions for the owner
 
-1 and 2 were answered on 2026-12-24 (items 5 and 7).
+1, 2 and 4 were answered on 2026-12-24 (items 5, 7 and 10).
 
-3. Item 1, the 41 old toggles: one pass, noted in What's new, or each one when its screen is worked on? Recommended: one pass. It
-   changes text case and size on some 30 screens, so it needs a yes.
-4. Item 10, the 23 longest hovers: cut them to one sentence in one pass? Recommended: yes.
+3. Item 1, the 41 old toggles: one pass, noted in What's new, or each one when its screen is worked on? Recommended: one pass, with
+   `ViewToggle small`. It changes the look of 27 groups on 12 tabs (12 more already look the same, 2 are on no screen), so it
+   needs a yes. The owner saw the full-size one beside the old ones (2026-12-24): "Those things are too tall now"; the small
+   size was built for that and is on the Buffs options only.

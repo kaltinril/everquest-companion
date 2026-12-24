@@ -225,7 +225,7 @@ export function UpgradeSection({ detail }: { detail: SpellDetail }): JSX.Element
               <TableCell align="right">-</TableCell>
             )}
             <SortHeadCell col="motes" state={sort} align="right" testid="spell-tier-sort-motes">
-              <Tooltip title="Total upgrade points spent to stand at this tier. Each tier costs double the last, so the tenth alone costs more than the first nine together. How many motes that is depends on their grade: Loot > Motes counts them.">
+              <Tooltip title="Total upgrade points to reach this tier; each tier costs double the last.">
                 <span>Mote points</span>
               </Tooltip>
             </SortHeadCell>

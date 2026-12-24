@@ -151,7 +151,7 @@ function WorkFilterControls({
         label={`No loss I care about (${String(dontCareCount)} don't care)`}
         on={cleanOnly}
         onChange={onCleanOnly}
-        title="Only quests and kills whose losses all cost you nothing: factions you marked don't care, factions not in your faction export, and factions already at -2000. Click a faction on a quest's receipt to mark it."
+        title="Only quests and kills that lower no faction you care about."
         testId="factions-clean-only"
       />
     </>

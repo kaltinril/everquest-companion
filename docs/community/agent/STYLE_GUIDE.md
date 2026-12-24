@@ -150,7 +150,8 @@ plain words and what to try. A silent wait and a wrong reason are both bugs. Rec
 sentence"; "we just hit them with so much text to read").
 
 - A tooltip names a control or helps the player act: one sentence of 7 to 15 words. When in doubt, delete it and let the
-  label do the work.
+  label do the work. Guard: `tests/hoverLength.test.mts` fails over 25 words, for hovers written straight into the page (it
+  cannot read one kept in a constant).
 - A caption or status line says the one thing to act on, in a few words. The rest goes behind a hover or an (i).
 - No tooltip on a box the player types in. No caveats, no notes on where a number came from. When stated or guessed
   matters, one word says it: "est.", "inferred".

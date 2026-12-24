@@ -109,11 +109,11 @@ export function WorldControls({ filters, ...plan }: ControlsProps): JSX.Element 
       </ToggleButtonGroup>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <Toggle label="Plan quests" on={prefs.plan} onClick={() => setWorldPrefs({ plan: !prefs.plan })} testId="world-layer-plan" title="Show your quest plan's steps by zone, and a route through them" />
-        <Toggle label="Ports" on={prefs.ports} onClick={() => setWorldPrefs({ ports: !prefs.ports })} testId="world-layer-ports" title="Mark zones a druid port (D) or a wizard port (W) lands in, and what Timorous Deep's portal room reaches (TD); hover a mark for more" />
+        <Toggle label="Ports" on={prefs.ports} onClick={() => setWorldPrefs({ ports: !prefs.ports })} testId="world-layer-ports" title="Mark where druid ports (D), wizard ports (W) and Timorous Deep's portals (TD) land." />
         <Toggle label="Clickables" on={prefs.clicks} onClick={() => setWorldPrefs({ clicks: !prefs.clicks })} testId="world-layer-clicks" title="Mark zones an item's click ports you to (C); hover a mark for the items, a gold ring means you have one" />
-        <Toggle label="Consumables" on={prefs.consumables} onClick={() => setWorldPrefs({ consumables: !prefs.consumables })} testId="world-layer-consumables" title="Mark zones a port potion or other used-up item lands you in (P); hover a mark for the items, a gold ring means you have one" />
+        <Toggle label="Consumables" on={prefs.consumables} onClick={() => setWorldPrefs({ consumables: !prefs.consumables })} testId="world-layer-consumables" title="Mark zones port potions take you to (P); gold ring: you have one." />
         <Toggle label="Wish list" on={prefs.wish} onClick={() => setWorldPrefs({ wish: !prefs.wish })} testId="world-layer-wish" title="Mark zones where items on your wish list drop" />
-        <Toggle label="Voidlings" on={prefs.voidlings} onClick={() => setWorldPrefs({ voidlings: !prefs.voidlings })} testId="world-layer-voidlings" title="Mark zones where a raid voidling stands (V): seen in your log, or named on the wiki; hover a mark for when and what it opens" />
+        <Toggle label="Voidlings" on={prefs.voidlings} onClick={() => setWorldPrefs({ voidlings: !prefs.voidlings })} testId="world-layer-voidlings" title="Mark zones where your log or the wiki places a raid voidling (V)." />
         <Toggle label="Where to level" on={prefs.level} onClick={() => setWorldPrefs({ level: !prefs.level })} testId="world-layer-level" title="Ring zones by how they suit your level" />
       </Box>
       <IconButton size="small" onClick={(e) => setAnchor(e.currentTarget)} aria-label="Map settings" title="Map settings: route and zone line colour, glow, width, type" data-testid="world-settings">

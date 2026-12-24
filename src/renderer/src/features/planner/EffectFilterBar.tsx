@@ -371,11 +371,7 @@ function UsableChip({
       testId="planner-usable-toggle"
       on={hide}
       onToggle={() => setHide(!hide)}
-      hint={
-        'Hide donors you cannot use - no class in the filter, a deity you do not follow, or a level above yours.' +
-        ' Off, they stay listed and marked, after the ones you can use.' +
-        (deityKnown ? '' : DEITY_UNKNOWN)
-      }
+      hint={'Hide donors you cannot use because of class, deity or level.' + (deityKnown ? '' : DEITY_UNKNOWN)}
     />
   )
 }

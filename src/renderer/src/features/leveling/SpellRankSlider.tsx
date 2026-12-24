@@ -20,7 +20,7 @@
 // AND IT SAYS WHAT IT IS SIMULATING, PERMANENTLY (the gear-upgrade-label law). The label is drawn
 // at every position, including base, and it names the rank the table is being lifted to. Damage
 // and healing both move with it at their own fitted rates (shared/spellScale.ts: six percent and
-// three percent a rank); mana and cast time stay at base, which the tooltip states.
+// three percent a rank); mana and cast time stay at base.
 
 import type { JSX } from 'react'
 import { Slider, Stack, Typography } from '@mui/material'
@@ -53,7 +53,7 @@ export default function SpellRankSlider({ rank, onChange }: SpellRankSliderProps
         <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 10, flexShrink: 0 }}>
           Simulate rank
         </Typography>
-        <Tooltip title="Every row is read at the higher of the rank you have been observed casting and this one, so a spell you already own at a better rank is never pulled down. Damage and healing move with it; mana and cast time are the base figures.">
+        <Tooltip title="Shows damage and healing at this rank, or at yours when yours is higher.">
           <Typography
             variant="caption"
             data-testid="best-spells-rank-label"

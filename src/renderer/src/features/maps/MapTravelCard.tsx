@@ -78,7 +78,7 @@ import { Box, Chip, IconButton, Link, Paper, Stack, Typography } from '@mui/mate
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { MAX_HOPS } from '@shared/zoneTravel'
-import type { ZoneLevelBand } from '@shared/zoneLevels'
+import { levelBandHover, type ZoneLevelBand } from '@shared/zoneLevels'
 import type { ZoneTravel } from './useZoneTravel'
 import { loadTravelOpen, saveTravelOpen } from './useMapData'
 // The row itself (the route chain, its levels, items and need) is shared with the Quests tab's zone
@@ -118,7 +118,7 @@ function LevelLine({ band }: { band: ZoneLevelBand | null }): JSX.Element | null
       variant="caption"
       sx={{ color: 'text.secondary' }}
       data-testid="map-level-band"
-      title={`${String(band.n)} catalog mobs (vendors and guildmasters left out). The band is the tenth to ninetieth percentile after ${band.outliers === 1 ? '1 outlier' : `${String(band.outliers)} outliers`} left - what the zone is for. The worst that can walk into you: level ${String(band.max)}.`}
+      title={levelBandHover(band)}
     >
       Levels{' '}
       <Box component="span" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>

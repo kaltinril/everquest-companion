@@ -144,7 +144,7 @@ function UndoTurnIn({ q, onUndo }: { q: QuestProgress; onUndo?: () => void }): J
       title={
         canUndo
           ? fromLog
-            ? 'Take back the most recent turn-in. This one was read from your log; taking it back tells the app the trade did not count, and it stays taken back'
+            ? 'Undo the latest turn-in, read from your log; the app stops counting it.'
             : 'Take back the most recent turn-in, recorded by hand or read from an older log'
           : q.completionEvidence !== undefined
             ? EVIDENCE_UNDO[q.completionEvidence]

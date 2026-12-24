@@ -254,7 +254,7 @@ function EarlyWarnSection({ f }: { f: AlertForm }): JSX.Element {
           no file mounting a dropdown may also mount a hover card that could open over its option
           list. Same spelling the Remove-condition button above already uses. */}
       <span
-        title="Timing uses the duration the app has learned for that spell, so it can be off at first. It gets accurate once your logs have been running a while."
+        title="Timing improves as the app learns how long this spell lasts."
         data-testid="alert-early-warn-help"
       >
         <InfoOutlinedIcon fontSize="small" color="disabled" />

@@ -340,7 +340,7 @@ const QuestToggles = memo(function QuestToggles({
         label="Hide quests I have every item for"
         on={hideCompleted}
         onChange={setHideCompleted}
-        title="Hide quests you already hold every item for. A quest you turn in comes back at zero, because handing it in spends the items, so it stays on this list until you have gathered them again."
+        title="Hide quests you hold every item for; they come back after a turn-in."
         // The stable handle for the persistence spec (tests/e2e/sky-filters.e2e.mts): this chip is a
         // stored preference, so it is one of the two an e2e reads back.
         testId="posky-hide-completed"
