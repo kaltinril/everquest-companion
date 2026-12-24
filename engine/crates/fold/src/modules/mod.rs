@@ -55,6 +55,7 @@ pub mod buffs_session;
 pub mod buffs_shapes;
 pub mod buffs_stats;
 pub mod buffs_view;
+pub mod buffs_zone;
 pub mod character;
 pub mod chat;
 pub mod chat_parse;

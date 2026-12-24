@@ -1,7 +1,8 @@
 //! Pet buff timers with several summoned pets (issue #29). From Rulers of Kunark's launch a claim
 //! (`<pet> told you, 'Attacking <mob> Master.'`) retires nothing until you would hold more pets than
 //! you are allowed: the meter's rule (`combat/petcap.rs`), read here for the buff rows. Before it,
-//! sending the second pet in dropped every buff on the first.
+//! sending the second pet in dropped every buff on the first. And zoning (issue #50): your summoned
+//! pets come with you and keep their buffs, whether they have spoken to you yet or not.
 //!
 //! Every player name is invented; the pet names come from the game's own pet-name table.
 
@@ -280,4 +281,96 @@ fn a_resummoned_pet_of_the_same_name_is_a_new_pet() {
     // Without a re-cast, the warder answering again is the same pet with its buffs.
     body.push(attack(warder));
     assert_eq!(rows(LAUNCHED, &body).len(), 3);
+}
+
+fn zone(name: &str) -> String {
+    format!("You have entered {name}.")
+}
+
+/// Issue #50: buffs cast before the pets' first claim were filed as on hostile names, and stayed so
+/// after it, so the next zone line dropped them all.
+#[test]
+fn a_zone_line_keeps_the_buffs_your_pets_had_before_they_first_spoke() {
+    let all = [
+        "Avatar · Vaner",
+        "Spirit of the Puma · Genann",
+        "Spirit of the Puma · Vaner",
+    ];
+    let mut body = buffed_then_sent_in();
+    body.extend([zone("Dreadlands"), zone("Karnor's Castle")]);
+    assert_eq!(rows(LAUNCHED, &body), all);
+    // Before launch the one pet you had is no different.
+    let mut body = avatar("Vaner").to_vec();
+    body.extend([attack("Vaner"), zone("Dreadlands")]);
+    assert_eq!(rows(BEFORE, &body), ["Avatar · Vaner"]);
+}
+
+/// Summoned, buffed and taken through a zone line before any of them has answered you.
+#[test]
+fn a_zone_line_keeps_the_buffs_on_pets_that_have_not_spoken_yet() {
+    let both = ["Spirit of the Puma · Genann", "Spirit of the Puma · Vaner"];
+    let mut body = vec![summon("Frenzied Spirit X"), summon("Spirit of Omakin IV")];
+    body.extend([puma("Vaner"), puma("Genann")].concat());
+    body.push(zone("Dreadlands"));
+    assert_eq!(rows(LAUNCHED, &body), both);
+    body.extend([attack("Vaner"), attack("Genann"), zone("Karnor's Castle")]);
+    assert_eq!(rows(LAUNCHED, &body), both);
+}
+
+/// The one summon waiting is answered, so another pet name you buffed was never your pet.
+#[test]
+fn a_pet_that_was_another_players_is_left_behind_at_the_zone_line() {
+    let mut body = vec![summon("Frenzied Spirit X")];
+    body.extend([puma("Vaner"), puma("Genann")].concat());
+    body.extend([attack("Vaner"), zone("Dreadlands")]);
+    assert_eq!(rows(LAUNCHED, &body), ["Spirit of the Puma · Vaner"]);
+    // With no summon of yours waiting, a pet's name alone says nothing.
+    let mut body = puma("Genann").to_vec();
+    body.push(zone("Dreadlands"));
+    assert_eq!(rows(LAUNCHED, &body), Vec::<String>::new());
+}
+
+/// A pet dead before it spoke takes its buffs with it, and its name is nobody's afterwards.
+#[test]
+fn a_pet_that_died_before_it_spoke_keeps_nothing() {
+    let mut body = vec![summon("Frenzied Spirit X"), summon("Spirit of Omakin IV")];
+    body.extend([puma("Vaner"), puma("Genann")].concat());
+    body.push("Vaner has been slain by a gnoll!".to_string());
+    assert_eq!(rows(LAUNCHED, &body), ["Spirit of the Puma · Genann"]);
+    body.push(zone("Dreadlands"));
+    assert_eq!(rows(LAUNCHED, &body), ["Spirit of the Puma · Genann"]);
+}
+
+/// What zoning ends as before: a charm (the mob stays behind) and a buff on another player. Your own
+/// stay on you.
+#[test]
+fn a_zone_line_still_ends_what_does_not_come_with_you() {
+    let mut body = vec![
+        "You begin casting Charm.".to_string(),
+        "a gnoll pup has been charmed.".to_string(),
+        summon("Frenzied Spirit X"),
+    ];
+    body.extend(puma("a gnoll pup"));
+    body.extend(puma("Orrinth"));
+    body.extend(puma("Vaner"));
+    body.extend([
+        "You begin casting Spirit of the Puma X.".to_string(),
+        "You begin to snarl as your features become feline.".to_string(),
+    ]);
+    assert_eq!(rows(LAUNCHED, &body).len(), 4);
+    body.push(zone("Dreadlands"));
+    assert_eq!(
+        rows(LAUNCHED, &body),
+        ["Spirit of the Puma · Vaner", "Spirit of the Puma · you"]
+    );
+}
+
+/// Issue #50: the wiki has Savagery's landing without the target's name, so on a pet it was no buff.
+#[test]
+fn savagery_on_a_pet_draws_its_row() {
+    let body = [
+        "You begin casting Savagery.".to_string(),
+        "Vaner's lips curl into a feral snarl as they descend into savagery.".to_string(),
+    ];
+    assert_eq!(rows(LAUNCHED, &body), ["Savagery · Vaner"]);
 }

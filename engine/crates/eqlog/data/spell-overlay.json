@@ -901,6 +901,14 @@
     },
     {
       "spells": [
+        "Savagery"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s lips curl into a feral snarl as they descend into savagery.",
+      "to": "Someone's lips curl into a feral snarl as they descend into savagery."
+    },
+    {
+      "spells": [
         "Scream of Death"
       ],
       "field": "msgCastOnOther",

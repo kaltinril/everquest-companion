@@ -151,17 +151,6 @@ pub fn death_bound_span(
     (span <= DEATH_BOUND_MAX_DB_MULTIPLE * db_ms).then_some(span)
 }
 
-/// Zone: the player keeps self buffs, a SUMMONED pet follows and keeps its buffs, a CHARMED pet is
-/// left behind, and so are hostile mobs.
-pub fn open_left_behind_on_zone(o: &OpenCast) -> bool {
-    match o.disp {
-        Disposition::Zelf => false,
-        Disposition::Summoned => false,
-        Disposition::Charmed => true,
-        Disposition::Hostile => true,
-    }
-}
-
 /// The long-stop retirement every instance has: 90 minutes, or twice what we know about the spell,
 /// whichever is longer. It answers "we lost the thread", not "it expired".
 pub fn hygiene_cap(a: &ActiveBuff, db_ms: Option<i64>) -> f64 {

@@ -5,6 +5,8 @@
 //   * a MINT needs lines of its own (a cast or damage line, or no other spell with the sentence);
 //   * a JOIN goes in on `db`, as the JOS-412 joins did: a sibling already owns the sentence.
 // Mints without a line stay out (BRANCH_NOTES.md, Buffs, lists them), and so do the rogue poisons.
+// A player's report is a line's equal when the client's table has the sentence for that one spell and
+// no other: Savagery (2026-12-24), whose timer a beastlord missed on their pets.
 //
 // LEFT OUT WITH EVIDENCE: the four ranger arrows (Searing, Flaming, Burning, Scorching), whose
 // `'s skin ignites.` is cropped and has about 33,800 lines of their own. They are a hit plus a
@@ -18,6 +20,14 @@
 import type { SubjectDrift } from './spellCorrectionsSubjects'
 
 export const CROPPED_SUBJECT_DRIFTS: readonly SubjectDrift[] = [
+  {
+    spells: ['Savagery'],
+    from: "'s lips curl into a feral snarl as they descend into savagery.",
+    to: "Someone's lips curl into a feral snarl as they descend into savagery.",
+    hits: 0,
+    evidence:
+      'Fork issue #50 (2026-12-24, a beastlord): Savagery "does not track when cast on pets". Neither the DB nor the client`s table has the sentence for any other spell. No Savagery cast and no line of the sentence in the owner`s log, so no line moves.'
+  },
   {
     spells: ['Scream of Death'],
     from: "'s hands are covered by a nimbus of deathly darkness.",

@@ -9095,8 +9095,22 @@ what a later change must know. Each fix has a unit test that failed before it.
     meter does not read this.
   - `Your pet's <X> spell has worn off.` names no pet: `BuffInstances::pet_holding` picks the pet it
     landed on first. With several pets and none holding it, the expiry says `pet`.
-  - Open: a buff that lands before the pet's first claim is filed as on a hostile name, so a zone
-    line ends its row (older than this change, one pet or several).
+  - ZONING (2026-12-24, fork issue #50). Summoned pets zone with you: in the owner's log (2026-12-06 to
+    24, one pet at a time) the same pet spoke after 220 zone lines with no summon between, and never
+    another. They outlive a camp too (12 logins since October), whatever the `OfflineGap` comment in
+    `buffs.rs` says. A row's `disposition` is stamped when the buff lands, and a pet is only known as
+    yours from its first claim (`told you, 'Attacking ...'`, `My leader is`), so buffs cast before
+    that read `hostile` for good and the next zone line dropped them: 267 rows on the owner's own pets
+    over 551 zone lines. Now the claim files them as `summoned` (`BuffInstances::file_as_summoned`),
+    and a pet that has not spoken yet keeps its rows (`PetEntities::unclaimed`: a pet name YOU buffed
+    while a summon of yours waits for its claim). 1 row is still lost, on a pet buffed after a login.
+    - The price: a group buff cast while your summon waits also keeps the rows on your group mates' pets
+      over the zone line, until your pet speaks. Keeping only as many names as summons wait was measured
+      and lost 62 of the owner's own rows, so it was not taken.
+    - Still ended by a zone line: a charm (the mob stays behind), group mates, any debuff, a pet name
+      you buffed with no summon waiting. A pet sent away prints no line we read, so its rows run out.
+    - Open: a warder summoned again under the same name while the app still holds the old one loses, at
+      its first claim, the buffs that landed on it before that claim (`on_pet_claim`, `made_again`).
 - A LANDING ON OTHERS THE WIKI MISWORDS IS NO EVENT (2026-12-12, fork issue #30, Pox of Bertoxxulous):
   no alert, no bar, no recent fire, while the landing on you works. Check the log, then the client's
   `spells_us_str.txt` (fields: id, two blanks, on you, on others, wears off; ids from `spells_us.txt`
@@ -9123,13 +9137,15 @@ what a later change must know. Each fix has a unit test that failed before it.
     source`. Purifying Rhythms used to draw under the wrong name, Purifying Chorus (the two share the
     sentence); now neither draws without a cast line, and an alert on either name fires.
 - CROPPED AND WRONG SUBJECTS, THE REST (2026-12-12, `spellCorrectionsSubjectsCropped.ts`): 50
-  rows had the right words without the target's name in front. 28 are fixed: 14 on lines of their own,
+  rows had the right words without the target's name in front. 28 were fixed: 14 on lines of their own,
   14 as joins (a sibling already owns the sentence; the list admits those on `db`, and the client's
-  table proves the name was cropped). 22 are left:
-  - 12 would mint a sentence no log has printed, which the evidence rule refuses whatever the client's
+  table proves the name was cropped). SAVAGERY joined them on 2026-12-24 with no line in our logs: a
+  player reported it missing on their pets (fork issue #50), and the client's table has the sentence
+  for that spell alone. 21 are left:
+  - 11 would mint a sentence no log has printed, which the evidence rule refuses whatever the client's
     table says: Aria of Asceticism, Entrancing Lights, Ethereal Elixir, Garrison's Superior
     Sundering, Gift of Aerr, Illusion: Scaled Wolf, Mark of Retribution, Moonfire, Mud, Night Fire,
-    Savagery, Ward of Alendar.
+    Ward of Alendar.
   - 6 rogue poisons and strikes, whose lines the poison reader takes first.
   - The 4 ranger arrows (Searing, Flaming, Burning, Scorching), about 33,800 lines. They are NOT
     instant: a hit plus a six-second burn (6 Sec in spells.json), so with the name restored the buff
