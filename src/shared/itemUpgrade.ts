@@ -89,8 +89,7 @@
 // "10% of the +11 value" (Void +1, Backstab +1, Mana -105), "the exaltation's own item stats again" (+50 HP).
 // SETTLED SINCE (THE DONOR, below): the share is the DONOR's, and DMG rounds (half down) where the rest floor. STILL OPEN,
 // kept here and off the screen (owner, 2026-12-12: "stop saying that +10 confusing"): the regens and a STATED SV
-// Void (none amplified seen; they get nothing here), a SHRINKING penalty (nothing), and a donor stat of 1 to 4 (THE
-// DONOR's 10% of the +10 value says +1, the older 20% of +0 said 0; no window has one). `amplified` is a fact about
+// Void (none amplified seen; they get nothing here), and a SHRINKING penalty (nothing). `amplified` is a fact about
 // one item: the slider's "Amplified" box at Tier 11 says it for every candidate, and a worn item's dump row says it
 // for that item (`-Slot11` holding an exaltation: inventorySlots.ts `amplificationOf`, `upgradeStateForTier`).
 // `tests/itemUpgradeAmplified.test.mts` pins the seven windows.
@@ -101,10 +100,12 @@
 //   DMG: 10% x (donor's +10 DMG / donor delay) x host delay, ROUNDED to nearest with an exact .5 DOWN, in integers
 //     (Hammer of Exoneration + Gnoll Slayer: 30 x 60 / 400 = 4.5 -> 4). On self it is 10% of the +10 DMG, rounded:
 //     Wind Saber 26 -> 2.6 -> 3 (the floor of 20% of +0 said 2), every older window unchanged (2.4, 3.2, 8.4, 9, 12).
-//   AC, HP, Mana, End, attributes, resists, a growing penalty: floor(10% of the donor's +10 value), sign kept, even
-//     where the host has none of that stat (Gnoll Slayer + Arydryidriyorn: HP 10, STR/WIS "0 +1"). The +10, not the
-//     +11: the Rod's Mana -500 reads -1000 at +10 and adds -100 (its +11 -1050 would say -105). On a page of 5 and
-//     up it is the old floor(20% of +0) exactly; on a page of 1 to 4 it says +1 where that said 0 (no window yet).
+//   AC, HP, Mana, End, attributes, resists, a growing penalty: floor(20% of the donor's +0 value), sign kept, even
+//     where the host has none of that stat (Gnoll Slayer + Arydryidriyorn: HP 10, STR/WIS "0 +1"). From
+//     2026-12-22 to 2026-12-24 this read floor(10% of the donor's +10 value), the same number on a page of 5 and up;
+//     on a page of 1 to 4 that said +1, and the owner's Ton Po's Shoulder Wraps (2026-12-24, page AC 8, STR/AGI/DEX 4,
+//     five resists 10) refute it: +11 empty AC 19, 15 each, resists 21, Void 11; amplified with its own exaltation AC
+//     20, 15 each with NO yellow part, resists 23, Void 13. Not 10% of the +11 either (the Rod's Mana would say -105).
 //   BACKSTAB keeps floor(20% of the donor's +0): Thornstinger 12 -> +2 (10% of its +10 value 18 would say +1).
 //   HASTE keeps floor(10% of the donor's +11 value). SV VOID +2 flat on the host. Nothing to Accuracy, Range, Bane,
 //     Delay, Dmg Bon. Ammunition still takes only the Void.
@@ -599,8 +600,8 @@ const AMPLIFIED_KEYS = new Set([
 ])
 /** The seven attributes: the item window draws their amplified part apart, in yellow (`ItemStat.amplified`). */
 const ATTRIBUTE_KEYS = new Set(['STR', 'STA', 'AGI', 'DEX', 'WIS', 'INT', 'CHA'])
-/** The share of the DONOR's +10 value the amplification adds, in percent, floored (THE DONOR, +11 header). */
-const AMPLIFIED_PERCENT = 10
+/** The share of the DONOR's +0 value the amplification adds, in percent, floored (THE DONOR, +11 header). */
+const AMPLIFIED_PERCENT = 20
 /** Backstab's share, in percent of the donor's +0 value, floored: Thornstinger 12 -> +2 (+11 header, THE DONOR). */
 const AMPLIFIED_BACKSTAB_PERCENT = 20
 /**
@@ -608,12 +609,12 @@ const AMPLIFIED_BACKSTAB_PERCENT = 20
  * reads 52% empty and 57% amplified, floor(5.2) = 5; 20% of the page's 41 would be 8). One window.
  */
 const AMPLIFIED_HASTE_PERCENT = 10
-/** The tier a donor's share is read at: +10 (the Rod's Mana -1000 -> -100; Hammer + Gnoll Slayer's DMG 30 -> 4.5). */
+/** The tier a donor's DMG share is read at: +10 (Hammer + Gnoll Slayer's DMG 30 -> 4.5). */
 const DONOR_TIER: ItemUpgradeState = { full: ITEM_MERGE_MAX_TIER, fraction: 0 }
 
 /**
  * What the Amplification Exaltation adds to `key` (a RAW key) when its DONOR's +0 value of that key is `donorBase`,
- * at `state` (THE DONOR, +11 header): floor(10% of the donor's +10 value) for AC, HP, Mana, End, the attributes and
+ * at `state` (THE DONOR, +11 header): floor(20% of the donor's +0 value) for AC, HP, Mana, End, the attributes and
  * the resists, sign kept on a penalty of a donor whose penalties grow (`donorGrows`; Rod of Annihilation INT -200 ->
  * -40, Mana -500 -> -100), nothing for a shrinking penalty; DMG is `amplifiedDamage` on the item's own delay;
  * Backstab floor(20% of the donor's +0); HASTE floor(10% of the donor's +11 value) (Belt of the Four Winds 41% -> 52%
@@ -629,12 +630,11 @@ export function amplifiedShare(key: string, donorBase: number, state: ItemUpgrad
   return AMPLIFIED_KEYS.has(k) ? primaryShare(donorBase, donorGrows) : 0
 }
 
-/** floor(10% of the donor's +10 value), sign kept; a shrinking penalty reads 0 at +10, so adds nothing. */
+/** floor(20% of the donor's +0 value), sign kept, so a stat of 1 to 4 adds nothing; nor does a shrinking penalty. */
 function primaryShare(donorBase: number, donorGrows: boolean): number {
   if (donorBase < 0 && !donorGrows) return 0
-  const at10 = scalePrimary(donorBase, DONOR_TIER, donorGrows)
-  const size = Math.floor((Math.abs(at10) * AMPLIFIED_PERCENT) / 100)
-  return at10 < 0 && size > 0 ? -size : size
+  const size = Math.floor((Math.abs(donorBase) * AMPLIFIED_PERCENT) / 100)
+  return donorBase < 0 && size > 0 ? -size : size
 }
 
 /**

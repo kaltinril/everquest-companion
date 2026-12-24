@@ -578,7 +578,7 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
  * still open (regens) stays in that file's comments, off the screen (owner, 2026-12-12).
  */
 export const AMPLIFIED_STATS_NOTE =
-  "Amplified: the exaltation's item (the donor) adds 10% of its +10 HP, AC, Mana, End, attributes (the yellow +N) and resists, and of its +10 DMG scaled to this item's delay, and SV Void +2; its classes narrow this item's and its click comes along; ammunition gets SV Void +2 only"
+  "Amplified: the exaltation's item (the donor) adds 20% of its +0 HP, AC, Mana, End, attributes (the yellow +N) and resists, rounded down (a stat under 5 adds nothing), and 10% of its +10 DMG scaled to this item's delay, and SV Void +2; its classes narrow this item's and its click comes along; ammunition gets SV Void +2 only"
 
 /**
  * The window's HEADLINE LABEL at a tier ("+30% stats"): 10% per tier, and nothing more.
