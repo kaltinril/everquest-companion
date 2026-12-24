@@ -10,6 +10,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertCorpusFloor } from './corpusFloor.mts'
 import type { ItemWhereFile } from '../scripts/sources/questItemWhere'
+import { WARN_MAX, withPageWarnings } from '../scripts/sources/questCautionPlace'
+import { triageWarn } from '../scripts/sources/questWarnTriage'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from '../scripts/sources/questPack'
 import { questWikitext, readQuestPackInputs } from '../scripts/sources/questPackInputs'
 import { rulesHash } from '../scripts/sources/questReviewCompare'
@@ -31,6 +33,10 @@ const where = JSON.parse(committed(ITEM_WHERE_FILE)) as ItemWhereFile
 const pack = buildQuestPack(inputs, where, readQuestReviews(ROOT))
 // the talks a quest can do without (scripts/sources/quest-talks.json)
 pack.details = withStoryTalks(pack.details, readTalkVerdicts(ROOT), (id) => questWikitext(ROOT, id) ?? undefined)
+// what a reading's warns are before the page's own join them
+const readWarns = Object.values(pack.details).flatMap((d) => (d.steps ?? []).flatMap((s) => (s.warn === undefined ? [] : [s.warn])))
+// the page's own warnings (scripts/sources/questCautionPlace.ts)
+pack.details = withPageWarnings(pack.details, (id) => questWikitext(ROOT, id) ?? undefined)
 // and the owner's observations store (scripts/sources/quest-observations/)
 packQuestObservations(pack.details, ROOT)
 // The rules alone, with no override: what the parser itself reads (the corpus floors on stepsFrom).
@@ -38,6 +44,10 @@ const rulesPack = buildQuestPack(inputs, where)
 
 const KINDS: QuestStepKind[] = ['talk', 'give', 'kill', 'loot', 'get', 'buy', 'craft', 'faction', 'travel', 'other']
 const STANDINGS = ['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indifferent', 'Apprehensive', 'Dubious', 'Threatening', 'Scowls']
+
+test('a warning a reading or the rules put on a step is short and states a danger of the closed list (questWarnTriage.ts)', () => {
+  assert.deepEqual(readWarns.filter((w) => triageWarn(w).kind !== 'danger' || w.length > 120), [])
+})
 
 test('the committed files are what the committed inputs build to (run `npm run build:quest-pack`)', () => {
   // The files hold the slim form: no step id or order, no `usedBy`.
@@ -195,7 +205,7 @@ test("a step's faction changes (D20): a page-read one is a change the page state
   const faults = Object.entries(pack.details).flatMap(([page, d]) => {
     const ruleRead = d.stepsFrom === 'checklist' || d.stepsFrom === 'walkthrough'
     const stated = ruleRead ? new Set((quests.get(page)?.factions ?? []).map((h) => factionKey(h.name))) : null
-    return (d.steps ?? []).flatMap((s) => [...hitFaults(page, s, stated), ...killFaults(page, s), ...(s.warn !== undefined && (s.warn === '' || s.warn.length > 120) ? [`${page}: warn "${s.warn}"`] : [])])
+    return (d.steps ?? []).flatMap((s) => [...hitFaults(page, s, stated), ...killFaults(page, s), ...(s.warn !== undefined && (s.warn === '' || s.warn.length > WARN_MAX) ? [`${page}: warn "${s.warn}"`] : [])])
   })
   assert.deepEqual(faults, [])
 })

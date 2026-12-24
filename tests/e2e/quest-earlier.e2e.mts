@@ -19,6 +19,7 @@ import { stepLargest } from './questEarlierLargeSteps.mjs'
 import { capture, resize, type App } from './questEarlierShots.mjs'
 import { stepOneOf, stepPlanOptional, stepWays } from './questWaysSteps.mjs'
 import { stepKaiaren } from './questKaiarenSteps.mjs'
+import { stepQuestWarns } from './questWarnsSteps.mjs'
 import { stepGrab, stepGrabOverlay } from './questGrabSteps.mjs'
 
 const MONK = 'Monk Epic Quest'
@@ -228,7 +229,10 @@ async function firstRun(log: FixtureLog, userData: string): Promise<void> {
     await resize(app.app, 2300, 1500)
     await stepLargest(app.app, page, log)
     await listWithEpics(page, true)
-    if (await openQuest(page, 'Shaman Epic Quest')) await stepOneOf(app.app, page)
+    if (await openQuest(page, 'Shaman Epic Quest')) {
+      await stepQuestWarns(page)
+      await stepOneOf(app.app, page)
+    }
     await openEpic(page)
     await stepGrabOverlay(app.app, page)
     if ((process.env.EQ_E2E_SHOTS ?? '') !== '') await planShots(app.app, page)

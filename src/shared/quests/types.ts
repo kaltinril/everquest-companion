@@ -115,7 +115,8 @@ export interface QuestStep {
   /** a danger the page states for this step, in a few of the page's own words ("kills anyone in
    *  wolf form"); never advice, never a guess (plan D20). Only what can hurt the player: an attack,
    *  items lost, a turn-in that fails, becoming attackable, an enemy spawned
-   *  (scripts/sources/questWarnTriage.ts) */
+   *  (scripts/sources/questWarnTriage.ts). The page's own warnings a reading or the rules left out are joined to it,
+   *  whole sentences (scripts/sources/questCautionPlace.ts) */
   warn?: string
   /** a plain tip the page states for this step that is no danger ("Duggin Scumber is a fast runner.",
    *  "large Qeynos faction hits"), or a fact an AI reading took out of the page's story ("inside the Lion's
@@ -240,6 +241,10 @@ export interface QuestDetail {
   notNeeded?: string[]
   /** the page carries `{{Unsolved}}` */
   unsolved?: boolean
+  /** the page's warnings about the quest as a whole, or that no step is clearly meant by, in its own words (`Get the task
+   *  FIRST or you will have to repeat every subquest`; scripts/sources/questCautionPlace.ts): shown over the steps. Outside
+   *  the review's hash */
+  warns?: string[]
   /** the walkthrough names more hand-ins than the steps cover */
   stepsPartial?: true
   /** the page carries the wiki's {{Delete}} template: its reason as the page writes it, trimmed; `'Marked for deletion on the wiki'` when the template gives none */

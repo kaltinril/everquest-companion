@@ -25,6 +25,8 @@ import { QuestFavoriteStar } from './QuestFavoriteStar'
 import { QuestStartCard } from './QuestStartCard'
 import { QuestStartOver } from './QuestStartOver'
 import { QuestStepsSection } from './QuestStepsSection'
+import { QuestMarkIcon } from './QuestMarkIcons'
+import { useQuestMarkColors } from './questMarkColors'
 import { QuestViewOnWiki, QuestWikiDoors } from './questUi'
 
 export interface QuestPageActions {
@@ -110,6 +112,23 @@ function Note({ children, tone = 'note' }: { children: ReactNode; tone?: 'note' 
   )
 }
 
+/** The page's warnings about the quest as a whole, over the steps, in the look a step's own danger has
+ *  (QuestFocusBlock.tsx): never folded, never hidden. */
+function QuestWarns({ warns }: { warns: readonly string[] | undefined }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  if (warns === undefined || warns.length === 0) return null
+  return (
+    <Box data-testid="quests-page-warns" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderLeft: `3px dashed ${m.danger}`, borderRadius: 1.5, px: 1.5, py: 1, my: 1 }}>
+      {warns.map((w) => (
+        <Typography key={w} variant="body2" component="div" data-testid="quests-page-warn" sx={{ color: m.danger, display: 'flex', gap: 0.75, alignItems: 'baseline', '& + &': { mt: 0.75 } }}>
+          <QuestMarkIcon kind="danger" color={m.danger} size={13} />
+          <span>{w}</span>
+        </Typography>
+      ))}
+    </Box>
+  )
+}
+
 /** The quiet foot (plan D23): where the steps came from, the "AI enhanced" tag with the page revision in
  *  its hover, the attribution and the wiki link. */
 function PageFoot({ detail, page }: { detail: QuestDetail | undefined; page: string }): JSX.Element {
@@ -145,6 +164,7 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
       <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} favorite={progress.pins.includes(quest.page)} actions={actions} detail={detail} onOpenGuide={links.onOpenGuide === undefined ? undefined : () => links.onOpenGuide?.(quest.page)} />
       {questOutOfEra(quest) && <Note>{eraNoteText(quest)}</Note>}
       {detail?.unsolved === true && <Note tone="warn">The wiki marks this quest unsolved: steps may be missing.</Note>}
+      <QuestWarns warns={detail?.warns} />
       {/* Start here on the left; the three folding panels stacked on the right, so folded they sit as
           three short headers beside it rather than leaving a gap (one column on a narrow window). */}
       <Box sx={GRID}>

@@ -4700,10 +4700,23 @@ Laws
   `role`, an AI reading's action / advice label, is slot 19, outside it too, set only by
   `withReadingRoles` from a stored reading)
   or is dropped as dialogue. `questMarks.ts` reads `warn` only; nothing on screen reads `note` yet
-  (the UI lane shows it later, quietly, never with the danger mark). validate-data FAILs a warn with
-  no danger shape. A kill's
+  (the UI lane shows it later, quietly, never with the danger mark). `tests/questPackData.test.mts` fails on a warn with
+  no danger shape, read before the page's own warnings join it (next bullet). A kill's
   mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
   stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
+- THE PAGE'S OWN WARNINGS (owner, 2026-12-24: "Fix missed warnings but fix the code that misses it"). `questSay.ts` reads a
+  WARNING / NOTE / DO NOT sentence only between two "You say" lines, and never a heading; that channel (`QuestSayLine.warn`,
+  `questPageWarns.ts`) stays as it is. `questCautionLines.ts` reads the whole page: headings, bold, lists, plain lines, a page
+  with no "You say". A sentence warns in a shape of a closed list (its file comment); an NPC's words, game text, tables, a
+  writer's tale and "you do not need to" never do. `questCautionPlace.ts` puts it on the step it is about by points (the NPC
+  it names or its pronoun means, the item, the page's own lines, an act that fits the step's kind) and joins it to
+  `QuestStep.warn`. About the quest as a whole, or no step surely meant: `QuestDetail.warns`, drawn over the steps on the
+  Quest page (`quests-page-warns`), not on the Plan or the overlay. A sentence that needs its surroundings and has no step is
+  shown nowhere. Said once: a say line, a step's warn or its words that say it already win, and a quiet note that says it
+  gives way. It runs LAST, in `build-quest-pack.mts` after `withStoryTalks` (a story talk is not drawn, so nothing is put on
+  one), never in `buildQuestPack`: the review's corpus and hashes do not see it. After a delta or a rule change:
+  `npx tsx scripts/quest-warnings.mts` lists what is left out, `--all` where the rest went. Read every gained one on its page.
+  `tests/questCautions.test.mts`, `tests/questCautionsPack.test.mts`.
 - A spawn tip the page states for an NPC a step meets is that step's `note` (2026-12-05, owner via the coordinator:
   Lord Grimrot's "3.2-hour spawn ... non-respawning instance during daytime between 6am and 6pm ... /time" reached no
   step). `questSpawnNotes.ts`, by rule, on the FINAL steps (rule-read and overridden), before misspelt names are

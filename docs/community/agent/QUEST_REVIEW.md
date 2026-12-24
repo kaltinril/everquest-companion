@@ -124,6 +124,7 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   when it is NPC dialogue (first person outside quotes) or empty. `note` is outside `rulesHash` like
   `warn`; `compare` counts a reading's warn against a rule step's warn or note alike (measured:
   [history](../history/QUEST_REVIEW.md#quest-ai-review-danger-triage-measurement-2026-12-02)). A new danger shape is a code change with a test (`tests/questPackWarnTriage.test.mts`).
+  The page's own warnings (`questCautionPlace.ts`) join a step's `warn` after this, with a list of shapes of their own.
 - An override is keyed to the page's wiki revision (`pageRev`) and the rules' output
   (`rulesHash`). It is applied only at that revision; a moved revision sends the page back.
   When the rules catch up, the override retires to a stamp. Owner and log overrides are never
@@ -454,6 +455,11 @@ something; else `unclear`), then `npm run build:quest-pack`. A verdict lapses by
 quote leaves the page; `tests/questTalks.test.mts` then fails and names it. A step that holds more than its talk (the
 Shaman Epic's wait at Srafen's spot) is `needed`.
 
+`withPageWarnings` (`scripts/sources/questCautionPlace.ts`) runs after it: the warnings the page writes that no reading and no
+rule has, on the step each is about, or in `QuestDetail.warns` for the whole quest. An override needs no `warn` for a sentence
+the page itself writes. After a delta run `npx tsx scripts/quest-warnings.mts`: what it lists as left out is shown nowhere.
+How it decides: BRANCH_NOTES.md, "THE PAGE'S OWN WARNINGS".
+
 ## File map
 
 - `scripts/community/quest-review.sh`: the one entry (`npm run quest:review -- <stage>`).
@@ -468,6 +474,7 @@ Shaman Epic's wait at Srafen's spot) is `needed`.
   `status` prints what each of the three adds on its own (measured:
   [history](../history/QUEST_REVIEW.md#file-map-signal-counts-2026-12-02-2026-12-05)).
 - `scripts/sources/questStepFacts.ts`: the rules for a step's `factions` and `warn` (D20).
+- `scripts/sources/questCautionLines.ts`, `questCautionPlace.ts`: the page's own warnings, read and placed; `scripts/quest-warnings.mts`: where each went.
 - `scripts/sources/questReviewTrim.ts`: the reader's cut of the page.
 - `scripts/sources/questReviewSelect.ts`: era scope, page plan, audit shuffle, batches.
 - `scripts/sources/questReviewDecide.ts`: what one output makes of a page.
