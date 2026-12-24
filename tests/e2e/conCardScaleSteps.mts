@@ -256,6 +256,8 @@ export async function stepWindowScalesWithText(
  * this land on the SAME listener (overlayBounds.ts `installOverlayBounds`), which reads the
  * window's own bounds rather than anything the event carries. Emitting it explicitly makes the step
  * independent of whether a given Electron build reports a programmatic resize as one.
+ * On Linux it is 'resize': Electron never sends 'resized' there, and the app saves once the window
+ * has been still (issue #49, 2026-12-24).
  */
 export async function stepResizeRecordsLayoutBox(app: ElectronApplication, card: Page): Promise<void> {
   const SCALE = 1.5
@@ -270,7 +272,7 @@ export async function stepResizeRecordsLayoutBox(app: ElectronApplication, card:
         if (!w.webContents.getURL().includes('kind=conCard')) continue
         const b = w.getBounds()
         w.setBounds({ ...b, width })
-        w.emit('resized')
+        w.emit(process.platform === 'linux' ? 'resize' : 'resized')
       }
     },
     dragged
@@ -308,7 +310,7 @@ export async function stepResizeRecordsLayoutBox(app: ElectronApplication, card:
       for (const w of BrowserWindow.getAllWindows()) {
         if (!w.webContents.getURL().includes('kind=conCard')) continue
         w.setBounds({ ...w.getBounds(), width })
-        w.emit('resized')
+        w.emit(process.platform === 'linux' ? 'resize' : 'resized')
       }
     },
     Math.round((at150 as Bounds).width / SCALE)
