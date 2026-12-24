@@ -27,13 +27,15 @@ interface ConfirmProps {
   testid: string
   onClose: () => void
   onConfirm: () => void
+  /** Gold for a step that adds or sends; `warning` when it takes something back, `error` when that is gone for good. */
+  color?: 'primary' | 'warning' | 'error'
   /** The action cannot be taken yet (a read is under way). */
   disabled?: boolean
   wide?: boolean
   children: ReactNode
 }
 
-export function Confirm({ open, title, action, testid, onClose, onConfirm, disabled = false, wide = false, children }: ConfirmProps): JSX.Element {
+export function Confirm({ open, title, action, testid, onClose, onConfirm, color = 'primary', disabled = false, wide = false, children }: ConfirmProps): JSX.Element {
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth={wide ? 'sm' : 'xs'} data-testid={`${testid}-dialog`}>
       <DialogTitle>{title}</DialogTitle>
@@ -46,6 +48,7 @@ export function Confirm({ open, title, action, testid, onClose, onConfirm, disab
         </Button>
         <Button
           variant="contained"
+          color={color}
           disabled={disabled}
           data-testid={`${testid}-confirm`}
           onClick={() => {
@@ -221,6 +224,7 @@ function DiscardChanges({ changes, onDiscard }: { changes: GameChanges; onDiscar
         open={asking}
         title={changes.total === 1 ? 'Discard 1 change?' : `Discard ${String(changes.total)} changes?`}
         action="Discard"
+        color="warning"
         testid="macro-discard"
         onClose={() => {
           setAsking(false)
@@ -314,6 +318,7 @@ function Backups({ file, writer }: { file: CharacterFileMacros; writer: GameWrit
         open={open}
         title={asking?.kind === 'original' ? 'Restore the original copy?' : 'Restore the last copy?'}
         action="Restore"
+        color="warning"
         testid="macro-restore"
         onClose={() => {
           setOpen(false)

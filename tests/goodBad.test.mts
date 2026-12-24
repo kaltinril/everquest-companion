@@ -1,7 +1,7 @@
 // Colorblind-friendly colours (owner, 2026-12-04; shared/goodBad.ts): the palette swap in theme.ts,
 // the World map's marks, the colours' contrast on the app's grounds, the helpers every good / bad
-// colour outside the tokens draws through, the sites the sweep routed through them, and the red of a
-// button that deletes or resets (owner, 2026-12-24).
+// colour outside the tokens draws through, the sites the sweep routed through them, and which buttons
+// that delete or reset are red and which amber (owner, 2026-12-24).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -208,35 +208,145 @@ test("no renderer code spells MUI's error red as a literal: it is error.main", (
   assert.deepEqual(hits, [])
 })
 
-// A button that deletes or resets (owner, 2026-12-24: "Red and follow the color settings the user choses
-// preferences"; STYLE_GUIDE.md, "Colour, type, spacing"): the `error` colour, never `warning`.
+// A button that deletes or resets (owner, 2026-12-24: "Red and follow the color settings the user choses", then
+// "maybe less dangerous things like resetting should stay amber?"; STYLE_GUIDE.md, "Colour, type, spacing"). RED
+// (`error`): the player loses something they made or gave the app. AMBER (`warning`): it goes back to a default, or is
+// redone in a few clicks, or what it came from stays.
 
-test("a delete or reset button is the setting's bad colour: red, and orange with the colorblind look on", () => {
-  const draw = (colorblind: boolean, variant: 'text' | 'outlined' | 'contained'): string =>
-    renderToStaticMarkup(createElement(ThemeProvider, { theme: themeFor(colorblind) }, createElement(Button, { color: 'error', variant }, 'Reset')))
-  for (const variant of ['text', 'outlined', 'contained'] as const) {
-    const prop = variant === 'contained' ? 'containedBg' : `${variant}Color`
-    assert.match(draw(false, variant), new RegExp(`--variant-${prop}:${GOOD_BAD_STANDARD.bad}`), `${variant}, standard`)
-    assert.match(draw(true, variant), new RegExp(`--variant-${prop}:${GOOD_BAD_COLORBLIND.bad}`), `${variant}, colorblind`)
+test("a red button is the setting's bad colour, an amber one its caution: orange and yellow with the colorblind look on", () => {
+  const draw = (colorblind: boolean, color: 'error' | 'warning', variant: 'text' | 'outlined' | 'contained'): string =>
+    renderToStaticMarkup(createElement(ThemeProvider, { theme: themeFor(colorblind) }, createElement(Button, { color, variant }, 'Reset')))
+  for (const [color, role] of [['error', 'bad'], ['warning', 'warn']] as const) {
+    for (const variant of ['text', 'outlined', 'contained'] as const) {
+      const prop = variant === 'contained' ? 'containedBg' : `${variant}Color`
+      assert.match(draw(false, color, variant), new RegExp(`--variant-${prop}:${GOOD_BAD_STANDARD[role]}`), `${color} ${variant}, standard`)
+      assert.match(draw(true, color, variant), new RegExp(`--variant-${prop}:${GOOD_BAD_COLORBLIND[role]}`), `${color} ${variant}, colorblind`)
+    }
   }
 })
 
-const DELETES = /\b(delete|remove|reset|clear|discard|forget|start over|wipe|erase|uninstall)\b/i
-/** Amber today and left so, each with its reason. */
-const AMBER_KEPT = new Map([['features/gaps/NpcGiftNote.tsx', 'leaves a giver out of the page; "Put back" takes its place']])
+/** AMBER: `file: what the button says` (a filled-in value is "…") -> what is not lost. */
+const AMBER = new Map([
+  ['components/OverlayResetDialog.tsx: Reset', 'place, size, lock, transparency and text size go to their defaults; what an overlay shows is kept'],
+  ['features/gaps/NpcGiftNote.tsx: Put back / Remove', 'leaves a giver out of the page; "Put back" takes its place'],
+  ['features/gear/BisAims.tsx: Clear', 'the sets of targets are one click away'],
+  ['features/gear/BisTargets.tsx: Clear targets', 'a few numbers, typed again or filled by the buttons beside it'],
+  ['features/gear/BisView.tsx: Reset board', "back to the preset's tiers; saved tier lists stay"],
+  ['features/gear/TierBoard.tsx: Clear tiers', 'Start from puts a preset or a saved list back'],
+  ['features/leveling/guide/GuideJourneyControls.tsx: Start over from now', "moves the run's start time; the log history stays"],
+  ['features/macros/GameFileSend.tsx: Discard', 'Undo brings the changes back'],
+  ['features/macros/GameFileSend.tsx: Restore', 'the current file is kept as the last copy'],
+  ['features/macros/LayoutsMenu.tsx: Reset', 'Undo brings the old buttons back'],
+  ['features/overview/OverviewCustomize.tsx: Reset', 'the cards go to the default page; added widgets are kept, turned off'],
+  ['features/spells/SpellSetRestore.tsx: Restore', 'the app keeps a copy of the file first']
+])
 
-/** Every button and menu item with a `color` prop: its file, that prop, and the element as written. */
-function colouredButtons(): { file: string; color: string; text: string }[] {
+/** PLAIN (no colour of its own), by reason. A new button that deletes or resets is red, amber, or named here. */
+const PLAIN = new Map([
+  [
+    'opens the question; the step in it has the colour',
+    [
+      'components/OverlayToggleList.tsx: Reset …',
+      'components/WikiSignInLine.tsx: Delete stored credentials',
+      'features/macros/GameFileSend.tsx: Discard',
+      'features/macros/GameFileSend.tsx: Restore',
+      'features/quests/QuestStartOver.tsx: Start over',
+      'features/spells/SpellSetRestore.tsx: Restore this copy',
+      'features/timers/ClearAllClocks.tsx: Clear all'
+    ]
+  ],
+  [
+    'clears a filter, a search, ticks or a selection',
+    [
+      'features/aa/AaView.tsx: Clear the level filter',
+      'features/aa/AaView.tsx: Clear the search',
+      'features/achievements/AchievementsView.tsx: Clear checked ( / )',
+      'features/leveling/RangeStatsPanel.tsx: Clear selection',
+      'features/macros/ButtonSelection.tsx: Clear',
+      'features/maps/world/WorldFilters.tsx: Clear all',
+      'features/maps/world/WorldFilters.tsx: Clear the search',
+      'features/maps/world/WorldSide.tsx: Clear filters',
+      'features/quests/QuestFilterControls.tsx: Clear filters',
+      'features/spells/SpellSetList.tsx: Clear'
+    ]
+  ],
+  [
+    'the x or star that takes one entry off a list, and puts it back in a click or two',
+    [
+      "features/chat/ChatPeople.tsx: Remove …'s marker",
+      'features/combat/ScopeStatus.tsx: Remove …',
+      'features/gaps/GapRecipePanel.tsx: Remove …',
+      'features/gear/BisParts.tsx: Remove from wish list / Add to wishlist',
+      'features/loot/motes/MoteTargetPanel.tsx: Forget this item',
+      'features/loot/motes/MoteTargetPanel.tsx: Remove these copies',
+      'features/quests/QuestPlanParts.tsx: Remove … from the plan',
+      'features/wishlist/WishGroups.tsx: Remove …',
+      'features/wishlist/WishStar.tsx: Remove … from your wish list / Add … to your wish list',
+      'features/wishlist/WishToggle.tsx: Remove … from your wish list / Add … to your wish list'
+    ]
+  ],
+  ['a note of one word, typed again at once', ['features/pets/PetSocketNote.tsx: Forget']],
+  [
+    'not ruled yet: docs/community/audits/2026-12-24-style-guide-gaps.md, item 5',
+    [
+      'features/bosses/BossIcons.tsx: Clear',
+      'features/chat/ChatPeople.tsx: Remove',
+      'features/gaps/GapRowButtons.tsx: Remove capture',
+      'features/gaps/UnsortedPictures.tsx: Remove',
+      'features/gear/BisView.tsx: Reset arrangement',
+      'features/macros/ButtonSelection.tsx: Remove tag',
+      'features/maps/world/WorldLineSettings.tsx: Reset to style defaults',
+      'features/preferences/CursorDrawingGrid.tsx: Clear',
+      'features/preferences/CursorIconSetting.tsx: Remove picture',
+      'features/preferences/HotkeyField.tsx: Clear hotkey',
+      'features/preferences/HotkeyField.tsx: Forget …',
+      'features/profiles/ClassComboEditor.tsx: Reset to detected',
+      'features/quests/QuestStepsParts.tsx: Clear',
+      'features/timers/RespawnEditDialog.tsx: Start over'
+    ]
+  ]
+])
+
+const DELETES = /\b(delete|remove|reset|clear|discard|restore|forget|start over|wipe|erase|uninstall)\b/i
+const BUTTONS = /^(Button|IconButton|MenuItem|ActionButton|ConfirmButton|Confirm)$/
+
+/** The words an expression draws, both sides of a condition; a value the app fills in is "…". */
+function wordsIn(e: ts.Node): string[] {
+  if (ts.isStringLiteralLike(e)) return [e.text]
+  if (ts.isTemplateExpression(e)) return [e.head.text + e.templateSpans.map((s) => `…${s.literal.text}`).join('')]
+  if (ts.isConditionalExpression(e)) return [...wordsIn(e.whenTrue), ...wordsIn(e.whenFalse)]
+  if (ts.isJsxText(e)) return [e.text.replace(/\s+/g, ' ').trim()].filter((t) => t !== '')
+  if (ts.isJsxExpression(e)) return e.expression === undefined ? [] : wordsIn(e.expression)
+  if (ts.isJsxElement(e)) return e.children.flatMap(wordsIn)
+  return []
+}
+
+/** What a button says: a question's `action`, else its own words, else its name. */
+function saysOf(el: ts.JsxOpeningElement | ts.JsxSelfClosingElement, sf: ts.SourceFile): string {
+  const attr = (name: string): string[] => {
+    const a = el.attributes.properties.find((p) => ts.isJsxAttribute(p) && p.name.getText(sf) === name)
+    return a !== undefined && ts.isJsxAttribute(a) && a.initializer !== undefined ? wordsIn(a.initializer) : []
+  }
+  const own = ts.isJsxOpeningElement(el) ? el.parent.children.flatMap(wordsIn) : []
+  const said = [attr('action'), own, attr('label'), attr('aria-label'), attr('title')].find((w) => w.length > 0) ?? []
+  return said.join(' / ')
+}
+
+type Look = 'red' | 'amber' | 'plain'
+
+/** Every button in the app whose words delete or reset, as `file: words`, with its colour. */
+function deleteButtons(): { key: string; look: Look }[] {
   const root = fileURLToPath(new URL('../src/renderer/src/', import.meta.url))
-  const out: { file: string; color: string; text: string }[] = []
+  const out: { key: string; look: Look }[] = []
   for (const rel of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
     if (!rel.endsWith('.tsx')) continue
     const sf = ts.createSourceFile(rel, readFileSync(join(root, rel), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
     const visit = (n: ts.Node): void => {
-      if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && /^(Button|IconButton|MenuItem)$/.test(n.tagName.getText(sf))) {
-        const color = n.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText(sf) === 'color')
-        const el = ts.isJsxOpeningElement(n) ? n.parent : n
-        if (color !== undefined) out.push({ file: rel.replaceAll('\\', '/'), color: color.getText(sf), text: el.getText(sf) })
+      if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && BUTTONS.test(n.tagName.getText(sf))) {
+        const says = saysOf(n, sf)
+        const color = n.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText(sf) === 'color')?.getText(sf) ?? ''
+        const look = color.includes('error') ? 'red' : color.includes('warning') ? 'amber' : 'plain'
+        if (DELETES.test(says)) out.push({ key: `${rel.replaceAll('\\', '/')}: ${says}`, look })
       }
       ts.forEachChild(n, visit)
     }
@@ -245,22 +355,33 @@ function colouredButtons(): { file: string; color: string; text: string }[] {
   return out
 }
 
-test('no button that deletes or resets is amber', () => {
-  const found = colouredButtons().filter((b) => DELETES.test(b.text))
-  const amber = found.filter((b) => b.color.includes('warning')).map((b) => b.file)
-  assert.deepEqual(amber, [...AMBER_KEPT.keys()], 'use color="error"')
-  // The scan sees the ones that were amber until 2026-12-24.
-  const red = new Set(found.filter((b) => b.color.includes('error')).map((b) => b.file))
-  for (const file of [
-    'components/OverlayResetDialog.tsx',
-    'features/alerts/AlertsToolbar.tsx',
-    'features/alerts/AlertsView.tsx',
-    'features/alerts/MySoundsDialog.tsx',
-    'features/gaps/GapRowEdit.tsx',
-    'features/gear/BisAims.tsx',
-    'features/gear/BisTargets.tsx',
-    'features/gear/TierBoard.tsx',
-    'features/overview/OverviewWidgetSettings.tsx',
-    'features/posky/QuestFilterBar.tsx'
-  ]) assert.ok(red.has(file), file)
+test('a button that deletes or resets is red, unless nothing is lost: then it is amber, and on the list', () => {
+  const found = deleteButtons()
+  const keys = (look: Look): string[] => [...new Set(found.filter((b) => b.look === look).map((b) => b.key))].sort()
+  assert.deepEqual(keys('amber'), [...AMBER.keys()].sort(), 'amber: each on the list with what is not lost, and nothing on the list in another colour')
+  assert.deepEqual(keys('plain'), [...PLAIN.values()].flat().sort(), 'no colour: use color="error", or name it with its reason')
+  // The scan sees the red ones: a question's step, a button that does it at once, and a small icon.
+  const red = new Set(keys('red'))
+  for (const key of [
+    'features/alerts/AlertsView.tsx: Reset',
+    'features/alerts/MySoundsDialog.tsx: Remove',
+    'features/chat/ChatNoiseDialog.tsx: Delete …',
+    'features/gaps/GapRowEdit.tsx: Reset',
+    'features/gaps/MobPicture.tsx: Delete it',
+    'features/gaps/PasteZone.tsx: Discard',
+    'features/gear/BisStartFrom.tsx: Delete this saved tier list',
+    'features/inventory/LoadoutGear.tsx: Forget',
+    'features/overview/OverviewCustomize.tsx: Remove …',
+    'features/overview/OverviewWidgetSettings.tsx: Press again to remove / Remove widget',
+    'features/posky/QuestFilterBar.tsx: Confirm reset / Reset turn-ins',
+    'features/preferences/WikiKeySetting.tsx: Delete',
+    'features/quests/QuestStartOver.tsx: Start over',
+    'features/timers/ClearAllClocks.tsx: Clear all'
+  ]) assert.ok(red.has(key), key)
+})
+
+test("the shared question's step is gold unless its use says otherwise", () => {
+  const send = src('renderer/src/features/macros/GameFileSend.tsx')
+  assert.match(send, /color = 'primary'/)
+  assert.match(send, /variant="contained"\s+color=\{color\}/)
 })

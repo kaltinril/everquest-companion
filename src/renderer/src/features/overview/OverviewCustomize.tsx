@@ -59,6 +59,7 @@ function AddedButtons({ entry, layout, onSave, onEditSettings }: Omit<RowProps, 
       </IconButton>
       <IconButton
         size="small"
+        color="error"
         aria-label={`Remove ${label}`}
         data-testid={`overview-customize-remove-${entry.id}`}
         onClick={() => {
@@ -227,6 +228,7 @@ export function OverviewCustomize({
         </DialogContent>
         <DialogActions>
           <Button
+            color="warning"
             data-testid="overview-customize-reset"
             disabled={layout === null || isDefaultOverviewLayout(layout)}
             onClick={() => {

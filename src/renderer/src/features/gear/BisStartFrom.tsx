@@ -93,7 +93,7 @@ export default function BisStartFrom({ prefs, setPrefs, setup }: BisStartFromPro
       </Tooltip>
       {current !== undefined && (
         <Tooltip title={`Delete "${current.name}"`}>
-          <IconButton size="small" onClick={remove} data-testid="bis-saved-delete" aria-label="Delete this saved tier list">
+          <IconButton size="small" color="error" onClick={remove} data-testid="bis-saved-delete" aria-label="Delete this saved tier list">
             <DeleteOutlineIcon fontSize="small" />
           </IconButton>
         </Tooltip>

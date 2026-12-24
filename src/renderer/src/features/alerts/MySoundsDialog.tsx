@@ -119,7 +119,7 @@ function SoundRow({
         <Typography variant="body2" sx={{ flexGrow: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {sound.label}
         </Typography>
-        <IconButton size="small" title="Remove" onClick={() => onRemove(sound)}>
+        <IconButton size="small" color="error" title="Remove" onClick={() => onRemove(sound)}>
           <DeleteOutlineIcon fontSize="small" />
         </IconButton>
       </Stack>

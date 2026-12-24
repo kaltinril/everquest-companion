@@ -53,7 +53,7 @@ export default function GuideJourneyControls({ journey }: { journey: GuideJourne
         </DialogContentText></DialogContent>
         <DialogActions>
           <Button onClick={restart.cancel}>Cancel</Button>
-          <Button onClick={restart.confirm} variant="contained" data-testid="guide-confirm-restart">Start over from now</Button>
+          <Button onClick={restart.confirm} color="warning" variant="contained" data-testid="guide-confirm-restart">Start over from now</Button>
         </DialogActions>
       </Dialog>
     </Stack>

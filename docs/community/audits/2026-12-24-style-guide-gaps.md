@@ -1,6 +1,6 @@
 # Where the app breaks the style guide (2026-12-24)
 
-Status: a list; only item 5's amber buttons and item 10's longest hovers are fixed. Read on `main_community` at `e208dbedb`
+Status: a list; only item 5's red and amber buttons and item 10's longest hovers are fixed. Read on `main_community` at `e208dbedb`
 with a script over the TypeScript source, plus a look at the lines named. Not checked in the running app, except where an item
 says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
 
@@ -31,15 +31,17 @@ says so. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
    `label`, some with a `placeholder`.
 4. **S. Chips not looked at yet** (listed as follow-ups in `tests/filterChip.test.mts`): aa/AaCards, aa/AaSpecial,
    buffs/BuffsView.
-5. **S. A delete or reset that is not red.** The owner's word (2026-12-24): red, following the player's colour setting. The
-   ten amber ones are red now (branch `red-reset-1224`). Left as they were, gold or plain, because nobody asked yet:
-   - The last step in a question: leveling/guide/GuideJourneyControls:56 ("Start over from now"), and the shared `Confirm`
-     (macros/GameFileSend:36) for "Discard", "Restore" (Spell sets too) and "Reset" (macros/LayoutsMenu).
-   - Buttons that do it at once: preferences/WikiKeySetting:98 (Delete), gaps/PasteZone:168 (Discard), gaps/MobPicture:72
-     (Delete it), gear/BisView:239 (Reset board), overview/OverviewCustomize:229 (Reset), inventory/LoadoutGear:102 (Forget).
-   - Small delete icons, plain in alerts/MySoundsDialog:122, chat/ChatNoiseDialog:45, gear/BisStartFrom:96 and
-     overview/OverviewCustomize:60, red in alerts/AlertList:284, alerts/AlertDialog:112 and alerts/SoundPackRow:305.
-   - Still amber, and not quite a delete: gaps/NpcGiftNote:29 ("Remove", with "Put back"), gaps/GapsTable:204 ("Mark as
+5. **S. A delete or reset in the wrong colour.** The owner's word (2026-12-24): red when something of the player's is lost,
+   amber when nothing is. Done for the ones that were listed here (branches `red-reset-1224`, `red-or-amber-1224`). Found
+   since, plain today, nobody asked yet (the "not ruled yet" list in `tests/goodBad.test.mts`); by the rule they would be:
+   - Red: bosses/BossIcons:98 (Clear, the player's raid note), gaps/GapRowButtons:367 (Remove capture),
+     gaps/UnsortedPictures:42 (Remove), timers/RespawnEditDialog:115 (Start over: the mob's kills are forgotten).
+   - Amber: gear/BisView:407 (Reset arrangement), maps/world/WorldLineSettings:70 (Reset to style defaults),
+     profiles/ClassComboEditor:66 (Reset to detected), preferences/HotkeyField:100, 105 (Clear hotkey, Forget),
+     preferences/CursorDrawingGrid:107 (Clear; Cancel keeps the old drawing), preferences/CursorIconSetting:86 (Remove
+     picture; a drawing stays), macros/ButtonSelection:257 (Remove tag; Undo), chat/ChatPeople:234 (Remove a marker),
+     quests/QuestStepsParts:193 (Clear a tick on a step that is gone).
+   - Left amber, and not quite a delete: gaps/NpcGiftNote:29 ("Remove", with "Put back"), gaps/GapsTable:204 ("Mark as
      player" and "Mark as pet": hides the name for good).
 
 ## Page pieces

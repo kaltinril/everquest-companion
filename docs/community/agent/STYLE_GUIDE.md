@@ -40,7 +40,7 @@ Owner, 2026-12-16: "we need to conform, some pages have buttons for filters, som
 | Put every filter back | [ClearFilters](../../../src/renderer/src/lib/ClearFilters.tsx): drawn only while a filter differs from its default | Loot, Gear, Quests, most tabs |
 | Do something | `Button size="small" variant="outlined"` | Best in slot, "Save as…" |
 | Finish a dialog or an editor | `Button variant="contained"` for the one main step, a text `Button` for Cancel | Alert editor, "Save" |
-| Delete or reset something | `Button color="error"`, never `warning` ([colours](#colour-type-spacing)) | Alerts, "Reset to defaults" |
+| Delete or reset something | `Button color="error"` (red) when something of the player's is lost, `color="warning"` (amber) when nothing is ([which](#colour-type-spacing)) | Alerts, "Reset to defaults"; Best in slot, "Reset board" |
 | Change a setting that takes effect and stays | `Switch` (small by theme) | Preferences |
 | Change a setting that has a few short choices | `ViewToggle small`, a short caption before it | Buffs, "Buffs on: You / You + pets / Everyone" |
 | Tick rows, or a yes/no field of a form | `Checkbox size="small"` | Wiki Gaps, editing a row |
@@ -181,8 +181,9 @@ sentence"; "we just hit them with so much text to read").
 
 - Dialog: `fullWidth` with `maxWidth` `xs` (a question), `sm` (a form) or `md` (a table or a compare). The title is the thing
   or the question: "Reset alerts to defaults?".
-- Cancel comes before the main step. The main step says what it does ("Reset", not "OK") and is `color="error"` when it
-  deletes or resets.
+- Cancel comes before the main step. The main step says what it does ("Reset", not "OK") and is red or amber when it
+  deletes or resets ([which](#colour-type-spacing)). The Macros and Spell sets question, `Confirm`
+  ([GameFileSend](../../../src/renderer/src/features/macros/GameFileSend.tsx)), takes it as `color`; without one it is gold.
 - Toast: `Snackbar`, bottom centre, 2.5 to 6 seconds, for the answer to a click; bottom right for what the app says by itself.
   Offer Undo where the step can be undone ([macroUi](../../../src/renderer/src/features/macros/macroUi.tsx)).
 
@@ -243,10 +244,19 @@ Overlays are small windows over the game ([src/renderer/src/overlay](../../../sr
 - Good, bad and caution are `success`, `error` and `warning`. Where the theme does not reach (overlays, a shade of its own),
   `goodBadVar` or `goodBadTint` ([goodBad](../../../src/shared/goodBad.ts)), so the colorblind setting works. Guards:
   `tests/goodBad.test.mts`, `tests/goodBadWiring.test.mts`. Detail: BRANCH_NOTES.md, "Colorblind-friendly colours".
-- **A button that deletes or resets is red** (owner, 2026-12-24: "Red and follow the color settings the user choses"):
-  `color="error"`, `contained` on the step that does it. Never `warning` (amber is caution) and never a hex code, so
-  Colorblind-friendly colours turns it orange with every other bad colour. A button that only opens the question may stay
-  plain. Clear filters and the x on a chip are plain. Guard: `tests/goodBad.test.mts`.
+- **A button that deletes or resets is red or amber, by what the player loses** (owner, 2026-12-24: "Red and follow the color
+  settings the user choses", then "maybe less dangerous things like resetting should stay amber?"). Read what its handler
+  throws away, then pick:
+
+  | Colour | When | Like |
+  | --- | --- | --- |
+  | Red, `error` | They lose something they made or gave the app, and cannot get it back | Delete an alert, a saved tier list, the wiki key; "Reset alerts to defaults" (their own alerts go) |
+  | Amber, `warning` | It goes back to a default, or is redone in a few clicks, or a copy, an Undo or the log it came from stays | Reset an overlay, "Reset board", "Discard" and "Restore" in Macros |
+  | Plain | It only opens the question; Clear filters; the x on a chip or a list entry | "Clear all" on Timers, before its question |
+
+  - In doubt, red. `contained` on the step that does it. Never a hex code: with Colorblind-friendly colours red turns orange
+    and amber turns yellow.
+  - Guard: `tests/goodBad.test.mts` lists every amber and every plain one with its reason. Any other must be red.
 - Colour never says it alone: add a word, a sign or an icon.
 - Game colours have one table each: tiers (tierChip), the item window ([itemWindowParts](../../../src/renderer/src/lib/itemWindowParts.tsx)), damage
   kinds ([combatShared](../../../src/renderer/src/features/combat/combatShared.tsx)), resists ([resistColors](../../../src/renderer/src/features/resists/resistColors.ts)), /con

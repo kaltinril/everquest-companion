@@ -39,7 +39,7 @@ export function AimPresets({ prefs, setPrefs, statCap }: AimProps): JSX.Element 
           {label}
         </Button>
       ))}
-      <Button size="small" color="error" data-testid="bis-aims-clear" onClick={() => setPrefs({ ...prefs, aims: {} })}>
+      <Button size="small" color="warning" data-testid="bis-aims-clear" onClick={() => setPrefs({ ...prefs, aims: {} })}>
         Clear
       </Button>
     </>

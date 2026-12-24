@@ -271,6 +271,7 @@ function LayoutDialogs({ store, game, file, files, set, asking, onClose }: Dialo
       open={asking === 'reset'}
       title="Reset to what the game has?"
       action="Reset"
+      color="warning"
       testid="macro-layout-reset"
       disabled={game.reading}
       onClose={onClose}
