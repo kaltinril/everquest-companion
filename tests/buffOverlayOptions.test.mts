@@ -3,6 +3,7 @@ import { withReactGlobal } from './reactGlobal.mts'
 import assert from 'node:assert/strict'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
+import { BUFF_WHOSE, type BuffWhose } from '../src/shared/buffAllow'
 import { applyBuffOverlayOptions, runningRowCount } from '../src/shared/buffOverlayOptions'
 import { buildTimerRows, filterPermanentRows, orderTimerRows, timerDrops } from '../src/shared/buffTimers'
 import type { ActiveBuff, BuffStat, BuffsSnap } from '../src/shared/buffTypes'
@@ -33,7 +34,7 @@ test('checked beneficial spells missing from self draw once; pet presence does n
   assert.equal(timeLabel(result[0], 999999), '0s')
 })
 
-test('both options off hand back the rows untouched; several reminders lead the self block by name', () => {
+test('both options at their default hand back the rows untouched; several reminders lead the self block by name', () => {
   const buffs = snap([active('Clarity'), active('Haste', false)])
   const live = rows(buffs)
   assert.equal(applyBuffOverlayOptions(live, buffs, { optIn: true, lines: { clarity: true } }), live)
@@ -46,13 +47,13 @@ test('both options off hand back the rows untouched; several reminders lead the 
   assert.equal(runningRowCount(flat), 1, 'the header counts the pet\'s Haste, not the two reminders')
 })
 
-test('self-only removes other targets, defaults keep them, and missing mode needs checked tracking', () => {
+test('You removes other targets, Everyone keeps them, and missing mode needs checked tracking', () => {
   const buffs = snap([active('Clarity'), active('Haste', false)])
   const live = rows(buffs)
   assert.deepEqual(applyBuffOverlayOptions(live, buffs, { optIn: false, lines: {} }), live)
   assert.deepEqual(applyBuffOverlayOptions(live, buffs, { ...prefs, optIn: false }), live)
-  assert.deepEqual(applyBuffOverlayOptions(live, buffs, { ...prefs, showMissing: false, selfOnly: true }).map((r) => r.name), ['Clarity'])
-  assert.deepEqual(applyBuffOverlayOptions(live, buffs, { ...prefs, selfOnly: true }).map((r) => r.name), ['Haste', 'Clarity'])
+  assert.deepEqual(applyBuffOverlayOptions(live, buffs, { ...prefs, showMissing: false, whose: 'you' }).map((r) => r.name), ['Clarity'])
+  assert.deepEqual(applyBuffOverlayOptions(live, buffs, { ...prefs, whose: 'you' }).map((r) => r.name), ['Haste', 'Clarity'])
 })
 
 test('permanent rows hidden for display still satisfy presence; candidate families and ranks match', () => {
@@ -110,7 +111,8 @@ test('a pet-only buff missing from your pet is drawn in the pet\'s block, never 
   const missing = result.filter((r) => r.missing)
   assert.deepEqual(missing.map((r) => [r.name, r.group, r.target]), [['Burnout', 'target', 'Pet']])
   assert.deepEqual(result.map((r) => `${r.name}${r.missing ? '!' : ''}`), ['Clarity', 'Burnout!', 'Haste'], 'it leads the pet\'s block')
-  assert.equal(applyBuffOverlayOptions(rows(buffs), buffs, { ...petPrefs, selfOnly: true }).some((r) => r.missing), false, 'hidden with your pet')
+  assert.equal(applyBuffOverlayOptions(rows(buffs), buffs, { ...petPrefs, whose: 'you' }).some((r) => r.missing), false, 'hidden with your pet')
+  assert.deepEqual(applyBuffOverlayOptions(rows(buffs), buffs, { ...petPrefs, whose: 'pets' }), result, 'You + pets keeps it all here')
 })
 
 test('a pet-only buff with no pet of yours in the model is missing from nothing', () => {
@@ -122,4 +124,59 @@ test('a pet-only buff with no pet of yours in the model is missing from nothing'
 test('a pet-only buff up on your pet is not missing, and that target counts as your pet', () => {
   const buffs = petSnap([active('Clarity'), onPet('Burnout')])
   assert.equal(applyBuffOverlayOptions(rows(buffs), buffs, petPrefs).some((r) => r.missing), false)
+})
+
+// WHOSE BUFFS (lemurguy, fork issue #50): You, You + pets, Everyone.
+const held = (spell: string, target?: string, extra: Partial<ActiveBuff> = {}): ActiveBuff => ({
+  ...active(spell, target === undefined), ...(target === undefined ? {} : { target }), ...extra
+})
+const drawnFor = (buffs: BuffsSnap, whose: BuffWhose): string[] =>
+  applyBuffOverlayOptions(rows(buffs), buffs, { optIn: false, lines: {}, whose }).map((r) => `${r.name}@${r.target ?? 'you'}`).sort()
+
+test('You keeps your rows, You + pets adds every pet of yours, Everyone adds other players', () => {
+  const buffs: BuffsSnap = {
+    ...petSnap([held('Clarity'), held('Haste', 'Vaner', { disposition: 'summoned' }), held('Clarity', 'a gnoll', { disposition: 'charmed' }), held('Haste', 'Bob', { disposition: 'hostile' })]),
+    pets: [{ name: 'Vaner', disposition: 'summoned' }, { name: 'a gnoll', disposition: 'charmed' }]
+  }
+  assert.deepEqual(drawnFor(buffs, 'you'), ['Clarity@you'])
+  assert.deepEqual(drawnFor(buffs, 'pets'), ['Clarity@a gnoll', 'Clarity@you', 'Haste@Vaner'])
+  assert.deepEqual(drawnFor(buffs, 'everyone'), ['Clarity@a gnoll', 'Clarity@you', 'Haste@Bob', 'Haste@Vaner'])
+})
+
+test('a pet is known by its name: a buff that landed before the pet first answered is a pet row once it has', () => {
+  const early = held('Haste', 'Vaner', { disposition: 'hostile' })
+  assert.deepEqual(drawnFor(petSnap([early]), 'pets'), [], 'not yet yours')
+  assert.deepEqual(drawnFor({ ...petSnap([early]), pets: [{ name: 'Vaner', disposition: 'summoned' }] }, 'pets'), ['Haste@Vaner'])
+  // Your own pet-only buff lands on your own pet alone, so it names the pet by itself, and with it the pet's other buffs.
+  assert.deepEqual(drawnFor(petSnap([early, held('Burnout', 'Vaner', { disposition: 'hostile' })]), 'pets'), ['Burnout@Vaner', 'Haste@Vaner'])
+  assert.deepEqual(drawnFor(petSnap([held('Burnout', 'Zeb', { disposition: 'hostile', caster: 'Kelda' })]), 'pets'), [], "a friend's pet-only buff is on the friend's pet")
+})
+
+test('a buff whose target is unknown is drawn under Everyone only', () => {
+  const buffs: BuffsSnap = { ...petSnap([{ ...active('Haste', false), target: undefined }]), pets: [{ name: 'Vaner', disposition: 'summoned' }] }
+  assert.deepEqual(BUFF_WHOSE.map((w) => drawnFor(buffs, w).length), [0, 0, 1])
+})
+
+test('a missing buff follows the same choice: on a pet under You + pets, on another player under Everyone only', () => {
+  const buffs: BuffsSnap = {
+    active: [], pets: [{ name: 'Vaner', disposition: 'summoned' }, { name: 'Zeb', disposition: 'summoned' }],
+    stats: { clarity: stat('Clarity'), haste: stat('Haste'), burnout }
+  }
+  const on = { optIn: true, showMissing: true, lines: { clarity: true, haste: true, burnout: true } }
+  const missingFor = (whose: BuffWhose): string[] =>
+    applyBuffOverlayOptions([], buffs, { ...on, whose }, { castOn: { haste: { on: 'other', name: 'Bob', ts: 1 } } }).map((r) => `${r.name}@${r.target ?? 'you'}`)
+  assert.deepEqual(missingFor('you'), ['Clarity@you'])
+  assert.deepEqual(missingFor('pets'), ['Clarity@you', 'Burnout@Vaner', 'Burnout@Zeb'])
+  assert.deepEqual(missingFor('everyone'), ['Clarity@you', 'Burnout@Vaner', 'Burnout@Zeb', 'Haste@Bob'])
+})
+
+test('the drop notice follows the choice: a pet buff that ends is told under You + pets, another player\'s only under Everyone', () => {
+  const pets: BuffsSnap['pets'] = [{ name: 'Vaner', disposition: 'summoned' }]
+  const up: BuffsSnap = { ...petSnap([held('Clarity'), held('Haste', 'Vaner', { disposition: 'summoned' }), held('Haste', 'Bob')]), pets }
+  const gone: BuffsSnap = { ...petSnap([]), pets }
+  const told = (whose: BuffWhose): number => {
+    const shown = (b: BuffsSnap): ReturnType<typeof rows> => applyBuffOverlayOptions(rows(b), b, { optIn: false, lines: {}, whose })
+    return timerDrops(shown(up), shown(gone), { rebuilt: false }).length
+  }
+  assert.deepEqual(BUFF_WHOSE.map(told), [1, 2, 3])
 })

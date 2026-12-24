@@ -3,6 +3,7 @@
 // reminder it places (shared/buffOverlayOptions.ts).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import type { BuffWhose } from '../src/shared/buffAllow'
 import { applyBuffOverlayOptions } from '../src/shared/buffOverlayOptions'
 import { mergeCastOn, normalizeCastOnMap, normalizeCastOnStore, noteCastTargets, type CastOnMap } from '../src/shared/buffCastOn'
 import { buildTimerRows } from '../src/shared/buffTimers'
@@ -20,7 +21,7 @@ const stats = { avatar: stat('Avatar'), haste: stat('Haste'), valor: stat('Valor
 const snap = (active: ActiveBuff[]): BuffsSnap => ({ active, stats })
 const prefs = { optIn: true, showMissing: true, lines: { avatar: true, valor: true, burnout: true } }
 const all = (): boolean => true
-const missing = (buffs: BuffsSnap, castOn: CastOnMap, p: typeof prefs & { selfOnly?: boolean } = prefs): string[] =>
+const missing = (buffs: BuffsSnap, castOn: CastOnMap, p: typeof prefs & { whose?: BuffWhose } = prefs): string[] =>
   applyBuffOverlayOptions(buildTimerRows(buffs, { holds: [], ends: [] }), buffs, p, { castOn })
     .filter((r) => r.missing)
     .map((r) => `${r.name}@${r.group === 'self' ? 'you' : r.target}`)
@@ -53,12 +54,12 @@ test('remembered on the pet with no pet in the model: no reminder anywhere', () 
   assert.deepEqual(missing(snap([on('Valor', 'self')]), { avatar: { on: 'pet', ts: 1 } }), [])
 })
 
-test('cast on another player: missing on that player, hidden by "Only show my buffs"', () => {
+test('cast on another player: missing on that player, under Everyone only', () => {
   const castOn = noteCastTargets(snap([on('Avatar', 'Bob')]), all, {})
   assert.deepEqual(castOn.avatar, { on: 'other', name: 'Bob', ts: 1000 })
   const worn = snap([on('Valor', 'self'), on('Haste', 'bob'), on('Burnout', 'pet')])
   assert.deepEqual(missing(worn, castOn), ['Avatar@Bob'])
-  assert.deepEqual(missing(worn, castOn, { ...prefs, selfOnly: true }), [])
+  for (const whose of ['you', 'pets'] as const) assert.deepEqual(missing(worn, castOn, { ...prefs, whose }), [], whose)
   assert.deepEqual(missing(snap([on('Valor', 'self'), on('Avatar', 'BOB'), on('Burnout', 'pet')]), castOn), [], 'the same player in any casing')
 })
 

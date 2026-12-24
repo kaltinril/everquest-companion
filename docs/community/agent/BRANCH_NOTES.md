@@ -11264,9 +11264,16 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   another target's landing of the same line within `BURST_MS` (3 s), or `count > 1`, or a family, notes nothing.
 - The memory is noted only while the overlay is open: a cast that landed and faded while it was closed is not seen.
 - The pet's block exists from the engine's binding, not only from its buffs: the buffs snapshot carries `pets`
-  (`buffs_entities.rs live_pets`: summoned, then charmed; a broken charm left out), and `holders` seeds a pet from it.
+  (`buffs_entities.rs live_pets`: summoned, then charmed; a broken charm left out), and `yourPets` seeds a pet from it.
   Claim, charm, uncharm, death and zone already publish the buffs module, so the list follows them. Before it a pet
   whose last buff wore off left the model, and a buff remembered on it was missing from nothing.
+- Whose buffs the overlay draws (2026-12-24, fork issue #50): `buffAllow.whose` `you | pets | everyone`, absent is
+  `everyone`; the old `selfOnly: true` is read as `you` by the same normalizer (`storedWhose`) and dropped at the next
+  write. One answer to "is this a pet of yours" for the rows and the reminders, `yourPets` in
+  `shared/buffOverlayOptions.ts`: the engine's `pets`, a target bound as summoned or charmed, or your own cast of a
+  pet-only spell. It is asked by the row's target, not the row's own `disposition`: a buff that landed before the pet's
+  first claim keeps `hostile` for its whole life. A pet summoned and buffed before it has answered once is not yet yours,
+  so its rows wait for the claim under You + pets (the button's hover says so). An unknown target shows under Everyone only.
 
 ## Column resize on every fitted table (2026-12-17, branch `column-resize-1217`; requirements/catch_all.md 2026-12-17)
 

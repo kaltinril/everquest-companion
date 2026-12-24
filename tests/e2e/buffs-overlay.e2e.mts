@@ -69,7 +69,7 @@ import { stepPermanentRows } from './buffPermanentSteps.mjs'
 import { stepAllowList } from './buffAllowSteps.mjs'
 // UNKNOWN SOURCE (fork PR #23) — the Buffs tab's switch, through main and the engine, to this window.
 import { stepUnknownSource } from './buffUnknownSourceSteps.mjs'
-// THE BUFFS OVERLAY'S TWO SAVED OPTIONS (fork PR #37): your rows only, and checked buffs when missing.
+// THE BUFFS OVERLAY'S TWO SAVED OPTIONS (fork PR #37): whose buffs it draws, and checked buffs when missing.
 import { stepOverlayOptions } from './buffOverlayOptionsSteps.mjs'
 import { stepDebuffAlertRow } from './debuffAlertSteps.mjs'
 // HOW SMALL THESE TWO WINDOWS GO (JOS-278). The report that lowered the floor was about the DEBUFF
