@@ -24,10 +24,14 @@
 // meter offers no hit target below its header, and a coaching hint is precisely the thing that must
 // not become the exception - it would eat a click aimed at the game underneath it.
 //
+// IT FOLLOWS THE PLAYER'S TEXT SIZE like the bars it lies on (owner, 2026-12-24). MeterPane draws it
+// beside the scaled pane, so the card scales itself.
+//
 // MUI-FREE, like every file in this bundle.
 
 import type { JSX } from 'react'
 import type { PetSummonNudge } from '@shared/combat'
+import { ScaledContent } from './overlayScale'
 
 /**
  * THE COPY, and it is the owner's own sentence (ruling 2026-08-12).
@@ -42,35 +46,37 @@ export const PET_NUDGE_TEXT = 'Pet summoned - order it once or type /pet who lea
  * The card. Nothing to configure: it either has a nudge to draw or renders nothing at all, which is
  * the state it is in for all but forty-five seconds of a session.
  */
-export function PetNudgeCard({ nudge }: { nudge: PetSummonNudge | undefined }): JSX.Element | null {
+export function PetNudgeCard({ nudge, textScale }: { nudge: PetSummonNudge | undefined; textScale: number }): JSX.Element | null {
   if (!nudge) return null
   return (
-    <div
-      data-testid="overlay-pet-nudge"
-      style={{
-        position: 'absolute',
-        left: 4,
-        right: 4,
-        top: 3,
-        // ABOVE the bars, and above the scope watermark, because it is the only thing on the panel
-        // with a deadline. Everything else there can be read on the next poll.
-        zIndex: 2,
-        pointerEvents: 'none',
-        userSelect: 'none',
-        padding: '3px 6px',
-        borderRadius: 4,
-        // The meter's own dark panel colour at near-full opacity, so the sentence is legible over
-        // whatever bar it happens to land on, plus the app's gold as a single edge - the accent
-        // this window already uses for "this is the app talking", never a new colour.
-        background: 'rgba(20,24,30,0.92)',
-        borderLeft: '2px solid rgba(217,178,95,0.85)',
-        boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
-        fontSize: 10,
-        lineHeight: 1.3,
-        color: 'rgba(255,255,255,0.86)'
-      }}
-    >
-      {PET_NUDGE_TEXT}
-    </div>
+    <ScaledContent textScale={textScale}>
+      <div
+        data-testid="overlay-pet-nudge"
+        style={{
+          position: 'absolute',
+          left: 4,
+          right: 4,
+          top: 3,
+          // ABOVE the bars, and above the scope watermark, because it is the only thing on the panel
+          // with a deadline. Everything else there can be read on the next poll.
+          zIndex: 2,
+          pointerEvents: 'none',
+          userSelect: 'none',
+          padding: '3px 6px',
+          borderRadius: 4,
+          // The meter's own dark panel colour at near-full opacity, so the sentence is legible over
+          // whatever bar it happens to land on, plus the app's gold as a single edge - the accent
+          // this window already uses for "this is the app talking", never a new colour.
+          background: 'rgba(20,24,30,0.92)',
+          borderLeft: '2px solid rgba(217,178,95,0.85)',
+          boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
+          fontSize: 10,
+          lineHeight: 1.3,
+          color: 'rgba(255,255,255,0.86)'
+        }}
+      >
+        {PET_NUDGE_TEXT}
+      </div>
+    </ScaledContent>
   )
 }

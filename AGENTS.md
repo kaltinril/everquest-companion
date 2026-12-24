@@ -1211,9 +1211,11 @@ hydration, scope, celebrations, the text sizes, picked colours.
   call it stores). The OVERLAYS keep their own per-kind `textScale`, a CSS
   `zoom` on the CONTENT PANE only (chrome unscaled, overlayScale.tsx) — an
   overlay's header/footer must keep laying out against the real window
-  width — and the two must not be merged: the main window is never given a
-  `textScale`, no overlay window a `zoomFactor`. `tests/uiScale.test.mts`
-  pins both halves; `text-size.e2e.mts` proves it over two real launches.
+  width. A line drawn BESIDE the pane (a note, a status strip, a hint) wraps
+  itself in `ScaledContent`, and Map pins scales its names and notes, never a
+  mark's spot (`tests/overlayTextInScale.test.mts`). The two sizes must not
+  be merged: the main window is never given a `textScale`, no overlay window
+  a `zoomFactor`. `tests/uiScale.test.mts` pins both halves; `text-size.e2e.mts` proves it over two real launches.
   The accessors live in `src/main/uiScale.ts` because store.ts is AT the
   400-line ceiling — a door for moving reads out, never a licence to skip a
   normalizer.

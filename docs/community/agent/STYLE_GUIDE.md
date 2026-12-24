@@ -203,7 +203,7 @@ Overlays are small windows over the game ([src/renderer/src/overlay](../../../sr
 | Switches, or one of several | `ToolsRow`, `SegmentGroup`, `Segment` ([OverlaySegments](../../../src/renderer/src/overlay/OverlaySegments.tsx)) |
 | A list to pick from, an icon button | [OverlaySelect](../../../src/renderer/src/overlay/OverlaySelect.tsx), never `<select>`; [IconButton](../../../src/renderer/src/overlay/IconButton.tsx) |
 | Background and text size | [BgFooter](../../../src/renderer/src/overlay/BgFooter.tsx): one row, always |
-| The player's text size and font | `ScaledContent` ([overlayScale](../../../src/renderer/src/overlay/overlayScale.tsx)) around all of the content (notes and status lines too) and none of the controls, no `vw` or `vh` inside; `OVERLAY_FONT` ([overlayFont](../../../src/shared/overlayFont.ts)), guard `tests/overlayFont.test.mts` |
+| The player's text size and font | `ScaledContent` ([overlayScale](../../../src/renderer/src/overlay/overlayScale.tsx)) around all of the content (notes and status lines too) and none of the controls, no `vw` or `vh` inside; `OVERLAY_FONT` ([overlayFont](../../../src/shared/overlayFont.ts)). Guards: `tests/overlayTextInScale.test.mts`, `tests/overlayFont.test.mts` |
 
 ## Words
 

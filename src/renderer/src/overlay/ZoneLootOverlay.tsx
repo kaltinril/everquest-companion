@@ -33,7 +33,7 @@ import { useSecondsClock } from '../lib/useSecondsClock'
 import { BgFooter } from './BgFooter'
 import { CopyNote } from './CopyNote'
 import { OverlayHeader } from './OverlayHeader'
-import { OverlayContent } from './overlayScale'
+import { OverlayContent, ScaledContent } from './overlayScale'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { useOverlayModule } from './useOverlayModule'
 import { useScrollLevels, useTierLens, useWishKeys, useZonePack, zoneScrollSpells } from './useZoneLootData'
@@ -86,7 +86,7 @@ const spotOf = (m: ZoneLootMob): string | null => {
 
 function EventStrip({ line }: { line: ZoneLootList['line'] }): JSX.Element {
   return (
-    <div data-testid="zone-loot-event" style={{ flexShrink: 0, display: 'flex', gap: 6, alignItems: 'baseline', padding: '4px 8px', fontSize: 10, color: 'rgba(255,255,255,0.55)', borderBottom: '1px solid rgba(255,255,255,0.06)', minHeight: 15 }}>
+    <div data-testid="zone-loot-event" style={{ display: 'flex', gap: 6, alignItems: 'baseline', padding: '4px 8px', fontSize: 10, color: 'rgba(255,255,255,0.55)', borderBottom: '1px solid rgba(255,255,255,0.06)', minHeight: 15 }}>
       {line === null ? (
         <span>Waiting for a /con or a kill</span>
       ) : (
@@ -265,7 +265,7 @@ function rootStyle(bgAlpha: number, locked: boolean, interact: boolean): React.C
 
 function InteractBanner(): JSX.Element {
   return (
-    <div data-testid="zone-loot-interact" style={{ flexShrink: 0, display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 9.5, padding: '3px 8px', background: `${INTERACT}38`, color: INTERACT }}>
+    <div data-testid="zone-loot-interact" style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 9.5, padding: '3px 8px', background: `${INTERACT}38`, color: INTERACT }}>
       <span>INTERACT · clicks reach the overlay</span>
       <span>the hotkey again pins it</span>
     </div>
@@ -351,13 +351,16 @@ export default function ZoneLootOverlay(): JSX.Element {
   return (
     <div data-testid="zone-loot-overlay" data-interact={interact.interact ? 'on' : undefined} onMouseEnter={interact.onEnter} style={rootStyle(bgAlpha, locked, interact.interact)}>
       <Header zone={zone} shown={view.shown} chrome={chrome} />
-      {interact.interact && <InteractBanner />}
-      <EventStrip line={list.line} />
+      {/* Words to read, so they take the player's text size like the list under them. */}
+      <ScaledContent textScale={textScale}>
+        {interact.interact && <InteractBanner />}
+        <EventStrip line={list.line} />
+      </ScaledContent>
       {(!locked || interact.interact) && <ZoneLootTools cfg={cfg} write={write} filter={filter} onFilter={setFilter} outOfEra={view.outOfEra} noDrag={noDrag} />}
       <OverlayContent textScale={textScale} testId="zone-loot-list" locked={locked && !interact.interact} capture={capture}>
         <ListBody view={view} env={env} ctx={ctx} pack={pack} />
       </OverlayContent>
-      {list.note !== null && <CopyNote text={list.note} testId="zone-loot-note" />}
+      {list.note !== null && <CopyNote text={list.note} testId="zone-loot-note" textScale={textScale} />}
       {!locked && <BgFooter accent={ACCENT} bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}
     </div>
   )

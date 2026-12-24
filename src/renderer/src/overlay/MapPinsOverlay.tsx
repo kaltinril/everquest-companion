@@ -13,6 +13,9 @@
 // what the chips leave on shows, so the game's map under it takes every click; the header comes
 // back while the pointer is over the top strip, which is how it is unlocked again.
 //
+// The footer's A− / A+ is the other overlays' text size: it scales the names and the notes, never
+// the marks, which stay on their map spots (owner, 2026-12-24).
+//
 // The zone is the one the log last named. The track list and the pack choice are the Maps tab's,
 // read out of localStorage, which this window shares with the main window (useMapTrack.ts).
 
@@ -22,8 +25,8 @@ import { EMPTY_RESPAWN_SNAP, type RespawnSnap } from '@shared/respawn'
 import { zoneShortName } from '@shared/zones'
 import { slayerOverlayAreasFor } from '@shared/slayerOverlay'
 import { OverlayHeader } from './OverlayHeader'
-import { useOverlayChrome } from './useOverlayChrome'
-import { FOOTER_ROW } from './overlayScale'
+import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
+import { FOOTER_ROW, ScaledContent } from './overlayScale'
 import { markZones, type MarkZoneInput, timerLabelLengths } from './markZones'
 import { labelRows } from '../features/maps/mobPins'
 import { useOverlayModule } from './useOverlayModule'
@@ -152,7 +155,8 @@ function useCopy(stem: string | null): { copied: string | null; onCopy: CopyPin 
   return { copied, onCopy }
 }
 
-function Note({ text, bottom }: { text: string; bottom?: number }): JSX.Element {
+/** Placed in the window's own px, clear of the footer; only its words take the text size. */
+function Note({ text, textScale, bottom }: { text: string; textScale: number; bottom?: number }): JSX.Element {
   return (
     <div
       data-testid={bottom == null ? undefined : 'map-pins-copied'}
@@ -162,13 +166,12 @@ function Note({ text, bottom }: { text: string; bottom?: number }): JSX.Element 
         right: 8,
         ...(bottom == null ? { top: '45%' } : { bottom }),
         textAlign: 'center',
-        fontSize: 10.5,
-        color: TEXT,
-        textShadow: SHADOW,
         pointerEvents: 'none'
       }}
     >
-      {text}
+      <ScaledContent textScale={textScale}>
+        <div style={{ fontSize: 10.5, color: TEXT, textShadow: SHADOW }}>{text}</div>
+      </ScaledContent>
     </div>
   )
 }
@@ -185,8 +188,8 @@ function Corners({ fit }: { fit: ExtentFit }): JSX.Element {
   )
 }
 
-/** The footer bar, unlocked only: the layer chips, Fit and the background slider, at the bottom
- *  like the XP window's controls, so the header stays one slim line over the map (owner,
+/** The footer bar, unlocked only: the layer chips, Fit, the background slider and the text size, at
+ *  the bottom like the XP window's controls, so the header stays one slim line over the map (owner,
  *  2026-10-13). */
 function PinsFooter({
   layers,
@@ -195,7 +198,7 @@ function PinsFooter({
   zoom,
   bg,
   follow,
-  noDrag
+  chrome
 }: {
   layers: PinLayers
   achievements: boolean
@@ -203,14 +206,14 @@ function PinsFooter({
   zoom: OverlayViewControls
   bg: [number, (v: number) => void]
   follow: [boolean, () => void]
-  noDrag: React.CSSProperties
+  chrome: OverlayChrome
 }): JSX.Element {
   return (
     <div
       data-testid="map-pins-footer"
       style={{ ...FOOTER_ROW, ...BAR, bottom: 0, padding: 0, background: 'rgba(14,17,21,0.78)' }}
     >
-      <LayerChips layers={layers} achievements={achievements} onToggle={onToggle} onFit={zoom.reset} zoomed={zoom.view != null} follow={follow[0]} onFollow={follow[1]} bg={bg[0]} onBg={bg[1]} noDrag={noDrag} />
+      <LayerChips layers={layers} achievements={achievements} onToggle={onToggle} onFit={zoom.reset} zoomed={zoom.view != null} follow={follow[0]} onFollow={follow[1]} bg={bg[0]} onBg={bg[1]} textScale={chrome.textScale} patch={chrome.patch} noDrag={chrome.noDrag} />
     </div>
   )
 }
@@ -305,7 +308,7 @@ function followNote(follow: boolean, gameMap: boolean | null): string | null {
 export default function MapPinsOverlay(): JSX.Element {
   const who = useOverlayModule<CharacterSnap>('character', NO_CHARACTER)
   const chrome = useOverlayChrome()
-  const { locked } = chrome
+  const { locked, textScale } = chrome
   const [layers, toggleLayer] = usePinLayers()
   const bg = usePinsBg()
   const { w, h } = useWindowSize()
@@ -322,8 +325,8 @@ export default function MapPinsOverlay(): JSX.Element {
   const note = emptyNote(zone, ext, loading)
   const labels = useMemo(() => labelRows(data?.points ?? []).map((r) => r.point), [data])
   const zoneInput = useMemo(
-    () => (ext == null || fit == null ? null : { ext, fit, w, h, layers, labels, mobs, timers, tracked, areas }),
-    [ext, fit, w, h, layers, labels, mobs, timers, tracked, areas]
+    () => (ext == null || fit == null ? null : { ext, fit, w, h, layers, labels, mobs, timers, tracked, areas, textScale }),
+    [ext, fit, w, h, layers, labels, mobs, timers, tracked, areas, textScale]
   )
   const [follow, toggleFollow] = usePinsFollow()
   const { hidden, note: autoHideNote } = useFollowHidden(follow, locked)
@@ -366,14 +369,14 @@ export default function MapPinsOverlay(): JSX.Element {
         // or not the bars are showing (pinned and not hovered, they are not, and nothing is cut).
         <div style={{ position: 'absolute', inset: 0, clipPath: clip }}>
           <Corners fit={fit} />
-          <MapPinsField ext={ext} fit={fit} w={w} h={h} data={data} layers={layers} mobs={mobs} timers={timers} tracked={tracked} areas={areas} crawled={crawl.killed} nowMs={nowMs} onCopy={onCopy} />
+          <MapPinsField ext={ext} fit={fit} w={w} h={h} data={data} layers={layers} mobs={mobs} timers={timers} tracked={tracked} areas={areas} crawled={crawl.killed} nowMs={nowMs} textScale={textScale} onCopy={onCopy} />
         </div>
       )}
       {crawl.feed}
       <PinsChrome heading={who.zone ?? 'Map pins'} count={tracked.length} chrome={chrome} shown={strip.shown} />
-      {shownNote != null && <Note text={shownNote} />}
-      {!locked && <PinsFooter layers={layers} achievements={slayerChip} onToggle={toggleLayer} zoom={zoom} bg={bg} follow={[follow, toggleFollow]} noDrag={chrome.noDrag} />}
-      {copied != null && <Note text={copied} bottom={locked ? CORNER_PX + 2 : 34} />}
+      {shownNote != null && <Note text={shownNote} textScale={textScale} />}
+      {!locked && <PinsFooter layers={layers} achievements={slayerChip} onToggle={toggleLayer} zoom={zoom} bg={bg} follow={[follow, toggleFollow]} chrome={chrome} />}
+      {copied != null && <Note text={copied} textScale={textScale} bottom={locked ? CORNER_PX + 2 : 34} />}
     </div>
   )
 }

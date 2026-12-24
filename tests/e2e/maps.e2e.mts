@@ -60,6 +60,7 @@ import { launchOnFixture } from './logFixture.mjs'
 // this file is at the factoring ceiling (mapPinSteps.mts carries the why of each).
 import { stepConnectionLabel, stepOpenMobDoor, stepPinClick } from './mapPinSteps.mjs'
 import { stepTravelRow } from './mapTravelSteps.mjs'
+import { stepMapPinsTextSize } from './overlayTextSteps.mjs'
 
 const NAV = '[data-testid="nav-maps"]'
 const HEADER = '[data-testid="maps-header"]'
@@ -642,6 +643,8 @@ async function main(): Promise<void> {
         await stepTravelRow(page)
         await stepPane(page)
       }
+      // The Map pins overlay draws this map too; no spec of its own.
+      await stepMapPinsTextSize(app, page)
     }
 
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))

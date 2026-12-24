@@ -22,12 +22,15 @@ const HALF = 8
 /** The timer and tracked dots' sizes, as MapPinsField.tsx draws them. */
 export const TIMER_SIZE = 8
 export const TRACKED_SIZE = 9
+/** A label's size at 100% text size, and a hover-only name's. The player's text size multiplies both. */
+export const LABEL_FONT = 10
+export const HOVER_FONT = 9
 /** A label's width at `font` px: one estimate, shared with the marks (MapPinsField.tsx). */
 function labelWidth(text: string, font: number): number {
   return text.length * font * 0.56 + 6
 }
 
-/** Does a mark of `size` at `px` draw its `font` px label on its left, so it ends at the pin? */
+/** Does a mark of `size` at `px` draw its `font` px label (as drawn, text size included) on its left, so it ends at the pin? */
 export function labelFlips(px: number, w: number, mark: { size: number; text: string; font: number }): boolean {
   return px + mark.size + labelWidth(mark.text, mark.font) > w
 }
@@ -64,6 +67,8 @@ export interface MarkZoneInput {
   areas?: readonly SlayerOverlayArea[]
   /** The timer labels' clock: their text, and so their width, moves with it. */
   nowMs: number
+  /** The player's text size: a label's zone grows with the label, a dot's does not. */
+  textScale: number
 }
 
 function dot(at: { px: number; py: number }): Zone {
@@ -71,11 +76,13 @@ function dot(at: { px: number; py: number }): Zone {
 }
 
 /** The dot, and its always-shown label on whichever side the mark (of `size`) draws it. */
-function labelled(at: { px: number; py: number }, text: string, w: number, size: number): Zone {
-  const lw = labelWidth(text, 10)
-  return labelFlips(at.px, w, { size, text, font: 10 })
-    ? { x: at.px - HALF - lw, y: at.py - HALF, width: lw + HALF * 2, height: HALF * 2 }
-    : { x: at.px - HALF, y: at.py - HALF, width: lw + HALF * 2, height: HALF * 2 }
+function labelled(at: { px: number; py: number }, mark: { size: number; text: string }, i: MarkZoneInput): Zone {
+  const font = LABEL_FONT * i.textScale
+  const lw = labelWidth(mark.text, font)
+  // One line of the label, once that is taller than the dot's square; centred on the dot, as it is drawn.
+  const height = Math.max(HALF * 2, font * 1.3)
+  const x = labelFlips(at.px, i.w, { ...mark, font }) ? at.px - HALF - lw : at.px - HALF
+  return { x, y: at.py - height / 2, width: lw + HALF * 2, height }
 }
 
 function onScreen(z: Zone, w: number, h: number): boolean {
@@ -90,7 +97,7 @@ export function markZones(i: MarkZoneInput): Zone[] {
     for (const m of i.mobs) out.push(dot(place(m)))
   }
   if (i.layers.achievements) for (const a of i.areas ?? []) out.push(dot(place(a)))
-  if (i.layers.timers) for (const t of i.timers) for (const p of t.pins) out.push(labelled(place(p), timerLabel(t, i.nowMs), i.w, TIMER_SIZE))
-  if (i.layers.tracked) for (const t of i.tracked) for (const p of t.pins) out.push(labelled(place(p), t.name, i.w, TRACKED_SIZE))
+  if (i.layers.timers) for (const t of i.timers) for (const p of t.pins) out.push(labelled(place(p), { size: TIMER_SIZE, text: timerLabel(t, i.nowMs) }, i))
+  if (i.layers.tracked) for (const t of i.tracked) for (const p of t.pins) out.push(labelled(place(p), { size: TRACKED_SIZE, text: t.name }, i))
   return out.filter((z) => onScreen(z, i.w, i.h)).map((z) => ({ x: Math.round(z.x), y: Math.round(z.y), width: Math.round(z.width), height: Math.round(z.height) }))
 }
