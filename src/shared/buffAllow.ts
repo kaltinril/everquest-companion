@@ -50,6 +50,29 @@ import { applyBuffExpectPatch, normalizeBuffExpect, sameBuffExpect, type BuffExp
 import { spellCanonKey } from './spellKey'
 
 /**
+ * WHOSE BUFFS THE BUFFS OVERLAY DRAWS (lemurguy, fork issue #50): only yours, yours and every pet of
+ * yours, or everyone's. `shared/buffOverlayOptions.ts` applies it. Until 2026-12-24 it was an on/off
+ * option stored as `selfOnly` (fork PR #37); see {@link storedWhose} for how that is read.
+ */
+export type BuffWhose = 'you' | 'pets' | 'everyone'
+export const BUFF_WHOSE: readonly BuffWhose[] = ['you', 'pets', 'everyone']
+export const DEFAULT_BUFF_WHOSE: BuffWhose = 'everyone'
+
+export function isBuffWhose(v: unknown): v is BuffWhose {
+  return (BUFF_WHOSE as readonly unknown[]).includes(v)
+}
+
+/** The button words, in the meters' own (`SCOPE_LABEL` in shared/roster.ts, the "You + pet" row). */
+export const BUFF_WHOSE_LABEL: Record<BuffWhose, string> = { you: 'You', pets: 'You + pets', everyone: 'Everyone' }
+
+/** Each button's hover. A summoned pet is yours from its first answer to you, never from the summon (owner, 2026-10-09). */
+export const BUFF_WHOSE_HINT: Record<BuffWhose, string> = {
+  you: 'Shows only the buffs on you, not on pets or other players.',
+  pets: 'Shows buffs on you and your pets, once a pet has answered a command.',
+  everyone: 'Shows buffs on you, your pets and other players.'
+}
+
+/**
  * The whole preference: the mode, and the per-line answers.
  *
  * `lines` is a plain record rather than two arrays because the tri-state is one fact per key and a
@@ -63,8 +86,8 @@ export interface BuffAllowPrefs {
   optIn: boolean
   /** Keep checked self buffs visible at zero when absent, in the Buffs overlay. */
   showMissing?: boolean
-  /** Hide other targets in the Buffs overlay. */
-  selfOnly?: boolean
+  /** Whose buffs the Buffs overlay draws; absent is {@link DEFAULT_BUFF_WHOSE}. */
+  whose?: BuffWhose
   /** Per character, the checked lines it expects: its missing reminders are only these (shared/buffExpect.ts). */
   expect?: BuffExpectMap
   /** Per spell-line verdicts: `true` allowed, `false` denied, absent unset. */
@@ -88,7 +111,7 @@ export const MAX_BUFF_ALLOW_KEY_CHARS = 64
 export interface BuffAllowPatch {
   optIn?: boolean
   showMissing?: boolean
-  selfOnly?: boolean
+  whose?: BuffWhose
   /** Pin or unpin one line as expected by one character (shared/buffExpect.ts). */
   expect?: BuffExpectPatch
   /** Verdicts to MERGE in. A key set to `null` is a verdict being withdrawn (back to unset). */
@@ -107,11 +130,22 @@ function storableKey(raw: unknown): string | null {
   return k
 }
 
-/** Disabled overlay options stay absent so existing stored defaults retain their shape. */
-function overlayOptions(src: { showMissing?: unknown; selfOnly?: unknown }): Pick<BuffAllowPrefs, 'showMissing' | 'selfOnly'> {
+/**
+ * The stored choice, the old switch included: `selfOnly: true` ("Only show my buffs" on) is You, off
+ * or absent is Everyone. A `whose` beside it is newer and wins. The normalizer's answer never carries
+ * `selfOnly`, so the next write leaves it behind.
+ */
+function storedWhose(src: { whose?: unknown; selfOnly?: unknown }): BuffWhose {
+  if (isBuffWhose(src.whose)) return src.whose
+  return src.selfOnly === true ? 'you' : DEFAULT_BUFF_WHOSE
+}
+
+/** Overlay options at their default stay absent so existing stored defaults retain their shape. */
+function overlayOptions(src: { showMissing?: unknown; whose?: unknown; selfOnly?: unknown }): Pick<BuffAllowPrefs, 'showMissing' | 'whose'> {
+  const whose = storedWhose(src)
   return {
     ...(src.showMissing === true ? { showMissing: true } : {}),
-    ...(src.selfOnly === true ? { selfOnly: true } : {})
+    ...(whose === DEFAULT_BUFF_WHOSE ? {} : { whose })
   }
 }
 
@@ -124,7 +158,7 @@ function overlayOptions(src: { showMissing?: unknown; selfOnly?: unknown }): Pic
  */
 export function normalizeBuffAllowPrefs(raw: unknown): BuffAllowPrefs {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { optIn: false, lines: {} }
-  const src = raw as { optIn?: unknown; showMissing?: unknown; selfOnly?: unknown; lines?: unknown; expect?: unknown }
+  const src = raw as { optIn?: unknown; showMissing?: unknown; whose?: unknown; selfOnly?: unknown; lines?: unknown; expect?: unknown }
   const expect = normalizeBuffExpect(src.expect, storableKey)
   return { optIn: src.optIn === true, lines: normalizeLines(src.lines), ...overlayOptions(src), ...(expect === undefined ? {} : { expect }) }
 }
@@ -187,7 +221,7 @@ export function applyBuffAllowPatch(current: BuffAllowPrefs, patch: unknown): Bu
     optIn: typeof src.optIn === 'boolean' ? src.optIn : current.optIn,
     lines: { ...kept, ...stated },
     showMissing: typeof src.showMissing === 'boolean' ? src.showMissing : current.showMissing,
-    selfOnly: typeof src.selfOnly === 'boolean' ? src.selfOnly : current.selfOnly,
+    whose: isBuffWhose(src.whose) ? src.whose : current.whose,
     expect: applyBuffExpectPatch(current.expect, src.expect)
   })
 }
@@ -196,7 +230,7 @@ export function applyBuffAllowPatch(current: BuffAllowPrefs, patch: unknown): Bu
 export function sameBuffAllowPrefs(a: BuffAllowPrefs, b: BuffAllowPrefs): boolean {
   if (a.optIn !== b.optIn) return false
   if ((a.showMissing === true) !== (b.showMissing === true)) return false
-  if ((a.selfOnly === true) !== (b.selfOnly === true)) return false
+  if ((a.whose ?? DEFAULT_BUFF_WHOSE) !== (b.whose ?? DEFAULT_BUFF_WHOSE)) return false
   if (!sameBuffExpect(a.expect, b.expect)) return false
   const ka = Object.keys(a.lines)
   const kb = Object.keys(b.lines)

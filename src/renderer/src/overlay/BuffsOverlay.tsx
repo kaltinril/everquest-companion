@@ -514,7 +514,7 @@ function groupRows(
  * — the groups, the header's count, the drop flash — is talking about what is on screen: the
  * permanent roster (JOS-215) and the tracking allow-list (JOS-168). Both remove rows the model
  * still believes in, and neither reaches the model. The buffs window's two saved options come next
- * (fork PR #37, `shared/buffOverlayOptions.ts`): your rows only, and a red 0s reminder for a checked
+ * (fork PR #37, `shared/buffOverlayOptions.ts`): whose buffs are drawn, and a red 0s reminder for a checked
  * buff that is not on you (the header's count leaves those out: it counts what is running). The
  * dismissals (JOS-203) are LAST, over the ordered rows, because a verdict names one reading of one
  * row.
