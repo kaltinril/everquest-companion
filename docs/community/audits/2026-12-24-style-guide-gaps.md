@@ -1,7 +1,8 @@
 # Where the app breaks the style guide (2026-12-24)
 
-Status: a list, nothing fixed. Read on `main_community` at `e208dbedb` with a script over the TypeScript source, plus a look
-at the lines named. Not checked in the running app. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
+Status: a list; only item 5's amber buttons are fixed. Read on `main_community` at `e208dbedb` with a script over the
+TypeScript source, plus a look at the lines named. Not checked in the running app, except where an item says so. The rules:
+[../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
 
 - Restyling an old screen needs the owner's word (RULES.md rule 23). Take a whole item in one pass, not drop by drop.
 - Remove an item here when it is fixed. Add what you find.
@@ -30,9 +31,16 @@ at the lines named. Not checked in the running app. The rules: [../agent/STYLE_G
    `label`, some with a `placeholder`.
 4. **S. Chips not looked at yet** (listed as follow-ups in `tests/filterChip.test.mts`): aa/AaCards, aa/AaSpecial,
    buffs/BuffsView.
-5. **S. The step that deletes or resets has two colours:** `warning` in alerts/AlertsView:139, alerts/MySoundsDialog:156 and
-   components/OverlayResetDialog:69; `error` in quests/QuestStartOver:40, timers/ClearAllClocks:53 and
-   components/WikiSignInLine:63. Question 1 below.
+5. **S. A delete or reset that is not red.** The owner's word (2026-12-24): red, following the player's colour setting. The
+   ten amber ones are red now (branch `red-reset-1224`). Left as they were, gold or plain, because nobody asked yet:
+   - The last step in a question: leveling/guide/GuideJourneyControls:56 ("Start over from now"), and the shared `Confirm`
+     (macros/GameFileSend:36) for "Discard", "Restore" (Spell sets too) and "Reset" (macros/LayoutsMenu).
+   - Buttons that do it at once: preferences/WikiKeySetting:98 (Delete), gaps/PasteZone:168 (Discard), gaps/MobPicture:72
+     (Delete it), gear/BisView:239 (Reset board), overview/OverviewCustomize:229 (Reset), inventory/LoadoutGear:102 (Forget).
+   - Small delete icons, plain in alerts/MySoundsDialog:122, chat/ChatNoiseDialog:45, gear/BisStartFrom:96 and
+     overview/OverviewCustomize:60, red in alerts/AlertList:284, alerts/AlertDialog:112 and alerts/SoundPackRow:305.
+   - Still amber, and not quite a delete: gaps/NpcGiftNote:29 ("Remove", with "Put back"), gaps/GapsTable:204 ("Mark as
+     player" and "Mark as pet": hides the name for good).
 
 ## Page pieces
 
@@ -42,7 +50,7 @@ at the lines named. Not checked in the running app. The rules: [../agent/STYLE_G
 7. **M. Small tags with a height and font of their own instead of `TagChip`:** achievements/AchievementLines:31,
    alerts/SoundPackRow:256, bazaar/BazaarItemRow:93, buffs/ActiveBuffRow:120, buffs/BuffStats:108, buffs/BuffsView:107,
    buffs/OverlayDiagnostics:123, character/GearStats:77, gaps/SpellVendorUpdates:40, 47, leveling/BestSpellsCatalogue:147.
-   About 122 lines in the main window set text at 8 to 10.5 px. Question 2 below.
+   Their size is not the gap: any size is fine while it follows the player's text size (owner, 2026-12-24; items 21 to 24).
 8. **M. Tables not on the column fit:** the Leveling zone stats, the Pet Den facts and exaltations, the Buff timing stats.
 
 ## Hovers and links
@@ -90,6 +98,31 @@ at the lines named. Not checked in the running app. The rules: [../agent/STYLE_G
 20. **S. Comments that name AGENTS.md "UI conventions"** for a rule that moved to the guide. AGENTS.md keeps an index of the
     names, so they still lead there. Change them when the file is touched.
 
+## Text that does not follow the player's text size
+
+The owner's word (2026-12-24): no smallest size, "as long as it's all relative to the font size the user choses". In the main
+window all other text follows, small print, charts and the zone maps too: the size is a zoom of the whole window.
+
+21. **M. Overlay text outside the part that scales.**
+    - Map pins, the whole overlay: it has no text size at all. overlay/MapPinsField:85 (names, 9 and 10 px),
+      overlay/MapPinsOverlay:165 (notes, 10.5 px).
+    - Quests: overlay/QuestOverlay:386 (the log note), 391 (what was copied), overlay/questOverlayStatus:47 (the Status lines).
+    - Zone & loot: overlay/ZoneLootOverlay:89 (the last /con or kill), 268 (the INTERACT line), 360 (what was copied).
+    - Damage meter: overlay/petNudgeCard:68 (the "Pet summoned" hint). Both meters: overlay/scopeFloor:85 (the "Group" word at
+      the foot), kept small on purpose.
+    - Every overlay's header, on purpose (AGENTS.md, "TWO TEXT SIZES": it must fit the real window): the fight or zone name and
+      the number beside it (overlay/OverlayHeader:505), and the list it opens (overlay/OverlaySelect:90, 112). These are words
+      to read, not only controls.
+22. **S. World map names drawn on the picture:** maps/world/WorldSheet:26 (seas), 31 (lakes), 36 (continents). The picture is
+    fitted to its pane, so they keep about one size on the screen; the map's own zoom makes them bigger. Measured in the app,
+    text size 100% to 150%: a sea or lake name stays 7 px and a continent goes from 25 to 27 px, while a zone's name goes from
+    15 to 23 px. The number in a zone's bubble (maps/world/WorldZones:64) follows only in part (read, not measured).
+23. **S. The "Still running in the tray" card:** a window of its own at a fixed 380 x 170 with 12 and 14 px text
+    (`src/renderer/src/tray/trayNotice.tsx`:44, 78, 79, `shared/closeToTray.ts`:158). It is not zoomed.
+24. **L. Hovers written as a plain `title`:** at least 587 in the main window. Windows draws them, at the size set in Windows
+    (known Chromium behaviour, not measured here). `lib/Tooltip` hovers follow. The same goes for the tray icon's menu and the
+    file pickers.
+
 ## Rules most worth a guard test
 
 1. No import of MUI's `Tooltip` outside `lib/Tooltip.tsx` (item 9).
@@ -101,8 +134,8 @@ at the lines named. Not checked in the running app. The rules: [../agent/STYLE_G
 
 ## Questions for the owner
 
-1. The colour of a button that deletes or resets: red (`error`) or amber (`warning`)? Recommended: red when it cannot be undone.
-2. The smallest text in the main window. The code goes down to 8 px. Recommended: 11 px, the size of `TagChip`, for new text.
+1 and 2 were answered on 2026-12-24 (items 5 and 7).
+
 3. Item 1, the 41 old toggles: one pass, noted in What's new, or each one when its screen is worked on? Recommended: one pass. It
    changes text case and size on some 30 screens, so it needs a yes.
 4. Item 10, the 23 longest hovers: cut them to one sentence in one pass? Recommended: yes.

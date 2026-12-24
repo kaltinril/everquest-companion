@@ -43,7 +43,7 @@ function SettingsBody({ entry, onSave, onRemove, onClose }: Props): JSX.Element 
       </DialogContent>
       <DialogActions>
         <Button
-          color="warning"
+          color="error"
           data-testid="overview-widget-remove"
           onClick={() => {
             if (confirmRemove) onRemove()

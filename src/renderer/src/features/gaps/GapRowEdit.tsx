@@ -116,7 +116,7 @@ function EditForm({ row, onClose }: { row: GapRow; onClose: () => void }): JSX.E
       </DialogContent>
       <DialogActions>
         {handEdited(row.edit) && (
-          <Button color="warning" onClick={() => save(resetEdit(row.edit))} data-testid="gaps-edit-reset">
+          <Button color="error" onClick={() => save(resetEdit(row.edit))} data-testid="gaps-edit-reset">
             Reset
           </Button>
         )}

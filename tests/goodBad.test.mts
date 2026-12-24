@@ -1,13 +1,18 @@
 // Colorblind-friendly colours (owner, 2026-12-04; shared/goodBad.ts): the palette swap in theme.ts,
 // the World map's marks, the colours' contrast on the app's grounds, the helpers every good / bad
-// colour outside the tokens draws through, and the sites the sweep routed through them.
+// colour outside the tokens draws through, the sites the sweep routed through them, and the red of a
+// button that deletes or resets (owner, 2026-12-24).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createTheme } from '@mui/material/styles'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import ts from 'typescript'
+import { Button } from '@mui/material'
+import { ThemeProvider, createTheme } from '@mui/material/styles'
 import {
   COLORBLIND_KEY,
   GOOD_BAD_COLORBLIND,
@@ -201,4 +206,61 @@ test("no renderer code spells MUI's error red as a literal: it is error.main", (
   walk(fileURLToPath(new URL('../src/renderer/', import.meta.url)))
   assert.ok(files > 500, `walked ${String(files)} files`)
   assert.deepEqual(hits, [])
+})
+
+// A button that deletes or resets (owner, 2026-12-24: "Red and follow the color settings the user choses
+// preferences"; STYLE_GUIDE.md, "Colour, type, spacing"): the `error` colour, never `warning`.
+
+test("a delete or reset button is the setting's bad colour: red, and orange with the colorblind look on", () => {
+  const draw = (colorblind: boolean, variant: 'text' | 'outlined' | 'contained'): string =>
+    renderToStaticMarkup(createElement(ThemeProvider, { theme: themeFor(colorblind) }, createElement(Button, { color: 'error', variant }, 'Reset')))
+  for (const variant of ['text', 'outlined', 'contained'] as const) {
+    const prop = variant === 'contained' ? 'containedBg' : `${variant}Color`
+    assert.match(draw(false, variant), new RegExp(`--variant-${prop}:${GOOD_BAD_STANDARD.bad}`), `${variant}, standard`)
+    assert.match(draw(true, variant), new RegExp(`--variant-${prop}:${GOOD_BAD_COLORBLIND.bad}`), `${variant}, colorblind`)
+  }
+})
+
+const DELETES = /\b(delete|remove|reset|clear|discard|forget|start over|wipe|erase|uninstall)\b/i
+/** Amber today and left so, each with its reason. */
+const AMBER_KEPT = new Map([['features/gaps/NpcGiftNote.tsx', 'leaves a giver out of the page; "Put back" takes its place']])
+
+/** Every button and menu item with a `color` prop: its file, that prop, and the element as written. */
+function colouredButtons(): { file: string; color: string; text: string }[] {
+  const root = fileURLToPath(new URL('../src/renderer/src/', import.meta.url))
+  const out: { file: string; color: string; text: string }[] = []
+  for (const rel of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+    if (!rel.endsWith('.tsx')) continue
+    const sf = ts.createSourceFile(rel, readFileSync(join(root, rel), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    const visit = (n: ts.Node): void => {
+      if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && /^(Button|IconButton|MenuItem)$/.test(n.tagName.getText(sf))) {
+        const color = n.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText(sf) === 'color')
+        const el = ts.isJsxOpeningElement(n) ? n.parent : n
+        if (color !== undefined) out.push({ file: rel.replaceAll('\\', '/'), color: color.getText(sf), text: el.getText(sf) })
+      }
+      ts.forEachChild(n, visit)
+    }
+    visit(sf)
+  }
+  return out
+}
+
+test('no button that deletes or resets is amber', () => {
+  const found = colouredButtons().filter((b) => DELETES.test(b.text))
+  const amber = found.filter((b) => b.color.includes('warning')).map((b) => b.file)
+  assert.deepEqual(amber, [...AMBER_KEPT.keys()], 'use color="error"')
+  // The scan sees the ones that were amber until 2026-12-24.
+  const red = new Set(found.filter((b) => b.color.includes('error')).map((b) => b.file))
+  for (const file of [
+    'components/OverlayResetDialog.tsx',
+    'features/alerts/AlertsToolbar.tsx',
+    'features/alerts/AlertsView.tsx',
+    'features/alerts/MySoundsDialog.tsx',
+    'features/gaps/GapRowEdit.tsx',
+    'features/gear/BisAims.tsx',
+    'features/gear/BisTargets.tsx',
+    'features/gear/TierBoard.tsx',
+    'features/overview/OverviewWidgetSettings.tsx',
+    'features/posky/QuestFilterBar.tsx'
+  ]) assert.ok(red.has(file), file)
 })

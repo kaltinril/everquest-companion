@@ -123,7 +123,7 @@ export const ResetTurnIns = memo(function ResetTurnIns({
     <Button
       size="small"
       variant={armed ? 'contained' : 'outlined'}
-      color={armed ? 'warning' : 'inherit'}
+      color={armed ? 'error' : 'inherit'}
       data-testid="posky-reset-turnins"
       data-armed={armed ? 'true' : undefined}
       disabled={!ready}

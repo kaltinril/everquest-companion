@@ -207,7 +207,7 @@ export default function AlertsToolbar({
           startIcon={<RestartAltIcon />}
           variant="outlined"
           size="small"
-          color="warning"
+          color="error"
           onClick={onReset}
         >
           Reset to defaults

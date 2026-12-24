@@ -40,6 +40,7 @@ Owner, 2026-12-16: "we need to conform, some pages have buttons for filters, som
 | Put every filter back | [ClearFilters](../../../src/renderer/src/lib/ClearFilters.tsx): drawn only while a filter differs from its default | Loot, Gear, Quests, most tabs |
 | Do something | `Button size="small" variant="outlined"` | Best in slot, "Save as…" |
 | Finish a dialog or an editor | `Button variant="contained"` for the one main step, a text `Button` for Cancel | Alert editor, "Save" |
+| Delete or reset something | `Button color="error"`, never `warning` ([colours](#colour-type-spacing)) | Alerts, "Reset to defaults" |
 | Change a setting that takes effect and stays | `Switch` (small by theme) | Preferences |
 | Change a setting that has a few short choices | `ViewToggle`, a short caption before it | Buffs, "Buffs on: You / You + pets / Everyone" |
 | Tick rows, or a yes/no field of a form | `Checkbox size="small"` | Wiki Gaps, editing a row |
@@ -167,8 +168,8 @@ sentence"; "we just hit them with so much text to read").
 
 - Dialog: `fullWidth` with `maxWidth` `xs` (a question), `sm` (a form) or `md` (a table or a compare). The title is the thing
   or the question: "Reset alerts to defaults?".
-- Cancel comes before the main step. The main step says what it does ("Reset", not "OK") and is coloured when it deletes
-  or resets.
+- Cancel comes before the main step. The main step says what it does ("Reset", not "OK") and is `color="error"` when it
+  deletes or resets.
 - Toast: `Snackbar`, bottom centre, 2.5 to 6 seconds, for the answer to a click; bottom right for what the app says by itself.
   Offer Undo where the step can be undone ([macroUi](../../../src/renderer/src/features/macros/macroUi.tsx)).
 
@@ -189,7 +190,7 @@ Overlays are small windows over the game ([src/renderer/src/overlay](../../../sr
 | Switches, or one of several | `ToolsRow`, `SegmentGroup`, `Segment` ([OverlaySegments](../../../src/renderer/src/overlay/OverlaySegments.tsx)) |
 | A list to pick from, an icon button | [OverlaySelect](../../../src/renderer/src/overlay/OverlaySelect.tsx), never `<select>`; [IconButton](../../../src/renderer/src/overlay/IconButton.tsx) |
 | Background and text size | [BgFooter](../../../src/renderer/src/overlay/BgFooter.tsx): one row, always |
-| The player's text size and font | `ScaledContent` ([overlayScale](../../../src/renderer/src/overlay/overlayScale.tsx)) around the content only, no `vw` or `vh` inside; `OVERLAY_FONT` ([overlayFont](../../../src/shared/overlayFont.ts)), guard `tests/overlayFont.test.mts` |
+| The player's text size and font | `ScaledContent` ([overlayScale](../../../src/renderer/src/overlay/overlayScale.tsx)) around all of the content (notes and status lines too) and none of the controls, no `vw` or `vh` inside; `OVERLAY_FONT` ([overlayFont](../../../src/shared/overlayFont.ts)), guard `tests/overlayFont.test.mts` |
 
 ## Words
 
@@ -229,12 +230,23 @@ Overlays are small windows over the game ([src/renderer/src/overlay](../../../sr
 - Good, bad and caution are `success`, `error` and `warning`. Where the theme does not reach (overlays, a shade of its own),
   `goodBadVar` or `goodBadTint` ([goodBad](../../../src/shared/goodBad.ts)), so the colorblind setting works. Guards:
   `tests/goodBad.test.mts`, `tests/goodBadWiring.test.mts`. Detail: BRANCH_NOTES.md, "Colorblind-friendly colours".
+- **A button that deletes or resets is red** (owner, 2026-12-24: "Red and follow the color settings the user choses"):
+  `color="error"`, `contained` on the step that does it. Never `warning` (amber is caution) and never a hex code, so
+  Colorblind-friendly colours turns it orange with every other bad colour. A button that only opens the question may stay
+  plain. Clear filters and the x on a chip are plain. Guard: `tests/goodBad.test.mts`.
 - Colour never says it alone: add a word, a sign or an icon.
 - Game colours have one table each: tiers (tierChip), the item window ([itemWindowParts](../../../src/renderer/src/lib/itemWindowParts.tsx)), damage
   kinds ([combatShared](../../../src/renderer/src/features/combat/combatShared.tsx)), resists ([resistColors](../../../src/renderer/src/features/resists/resistColors.ts)), /con
   ([conColor](../../../src/shared/conColor.ts)), quests ([questColors](../../../src/renderer/src/features/quests/questColors.ts)).
 - Text sizes are theme variants: `h6` page title, `subtitle2` card title, `body2` text, `caption` small print, `overline` small
   section heading. The font comes from the theme.
+- **There is no smallest text size, but every text follows the size the player picked** (owner, 2026-12-24: "As long as
+  it's all relative to the font size the user choses it's fine").
+  - Main window: Preferences > Text size zooms the whole window ([uiScale](../../../src/shared/uiScale.ts)), so a size in px
+    follows by itself, in charts too. Overlays: only what is inside `ScaledContent` (`OverlayContent` has it) follows.
+  - What breaks it: overlay text beside `ScaledContent`; text sized in `vw` or `vh`; text inside a drawing that is fitted to
+    its pane, like the World map's continent names; text in a window of its own; a plain `title` hover (Windows draws it).
+    Where the app breaks this today: the gaps list, items 21 to 24.
 - Spacing is in theme units (8 px): 0.5 to 1 between controls, 1.5 between panels.
 
 ## Fit and access
