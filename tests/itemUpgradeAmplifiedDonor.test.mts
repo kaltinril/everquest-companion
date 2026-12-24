@@ -2,7 +2,7 @@
 // a player's 16 windows relayed by the owner on 2026-12-22, screenshots in
 // docs/community/screenshots/2026-12-22-amplification-donors/. The exaltation in a +11's Amplification slot can be
 // ANOTHER item's, and what it adds is the DONOR's: DMG 10% x (donor's +10 DMG / donor delay) x host delay, rounded with
-// an exact .5 down; AC, HP, Mana, End, attributes and resists floor(10% of the donor's +10 value), even where the host
+// an exact .5 down; AC, HP, Mana, End, attributes and resists floor(20% of the donor's +0 value), even where the host
 // has none; SV Void +2; the classes narrow to those both list; the donor's click comes along.
 //
 // The pages: Arydryidriyorn, Windstriker, Wind Saber and Hammer of Exoneration are the committed pages' statsBlock,
@@ -131,10 +131,11 @@ test('WIND SABER + WINDSTRIKER: DMG 30 (+3; 3.3), HP 10, STR "0 +1", AGI/DEX "+1
   )
 })
 
-test('THE SHARE IS THE DONOR\'S +10 VALUE: floor(10%), sign kept on a growing penalty; Backstab 20% of +0; Haste 10% of +11', () => {
+test('THE SHARE IS THE DONOR\'S +0 VALUE: floor(20%), sign kept on a growing penalty; Backstab 20% of +0; Haste 10% of +11', () => {
   assert.deepEqual(['HP', 'STR', 'SV DISEASE', 'SV COLD'].map((k) => amplifiedShare(k, k === 'HP' ? 50 : k === 'SV DISEASE' ? 25 : k === 'SV COLD' ? 10 : 8, AMP)), [10, 1, 5, 2])
-  assert.equal(amplifiedShare('MANA', -500, AMP, true), -100, "the Rod's Mana: 10% of its +10 -1000 (its +11 -1050 would say -105)")
-  assert.equal(amplifiedShare('MANA', -500, AMP), 0, 'a shrinking penalty reads 0 at +10, so adds nothing')
+  assert.equal(amplifiedShare('MANA', -500, AMP, true), -100, "the Rod's Mana: 20% of its +0 -500 (10% of its +11 -1050 would say -105)")
+  assert.equal(amplifiedShare('MANA', -500, AMP), 0, 'a shrinking penalty adds nothing')
+  assert.deepEqual([1, 4, 5, 9, 10].map((n) => amplifiedShare('STR', n, AMP)), [0, 0, 1, 1, 2], "a stat of 1 to 4 adds nothing (Ton Po's Shoulder Wraps, 2026-12-24)")
   assert.equal(amplifiedShare('BACKSTAB', 12, AMP), 2, "Thornstinger's window: 20% of +0 (10% of its +10 18 would say 1)")
   assert.equal(amplifiedShare('HASTE', 41, AMP), 5)
   for (const k of ['ACCURACY', 'RANGE', 'BANE DMG', 'DELAY', 'DMG BON', 'SV VOID', 'HP REGEN']) assert.equal(amplifiedShare(k, 40, AMP), 0, k)

@@ -365,13 +365,21 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   `WornItemBlock.donor`, `gearOwnership.amplifiedLines`), the slider's Donor box; pinned in
   `tests/itemUpgradeAmplifiedDonor.test.mts`. The share is read at the donor's +10 (the Rod's Mana -500 -> -100 rules out
   its +11); Backstab keeps floor(20% of +0) (Thornstinger 12 -> +2, where 10% of its +10 18 says +1) and Haste 10% of
-  its +11 (Belt of the Four Winds). Unmeasured and so open: a donor stat of 1 to 4 (10% of its +10 says +1, the old
-  20% of +0 said 0); the Gnoll Slayer's page is out of date (DMG 6, Delay 28, no resist or click), so the test uses the
+  its +11 (Belt of the Four Winds). A donor stat of 1 to 4 was open until 2026-12-24 (next
+  entry); the Gnoll Slayer's page is out of date (DMG 6, Delay 28, no resist or click), so the test uses the
   block its windows state (DMG 15, Delay 40, SV Disease 25, Companion Spirit).
   The wiki's ItemLevelSlider rules rev 6 (read through the competitor scan, 2026-12-22) state the same rule and agree
   with every window here: its examples Gnoll Slayer 31/34/36, Arydryidriyorn 25/27/27, Hammer 8/9/12, Gnoll + Hammer
   32, and its transfer list (HP, attributes, saves floor 10% of +10; Void +2; nothing to delay, Dmg Bon, Accuracy,
   Attack, Range, bane) are pinned beside the windows in the same test file. It says nothing of Backstab or Haste.
+  **A stat of 1 to 4 takes no amplification: the share is floor(20% of the donor's +0 value)** (2026-12-24, the owner's
+  Ton Po's Shoulder Wraps, three windows in one shot, `../screenshots/2026-12-24-amplification-small-stats/`; page AC 8,
+  STR/AGI/DEX 4, five resists 10, WT 0.3): +10 AC 18, 14 each, resists 20, Void 10; +11 empty AC 19, 15 each, resists
+  21, Void 11; amplified with its own exaltation AC 20, 15 each with no yellow part, resists 23, Void 13; Weight 0.1 on
+  all three. The 2026-12-22 wording "floor(10% of the donor's +10 value)" said 14 -> +1, "15 +1": wrong. From 5 up the
+  two say the same, so every older window stands. Built (`itemUpgrade.ts primaryShare`, branch `amp-small-stats-1224`;
+  pinned in `tests/itemUpgradeAmplified.test.mts`). The wiki's rev 6 text ("floor(10% of their +10 values)") agrees only
+  if its +10 of a 4 is 8, where the window reads 14. DMG is untouched: still 10% of the donor's +10, rounded.
   **Bo Staff of Trorsmang ladder, every number on the rules** (2026-12-15, the owner's four windows; page DMG 42,
   Delay 35, STR/STA 10, WT 5.0): +3 at 2/8 WT 3.6, Accuracy 8.3%, DMG 55, Dmg Bon 29, Ratio 1.571, STR/STA 13, Void 3;
   +5 WT 2.7, Accuracy 12.8%, DMG 63, Dmg Bon 33, Ratio 1.8, STR/STA 15, Void 5 (the Weight and Accuracy say 3/32);
