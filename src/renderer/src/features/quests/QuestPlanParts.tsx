@@ -22,10 +22,14 @@ import { useHeldProgress } from '../posky/progressStore'
 import { useCountSource } from '../posky/useCountSource'
 import { questOrderFold } from '@shared/quests/questPlanFold'
 import { questOptionalWords } from '@shared/quests/questOtherWays'
+import { questWarnName } from '@shared/quests/questPageWarns'
+import { Tooltip } from '../../lib/Tooltip'
 import type { QuestTabData } from './questData'
 import { planColor, type QuestColors } from './questColors'
 import { questDay, questHeldWords } from './questHeldUi'
 import { QuestFoldCard } from './QuestFoldCard'
+import { QuestMarkChip } from './QuestMarkIcons'
+import { useQuestMarkColors } from './questMarkColors'
 import { QuestStartOver } from './QuestStartOver'
 import { QUEST_TICKS_PENDING, useQuestStepView } from './questStepContext'
 import { PlanDotRow } from './QuestStepsParts'
@@ -45,6 +49,25 @@ export interface QuestPlanChipsProps {
   onStartOver: (page: string) => void
   /** planned quests another planned quest can do without (`QuestGraph.optionalQuests`) */
   optional?: Readonly<Record<string, { page: string; instead: string }>> | undefined
+}
+
+/** The page's warnings about the whole quest (the box over the steps on its own page), as the mark a step's danger wears:
+ *  every one of them, whole, on hover or keyboard focus. */
+function PlanWarnMark({ warns }: { warns: readonly string[] | undefined }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  if (warns === undefined || warns.length === 0) return null
+  const words = warns.map((w) => (
+    <Box key={w} data-testid="quest-plan-warn-words" sx={{ '& + &': { mt: 0.75 } }}>
+      {w}
+    </Box>
+  ))
+  return (
+    <Tooltip title={<>{words}</>}>
+      <Box component="span" role="img" tabIndex={0} aria-label={questWarnName(warns)} data-testid="quest-plan-warn" sx={{ display: 'inline-flex' }}>
+        <QuestMarkChip kind="danger" color={m.danger} />
+      </Box>
+    </Tooltip>
+  )
 }
 
 /** A planned quest the wiki marks for deletion keeps its place in the plan, marked. */
@@ -78,6 +101,7 @@ export function QuestPlanChips({ pages, known, data, colors, onOpen, onRemove, o
             {i >= 0 && <Box component="i" aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', display: 'inline-block', bgcolor: planColor(colors, i) }} />}
             <NameLink text={name} onOpen={i >= 0 ? () => onOpen(page) : undefined} />
             {i < 0 && <Box component="span" sx={dim}>no longer in the quest data</Box>}
+            <PlanWarnMark warns={data.details[page]?.warns} />
             <PlanGoneMark mark={questGoneMark(data.details[page])} />
             <PlanOptional why={optional?.[page]} />
             {i >= 0 && <QuestStartOver name={name} compact onConfirm={() => onStartOver(page)} />}

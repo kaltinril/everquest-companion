@@ -141,6 +141,12 @@ export function questWarnLines(warns: readonly string[] | undefined): string[] {
   return lure ? [QUEST_WARN_LURE, ...all] : all
 }
 
+/** What a screen reader says for a whole quest's "!" (`QuestDetail.warns`, the Plan page's chip and the overlay's quest
+ *  header): every warning, whole, as the page words it. */
+export function questWarnName(warns: readonly string[]): string {
+  return `Warning: ${warns.join(' ')}`
+}
+
 /** The overlay's one short warning line: the first shown, cut, with how many more ('' when none). */
 export function questWarnShort(warns: readonly string[] | undefined): string {
   const lines = questWarnLines(warns)

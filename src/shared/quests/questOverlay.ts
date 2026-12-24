@@ -449,6 +449,8 @@ function treeExtras(row: QuestOverlayTreeRow, v: Record<string, unknown>): Quest
   if (typeof v.depth === 'number' && Number.isInteger(v.depth) && v.depth >= 0) row.depth = v.depth
   if (typeof v.state === 'string' && NODE_STATES.has(v.state)) row.state = v.state as QuestOverlayTreeRow['state']
   if (typeof v.done === 'number' && typeof v.total === 'number') Object.assign(row, { done: v.done, total: v.total })
+  const warns = strs(v.warns).filter((s) => s.trim() !== '')
+  if (warns.length > 0) row.warns = warns
   return row
 }
 

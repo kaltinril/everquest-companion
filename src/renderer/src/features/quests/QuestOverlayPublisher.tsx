@@ -112,7 +112,7 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
   const wantLog = rg !== null && stated.some((r) => questRowWantsLog(r, rg.graph))
   const rows = useMemo(() => (rg === null || !wantLog ? stated : withQuestOverlayLogWays(stated, rg.graph, mobLocs)), [rg, stated, wantLog, mobLocs])
   // the "Next" sort's tree (questOverlayTree.ts): the List view's tree, open work only
-  const tree = useMemo(() => (rg === null ? [] : questOverlayTree({ graph: rg.graph, quests: rg.quests.map((q) => ({ page: q.page, name: q.name })), rows })), [rg, rows])
+  const tree = useMemo(() => (rg === null ? [] : questOverlayTree({ graph: rg.graph, quests: rg.quests.map((q) => ({ page: q.page, name: q.name, warns: data.details[q.page]?.warns })), rows })), [rg, rows, data.details])
   useTickRequests(rows, (keys, next, key) => {
     setTick(keys, next)
     setRecent((r) => questOverlayRecent(r, key, next === true))

@@ -4717,8 +4717,10 @@ Laws
   writer's tale and "you do not need to" never do. `questCautionPlace.ts` puts it on the step it is about by points (the NPC
   it names or its pronoun means, the item, the page's own lines, an act that fits the step's kind) and joins it to
   `QuestStep.warn`. About the quest as a whole, or no step surely meant: `QuestDetail.warns`, drawn over the steps on the
-  Quest page (`quests-page-warns`), not on the Plan or the overlay. A sentence that needs its surroundings and has no step is
-  shown nowhere. Said once: a say line, a step's warn or its words that say it already win, and a quiet note that says it
+  Quest page (`quests-page-warns`), and as one "!" per quest with every warning on its hover: on the Plan page's chip
+  (`quest-plan-warn`) and on the quest's header in the overlay's Next list (`quest-overlay-quest-warn`; the payload's tree
+  header row carries `warns`). The overlay's Closest zone and Grab lists draw no quest header, so no "!". Pinned, the "!"
+  stays and opens no card, as a step's marks do. A sentence that needs its surroundings and has no step is shown nowhere. Said once: a say line, a step's warn or its words that say it already win, and a quiet note that says it
   gives way. It runs LAST, in `build-quest-pack.mts` after `withStoryTalks` (a story talk is not drawn, so nothing is put on
   one), never in `buildQuestPack`: the review's corpus and hashes do not see it. After a delta or a rule change:
   `npx tsx scripts/quest-warnings.mts` lists what is left out, `--all` where the rest went. Read every gained one on its page.

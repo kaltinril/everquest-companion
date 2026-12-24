@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { buildQuestOverlayPayload, parseQuestOverlay, questOverlayRows, type QuestOverlayRow } from '../src/shared/quests/questOverlay'
 import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTree, questOverlayTreeView, questTreePages, type QuestOverlayTreeRow } from '../src/shared/quests/questOverlayTree'
+import { questWarnName } from '../src/shared/quests/questPageWarns'
 import { prunedPages, questOverlayView, questRowHere, readQuestOverlayKnobs } from '../src/shared/quests/questOverlayView'
 import { applyQuestOverlayKnobs } from '../src/main/storeSkyQuestsKnob'
 import type { OverlayConfig } from '../src/shared/types'
@@ -201,6 +202,18 @@ test('the payload: the tree rides along versioned; an older payload (no tree) an
   const odd = parseQuestOverlay(JSON.stringify({ v: 3, loaded: true, plan: 1, rows, tree: [{ key: 'x', kind: 'galaxy', level: 1, quest: 'Q' }, { key: 'y', kind: 'step', level: -1, quest: 'Q' }, ...tree] }))
   assert.deepEqual(odd.tree, tree, 'a row of a kind this build does not know is skipped')
   assert.ok(rows.some((r) => r.for !== undefined), 'a step says what it is for (the Closest zone sort\'s second line)')
+})
+
+test("a planned quest's header carries its page's warnings, whole; the steps do not, and a quest without any has none", () => {
+  const warns = ['DO NOT turn in while in a bear form.', 'Store all food items in lower bags than your regular food/drink!']
+  const { rows } = build()
+  const tree = questOverlayTree({ graph: planGraph(), quests: [{ page: ZIMEL, name: ZIMEL, warns }, { page: TORRID, name: TORRID, warns: [] }], rows })
+  assert.deepEqual(tree.filter((x) => 'warns' in x).map((x) => [x.key, x.warns]), [[`q:${ZIMEL}`, warns]])
+  const back = parseQuestOverlay(JSON.stringify(buildQuestOverlayPayload({ loaded: true, plan: 2, rows, tree })))
+  assert.deepEqual(back.tree, tree, 'the overlay reads them as sent')
+  const head = questOverlayTreeView(back.tree ?? [], back.rows, { ready: false, focus: false }).lines.find((l) => l.kind === 'quest')
+  assert.deepEqual(head?.tree.warns, warns, 'and its header line has them')
+  assert.equal(questWarnName(warns), `Warning: ${warns[0]} ${warns[1]}`)
 })
 
 test('"N not ready" opened on one quest shows its held-back steps in place, dimmed; the others stay Ready-only', () => {
