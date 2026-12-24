@@ -14,14 +14,20 @@
 //
 // THE MOUSE RULE: the window is PERSISTENT while enabled and fully click-through when the queue is
 // empty — an invisible strip across the middle of the screen must never eat a click meant for the
-// game. And with a line on screen it STAYS click-through except over the x column (owner,
-// 2026-12-10): `useBannerMouseCapture` (cardQueue.ts) captures only while main's hot-zone sensor
-// says the pointer is there, and tells main separately whether the strip is idle (windows.ts).
+// game. And with a line on screen it STAYS click-through except over its two buttons, move and ×
+// (owner, 2026-12-10 and 2026-12-24): `useBannerMouseCapture` (cardQueue.ts) captures only while
+// main's hot-zone sensor says the pointer is there, and tells main separately whether the strip is
+// idle (windows.ts).
 //
 // INTERACTIVE MODE IS HOW YOU MOVE IT. Locked, there is nothing to grab — by design, since the
-// window is empty most of the time. Unlocked (Preferences → Overlays → "Move it"), the strip shows
-// its outline and a drag bar, and that frame is also where the TEXT SIZE lives, for the reason the
-// toast's does: this kind has no header and no footer to hang a control off.
+// window is empty most of the time. Unlocked, the strip shows a drag bar, and that frame is also
+// where the TEXT SIZE lives, for the reason the toast's does: this kind has no header and no footer
+// to hang a control off. THREE DOORS OPEN IT, all of them this kind's one lock: the move button on
+// every line (owner, 2026-12-24: "when it appears there is no way to adjust it's position
+// permanently"), the Alerts tab's button, and Preferences → Overlays → "Move it".
+//
+// WHAT YOU DRAG IS WHERE THE NEXT ALERT LANDS. The lines keep their place and the frame stands under
+// them; with no alert up a sample line holds the spot. Nothing fades while the frame is open.
 //
 // THE ONE EXCEPTION TO "RENDERS NOTHING" IS THE INTRODUCTION: the first time this overlay ever
 // comes up on an install it queues ONE line naming itself, so the user who has just switched it on
@@ -33,9 +39,10 @@
 // flashing, and no buff-window filtering (JOS-168). The events overlay stays the log; this is the
 // glance.
 
-import { type Dispatch, type JSX, useEffect, useReducer, useRef } from 'react'
+import { type CSSProperties, type Dispatch, type JSX, useEffect, useReducer, useRef } from 'react'
 import {
   DEFAULT_ALERT_BANNER_CONFIG,
+  BANNER_SAMPLE_TEXT,
   introBannerPayload,
   type AlertBannerOverlayConfig,
   type AlertBannerPayload
@@ -119,11 +126,18 @@ function useBannerFeed(cfg: AlertBannerOverlayConfig, dispatch: Dispatch<BannerA
   }, [dispatch])
 }
 
+const SAMPLE: AlertBannerPayload = { id: 'sample', alertId: 'sample', ts: 0, text: BANNER_SAMPLE_TEXT }
+
+/** While it is moved the frame is always whole and in the window: a tall stack of lines gives way to it. */
+const MOVING_STRIP: CSSProperties = { display: 'flex', flexDirection: 'column' }
+const MOVING_LINES: CSSProperties = { minHeight: 0, overflowY: 'clip' }
+
 export default function AlertBannerOverlay(): JSX.Element {
   const chrome = useOverlayChrome()
+  const moving = chrome.ready && !chrome.locked
   const [lines, reduce] = useReducer(cardReduce<AlertBannerPayload>, [] as BannerState)
   // Every action goes through the queue's clock, which also ends a hold on its own deadline.
-  const dispatch = useCardClock<BannerAction>(lines, reduce)
+  const dispatch = useCardClock<BannerAction>(lines, reduce, moving)
   const cfg = bannerConfig(chrome.config)
   useIntroduction(chrome.config, chrome.patch, dispatch)
   useBannerFeed(cfg, dispatch)
@@ -137,28 +151,40 @@ export default function AlertBannerOverlay(): JSX.Element {
       data-testid="alert-banner-overlay"
       /* 100%, NOT 100vw/100vh — a viewport unit inside the scaled lines is resolved against the
          window and then zoomed (overlayScale). */
-      style={{ width: '100%', height: '100%', padding: 6, boxSizing: 'border-box', ...chrome.dragRegion }}
+      style={{
+        width: '100%',
+        height: '100%',
+        padding: 6,
+        boxSizing: 'border-box',
+        ...(moving ? MOVING_STRIP : {}),
+        ...chrome.dragRegion
+      }}
     >
-      {/* The drag frame is CHROME: unscaled, so "Done" and A− / A+ stay inside the strip at 2.0
-          — the one route to both knobs must not be the thing the scale pushes off screen. */}
-      {chrome.ready && !chrome.locked && (
-        <DragFrame testId="banner-drag-frame" prompt="Drag me where alerts should appear" chrome={chrome} />
-      )}
       {/* The lines ARE the content — newest at the bottom (arrival order is render order), oldest
           evicted past the cap. No scroll pane: this kind renders nothing most of the time, and a
           strip that could scroll would be a window, which is what it is not. */}
-      <ScaledContent textScale={chrome.textScale}>
-        {lines.map((l) => (
-          <BannerLine
-            key={l.payload.id}
-            payload={l.payload}
-            exiting={l.exitingMs !== null}
-            bgAlpha={chrome.bgAlpha}
-            onHover={(over) => dispatch({ type: 'hover', id: l.payload.id, over })}
-            onDismiss={() => dispatch({ type: 'dismiss', id: l.payload.id })}
-          />
-        ))}
-      </ScaledContent>
+      <div style={moving ? MOVING_LINES : undefined}>
+        <ScaledContent textScale={chrome.textScale}>
+          {moving && lines.length === 0 && (
+            <BannerLine testId="banner-sample" payload={SAMPLE} exiting={false} moving bgAlpha={chrome.bgAlpha} />
+          )}
+          {lines.map((l) => (
+            <BannerLine
+              key={l.payload.id}
+              payload={l.payload}
+              exiting={l.exitingMs !== null && !moving}
+              moving={moving}
+              bgAlpha={chrome.bgAlpha}
+              onHover={(over) => dispatch({ type: 'hover', id: l.payload.id, over })}
+              onMove={chrome.toggleLock}
+              onDismiss={() => dispatch({ type: 'dismiss', id: l.payload.id })}
+            />
+          ))}
+        </ScaledContent>
+      </div>
+      {/* The drag frame is CHROME: unscaled, so "Done" and A− / A+ stay inside the strip at 2.0
+          — the one route to both knobs must not be the thing the scale pushes off screen. */}
+      {moving && <DragFrame testId="banner-drag-frame" prompt="Drag me where alerts should appear" chrome={chrome} />}
     </div>
   )
 }

@@ -24,6 +24,8 @@
  *   6. A MUTED APP STILL SHOWS LINES. This is the report the whole ticket exists for (2026-08-15:
  *      "I don't always hear it over Discord"), and it is the one claim that would silently rot if
  *      the banner were ever moved inside the audio path.
+ *   7. IT IS MOVED FROM WHERE IT IS, AND STAYS THERE (owner, 2026-12-24): bannerMoveSteps.mts, a
+ *      restart of the app included.
  *
  * NO WINDOW IS EVER SHOWN. `EQ_E2E=1` is the whole test mode (src/main/e2e.ts): the main window
  * never shows and overlays skip `showInactive`, so the banner window here is created, loaded and
@@ -47,7 +49,8 @@ import { launchOnFixture, stageFixture } from './logFixture.mjs'
 // THE STRIP SCALES WITH ITS TEXT (JOS-406). The toast, the alert banner and the con card are the
 // three overlays whose WINDOW IS THE CARD, so the one step is shared between their three specs
 // rather than written out three times — its header carries the whole argument.
-import { stepStripBgSlider, stepStripScalesWithText } from './stripScaleSteps.mjs'
+import { stepStripBgSlider, stepStripScalesWithText, type Bounds } from './stripScaleSteps.mjs'
+import { stepMoveBanner, stepStaysAfterRestart } from './bannerMoveSteps.mjs'
 import { shootWindow } from './windowShot.mjs'
 
 const ROW = '[data-testid="alert-row"]'
@@ -155,7 +158,7 @@ async function stepIntroduction(banner: Page): Promise<void> {
   }
   check('…naming what the window is', /alert banner/i.test(lines[0]), lines[0])
   check('…naming the per-alert marking that reaches it', lines[0].includes('Show on screen'), lines[0])
-  check('…and pointing at where it is moved from', lines[0].includes('Preferences'), lines[0])
+  check('…and pointing at the button that moves it', lines[0].includes('the button beside the ×'), lines[0])
   // Cleared through its own × so the counts below start from a known, empty strip.
   await banner.evaluate((sel) => {
     document.querySelectorAll(sel).forEach((el) => (el as HTMLElement).click())
@@ -291,6 +294,7 @@ async function main(): Promise<void> {
   console.log('launch: hidden Electron (EQ_E2E=1) against tests/fixtures/e2e-voice.log…')
   const { app, close } = await launchOnFixture(log, { userData })
   let page: Page | null = null
+  let left: Bounds | null = null
   try {
     page = await mainWindow(app)
     const consoleErrors: string[] = []
@@ -328,6 +332,7 @@ async function main(): Promise<void> {
       await stepStripBgSlider(banner, 'banner-drag-frame', 'alert banner')
       await stepPerAlertSwitchHides(page, banner)
       await stepMutedStillShows(page, banner, name)
+      left = await stepMoveBanner(app, page, banner)
     }
 
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
@@ -335,6 +340,7 @@ async function main(): Promise<void> {
   } finally {
     await close()
   }
+  await stepStaysAfterRestart(log, userData, left)
 
   await removeUserData(userData)
   await log.dispose()

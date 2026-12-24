@@ -74,8 +74,9 @@ export const windowsApi = {
   whoLast: (): Promise<WhoResult | null> => ipcRenderer.invoke(IPC.whoLast),
   /** Subscribe to /who listings as they come by. */
   onWhoResult: push<WhoResult>(IPC.onWhoResult),
-  /** Subscribe to overlay open-state changes (so the TitleBar menu stays in sync). Payload {kind, open}. */
-  onOverlayState: push<{ kind: OverlayKind; open: boolean }>(IPC.onOverlayState),
+  /** Subscribe to overlay open-state changes (so the TitleBar menu stays in sync). Payload {kind, open};
+   *  `locked` comes along when it was the alert banner's lock that changed. */
+  onOverlayState: push<{ kind: OverlayKind; open: boolean; locked?: boolean }>(IPC.onOverlayState),
 
   // ---- global fight selection (docs/plans/combat-overlay-parity.md P4) ----
   // It lives in THIS slice rather than beside the combat snapshot because it is a CROSS-WINDOW

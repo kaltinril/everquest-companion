@@ -80,6 +80,8 @@ interface HoverProbe {
   /** The chrome strip's height, so a spec can MEASURE the real header row against it rather than
    *  restating the number (an e2e file loads no src module). See `CHROME_STRIP_PX`. */
   stripPx: number
+  /** The same for the alert banner: how wide its button column is at a text size. */
+  bannerColumnPx: (textScale: number) => number
 }
 
 /**
@@ -163,7 +165,7 @@ function zonesFor(kind: OverlayKind, w: BrowserWindow | null): ZoneRect[] {
     parked: overlaysParked()
   })
   if (!want || hiddenKinds.has(kind)) return []
-  // The alert banner's × column exists only while a line is on screen: an empty strip claims nothing.
+  // The alert banner's button column exists only while a line is on screen: an empty strip claims nothing.
   if (hotZoneStyle(kind) === 'close' && overlayStripIdle(kind)) return []
   // The page's own zoom, so a CSS-px strip is a DIP strip — overlayHotZone.ts's `zoom` note.
   const bounds = w.getBounds()
@@ -225,7 +227,8 @@ const probe: HoverProbe | null = E2E
         onTransition(key, inside)
       },
       pushed: () => ({ ...pushedInside }),
-      stripPx: CHROME_STRIP_PX
+      stripPx: CHROME_STRIP_PX,
+      bannerColumnPx: (textScale) => overlayHotZones('alertBanner', { x: 0, y: 0, width: 4000, height: 100 }, 1, textScale)[0].width
     }
   : null
 

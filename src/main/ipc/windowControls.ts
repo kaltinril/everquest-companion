@@ -37,6 +37,7 @@ import {
   getOverlayWindow,
   isOverlayOpen,
   overlayStateMap,
+  pushBannerLock,
   sendToEveryWindow,
   sendToMain,
   sendToOverlay,
@@ -313,6 +314,7 @@ export function registerWindowIpc(): void {
     const next = setOverlayConfig(kind, { locked })
     applyOverlayLocked(kind, locked)
     sendToOverlay(kind, IPC.onOverlayConfig, { kind, config: next })
+    if (kind === 'alertBanner') pushBannerLock()
   })
   // Fine-grained pass-through toggle: the meters' hover sensor (locked mode), and the toast
   // overlay's queue transitions (empty ⇒ pass everything through; a card on screen ⇒ capture).

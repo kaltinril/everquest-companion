@@ -90,7 +90,7 @@ test('every kind gets the zone style its own renderer sensor implies', () => {
     events: 'window',
     buffs: 'window',
     debuffs: 'window',
-    // The alert banner watches only its x column (owner, 2026-12-10), and only while a line is up.
+    // The alert banner watches only its two buttons' column (owner, 2026-12-10), and only while a line is up.
     alertBanner: 'close',
     // The other two STRIPS have no hover sensor at all: their capture comes from their QUEUE.
     toast: 'none',
@@ -326,14 +326,14 @@ test('the hit test itself is half-open on the far edges, like every other window
   assert.equal(pointInHoverZone(9, 20, z), false)
 })
 
-test('the alert banner publishes only its x column, full height, scaled with the text size', () => {
+test('the alert banner publishes only the column of its move button and ×, full height, scaled with the text size', () => {
   const W: ZoneRect = { x: 100, y: 200, width: 900, height: 120 }
-  // 6 unscaled + 37 scaled + 4 slack = 47 at 100%.
-  assert.deepEqual(overlayHotZones('alertBanner', W), [{ x: 100 + 900 - 47, y: 200, width: 47, height: 120 }])
-  // At 200% text the scaled part doubles: 6 + 74 + 4 = 84.
-  assert.equal(overlayHotZones('alertBanner', W, 1, 2)[0].width, 84)
+  // 6 unscaled + 61 scaled + 4 slack = 71 at 100%.
+  assert.deepEqual(overlayHotZones('alertBanner', W), [{ x: 100 + 900 - 71, y: 200, width: 71, height: 120 }])
+  // At 200% text the scaled part doubles: 6 + 122 + 4 = 132.
+  assert.equal(overlayHotZones('alertBanner', W, 1, 2)[0].width, 132)
   // Page zoom multiplies the whole band.
-  assert.equal(overlayHotZones('alertBanner', W, 1.25)[0].width, Math.round(47 * 1.25))
+  assert.equal(overlayHotZones('alertBanner', W, 1.25)[0].width, Math.round(71 * 1.25))
   // Never wider than the window.
   assert.equal(overlayHotZones('alertBanner', { x: 0, y: 0, width: 30, height: 40 })[0].width, 30)
 })

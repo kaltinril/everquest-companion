@@ -1,4 +1,5 @@
-// The alert banner is click-through except over its x button (owner, 2026-12-10).
+// The alert banner is click-through except over its x button (owner, 2026-12-10) and the move button beside it
+// (owner, 2026-12-24).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -19,7 +20,7 @@ test('locked and empty: click-through and idle', () => {
   assert.deepEqual(bannerMouseState(true, true, false, true), { ignore: true, idle: true })
 })
 
-test('locked with a line: click-through, not idle, until the pointer is on the x column', () => {
+test('locked with a line: click-through, not idle, until the pointer is on the column of its two buttons', () => {
   assert.deepEqual(bannerMouseState(true, true, true, false), { ignore: true, idle: false })
   assert.deepEqual(bannerMouseState(true, true, true, true), { ignore: false, idle: false })
 })

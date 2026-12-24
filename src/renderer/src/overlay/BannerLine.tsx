@@ -5,7 +5,7 @@
 // link. The whole point of the surface is that a player mid-pull can read it without stopping, so
 // it is one large, high-contrast sentence on dark glass and nothing else competing for the eye.
 //
-// THE TEXT IS CENTRED, and the dismiss button is balanced against an invisible twin so that
+// THE TEXT IS CENTRED, and the two buttons are balanced against an invisible twin so that
 // centring stays true (JOS-380): this line is read at a glance over the game, from wherever the
 // eyes already are, so a sentence hugging the left edge of a strip that spans a third of the
 // screen reads as misplaced.
@@ -26,14 +26,18 @@
 // the game nothing. Same motion the celebration card uses, deliberately: two notifiers that move
 // differently read as two apps.
 
-import { type CSSProperties, type JSX, useEffect, useState } from 'react'
+import { type CSSProperties, type JSX, type ReactNode, useEffect, useState } from 'react'
 import { ALERT_BANNER_COLOR_HEX, type AlertBannerPayload } from '@shared/alertBanner'
 import { CARD_ENTER_MS, CARD_EXIT_MS } from './cardQueue'
 
 const MUTED = '#a8b0c6'
 
-/** The dismiss button's side, and therefore the balance spacer's — one number, or the text drifts. */
+/** A button's side, and the gap between the two. The mouse reaches exactly this column and nothing
+ *  else of the line: main/overlayHotZone.ts `BANNER_CLOSE_SCALED_PX` counts the same numbers. */
 const BUTTON_PX = 20
+const BUTTON_GAP_PX = 4
+/** Both buttons together, and therefore the balance spacer: one number, or the text drifts. */
+const BUTTONS_PX = 2 * BUTTON_PX + BUTTON_GAP_PX
 
 /**
  * The enter/exit transition, as a style. `entering` is true for exactly one frame after mount,
@@ -79,18 +83,81 @@ function useSecondTurns(dueAt: number | undefined): void {
   }, [dueAt, turn])
 }
 
+/**
+ * One of the line's two buttons. It lights up under the pointer and says its name to a screen reader
+ * only: overlays carry no tooltips (owner, 2026-08-16; tests/overlayTooltipPolicy.test.mts).
+ */
+function LineButton({
+  testId,
+  label,
+  onClick,
+  style,
+  children
+}: {
+  testId: string
+  label: string
+  onClick: () => void
+  style?: CSSProperties
+  children: ReactNode
+}): JSX.Element {
+  const [over, setOver] = useState(false)
+  return (
+    <button
+      type="button"
+      data-testid={testId}
+      aria-label={label}
+      onClick={onClick}
+      onMouseEnter={() => setOver(true)}
+      onMouseLeave={() => setOver(false)}
+      style={{
+        flexShrink: 0,
+        width: BUTTON_PX,
+        height: BUTTON_PX,
+        lineHeight: '18px',
+        padding: 0,
+        borderRadius: 4,
+        border: `1px solid rgba(255,255,255,${over ? '0.6' : '0.18'})`,
+        background: 'transparent',
+        color: over ? '#fff' : MUTED,
+        fontSize: 13,
+        cursor: 'pointer',
+        ...style
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** The four-arrow move mark, the one the Alerts tab's button wears (MUI's OpenWith). */
+const MOVE_ICON = (
+  <svg viewBox="0 0 24 24" width={14} height={14} aria-hidden="true" style={{ display: 'block', margin: 'auto' }}>
+    <path
+      fill="currentColor"
+      d="M10 9h4V6h3l-5-5-5 5h3zm-1 1H6V7l-5 5 5 5v-3h3zm14 2-5-5v3h-3v4h3v3zm-9 3h-4v3H7l5 5 5-5h-3z"
+    />
+  </svg>
+)
+
 export function BannerLine({
   payload,
+  testId = 'banner-line',
   exiting,
+  moving,
   bgAlpha,
   onHover,
+  onMove,
   onDismiss
 }: {
   payload: AlertBannerPayload
+  testId?: string
   exiting: boolean
+  /** The banner is being moved: the whole strip is a handle, so the buttons step aside. */
+  moving: boolean
   bgAlpha: number
-  onHover: (over: boolean) => void
-  onDismiss: () => void
+  onHover?: (over: boolean) => void
+  onMove?: () => void
+  onDismiss?: () => void
 }): JSX.Element {
   const [entering, setEntering] = useState(true)
   useEffect(() => {
@@ -104,10 +171,10 @@ export function BannerLine({
 
   return (
     <div
-      data-testid="banner-line"
+      data-testid={testId}
       data-alert-id={payload.alertId}
-      onMouseEnter={() => onHover(true)}
-      onMouseLeave={() => onHover(false)}
+      onMouseEnter={() => onHover?.(true)}
+      onMouseLeave={() => onHover?.(false)}
       style={{
         display: 'flex',
         alignItems: 'baseline',
@@ -121,10 +188,10 @@ export function BannerLine({
         ...motionStyle(entering, exiting)
       }}
     >
-      {/* THE BUTTON'S INVISIBLE TWIN. Centred text in a row that ends with a 20 px control is not
-          centred at all — it sits half that control off true — so the right edge's width is spent
+      {/* THE BUTTONS' INVISIBLE TWIN. Centred text in a row that ends with 44 px of controls is not
+          centred at all — it sits half of them off true — so the right edge's width is spent
           again on the left and the text span lands exactly on the line's midpoint. */}
-      <span aria-hidden="true" style={{ flexShrink: 0, width: BUTTON_PX }} />
+      <span aria-hidden="true" style={{ flexShrink: 0, width: BUTTONS_PX }} />
       <span
         data-testid="banner-text"
         style={{
@@ -146,30 +213,18 @@ export function BannerLine({
           </span>
         )}
       </span>
-      {/* EVERY LINE CLOSES (the celebration card's JOS-83 rule, applied): this window is
-          always-on-top over a game, and a user who wants a specific line gone must not have to
-          find Preferences to do it. It is the only control on the line. */}
-      <button
-        type="button"
-        data-testid="banner-close"
-        aria-label="Dismiss this alert"
-        onClick={onDismiss}
-        style={{
-          flexShrink: 0,
-          width: BUTTON_PX,
-          height: BUTTON_PX,
-          lineHeight: '18px',
-          padding: 0,
-          borderRadius: 4,
-          border: '1px solid rgba(255,255,255,0.18)',
-          background: 'transparent',
-          color: MUTED,
-          fontSize: 13,
-          cursor: 'pointer'
-        }}
-      >
-        ×
-      </button>
+      {/* EVERY LINE CLOSES (the celebration card's JOS-83 rule, applied) AND EVERY LINE MOVES THE
+          BANNER (owner, 2026-12-24): this window is always-on-top over a game, and neither may
+          send the player looking through Preferences. They are the only controls on the line. */}
+      <span style={{ display: 'flex', flexShrink: 0, gap: BUTTON_GAP_PX, visibility: moving ? 'hidden' : undefined }}>
+        <LineButton testId="banner-move" label="Move the alert banner" onClick={() => onMove?.()}>
+          {MOVE_ICON}
+        </LineButton>
+        {/* The one that stands on the text's baseline; its neighbour has no text and lines up with it. */}
+        <LineButton testId="banner-close" label="Dismiss this alert" onClick={() => onDismiss?.()} style={{ alignSelf: 'baseline' }}>
+          ×
+        </LineButton>
+      </span>
     </div>
   )
 }

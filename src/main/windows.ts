@@ -609,7 +609,7 @@ export function setOverlayIgnoreMouse(kind: OverlayKind, ignore: boolean, idle: 
   if (!w || w.isDestroyed()) return
   // IDLE IS "DRAWING NOTHING", which for most strips is the same fact as click-through. The alert
   // banner is the exception (owner, 2026-12-10): a line on screen is click-through everywhere but
-  // its × button, so it says ignore=true while NOT idle, and the opaque visibility and its × hot
+  // its two buttons, so it says ignore=true while NOT idle, and the opaque visibility and its hot
   // zone (overlayHover.ts) read this flag rather than the capture.
   overlayDesiredIdle[kind] = idle
   // THE PARK IS A HARD GATE ON CAPTURE (JOS-427). A parked overlay is on screen at opacity 0 —
@@ -963,6 +963,13 @@ export function setOverlayOpen(kind: OverlayKind, open: boolean): boolean {
   setOverlayConfig(kind, { open: isOpen })
   sendToMain(IPC.onOverlayState, { kind, open: isOpen })
   return isOpen
+}
+
+/** The alert banner's lock, told to the main window: the Alerts tab's button and Preferences' switch
+ *  both show it, and the banner's own frame, each other and a reset all change it. */
+export function pushBannerLock(): void {
+  const { locked } = getOverlayConfig('alertBanner')
+  sendToMain(IPC.onOverlayState, { kind: 'alertBanner', open: isOverlayOpen('alertBanner'), locked })
 }
 
 /** Current open-state map across all overlay kinds (for the TitleBar menu). Built from

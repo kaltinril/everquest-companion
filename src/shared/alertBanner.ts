@@ -356,12 +356,15 @@ export const BANNER_INTRO_MS = BANNER_MAX_HOLD_MS
  * The one line this overlay ever prints about ITSELF, the first time it comes up on an install.
  *
  * It says the three things an empty transparent strip cannot: what this window is, which alerts
- * reach it, and where the control that moves it lives. The words live here rather than in the
+ * reach it, and which control moves it (the button on this very line since 2026-12-24). The words live here rather than in the
  * component so `npm test` can pin the promise they make — the same argument TOAST_INTRO_BODY
  * carries one file over.
  */
 export const BANNER_INTRO_TEXT =
-  'This is the alert banner - alerts marked Show on screen appear here. Move it from Preferences -> Overlays.'
+  'Alert banner - alerts marked Show on screen appear here. Move it with the button beside the ×.'
+
+/** The line the banner shows while it is being moved and no alert is up: the next one lands on it. */
+export const BANNER_SAMPLE_TEXT = 'Alerts appear here'
 
 export function introBannerPayload(now: number): AlertBannerPayload {
   return { id: BANNER_INTRO_ID, alertId: BANNER_INTRO_ID, ts: now, text: BANNER_INTRO_TEXT, holdMs: BANNER_INTRO_MS }
