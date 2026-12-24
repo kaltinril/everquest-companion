@@ -172,7 +172,7 @@ test('every alias pair folds to one key', () => {
 test('the vocabulary is fully labelled, and the labels are user-facing copy', () => {
   for (const [k, label] of Object.entries(SPELL_STAT_LABEL)) {
     assert.ok(label !== undefined && label.length > 0, k)
-    // No em dashes (AGENTS.md, UI conventions).
+    // No em dashes (STYLE_GUIDE.md, Words).
     assert.ok(!/[–—]/.test(label), k)
   }
   // The table is PARTIAL - the weapon-only gear keys have no spell spelling - and the fallback is

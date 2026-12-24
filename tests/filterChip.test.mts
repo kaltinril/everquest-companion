@@ -27,7 +27,7 @@ test('the count follows the label, and a chip that cannot be used says why aroun
   assert.match(draw({ disabled: true, title: 'No zone yet' }), /<span[^>]* title="No zone yet"/)
 })
 
-// A Switch is for a setting (AGENTS.md "UI conventions", WHICH CONTROL). Each file here draws one; a new one is either a
+// A Switch is for a setting (STYLE_GUIDE.md, "Which control"). Each file here draws one; a new one is either a
 // setting, and joins the list with its reason, or a filter, and is a FilterChip.
 const ALLOWED = new Map([
   ['components/ExportsMenu.tsx', 'the export reminder on or off'],

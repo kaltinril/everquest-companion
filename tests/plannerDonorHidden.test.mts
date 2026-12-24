@@ -1,4 +1,4 @@
-// NOTHING IS HIDDEN WITHOUT A WAY BACK, on the Exaltations list (owner, 2026-12-15, AGENTS.md "UI conventions").
+// NOTHING IS HIDDEN WITHOUT A WAY BACK, on the Exaltations list (owner, 2026-12-15, STYLE_GUIDE.md).
 //
 // `donorHidden` counts what each switchable rule ALONE keeps off the donor list (not out yet, releases unticked on
 // the Era chip, no equipment slot, Usable by me, Helps these classes), for the "N hidden: <reason> · Show" lines the

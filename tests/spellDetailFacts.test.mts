@@ -378,7 +378,7 @@ test('D21 the card carries a THIRD reading with the player`s gear on, and names 
   assert.deepEqual(spellFocusLines(worn), [
     'worn +11% damage · Improved Damage II · Polished Mithril Mask (Exaltation)'
   ])
-  // No em dashes anywhere near a player (AGENTS.md).
+  // No em dashes anywhere near a player (STYLE_GUIDE.md, Words).
   assert.doesNotMatch(spellFocusLines(worn)[0], /[–—]/)
 })
 

@@ -1125,68 +1125,24 @@ the full per-lane evidence lives in docs/agents-archive.md.
 
 ## UI conventions
 
-- **NO EM DASHES IN USER-FACING COPY (owner, 2026-08-08 — JOS-106).** Every
-  string a player can read uses a NORMAL dash with spaces (` - `), never
-  U+2014 (—) or U+2013 (–) — renderer strings, overlay text, tooltips,
-  preferences captions, empty states, alert/group copy, and
-  `shared/releaseNotes.ts` (historical entries render in the What's-new
-  panel, so they are copy too, not an archive). Where a dash reads badly,
-  RESTRUCTURE instead of substituting. The GLYPH AS A DATA PLACEHOLDER is
-  held to the same rule (`-`, or a short label — `UNSTATED_AMOUNT`). This is
-  about COPY, not the tree: code comments and this file's prose keep their em
-  dashes. `tests/copyNoEmDash.test.mts` is the guard; its header states
-  exactly what it covers, and its two technical exclusions are listed in the
-  test.
-- **SAY WHAT THE LOG DID, NOT WHAT WE DID TO THE NUMBER (JOS-106).** A label
-  describing our own bookkeeping reads as a defect to the person holding it —
-  Mend's by-design `unvalued` tag was filed as a BUG inside a day. It is now
-  `no amount`: one plain phrase, single-sourced from `UNSTATED_AMOUNT`
-  (healRows.ts) so the panel/overlay/hover cannot drift, said ONCE per row;
-  the long form stays in the hover title, never a caption.
-- **NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15, standing).** His
-  words: "we need to make sure nothing is ever hidden if we don't have a filter
-  to bring it back" (the Gear tab dropped Blessed Guardian and Champion Arrows
-  for his Cazic Thule character by a deity rule with nothing on screen). Any
-  rule that takes rows, items or cards off a list the player sees (deity,
-  class, era, junk, owned, done, collected, trivial, a removal flag)
-  needs, together: (1) a VISIBLE CONTROL that shows the rule is on and its
-  value ("Deity: Cazic Thule", "Era: all") and switches it off,
-  stored like the tab's other filters; (2) the list SAYING HOW MANY IT HIDES,
-  "N hidden: <reason> · Show", through the one shared line
-  (`components/HiddenByFiltersNote.tsx`, `reason` + `onShow`; nothing at 0),
-  and the empty-list sentence naming it when it is why the list is empty;
-  (3) the tab's "Clear filters" (`lib/ClearFilters.tsx`) putting it back to
-  its default with the rest. A default may be ON, never invisible. Not
-  covered: what the player typed or picked and can see (search, a chip with
-  its value), dedup and data hygiene, and data the owner ruled out of the
-  game (spells "not available to players", removed voidlings, and items a
-  newer one REPLACED: owner, 2026-12-15, "we don't need a filter and we never
-  want to see replaced items"; a replaced item the player holds still shows
-  where it is worn or held, tagged "replaced by X", never as an offer); say so
-  where such a removal is made. The audit of every list and what is still open:
-  `docs/community/audits/2026-12-15-silent-hides.md`.
-- **WHICH CONTROL (owner, 2026-12-16: "we need to conform, some pages have
-  buttons for filters, some have toggles, etc").** What narrows or widens a LIST,
-  or is an on/off extra on it (merge versions, show done), is a pressable chip,
-  `components/FilterChip.tsx`, filled when on, up with the tab's other filters
-  and over everything on the tab it names. One of several views or groupings is a
-  joined toggle group (`components/ViewToggle.tsx`) or a select. A Switch is only
-  for a SETTING that takes effect and stays (Preferences, overlays, an alert, what
-  the engine tracks); a checkbox picks rows or is a field of a form. An action is
-  an outlined button. `tests/filterChip.test.mts` lists every file that draws a
-  Switch with its reason; a new one joins the list or is a chip.
-- **State, never process**: no methodology captions, no script references,
-  no how-it-works panels. Chips convey state (db/observed, permanent,
-  inferred, casting…, ~ambiguous).
-- **TOOLTIP AND CAVEAT DIET (owner, 2026-08-05).** The UI does the talking;
-  player experience fills the rest. Tooltips are for enabling an action or
-  naming a control — one clause, no caveats, never on an input the user types
-  into. Do not footnote where a number came from or how it might be wrong;
-  when stated-vs-inferred genuinely matters, one word ('est.', the existing
-  chips) beats a sentence. TEACHING is welcome when it is collaborative —
-  a dismissible explainer that helps someone use a feature successfully (the
-  planner's exaltation card is the model) — never defensive source-caveating.
-  When in doubt: delete the tooltip and let the label earn its keep.
+**LOOK AND WORDS LIVE IN ONE PLACE: [docs/community/agent/STYLE_GUIDE.md](docs/community/agent/STYLE_GUIDE.md).**
+Read it before changing anything a player sees: which control for which job, page
+pieces, tables, hovers, overlays, words, numbers, colours, a checklist. Rules that
+used to stand here and are still cited by name in code comments and tests are there
+in full:
+
+- NO EM DASHES IN USER-FACING COPY; SAY WHAT THE LOG DID, NOT WHAT WE DID TO THE
+  NUMBER: "Words".
+- NOTHING IS HIDDEN WITHOUT A WAY BACK: the section of that name.
+- WHICH CONTROL: "Which control".
+- State, never process: "Principles".
+- TOOLTIP AND CAVEAT DIET: "Hovers and links".
+- Formatting (rates, totals, dates, tier chips): "Numbers and dates".
+- A growing list lives in a FIXED-height scroll box: "Tables and long lists".
+
+What stays here is how the UI behaves: Back, state across tab switches, search,
+hydration, scope, celebrations, the text sizes, picked colours.
+
 - **BACK MEANS WHERE YOU CAME FROM, and there is ONE mechanism for it**
   (JOS-43). Every cross-view link funnels through the `useAppRouting`
   openers, so the navigation-origin STACK lives at that seam (`navOrigin.ts`
@@ -1216,23 +1172,6 @@ the full per-lane evidence lives in docs/agents-archive.md.
   `searchKey` computed once per data change; long fixed-height lists
   windowed via `lib/useWindowedRows`, variable-height cap+paginate. These
   surfaces are RENDER-bound (<1ms compute) — no workers/DBs.
-- Formatting: rates `21.7k dps` / `2.3M dps` (word 'dps' after number, k/M
-  scaling); totals keep k/M with NO unit word. ONE source: `lib/formatRate`
-  (`formatRate`/`formatNum`) — every meter/overlay/drill-down/tooltip uses it,
-  NO `/s` anywhere (Task #54 sweep). Dates/times through `lib/formatDate`
-  (user-local; never UTC or epoch-day math). Tier chips via `lib/tierChip`
-  (dark fg on tier bg, WCAG AA).
-- **A growing list lives in a FIXED-height scroll box.** The app's content
-  area is `overflow:auto`, so `height:100%` clamps nothing and a
-  `flex: 0 0 auto` panel sizes to its content and squeezes its siblings to
-  0px. Any append-only panel gets an explicit height + its own
-  `overflow:auto`; the panel that must survive gets `flexGrow:1` +
-  `minHeight:0`. Verified by the headless e2e harness, which measures it.
-  CARVE-OUT (owner directive 2026-08-13, JOS-289): the LEVELING tab is one
-  naturally-tall page the app shell scrolls — panels take honest heights,
-  and a list is windowed/capped there only when measured row counts demand
-  it (drops: 641 distinct names, generous ceiling; spell readout: max 41
-  rows, unwindowed). Bounded lists elsewhere keep the law.
 - **Hydration is a state, and the UI must show it.** During the startup replay
   every snapshot describes the PAST (an hours-old fight is `current`).
   `CombatSnapshot.hydrating` (engine: true until `setLive()`) gates a quiet

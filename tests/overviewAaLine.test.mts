@@ -20,7 +20,7 @@
 //      completion PAYS and never how fast completions arrive.
 //   3. THE INFERRED WAIT CARRIES ONE WORD, and disappears rather than explaining itself. The log
 //      holds no AA-experience line anywhere — there is no bar position to sum — so the wait is a
-//      model over the window's own rhythm, labeled 'est.' and nothing more (AGENTS.md, the
+//      model over the window's own rhythm, labeled 'est.' and nothing more (STYLE_GUIDE.md, the
 //      tooltip and caveat diet). When that rhythm runs out (one completion, or a silence long
 //      past the mean gap) the segment is simply gone; the Leveling tab's tile is where the
 //      refusal and its reason live.

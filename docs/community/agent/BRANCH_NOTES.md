@@ -382,7 +382,7 @@ where one exists.
     100 of 171 HP, 6 of 31 STR` (`bisText.capsLine`; a side is named unless it is the hovered item alone, `Caps: worn counts 5 of 42 STR`; `pastCapText` is its
     `title`), the source and "You looted it". Behind a `Details` link (`bis-compare-details`, closed on each open):
     Includes STA/Mana (`compareHints`), the hands' ratio models, the stat budget, the slider line (`plusNote`). Why: the
-    tooltip diet (AGENTS.md) keeps a hover to what is; how a number was worked out is opt-in. The card tooltips have
+    tooltip diet (STYLE_GUIDE.md) keeps a hover to what is; how a number was worked out is opt-in. The card tooltips have
     `leaveDelay={80}` so the pointer reaches Details; its click stops propagation (a runner-up's hover sits in the open
     card, whose click closes it). e2e: `bisHoverSteps.mts` (`stepSkillModHover`, `hoverDetails`).
   - THE SWAP MENU IS NEVER UNDER THE HOVER (owner, 2026-12-14: "I can't select swap because the hover keeps appearing
@@ -5347,7 +5347,7 @@ Traps
 
 ## Nothing is hidden without a way back (owner rule, 2026-12-15, standing; requirements/ui-consistency.md)
 
-Law: AGENTS.md "UI conventions". Audit of every list and the open ones: audits/2026-12-15-silent-hides.md.
+Law: STYLE_GUIDE.md, "Nothing is hidden without a way back". Audit of every list and the open ones: audits/2026-12-15-silent-hides.md.
 
 - One line for every count: `HiddenByFiltersNote` with `reason` ("not for your deity (Tunare)") and `onShow` (the
   switch off). The old "N items hidden by filters" form (no `reason`) stays for the Era menu's own-items counts.
@@ -10961,7 +10961,7 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Toolbars are MUI `small` throughout; the theme makes every `Switch` small by default. Kinds of control by meaning: an
   action is an outlined button (gold); every on/off list filter, lone or not, is `components/FilterChip.tsx` (owner,
   2026-12-16; it was a `Switch` when lone); a few named views are `components/ViewToggle.tsx`; a `Switch` is a setting.
-  The rule: AGENTS.md "WHICH CONTROL". `FilterChip`'s hover is a native `title`, so it may sit on the Loot and Sky
+  The rule: STYLE_GUIDE.md, "Which control". `FilterChip`'s hover is a native `title`, so it may sit on the Loot and Sky
   toolbars (JOS-127, JOS-143). In a spec a chip is pressed by its own test id and read by `aria-pressed`
   (`tests/e2e/chips.mts`), never by an `input`. `tests/filterChip.test.mts` also lists every chip that fills by a state
   outside `FilterChip` (a label, a mark, a menu opener), with its reason. `ViewToggle` takes `onNone` (pressing the picked
@@ -10986,7 +10986,28 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 
 ## Tables fit their content (2026-12-12, branch `table-fit-1212`; requirements/catch_all.md 2026-12-12)
 
-- The law and the helper are in WORKFLOW.md, "Tables fit their content, up to a max". `lib/columnFit.ts` is pure
+- The rule in short: STYLE_GUIDE.md, "Tables and long lists". In full (owner, 2026-12-12, after a review found columns squeezed until "ADD"
+  read "ADI" and headers went to three lines: "just allow things to increase to maximums if they need to (set some
+  max)"; "you can measure lengths of strings right?"). Every table or grid list sizes its columns through the ONE
+  helper, `src/renderer/src/lib/columnFit.ts` (pure) + `useColumnFit.ts` (memoised on the rows, measured with
+  `lib/textWidth.ts` in the theme font) + `FitColGroup.tsx` (`<colgroup>` and `fitTableSx`: fixed layout, the
+  columns' sum as `minWidth`). A column is as wide as its header and its widest cell over EVERY row (not the drawn
+  window), up to its kind's max (`FIT_MAX_PX`: name 280, place 200, text 260, number 120, chip 220, control 200), never
+  under its header's longest word; cells 8 px a side and headers 4 (`fitTableSx`, 2026-12-17: "as SMALL and SHORT as
+  possible, without sacrificing UI/UX and information"), and a word column whose cells say themselves on hover may fit
+  its typical text (`cover`) instead of its longest; one flex column (the name) takes the rest. A wider table scrolls sideways in its
+  own `overflow: auto` box, never the page. A user's dragged width wins (owner, 2026-12-17: "allow useres to adjust
+  column widths if they want to"): every fitted table wraps its `<Table>` in `useColumnResize.tsx`'s
+  `ColumnResizeScope` with `useColumnWidths(TABLE_WIDTH_KEYS.<table>)` handed to `useColumnFit`, and each header cell
+  draws `<ColumnGrip col>` (`SortHeadCell` does it itself); the rule is `lib/columnResize.ts` (header floor to
+  `USER_MAX_PX` 900, the flex column's edge moves its neighbour) and the grip is `lib/ColumnResizeGrip.tsx`, the Gear
+  table's too (Gear keeps its own pixel mode: `gearHeaders.statedColumnPx`). Nothing stored is the fit, exactly. A grid list takes `fitGridTemplate`. Text past a max ellipsises with a `title`
+  (or a hover card, marked `data-hover-card`). Guard: `tests/e2e/clipGuards.mts` `expectNoCutText(page, root,
+  label)` (clipped text with no title, or a cell squeezed to a word a line); `table-fit.e2e.mts` runs it on every
+  fitted table at 1280 and 1000 px. A new table uses the helper; no percentage widths. A screen's page-level check is
+  `tests/e2e/pageGuards.mts` `expectNoSidewaysScroll(page, roots, label)` (the document, `app-content` and each root;
+  it names what sticks out); a card grid (`lib/AlignedGrid.tsx`) is checked with `expectAlignedCards`, its names with `expectNamesOnOneLine`.
+- `lib/columnFit.ts` is pure
   (node test `tests/columnFit.test.mts`); the measure is handed in. Only the `SAMPLE` (40) longest texts of a column
   are measured, so a 7,000-row Gear table refits in a few ms per filter change.
 - Gear: no percentage layout any more (`gearTableLayout`, `numericWidth`, `percentItemFloorPx` and their tests
@@ -11250,7 +11271,7 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 ## Column resize on every fitted table (2026-12-17, branch `column-resize-1217`; requirements/catch_all.md 2026-12-17)
 
 - The owner, on the Inventory at a very wide window: "allow useres to adjust column widths if they want to". The law
-  is in WORKFLOW.md, "Tables fit their content, up to a max". Pieces: `lib/columnResize.ts` (pure: `resizeColumn`,
+  is in STYLE_GUIDE.md, "Tables and long lists", and in full above, "Tables fit their content". Pieces: `lib/columnResize.ts` (pure: `resizeColumn`,
   `resetColumn`, `gripTarget`, `sanitizeUserWidths`, `TABLE_WIDTH_KEYS`; `tests/columnResize.test.mts`),
   `lib/columnFit.ts` `userBounds` / `USER_MAX_PX` (900) / `clampToBounds` (a stored width is no longer capped at the
   kind's fit max), `lib/ColumnResizeGrip.tsx` (the gesture and the look, moved out of gear/GearTableHead.tsx) and

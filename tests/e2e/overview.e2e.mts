@@ -198,7 +198,7 @@ async function stepGridAndDps(page: Page, snap: OverviewSnap): Promise<void> {
   )
 
   // 4. THE DPS CARD STATES A RATE — in the app's ONE rate vocabulary ('21.7k dps', the word
-  //    after the number, never '/s'; AGENTS.md UI conventions). A freshly zoned player with no
+  //    after the number, never '/s'; STYLE_GUIDE.md, "Numbers and dates"). A freshly zoned player with no
   //    fights legitimately has nothing to state, and the honest empty state is not a failure —
   //    so the assertion is conditioned on the engine's own view of whether there is damage.
   const dpsText = (await textOf(page, '[data-testid="overview-dps"]')).replace(/\s+/g, ' ').trim()

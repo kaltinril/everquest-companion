@@ -136,7 +136,7 @@ test('a buff goes to the dead-ends panel and says what it DOES buy', () => {
   const s = plan.deadEnds[0].sentence
   assert.match(s, /the numbers it grants never change/)
   assert.match(s, /costs less mana/)
-  // No em dashes in user-facing copy (AGENTS.md, UI conventions).
+  // No em dashes in user-facing copy (STYLE_GUIDE.md, Words).
   assert.ok(!/[–—]/.test(s))
 })
 
