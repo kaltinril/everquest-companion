@@ -81,17 +81,16 @@ export const loadNamedOnly = namedOnly.load
 export const saveNamedOnly = namedOnly.save
 export const useNamedOnly = namedOnly.use
 
-/** The pane's "Named only" chip; its hover says how many common mobs it hides. */
+/** The pane's "Named only" chip; its label says how many common mobs it hides. */
 export function NamedOnlyChip(): JSX.Element {
   const on = useNamedOnly()
   const { namedHidden } = useContext(ZonePlaceContext)
-  const hid = on && namedHidden > 0 ? ` ${String(namedHidden)} common ${namedHidden === 1 ? 'mob' : 'mobs'} hidden.` : ''
   return (
     <FilterChip
       label={on ? `Named only${namedHidden > 0 ? ` (-${String(namedHidden)})` : ''}` : 'Named only'}
       on={on}
       onChange={saveNamedOnly}
-      title={`${on ? 'On' : 'Off'}: list and pin only named mobs (a proper name, not a common one like "Di\`zok elite guard") and raid targets; a mob that drops a wish-list item stays.${hid}`}
+      title="Only named mobs, raid targets and mobs that drop your wish-list items."
       testId="maps-named-only"
     />
   )
@@ -151,7 +150,7 @@ export function PlaceUnknownMark({ id }: { id: string }): JSX.Element | null {
     <Typography
       variant="caption"
       data-testid="maps-pane-place-unknown"
-      title="Place not known: the wiki names no zone or raid for it, it is on no Raid Targets list, and you never looted it. Listed under Normal so nothing is hidden."
+      title="No raid or zone is known for it, so it is listed under Normal."
       sx={{ color: 'text.disabled', flexShrink: 0, pointerEvents: 'auto' }}
     >
       place?

@@ -184,7 +184,7 @@ function FilterRow({
         label="In era only"
         on={inEra}
         onChange={(on) => onQuery({ ...query, inEraOnly: on ? true : undefined })}
-        title={`Hide spells the wiki places outside ${currentEraLabel()}. The verdict is the wiki's, not the game's, and it is wrong about a few - so this is a filter you turn on, not a default.`}
+        title={`Hide spells the wiki places outside ${currentEraLabel()}; it is wrong about a few.`}
         testId="spellbook-era-only"
       />
       <EraWarning />
@@ -192,7 +192,7 @@ function FilterRow({
         label="Newest rank only"
         on={newest}
         onChange={(on) => onQuery({ ...query, newestOnly: on ? true : undefined })}
-        title="Show only the top rung of each SPELL LINE - the Line column names it, and hovering a row says what it replaces. It reads the shipped ladders rather than matching names, which is why Regeneration hides behind Chloroplast. Scoped to the classes you are showing: a rung is only hidden when its replacement is on screen too and one of those classes can cast it at today's level cap. A set (the travel spells, the Enchant metals) is not a ladder: each member stays."
+        title="Hide a spell when a newer one replaces it for the classes shown."
         testId="spellbook-newest-only"
       />
       <FilterChip

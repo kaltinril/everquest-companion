@@ -120,7 +120,7 @@ export default function SpellVendorUpdates(): JSX.Element | null {
             count={seenOnce}
             on={showSeenOnce}
             onChange={setShowSeenOnce}
-            title="Pairs your log saw on one visit only at a merchant that is no known spell vendor of the spell's classes: maybe a scroll a player sold to it."
+            title="Show spells seen once at a merchant; a player may have sold the scroll."
             testId="spell-vendor-show-seen-once"
           />
         )}

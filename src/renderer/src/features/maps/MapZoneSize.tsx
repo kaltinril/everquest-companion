@@ -38,7 +38,7 @@ export default function MapZoneSize({ bounds }: { bounds: MapBounds }): JSX.Elem
       data-testid="maps-zone-size"
       sx={{ position: 'absolute', left: 8, bottom: 8, zIndex: 3, px: 1, py: 0.5, borderRadius: 1, bgcolor: 'rgba(16,18,22,0.85)', border: '1px solid', borderColor: 'divider' }}
     >
-      <Tooltip title="The zone map's drawn extent, west to east by north to south. The zone line can sit a little past the last drawn line, so the times are about, across the long side.">
+      <Tooltip title="West to east by north to south, as the map is drawn; times are estimates.">
         <Typography variant="caption" sx={{ display: 'block' }}>
           {fmt(ext.width)} × {fmt(ext.length)} units · about, across:
         </Typography>

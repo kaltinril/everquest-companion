@@ -213,7 +213,7 @@ function CandidateTable({ plan }: { plan: ReturnType<typeof buildUpgradePlan> })
             </Tooltip>
           </SortHeadCell>
           <SortHeadCell col="motes" state={sort} align="right" testid="upgrade-sort-motes">
-            <Tooltip title="Upgrade points for that one rung. Each tier costs double the last. How many motes that is depends on their grade: Loot > Motes counts them.">
+            <Tooltip title="Upgrade points to reach the next tier; each tier costs double the last.">
               <span>Mote points</span>
             </Tooltip>
           </SortHeadCell>

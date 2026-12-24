@@ -214,7 +214,7 @@ export default function LoadoutParty({ group }: { group: LoadoutGroup }): JSX.El
           icon={<AddIcon />}
           data-testid="loadout-party-open"
           label="Add"
-          title="Add a group-mate and their classes by hand. They add only the buffs they can cast on someone else, read at your level: the log does not state theirs."
+          title="Add a group-mate by hand; only buffs they can cast on others count."
           disabled={party.length >= MAX_PARTY_MEMBERS}
           onClick={() => setAdding((v) => !v)}
         />

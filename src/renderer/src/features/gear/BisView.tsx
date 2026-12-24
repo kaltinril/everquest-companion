@@ -199,7 +199,7 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
           color="warning"
           variant="outlined"
           label={`Use my highest (${String(reach.level)})`}
-          title={`The board is worked out at level ${String(prefs.level)}: the HP a point of STA gives, the haste cap, the damage bonus and the buffs you can cast. Your log shows you have been level ${String(reach.level)}.`}
+          title={`Use level ${String(reach.level)}, the highest your log shows, instead of level ${String(prefs.level)}.`}
           data-testid="bis-use-my-highest"
           onClick={() => setPrefs({ ...prefs, level: reach.level })}
         />

@@ -93,7 +93,7 @@ export default function GuideZoneBar(props: Props): JSX.Element {
             onChange={(excludeRaid) => {
               set({ excludeRaid })
             }}
-            title="Leave out the raid instances of Lady Vox, Lord Nagafen, Cazic Thule, Innoruuk, Master Yael and Phinigel Autropos (the - Group and - Solo versions of Permafrost, Nagafen's Lair, the Planes of Fear and Hate, Old Paineel and Kedge Keep). Those zones' other versions, the Plane of Sky and Dungeon Crawls stay."
+            title="Hide these bosses' Group and Solo raid zones; the zones' other versions stay."
             testId="guide-exclude-raid"
           />
         </FilterChips>

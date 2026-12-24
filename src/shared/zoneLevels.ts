@@ -127,6 +127,13 @@ export function zoneLevelBand(levels: readonly number[]): ZoneLevelBand | null {
   }
 }
 
+/** The level line's hover: what the band rests on (`n`, which a surface must draw: header) and the worst that can walk into you. */
+export function levelBandHover({ n, typical: [low, high], min, max }: ZoneLevelBand): string {
+  if (n === 1) return `This comes from just one mob here, level ${String(max)}.`
+  const share = min >= low && max <= high ? 'All' : 'Most of the'
+  return `${share} ${String(n)} mobs here are ${low === high ? 'at this level' : 'in this range'}; the highest is level ${String(max)}.`
+}
+
 /**
  * IS THIS ZONE WORTH YOUR TIME AT THIS LEVEL — the shared judgement behind both the map caption
  * and the mote advice (owner ask: motes *"should be equal or higher level but not crazy higher"*).

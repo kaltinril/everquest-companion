@@ -6,7 +6,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { zoneFit, zoneLevelBand, REACH } from '../src/shared/zoneLevels'
+import { levelBandHover, zoneFit, zoneLevelBand, REACH } from '../src/shared/zoneLevels'
 import mobsJson from '../src/renderer/src/data/eqlegends/mobs.json'
 
 test('one wandering named does not redefine the zone', () => {
@@ -68,4 +68,17 @@ test('the band is the nearest-rank 10th and 90th percentile, exactly', () => {
   assert.ok(band)
   assert.deepEqual(band.typical, [3, 18])
   assert.deepEqual([band.min, band.max, band.outliers], [1, 20, 0])
+})
+
+test('the level line\'s hover is right for one mob, a few, and a zone with one far above the rest', () => {
+  const hover = (levels: number[]): string => {
+    const band = zoneLevelBand(levels)
+    assert.ok(band)
+    return levelBandHover(band)
+  }
+  assert.equal(hover([35]), 'This comes from just one mob here, level 35.')
+  assert.equal(hover([20, 22]), 'All 2 mobs here are in this range; the highest is level 22.')
+  assert.equal(hover([30, 30, 30]), 'All 3 mobs here are at this level; the highest is level 30.')
+  assert.equal(hover([...Array<number>(30).fill(25), 60]), 'Most of the 31 mobs here are at this level; the highest is level 60.')
+  assert.equal(hover([...Array.from({ length: 20 }, (_, i) => i + 1), 60]), 'Most of the 21 mobs here are in this range; the highest is level 60.')
 })
