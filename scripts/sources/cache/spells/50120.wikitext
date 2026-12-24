@@ -34,8 +34,21 @@
 
 | where_to_obtain = 
 
+
+* Plane of Sky Level 50+ Mob Drop
 * Kunark Level 50+ Mob Drop
 * [[Harla Dar]]
+
+[[Old Sebilis]]
+* [[Sebilite Juggernaut]]
+* [[Tolapumj]]
+
+[[Veeshan's Peak]]
+* [[Commander Grimsnarl]]
+* [[Hoshkar]]
+* [[Nexona]]
+* [[Phara Dar]]
+
 | TableLocations = 50+ Mobs
 | TableEra = {{{TableEra|Kunark}}}
 

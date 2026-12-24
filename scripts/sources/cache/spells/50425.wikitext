@@ -35,6 +35,10 @@ The elemental is very fragile - an [[orc pawn]] was able to one-shot it.
 | where_to_obtain = 
 
 * Kunark Level 50+ Mob Drop
+
+[[Old Sebilis]]
+* [[Sebilite Juggernaut]]
+
 | TableLocations = Level 50+ Mobs
 | TableEra = {{{TableEra|Kunark}}}
 

@@ -38,6 +38,12 @@
 
 * Drops from Level 50+ Kunark Mobs
 
+[[Old Sebilis]]
+* [[Dar Ghoul Knight]]
+* [[Froglok Krup Knight]]
+* [[Krup Ghoul Knight]]
+* [[Skeletal champion]]
+
 
 ==Related Quests==
 

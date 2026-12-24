@@ -3600,6 +3600,19 @@ All AAs are available at [[Alternate Advancement]], the class AAs listed here ar
 | Various spells as a reward such as [[Gate]]
 |}
 
+= Reincarnation =
+Wizard reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -2% mana cost of direct damage spells || None
+|-
+| 2 || -4% mana cost of direct damage spells || None
+|-
+| 3 || -6% mana cost of direct damage spells || '''Rune of Twincast''': Twincasts your next 2 direct damage spells (2 minute window).
+|}
+
 = Gearing =
 
 For Wizard gear suggestions by era, see [[Players:Gear|Gear Reference]] page.  For notable/key Wizard equipment, see [[Equipping a Wizard]]. Finally, see[[:Category:Wizard Equipment|Wizard Equipment]] for the full list of all gear usable by Wizards.

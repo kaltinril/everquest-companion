@@ -857,7 +857,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |era={{Classic Short}}
 }}
 {{KhazamSpellRow
-|name=Snails Healing
+|name=Snail's Healing
 |kind=Duration Heals
 |targ=Group Member
 |mana=120
@@ -1557,7 +1557,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |era={{Classic Short}}
 }}
 {{KhazamSpellRow
-|name=Tortoises Healing
+|name=Tortoise's Healing
 |kind=Duration Heals
 |targ=Group Member
 |mana=155
@@ -1600,7 +1600,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Amber}}
+|effects=1: {{:Imbued Amber}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1611,7 +1611,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Diamond}}
+|effects=1: {{:Imbued Diamond}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1622,7 +1622,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=225
-|effects=1: {{:Summoned: Imbued Ivory}}
+|effects=1: {{:Imbued Ivory}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1633,7 +1633,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Jade}}
+|effects=1: {{:Imbued Jade}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1644,7 +1644,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Sapphire}}
+|effects=1: {{:Imbued Sapphire}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1666,7 +1666,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Amber}} (×5)
+|effects=1: {{:Imbued Amber}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1677,7 +1677,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Diamond}} (×5)
+|effects=1: {{:Imbued Diamond}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1688,7 +1688,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=675
-|effects=1: {{:Summoned: Imbued Ivory}} (×5)
+|effects=1: {{:Imbued Ivory}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1699,7 +1699,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Jade}} (×5)
+|effects=1: {{:Imbued Jade}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1710,7 +1710,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Sapphire}} (×5)
+|effects=1: {{:Imbued Sapphire}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -2389,7 +2389,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |era={{Classic Short}}
 }}
 {{KhazamSpellRow
-|name=Slugs Healing
+|name=Slug's Healing
 |kind=Duration Heals
 |targ=Group Member
 |mana=180
@@ -3200,7 +3200,7 @@ The spell list below was last updated for EQL on 5/19/26.
 |era={{Kunark Short}}
 }}
 {{KhazamSpellRow
-|name=Sloths Healing
+|name=Sloth's Healing
 |kind=Duration Heals
 |targ=Group Member
 |mana=200
@@ -3549,6 +3549,19 @@ All AAs are available at [[Alternate Advancement]], the class AAs listed here ar
 | [[Forage]]
 | 40
 | 40
+|}
+
+= Reincarnation =
+Shaman reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -3% mana cost of beneficial non-healing spells || None
+|-
+| 2 || -6% mana cost of beneficial non-healing spells || None
+|-
+| 3 || -9% mana cost of beneficial non-healing spells || '''Judgement''': If the damage left in your DoTs on the target exceeds its remaining hit points, they all land at once (range 200).
 |}
 
 = Shaman-Specific Quests =

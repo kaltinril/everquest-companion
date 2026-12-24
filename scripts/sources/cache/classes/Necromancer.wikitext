@@ -3620,6 +3620,19 @@ Kebaner
 | 200</td>
 |}
 
+= Reincarnation =
+Necromancer reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -2% cost of damage over time spells || None
+|-
+| 2 || -4% cost of damage over time spells || None
+|-
+| 3 || -6% cost of damage over time spells || '''Defiled Rune''': Your spells' mana cost is taken from your health instead of your mana for 30 seconds.
+|}
+
 = Necromancer-Specific Quests =
 
 {{#lsth:Class Race Quest List|Necromancer}}

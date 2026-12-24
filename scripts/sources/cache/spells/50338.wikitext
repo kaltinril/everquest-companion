@@ -32,6 +32,8 @@
 
 | where_to_obtain = 
 
+
+* Plane of Sky Level 50+ Mob Drop
 * Kunark Level 50+ Mob Drop
 
 [[Skyfire Mountains]]
@@ -39,4 +41,14 @@
 
 [[The Overthere]]
 * [[A Cliff Golem]]
+
+[[Old Sebilis]]
+* [[Emperor Chottal]]
+* [[Sebilite Juggernaut]]
+* [[Sebilite protector]]
+
+[[Plane of Sky]]
+* [[A windrider drake]]
+* [[Bazzt Zzzt]]
+* [[Bizazzzt]]
 }}

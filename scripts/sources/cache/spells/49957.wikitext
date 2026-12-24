@@ -36,4 +36,7 @@
 {{SpellWhereRow  | [[The Overthere]] | [[Lissa T'Born]] | Outpost | (2737,2396) }}
 }}
 
+[[Old Sebilis]]
+* [[Sebilite Juggernaut]]
+
 }}

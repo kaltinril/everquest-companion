@@ -37,6 +37,15 @@
 * [[an ancient wyvern]]
 
 Drops from Kunark, Velious Level 60+ Mobs
+
+[[Old Sebilis]]
+* [[Sebilite protector]]
+
+[[Veeshan's Peak]]
+* [[Hoshkar]]
+* [[Nexona]]
+* [[Phara Dar]]
+
 | TableLocations = Level 60+ Mobs
 | TableEra = {{{TableEra|Kunark}}}
 

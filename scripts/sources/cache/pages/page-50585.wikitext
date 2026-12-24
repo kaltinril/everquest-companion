@@ -27,7 +27,7 @@ The city of Grobb lies within the Innothule Swamp of Antonica. The city is infes
 |-
 ! STR !! STA !! AGI !! DEX !! WIS !! INT !! CHA
 |-
-|| 108 || 109 || 83 || 75 || 60 || 52 || 40
+|| 108 || 114 || 83 || 75 || 60 || 52 || 40
 |}
 
 ==Increased Consumption Rate==

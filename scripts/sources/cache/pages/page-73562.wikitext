@@ -2,6 +2,8 @@
 
 {{TOC}}
 
+Also see the [[Epic 1.0 Combined Route|Combined Route & Efficiency Guide]], for a laid out travel path.
+
 == Trade-Skill, Vendor and Purchased Supplies ==
 
 These are required or useful components, but they are not ordinary mob-farming targets.

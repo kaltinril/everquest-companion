@@ -35,9 +35,9 @@
 |-
 || [[Kerran]] || 90 || 75 || 90 || 70 || 70 || 65 || 65
 |-
-|| [[Ogre]] || 130 || 122 || 70 || 70 || 67 || 60 || 37
+|| [[Ogre]] || 130 || 127 || 70 || 70 || 67 || 60 || 37
 |-
-|| [[Troll]] || 108 || 109 || 83 || 75 || 60 || 52 || 40
+|| [[Troll]] || 108 || 114 || 83 || 75 || 60 || 52 || 40
 |-
 || [[Wood Elf]] || 65 || 65 || 95 || 80 || 80 || 75 || 75
 |}
@@ -86,7 +86,7 @@ __NOTOC__
 
 ==[[Half Dark Elf]] HDE==
 : <b>[[Faction Alignment|Faction Alignment:]]</b> Neutral
-: <b>Racial(s):</b> [[Hide]], [[Sneak]], [[Infravision]], [[#Cursed Heritage|Cursed Heritage]], [[#Life Tracking|Life Tracking]]
+: <b>Racial(s):</b> [[Hide]], [[Sneak]], [[Infravision]], [[#Cursed Heritage|Cursed Heritage]], [[#Life Tracking|Life Tracking]], -10 Magic Resist, -50 Fire Resist, -5 Disease Resist, -5 Poison Resist
 : <b>Starting City:</b> [[Nektropos Undercrofts]]
 : <b>Primary Class Choices:</b> [[Bard]], [[Berserker]], [[Enchanter]], [[Necromancer]], [[Ranger]], [[Rogue]], [[Shadow Knight]] (Based on Guild Masters in [[The Nektropos Undercroft]])
 

@@ -3176,3 +3176,11 @@ Phinigel_Autropos
 Drolvarg_Disguise
 Greenmist_Armor
 Greenmist
+Erud's_Crossing
+Froglok_Escort
+Klok_Unlar
+Rose_of_Firiona
+File:Npc_a_frantic_kerran.png
+Luminescent_Staff
+Shissar_Nullifier_Staff
+Key_to_the_Peak

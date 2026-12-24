@@ -90,6 +90,7 @@
 {"pageid":34137,"title":"Kelethin"},
 {"pageid":34140,"title":"Surefall Glade"},
 {"pageid":34141,"title":"Halas"},
+{"pageid":34162,"title":"The Hole"},
 {"pageid":34225,"title":"The Temple of Solusek Ro"},
 {"pageid":34226,"title":"Freeport"},
 {"pageid":34276,"title":"Neriak"},
@@ -437,9 +438,12 @@
 {"pageid":49662,"title":"Paladin"},
 {"pageid":49663,"title":"Enchanter"},
 {"pageid":49664,"title":"Bard"},
+{"pageid":49665,"title":"Monk"},
 {"pageid":49666,"title":"Druid"},
 {"pageid":49667,"title":"Cleric"},
+{"pageid":49668,"title":"Berserker"},
 {"pageid":49669,"title":"Shaman"},
+{"pageid":49670,"title":"Warrior"},
 {"pageid":49671,"title":"Magician"},
 {"pageid":49672,"title":"Necromancer"},
 {"pageid":49673,"title":"Wizard"},
@@ -783,7 +787,6 @@
 {"pageid":73715,"title":"A froglok tuk warrior (Swamp of No Hope)"},
 {"pageid":73724,"title":"Froglock ton warrior (Upper Guk)"},
 {"pageid":73727,"title":"Tomar's Terrorfields"},
-{"pageid":73821,"title":"A drolvarg protector"},
 {"pageid":73834,"title":"Kromdul bracelet"},
 {"pageid":73859,"title":"Head of Guard Nash"},
 {"pageid":74026,"title":"Eye of Zomm (Tool)"},
@@ -801,5 +804,6 @@
 {"pageid":74499,"title":"Greater Vocaration: Fire Summon"},
 {"pageid":74500,"title":"Greater Vocaration: Earth Summon"},
 {"pageid":74502,"title":"Greater Vocaration: Water Summon"},
-{"pageid":74523,"title":"Truesilver Mail"}
+{"pageid":74523,"title":"Truesilver Mail"},
+{"pageid":74561,"title":"Epic 1.0 Combined Route"}
 ]

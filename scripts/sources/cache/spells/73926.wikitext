@@ -34,6 +34,12 @@
 | msg_wears_off = 
 
 | where_to_obtain =
+[[Chardok]]
+* [[A Reanimated Berserker]]
+
+[[Old Sebilis]]
+* [[Crypt Caretaker]]
+* [[Myconid Adept]]
 
 | TableLocations =
 | TableEra = Kunark

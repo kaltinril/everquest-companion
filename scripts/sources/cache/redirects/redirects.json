@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-23T20:28:45.115Z",
+ "updatedAt": "2026-12-24T23:17:21.395Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -6338,8 +6338,8 @@
    "to": "Divn L`Crit"
   },
   {
-   "from": "Djarn's Amethyst Ring",
-   "to": "Djarns Amethyst Ring"
+   "from": "Djarns Amethyst Ring",
+   "to": "Djarn's Amethyst Ring"
   },
   {
    "from": "DL",
@@ -8855,7 +8855,7 @@
   },
   {
    "from": "IGS",
-   "to": "Imbued Granite Spauldors"
+   "to": "Imbued Granite Spaulders"
   },
   {
    "from": "Ikatiar",
@@ -16528,6 +16528,10 @@
   {
    "from": "Torn Cloth Tunic",
    "to": "Torn Cloth Tunic*"
+  },
+  {
+   "from": "Torn, Burnt Book",
+   "to": "Torn, burnt book"
   },
   {
    "from": "Torrent of poison",

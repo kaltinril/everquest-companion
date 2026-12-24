@@ -105,6 +105,10 @@ Special thanks to Gigglemage, Moth, and Secrets for this information.
 == Impact from stats ==
 Prioritize Strength, Stamina, and Wisdom based on whether you want to emphasize melee performance, survivability, or spellcasting utility.
 
+
+== Resist Bonuses ==
+Beastlords have +4 Cold Resist and +4 Disease Resist.
+
 = Skills =
 
 ==Combat Skills==
@@ -2626,6 +2630,19 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 = Beastlord AAs =
 All AAs are available at [[Alternate Advancement]], the class AAs listed here are updated automatically from there.
 {{#lsth:Alternate Advancement|Beastlord Class AAs}}
+
+= Reincarnation =
+Beastlord reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -3% pet attack delay || None
+|-
+| 2 || -6% pet attack delay || None
+|-
+| 3 || -9% pet attack delay || '''Bestial Fury''': +100% pet proc rate for 30 seconds.
+|}
 
 = Beastlord-Specific Quests =
 {{#lsth:Class Race Quest List|Beastlord}}

@@ -3,7 +3,7 @@
 
 | spellname = Dyn's Dizzying Draught
 | spellicon = M
-| description = Spins your target in a circle, preventing them from taking any action for 55 seconds up to level 55.
+| description = Spins your target in a circle, preventing them from taking any action for 7 seconds up to level 55.
 | classes = * [[Enchanter]] - Level 28
 | items_with_effect = 
 

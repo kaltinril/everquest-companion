@@ -9,7 +9,7 @@
 * The penalty applies only to levels you have already reincarnated at. For example, a character who reincarnated at 50 has no penalty from 51 to 55 until reincarnating again.
 * The game tracks the highest reincarnation level for each race and each class separately.
 * The XP penalty does not apply to AAs.
-* A loadout levels at the rate of its slowest class.
+* Your character's level is the lowest of your three class levels and your race level.
 
 == Reincarnation Tokens ==
 Reincarnation tokens are used to reincarnate your character, which resets its classes and race to level 1.
@@ -19,12 +19,50 @@ Reincarnation tokens are used to reincarnate your character, which resets its cl
 * Rulers of Kunark Premium grants 2 [[Token of Reincarnation|Tokens of Reincarnation]] and Deluxe grants 3 [[Token of Reincarnation|Tokens of Reincarnation]].
 
 == Class and Race Reincarnation ==
-The class and race reincarnation abilities, with the values for each rank, are listed in the [[Alternate Advancement#Special AAs|Special AAs section]] of the AA page.
+Each class reincarnation has 3 ranks. The passive grows with each rank, and rank 3 also grants an activated ability. All reincarnation activated abilities share a 2 minute cooldown.
+
+{| class="wikitable sortable"
+! Class !! Passive (rank 1/2/3) !! Rank 3 activated ability
+|-
+| [[Bard]] || +3/6/9% movement speed || '''Fading Memories''': Escape from NPCs up to 5 levels above you, become last on rampage lists, and gain permanent invisibility (Evader's Invisibility).
+|-
+| [[Beastlord]] || -3/6/9% pet attack delay || '''Bestial Fury''': +100% pet proc rate for 30 seconds.
+|-
+| [[Berserker]] || -3/6/9% endurance costs || '''Blood Scar''': Grants a Blood Rune equal to 66% of your missing hit points, replacing any existing Blood Rune. This can exceed your Blood Rune cap, but you gain no further Blood Runes until you fall back below it.
+|-
+| [[Cleric]] || -2/4/6% mana cost of healing spells || '''Divine Wrath''': +50% damage and -50% cast time on any Cleric or Paladin usable direct damage spell.
+|-
+| [[Druid]] || -2/4/6% spell cast time || '''Nature's Revenge''': +100% damage on your thorn damage shields for 30 seconds.
+|-
+| [[Enchanter]] || -3/6/9% mana cost of non-damaging detrimental spells || '''Rune of Acceleration''': Your next 2 spells are cast instantly (2 minute window).
+|-
+| [[Magician]] || +3/6/9% pet damage || '''Summoner's Rune''': Fully restores your pet's hit points, mana and endurance and cures it (range 300).
+|-
+| [[Monk]] || +2/4/6% dodge chance || '''Perfect Self''': Cures all detrimental effects and heals 50% of maximum hit points.
+|-
+| [[Necromancer]] || -2/4/6% cost of damage over time spells || '''Defiled Rune''': Your spells' mana cost is taken from your health instead of your mana for 30 seconds.
+|-
+| [[Paladin]] || +3/6/9% effectiveness of incoming instant heals || '''Healing Touch''': Heals a friendly target, or an enemy's target, for 50% of maximum hit points (range 100).
+|-
+| [[Ranger]] || +3/6/9% chance to hit || '''Perfect Technique''': Double hit chance and 100% strikethrough for 24 seconds.
+|-
+| [[Rogue]] || +3/6/9% damage of activated skill abilities || '''Preparation''': Instantly restores 20% of your hit points and endurance.
+|-
+| [[Shadow Knight]] || +3/6/9% damage of cast instant lifetap spells || '''Drain Touch''': Spends 50% of your current hit points and deals 100% of that as damage (range 200).
+|-
+| [[Shaman]] || -3/6/9% mana cost of beneficial non-healing spells || '''Judgement''': If the damage left in your DoTs on the target exceeds its remaining hit points, they all land at once (range 200).
+|-
+| [[Warrior]] || -2/4/6% incoming melee damage || '''Thrash''': 4 primary hand combat rounds on everything within 40 feet.
+|-
+| [[Wizard]] || -2/4/6% mana cost of direct damage spells || '''Rune of Twincast''': Twincasts your next 2 direct damage spells (2 minute window).
+|}
+
+Race reincarnation abilities are passive. All ranks are listed in the [[Alternate Advancement#Special AAs|Special AAs section]] of the AA page.
 
 == Reincarnation Completionist ==
 * Adds 1% melee damage at Rank I, 2% at Rank II and 3% at Rank III.
 * Rank rises as you complete all class reincarnations.
-* Reincarnation grants a Race Completionist achievement (Dec 8 patch notes).
+* Reincarnation grants a Race Completionist achievement.
 
 == Reincarnation AAs ==
 * Granted immediately when you reincarnate. No points are needed.

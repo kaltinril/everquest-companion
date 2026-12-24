@@ -39,6 +39,12 @@ Also drains 750 mana from group members. Decreased mana of entire group, includi
 
 * Kunark Level 50+ Mob Drop
 
+[[Chardok]]
+* [[A Di`zok Jannisary]]
+
+[[City of Mist]]
+* [[Lord Rak`Ashiir]]
+
 | TableLocations = 50+ Mobs
 | TableEra = {{{TableEra|Kunark}}}
 }}

@@ -41,4 +41,11 @@
 * Kunark Level 50+ Mob Drop
 * Plane of Sky Level 50+ Mob Drop
 
+[[Old Sebilis]]
+* [[Emperor Chottal]]
+* [[Sebilite Juggernaut]]
+
+[[Plane of Sky]]
+* [[Keeper of Souls]]
+
 }}

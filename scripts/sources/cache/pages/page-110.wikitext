@@ -617,7 +617,7 @@ Seek out your local [[Enchanter]] after acquiring the necessary gem. BDs current
 | {{:Pearlescent Mask}}
 | [[:Category:Face|Face]]         || . || [[Kedge Keep]]            || 10 || . || . || .  || .
 |-
-| {{:Imbued Granite Spauldors}}
+| {{:Imbued Granite Spaulders}}
 | [[:Category:Shoulders|Shoulders]] || . || [[The Hole]] || 10 || 10 || 10 || 10 || 10 
 |-
 | {{:Rat Shaped Ring}}

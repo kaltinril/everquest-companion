@@ -4024,6 +4024,19 @@ All AAs are available at [[Alternate Advancement]], the class AAs listed here ar
 | 125
 |}
 
+= Reincarnation =
+Druid reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -2% spell cast time || None
+|-
+| 2 || -4% spell cast time || None
+|-
+| 3 || -6% spell cast time || '''Nature's Revenge''': +100% damage on your thorn damage shields for 30 seconds.
+|}
+
 = Druid-Specific Quests =
 
 {{#lsth:Class Race Quest List|Druid}}

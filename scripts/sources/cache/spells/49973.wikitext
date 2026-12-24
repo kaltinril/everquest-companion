@@ -34,7 +34,11 @@
 | msg_cast_on_other = Someone  is mauled by the moving ground.
 | msg_wears_off =  
 
-| where_to_obtain = 
+| where_to_obtain =
+[[Old Sebilis]]
+* [[Dar Ghoul Knight]]
+* [[Froglok Dar Knight]]
+* [[Krup Ghoul Knight]] 
 <ul>
 <li>[[Kunark Spells Quests]]</li>
 </ul>

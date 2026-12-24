@@ -36,6 +36,20 @@
 | msg_wears_off = 
 
 | where_to_obtain =
+[[Old Sebilis]]
+* [[Emperor Chottal]]
+* [[Sebilite Juggernaut]]
+
+[[Plane of Sky]]
+* [[Bizazzzt]]
+* [[Sister of the Spire]]
+
+[[Veeshan's Peak]]
+* [[Guardian wurm]]
+* [[Hoshkar]]
+* [[Nexona]]
+* [[Phara Dar]]
+* [[Venril`s Left Hand]]
 
 | TableLocations =
 | TableEra = Kunark

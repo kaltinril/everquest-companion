@@ -11,7 +11,7 @@ Each time you merge enough exp into an item, it levels up, increasing that item'
 * All calculations round down to the nearest whole number.  For example, 42.9 AC becomes 42 AC.
 * A minimum increase of +1 to a stat is guaranteed at the start of each tier.
 * Weight is reduced in a similar way, but never below 0.1.
-* Weapon damage is increased at +5% per Tier.
+* Weapon damage is increased at +10% per Tier.
 * Weapon accuracy is increased 2.5% per Tier
 * Weapon Delay is never reduced
 

@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-23T20:28:45.113Z",
+  "scrapedAt": "2026-12-24T23:17:21.377Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -1332,16 +1332,45 @@
     {
       "name": "Bard Epic Quest",
       "page": "Bard Epic Quest",
+      "eraTag": "Epics",
       "startZone": "Dreadlands",
       "giver": "Baldric Slezaf",
       "classes": [
         "Bard"
       ],
       "relatedZones": [
-        "Various"
+        "Dreadlands",
+        "Western Plains of Karana",
+        "Misty Thicket",
+        "Southern Desert of Ro",
+        "Lake Rathetear",
+        "Southern Karana",
+        "Solusek's Eye",
+        "Estate of Unrest",
+        "Rathe Mountains",
+        "Burning Woods",
+        "Skyfire Mountains",
+        "Ocean of Tears",
+        "Butcherblock Mountains",
+        "Steamfont Mountains",
+        "Kedge Keep",
+        "Plane of Fear",
+        "Karnor's Castle",
+        "Old Sebilis"
       ],
       "relatedNpcs": [
-        "Various"
+        "Baldric Slezaf",
+        "Konia Swiftfoot",
+        "Fajio Knejo",
+        "Andad Filla",
+        "Misty Tekcihta",
+        "Baenar Swiftsong",
+        "Marfen Binkdirple",
+        "Serra",
+        "Maligar",
+        "Kelkim Menkia",
+        "Vedico Windwhisper",
+        "Forpar Fizfla"
       ],
       "rewards": [
         {
@@ -1349,6 +1378,17 @@
         }
       ],
       "requiredItems": [
+        "Onyx Drake Gut",
+        "Red Wurm Gut",
+        "Chromodrac Gut",
+        "Alluring Horn",
+        "Kedge Backbone",
+        "Amygdalan Tendril",
+        "Petrified Werewolf Skull",
+        "Red Dragon Scales",
+        "White Dragon Scales",
+        "Metal Bits",
+        "Undead Dragongut Strings",
         "Torch of Misty",
         "Torch of Ro",
         "Torch of Rathe",
@@ -1361,25 +1401,13 @@
         "Maligar's Head",
         "Mahlin's Mystical Bongos",
         "Maestro's Symphony Page 24 Bottom",
-        "Onyx Drake Gut",
-        "Red Wurm Gut",
-        "Chromodrac Gut",
         "Maestro's Symphony Page 25",
-        "Kedge Backbone",
-        "Amygdalan Tendril",
-        "Petrified Werewolf Skull",
-        "Alluring Horn",
         "Note to Forpar Fizfla",
         "Forpar's Note to Himself",
         "Mystical Lute Head",
-        "Red Dragon Scales",
-        "White Dragon Scales",
-        "metal bits",
         "Mystical Lute Body",
-        "Undead Dragongut Strings",
         "Mystical Lute"
       ],
-      "expReward": true,
       "coin": "50 platinum"
     },
     {
@@ -2075,18 +2103,65 @@
     {
       "name": "Beastlord Epic Quest",
       "page": "Beastlord Epic Quest",
+      "eraTag": "Epics",
+      "startZone": "Field of Bone",
+      "giver": "Elder Animist Dumu",
       "classes": [
         "Beastlord"
       ],
+      "relatedZones": [
+        "Field of Bone",
+        "Karnor's Castle",
+        "Emerald Jungle",
+        "Permafrost",
+        "The Feerrott",
+        "Lesser Faydark",
+        "Stonebrunt Mountains",
+        "Swamp of No Hope",
+        "Timorous Deep",
+        "Cabilis",
+        "Butcherblock Mountains",
+        "Trakanon's Teeth",
+        "Old Sebilis",
+        "City of Mist",
+        "Kaesora"
+      ],
+      "relatedNpcs": [
+        "Elder Animist Dumu",
+        "Scout Vyrak",
+        "Scout Saoirse",
+        "Scout Noglak",
+        "Scout Rauntiq",
+        "Scout Skogsra",
+        "Scout ODyer",
+        "Scout Shmoj",
+        "Librarian Zimor",
+        "Weapons Master Paqas",
+        "Scout Zydox",
+        "Draz Nurakk"
+      ],
+      "rewards": [
+        {
+          "name": "Claw of the Savage Spirit (Claw 1)"
+        },
+        {
+          "name": "Claw of the Savage Spirit (Claw 2)"
+        }
+      ],
       "requiredItems": [
         "Ancient War Commendation",
-        "Official Seal of the Khati Sha",
-        "Totem of the Ice Bear",
-        "Wrapped Ice Bear Totem",
         "Gem of the Void",
         "Chunk of Dense Fungal Padding",
         "Shard of Skyiron",
-        "Draz Nurakk's Head"
+        "Official Seal of the Khati Sha",
+        "Totem of the Gorilla",
+        "Wrapped Gorilla Totem",
+        "Totem of the Ice Bear",
+        "Wrapped Ice Bear Totem",
+        "Totem of the Spider",
+        "Wrapped Spider Totem",
+        "Draz Nurakk's Head",
+        "Dark Animist's Tunic"
       ]
     },
     {
@@ -2437,10 +2512,30 @@
         "Berserker"
       ],
       "relatedZones": [
-        "Dagnor's Cauldron"
+        "Lake of Ill Omen",
+        "Field of Bone",
+        "Dagnor's Cauldron",
+        "Plane of Fear",
+        "Emerald Jungle",
+        "Stonebrunt Mountains",
+        "Toxxulia Forest",
+        "Warsliks Woods"
       ],
       "relatedNpcs": [
-        "Berserker's Image"
+        "Keras McArik",
+        "Lingering Axefall",
+        "Impervious Bloodbeast",
+        "Mardic Crimsonsteel",
+        "Berserker's Image",
+        "Treanik Ireblade",
+        "Praklion of the Cauldron",
+        "Enraged Imp",
+        "Ireblind Imp",
+        "Disease-Ridden Gorilla",
+        "Gnashing Kobold",
+        "Reeking Skunk",
+        "Lurking Hopeful",
+        "Raving Goblinmaster"
       ],
       "rewards": [
         {
@@ -2448,11 +2543,10 @@
         }
       ],
       "requiredItems": [
-        "Gate Potion",
         "Burning Essence of Rage",
+        "Gate Potion",
         "Axe of Lost Souls"
       ],
-      "expReward": true,
       "coin": "1000 platinum"
     },
     {
@@ -5483,33 +5577,49 @@
         "Cleric"
       ],
       "relatedZones": [
-        "Various"
+        "Lake Rathetear",
+        "Timorous Deep",
+        "Temple of Solusek Ro",
+        "Solusek's Eye",
+        "Burning Woods",
+        "Chardok",
+        "Nagafen's Lair",
+        "Skyfire Mountains"
       ],
       "relatedNpcs": [
-        "Various"
+        "Shmendrik Lavawalker",
+        "Natasha Whitewater",
+        "Omat Vastsea",
+        "a seeker",
+        "Naxot Deepwater",
+        "Zordak Ragefire",
+        "Warder Cecilia",
+        "Jhassad Oceanson",
+        "Avatar of Water"
       ],
       "rewards": [
         {
           "name": "Water Sprinkler of Nem Ankh"
+        },
+        {
+          "name": "Oil of Fennin Ro"
         }
       ],
       "requiredItems": [
-        "Oil of Fennin Ro",
         "Lord Bergurgle's Crown",
+        "Lord Gimblox's Signet Ring",
+        "Pearlescent Fragment",
+        "Blood Soaked Plasmatic Priest Robe",
+        "Message to Natasha",
+        "Sceptre of Ixiblat Fer",
         "Damaged Goblin Crown",
         "Ornate Sea Shell",
         "Coral Statue of Tarew",
-        "Blood Soaked Plasmatic Priest Robe",
         "Orb of Frozen Water",
-        "Lord Gimblox's Signet Ring",
-        "Message to Natasha",
-        "Sceptre of Ixiblat Fer",
         "Orb of Clear Water",
         "Shimmering Pearl*",
-        "Pearlescent Fragment",
         "Heart of Zordak Ragefire"
-      ],
-      "expReward": true
+      ]
     },
     {
       "name": "Cleric Kael Armor Quests",
@@ -9060,28 +9170,95 @@
     {
       "name": "Druid Epic Quest",
       "page": "Druid Epic Quest",
+      "eraTag": "Epics",
       "startZone": "Burning Woods",
       "giver": "Telin Darkforest",
       "classes": [
         "Druid"
       ],
       "relatedZones": [
-        "Various"
+        "Burning Woods",
+        "Greater Faydark",
+        "Kithicor Forest",
+        "Eastern Plains of Karana",
+        "Misty Thicket",
+        "Everfrost Peaks",
+        "Innothule Swamp",
+        "Timorous Deep",
+        "Felwithe",
+        "Surefall Glade",
+        "Frontier Mountains",
+        "City of Mist",
+        "North Kaladim",
+        "Karnor's Castle",
+        "Tomar's Terrorfields",
+        "Lake Rathetear",
+        "Rathe Mountains",
+        "Northern Karana",
+        "Southern Karana",
+        "Kedge Keep",
+        "Ocean of Tears",
+        "Lesser Faydark",
+        "Ak'Anon",
+        "Swamp of No Hope",
+        "Emerald Jungle",
+        "Lake of Ill Omen",
+        "The Overthere"
       ],
       "relatedNpcs": [
-        "Various"
+        "Telin Darkforest",
+        "Faelin Bloodbriar",
+        "Giz X`Tin",
+        "Althele",
+        "Sionae",
+        "Nuien",
+        "Teloa",
+        "Dark Elf Corruptor",
+        "Ella Foodcrafter",
+        "Alrik Farsight",
+        "Farios Elianos",
+        "Merchant Nora",
+        "Merdan Fleetfoot",
+        "Niera Farbreeze",
+        "Kinlo Strongarm",
+        "Drusella Sathir",
+        "Foloal Stormforest",
+        "Withered treant",
+        "Yeka Ias",
+        "Pained Unicorn",
+        "Silox Azrix",
+        "Nekexin Virulence",
+        "Xanuusus"
       ],
       "rewards": [
         {
-          "name": "Elaborate Scimitar"
+          "name": "Nature Walkers Scimitar"
         },
         {
-          "name": "Nature Walkers Scimitar"
+          "name": "Elaborate Scimitar"
         }
       ],
       "requiredItems": [
+        "Bat Wing",
         "Jade Reaver",
+        "Rose of Firiona",
+        "Chilled Tundra Root",
+        "Ripened Heartfruit",
+        "Speckled Molded Mushroom",
+        "Sweetened Mudroot",
+        "Pulsing Green Stone",
+        "Chunk of Tundra",
+        "Clean Lakewater",
+        "Ancient Rock",
+        "Kedge Cave Crystals",
+        "Ocean of Tears Seavines",
+        "Green Heartwood Branch",
+        "Froglok Essence",
+        "Green Tree Bark",
+        "Pure Lakewater",
+        "Pod of Seawater",
         "Shiny Tin Bowl",
+        "Hardened Mixture",
         "Worn note",
         "Faelin`s Ring",
         "Dark Metal Coin",
@@ -9089,43 +9266,24 @@
         "Braided Grass Amulet",
         "Fleshbound Tome",
         "Earth Stained Note",
-        "Hardened Mixture",
-        "Chilled Tundra Root",
-        "Ripened Heartfruit",
-        "Speckled Molded Mushroom",
-        "Sweetened Mudroot",
-        "Runecrested Bowl",
-        "Ancient Pattern",
         "Crushed Pot",
         "Grocery List",
         "Bag of Provisions",
         "Receipt",
-        "Platinum Speckled Powder",
-        "Rose of Firiona",
+        "Ancient Pattern",
         "Wood Painting",
         "Silver Chained Locket",
+        "Platinum Speckled Powder",
         "Enchanted Clay",
+        "Runecrested Bowl",
         "Softly Glowing Stone",
-        "Summoned: Firefly Globe",
-        "Pulsing Green Stone",
         "Warmly Glowing Stone",
-        "Chunk of Tundra",
-        "Clean Lakewater",
-        "Ancient Rock",
         "Warm Pulsing Treant Heart",
         "Cleansed Spirit of Antonica",
-        "Kedge Cave Crystals",
-        "Ocean of Tears Seavines",
-        "Green Heartwood Branch",
         "Gleaming Unicorn Horn",
         "Cleansed Spirit of Faydwer",
-        "Froglok Essence",
-        "Green Tree Bark",
-        "Pure Lakewater",
-        "Pod of Seawater",
         "Cleansed Spirit of Kunark"
       ],
-      "expReward": true,
       "factions": [
         {
           "name": "Indigo Brotherhood",
@@ -9731,49 +9889,81 @@
     {
       "name": "Enchanter Epic Quest",
       "page": "Enchanter Epic Quest",
-      "eraTag": "Kunark",
+      "eraTag": "Epics",
       "startZone": "Erudin",
-      "giver": "Stofo Olan",
+      "giver": "Stofo Olan, Jeb Lumsed",
       "classes": [
         "Enchanter"
       ],
       "relatedZones": [
-        "Various"
+        "Erudin",
+        "Qeynos Aqueducts",
+        "Lower Guk",
+        "Ak'Anon",
+        "Western Plains of Karana",
+        "Burning Woods",
+        "The Overthere",
+        "Cabilis",
+        "Neriak Third Gate",
+        "Chardok",
+        "Southern Felwithe",
+        "Oggok",
+        "Oasis of Marr",
+        "Crypt of Dalnir",
+        "Plane of Sky",
+        "Tomar's Terrorfields",
+        "Kaesora",
+        "Skyfire Mountains",
+        "City of Mist",
+        "Plane of Fear",
+        "The Hole",
+        "Plane of Hate",
+        "Field of Bone"
       ],
       "relatedNpcs": [
-        "Various"
+        "Stofo Olan",
+        "Jeb Lumsed",
+        "Reania Jukle",
+        "Rilgor Plegnog",
+        "Chrislin Baker",
+        "Modani Qu`Loni",
+        "Mizzle Gepple",
+        "Nadia Starfeast",
+        "Polzin Mrid",
+        "Bozlum Blossom",
+        "Brokk Boxtripper",
+        "Joren Nobleheart"
       ],
       "rewards": [
-        {
-          "name": "Chalice of Kings"
-        },
         {
           "name": "Staff of the Serpent"
         }
       ],
       "requiredItems": [
-        "Mechanical Pen",
-        "Copy of Notes",
-        "Enchanters Sack",
-        "Ink of the Dark",
-        "Empty Ink Vial",
         "Shining Metallic Robes",
-        "White Paper",
         "Quill",
         "Piece of Parchment",
-        "Jeb's Seal",
+        "Head of a Prince",
         "Xolion Rod",
         "Innoruuk's Word",
-        "Head of a Prince",
         "Snow Blossoms",
-        "Large Muddy Sandals",
-        "Scribbled Parchment",
-        "Gift to Bozlum",
-        "1st Piece of Staff",
         "Spoon",
         "The One Key",
         "Lost Scroll",
         "Charm and Sacrifice",
+        "Head of the Serpent",
+        "Essence of a Ghost",
+        "Essence of a Vampire",
+        "Sands of the Mystics",
+        "Jeb's Seal",
+        "Enchanters Sack",
+        "Empty Ink Vial",
+        "Ink of the Dark",
+        "Mechanical Pen",
+        "White Paper",
+        "Copy of Notes",
+        "Chalice of Kings",
+        "1st Piece of Staff",
         "2nd Piece of Staff",
         "Dull Diamond",
         "Enchanted Diamond",
@@ -9784,12 +9974,12 @@
         "Dull Emerald",
         "Enchanted Emerald",
         "3rd Piece of Staff",
-        "Head of the Serpent",
-        "Essence of a Ghost",
-        "Essence of a Vampire",
-        "Sands of the Mystics",
         "4th Piece of Staff",
-        "Bundle of Staves"
+        "Bundle of Staves",
+        "Large Muddy Sandals",
+        "Scribbled Parchment",
+        "Gift to Bozlum",
+        "Key of Veeshan"
       ]
     },
     {
@@ -21452,17 +21642,49 @@
     {
       "name": "Magician Epic Quest",
       "page": "Magician Epic Quest",
-      "eraTag": "Kunark",
+      "eraTag": "Epics",
       "startZone": "Lake Rathetear",
       "giver": "Rykas",
       "classes": [
         "Magician"
       ],
       "relatedZones": [
-        "Various"
+        "Lake Rathetear",
+        "West Commonlands",
+        "Kithicor Forest",
+        "Estate of Unrest",
+        "Lower Guk",
+        "Mistmoore Castle",
+        "Solusek's Eye",
+        "Kaesora",
+        "Lesser Faydark",
+        "Butcherblock Mountains",
+        "Najena",
+        "City of Mist",
+        "Burning Woods",
+        "Kedge Keep",
+        "Skyfire Mountains",
+        "Plane of Hate",
+        "The Temple of Solusek Ro",
+        "The Overthere",
+        "Karnor's Castle",
+        "Eastern Plains of Karana",
+        "Dagnor's Cauldron",
+        "Plane of Sky",
+        "The Hole",
+        "Southern Karana"
       ],
       "relatedNpcs": [
-        "Various"
+        "Rykas",
+        "Jahsohn Ak`sot",
+        "Walnan",
+        "Akksstaff",
+        "Jennus Lyklobar",
+        "Tiblner Milnik",
+        "Jinalis Andir",
+        "Kihun Solstin",
+        "Master of Elements",
+        "Vira"
       ],
       "rewards": [
         {
@@ -21470,41 +21692,47 @@
         }
       ],
       "requiredItems": [
-        "Token of Mastery",
         "Torn Page of Magi`kot pg. 1",
         "Torn Page of Magi`kot pg. 2",
         "Torn Page of Magi`kot pg. 3",
-        "Words of Magi`kot",
         "Power of Wind",
         "Power of Fire",
         "Power of Water",
         "Power of Earth",
-        "Power of the Elements",
-        "Torn Page of Mastery Earth",
-        "Torn Page of Mastery Fire",
-        "Torn Page of Mastery Water",
-        "Torn Page of Mastery Wind",
-        "Words of Mastery",
-        "Power of the Orb",
+        "A Shovel",
+        "A Broom",
         "Torch of the Elements",
         "Burning Embers",
         "Blazing Wand",
-        "Element of Fire",
         "Staff of Elemental Mastery: Earth",
         "Dirt of Underfoot",
         "Shovel of Ponz",
         "Broom of Trilon",
-        "Element of Earth",
         "Staff of Elemental Mastery: Water",
         "Tears of Erollisi",
         "Rain of Karana",
-        "Element of Water",
         "Crown of Elemental Mastery",
         "Elemental Binder",
         "Pegasus Feather Cloak",
+        "Element of Fire",
+        "Power of the Orb",
+        "Words of Magi`kot",
+        "Power of the Elements",
+        "Words of Mastery",
+        "Ruby",
+        "Gargoyle Eye",
+        "Hill Giant Toes",
+        "Star Ruby",
+        "Griffon Feathers",
+        "Cyclops Toes",
+        "Element of Earth",
+        "Element of Water",
         "Element of Wind",
-        "A Broom",
-        "A Shovel"
+        "Token of Mastery",
+        "Torn Page of Mastery Earth",
+        "Torn Page of Mastery Fire",
+        "Torn Page of Mastery Water",
+        "Torn Page of Mastery Wind"
       ]
     },
     {
@@ -22842,42 +23070,59 @@
         "Monk"
       ],
       "relatedZones": [
-        "Various"
+        "Erudin",
+        "Rathe Mountains",
+        "Southern Karana",
+        "Chardok",
+        "Karnor's Castle",
+        "Dreadlands",
+        "Skyfire Mountains",
+        "Timorous Deep",
+        "Lavastorm Mountains",
+        "Plane of Sky",
+        "Mines of Nurga",
+        "The Overthere",
+        "Lake of Ill Omen",
+        "Trakanon's Teeth"
       ],
       "relatedNpcs": [
-        "Various"
+        "Tomekeeper Danl",
+        "Brother Zephyl",
+        "Brother Qwinn",
+        "Brother Balatin",
+        "Lheao",
+        "a fire sprite",
+        "Eejag",
+        "a presence",
+        "Gwan",
+        "a sleeping ogre",
+        "Trunt",
+        "Astral Projection",
+        "Deep",
+        "Vorash",
+        "Xenevorash",
+        "Kaiaren"
       ],
       "rewards": [
-        {
-          "name": "Robe of the Lost Circle"
-        },
-        {
-          "name": "Robe of the Whistling Fists"
-        },
         {
           "name": "Celestial Fists"
         }
       ],
       "requiredItems": [
-        "Purple Headband",
-        "Red Sash of Order",
-        "Code of Zan Fi",
-        "The Idol",
-        "Needle of the Void",
-        "Rare Robe Pattern",
-        "Shadow Wolf Pelt",
-        "Silk Swatch",
-        "Shadow Silk",
+        "Robe of the Lost Circle",
         "A Metal Pipe",
         "Immortals",
+        "Demon Fangs",
+        "Robe of the Whistling Fists",
         "Danl's Reference",
         "Celestial Fists (book)",
         "Charred Scale",
         "Breath of Gwan",
         "Trunt's Head",
         "Eye of Kaiaren",
-        "Demon Fangs",
-        "Book of Celestial Fists"
+        "Book of Celestial Fists",
+        "Purple Headband",
+        "Red Sash of Order"
       ]
     },
     {
@@ -23113,6 +23358,9 @@
         },
         {
           "name": "Shackle of Steel"
+        },
+        {
+          "name": "Shackle of Tynnonium"
         }
       ],
       "requiredItems": [
@@ -23154,7 +23402,10 @@
         "Carnelian",
         "Part of a Large Key",
         "Coppernickel Key",
-        "A Bronze Key"
+        "A Bronze Key",
+        "Mechanical Iksar Tail",
+        "Ring of the Construct",
+        "Chokidai Scale"
       ],
       "expReward": true,
       "coin": "5 gold"
@@ -23826,42 +24077,63 @@
     {
       "name": "Necromancer Epic Quest",
       "page": "Necromancer Epic Quest",
-      "eraTag": "Kunark",
-      "startZone": "Nektulos Forest",
-      "giver": "Venenzi Oberzendi",
+      "eraTag": "Epics",
+      "startZone": "Lake Rathetear",
+      "giver": "Kazen Fecae",
       "classes": [
         "Necromancer"
       ],
       "relatedZones": [
-        "Various"
+        "Lake Rathetear",
+        "Nektulos Forest",
+        "East Freeport",
+        "Najena",
+        "Swamp of No Hope",
+        "Chardok",
+        "Timorous Deep",
+        "Plane of Sky",
+        "Plane of Hate",
+        "Plane of Fear"
       ],
       "relatedNpcs": [
-        "Various"
+        "Kazen Fecae",
+        "Venenzi Oberzendi",
+        "Emkel Kabae",
+        "Sir Edwin Motte",
+        "Ssessthrass",
+        "Grand Herbalist Mak`ha",
+        "a bone golem",
+        "a failed apprentice",
+        "a tortured soul",
+        "Drendico Metalbones",
+        "Drakis Bloodcaster",
+        "Gkzzallk"
       ],
       "rewards": [
+        {
+          "name": "Scythe of the Shadowed Soul"
+        },
         {
           "name": "Twisted Bone Earring"
         },
         {
           "name": "Apprentice Ring"
-        },
-        {
-          "name": "Scythe of the Shadowed Soul"
         }
       ],
       "requiredItems": [
-        "Scaled Symbol of the Serpent",
-        "Eye of Innoruuk",
-        "Gkzzallk in a Box",
         "Flowing Black Robe",
-        "Rolling Stone Moss",
         "Manisi Herb",
-        "Cloak of Spiroc Feathers",
         "Black Silk Cape",
         "Wind Rune Neza",
-        "Tome of Instruction"
+        "Eye of Innoruuk",
+        "Slime Blood of Cazic-Thule",
+        "Rolling Stone Moss",
+        "Scaled Symbol of the Serpent",
+        "Symbol of Insanity",
+        "Cloak of Spiroc Feathers",
+        "Tome of Instruction",
+        "Gkzzallk in a Box"
       ],
-      "expReward": true,
       "coin": "10 gold"
     },
     {
@@ -25712,37 +25984,76 @@
       "page": "Paladin Epic Quest",
       "eraTag": "Epics",
       "startZone": "Plane of Fear",
-      "giver": "Irak Altil",
+      "giver": "Irak Altil, Reklon Gnallen",
       "classes": [
         "Paladin"
       ],
       "relatedZones": [
-        "Various"
+        "Erudin",
+        "Plane of Fear",
+        "Plane of Hate",
+        "The Hole",
+        "Nektulos Forest",
+        "North Kaladim",
+        "West Freeport",
+        "Northern Felwithe",
+        "Neriak",
+        "Ocean of Tears",
+        "Everfrost Peaks",
+        "Upper Guk",
+        "Skyfire Mountains",
+        "Plane of Sky"
       ],
       "relatedNpcs": [
-        "Various"
+        "Irak Altil",
+        "Reklon Gnallen",
+        "thought destroyer",
+        "Keeper of the Tombs",
+        "Kirak Vil",
+        "Jark",
+        "Nella Stonebraids",
+        "Joshua",
+        "Elia the Pure",
+        "Oracle of K`Arnon",
+        "Lich of Miragul",
+        "Miragul",
+        "Dason Goldblade",
+        "Inte Akera"
       ],
       "rewards": [
         {
           "name": "Fiery Defender"
+        },
+        {
+          "name": "Fiery Avenger"
         }
       ],
       "requiredItems": [
-        "Fiery Avenger",
         "SoulFire",
         "Ghoulbane",
+        "Torn, burnt book",
+        "Torn, Frost covered book",
         "Tainted Darksteel Breastplate",
+        "Tainted Darksteel Sword",
+        "Tainted Darksteel Shield",
+        "Mark of Atonement",
+        "Book of Scale",
+        "Miragul's Phylactery",
+        "Miragul's Head",
+        "Miragul's Robe",
         "Cold Plate of Beef and Bread",
         "Pure Crystal",
-        "Gleaming Crested Breastplate",
-        "Tainted Darksteel Sword",
         "Bucket of Water",
         "Bucket of Pure Water",
-        "Gleaming Crested Sword",
-        "Tainted Darksteel Shield",
         "Gleaming Crested Shield",
-        "Mark of Atonement"
-      ]
+        "Gleaming Crested Breastplate",
+        "Gleaming Crested Sword",
+        "Note",
+        "Testimony",
+        "Glowing Sword Hilt",
+        "Brilliant Sword of Faith"
+      ],
+      "coin": "500 platinum"
     },
     {
       "name": "Paladin Hunting",
@@ -27909,10 +28220,50 @@
         "Ranger"
       ],
       "relatedZones": [
-        "Various"
+        "Burning Woods",
+        "Greater Faydark",
+        "Kithicor Forest",
+        "Eastern Plains of Karana",
+        "Misty Thicket",
+        "Everfrost Peaks",
+        "Innothule Swamp",
+        "Timorous Deep",
+        "Felwithe",
+        "Surefall Glade",
+        "Frontier Mountains",
+        "City of Mist",
+        "North Kaladim",
+        "Karnor's Castle",
+        "Tomar's Terrorfields",
+        "The Hole",
+        "Erudin Palace",
+        "Plane of Sky",
+        "Plane of Hate",
+        "Northern Karana"
       ],
       "relatedNpcs": [
-        "Various"
+        "Telin Darkforest",
+        "Faelin Bloodbriar",
+        "Giz X`Tin",
+        "Althele",
+        "Sionae",
+        "Nuien",
+        "Teloa",
+        "Dark Elf Corruptor",
+        "Ella Foodcrafter",
+        "Alrik Farsight",
+        "Farios Elianos",
+        "Merchant Nora",
+        "Merdan Fleetfoot",
+        "Niera Farbreeze",
+        "Kinlo Strongarm",
+        "Drusella Sathir",
+        "Foloal Stormforest",
+        "Jaeil the Wretched",
+        "Jaeil the Insane",
+        "Mairee Silentone",
+        "Usbak the Old",
+        "Xanuusus"
       ],
       "rewards": [
         {
@@ -27923,17 +28274,20 @@
         }
       ],
       "requiredItems": [
-        "Chilled Tundra Root",
-        "Sweetened Mudroot",
-        "Speckled Molded Mushroom",
-        "Ripened Heartfruit",
-        "Rose of Firiona",
+        "Bat Wing",
         "Jade Reaver",
+        "Hammer of the Ancients",
+        "Rose of Firiona",
+        "Chilled Tundra Root",
+        "Ripened Heartfruit",
+        "Speckled Molded Mushroom",
+        "Sweetened Mudroot",
         "Pulsing Green Stone",
-        "Soulbound Hammer",
         "Swirling Sphere of Color",
         "Shattered Emerald of Corruption",
         "Shiny Tin Bowl",
+        "Ancient Longsword",
+        "Hardened Mixture",
         "Worn note",
         "Faelin`s Ring",
         "Dark Metal Coin",
@@ -27941,25 +28295,23 @@
         "Braided Grass Amulet",
         "Fleshbound Tome",
         "Earth Stained Note",
-        "Hardened Mixture",
-        "Ancient Pattern",
-        "Platinum Speckled Powder",
-        "Enchanted Clay",
-        "Runecrested Bowl",
         "Crushed Pot",
         "Grocery List",
         "Bag of Provisions",
         "Receipt",
+        "Ancient Pattern",
         "Wood Painting",
         "Silver Chained Locket",
-        "Ancient Longsword",
-        "Softly glowing stone",
+        "Platinum Speckled Powder",
+        "Enchanted Clay",
+        "Runecrested Bowl",
+        "Softly Glowing Stone",
         "Warmly Glowing Stone",
-        "Refined Ancient Sword",
-        "Refined Mithril Blade",
+        "Soulbound Hammer",
         "Dwarven Smiths Hammer",
-        "Hammer of the Ancients",
-        "Small bit of Mithril Ore"
+        "Small bit of Mithril Ore",
+        "Refined Ancient Sword",
+        "Refined Mithril Blade"
       ]
     },
     {
@@ -29445,15 +29797,32 @@
       "page": "Rogue Epic Quest",
       "eraTag": "Epics",
       "startZone": "Qeynos Aqueducts",
-      "giver": "Malka Rale",
+      "giver": "Malka Rale, Stanos Herkanor",
       "classes": [
         "Rogue"
       ],
       "relatedZones": [
-        "Various"
+        "Qeynos Aqueducts",
+        "North Kaladim",
+        "Neriak Third Gate",
+        "Highpass Hold",
+        "Lake Rathetear",
+        "Steamfont Mountains",
+        "Plane of Hate",
+        "Kithicor Forest",
+        "Western Plains of Karana"
       ],
       "relatedNpcs": [
-        "Various"
+        "Malka Rale",
+        "Founy Jestands",
+        "Tani N`Mar",
+        "Anson McBale",
+        "Stanos Herkanor",
+        "Eldreth",
+        "Yendar Starpyre",
+        "Renux Herkanor",
+        "General V`ghera",
+        "Vilnius the Small"
       ],
       "rewards": [
         {
@@ -29461,19 +29830,19 @@
         }
       ],
       "requiredItems": [
+        "Sealed Box",
+        "Bottle of Milk",
+        "Book of Souls",
+        "Cazic Quill",
         "Stanos' Pouch",
         "Stained Parchment Top",
         "Stained Parchment Bottom",
         "Combined Parchment",
-        "Bottle of Milk",
         "Scribbled Parchment",
         "Tattered Parchment",
-        "Book of Souls",
         "Translated Parchment",
         "Jagged Diamond Dagger",
-        "Sealed Box",
         "General's Pouch",
-        "Cazic Quill",
         "Robe of the Kedge",
         "Robe of the Ishva",
         "Shining Metallic Robes",
@@ -29481,15 +29850,8 @@
         "Fleshripper",
         "Painbringer",
         "Mithril Two-Handed Sword",
-        "Gigantic Zweihander",
-        "Burning Rapier",
-        "Martune Rapier",
-        "Eyerazzia",
-        "Trochilic's Skean",
-        "Ravenscale Shoulderpads",
-        "Ravenscale Mask"
+        "Gigantic Zweihander"
       ],
-      "expReward": true,
       "factions": [
         {
           "name": "Highpass Guards",
@@ -29548,8 +29910,7 @@
           "name": "Fallen of Bloody Kithicor",
           "up": false
         }
-      ],
-      "coin": "100 platinum"
+      ]
     },
     {
       "name": "Rogue Errands",
@@ -31009,13 +31370,13 @@
         }
       ],
       "requiredItems": [
-        "Trakanon's Tooth",
         "Medallion of the Kunzar",
         "Medallion of the Nathsar",
         "Drolvarg Disguise",
         "Head of Troveg",
         "Runic Golem Core",
-        "Blackened Crystal Heart"
+        "Blackened Crystal Heart",
+        "Trakanon's Tooth"
       ]
     },
     {
@@ -31211,58 +31572,69 @@
       "name": "Shadow Knight Epic Quest",
       "page": "Shadow Knight Epic Quest",
       "eraTag": "Epics",
-      "startZone": "The Overthere",
-      "giver": "Kurron Ni",
+      "startZone": "Paineel",
+      "giver": "Duriek Bloodpool, Lhranc",
       "classes": [
         "Shadow Knight"
       ],
       "relatedZones": [
-        "Various"
+        "Paineel",
+        "The Hole",
+        "Qeynos Aqueducts",
+        "Toxxulia Forest",
+        "Kerra Isle",
+        "Upper Guk",
+        "Plane of Fear",
+        "Plane of Sky",
+        "Plane of Hate",
+        "Rathe Mountains",
+        "City of Mist"
       ],
       "relatedNpcs": [
-        "Various"
+        "Duriek Bloodpool",
+        "Teydar",
+        "Knarthenne Skurl",
+        "Marl Kastane",
+        "Gerot Kastane",
+        "Caradon",
+        "Kyrenna",
+        "Ghost of Glohnor",
+        "Mummy of Glohnor",
+        "Lhranc"
       ],
       "rewards": [
-        {
-          "name": "Corrupted Ghoulbane"
-        },
-        {
-          "name": "Will of Innoruuk"
-        },
-        {
-          "name": "Head of the Valiant"
-        },
         {
           "name": "Innoruuk's Curse"
         }
       ],
       "requiredItems": [
-        "Darkforge Breastplate",
-        "Darkforge Greaves",
-        "Darkforge Helm",
-        "Letter to Duriek",
-        "Cough Elixir",
-        "Dusty Tome",
+        "Seal of Kastane",
         "Ghoulbane",
         "Soul Leech, Dark Sword of Blood",
         "Blade of Abrogation",
         "Drake Spine",
         "Decrepit Hide",
-        "Platinum Bar",
         "Enchanted Platinum Bar",
-        "Decrepit Sheath",
-        "Seal of Kastane",
-        "Note to Marl",
-        "Soulcase",
+        "Platinum Bar",
         "Cell Key",
+        "Decrepit Sheath",
+        "Corrupted Ghoulbane",
+        "Soulcase",
         "Blood of Kyrenna",
         "Heart of Kyrenna",
+        "Heart of the Innocent",
         "Dark Shroud",
         "Head of Glohnor",
         "Glohnor wrappings",
-        "Heart of the Innocent"
+        "Head of the Valiant",
+        "Will of Innoruuk",
+        "Darkforge Breastplate",
+        "Darkforge Greaves",
+        "Darkforge Helm",
+        "Letter to Duriek",
+        "Cough Elixir",
+        "Dusty Tome"
       ],
-      "expReward": true,
       "factions": [
         {
           "name": "Truespirit",
@@ -31609,38 +31981,68 @@
       "name": "Shaman Epic Quest",
       "page": "Shaman Epic Quest",
       "eraTag": "Epics",
-      "startZone": "Various",
+      "startZone": "Field of Bone, Butcherblock Mountains, Ocean of Tears or Rathe Mountains",
       "giver": "a lesser spirit",
       "classes": [
         "Shaman"
       ],
       "relatedZones": [
-        "Various"
+        "Field of Bone",
+        "Butcherblock Mountains",
+        "Ocean of Tears",
+        "Rathe Mountains",
+        "North Freeport",
+        "Erud's Crossing",
+        "Western Plains of Karana",
+        "Emerald Jungle",
+        "Mistmoore Castle",
+        "City of Mist",
+        "The Hole",
+        "Plane of Fear"
       ],
       "relatedNpcs": [
-        "Various"
+        "a lesser spirit",
+        "Bondl Felligan",
+        "a greater spirit",
+        "Ooglyn",
+        "a wandering spirit",
+        "Glaron the Wicked",
+        "Tabien the Goodly",
+        "Spirit Sentinel",
+        "Black Dire",
+        "Lord Ghiosk",
+        "High Scale Kirn",
+        "Neh`Ashiir",
+        "Iksar Broodling",
+        "Lord Rak`Ashiir"
       ],
       "rewards": [
+        {
+          "name": "Spear of Fate"
+        },
         {
           "name": "Shield of Falsehood"
         },
         {
           "name": "Black Fur Boots"
-        },
-        {
-          "name": "Spear of Fate"
         }
       ],
       "requiredItems": [
+        "Child's Tear",
+        "Iksar Scale",
         "Tiny Gem",
-        "Opaque Gem",
         "Envy",
         "Woe",
         "Marr's Promise",
         "Black Dire Pelt",
+        "Historic Article",
+        "Head Housekeeper's Log",
+        "Crusades of the High Scale",
         "Icon of the High Scale",
-        "Child's Tear",
-        "Iksar Scale",
+        "Opaque Gem",
+        "Small Gem",
+        "Engraved Ring",
+        "Neh`Ashiir's Diary",
         "Personal Diary Page",
         "Crier's Scroll",
         "Merchant's Letter",
@@ -31648,7 +32050,6 @@
         "Priest's Diary Page",
         "Student's Log"
       ],
-      "expReward": true,
       "factions": [
         {
           "name": "Pirates of Gunthak",
@@ -41306,16 +41707,42 @@
     {
       "name": "Warrior Epic Quest",
       "page": "Warrior Epic Quest",
+      "eraTag": "Epics",
       "startZone": "East Freeport",
       "giver": "Kargek Redblade, Wenden Blackhammer",
       "classes": [
         "Warrior"
       ],
       "relatedZones": [
-        "Various"
+        "East Freeport",
+        "The Feerrott",
+        "Eastern Plains of Karana",
+        "Permafrost",
+        "Skyfire Mountains",
+        "Plane of Hate",
+        "Plane of Sky",
+        "Lake Rathetear",
+        "Timorous Deep",
+        "Dreadlands",
+        "Frontier Mountains",
+        "Plane of Fear",
+        "Ocean of Tears",
+        "Chardok"
       ],
       "relatedNpcs": [
-        "Various"
+        "Kargek Redblade",
+        "Wenden Blackhammer",
+        "Oknoggin Stonesmacker",
+        "Tenal Redblade",
+        "Mentrax Mountainbone",
+        "a mountain giant patriarch",
+        "Denken Strongpick",
+        "Queen Velazul Di`zok",
+        "Talendor",
+        "Severilous",
+        "Gorenaire",
+        "Maestro of Rancor",
+        "The Spiroc Lord"
       ],
       "rewards": [
         {
@@ -41333,31 +41760,30 @@
         "Diamond",
         "Jacinth",
         "Black Sapphire",
-        "Jeweled Dragon Head Hilt",
         "Severely Damaged Dragon Head Hilt",
         "Giant Sized Monocle",
-        "Rejesiam Ore",
         "Ball of Everliving Golem",
-        "Finely Crafted Dragon Head Hilt",
         "Ancient Sword Blade",
-        "Keg of Vox Tail Ale",
-        "Rebreather",
-        "Block of Permafrost",
         "Ancient Blade",
+        "Heart of Frost",
+        "Red Dragon Scales",
+        "Green Dragon Scales",
+        "Hand of the Maestro",
+        "Spiroc Wingblade",
+        "Jeweled Dragon Head Hilt",
+        "Rejesiam Ore",
+        "Finely Crafted Dragon Head Hilt",
         "Wax Sealed Note",
         "Tiny Lute",
         "Totem of the Freezing War",
-        "Heart of Frost",
         "Totem of Fiery War",
-        "Red Dragon Scales",
-        "Green Dragon Scales",
         "Mark of the Sword",
-        "Hand of the Maestro",
         "Tenal`s note to Kargek",
-        "Spiroc Wingblade",
-        "Red Scabbard"
-      ],
-      "expReward": true
+        "Red Scabbard",
+        "Keg of Vox Tail Ale",
+        "Block of Permafrost",
+        "Rebreather"
+      ]
     },
     {
       "name": "Warrior Kael Armor Quests",
@@ -42051,6 +42477,30 @@
       ]
     },
     {
+      "name": "Whistling Fists Quest",
+      "page": "Whistling Fists Quest",
+      "eraTag": "Kunark",
+      "startZone": "West Cabilis, in the sewers",
+      "giver": "Marthor",
+      "requiredItems": [
+        "Whistling Fists",
+        "Trog Brew",
+        "Shackle of Tynnonium",
+        "Human Blood",
+        "Jade Inlaid Coffin",
+        "Vial of Clear Mana",
+        "Essence Emerald",
+        "Ancient Thin Flute",
+        "Crusader's Coffin",
+        "Illegible Scroll",
+        "A Stone Key",
+        "A Bone Key",
+        "A Bone Necklace",
+        "Coarse Iron Needle",
+        "Stupendous Tome"
+      ]
+    },
+    {
       "name": "White Dragonscale Cloak Quest",
       "page": "White Dragonscale Cloak Quest",
       "eraTag": "Classic",
@@ -42266,38 +42716,49 @@
     {
       "name": "Wizard Epic Quest",
       "page": "Wizard Epic Quest",
-      "eraTag": "Kunark",
-      "startZone": "Temple of Solusek Ro",
+      "eraTag": "Epics",
+      "startZone": "The Temple of Solusek Ro",
       "giver": "Solomen",
       "classes": [
         "Wizard"
       ],
       "relatedZones": [
-        "Various"
+        "The Temple of Solusek Ro",
+        "Erudin",
+        "Halas",
+        "Northern Felwithe",
+        "Butcherblock Mountains",
+        "Kedge Keep",
+        "Karnor's Castle",
+        "Plane of Fear"
       ],
       "relatedNpcs": [
-        "Various"
+        "Solomen",
+        "Camin",
+        "Dargon",
+        "Arantir Karondor",
+        "Challice",
+        "Kandin Firepot",
+        "Phinigel Autropos",
+        "Drusella Sathir",
+        "a broken golem",
+        "an enraged golem"
       ],
       "rewards": [
-        {
-          "name": "Staff of Gabstik"
-        },
         {
           "name": "Staff of the Four"
         }
       ],
       "requiredItems": [
-        "Ornate Velium Pendant",
-        "Golem Sprocket",
-        "Ro's Breath",
-        "Note from Arantir",
         "Blue Crystal Staff",
         "Gnarled Staff",
-        "Green Oil",
-        "Note to Arantir",
+        "Ro's Breath",
         "Arantir's Ring",
-        "Cazic's Skin",
-        "Mistletoe Powder"
+        "Note from Arantir",
+        "Golem Sprocket",
+        "Green Oil",
+        "Staff of Gabstik",
+        "Note to Arantir"
       ],
       "factions": [
         {
