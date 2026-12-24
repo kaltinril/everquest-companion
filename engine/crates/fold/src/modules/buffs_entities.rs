@@ -10,8 +10,8 @@ use crate::combat::petcap::PetAllowance;
 use crate::combat::spellfacts::is_pet_summon_spell;
 use crate::event::{Event, Key, Kind};
 use crate::jsmap::JsMap;
-use crate::modules::buffs_shapes::{Disposition, SELF_KEY};
-use eqlog::names::{id_key, id_key_ref, spell_canon_key};
+use crate::modules::buffs_shapes::{Disposition, SELF_CASTER, SELF_KEY};
+use eqlog::names::{id_key, id_key_ref, is_summoned_pet_name, owner_named_by_pet, spell_canon_key};
 
 /// One summoned pet of yours.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -49,6 +49,11 @@ pub struct PetEntities {
     pub allowance: PetAllowance,
     /// The pet summons you cast since the last new pet's claim, one per spell line.
     summoning: Vec<String>,
+    /// Pet names you buffed while a summon of yours waited for its claim. One of them may be that
+    /// pet, so a zone line does not end what is on them. A group buff names your group mates' pets
+    /// here too: nothing tells them from yours until the claim, and theirs then go at the next zone
+    /// line.
+    unclaimed: Vec<String>,
     /// The pet's CURRENT hostile fight target (canonical key + display), if cheaply known.
     pub pet_target_key: Option<String>,
     pub pet_target_display: Option<String>,
@@ -76,6 +81,7 @@ impl PetEntities {
         self.broken_charm_display = None;
         self.summoned.clear();
         self.summoning.clear();
+        self.unclaimed.clear();
         self.pet_target_key = None;
         self.pet_target_display = None;
     }
@@ -152,6 +158,30 @@ impl PetEntities {
         self.summoning.retain(|s| *s != key);
     }
 
+    /// A buff landed on a name that is no pet of yours yet. Cast by you, on a name the game gives a
+    /// summoned pet, while a summon of yours waits for its claim, it may be on that pet.
+    pub fn note_buffed(&mut self, display: &str, key: &str, caster: &str) {
+        let a_pets_name = is_summoned_pet_name(display) || owner_named_by_pet(display).is_some();
+        if caster == SELF_CASTER
+            && !self.summoning.is_empty()
+            && a_pets_name
+            && !self.is_summoned(key)
+            && !self.may_be_yours(key)
+        {
+            self.unclaimed.push(key.to_string());
+        }
+    }
+
+    /// True for a name you buffed that may be a pet of yours which has not claimed you yet.
+    pub fn may_be_yours(&self, key: &str) -> bool {
+        self.unclaimed.iter().any(|k| k == key)
+    }
+
+    /// Whatever bore this name is dead or known: it is no longer a pet waiting to claim you.
+    pub fn forget_unclaimed(&mut self, key: &str) {
+        self.unclaimed.retain(|k| k != key);
+    }
+
     /// A claim by a summoned pet you hold is a NEW pet when the one summon waiting for a claim is the
     /// one that made it: a warder is named after its owner, so the re-cast's pet has the old one's
     /// name (the old one went without a line, as any pet the same spell made before does).
@@ -165,8 +195,13 @@ impl PetEntities {
     /// A new pet's claim: it joins your summoned pets, made by the one summon cast waiting for a
     /// claim. With several waiting nothing says which made it, and none is named.
     pub fn add_summoned(&mut self, key: String, display: String, ts: i64) {
+        self.forget_unclaimed(&key);
         let spell = match std::mem::take(&mut self.summoning).as_mut_slice() {
-            [one] => Some(std::mem::take(one)),
+            [one] => {
+                // Its pet is this one, so no other name you buffed is.
+                self.unclaimed.clear();
+                Some(std::mem::take(one))
+            }
             _ => None,
         };
         self.summoned.push(SummonedPet {

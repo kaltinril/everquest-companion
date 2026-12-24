@@ -88,6 +88,7 @@ const ROWS: &[(&str, Line, &str, &str)] = &[
 /// the sentence without the target's name, or under `Player` or `Soandso`.
 #[rustfmt::skip]
 const SUBJECTS: &[(&str, &str)] = &[
+    ("Savagery", "Orrinth's lips curl into a feral snarl as they descend into savagery."),
     ("Scream of Death", "Orrinth's hands are covered by a nimbus of deathly darkness."),
     ("Lesser Familiar", "Orrinth summons forth a lesser familiar."),
     ("Tears of Arlyxir", "Orrinth's skin blisters as the tears of Arlyxir rain upon them."),
@@ -96,6 +97,8 @@ const SUBJECTS: &[(&str, &str)] = &[
     ("Ward of Calrena", "Orrinth has been surrounded in a dull blue aura."),
     ("Funeral Pyre of Kelador", "Orrinth is enveloped in a funeral pyre."),
     ("Soul Orb", "Orrinth's soul shivers in pain."),
+    ("Garrison's Superior Sundering", "Orrinth's body is torn asunder by a blast of intense heat."),
+    ("Blood of Hate", "Orrinth's blood is seared with hatred."),
     ("Remove Curse", "Orrinth's aura glows slightly."),
     ("Remove Lesser Curse", "Orrinth's aura glows slightly."),
     ("Remove Minor Curse", "Orrinth's aura glows slightly."),

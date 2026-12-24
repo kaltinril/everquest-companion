@@ -901,6 +901,14 @@
     },
     {
       "spells": [
+        "Savagery"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s lips curl into a feral snarl as they descend into savagery.",
+      "to": "Someone's lips curl into a feral snarl as they descend into savagery."
+    },
+    {
+      "spells": [
         "Scream of Death"
       ],
       "field": "msgCastOnOther",
@@ -962,6 +970,22 @@
       "field": "msgCastOnOther",
       "from": "Soandso's soul shivers in pain.",
       "to": "Someone's soul shivers in pain."
+    },
+    {
+      "spells": [
+        "Garrison's Superior Sundering"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s body is torn asunder by a blast of intense heat.",
+      "to": "Someone's body is torn asunder by a blast of intense heat."
+    },
+    {
+      "spells": [
+        "Blood of Hate"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Soandso's blood is seared with hatred.",
+      "to": "Someone's blood is seared with hatred."
     },
     {
       "spells": [

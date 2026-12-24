@@ -59,6 +59,7 @@ impl BuffsModule {
         if self.one_pet() {
             self.retire_charmed();
         }
+        self.inst.file_as_summoned(&key);
         self.pets.add_summoned(key, name, ev.ts());
     }
 
@@ -116,6 +117,7 @@ impl BuffsModule {
         if self.death_retires_entity(ev, &key) {
             self.inst.retire_entity(&key, &mut self.pets);
         }
+        self.pets.forget_unclaimed(&key);
         if self.pets.pet_target_key.as_deref() == Some(key.as_str()) {
             self.pets.pet_target_key = None;
             self.pets.pet_target_display = None;

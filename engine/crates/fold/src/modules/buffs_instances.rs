@@ -20,7 +20,7 @@ use crate::modules::buff_rounds::HoldGroup;
 use crate::modules::buffs_entities::PetEntities;
 use crate::modules::buffs_instance_rules::{
     death_bound_span, death_censors_active, death_censors_open, hygiene_cap, landing_is_permanent,
-    open_left_behind_on_zone, reap_orphaned_open, unwitnessed_cull_cap, OpenCast, Pending,
+    reap_orphaned_open, unwitnessed_cull_cap, OpenCast, Pending,
 };
 use crate::modules::buffs_shapes::{
     instance_entity_key, instance_key, instance_spell_key, spell_key, BuffClass, Disposition,
@@ -228,7 +228,7 @@ impl BuffInstances {
     /// Infer the target disposition of a cast at LAND time from the current entity state, a LEARNED
     /// landing emote, and the spell's class. A learned self-emote proves a SELF cast even while a
     /// pet is live.
-    fn infer_cast_disposition(
+    pub(super) fn infer_cast_disposition(
         &self,
         key: &str,
         emote_subject_key: Option<&str>,
@@ -312,6 +312,7 @@ impl BuffInstances {
             .caster
             .clone()
             .unwrap_or_else(|| SELF_CASTER.to_string());
+        pets.note_buffed(&spec.target, &e_key, &caster);
         let permanent = landing_is_permanent(
             is_self,
             stats.is_permanent(&key),
@@ -979,41 +980,6 @@ impl BuffInstances {
             self.active.remove(&ik);
         }
         pets.retire_slots(entity_key);
-    }
-
-    /// Zone: the player keeps self buffs, a SUMMONED pet follows and keeps its buffs, a CHARMED pet
-    /// is left behind, and so are hostile mobs.
-    pub fn on_zone(&mut self, stats: &SpellStats, pets: &mut PetEntities) {
-        let dead: Vec<String> = self
-            .open
-            .iter()
-            .filter(|(_, o)| open_left_behind_on_zone(o))
-            .map(|(ik, _)| ik.to_string())
-            .collect();
-        for ik in dead {
-            self.open.remove(&ik);
-        }
-        let dead: Vec<String> = self
-            .active
-            .iter()
-            .filter(|(_, a)| {
-                a.cls == BuffClass::Debuff
-                    || a.disposition == Some(Disposition::Charmed)
-                    || a.disposition == Some(Disposition::Hostile)
-            })
-            .map(|(ik, _)| ik.to_string())
-            .collect();
-        for ik in dead {
-            self.active.remove(&ik);
-        }
-        pets.clear_on_zone();
-        if let Some(p) = &self.pending {
-            let disp =
-                self.infer_cast_disposition(&p.key, p.emote_subject_key.as_deref(), stats, pets);
-            if disp == Disposition::Charmed || disp == Disposition::Hostile {
-                self.pending = None;
-            }
-        }
     }
 }
 

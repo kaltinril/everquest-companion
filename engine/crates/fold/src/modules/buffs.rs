@@ -562,10 +562,10 @@ impl EqModule for BuffsModule {
             self.frame.close_hole();
             self.inst
                 .on_offline_pause(from_ts, to_ts - from_ts, &core.stats, &self.pets);
-            // A logout despawns your pet, so the bindings go even though the buffs on YOU stay; the
-            // instances bound to those entities are censored by the zone line that follows the
-            // login. The last-event ts is NOT advanced: the gap restates an instant the primary
-            // event already recorded.
+            // Nothing says what became of your pets while you were away, so the bindings go and each
+            // pet's next claim makes its own again. A summoned pet does come back with you, so the
+            // rows on it stay, through the zone line of the login too. The last-event ts is NOT
+            // advanced: the gap restates an instant the primary event already recorded.
             self.pets.clear_for_gap();
             self.announce.changed(self.seq);
             return;
