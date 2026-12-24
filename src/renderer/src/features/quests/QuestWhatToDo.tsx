@@ -216,7 +216,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const { hideComplete: hideDone, combineYields, thisZone, optionalSteps } = useQuestViewPrefs()
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
-  const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
+  const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs, details: p.data.details }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
   const onNode = useNodeClick(p, st)
   const next = useNextInChain(p)
   const { onPageState, data } = p

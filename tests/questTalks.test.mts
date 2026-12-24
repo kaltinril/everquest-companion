@@ -21,8 +21,11 @@ const said = (page: string, say: string): QuestStep => {
   return s
 }
 
-test('every quote is on its page, and only an unclear verdict may have none', () => {
+test('the line and the quote of every verdict are on its page, and only an unclear one may have no quote', () => {
   for (const [page, byId] of Object.entries(verdicts)) {
+    assert.ok(page in details, `${page}: not a quest page any more`)
+    const ids = new Set(details[page].steps?.map((s) => s.id))
+    assert.deepEqual(Object.keys(byId).filter((id) => !ids.has(id)), [], `${page}: verdicts whose line is gone`)
     const text = talkWords(questWikitext(ROOT, details[page].pageId) ?? '')
     for (const [id, v] of Object.entries(byId)) {
       assert.ok(v.quote !== '' || v.verdict === 'unclear', `${page} ${id}: no quote`)

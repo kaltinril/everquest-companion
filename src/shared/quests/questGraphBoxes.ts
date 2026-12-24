@@ -6,7 +6,7 @@
 // read that one sum (questPlan.ts). Only the chart asks for these boxes, after Hide complete and This zone have cut it.
 //
 // A plain item two or more steps each use up is a box beside each of them, with that step's own count. What is held goes
-// to the boxes in turn, and a box is done when its own step is. The first box keeps the node's key; the others name it in
+// to the boxes in turn, a ready step's first, and a box is done when its own step is. The first box keeps the node's key; the others name it in
 // `boxOf`, so the panel and the Done box are the one item's. Not split: an item asked once however many steps want it (a
 // list of options, a tool used again: its need is less than their sum), one with steps of its own under it, and one a
 // hand-in takes from several steps (`sameItemNeed`).
@@ -38,24 +38,26 @@ const counted = (line: string, need: number): string => line.replace(/ ×\d+$/, 
 /** One box of `n` for step `p`; `have`: how many of the held copies are left for it. */
 function boxFor(n: QuestGraphNode, p: QuestGraphNode, i: number, have: number): QuestGraphNode {
   const need = asks(n, p, p.need)
+  const still = asks(n, p, questNeedLeft(p))
   const { needLeft: _needLeft, away: _away, ...rest } = n
-  const box: QuestGraphNode = { ...rest, key: i === 0 ? n.key : questBoxKey(n.key, p.key), ...(i === 0 ? {} : { boxOf: n.key }), parents: [p.key], need, have, col: Math.max(0, p.col - 1), depth: p.depth + 1, lines: [n.lines[0], counted(n.lines[1], need), n.lines[2]] }
+  const box: QuestGraphNode = { ...rest, key: i === 0 ? n.key : questBoxKey(n.key, p.key), ...(i === 0 ? {} : { boxOf: n.key }), parents: [p.key], need, ...(still > 0 && still < need ? { needLeft: still } : {}), have, col: Math.max(0, p.col - 1), depth: p.depth + 1, lines: [n.lines[0], counted(n.lines[1], need), n.lines[2]] }
   // the item's own state is said by a tick, or by all its steps
   if (n.state === 'done' || n.undone === true) return box
   if (settles(p)) return { ...box, state: 'done', why: 'parent' }
-  const held = have >= need
+  const held = have >= still
   return { ...box, state: held ? 'held' : 'todo', ...(held && n.away !== undefined ? { away: n.away } : {}) }
 }
 
-/** The boxes of one item, the held copies given to its open steps in turn. */
+/** The boxes of one item, the held copies given to its open steps in turn: a ready step has them all, so it is first. */
 function boxesOf(n: QuestGraphNode, users: readonly QuestGraphNode[]): QuestGraphNode[] {
   let left = n.have
-  return users.map((p, i) => {
-    const need = settles(p) ? 0 : asks(n, p, questNeedLeft(p))
-    const mine = Math.min(left, need)
-    left -= mine
-    return boxFor(n, p, i, mine)
-  })
+  const mine = new Map<string, number>()
+  for (const p of [...users].sort((a, b) => Number(b.state === 'ready') - Number(a.state === 'ready'))) {
+    const got = settles(p) ? 0 : Math.min(left, asks(n, p, questNeedLeft(p)))
+    left -= got
+    mine.set(p.key, got)
+  }
+  return users.map((p, i) => boxFor(n, p, i, mine.get(p.key) ?? 0))
 }
 
 /** How many items the chart splits: whether "One step per source" has anything to say here. */
