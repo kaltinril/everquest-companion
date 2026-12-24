@@ -292,6 +292,10 @@ async function stepBestInSlot(p: Page): Promise<void> {
   const damage = await settle(() => cellText(p, '[data-testid="pets-bis-summary"]'), (t) => t.startsWith('Damage'), { timeoutMs: 8_000 })
   check('Damage ranks the cards again', damage.startsWith('Damage'), damage)
   await shoot(p, 'pets-bis-damage')
+  await p.click('[data-testid="pets-bis-mode-balanced"]')
+  const balanced = await settle(() => cellText(p, '[data-testid="pets-bis-summary"]'), (t) => t.startsWith('Balanced'), { timeoutMs: 8_000 })
+  check('Balanced ranks the cards too', balanced.startsWith('Balanced'), balanced)
+  await shoot(p, 'pets-bis-balanced')
   await p.click('[data-testid="pets-bis-mode-tank"]')
   await p.click('[data-testid="pets-section-gear"]')
 }

@@ -101,4 +101,5 @@ already at 40% worn haste, no procs; damage over Rod + shield, which never swing
   leaves procs out and cannot confirm "maximum dps"; the epic pet has no damage or dual wield numbers
   (`petFacts.ts`, null), so the Pets tab gives its off hand almost nothing. Needed: the original parses, or a
   log with an epic pet and with a Conflagration weapon on any pet.
-- Nothing in the app was changed for this.
+- Built 2026-12-24 (branch `pet-procs-1224`): Best in slot reaches all five pairs by its scores; the proc rate and the
+  epic pet's numbers are now measured (MEASURED.md "The magician's epic pet and pet weapon procs").

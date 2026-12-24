@@ -40,12 +40,21 @@ export interface PetCandidate {
   worn: boolean
   /** the proc this copy fires: the socketed exaltation's when the dump shows one, else the item's own */
   proc: PetProc | null
+  /** the best damage proc it can carry in each weapon hand, on the Best in slot sheet (petProcPick.ts) */
+  handProcs?: Partial<Record<EquipSlot, HandProc>>
   /** a pet weapon the game refused its proc since the newest check (petProcs `refusedProcIds`) */
   refused?: boolean
   /** a pet copy's sockets as a bag readout or a note by hand recorded them (petSockets.ts) */
   sockets?: PetCopySockets
   /** a piece from a place with words of its own (shared/owned.ts `ownedNote`): "In collection", "take it out of the collection window" */
   note?: OwnedNote
+}
+
+/** A weapon's damage proc: its spell, its direct damage at the pet's level, and the item it comes from (its own name: built in). */
+export interface HandProc {
+  effect: string
+  damage: number
+  donor: string
 }
 
 export type PetUse = 'pet' | 'you' | null
@@ -230,8 +239,10 @@ export interface PetPlanInput {
   current?: readonly PetPick[]
 }
 
+/** A copy placed in a wear slot, with the proc it fires there. */
+export const placedCand = (cand: PetCandidate, slot: EquipSlot): Placed => ({ slot, row: cand.row, proc: cand.handProcs?.[slot]?.damage })
 /** The picks as items placed in pet slots: what the scorers take. */
-export const placedOfPicks = (picks: readonly PetPick[]): Placed[] => picks.map((p) => ({ slot: p.slot, row: p.cand.row }))
+export const placedOfPicks = (picks: readonly PetPick[]): Placed[] => picks.map((p) => placedCand(p.cand, p.slot))
 const valueOfPicks = (picks: readonly PetPick[], input: PetPlanInput): number => setValue(placedOfPicks(picks), input.mode, input.ctx)
 const EPS = 1e-9
 /** A ceiling on improving moves; each one raises the score, so a plan settles long before it. */
@@ -374,7 +385,7 @@ const GIVE_ORDER: Partial<Record<EquipSlot, number>> = { PRIMARY: 0, SECONDARY: 
  */
 export function petPlan(input: PetPlanInput): PetPick[] {
   // An off-hand weapon scores nothing alone (no main hand), so it is kept for the pair moves.
-  const offHand = (c: PetCandidate): boolean => input.mode === 'damage' && handWeapons([c], 'SECONDARY').length > 0
+  const offHand = (c: PetCandidate): boolean => input.mode !== 'tank' && handWeapons([c], 'SECONDARY').length > 0
   const pool = input.pool.filter((c) => itemValue(c.row, input.mode, input.ctx) > EPS || c.onPet || offHand(c))
   const scoped = { ...input, pool }
   const current = climb((input.current ?? []).slice(0, input.slots), scoped)

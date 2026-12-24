@@ -95,7 +95,7 @@ test('CLEAVE: the main hand counts 1 + cleave times, the off hand once; the bare
   assert.equal(itemValue(RUBICITE_BP, 'damage', ctx), 0)
   assert.equal(itemValue(TALISMAN, 'damage', ctx), 0)
   const belt = damageValue([{ slot: 'WAIST', row: BELT }], c)
-  assert.ok(Math.abs(belt - 40 * 1.25 * ((1 + (24 * 0.1 + 16 * 0.05) / 100) * 1.51 - 1)) < 1e-9, 'haste and STR multiply the cleave too (it comes every few rounds, so haste speeds it)')
+  assert.ok(Math.abs(belt - 40 * 1.25 * ((1 + (24 * PET_WEIGHTS.damagePct.STR! + 16 * PET_WEIGHTS.damagePct.DEX!) / 100) * 1.51 - 1)) < 1e-9, 'haste and STR multiply the cleave too (it comes every few rounds, so haste speeds it)')
 })
 
 test("CLEAVE is every pet's from the Warrior's level 5; a pet below it does not cleave", () => {

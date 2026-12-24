@@ -2502,3 +2502,17 @@ What the log adds (the owner's log, archives and `.bak`, Aug 12 to Dec 18):
   FreeType with bytecode hinting, so neither GDI nor this prototype matches it. Measure that against
   shots taken under Wine.
 
+## The magician's epic pet and pet weapon procs (2026-12-24, the owner's archives Oct 6 to Dec 18; read only)
+
+- **Epic pet, Manifest Elements X** (Malkil's, fighting beside the owner Dec 8 to 18, bound by `My leader is`; every
+  one prints `Elemental Mastery Blast` / `Strike`). Two plain-hit ladders: the Rod of Annihilation +10 (`crushes`,
+  ratio 3) tops at 337 in steps of 16, Dagas +10 (ratio 1.048) at 228: 2 x (76 + ratio x 28) + 17 gives 337 and 228.
+  So the fist at rank X is 76, base 38. After Dec 15 (rank XI) the off hand's top went 243 to 250, one rank of 3.8.
+  Which weapon tops at 243 (ratio about 1.31) is not known.
+- Off hand: 4,356 `hits` per 5,749 `crushes`, 0.76 (seven stretches, 0.73 to 0.77). Cleave at the target 1,317, 0.23.
+  Backstab 1,010, 0.18, top 564. Its delay is not known: rounds came every 1 to 2 s under unknown haste.
+- **Pet weapon procs** (`<pet> hit <mob> for N points of <kind> damage by <spell>.` over the pet's hand swings, hits and
+  misses): Earthquake on the owner's shaman pets 708 in 15,980 swings (0.044, 2.0 a minute) and 697 in 19,300 (0.036, 1.6
+  a minute); Blaze on Malkil's epic pets 89 in 4,514 main-hand swings (0.020, 1.1 a minute). A resisted proc prints
+  nothing. No log shows a Conflagration proc from a pet, or an off hand's rate apart from the main hand's.
+- Buff procs are another thing: Puma Maw 10.8% of swings.

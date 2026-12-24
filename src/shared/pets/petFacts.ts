@@ -125,12 +125,13 @@ const FAMILIES: readonly Omit<PetFamily, 'dualWieldFrom'>[] = [
   // Orb of Mastery and a scroll of Manifest Elements. The log: "Malkil begins casting Manifest
   // Elements X." (2026-12-08), so it has ranks. Player report via the owner, 2026-12-09: the pet is
   // Warrior, Monk and Rogue at once, and level 49 at rank 0, one more per rank, never above the caster.
-  // Not known, left null and shown as unknown: its damage, delay, dual wield and spells. The Pet
-  // Guide's section on it (rev 201842) is traditional EverQuest's and gives none of those for Legends.
+  // Its damage and dual wield are MEASURED (MEASURED.md "The magician's epic pet"): Malkil's rank X pets
+  // in the owner's log, 2026-12-08 to 18. The Pet Guide's section on it (rev 201842) is traditional
+  // EverQuest's and gives none for Legends. Its delay is not known, left null and shown as unknown.
   {
     id: 'magEpic', name: 'Magician epic', who: 'MAG', pair: ['WAR', 'MNK', 'ROG'], casts: null,
     from: 'The Magician Epic Quest reward, with the Orb of Mastery',
-    tiers: [{ at: 50, spell: 'Manifest Elements', petLevel: 49, dmg: null, delay: null, dw: null }]
+    tiers: [{ at: 50, spell: 'Manifest Elements', petLevel: 49, dmg: 38, delay: null, dw: 76 }]
   },
   { id: 'nec', name: 'Necromancer undead', who: 'NEC', pair: ['WAR', 'SHD'], casts: true, tiers: tiers(UNDEAD) },
   // The guide: "identical to the Necromancer pets, Shadowknights just get them at a later level".
@@ -208,13 +209,13 @@ export function petDualWield(family: PetFamily, tier: PetTier, petLevel: number,
  * 274,411 main-hand swings; fire and monster pets not measured on their own), shaman spirits 0.25
  * (the owner's, 78,252), beastlord warders 0.20 (Malkil, 31,012), necromancer and shadow knight
  * undead 0.20 (Malkil, 9,994), enchanter animations 0.35 (Malkil, 8,086 over 27 pets: the fewest).
- * The epic pet is not measured on its own and takes the magician pets' rate.
+ * The epic pet 0.23 (Malkil's rank X, 5,749 main-hand swings, 1,317 cleaves at the target, 2026-12).
  * `PET_CLEAVE_PER_SWING` is the shaman's, kept for no pet picked.
  */
 export const PET_CLEAVE_FROM = 5
 export const PET_CLEAVE_PER_SWING = 0.25
 export const PET_CLEAVE_BY_KIND: Readonly<Record<PetFamilyId, number>> = {
-  shm: 0.25, magAir: 0.21, magEarth: 0.21, magFire: 0.21, magWater: 0.21, magMonster: 0.21, magEpic: 0.21, bst: 0.2, nec: 0.2, shd: 0.2, enc: 0.35
+  shm: 0.25, magAir: 0.21, magEarth: 0.21, magFire: 0.21, magWater: 0.21, magMonster: 0.21, magEpic: 0.23, bst: 0.2, nec: 0.2, shd: 0.2, enc: 0.35
 }
 
 /** Cleave swings at the target per main-hand swing of this pet kind at this pet level: 0 below the Warrior's level for Cleave. */
@@ -243,6 +244,19 @@ export const PET_BACKSTAB_TOP_X = 8
 /** Backstabs per main-hand swing of this pet kind: 0 unless Rogue is one of its classes (the water pet, the epic pet). */
 export function petBackstab(family?: PetFamily): number {
   return family?.pair.includes('ROG') === true ? PET_BACKSTAB_PER_SWING : 0
+}
+
+/**
+ * A pet weapon's procs that land per swing of its hand (MEASURED.md "Pet weapon procs"): Earthquake on the
+ * owner's shaman pets 0.044 and 0.036 (1,405 procs, 2026-10-06 to 11-20), the lower figure used; Blaze in the
+ * Rod of Annihilation on Malkil's epic pets 0.020 (89 procs, faster swings). Procs a mob resists print
+ * nothing and are not in it. The off hand is taken to proc at the same rate a swing: not measured.
+ */
+export const PET_PROC_PER_SWING = 0.036
+export const PET_PROC_PER_SWING_EPIC = 0.02
+
+export function petProcPerSwing(family?: PetFamily): number {
+  return family?.id === 'magEpic' ? PET_PROC_PER_SWING_EPIC : PET_PROC_PER_SWING
 }
 
 export function petFamily(id: string): PetFamily | undefined {

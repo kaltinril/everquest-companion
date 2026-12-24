@@ -3,6 +3,7 @@
 // level; damage and haste first by size, then debuffs, then utility, level only a tie-break). The
 // spells are the committed spell list's own rows (tests/petProcSpells.mts).
 
+import { PET_WEIGHTS } from '../src/shared/pets/petScore'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BOOST_SEC_CAP, compareProcs, compareProcWorth, procScale, procWorth, procWorthOf, worthWords, type ProcSpell } from '../src/shared/pets/petProcWorth'
@@ -29,7 +30,7 @@ test('a boost is its percent of the pet`s melee damage per second over its lengt
   assert.equal(haste.text, 'haste 32%, 3 ticks')
   assert.equal(Math.round(haste.value), Math.round((60 * 18 * 32) / 100))
   // A permanent buff counts the cap: a longer buff is refreshed before it ends.
-  assert.equal(worth('Yaulp II').value, (60 * BOOST_SEC_CAP * 20 * 0.1) / 100, 'STR +20 at 0.1% a point, AC adds no damage')
+  assert.equal(worth('Yaulp II').value, (60 * BOOST_SEC_CAP * 20 * PET_WEIGHTS.damagePct.STR!) / 100, 'STR +20 at the pet weight, AC adds no damage')
   assert.equal(worth('Yaulp II').text, 'STR +20, Permanent')
 })
 
@@ -47,7 +48,7 @@ test('the order: damage and haste by size, then debuffs, then utility, then unkn
   const names = ['Dismiss Summoned', 'Tashania', 'Ykesha', 'Haste', 'Soul Leech', 'Boil Blood', 'Yaulp II', 'Earthquake', 'Nowhere']
   const level: Record<string, number> = { Ykesha: 37, 'Soul Leech': 45 }
   const sorted = [...names].sort((a, b) => compareProcs(WORTH, { name: a, reqLevel: level[a] }, { name: b, reqLevel: level[b] }))
-  assert.deepEqual(sorted, ['Boil Blood', 'Haste', 'Earthquake', 'Yaulp II', 'Soul Leech', 'Ykesha', 'Tashania', 'Dismiss Summoned', 'Nowhere'])
+  assert.deepEqual(sorted, ['Boil Blood', 'Haste', 'Earthquake', 'Soul Leech', 'Ykesha', 'Yaulp II', 'Tashania', 'Dismiss Summoned', 'Nowhere'])
   assert.equal(compareProcWorth(worth('Soul Leech'), worth('Ykesha')), 0, 'the same damage: a tie the level breaks')
 })
 
