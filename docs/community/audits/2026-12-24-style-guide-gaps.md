@@ -140,5 +140,7 @@ window all other text follows, small print, charts and the zone maps too: the si
 
 1, 2 and 4 were answered on 2026-12-24 (items 5, 7 and 10).
 
-3. Item 1, the 41 old toggles: one pass, noted in What's new, or each one when its screen is worked on? Recommended: one pass. It
-   changes text case and size on some 30 screens, so it needs a yes.
+3. Item 1, the 41 old toggles: one pass, noted in What's new, or each one when its screen is worked on? Recommended: one pass, with
+   `ViewToggle small`. It changes the look of 27 groups on 12 tabs (12 more already look the same, 2 are on no screen), so it
+   needs a yes. The owner saw the full-size one beside the old ones (2026-12-24): "Those things are too tall now"; the small
+   size was built for that and is on the Buffs options only.
