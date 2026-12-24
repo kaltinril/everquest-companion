@@ -85,6 +85,13 @@ function damageOf(spell: ProcSpell, level: number): { total: number; overSec: nu
   return { total: m?.damage ?? 0, overSec: m?.dot ? m.overSec : undefined }
 }
 
+/** The direct damage a proc does to any mob at this level; 0 for damage over time, a one-kind spell, and the rest. */
+export function procDirectDamage(spell: ProcSpell | undefined, level: number | null): number {
+  if (spell?.found !== true || spell.nature !== 'detrimental' || !anyMob(spell.targetType)) return 0
+  const dmg = damageOf(spell, level ?? DEFAULT_LEVEL)
+  return dmg.overSec === undefined ? dmg.total : 0
+}
+
 const DAMAGE_PCT: Partial<Record<SpellStatKey, number>> = PET_WEIGHTS.damagePct
 
 /** Percent more melee damage per unit of a grant: haste 1 per percent (petScore's `1 + haste`), STR/ATK/DEX the pet weights. */

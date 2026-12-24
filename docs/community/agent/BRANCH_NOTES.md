@@ -11388,3 +11388,18 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   7, kept 1-365), set through `loadoutGear:edit` `{ staleDays }` (`setStaleDays`); `staleReason` / `staleWords` /
   `loadoutsHover` read it off the state. Round 3's localStorage key `eq.inventory.loadoutStaleDays` is gone (never
   shipped in a release).
+
+## Pet Den: procs, Balanced and the community's weapon pairs (branch `pet-procs-1224`, 2026-12-24; requirements/pets.md)
+
+- `petCommunityPairs.test.mts` holds Malkil's list against the real items. The app names none of those items; when a wiki
+  delta moves a pick, look at why before touching a weight. Balanced is close (Dagas over Shield of Elders by about 2
+  points of 370), so a new shield may move it rightly.
+- Two weights are CHOSEN from that list, not measured: `PET_WEIGHTS.hold` (Tank: the main hand's hit; none for a
+  two-hander, which closes the shield's hand) and `balancedDamage`. `damagePct` was lowered to the values at which every
+  pair leads. A pet parse with and without a STR or ATK item would settle it.
+- Procs: `petProcPick.ts` gives each weapon the best DIRECT damage proc that fits each hand (its own below +4), under the
+  Exaltations tab's socket rules; `PetCandidate.handProcs` carries it and `placedCand` places it. Only the sheet sets it.
+  The spells come from `useSpellFacts`, so the sheet is worked out again as lookups land.
+- Balanced adds up outside the hands on purpose (`besideWorth`), which keeps the set search exact; the brute-force test
+  in `petSheet.test.mts` covers all three modes.
+- The stored choice is `eq.pets.mode`; the old `eq.pets.tankMode` is read when it is absent.

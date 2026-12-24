@@ -15,6 +15,7 @@ import { isAmplified, type ItemUpgradeState } from '../itemUpgrade'
 import { bestPetSet, rankSlots, type Ranked } from './petBestSet'
 import { canPlace, currentPicks, petSlots, petUse, planValue, type PetCandidate, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
 import { planRows, takeOuts, type PlanRow } from './petPlanView'
+import { handProcs, type ProcDonor } from './petProcPick'
 import { isTwoHand, type PetMode, type PetScoreContext } from './petScore'
 
 /** How many next-best items a card lists: the Gear sheet's five. */
@@ -41,6 +42,8 @@ export interface PetSheetInput {
   listed?: (row: GearRow) => boolean
   /** item keys the player took off this sheet */
   excluded: ReadonlySet<string>
+  /** the damage procs a pet weapon could carry, biggest first (petProcPick.ts `procDonors`); absent: procs are not scored */
+  procs?: readonly ProcDonor[]
 }
 
 /**
@@ -48,7 +51,7 @@ export interface PetSheetInput {
  * the three things that move a stat (an amplified +11 is not the plain +11, `isAmplified`).
  */
 export function petSheetKey(i: PetSheetInput): readonly unknown[] {
-  return [i.rows, i.state.full, i.state.fraction, isAmplified(i.state), i.state.donor, i.worn, i.storage, i.rule, i.slots, i.mode, i.ctx, i.admit, i.listed, i.excluded]
+  return [i.rows, i.state.full, i.state.fraction, isAmplified(i.state), i.state.donor, i.worn, i.storage, i.rule, i.slots, i.mode, i.ctx, i.admit, i.listed, i.excluded, i.procs]
 }
 
 /** An item in a card: what it adds to the set in that place. */
@@ -128,7 +131,8 @@ function wornAtTier(input: PetSheetInput): PetWornRow[] {
     if (w.candidate === null || row === undefined) return { ...w, candidate: null }
     const nth = (copies.get(row.key) ?? 0) + 1
     copies.set(row.key, nth)
-    return { ...w, candidate: { ...w.candidate, id: copyId(row.key, nth), row: sheetRow(row, input.state, donorRowFor(input.rows, input.state)) } }
+    const at = sheetRow(row, input.state, donorRowFor(input.rows, input.state))
+    return { ...w, candidate: { ...w.candidate, id: copyId(row.key, nth), row: at, handProcs: handProcs(at, input) } }
   })
 }
 
@@ -201,6 +205,7 @@ function sheetPool(input: PetSheetInput, worn: readonly PetWornRow[]): Pool {
   const donor = donorRowFor(input.rows, input.state)
   const copies = wearable.filter((r) => bisAdmits(r, gate)).flatMap((r) => copiesOf(sheetRow(r, input.state, donor), at))
   const rank = (c: { cand: PetCandidate; owned: boolean }): number => (c.cand.onPet ? 0 : c.owned ? 1 : 2)
+  for (const c of copies) c.cand.handProcs = handProcs(c.cand.row, input)
   copies.sort((a, b) => rank(a) - rank(b))
   return { cands: copies.map((c) => c.cand), owned: new Set(copies.filter((c) => c.owned).map((c) => c.cand.id)), ...hiddenBy(wearable, gate) }
 }
@@ -251,12 +256,12 @@ function bestPair(main: PetCandidate, rest: readonly PetPick[], base: number, { 
  * slot a hand's weapon would hold can take an item in another wear slot instead. So on a hand's card the bar an
  * alternative must clear is not the empty hand alone but the empty hand plus the best item outside the set elsewhere:
  * a weapon that adds less (Blade of Tactics, Whistling Fists beside Ragebringer) is never the better choice. The best
- * set itself is already searched that way (petBestSet.ts); this is the next-best list's bar. Damage only, as the search
- * tries the Hands weapon in Damage only (Tank counts no swing). 0 when the set has a pet slot free beside the
+ * set itself is already searched that way (petBestSet.ts); this is the next-best list's bar. Not in Tank: the search
+ * tries no Hands weapon in Tank (it counts no swing). 0 when the set has a pet slot free beside the
  * alternative, or no Hands weapon.
  */
 function freedSlotFloor(pick: PetPick, rest: readonly PetPick[], base: number, { input, ranked }: NextAsk): number {
-  if (input.mode !== 'damage' || (pick.slot !== 'PRIMARY' && pick.slot !== 'SECONDARY')) return 0
+  if (input.mode === 'tank' || (pick.slot !== 'PRIMARY' && pick.slot !== 'SECONDARY')) return 0
   if (rest.length + 1 < input.slots || !rest.some((p) => p.slot === 'HANDS' && isHandsWeapon(p.cand.row))) return 0
   const used = new Set(rest.map((p) => p.cand.id))
   let floor = 0

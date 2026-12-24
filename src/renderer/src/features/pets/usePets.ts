@@ -80,6 +80,15 @@ export interface PetsData {
   setMeasuredDw: (v: boolean) => void
 }
 
+const MODES: readonly PetMode[] = ['damage', 'balanced', 'tank']
+
+/** Damage, Balanced or Tank; a choice stored before Balanced existed (`tankMode`, on or off) still counts. */
+function usePetMode(): [PetMode, (m: PetMode) => void] {
+  const [raw, setRaw] = useRawPref('eq.pets.mode')
+  const [tank] = useBoolPref('eq.pets.tankMode', false)
+  return [MODES.find((m) => m === raw) ?? (tank ? 'tank' : 'damage'), setRaw]
+}
+
 /**
  * Your live pets' names, read once from the combat snapshot when the tab opens, again when a new
  * check lands and when the window gets focus: pet names change only on a summon, so the tab does
@@ -194,15 +203,13 @@ export function usePets(): PetsData {
   const [measuredDw, setMeasuredDw] = useBoolPref('eq.pets.measuredDw', false)
   const setup = useMemo(() => petSetup(typesKey ? (typesKey.split(',') as PetFamilyId[]) : [], mine, level, { rankOf, casts, measuredDw }), [typesKey, mine, level, rankOf, casts, measuredDw])
   const worn = useWorn(rows, setup.petLevel, who, gear)
-  const [tank, setTank] = useBoolPref('eq.pets.tankMode', false)
+  const [mode, setMode] = usePetMode()
   const [includeWorn, setIncludeWorn] = useBoolPref('eq.pets.includeWorn', false)
   const setTypes = useCallback((ids: PetFamilyId[]) => setTypesRaw(JSON.stringify(ids)), [setTypesRaw])
-  const setMode = useCallback((m: PetMode) => setTank(m === 'tank'), [setTank])
   const character = who?.character?.name ?? null
   const mineSince = loadoutSince(combo)
   const dumpAt = sheet?.loadedAt ?? null
   const ready = sheetReady && index.ready
-  const mode: PetMode = tank ? 'tank' : 'damage'
   // One object while nothing in it changed: the Pet Den's sections are memoized on it, so a section
   // switch re-renders only the section coming into view (PetsView `Kept`).
   return useMemo(

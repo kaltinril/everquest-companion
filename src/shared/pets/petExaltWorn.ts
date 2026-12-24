@@ -16,7 +16,7 @@
 
 import type { GearEffect, GearStats } from '../planner/gear'
 import { statsText, wornFamily as familyOfName, wornStats } from '../planner/wornEffect'
-import { setValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
+import { PET_WEIGHTS, setValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
 import { exaltationEffect, socketEffect, type OwnedPetExaltation, type PetExaltItem } from './petExalt'
 import { exaltationFits, type AdviceContext, type ExaltationOffer } from './petExaltAdvice'
 
@@ -56,7 +56,7 @@ export function wornValue(effect: GearEffect | null, wc: WornContext): WornValue
   return { stats, damage: gain('damage'), tank: gain('tank') }
 }
 
-const scoreIn = (v: WornValue | null, mode: PetMode): number => (v === null ? 0 : mode === 'tank' ? v.tank : v.damage)
+const scoreIn = (v: WornValue | null, mode: PetMode): number => (v === null ? 0 : mode === 'damage' ? v.damage : mode === 'tank' ? v.tank : v.tank + PET_WEIGHTS.balancedDamage * v.damage)
 const EPS = 1e-6
 
 /** A worn effect's family: its name, a trailing rank cut ("Flowing Thought I" and II are one). */

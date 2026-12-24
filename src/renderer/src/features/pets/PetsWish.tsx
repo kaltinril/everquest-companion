@@ -20,7 +20,7 @@ import { useWishlist } from '../wishlist/useWishlist'
 import WishToggle from '../wishlist/WishToggle'
 import { wishFromGear } from '../wishlist/wishSearch'
 import { CopyButton } from '../combat/CopyButton'
-import { ItemName, PetsNavContext, type PetsFilter } from './petsBits'
+import { ItemName, MODE_WORD, PetsNavContext, type PetsFilter } from './petsBits'
 import type { PetsData } from './usePets'
 import { MUI_TABLE_METRICS, type FitColumn } from '../../lib/columnFit'
 import { TABLE_WIDTH_KEYS } from '../../lib/columnResize'
@@ -97,7 +97,7 @@ export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JS
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Pet wishlist</Typography>
         {/* The Pet Den's one Era choice, the same chip as on Best in slot (owner, 2026-12-14), its "not out yet" row too. */}
         <EraFilterChip tab="pets" later={!era.eraOnly} onLater={(later) => era.setEraOnly(!later)} place="wish" />
-        <Typography variant="caption" color="text.secondary">{`Go get these: better for the pet than anything you own for that slot (${d.mode === 'tank' ? 'Tank' : 'Damage'}), ${String(rows.length)} shown`}</Typography>
+        <Typography variant="caption" color="text.secondary">{`Go get these: better for the pet than anything you own for that slot (${MODE_WORD[d.mode]}), ${String(rows.length)} shown`}</Typography>
         <HiddenByFiltersNote count={notOut} reason="not out yet" onShow={() => era.setEraOnly(false)} testId="pets-wish-not-out-hidden" />
       </Stack>
       <Box sx={{ overflow: 'auto', maxHeight: 480 }}>

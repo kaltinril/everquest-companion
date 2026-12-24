@@ -2,19 +2,30 @@
 // the whole gear index and kept in a one-entry cache outside React like Best gear's plan
 // (usePetPlan.ts), so reopening the tab with nothing changed reads the last answer.
 
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { memoLast } from '@shared/gapMemo'
 import type { ItemUpgradeState } from '@shared/itemUpgrade'
 import { petSlotCount } from '@shared/pets/petFacts'
+import { procDonors, procEffects, type ProcDonor } from '@shared/pets/petProcPick'
+import { procDirectDamage } from '@shared/pets/petProcWorth'
 import { petSheet, petSheetKey, type PetSheet } from '@shared/pets/petSheet'
 import type { GearRow } from '@shared/planner/gear'
 import { useEraView } from '../../lib/useEraFilter'
 import { useEraHidden, useLeftOut } from '../gear/gearData'
+import { useSpellFacts } from './PetExaltationsData'
 import type { PetsData } from './usePets'
 
 const LAST = memoLast<PetSheet>()
 const ANY_ERA = (): boolean => true
 const GATE = memoLast<(row: GearRow) => boolean>()
+
+/** The damage procs a pet weapon could carry, of the items the sheet may list; they fill in as the spell lookups answer. */
+function useProcDonors(rows: readonly GearRow[], petLevel: number | null, shown: (row: GearRow) => boolean): readonly ProcDonor[] {
+  const procs = useMemo(() => procEffects(rows, petLevel, shown), [rows, shown, petLevel])
+  const names = useMemo(() => [...new Set(procs.map((p) => p.effect))].sort(), [procs])
+  const spellOf = useSpellFacts(names)
+  return useMemo(() => procDonors(procs, (effect) => procDirectDamage(spellOf(effect), petLevel)), [procs, spellOf, petLevel])
+}
 
 /** The sheet for these inputs; `eraOnly` is the Gear sheet's Current era rule (only a positive in-era, or a copy you hold). */
 export function usePetSheet(d: PetsData, rows: readonly GearRow[], ask: { state: ItemUpgradeState; eraOnly: boolean; excluded: ReadonlySet<string> }): PetSheet {
@@ -28,6 +39,8 @@ export function usePetSheet(d: PetsData, rows: readonly GearRow[], ask: { state:
   const admit = eraOnly ? gate : ANY_ERA
   // The Era menu's releases bind every row, a held or worn copy too (`bisAdmits`' `listed`; owner, 2026-12-14).
   const listed = useMemo(() => (leftOut === undefined ? undefined : (row: GearRow): boolean => !leftOut(row)), [leftOut])
-  const input = { rows, state, worn, storage, rule, slots, mode, ctx, admit, listed, excluded }
+  const shown = useCallback((row: GearRow): boolean => admit(row) && row.unobtainable !== true && listed?.(row) !== false, [admit, listed])
+  const procs = useProcDonors(rows, d.setup.petLevel, shown)
+  const input = { rows, state, worn, storage, rule, slots, mode, ctx, admit, listed, excluded, procs }
   return LAST(petSheetKey(input), () => petSheet(input))
 }
