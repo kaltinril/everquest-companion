@@ -6,8 +6,8 @@
 // epoch). The overlay applies them in `shared/buffOverlayOptions.ts`. They ship off and on Everyone.
 //
 // WHOSE BUFFS is three choices since 2026-12-24 (lemurguy, fork issue #50), so it is the app's joined
-// toggle (`ViewToggle`; STYLE_GUIDE.md, "Which control"): the lit one says at a glance which
-// buffs the overlay leaves out. It was a switch, "Only show my buffs".
+// toggle (`ViewToggle`; STYLE_GUIDE.md, "Which control"), small beside the switches and chips: the lit
+// one says at a glance which buffs the overlay leaves out. It was a switch, "Only show my buffs".
 //
 // "Missing" is the same switch, caption and hover sentence as the two switches in the header above it
 // (UnknownSourceSwitch, AllowModeSwitch). "Missing" needs the opt-in mode, since only a checked
@@ -78,7 +78,7 @@ export function BuffOverlayOptions(): JSX.Element {
     <Stack
       direction="row"
       data-testid="buffs-overlay-options"
-      // The bottom room keeps the toggle's border off the floating "At least (s)" label under it.
+      // The bottom room keeps the toggle's border off the "At least (s)" label under it, which floats 9 px above its box.
       sx={{ alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', columnGap: 1, mb: 1.25 }}
     >
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -101,6 +101,7 @@ export function BuffOverlayOptions(): JSX.Element {
           Buffs on:
         </Typography>
         <ViewToggle
+          small
           label="Whose buffs the Buffs overlay shows"
           value={prefs.whose ?? DEFAULT_BUFF_WHOSE}
           options={WHOSE_OPTIONS}
