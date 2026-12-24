@@ -2165,7 +2165,8 @@ Traps
 - Factions: open: give `loadFactionsNow` its perf seam.
 - The log evidence is ONE report per window and recent window (`factionEvidenceStore.ts`, efficiency
   review 2026-12-03 #6), one ask in flight: mount asks unless an ask is out or an answer is under 3 s
-  old, a new dump (`loadedAt`) asks once, the activity/focus/minute nudges are attached once while
+  old (and always once the last reader has left: the nudges are off then and a waiting one is dropped, so a tab switch
+  within 3 s of an answer showed the old number for up to a minute until 2026-12-24), a new dump (`loadedAt`) asks once, the activity/focus/minute nudges are attached once while
   anyone reads. An ask overtaken while out is dropped and the newest question asked. Trap: never call
   `window.eq.factionsEvidence` from a component; read `useFactionData` (or `factionRowsNow` to read
   without asking).

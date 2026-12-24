@@ -9,7 +9,8 @@
 // share one report per recent window, with one ask in flight at a time:
 //
 //   mount          asks, unless an ask is already out or an answer landed in the last few seconds
-//                  (readers mounting together, or a tab switch straight after, share it)
+//                  (readers mounting together share it). A mount after the last reader left always
+//                  asks: nobody heard the log in between, and a nudge still waiting was dropped
 //   a new dump     asks again (the dump's `loadedAt` resets the window); the readers that report the
 //                  same new dump after the first one share that ask
 //   the live log   the `factionLog` module's cursor (a faction line or a dump receipt was folded, or
@@ -54,6 +55,8 @@ interface Entry {
   dumpAsked: string | undefined | null
   /** the dump as the readers last reported it */
   dump: string | undefined
+  /** the last reader left since the last ask, so a change of the log may have been missed */
+  missed: boolean
   refresh: TrailingRefresh | null
   detach: (() => void) | null
 }
@@ -73,7 +76,7 @@ export function createFactionEvidenceStore(
   const entryFor = (minutes: number): Entry => {
     let e = entries.get(minutes)
     if (e === undefined) {
-      e = { report: null, subs: new Set(), inFlight: false, again: false, answeredAt: 0, dumpAsked: null, dump: undefined, refresh: null, detach: null }
+      e = { report: null, subs: new Set(), inFlight: false, again: false, answeredAt: 0, dumpAsked: null, dump: undefined, missed: false, refresh: null, detach: null }
       entries.set(minutes, e)
     }
     return e
@@ -129,6 +132,7 @@ export function createFactionEvidenceStore(
       return () => {
         e.subs.delete(onChange)
         if (e.subs.size > 0) return
+        e.missed = true
         e.refresh?.cancel()
         e.detach?.()
         e.refresh = null
@@ -140,11 +144,10 @@ export function createFactionEvidenceStore(
       const e = entryFor(minutes)
       e.dump = loadedAt
       // a new dump resets the window: the answer in hand (or the one out) was read against the old one
-      if (e.dumpAsked !== null && e.dumpAsked !== loadedAt) {
-        ask(minutes, e)
-        return
-      }
-      if (e.inFlight || (e.answeredAt > 0 && now() - e.answeredAt < freshMs)) return
+      const newDump = e.dumpAsked !== null && e.dumpAsked !== loadedAt
+      const current = e.inFlight || (e.answeredAt > 0 && now() - e.answeredAt < freshMs)
+      if (current && !newDump && !e.missed) return
+      e.missed = false
       ask(minutes, e)
     }
   }
