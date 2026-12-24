@@ -73,19 +73,35 @@ async function noiseAndSearch(page: Page): Promise<void> {
   await settle(() => tableMessages(page), (m) => m.length > (found ?? []).length, { timeoutMs: 10_000 })
 }
 
-/** A hit's time shows the talk around it, and one click goes back to the search (issue #48). */
+/** `EQ_E2E_SHOTS=<folder>` takes pictures of the jump. */
+async function shot(page: Page, name: string): Promise<void> {
+  const dir = process.env.EQ_E2E_SHOTS ?? ''
+  if (dir !== '') await page.screenshot({ path: `${dir}/${name}.png` })
+}
+
+/** A hit's Jump button (and its time) shows the talk around it, and one click goes back to the search (issue #48). */
 async function jumpFromHit(page: Page, hits: number): Promise<void> {
   const hit = (await tableMessages(page))[0]
+  await page.hover('[data-testid="chat-row"]')
+  const offered = await settle(() => page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="chat-jump-button"]')!).opacity), (o) => o === '1', { timeoutMs: 5_000 })
+  check('pointing at a hit shows its Jump button', offered === '1', String(offered))
+  await shot(page, 'chat-jump-1-hit')
   const t0 = Date.now()
-  await page.click('[data-testid="chat-jump"]')
+  await page.click('[data-testid="chat-jump-button"]')
   const t1 = Date.now()
   const around = await settle(() => tableMessages(page), (m) => m.length > hits, { timeoutMs: 10_000 })
   note(`jump: click ${String(t1 - t0)} ms, rows ${String(Date.now() - t1)} ms`)
-  check('a click on a hit’s time shows the messages around it', has(around ?? [], hit) && has(around ?? [], 'pull to the wall'), JSON.stringify(around))
+  check('Jump on a hit shows the messages around it', has(around ?? [], hit) && has(around ?? [], 'pull to the wall'), JSON.stringify(around))
   check('…with no filter on, a time is plain text', (await page.$$('[data-testid="chat-jump"]')).length === 0)
+  await shot(page, 'chat-jump-2-around')
   await page.click('[data-testid="chat-jump-back"]')
   const again = await settle(() => tableMessages(page), (m) => m.length === hits, { timeoutMs: 10_000 })
   check('Back to the search puts the search back', (again ?? []).length === hits && (await page.inputValue('[data-testid="chat-search"] input')) === 'kedge', JSON.stringify(again))
+  await page.click('[data-testid="chat-jump"]')
+  const byTime = await settle(() => tableMessages(page), (m) => m.length > hits, { timeoutMs: 10_000 })
+  check('a click on the hit’s time does the same', has(byTime ?? [], hit), JSON.stringify(byTime))
+  await page.click('[data-testid="chat-jump-back"]')
+  await settle(() => tableMessages(page), (m) => m.length === hits, { timeoutMs: 10_000 })
 }
 
 async function whoChannelsAndProfanity(page: Page): Promise<void> {
