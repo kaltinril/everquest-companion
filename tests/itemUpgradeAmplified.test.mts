@@ -176,6 +176,24 @@ test('THE GEAR TABLE AND BEST IN SLOT READ THE SAME AMPLIFIED NUMBERS (scaleGear
   assert.equal(scaleGearStats({ STR: 15, SV_VOID: 30 }, AMPLIFIED, false).SV_VOID, 41)
 })
 
+// The owner's (2026-12-24, docs/community/screenshots/2026-12-24-amplification-small-stats/): the page's statsBlock.
+const SHOULDER_WRAPS = parseStatsBlock(
+  'MAGIC ITEM, Lore Equipped, No Trade\n\nSlot: SHOULDERS\n\nAC: 8\n\nSTR: +4 DEX: +4 AGI: +4\n\nSV FIRE: +10 SV DISEASE: +10 SV COLD: +10 SV MAGIC: +10 SV POISON: +10\n\nWT: 0.3 Size: SMALL\n\nClass: MNK\n\nRace: ALL'
+)
+
+test("TON PO'S SHOULDER WRAPS +10, +11 EMPTY AND +11 AMPLIFIED (THE OWNER'S, 2026-12-24): A STAT OF 4 TAKES NO AMPLIFICATION", () => {
+  const read = (state: ItemUpgradeState): unknown[] => {
+    const s = scaleStatBlock(SHOULDER_WRAPS, state)
+    const same = (keys: string[]): string => [...new Set(keys.map((k) => JSON.stringify(amplifiedParts(stat(s, k)!))))].join(' ')
+    return [s.ac, same(['STR', 'AGI', 'DEX']), same(['SV MAGIC', 'SV FIRE', 'SV COLD', 'SV DISEASE', 'SV POISON']), valueOf(s, 'SV VOID'), s.weight]
+  }
+  assert.deepEqual(read({ full: 10, fraction: 0 }), [18, '{"value":"+14"}', '{"value":"+20"}', '+10', '0.1'])
+  assert.deepEqual(read(EMPTY), [19, '{"value":"+15"}', '{"value":"+21"}', '+11', '0.1'])
+  // 10% of the +10 value (14 -> 1.4) said "15 +1"; the window draws 15 alone: floor(20% of 4) = 0.
+  assert.deepEqual(read(AMPLIFIED), [20, '{"value":"+15"}', '{"value":"+23"}', '+13', '0.1'])
+  assert.equal(scaleGearStats({ AC: 8, STR: 4, SV_FIRE: 10 }, AMPLIFIED, true).STR, 15, 'the Gear tab and Best in slot read the same')
+})
+
 test("BELT OF THE FOUR WINDS +11, AMPLIFICATION EMPTY (THE OWNER'S, 2026-12-18): AC 16, HASTE 52%, STR/STA 25, AGI/DEX 17, SV MAGIC 16, VOID 11, WT 0.1", () => {
   const s = scaleStatBlock(FOUR_WINDS, EMPTY)
   assert.equal(s.ac, 16)

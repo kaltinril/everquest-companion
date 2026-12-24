@@ -36,6 +36,18 @@ archive folder too. Other players' zips (`player-logs/<name>/`, git-ignored) hav
   rank I 154 (n=3453), IV 172 (n=196), VI 181 (n=1735), which is 154 x 1.12 and x 1.18 floored;
   rank I reads the base. Crits corroborate (400/154 = 472/181 = 2.6). An odd buff rank is not
   measured: half of V is 2.5, and whether that proc is rank II (172) or scaled to 177 is open.
+- **Rank X and XI of a nuke, and the Amplification Glyph** (2026-12-24, the owner's Shock of Venom at level 55, two
+  spell windows, `../screenshots/2026-12-24-spell-rank-11-glyph/`; client row 3573: 400 + 2 a level, so 510; cast 4 s,
+  mana 227, resist 0). X (512/1024): damage 510 (816), resist -150, mana 227 (112), cast 4 (0.78), recovery 1.5 (2.8),
+  reuse 1 (1), range 200 (224). XI (Tier 11/11, "Amplification Glyph: First Glyph"): damage 510 (877), resist -165,
+  mana (112), cast (0.76), recovery (2.7), reuse and range unchanged.
+  Confirmed: damage 6% a rank (floor(510 x 1.60) = 816); resist -15 a rank through XI; no mana cut at XI; the cast's
+  step X to XI is the nuke's 2% a rank (0.78 x 3.12 / 3.20 = 0.76; 4% a rank would read 0.73). The mana, cast, recovery
+  and range in brackets carry the character's own gear, AAs and stance, so only their step from X to XI says anything.
+  OPEN: XI's damage. The model's XI is floor(510 x 1.66) = 846; the window reads 877 = floor(510 x 1.72), 31 more, one
+  extra 6% of base. Either First Glyph adds that 6%, or the X to XI step is itself 12%: no window of an XI without its
+  glyph exists yet, and nothing in the client files names First Glyph. Not built: the app still reads 846. If it is the
+  glyph, it adds nothing to resist, mana, cast, reuse or range. An XI window with the glyph slot empty settles it.
 - **Buff and debuff stats: 3% per tier, rounded** (`statAtRank`, 2026-11-15). The game's spell
   windows print the upgraded figure in green (probably since the 2026-10-22 note below); before
   that they printed base figures.
@@ -365,13 +377,21 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   `WornItemBlock.donor`, `gearOwnership.amplifiedLines`), the slider's Donor box; pinned in
   `tests/itemUpgradeAmplifiedDonor.test.mts`. The share is read at the donor's +10 (the Rod's Mana -500 -> -100 rules out
   its +11); Backstab keeps floor(20% of +0) (Thornstinger 12 -> +2, where 10% of its +10 18 says +1) and Haste 10% of
-  its +11 (Belt of the Four Winds). Unmeasured and so open: a donor stat of 1 to 4 (10% of its +10 says +1, the old
-  20% of +0 said 0); the Gnoll Slayer's page is out of date (DMG 6, Delay 28, no resist or click), so the test uses the
+  its +11 (Belt of the Four Winds). A donor stat of 1 to 4 was open until 2026-12-24 (next
+  entry); the Gnoll Slayer's page is out of date (DMG 6, Delay 28, no resist or click), so the test uses the
   block its windows state (DMG 15, Delay 40, SV Disease 25, Companion Spirit).
   The wiki's ItemLevelSlider rules rev 6 (read through the competitor scan, 2026-12-22) state the same rule and agree
   with every window here: its examples Gnoll Slayer 31/34/36, Arydryidriyorn 25/27/27, Hammer 8/9/12, Gnoll + Hammer
   32, and its transfer list (HP, attributes, saves floor 10% of +10; Void +2; nothing to delay, Dmg Bon, Accuracy,
   Attack, Range, bane) are pinned beside the windows in the same test file. It says nothing of Backstab or Haste.
+  **A stat of 1 to 4 takes no amplification: the share is floor(20% of the donor's +0 value)** (2026-12-24, the owner's
+  Ton Po's Shoulder Wraps, three windows in one shot, `../screenshots/2026-12-24-amplification-small-stats/`; page AC 8,
+  STR/AGI/DEX 4, five resists 10, WT 0.3): +10 AC 18, 14 each, resists 20, Void 10; +11 empty AC 19, 15 each, resists
+  21, Void 11; amplified with its own exaltation AC 20, 15 each with no yellow part, resists 23, Void 13; Weight 0.1 on
+  all three. The 2026-12-22 wording "floor(10% of the donor's +10 value)" said 14 -> +1, "15 +1": wrong. From 5 up the
+  two say the same, so every older window stands. Built (`itemUpgrade.ts primaryShare`, branch `amp-small-stats-1224`;
+  pinned in `tests/itemUpgradeAmplified.test.mts`). The wiki's rev 6 text ("floor(10% of their +10 values)") agrees only
+  if its +10 of a 4 is 8, where the window reads 14. DMG is untouched: still 10% of the donor's +10, rounded.
   **Bo Staff of Trorsmang ladder, every number on the rules** (2026-12-15, the owner's four windows; page DMG 42,
   Delay 35, STR/STA 10, WT 5.0): +3 at 2/8 WT 3.6, Accuracy 8.3%, DMG 55, Dmg Bon 29, Ratio 1.571, STR/STA 13, Void 3;
   +5 WT 2.7, Accuracy 12.8%, DMG 63, Dmg Bon 33, Ratio 1.8, STR/STA 15, Void 5 (the Weight and Accuracy say 3/32);
@@ -2502,3 +2522,17 @@ What the log adds (the owner's log, archives and `.bak`, Aug 12 to Dec 18):
   FreeType with bytecode hinting, so neither GDI nor this prototype matches it. Measure that against
   shots taken under Wine.
 
+## The magician's epic pet and pet weapon procs (2026-12-24, the owner's archives Oct 6 to Dec 18; read only)
+
+- **Epic pet, Manifest Elements X** (Malkil's, fighting beside the owner Dec 8 to 18, bound by `My leader is`; every
+  one prints `Elemental Mastery Blast` / `Strike`). Two plain-hit ladders: the Rod of Annihilation +10 (`crushes`,
+  ratio 3) tops at 337 in steps of 16, Dagas +10 (ratio 1.048) at 228: 2 x (76 + ratio x 28) + 17 gives 337 and 228.
+  So the fist at rank X is 76, base 38. After Dec 15 (rank XI) the off hand's top went 243 to 250, one rank of 3.8.
+  Which weapon tops at 243 (ratio about 1.31) is not known.
+- Off hand: 4,356 `hits` per 5,749 `crushes`, 0.76 (seven stretches, 0.73 to 0.77). Cleave at the target 1,317, 0.23.
+  Backstab 1,010, 0.18, top 564. Its delay is not known: rounds came every 1 to 2 s under unknown haste.
+- **Pet weapon procs** (`<pet> hit <mob> for N points of <kind> damage by <spell>.` over the pet's hand swings, hits and
+  misses): Earthquake on the owner's shaman pets 708 in 15,980 swings (0.044, 2.0 a minute) and 697 in 19,300 (0.036, 1.6
+  a minute); Blaze on Malkil's epic pets 89 in 4,514 main-hand swings (0.020, 1.1 a minute). A resisted proc prints
+  nothing. No log shows a Conflagration proc from a pet, or an off hand's rate apart from the main hand's.
+- Buff procs are another thing: Puma Maw 10.8% of swings.

@@ -45,7 +45,7 @@ const SPELLS = new Map<string, ProcSpell>()
 const NOT_FOUND: ProcSpell = { found: false, nature: 'unknown', effects: [] }
 
 /** The facts of these spells, looked up once each; the answer function changes when a lookup lands. */
-function useSpellFacts(names: readonly string[]): (spell: string) => ProcSpell | undefined {
+export function useSpellFacts(names: readonly string[]): (spell: string) => ProcSpell | undefined {
   const [version, setVersion] = useState(0)
   const key = names.join('|')
   useEffect(() => {

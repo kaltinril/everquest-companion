@@ -11,9 +11,8 @@ import type { PetMode } from '@shared/pets/petScore'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
-import { CopyPlace, ItemName } from './petsBits'
+import { CopyPlace, ItemName, MODE_WORD } from './petsBits'
 
-const MODE_WORD: Record<PetMode, string> = { damage: 'Damage', tank: 'Tank' }
 const round1 = (n: number): string => (Math.abs(n) < 10 ? n.toFixed(1) : String(Math.round(n)))
 
 function Moves({ worn, mode }: { worn: WornAdvice[]; mode: PetMode }): JSX.Element {

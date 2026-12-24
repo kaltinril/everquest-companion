@@ -48,7 +48,7 @@ function dice(seed: number): (n: number) => number {
   }
 }
 
-test('THE BEST SET: the sheet scores what trying every set scores, Damage and Tank', () => {
+test('THE BEST SET: the sheet scores what trying every set scores, in every mode', () => {
   const armor = ['WAIST', 'HEAD', 'WRIST', 'HANDS']
   for (let seed = 1; seed <= 60; seed++) {
     const d = dice(seed * 7919)
@@ -63,7 +63,7 @@ test('THE BEST SET: the sheet scores what trying every set scores, Damage and Ta
       // A weapon worn in Hands swings in an empty hand (Malkil, 2026-12-18; Celestial Fists).
       row('Fists', ['HANDS'], { DMG: 8 + d(16), DELAY: 20, ...stats() }, { skill: 'Hand to Hand', flags: ['Lore Equipped'] })
     ]
-    for (const mode of ['damage', 'tank'] as const) {
+    for (const mode of ['damage', 'tank', 'balanced'] as const) {
       const s = petSheet(input(rows, { mode }))
       const best = bruteForce(rows, 3, mode)
       assert.ok(Math.abs(s.total - best) < 1e-6, `seed ${String(seed)} ${mode}: sheet ${String(s.total)}, best ${String(best)} (${names(s).join(', ')})`)
@@ -172,7 +172,7 @@ test('the card words: the numbers the score reads, and the table pairs them', ()
   const axe = row('Axe', ['PRIMARY'], { DMG: 40, DELAY: 40, STR: 10, AC: 5 }, { skill: '2H Slashing' })
   const blade = sword('Blade', 10, {}, { HASTE: 20 })
   assert.deepEqual(petStats(axe, 'PRIMARY', 'damage', ctx).map((s) => s.label), ['2H ratio', 'STR'])
-  assert.deepEqual(petStats(axe, 'PRIMARY', 'tank', ctx).map((s) => s.label), ['AC'])
+  assert.deepEqual(petStats(axe, 'PRIMARY', 'tank', ctx).map((s) => s.label), ['2H ratio', 'AC'])
   assert.deepEqual(petStatPairs(petStats(axe, 'PRIMARY', 'damage', ctx), petStats(blade, 'PRIMARY', 'damage', ctx)).map((r) => [r.label, r.best, r.worn, r.diff, r.ahead]), [
     ['2H ratio', '1.00', '-', '+1.00', 'best'],
     ['STR', '+10', '-', '+10', 'best'],
@@ -190,9 +190,9 @@ test('the card words: the numbers the score reads, and the table pairs them', ()
 // hand's next best lists only a weapon that adds more than that (Blade of Tactics and Whistling Fists beside Ragebringer did not).
 test("a hand's next best beside a Hands weapon must beat the empty hand plus the best item the freed pet slot could hold", () => {
   const lore = { flags: ['Lore Equipped'] } as Partial<GearRow>
-  const off = (name: string, dmg: number, attack: number): GearRow => row(name, ['SECONDARY'], { DMG: dmg, DELAY: 20, ATTACK: attack }, { skill: '1H Slashing', ...lore })
-  const fists = row('Fists', ['HANDS'], { DMG: 22, DELAY: 20, STR: 40 }, { skill: 'Hand to Hand', ...lore })
-  const rows = [row('Main Blade', ['PRIMARY'], { DMG: 40, DELAY: 20 }, { skill: '1H Slashing', ...lore }), fists, off('Rage', 20, 80), off('Weak', 18, 20), off('Fair', 18, 60), row('Belt', ['WAIST'], { STR: 30 }, lore), row('Helm', ['HEAD'], { STR: 20 }, lore)]
+  const off = (name: string, dmg: number, attack: number): GearRow => row(name, ['SECONDARY'], { DMG: dmg, DELAY: 20, ATTACK: attack * 5 }, { skill: '1H Slashing', ...lore })
+  const fists = row('Fists', ['HANDS'], { DMG: 22, DELAY: 20, STR: 133 }, { skill: 'Hand to Hand', ...lore })
+  const rows = [row('Main Blade', ['PRIMARY'], { DMG: 40, DELAY: 20 }, { skill: '1H Slashing', ...lore }), fists, off('Rage', 20, 80), off('Weak', 18, 20), off('Fair', 18, 60), row('Belt', ['WAIST'], { STR: 100 }, lore), row('Helm', ['HEAD'], { STR: 67 }, lore)]
   const nextOf = (s: PetSheet): string[] => s.cards.find((c) => c.slot === 'SECONDARY')?.next.map((n) => n.cand.row.name) ?? []
   const sheet = petSheet(input(rows, { slots: 4 }))
   assert.deepEqual(names(sheet), ['Main Blade', 'Rage', 'Fists', 'Belt'])

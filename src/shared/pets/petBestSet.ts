@@ -10,14 +10,14 @@
 // THE SEARCH (`bestPetSet`). Damage is the hands' round times the set's percent times its HIGHEST
 // haste. So: take each item that could bring the haste (or none), fill the other wear slots with the
 // highest percents (`fillFor`), and try that under every pair of hands. Tank is plain addition: the
-// same with no haste. A weapon worn in Hands (Celestial Fists) swings in an empty hand (handsWeapon.ts),
+// same with no haste. Balanced is both: points added up, with the hands' round times the haste. A weapon worn in Hands (Celestial Fists) swings in an empty hand (handsWeapon.ts),
 // so every pair of hands with an empty, open hand is also tried with it pinned in Hands (`handSets`).
 
 import { EQUIP_SLOTS, PAIRED_SLOTS, type EquipSlot } from '../planner/types'
 import type { GearRow } from '../planner/gear'
-import type { PetCandidate, PetPick } from './petPlan'
+import { placedCand, type PetCandidate, type PetPick } from './petPlan'
 import { isHandsWeapon } from '../planner/handsWeapon'
-import { damageOf, damagePercent, isTwoHand, itemValue, meleeRatio, roundHit, tankValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
+import { balancedOf, besideWorth, damageOf, damagePercent, isTwoHand, meleeRatio, roundOf, tankValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
 
 const EPS = 1e-9
 
@@ -31,13 +31,15 @@ export interface SetAsk {
 // ---- the prefilter -------------------------------------------------------------------------
 
 /** The numbers an item's score in a wear slot rises with. */
-function strengths(row: GearRow, slot: EquipSlot, mode: PetMode, ctx: PetScoreContext): number[] {
-  if (mode === 'tank') return [itemValue(row, 'tank', ctx)]
-  const armor = [damagePercent(row), row.stats.HASTE ?? 0]
-  if (slot === 'SECONDARY') return [meleeRatio(row), ...armor]
+function strengths(cand: PetCandidate, slot: EquipSlot, mode: PetMode, ctx: PetScoreContext): number[] {
+  const { row } = cand
+  if (mode === 'tank') return [tankValue([{ slot, row }])]
+  const armor = [besideWorth(row, mode, ctx), row.stats.HASTE ?? 0]
+  const proc = cand.handProcs?.[slot]?.damage ?? 0
+  if (slot === 'SECONDARY') return [meleeRatio(row), ...armor, proc]
   // A weapon worn in Hands swings in an empty hand (handsWeapon.ts): its ratio is a number its score rises with.
   if (slot === 'HANDS') return [isHandsWeapon(row) ? meleeRatio(row) : 0, ...armor]
-  return slot === 'PRIMARY' ? [meleeRatio(row), ...armor, ctx.backstab === undefined ? 0 : (row.stats.BACKSTAB ?? 0)] : armor
+  return slot === 'PRIMARY' ? [meleeRatio(row), ...armor, proc, ctx.backstab === undefined ? 0 : (row.stats.BACKSTAB ?? 0)] : armor
 }
 
 /** An item and how many others of its wear slot match or beat it in every number. */
@@ -51,8 +53,8 @@ export interface Ranked {
  * numbers (a tie keeps the pool's order, the copy at hand first), so whatever beats an item stands
  * before it; counting the kept ones is enough, since what beats a dropped item beats all it beats.
  */
-function strongest(group: readonly PetCandidate[], strengthOf: (row: GearRow) => number[], keep: number): Ranked[] {
-  const list = group.map((cand) => ({ cand, s: strengthOf(cand.row) })).filter((x) => x.s.some((v) => v > EPS))
+function strongest(group: readonly PetCandidate[], strengthOf: (cand: PetCandidate) => number[], keep: number): Ranked[] {
+  const list = group.map((cand) => ({ cand, s: strengthOf(cand) })).filter((x) => x.s.some((v) => v > EPS))
   list.sort((a, b) => {
     const i = a.s.findIndex((v, j) => v !== b.s[j])
     return i < 0 ? 0 : b.s[i] - a.s[i]
@@ -69,7 +71,7 @@ function strongest(group: readonly PetCandidate[], strengthOf: (row: GearRow) =>
 /** The strongest items per wear slot: the main hand's one-handers and two-handers apart, since a two-hander closes the off hand. */
 function strongestFor(slot: EquipSlot, cands: readonly PetCandidate[], ask: SetAsk, keep: number): Ranked[] {
   const here = cands.filter((c) => c.row.slots.includes(slot))
-  const of = (group: readonly PetCandidate[]): Ranked[] => strongest(group, (r) => strengths(r, slot, ask.mode, ask.ctx), keep)
+  const of = (group: readonly PetCandidate[]): Ranked[] => strongest(group, (c) => strengths(c, slot, ask.mode, ask.ctx), keep)
   if (slot !== 'PRIMARY') return of(here)
   return [...of(here.filter((c) => !isTwoHand(c.row))), ...of(here.filter((c) => isTwoHand(c.row)))]
 }
@@ -158,7 +160,7 @@ interface Hands {
 
 /**
  * Every way to fill the hands: none, one, or both (a two-hander closes the off hand). With `fists` (weapons
- * worn in Hands, Damage only), each way that leaves a hand empty and open is also tried with each of them in
+ * worn in Hands, not in Tank), each way that leaves a hand empty and open is also tried with each of them in
  * Hands swinging there (Malkil, 2026-12-18; handsWeapon.ts): the one coupling between Hands and the hands.
  */
 function handSets(mains: readonly PetCandidate[], offs: readonly PetCandidate[], slots: number, fists: readonly PetCandidate[] = []): Hands[] {
@@ -168,7 +170,7 @@ function handSets(mains: readonly PetCandidate[], offs: readonly PetCandidate[],
       if (main !== null && off !== null && (off.id === main.id || isTwoHand(main.row))) continue
       const held = [main, off].filter((c) => c !== null)
       if (held.length > slots) continue
-      const placed: Placed[] = [...(main ? [{ slot: 'PRIMARY' as const, row: main.row }] : []), ...(off ? [{ slot: 'SECONDARY' as const, row: off.row }] : [])]
+      const placed: Placed[] = [...(main ? [placedCand(main, 'PRIMARY')] : []), ...(off ? [placedCand(off, 'SECONDARY')] : [])]
       const hands: Hands = { held, placed, shared: held.some(fitsBeside), pinned: null }
       out.push(hands, ...withFists(hands, main === null || (off === null && !isTwoHand(main.row)), fists, slots))
     }
@@ -188,9 +190,13 @@ function scorer(hands: Hands, { mode, ctx }: SetAsk): (sum: number, haste: numbe
     const own = tankValue(hands.placed)
     return (sum) => own + sum
   }
-  const round = roundHit(hands.placed, ctx)
+  const round = roundOf(hands.placed, ctx)
   const pct = hands.held.reduce((s, c) => s + damagePercent(c.row), 0)
   const own = Math.max(0, ...hands.held.map(hasteOf))
+  if (mode === 'balanced') {
+    const tank = tankValue(hands.placed)
+    return (sum, haste) => balancedOf(round, { pct, haste: Math.max(own, haste), tank }, ctx) + sum
+  }
   return (sum, haste) => damageOf(round, pct + sum, Math.max(own, haste), ctx)
 }
 
@@ -206,13 +212,13 @@ function placedPicks(hands: Hands, beside: readonly PetCandidate[]): PetPick[] {
 export function bestPetSet(cands: readonly PetCandidate[], ranked: ReadonlyMap<EquipSlot, readonly Ranked[]>, ask: SetAsk): PetPick[] {
   const { slots, mode, ctx } = ask
   const needed = (slot: EquipSlot): PetCandidate[] => (ranked.get(slot) ?? []).filter((r) => r.behind < slots).map((r) => r.cand)
-  const worth = (row: GearRow): number => (mode === 'tank' ? itemValue(row, 'tank', ctx) : damagePercent(row))
+  const worth = (row: GearRow): number => besideWorth(row, mode, ctx)
   const keep = new Set(EQUIP_SLOTS.filter((s) => !isHand(s)).flatMap(needed))
   const beside = cands.filter((c) => keep.has(c)).sort((a, b) => worth(b.row) - worth(a.row))
-  const carriers = [null, ...(mode === 'damage' ? beside.filter((c) => hasteOf(c) > 0) : [])]
+  const carriers = [null, ...(mode !== 'tank' ? beside.filter((c) => hasteOf(c) > 0) : [])]
   const fills = carriers.map((c) => fillFor(c, beside, { worth, slots, pinned: null }))
   let best: { value: number; hands: Hands; items: PetCandidate[] } | null = null
-  const fists = mode === 'damage' ? needed('HANDS').filter((c) => isHandsWeapon(c.row)) : []
+  const fists = mode !== 'tank' ? needed('HANDS').filter((c) => isHandsWeapon(c.row)) : []
   for (const hands of handSets(needed('PRIMARY'), needed('SECONDARY'), slots, fists)) {
     const score = scorer(hands, ask)
     const room = slots - hands.held.length

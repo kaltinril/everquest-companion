@@ -31,9 +31,9 @@ import { useGearIndex, useUpgradeState } from '../gear/gearData'
 import { EraFilterChip } from '../../components/EraFilterChip'
 import UpgradeSlider from '../gear/UpgradeSlider'
 import { useBisWishes } from '../gear/useBisWishes'
-import { HANDS_WEAPON_WORDS, petStatPairs, petStats, petStatText } from './petBisText'
+import { HANDS_WEAPON_WORDS, petStatPairs, petStats, petStatText, procWords } from './petBisText'
 import { isHandsWeapon } from '../../../../shared/planner/handsWeapon'
-import { NOTE_COLOR, PetCheck, PetModeToggle, PetsNavContext, SCORE_TIP } from './petsBits'
+import { MODE_WORD, NOTE_COLOR, PetCheck, PetModeToggle, PetsNavContext, SCORE_TIP } from './petsBits'
 import { useWhileShown } from './useWhileShown'
 import { usePetSheet } from './usePetSheet'
 import { usePetEraSwitch } from './usePetEra'
@@ -89,6 +89,12 @@ function WornLines({ worn, same, known }: { worn: PetSheetWorn | undefined; same
   )
 }
 
+/** The proc the weapon is scored with in this hand, and the exaltation it comes from. */
+function ProcLine({ item, slot, mode }: { item: PetSheetItem; slot: EquipSlot; mode: PetMode }): JSX.Element | null {
+  const words = procWords(item.cand, slot, mode)
+  return words === undefined ? null : <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="pets-bis-proc">{words}</Typography>
+}
+
 /** A next best's name on the hover: the item, or the pair it brings in a two-hander's place. */
 function pairName({ cand, pair }: PetSheetItem): string {
   if (pair === undefined) return cand.row.name
@@ -125,6 +131,7 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
       <PairLines item={item} at={at} />
       {slot === 'HANDS' && isHandsWeapon(item.cand.row) && <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="pets-bis-hands-weapon">{HANDS_WEAPON_WORDS}</Typography>}
       {!same && pairs.length > 0 && <CompareTable rows={pairs} head={item.pair === undefined ? label : 'Primary'} against="On pet" />}
+      <ProcLine item={item} slot={slot} mode={mode} />
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{haste}</Typography>}
       {item.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>{`You have one: ${item.cand.where}`}</Typography>}
       <SourceLine text={sourceText(item.cand.row)} item={item.cand.row.name} mob={sourceMob(item.cand.row)} />
@@ -183,7 +190,7 @@ function PetNextBest({ card, slot, at, onInner }: { card: PetSheetCard; slot: Eq
   )
 }
 
-const NOTHING_MORE: Readonly<Record<PetMode, string>> = { damage: 'Nothing more adds damage.', tank: 'Nothing more adds tank points.' }
+const NOTHING_MORE: Readonly<Record<PetMode, string>> = { damage: 'Nothing more adds damage.', balanced: 'Nothing more adds points.', tank: 'Nothing more adds tank points.' }
 
 function PetCardBody({ item, slot, at }: { item: PetSheetItem; slot: EquipSlot; at: CardContext }): JSX.Element {
   const { mode, setup } = at.d
@@ -193,6 +200,7 @@ function PetCardBody({ item, slot, at }: { item: PetSheetItem; slot: EquipSlot; 
       <ItemLine row={item.cand.row} doors={at.doors} />
       <CardTags {...tagsOf(item, at)} item={item.cand.row} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{petStats(item.cand.row, slot, mode, setup.ctx).map((s) => `${s.label} ${petStatText(s)}`).join('  ·  ')}</Typography>
+      <ProcLine item={item} slot={slot} mode={mode} />
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{haste}</Typography>}
     </>
   )
@@ -255,7 +263,6 @@ const Sheet = memo(function Sheet({ d, tier, era, show, excluded, wishes, onOpen
   const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys })
   const looted = useLootedItem()
   const at: CardContext = { d, plus: state.full, amplified: isAmplified(state), doors: { wishes, excluded, onOpenLoot }, looted }
-  const word = d.mode === 'tank' ? 'Tank' : 'Damage'
   const placeOf = useItemPlaceOf()
   // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
   const lines = useMemo(
@@ -271,7 +278,7 @@ const Sheet = memo(function Sheet({ d, tier, era, show, excluded, wishes, onOpen
   return (
     <Stack spacing={1}>
       <Typography variant="body2" title={SCORE_TIP[d.mode]} data-testid="pets-bis-summary">
-        <b>{`${word} ${String(Math.round(sheet.total))}`}</b>
+        <b>{`${MODE_WORD[d.mode]} ${String(Math.round(sheet.total))}`}</b>
         {` with this set${d.gear === null ? '' : `, ${String(Math.round(sheet.now))} with your pet's gear at the same tier`}`}
       </Typography>
       <SheetHidden sheet={sheet} show={show} />
@@ -331,7 +338,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
         <CircularProgress size={18} data-testid="pets-bis-loading" />
       )}
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-        Hover a card to compare it with what your pet wears and see where it drops. Click it for the next best for that slot; beside a two-hander, a one-hander is scored with its best off hand. Amber: your pet does not wear it. Haste does not stack.
+        Hover a card to compare it with what your pet wears and see where it drops. Click it for the next best for that slot; beside a two-hander, a one-hander is scored with its best off hand. Amber: your pet does not wear it. Haste does not stack. A weapon at +4 or more is scored with the best damage proc that fits it.
       </Typography>
     </Paper>
   )

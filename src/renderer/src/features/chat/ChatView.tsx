@@ -14,7 +14,7 @@ import { Box, Button, FormControlLabel, Stack, Switch, ToggleButton, ToggleButto
 import ForumIcon from '@mui/icons-material/Forum'
 import StarIcon from '@mui/icons-material/Star'
 import { CHAT_MODULE, chatKeyCounts, chatSearchText, filterChat, isMine, type ChatRow, type ChatSnap } from '@shared/chat'
-import { filterMentions, isNameKind, mentionCounts, readMentionKinds, youPattern, type MentionKind } from '@shared/chatMentions'
+import { filterMentions, isNameKind, mentionCounts, readMentionKinds, youPattern } from '@shared/chatMentions'
 import type { CharacterSnap } from '@shared/types'
 import { withoutNoise } from '@shared/chatNoise'
 import { dockRoom } from '@shared/dockPanel'
@@ -28,6 +28,7 @@ import { useColumnSort } from '../../lib/useTableSort'
 import { useFilterState } from '../../lib/useViewHistory'
 import { useDockWide } from '../../lib/DockPanel'
 import { ChatItemOpen, ChatTable } from './ChatTable'
+import { JumpBack, useChatFilters, useChatJump } from './useChatJump'
 import { LocateHiddenNote, useChatLocate } from './useChatLocate'
 import { ItemDrillDown } from '../mobs/MobDropRow'
 import { ChatTellsPanel } from './ChatTellsPanel'
@@ -45,7 +46,6 @@ import { Tooltip } from '../../lib/Tooltip'
 import { CHAT_GAP_CHOICES, chatGapChoiceLabel, readChatGap, type ChatGapMinutes } from '@shared/chatGroups'
 import { FilterChip } from '../../components/FilterChip'
 
-const NO_HIDDEN: string[] = []
 
 /** Below this window width the docked panel squeezed the table to a third of the page (the visual review, 2026-12-12:
  *  340 px at a 1000 px window, no Message column): there it opens over the page as a drawer, from the toolbar's
@@ -71,7 +71,6 @@ function useChatPanelPlace(panel: ChatPanelPrefs, setPanel: (next: ChatPanelPref
   if (drawer) return { shown: drawerOpen, room: 0, open: () => setDrawerOpen(true), close: () => setDrawerOpen(false) }
   return { shown: panel.open, room: panel.open ? dockRoom(panel.layout, wide, window.innerWidth) : 0, open: () => setPanel({ ...panel, open: true }) }
 }
-const NO_KINDS: MentionKind[] = []
 
 const ROW_LABEL_SX = { color: 'text.secondary', minWidth: 92, flexShrink: 0, pt: 0.25 } as const
 const NO_ROWS: ChatRow[] = []
@@ -140,13 +139,9 @@ export default function ChatView(): JSX.Element {
   const [noiseOpen, setNoiseOpen] = useState(false)
   // an item name clicked in a message: its window (the Loot tab's item dialog, as every item surface opens)
   const [item, setItem] = useState<string | null>(null)
-  const [query, setQuery] = useFilterState('chat', 'q', '')
-  const [hidden, setHidden] = useFilterState<string[]>('chat', 'hidden', NO_HIDDEN)
-  const [who, setWho] = useFilterState('chat', 'who', '')
+  const filters = useChatFilters()
+  const { query, hidden, who, hideMine, quick, setQuery, setHidden, setWho, setHideMine, setQuick } = filters
   const [source, setSource] = useFilterState('chat', 'source', 'live')
-  const [hideMine, setHideMine] = useFilterState('chat', 'mine', false)
-  const [quickRaw, setQuick] = useFilterState<MentionKind[]>('chat', 'quick', NO_KINDS)
-  const quick = useMemo(() => readMentionKinds(quickRaw), [quickRaw])
   const character = useModule<CharacterSnap>('character')?.character
   const { people, popover } = useChatPeople(character)
   const you = useMemo(() => youPattern(character?.name), [character?.name])
@@ -177,6 +172,7 @@ export default function ChatView(): JSX.Element {
 
   const place = useChatPanelPlace(panel, setPanel)
   const locate = useChatLocate(shown, place.close)
+  const jump = useChatJump(filters, sort, locate.onLocate)
 
   return (
     <ChatColorsContext.Provider value={colors}>
@@ -217,6 +213,7 @@ export default function ChatView(): JSX.Element {
               Chat panel
             </Button>
           )}
+          <JumpBack jump={jump} />
           <LocateHiddenNote locate={locate} />
           <Typography variant="caption" sx={{ color: 'text.secondary', ml: 'auto' }} data-testid="chat-count">
             {snap === null ? 'Reading your log…' : `${shown.length.toLocaleString()} of ${quiet.rows.length.toLocaleString()} messages`}
@@ -233,7 +230,7 @@ export default function ChatView(): JSX.Element {
           <QuickFilterChips on={quick} onChange={(k) => setQuick(readMentionKinds(k))} counts={mention.counts} unanswered={nameAsked ? mention.unanswered : null} />
         </Stack>
         </Box>
-        <ChatTable rows={shown} sort={sort} q={deferredQ} clean={clean} onWho={setWho} gapMinutes={gap} locate={locate.target} />
+        <ChatTable rows={shown} sort={sort} q={deferredQ} clean={clean} onWho={setWho} gapMinutes={gap} locate={locate.target} onJump={jump.onJump} />
         {place.shown && (
           <ChatTellsPanel rows={quiet.rows} keys={counts} prefs={panel} onPrefs={setPanel} clean={clean} gapMinutes={gap} onLocate={locate.onLocate} {...(place.close === undefined ? {} : { onClose: place.close })} />
         )}

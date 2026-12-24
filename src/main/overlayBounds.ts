@@ -135,6 +135,9 @@ export const RECT_KEYS = ['x', 'y', 'width', 'height'] as const
 const sameSpot = (a: Rectangle, b: Rectangle): boolean =>
   RECT_KEYS.every((k) => Math.abs(a[k] - b[k]) <= 1)
 
+/** How long a window stands still before its drag counts as over, on Linux. */
+const LINUX_STILL_MS = 600
+
 /**
  * Take ownership of a freshly created overlay window: remember it, and persist the USER's moves and
  * resizes off it (never one of ours — the marker above).
@@ -160,8 +163,21 @@ export function installOverlayBounds(kind: OverlayKind, w: BrowserWindow): void 
     if (b !== dropped) applyOverlayBounds(kind, b)
     refitOverlay(kind)
   }
-  w.on('moved', save)
-  w.on('resized', save)
+  if (process.platform !== 'linux') {
+    w.on('moved', save)
+    w.on('resized', save)
+    return
+  }
+  // Electron sends those two on Windows and Mac only, so on Linux nothing was ever saved (issue #49): the drag is over
+  // once the window has been still for a moment.
+  let still: NodeJS.Timeout | undefined
+  const settle = (): void => {
+    clearTimeout(still)
+    still = setTimeout(save, LINUX_STILL_MS)
+  }
+  w.on('move', settle)
+  w.on('resize', settle)
+  w.on('closed', () => clearTimeout(still))
 }
 
 /**

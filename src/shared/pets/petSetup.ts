@@ -5,7 +5,7 @@
 
 import type { ClassAbbr, ComboSnap } from '../classCombo'
 import type { PetGearRead, PetSpellCast } from '../characterTypes'
-import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, ownTierNeeds, petBackstab, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
+import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, ownTierNeeds, petBackstab, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petProcPerSwing, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
 import { effectiveSpellLevel } from '../spellRankLevel'
 import type { PetScoreContext } from './petScore'
 import type { PetWearRule } from './petPlan'
@@ -120,7 +120,8 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
   const ctx: PetScoreContext = {
     baseHit: hits.reduce((a, h) => a + h.hit, 0) / known,
     dw: hits.reduce((a, h) => a + petDualWield(h.p.family, h.p.tier, h.p.level, { rank: h.p.rank, measured: measuredDw }), 0) / known,
-    cleave: pets.length ? pets.reduce((a, p) => a + petCleave(p.level, p.family), 0) / n : PET_CLEAVE_PER_SWING
+    cleave: pets.length ? pets.reduce((a, p) => a + petCleave(p.level, p.family), 0) / n : PET_CLEAVE_PER_SWING,
+    proc: pets.reduce((a, p) => a + petProcPerSwing(p.family), 0) / n || petProcPerSwing()
   }
   // Backstab: only the picked pets with Rogue in their classes (the water pet, the epic pet); its rate
   // shared over every picked pet like cleave, its fist the backstabbers' own (a weapon's Backstab counts

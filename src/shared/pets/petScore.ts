@@ -32,8 +32,17 @@
 // per main-hand round over the bare pet's, so an item that adds no damage scores 0 and the plan
 // never takes it in Damage mode.
 //
+// A weapon's PROC (Malkil's list, 2026-12-22: "Claw of the Spiritual Elder (with Conflag exalt) for
+// maximum dps"): `Placed.proc`, its direct damage, times `ctx.proc` a swing (petProcPick.ts picks it; only
+// the Best in slot sheet sets it). Haste brings more swings, so more procs; STR, ATK and DEX add none.
+//
 // Tank: AC, HP, STA, AGI and resists, added up (the guide: "favor STA/AGI" for a pet that tanks;
-// pets get HP from STA since the 2026-10-22 patch).
+// pets get HP from STA since the 2026-10-22 patch), plus `hold` per point of the main hand's weapon hit:
+// a tank keeps the mob by hitting it (Malkil's list: "Rod of Annihilation + Shield for maximum tanking").
+//
+// Balanced (the same list: "Dagas for an in-between from shield vs dps"): the tank points plus
+// `balancedDamage` a point of damage. There STR, ATK and DEX count on a fixed round (`balancedPctUnit`),
+// so every item outside the hands is worth the same whatever is in them.
 
 import type { EquipSlot } from '../planner/types'
 import type { GearRow, GearStatKey, GearStats } from '../planner/gear'
@@ -46,21 +55,27 @@ import { PET_BACKSTAB_TOP_X } from './petFacts'
  * THE PET WEIGHTS: the one place the Pets tab's scores come from.
  * - `oneHand` / `twoHand`: the guide's weapon type modifiers, damage per point of ratio.
  * - `damagePct`: percent more damage per point of the stat. Estimates (no pet measure exists),
- *   small on purpose so a weapon or haste always outweighs a stat item. Only stats that feed the
+ *   small on purpose so a weapon or haste always outweighs a stat item. Set 2026-12-24 from the only
+ *   pet parses known (Malkil's list): at the first guess (0.1, 0.15, 0.05) Ragebringer's 40 STR and 40
+ *   ATK beat the monk weapons on the epic pet, and at these every pair on the list leads. Only stats that feed the
  *   melee hit: no INT, WIS, mana or mana regen (the header says why).
  * - `tank`: points per point of the stat. AC counts most; STA gives HP, AGI avoidance.
+ * - `hold` / `balancedDamage`: chosen so the community's tank and in-between pairs lead (Malkil's list,
+ *   2026-12-22), not measured: no log says how a pet's damage holds a mob.
  */
 export const PET_WEIGHTS = {
   oneHand: 28,
   twoHand: 42.5,
-  damagePct: { STR: 0.1, ATTACK: 0.15, DEX: 0.05 } as Partial<Record<GearStatKey, number>>,
+  damagePct: { STR: 0.03, ATTACK: 0.03, DEX: 0.01 } as Partial<Record<GearStatKey, number>>,
   tank: {
     AC: 4, HP: 1, STA: 1.5, AGI: 1, HP_REGEN: 5,
     SV_FIRE: 0.5, SV_COLD: 0.5, SV_MAGIC: 0.5, SV_DISEASE: 0.5, SV_POISON: 0.5, SV_ALL: 2.5
-  } as Partial<Record<GearStatKey, number>>
+  } as Partial<Record<GearStatKey, number>>,
+  hold: 8,
+  balancedDamage: 0.25
 } as const
 
-export type PetMode = 'tank' | 'damage'
+export type PetMode = 'tank' | 'damage' | 'balanced'
 
 /** What the score needs to know about the pet (several pets: their averages, `petScoreContext`). */
 export interface PetScoreContext {
@@ -72,12 +87,16 @@ export interface PetScoreContext {
   cleave: number
   /** set only when a picked pet backstabs (Rogue in its pair): backstabs per main-hand swing over every picked pet, and the backstabbers' fist */
   backstab?: { perSwing: number; fist: number }
+  /** a weapon's procs that land per swing of its hand (petFacts `petProcPerSwing`); absent: procs are not scored */
+  proc?: number
 }
 
 /** One item placed in one pet slot. */
 export interface Placed {
   slot: EquipSlot
   row: GearRow
+  /** the direct damage of the proc it fires in this hand */
+  proc?: number
 }
 
 const sumWeighted = (stats: GearStats, w: Partial<Record<GearStatKey, number>>): number => {
@@ -141,9 +160,27 @@ export function bareRound(ctx: PetScoreContext): number {
   return ctx.baseHit * (1 + ctx.cleave)
 }
 
-/** Damage per main-hand round over the bare pet: the round's hits, raised by the set's STR, ATK and DEX percent and its highest haste. */
-export function damageOf(round: number, pct: number, haste: number, ctx: PetScoreContext): number {
-  return round * (1 + pct / 100) * (1 + haste / 100) - bareRound(ctx)
+/** A main-hand round's proc damage: the main hand's, and the off hand's times its swings when both hands swing. */
+export function roundProcs(set: readonly Placed[], ctx: PetScoreContext): number {
+  if (ctx.proc === undefined) return 0
+  const main = set.find((p) => p.slot === 'PRIMARY')
+  if (main === undefined || meleeRatio(main.row) === 0) return 0
+  const off = set.find((p) => p.slot === 'SECONDARY')
+  const offSwings = off !== undefined && !isTwoHand(main.row) && !isTwoHand(off.row) && meleeRatio(off.row) > 0 ? ctx.dw : 0
+  return ctx.proc * ((main.proc ?? 0) + offSwings * (off?.proc ?? 0))
+}
+
+/** What the hands do in one main-hand round before stats and haste: the hits, and the procs no stat raises. */
+export interface Round {
+  hits: number
+  procs: number
+}
+
+export const roundOf = (set: readonly Placed[], ctx: PetScoreContext): Round => ({ hits: roundHit(set, ctx), procs: roundProcs(set, ctx) })
+
+/** Damage per main-hand round over the bare pet: the round's hits raised by the set's STR, ATK and DEX percent, its procs, and its highest haste over both. */
+export function damageOf(round: Round, pct: number, haste: number, ctx: PetScoreContext): number {
+  return (round.hits * (1 + pct / 100) + round.procs) * (1 + haste / 100) - bareRound(ctx)
 }
 
 /** Damage per main-hand round the set adds over the bare pet. */
@@ -154,17 +191,42 @@ export function damageValue(set: readonly Placed[], ctx: PetScoreContext): numbe
     pct += damagePercent(p.row)
     haste = Math.max(haste, p.row.stats.HASTE ?? 0)
   }
-  return damageOf(roundHit(set, ctx), pct, haste, ctx)
+  return damageOf(roundOf(set, ctx), pct, haste, ctx)
 }
+
+/** The tank points a main-hand weapon's hit is worth for keeping the mob. None for a two-hander: it closes the shield's hand. */
+const holdPoints = (row: GearRow): number => (isTwoHand(row) ? 0 : PET_WEIGHTS.hold * meleeRatio(row) * PET_WEIGHTS.oneHand)
 
 export function tankValue(set: readonly Placed[]): number {
   let s = 0
-  for (const p of set) s += sumWeighted(p.row.stats, PET_WEIGHTS.tank)
+  for (const p of set) s += sumWeighted(p.row.stats, PET_WEIGHTS.tank) + (p.slot === 'PRIMARY' ? holdPoints(p.row) : 0)
   return s
 }
 
+/** Balanced points one percent of STR, ATK and DEX is worth: that share of a fixed round, four bare hits. */
+export const balancedPctUnit = (ctx: PetScoreContext): number => (PET_WEIGHTS.balancedDamage * 4 * ctx.baseHit) / 100
+
+/** Balanced points of a set with these hands' round, percent, haste and tank points. */
+export function balancedOf(round: Round, sum: { pct: number; haste: number; tank: number }, ctx: PetScoreContext): number {
+  return sum.tank + PET_WEIGHTS.balancedDamage * damageOf(round, 0, sum.haste, ctx) + balancedPctUnit(ctx) * sum.pct
+}
+
+function balancedValue(set: readonly Placed[], ctx: PetScoreContext): number {
+  const pct = set.reduce((s, p) => s + damagePercent(p.row), 0)
+  const haste = set.reduce((h, p) => Math.max(h, p.row.stats.HASTE ?? 0), 0)
+  return balancedOf(roundOf(set, ctx), { pct, haste, tank: tankValue(set) }, ctx)
+}
+
 export function setValue(set: readonly Placed[], mode: PetMode, ctx: PetScoreContext): number {
+  if (mode === 'balanced') return balancedValue(set, ctx)
   return mode === 'tank' ? tankValue(set) : damageValue(set, ctx)
+}
+
+/** What an item adds outside the hands before haste, the part of a set's score that is plain addition: percent in Damage, points in the others. */
+export function besideWorth(row: GearRow, mode: PetMode, ctx: PetScoreContext): number {
+  if (mode === 'damage') return damagePercent(row)
+  const tank = sumWeighted(row.stats, PET_WEIGHTS.tank)
+  return mode === 'tank' ? tank : tank + balancedPctUnit(ctx) * damagePercent(row)
 }
 
 /** One item alone in its first slot: the storage table's Tank and Damage columns. */
