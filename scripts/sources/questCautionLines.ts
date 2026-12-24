@@ -19,7 +19,7 @@
 import { stripMarkup } from './questPage'
 import { isChatLine } from './questSay'
 
-/** The longest warning kept; a longer one keeps its flagged sentence alone. */
+/** The longest warning kept in one piece; a longer run is cut between its sentences. */
 export const MAX_CAUTION = 300
 
 export interface PageRow {

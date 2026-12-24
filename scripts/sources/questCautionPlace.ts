@@ -1,11 +1,10 @@
 /**
  * Which step each warning of a quest page (questCautionLines.ts) belongs to, on the FINAL steps whoever read them: an
- * override's too (questPack.ts, before misspelt names are written as our record's, so the page's spelling meets the
- * page's text). PURE, no model. Decided by the page alone, by points (`pointsFor`):
+ * override's too (`withPageWarnings`, at the end). PURE, no model. Decided by the page alone, by points (`pointsFor`):
  *   - the NPC the warning names (whole name, or the one proper word no other NPC of the quest has: "Anrey", "Danl"), the
  *     NPC its pronoun means (the last one named before it in its line, else in its section), an NPC of its paragraph;
  *   - the item it names (whole name, or a head noun only one item of the quest has: "the harness"), else its paragraph's;
- *   - the step whose own words stand on the warning's line, or in its section (a step's home line: `homesOf`);
+ *   - the step whose own words stand on the warning's line, or in its section (`standsOf`);
  *   - an act that fits the step's kind (give / hand in / eat: a hand-in; say / hail: a talk).
  * A heading, or a warning naming nobody, is about the hand-in nearest to it in its own section. A tie goes to the nearest
  * line. A warning about the quest as a whole ("before starting the quest", "any of the quest turn-ins", "this quest cannot
