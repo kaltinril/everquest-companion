@@ -159,7 +159,7 @@ export function rowSentences(text: string): string[] {
 }
 
 /** A sentence that leans on the one before it: a pronoun, or what happens otherwise. */
-const LEANS_RE = /^\W*(?:he|she|it(?! is (?:be )?(?:advis|possible|recommend))|they|this|that|these|those|thus|otherwise|does not work|if (?:he|she|it|they|not|so|you do|that)|doing so|because)\b/i
+const LEANS_RE = /^\W*(?:he|she|it(?! is (?:be )?(?:advis|possible|recommend))|they|this|that|these|those|thus|otherwise|does not work|if (?:he|she|it|they|not|so|you do|that)|doing so|because|just be careful because)\b/i
 /** The sentence before says when or what: the condition of a short one (`If he doesn't respond your faction is too low. Do
  *  not give him the pot.`), or a short one naming who "them" is (`Some quest items are edible.`). */
 const sayWhen = (before: string, s: string): boolean => {
