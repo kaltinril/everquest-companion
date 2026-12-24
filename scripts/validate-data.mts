@@ -14,7 +14,7 @@ import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import type { QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { knownClass } from './sources/questNpcPack'
-import { triageWarn } from './sources/questWarnTriage'
+import { WARN_MAX } from './sources/questCautionPlace'
 import { NOTE_MAX } from './sources/questSpawnNotes'
 import type { QuestDetail, QuestItemInfo, QuestStep, QuestStepsFrom } from '../src/shared/quests/types'
 import type { SpellDbFile } from '../src/shared/types'
@@ -131,8 +131,12 @@ function detailProblems(d: QuestDetail): string[] {
   if (gates.some((g) => g.factionFrom === undefined && g.factionNpc !== undefined)) out.push("a gate's NPC with no factionFrom")
   out.push(...steps.flatMap((s) => stepFactProblems(s)))
   out.push(...wikiDeletedProblems(d.wikiDeleted))
+  out.push(...questWarnProblems(d.warns))
   return out
 }
+
+/** The page's warnings about the whole quest: at least one when there is a list, each one line of a held length. */
+const questWarnProblems = (warns: readonly string[] | undefined): string[] => (warns?.length === 0 ? ['an empty warns list'] : (warns ?? []).flatMap((w) => lineProblem('quest warning', w, WARN_MAX)))
 
 /** The wiki's {{Delete}} reason (questInfo.ts wikiDeletedReason): a non-empty one-line string of at most 160 characters. */
 function wikiDeletedProblems(del: unknown): string[] {
@@ -140,7 +144,7 @@ function wikiDeletedProblems(del: unknown): string[] {
   return typeof del === 'string' && del.trim() !== '' && del.length <= 160 && !del.includes('\n') ? [] : ['a wikiDeleted that is not a non-empty one-line string of at most 160 characters']
 }
 
-/** A step's faction changes and danger (plan D20, questStepFacts.ts): named, signed as their direction, one per faction; a short one-line warn that is a danger, a short one-line note. */
+/** A step's faction changes and danger (plan D20, questStepFacts.ts): named, signed as their direction, one per faction; a one-line warn, a short one-line note. */
 function stepFactProblems(s: QuestStep): string[] {
   return [...stepHitProblems(s), ...stepTextProblems(s)]
 }
@@ -163,11 +167,11 @@ const lineProblem = (what: string, text: string | undefined, max = 120): string[
 // A note holds at most two short facts (NOTE_MAX, questSpawnNotes.ts): an AI reading's own `note` and a tip the triage
 // moved out of its `warn` (questWarnTriage.ts `withTriagedWarn` joins them), or a spawn tip the page states.
 
-/** A warn is a danger of questWarnTriage.ts' closed list; warn and note are short single lines. */
+/** Warn and note are single lines of a held length. That a reading's warn is a danger of questWarnTriage.ts' closed list is
+ *  asserted where the pack is built, before the page's own warnings join it (tests/questPackData.test.mts). */
 function stepTextProblems(s: QuestStep): string[] {
   return [
-    ...lineProblem('warn', s.warn),
-    ...(s.warn !== undefined && triageWarn(s.warn).kind !== 'danger' ? ['a warn that states no danger shape (questWarnTriage.ts)'] : []),
+    ...lineProblem('warn', s.warn, WARN_MAX),
     ...lineProblem('note', s.note, NOTE_MAX)
   ]
 }

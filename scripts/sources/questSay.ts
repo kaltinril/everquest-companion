@@ -40,6 +40,8 @@ export const MAX_SAY_LINES = 60
 const DECOR_RE = /^[\s:;*#]+/
 const SAY_RE = /^you say\b[,:]?\s*(.*)$/i
 const SPEAKER_RE = /^(.{2,60}?)\s+(?:says?|shouts?|replies|responds|exclaims|whispers)\b,?\s*(?:to you,?\s*)?['"](.*)$/i
+/** The words before "say" that make a line an instruction, no one speaking: `Do NOT say "I am in search of ..." to him.` */
+const TOLD_RE = /\b(?:not|never|don't)$/i
 const KEYWORD_RE = /(?<!\[)\[([^[\]]{2,60})\](?!\])/g
 /** A walkthrough line that hands an item over: `Give Bondl the "[[Tiny Gem]]".`, `Turn in the pelt to ...`. */
 const GIVE_RE = /\b(?:give|gave|hand|hands|handed|turn(?:ed)? in|turn it in|return(?!\s+to\b))\b/i
@@ -104,6 +106,13 @@ function spokenOf(line: string): Spoken | undefined {
   if (!m || /^you$/i.test(m[1])) return undefined
   const text = m[2].replace(/['"]\s*$/, '').trim()
   return text ? { npc: m[1].trim(), text } : undefined
+}
+
+/** Whether a line is an NPC's chat line, for questCautionLines.ts, which reads the others: `Do NOT say "I am in search of
+ *  ..." to him.` has the shape of one and is an instruction. */
+export const isChatLine = (line: string): boolean => {
+  const said = spokenOf(line)
+  return said !== undefined && !TOLD_RE.test(said.npc)
 }
 
 /** The first sentence of a reply, and the second when the two stay short; cut at MAX_REPLY. */

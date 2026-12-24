@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url'
 import { isMain } from './sources/isMain'
 import { addItemPages } from './sources/questItemWhere'
 import type { ItemWhereFile } from './sources/questItemWhere'
+import { withPageWarnings } from './sources/questCautionPlace'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from './sources/questPack'
 import type { QuestPack } from './sources/questPack'
 import { questWikitext, readQuestPackInputs } from './sources/questPackInputs'
@@ -114,6 +115,8 @@ function main(): void {
   const pack = buildQuestPack(packInputs, where, readQuestReviews(ROOT))
   // the talks a quest can do without, read on every page (scripts/sources/quest-talks.json)
   pack.details = withStoryTalks(pack.details, readTalkVerdicts(ROOT), (id) => questWikitext(ROOT, id) ?? undefined)
+  // the page's own warnings on their steps, those about the whole quest in `warns` (scripts/sources/questCautionPlace.ts)
+  pack.details = withPageWarnings(pack.details, (id) => questWikitext(ROOT, id) ?? undefined)
   // the owner's observations (scripts/sources/quest-observations/): kept through wiki updates until the page says them
   const observed = packQuestObservations(pack.details, ROOT)
   // The files hold the slim form: no step id or order, no `usedBy` (the loader derives them).
