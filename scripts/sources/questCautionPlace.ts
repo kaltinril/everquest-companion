@@ -14,6 +14,7 @@
  * is left out; a shorter warn or a quiet note of its step that it says in full gives way to it.
  */
 import type { QuestDetail, QuestDetailIndex, QuestSayLine, QuestStep } from '../../src/shared/quests/types'
+import { questNpcQualifier } from '../../src/shared/quests/questNpcQualifier'
 import { QUEST_NPC_TITLES } from '../../src/shared/quests/questSpawn'
 import { joinNotes, questStepLineRole } from '../../src/shared/quests/questStepRole'
 import { MAX_CAUTION, pageCautions, pageRows, rowSentences, type PageCaution, type PageRow } from './questCautionLines'
@@ -163,6 +164,8 @@ interface Page {
   /** the rows each step stands on */
   stands: readonly (readonly number[])[]
   names: Names
+  /** the word that tells a step's NPC from another of its name ("mad" and "sane" Kaiaren) */
+  which: readonly (string | undefined)[]
 }
 
 interface Said {
@@ -267,8 +270,17 @@ function fits(text: string, s: QuestStep): number {
 /** A step that draws a box of its own: no story talk, no caution line. */
 const draws = (s: QuestStep): boolean => s.story !== true && (s.kind !== 'other' || questStepLineRole(s).role === 'action') && s.role !== 'story' && s.role !== 'advice'
 
+/** Is the warning about the other of two NPCs of one name: "Sane Kaiaren" on the hand-in to the mad one? What it is not to
+ *  be confused with is no sign. */
+const otherOne = (w: Said, i: number, p: Page): boolean => {
+  if (w.norm.includes(' confused with ')) return false
+  const says = (word: string | undefined): boolean => word !== undefined && w.norm.includes(` ${word} `)
+  return p.which[i] !== undefined && !says(p.which[i]) && p.steps.some((s, k) => s.npc === p.steps[i].npc && says(p.which[k]))
+}
+
 function pointsFor(w: Said, i: number, p: Page): number {
   const s = p.steps[i]
+  if (otherOne(w, i, p)) return 0
   const about = npcPoints(w, s, p) + itemPoints(w, s, p) + (w.named.size === 0 && sharesPhrase(w.c.text, s.text) ? 5 : 0)
   return about + placePoints(w, i, p) + fits(w.c.text, s) + (draws(s) ? 1 : -4) + (s.optional === true ? (about < 8 ? -2 : -1) : 0)
 }
@@ -398,7 +410,8 @@ const elsewhere = (steps: readonly QuestStep[], w: Said, at: number, x: string):
 function pageOf(steps: readonly QuestStep[], rows: readonly PageRow[]): Page {
   const norms = rows.map((r) => normText(r.text))
   const names = namesOf(steps)
-  return { rows, norms, steps, stands: standsOf(rows, norms, steps, names), names }
+  const which = steps.map((s) => questNpcQualifier({ quest: { steps: [...steps] } }, 'quest', s.id))
+  return { rows, norms, steps, stands: standsOf(rows, norms, steps, names), names, which }
 }
 
 /** The page's warnings on the steps they are about, the whole quest's in `warns`. */
@@ -407,7 +420,9 @@ export function withPageCautions(detail: QuestDetail, rows: readonly PageRow[], 
   const steps = [...p.steps]
   const quest: string[] = []
   const left: string[] = []
-  const inText = (at: number, x: string): boolean => (at >= 0 ? saysAlready(steps[at].text, x, 0.9) : steps.some((s) => saysAlready(s.text, x, 0.75)))
+  // a step of its own, or a caution line shown with the step after it
+  const isStep = (x: string): boolean => steps.some((s) => s.story !== true && normText(s.text).includes(normText(x)))
+  const inText = (at: number, x: string): boolean => isStep(x) || (at >= 0 ? saysAlready(steps[at].text, x, 0.9) : steps.some((s) => saysAlready(s.text, x, 0.75)))
   const said = (w: Said, at: number, x: string): boolean => [...sayWarns(detail.sayLines), ...quest].some((t) => saysAlready(t, x)) || elsewhere(steps, w, at, x) || inText(at, x)
   const put = (w: Said, at: number, whole: boolean): void => {
     const text = !whole && inNote(steps, w.c) ? undefined : unsaid(w.c, (x) => said(w, at, x))

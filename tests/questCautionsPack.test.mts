@@ -73,6 +73,15 @@ test('warnings about one NPC are on their step: Leatherfoot Raiders, Peacekeeper
   onStep("Marda's Secret Mission", /Kragia in Grobb also do not accept the note/, 'Marda', /Note/)
 })
 
+test("Hsagra's Wrath Quest: the free slot the lexicon needs is said on the step that gives it, on both its items' boxes", () => {
+  const on = warned("Hsagra's Wrath Quest").filter((n) => /^Be sure to have one main slot empty in your inventory/.test(n.warn ?? ''))
+  assert.deepEqual(on.map((n) => n.key).sort(), ["i:jualicn's token", 'i:lexicon of relinar'])
+})
+
+test('Monk Epic Quest: what not to hand the sane Kaiaren too early is on his hand-in, not on the mad one\'s', () => {
+  onStep('Monk Epic Quest', /^If you are doing\/receiving an MQ or you do not have your Demon Fangs in hand/, 'Kaiaren', /sane Kaiaren/)
+})
+
 test('no warning is written twice on one step, and none of the quest\'s is on a step', () => {
   for (const [page, d] of Object.entries(PACK.details)) {
     const warns = d.warns ?? []

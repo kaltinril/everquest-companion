@@ -12,7 +12,7 @@
  *   attacks     someone attacks or turns on the player at this point
  *   wrong one   a wrong item or NPC easily taken for the right one
  *   careful     "beware", "be careful", "watch out" with what of
- *   make sure   "make sure / be sure" about the hand-in itself, or with what goes wrong otherwise
+ *   make sure   "make sure / be sure" about the hand-in itself, a free slot, or with what goes wrong otherwise
  * Never one: an NPC's or the player's words (a chat line, a quotation), game text (an indented line, a receipt), a table,
  * a writer's tale (first person), "you do not need to", a question.
  */
@@ -67,7 +67,7 @@ const FACTION_ONLY = /\b(?:lose|losing|lost|loses|mess with)\b[^.]{0,60}\b(?:fac
 export const CAUTION_SHAPES: readonly Shape[] = [
   { name: 'marked', re: MARKER_RE },
   { name: 'marked', re: /\b(?:be warned that|word of warning)\b|^\W*(?:be warned|fair warning)\b/i },
-  { name: 'do not', re: /\b(?:DO|Do|MUST|must|SHOULD|You)\s+\*{0,2}NOT\b|\bDON'T\b|\bDon'T\b|\bNEVER\b/, not: /\bexample\b|\bbe confused\b/i },
+  { name: 'do not', re: /\b(?:DO|Do|do|MUST|must|SHOULD|You)\s+\*{0,2}NOT\b(?! improve)|\bDON'T\b|\bDon'T\b|\bNEVER\b/, not: /\bexample\b|\bbe confused\b/i },
   { name: 'do not', re: new RegExp(String.raw`(?:^\W*|[,;:(.!-]\s*|\b(?:so|and|but|then|just|please|you (?:must|should)|also|careful|sure)\s+)(?:do not|(?<!\bor just )don'?t|never|not to|must not|should not)\s+(?:\w+ly\s+|even\s+|ever\s+)?(?:${ACTS})\b`, 'i') },
   { name: 'lost', re: /\b(?:eats?|ate)\s+(?:your|my|the|it|them|any|all|these|those|an?|heads|onyx\w*)\b|\b(?:be|been|was|were|gets?|got)\s+eaten\b|\beating it\b/i, not: /\beaten by\b|\bharm touch\b|^(?!.*\b(?:if|with|will|would|may|might|at|also|doesn't|otherwise)\b).*\beats (?:it|the|an?)\b/i },
   { name: 'lost', re: /\byou(?:'ll| will| may| might| would| can)?\s+(?:also\s+)?lose\b(?=\s*(?:[.!,]|your|the|it|them|this|that|one|all))/i, not: /\bin return\b|\bcan never lose\b|\bif you lose\b|\bget (?:the |your |it )?(?:\w+ )?back\b|\bgain faction\b/i },
@@ -83,11 +83,11 @@ export const CAUTION_SHAPES: readonly Shape[] = [
   { name: 'wrong one', re: /\bnot (?:to )?be confused with\b|\bconfused with\b|\bwrong (?:items?|npc|mobs?|ones?|golem|version|person|catman|mug|name|character)\b|\bnot the right\b|\b(?:loot|giv(?:e|ing)|click|hand|are|you want)\b[^.]{0,30}\b(?:right|correct) (?:item|one|npc|mob)s?\b|\bwill not take the\b/i, not: /\bif you choose\b|\brefuses to allow\b|\bwould be the wrong\b/i },
   { name: 'wrong one', re: /\b(?:[Ll]oot|[Gg]iv(?:e|ing)|[Cc]lick|[Hh]and|you want|get)\b[^.]{0,30}\bNOT /, not: /\bwill reward you\b/ },
   { name: 'careful', re: /^\W*(?:just\s+)?(?:beware|careful|be (?:\w+ )?careful|watch out|remember(?=,| that| to))\b|\b(?:but|so|though|and|also|must|to)\W+(?:be (?:very )?careful|watch out)\b|\bbe careful (?:of|not|with)\b|\bbeware (?:of|the|if)\b/i, not: /\bhappy \w+ing\b/i },
-  { name: 'make sure', re: /\b(?:make|be) sure\b[^.]*\b(?:or|otherwise|before|at the same time|hand|turn|trade|loot the right|not to|you are (?:not )?in)\b|\bbefore\b[^.]*\b(?:make|be) sure\b/i }
+  { name: 'make sure', re: /\b(?:make|be) sure\b[^.]*\b(?:or|otherwise|before|at the same time|hand|turn|trade|loot the right|not to|you are (?:not )?in|slots?|inventory)\b|\bbefore\b[^.]*\b(?:make|be) sure\b/i }
 ]
 
 /** Words that make a sentence no warning whatever its shape: a thing not needed, a question, a tale. */
-const NOT_NEEDED_RE = /\b(?:do not|don'?t|does not|doesn't|not)\*?\s+(?:actually |really |even )?(?:need|have|want|mind|care|worry|expect|bother|hesitate|know|think|forget)\b/i
+const NOT_NEEDED_RE = /\b(?:do not|don'?t|does not|doesn't|not)\*?\s+(?:actually |really |even )?(?:need|have to|want|mind|care|worry|expect|bother|hesitate|know|think|forget)\b/i
 const TALE_RE = /\b(?:I|I'm|I'll|I've|I'd|we|we're|us|our|me|my)\b|\bRemember,? [A-Z]\w+ (?:\w+ )?said\b|\b(?:was called|need confirmation|up until this part)\b|\bConfirmed \d|\b[Tt]he following is\b|^\W*Your reward\b|\bappears to be quite formidable\b|\bglowers at you\b/
 const QUOTED_RE = /"[^"]*"|(?<![A-Za-z])'[^']*'(?![A-Za-z])/g
 
@@ -169,7 +169,7 @@ const sayWhen = (before: string, s: string): boolean => {
 /** A marker with nothing after it: `WARNING!`. */
 const BARE_MARK = /^\W*(?:warning|attention|caution|important|reminder|beware|watch out|note)\W*$/i
 
-const LABEL_RE = new RegExp(String.raw`^[^A-Za-z0-9"']*(?:(?:${MARK}|important|warning|attention|caution|reminder|(?:faction )?note|edit|info for \w+)(?:\s+note)?(?:\s+and change)?(?![\w'])(?:\s*[^\sA-Za-z0-9"'(,.][^A-Za-z0-9"'(]*|(?=\s+Get\b)))+`, 'i')
+const LABEL_RE = new RegExp(String.raw`^[^A-Za-z0-9"']*(?:(?:super |duper |very )*(?:${MARK}|important|warning|attention|caution|reminder|(?:faction )?note|edit|info for \w+)(?:\s+note)?(?:\s+and change)?(?![\w'])(?:\s*[^\sA-Za-z0-9"'(,.][^A-Za-z0-9"'(]*|(?=\s+Get\b)))+`, 'i')
 
 /** A bracket the cut left half: its closer ends the words, its opener falls. */
 function unclosed(t: string): string {

@@ -38,6 +38,7 @@ test('each kind of warning is known by its own words', () => {
     ['WARNING: the cave floods at night.', 'marked'],
     ['Do NOT say the word to Mira.', 'do not'],
     ['Do not hand in the pelt yet.', 'do not'],
+    ['NOTE: do NOT have the hide on you when you turn in the pelt.', 'do not'],
     ['If you are not amiable she will eat your pelt.', 'lost'],
     ['Marda does not accept the note.', 'lost'],
     ['You will have to start the entire quest over.', 'lost'],
@@ -54,6 +55,7 @@ test('each kind of warning is known by its own words', () => {
 test('a line that only sounds like one is none: not needed, a tale, a question, faction, a mob that is no threat', () => {
   const none = [
     'You do not need to give her the pelt.',
+    "You don't have to give her the pelt.",
     'I handed it in and he ate my pelt.',
     'Will he attack you?',
     'You will lose faction with the Guards of Qeynos.',
@@ -111,6 +113,15 @@ test('a pronoun is the NPC named last before it', () => {
   assert.deepEqual(placed(['Give the Bear Pelt to Mira Tanner. If you are below indifferent she will eat your pelt.']), [[1, 'If you are below indifferent she will eat your pelt.']])
 })
 
+test('two NPCs of one name are told apart by the word the page puts before it', () => {
+  const two = [
+    { id: 'a', order: 0, kind: 'give', npc: 'Kell', text: 'Give the Old Book to mad Kell at the ruins', gives: [{ item: 'Old Book', count: 1 }] },
+    { id: 'b', order: 1, kind: 'give', npc: 'Kell', text: 'Hand the Old Book to sane Kell at the hut', gives: [{ item: 'Old Book', count: 1 }] }
+  ] as QuestStep[]
+  const text = 'Do NOT turn in the Old Book to Sane Kell before you have the fangs.'
+  assert.deepEqual(placed([text, 'Give the Old Book to mad Kell at the ruins', 'Hand the Old Book to sane Kell at the hut'], { steps: two }), [[1, text]])
+})
+
 test('a heading that names no one is about the hand-in under it', () => {
   const lines = ['=== The pelt ===', 'Give the Bear Pelt to Mira Tanner', '=== DO NOT TURN IN WHILE HIDDEN! ===', 'Give the Cured Hide to Sir Joss']
   assert.deepEqual(placed(lines), [[2, 'DO NOT TURN IN WHILE HIDDEN!']])
@@ -138,6 +149,9 @@ test('nothing is said twice: a step, its warn, or a say line that says it alread
   own[2] = { ...own[2], warn: 'Do not hand in the Cured Hide while hidden' }
   assert.deepEqual(placed([text], { steps: own }), [[2, 'Do not hand in the Cured Hide while hidden']])
   assert.deepEqual(placed([text], { sayLines: [{ npc: 'Sir Joss', say: 'Hail', warn: [text] }] }), [])
+  // a caution line of the reading's own, which the app shows with the step after it
+  const line = { id: 'c', order: 3, kind: 'other', text: 'Make sure you hand in the pelt before nightfall.' } as QuestStep
+  assert.deepEqual(placed(['Make sure you hand in the pelt before nightfall.'], { steps: [...steps(), line] }), [])
   // twice on the page
   assert.deepEqual(placed([text, text]), [[2, text]])
 })
