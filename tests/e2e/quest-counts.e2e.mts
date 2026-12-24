@@ -1,7 +1,8 @@
 /**
  * Headless Electron test of how many of an item the Quests tab asks for (2026-12-16: never too few, the player sells the
- * rest): Totemic Armor's eight Dufrenite with one held, the one piece that can be handed in now, and every step of the
- * longest pages on screen. WIRING ONLY; the rules are tests/questsShortCounts.test.mts.
+ * rest): Totemic Armor's eight Dufrenite with one held, a box beside each step that uses some and one box of eight under
+ * "One step per source", the one piece that can be handed in now, and every step of the longest pages on screen. WIRING
+ * ONLY; the rules are tests/questsShortCounts.test.mts and tests/questsBoxesTalks.test.mts.
  *
  * Run: `npm run test:e2e -- quest-counts`. Set `EQ_E2E_SHOTS=<folder>` for pictures.
  */
@@ -15,6 +16,8 @@ import { capture, resize, type App } from './questEarlierShots.mjs'
 import { nodeSel, openQuest } from './questsSteps.mjs'
 
 const TOTEMIC = 'Totemic Armor Quests'
+const CHIP = '[data-testid="quest-combine-yields"]'
+const GEM = 'i:dufrenite'
 
 const text = (page: Page, sel: string): Promise<string> => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', sel)
 const attr = (page: Page, sel: string, name: string): Promise<string> => page.evaluate(([s, n]) => document.querySelector(s)?.getAttribute(n) ?? '', [sel, name] as const)
@@ -35,10 +38,26 @@ async function open(page: Page, name: string): Promise<boolean> {
   return page.waitForSelector('[data-testid="quest-node"]', { timeout: 15_000 }).then(() => true, () => false)
 }
 
+/** Every Dufrenite box drawn: its key, its state and its words. */
+const gems = (page: Page): Promise<{ key: string; state: string; words: string }[]> =>
+  page.evaluate((k) => [...document.querySelectorAll(`[data-testid="quest-node"][data-key^="${k}"]`)].map((e) => ({ key: e.getAttribute('data-key') ?? '', state: e.getAttribute('data-state') ?? '', words: e.textContent ?? '' })).filter((b) => b.key === k || b.key.startsWith(`${k}~for~`)), GEM)
+
+/** The one Dufrenite held is the ready boots' own; joined, it is one of the eight the set takes. */
+async function stepGems(page: Page): Promise<void> {
+  const five = await settle(() => gems(page), (g) => g.length === 5 && g.some((b) => b.state === 'held'), { timeoutMs: 15_000 })
+  const held = five.filter((b) => b.state === 'held').map((b) => b.key)
+  check('Dufrenite: a box beside each of the five steps that use some, the one held beside the boots', five.length === 5 && held.join() === `${GEM}~for~r:${TOTEMIC}#totemic boots`, JSON.stringify(five))
+  check('...and three of the others still want two each', five.filter((b) => b.state === 'todo' && b.words.includes('0 / 2')).length === 3, JSON.stringify(five))
+  await page.click(CHIP)
+  const gem = await settle(() => text(page, nodeSel(GEM)), (t) => t.includes('1 / 8'), { timeoutMs: 15_000 })
+  check('Dufrenite under "One step per source": one held of the eight the set takes', gem.includes('1 / 8') && (await gems(page)).length === 1, gem)
+  await page.click(CHIP)
+  await settle(() => gems(page), (g) => g.length === 5, { timeoutMs: 15_000 })
+}
+
 async function stepTotemic(app: App, page: Page): Promise<void> {
   if (!(await open(page, TOTEMIC))) return
-  const gem = await settle(() => text(page, nodeSel('i:dufrenite')), (t) => t.includes('1 / 8'), { timeoutMs: 15_000 })
-  check('Dufrenite: one held of the eight the set takes', gem.includes('1 / 8'), gem)
+  await stepGems(page)
   const boots = nodeSel(`r:${TOTEMIC}#totemic boots`)
   check('the boots, which take one, can be handed in now', (await attr(page, boots, 'data-state')) === 'ready', `${await attr(page, boots, 'data-state')}: ${await text(page, boots)}`)
   const bracer = nodeSel(`r:${TOTEMIC}#totemic bracers`)
