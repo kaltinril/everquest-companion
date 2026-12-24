@@ -2,7 +2,7 @@
 // copyNoEmDash.test.mts — no em dashes in user-facing copy (JOS-106).
 // ============================================================================
 //
-// THE RULE (owner, 2026-08-08, recorded in AGENTS.md's UI conventions): user-facing copy uses a
+// THE RULE (owner, 2026-08-08, docs/community/agent/STYLE_GUIDE.md, "Words"): user-facing copy uses a
 // NORMAL dash with spaces (` - `), never U+2014 (—) or U+2013 (–). JOS-106 swept the backlog;
 // this suite is what stops it growing back one string at a time.
 //
@@ -134,7 +134,7 @@ test('user-facing copy uses normal dashes, never an em dash or an en dash', () =
   assert.deepEqual(
     offences,
     [],
-    `user-facing copy must use ' - ', never U+2014/U+2013 (AGENTS.md, UI conventions):\n${offences.join('\n')}`
+    `user-facing copy must use ' - ', never U+2014/U+2013 (STYLE_GUIDE.md, Words):\n${offences.join('\n')}`
   )
 })
 

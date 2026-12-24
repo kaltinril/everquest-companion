@@ -1,0 +1,108 @@
+# Where the app breaks the style guide (2026-12-24)
+
+Status: a list, nothing fixed. Read on `main_community` at `e208dbedb` with a script over the TypeScript source, plus a look
+at the lines named. Not checked in the running app. The rules: [../agent/STYLE_GUIDE.md](../agent/STYLE_GUIDE.md).
+
+- Restyling an old screen needs the owner's word (RULES.md rule 23). Take a whole item in one pass, not drop by drop.
+- Remove an item here when it is fixed. Add what you find.
+- Paths are under `src/renderer/src/features/` unless they start with `components/`, `lib/`, `overlay/`, `shared/` or `tests/`.
+- Size: S is a few places, M is one small change over many files, L touches most screens.
+
+## Controls
+
+1. **L. Joined toggles drawn by hand instead of `ViewToggle`:** 41 in 32 files (44 with the time strip, which is right as it
+   is). Same MUI control, but text case, size and padding drift. aa/AaSummary:95, aa/AaView:161, achievements/AchievementList:67,
+   bosses/BossView:202, 218, 265, chat/ChatPeople:206, 221, chat/ChatSourcePicker:33, chat/ChatView:113,
+   collections/CollectionsView:100, factions/FactionRaisePanel:76, gaps/GapEraPick:30, gaps/GapsView:160, gear/BisAims:21,
+   gear/TierBoard:219, leveling/guide/GuideControls:42, 121, 137, leveling/guide/GuideJourneyControls:39,
+   leveling/guide/LevelingGuide:247, loot/LootChrome:191, maps/MapLootHere:206, maps/MapToolbar:366, maps/MapZoneHistory:204,
+   218, maps/world/WorldControls:70, 103, maps/zonePlace:109, overview/OverviewEditBar:110, planner/EffectFilterBar:261,
+   preferences/CombatSection:109, 146, preferences/MeterScopeSetting:36, quests/QuestGrabButton:94, quests/QuestStepsParts:114,
+   126, slayer/ZoneList:235, timers/TimersView:348, tradeskills/RoutePanel:80, components/ChipTermSearch:65.
+2. **S. Combat's pill track used outside Combat:** gear/VoidMotePanel:250.
+3. **M. Search boxes drawn by hand instead of `SearchField`,** nearly all with no X to empty them (aa/AaView:187 and
+   maps/world/WorldFilters:177 draw their own X): achievements/AchievementList:37, alerts/SoundPacksDialog:390,
+   alerts/SuggestAlertsDialog:109, bosses/BossView:279, buffs/BuffStats:351, character/CarryAll:136,
+   collections/CollectionsParts:79, combat/FightPicker:172, factions/FactionControls:393, gaps/GapsView:292,
+   gear/GearFilterBar:173, macros/ButtonSearch:78, maps/MapMobPane:430, maps/MapZoneAdviceBar:66, maps/MapZoneHistory:233,
+   mobs/MobsView:535, planner/EffectFilterBar:279, posky/QuestFilterBar:247, preferences/PreferencesView:432,
+   spells/SpellbookToolbar:146, timers/TimersView:260, wishlist/WishAdd:173, wishlist/WishlistView:250. Some say it with a
+   `label`, some with a `placeholder`.
+4. **S. Chips not looked at yet** (listed as follow-ups in `tests/filterChip.test.mts`): aa/AaCards, aa/AaSpecial,
+   buffs/BuffsView.
+5. **S. The step that deletes or resets has two colours:** `warning` in alerts/AlertsView:139, alerts/MySoundsDialog:156 and
+   components/OverlayResetDialog:69; `error` in quests/QuestStartOver:40, timers/ClearAllClocks:53 and
+   components/WikiSignInLine:63. Question 1 below.
+
+## Page pieces
+
+6. **M. Page titles not on `AreaTitle`:** aa/AaView:106, buffs/BuffsView:265, skills/SkillsView:173, timers/TimersView:532,
+   tradeskills/TradeskillsView:222, preferences/PreferencesView:492. The quest pages use a bigger one (`h5`):
+   quests/QuestPage:86, quests/QuestPlanPage:69, 118, 130.
+7. **M. Small tags with a height and font of their own instead of `TagChip`:** achievements/AchievementLines:31,
+   alerts/SoundPackRow:256, bazaar/BazaarItemRow:93, buffs/ActiveBuffRow:120, buffs/BuffStats:108, buffs/BuffsView:107,
+   buffs/OverlayDiagnostics:123, character/GearStats:77, gaps/SpellVendorUpdates:40, 47, leveling/BestSpellsCatalogue:147.
+   About 122 lines in the main window set text at 8 to 10.5 px. Question 2 below.
+8. **M. Tables not on the column fit:** the Leveling zone stats, the Pet Den facts and exaltations, the Buff timing stats.
+
+## Hovers and links
+
+9. **M. MUI's own `Tooltip` imported, so no hand cursor:** 20 files. components/EraWarning, ExportsMenu, HeldExportNotice,
+   PerfEngineSection, PerfRenderSection; achievements/AchievementRow; factions/RaceUnlocksPanel; gaps/ForcedQuests,
+   SuggestedQuests; gear/BisExcluded, BisParts, BisStartFrom; leveling/guide/GuideControls; overview/CrawlStrip, FriendsOnline;
+   preferences/CursorRingSetting, VoiceSetting; slayer/ZoneList; unlocks/UnlockChips, UnlockRow. The fix is one import line each.
+10. **M. Long hovers:** of 464 written straight into the page, 88 are over 15 words and 23 over 25 (hovers built in code were
+    not counted). The longest: spells/SpellbookToolbar:195 (85 words), leveling/guide/GuideZoneBar:96 (52),
+    spells/SuggestedSpellSet:260 (47), leveling/SpellRankSlider:56 (46), spells/SpellUpgradePanel:228 (40),
+    spells/SuggestedSpellSet:106 (37), factions/FactionControls:154, leveling/RangeStatsPanel:344 and posky/QuestFilterBar:343
+    (36 each).
+11. **S. Four `ZoneLink` components:** factions/FactionWorkPanel:119 (mouse only, no keyboard), maps/TravelRoutes:55,
+    timers/timerLinks:23, tradeskills/tradeskillLinks:173. One in `lib/` would do.
+
+## Keyboard and names
+
+12. **S. Icon buttons with no name:** combat/MeterRows:140 (back), loot/ItemDetailDialog:413 (close), planner/EffectRows:423
+    (open and close). Two get theirs only from a `title` on the box around them: posky/TurnInControls:154, 165.
+13. **L. Boxes and rows the mouse can press and the keyboard cannot:** 51 places with `onClick` on a plain element (no role, no
+    tab stop). Many are whole rows: bazaar/BazaarItemRow:86, bosses/BossListRow:330, factions/FactionRow:330,
+    gaps/GapsTable:131, 362, inventory/CarryTable:145, loot/lootRows:181, 306, 353, tradeskills/HistoryPanel:122,
+    tradeskills/RecipeTable:207. Some also hold a real button that does the same; not checked one by one.
+
+## Words, numbers, colour
+
+14. **S. Three dots instead of …** in words on screen: bosses/BossIcons:86, loot/EngineLootLedger:163,
+    macros/BuiltIns:133, macros/ButtonPanel:254, 264, macros/ButtonSelection:329 to 332, macros/LayoutsMenu:360 to 365,
+    macros/MacroEditor:82, macros/TagGroups:67, maps/TravelRoutes:370, overview/BazaarSearchCard:96, spells/SavedSpellSets:140.
+15. **S. Title case:** spells/SpellLinesView:243, 244 ("Saved Set Workbench", "Spell Lines").
+16. **S. Dates written by hand, not with `lib/formatDate`:** factions/FactionLogSeen:15 (always US English),
+    factions/FactionRow:133, gaps/GiftCopyDialog:42, gaps/MobCopyDialog:62, overview/FriendsOnline:57,
+    preferences/dropObsView:119, 125, preferences/ExpansionsSetting:58, slayer/ZoneList:79, spells/LoadoutParty:131.
+17. **S. "/s" on screen:** components/PerfRenderSection:75, `shared/travelRoute.ts`:259 (a run speed, not a damage rate).
+18. **M. Theme colours written as hex codes:** gold `#d9b25f` 47 times, blue `#6fb3d2` 24, green `#5fbf72` 19. Part of them are
+    in overlays, which cannot reach the theme and would need shared constants.
+
+## Notes in code and tests
+
+19. **S. A deleted guard still named:** `tests/tooltipCursor.test.mts` is gone, but six source files (alerts/BannerBlock,
+    loot/LootChrome, loot/LootView, posky/CleanupList, posky/SkyItemCard, lib/KnownItemTooltip) and four tests
+    (`tests/overlayTooltipPolicy.test.mts`, `tests/e2e/loot-sort`, `sky-cleanup`, `sky-dropdowns`) still name it. So nothing
+    guards the hand cursor, and "no tooltip component on the Loot and Plane of Sky toolbars" is held only by the last three.
+20. **S. Comments that name AGENTS.md "UI conventions"** for a rule that moved to the guide. AGENTS.md keeps an index of the
+    names, so they still lead there. Change them when the file is touched.
+
+## Rules most worth a guard test
+
+1. No import of MUI's `Tooltip` outside `lib/Tooltip.tsx` (item 9).
+2. No `ToggleButtonGroup` outside `ViewToggle`, the Combat track and the time strip, with the list above as an allowlist that
+   only shrinks (item 1).
+3. Every icon-only button has a name (item 12).
+4. A hover written in the page has at most 15 words, with an allowlist that only shrinks (item 10).
+5. No `@mui` import under `overlay/`. It holds today, and only comments say so.
+
+## Questions for the owner
+
+1. The colour of a button that deletes or resets: red (`error`) or amber (`warning`)? Recommended: red when it cannot be undone.
+2. The smallest text in the main window. The code goes down to 8 px. Recommended: 11 px, the size of `TagChip`, for new text.
+3. Item 1, the 41 old toggles: one pass, noted in What's new, or each one when its screen is worked on? Recommended: one pass. It
+   changes text case and size on some 30 screens, so it needs a yes.
+4. Item 10, the 23 longest hovers: cut them to one sentence in one pass? Recommended: yes.

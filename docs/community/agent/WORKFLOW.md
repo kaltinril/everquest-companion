@@ -720,20 +720,13 @@ through a version that requires a reread"). A version change alone no longer re-
 
 - **Reuse, one look** (owner, 2026-12-05, standing: "we need to always be thinking in reusable
   classes, methods, and modules so that we can have the same look and feel throughout our app").
-  Before drawing a card, chip, popup or row, find the app's existing one and use it; extend it with
-  an option rather than copy it. Spell on hover = `SpellTooltip` (`lib/SpellCard.tsx`). A game
-  command in text (`/who`, `/pet inventory check`) = `GameCommand` (`lib/GameCommand.tsx`, owner
-  2026-12-05: "somehow different so they can easily see it's a command", "in all the text"): sizes
-  `inline` / `loud` / `quiet`, a click copies; `CommandText` chips the listed commands inside a
-  string a registry or helper owns. Not used in a hover's text, in a mention of a source ("from your
-  last /outputfile inventory"), or on an overlay (no tooltips there, JOS-358): those stay words.
-  An age that should read in weeks: `formatAge(ts, now, style, { weeks: true })`.
-  A sentence that explains a toolbar control = `InfoTip` (`lib/InfoTip.tsx`: a small (i) with the words on hover,
-  `aria-label` the same words) or the control's own hover, not a caption.
-  A tab bar = `SectionTabs` (`components/SectionTabs.tsx`), a page title = `AreaTitle`; a toolbar is MUI `small`, an
-  action an outlined button, a lone on/off filter a `Switch`, a row of flags or presets chips (BRANCH_NOTES, "One look").
-  A rule that takes rows off a list = a visible control with its value + "N hidden: <reason> · Show"
-  (`HiddenByFiltersNote`) + Clear filters resets it (owner 2026-12-15; AGENTS.md "UI conventions", "NOTHING IS HIDDEN").
+  Before drawing a card, chip, popup, control or row, find the app's existing one and use it; extend it
+  with an option rather than copy it. Which one for which job, and every other look and wording rule:
+  [STYLE_GUIDE.md](STYLE_GUIDE.md) (owner, 2026-12-24: "we probably need to develop a style guide that
+  the agents always follow"), read before changing anything a player sees. These rulings used to stand
+  in this section and are there in full, under their names: "Words never break mid-word", "Tables fit
+  their content, up to a max", "Screen text is short", "Every table sorts, on every column", "A player is
+  never left guessing what is wrong".
   The same goes for logic, not only looks (owner, 2026-12-22: "we should be doing that with all code
   right? Resuse common classes and logic?"; RULES.md rule 21): game rules live once, and a feature
   calls them. Exaltation and socket rules live in `shared/planner/rules.ts` (`slotFits`,
@@ -741,41 +734,6 @@ through a version that requires a reread"). A version change alone no longer re-
   and sockets"). Why: on 2026-12-22 a helper gave amplification donors their own class narrowing
   beside `socketedClasses` and never applied `slotFits`. How it is enforced: Keeping the chat free,
   "Every helper brief".
-
-- **Words never break mid-word** (owner, 2026-12-12, after Best in slot's Next best names broke letter by letter in a
-  narrow card: "we need to make sure this type of thing NEVER happens again!"). Names and words wrap at spaces. A text
-  column in a flex row does not take `minWidth: 0` together with `overflowWrap: 'anywhere'` / `wordBreak: 'break-all'`
-  / `wordBreak: 'break-word'`: that pair lets the column shrink to a few letters. Give the text room instead (small
-  notes on a line of their own under the name, buttons fixed on the right). Break-anywhere is for one long unbreakable
-  run only: a path, a log line, a URL, a code. Two guards: `tests/noMidWordBreaks.test.mts` fails on a new use in
-  `src/renderer` (the justified ones are listed with a reason), and `tests/e2e/layoutGuards.mts`
-  `expectNoBrokenWords(page, root, label)` asks the drawn page whether any word sits on two lines (monospace and
-  long path-like words skipped; a date or number pair like `2026-11-28` / `p25-p75` and a capitals label like
-  `TURN-INS` count as one word, hyphens and all; no word cap). A drawn date takes `unbrokenDays` (shared/localDay.ts),
-  a short hyphenated label `whiteSpace: 'nowrap'`. A spec that opens a screen calls it once; a screen with cards or columns that can
-  get narrow is also checked at its narrowest width (bis-sheet.e2e.mts forces the 220 px card).
-
-- **Tables fit their content, up to a max** (owner, 2026-12-12, after a review found columns squeezed until "ADD"
-  read "ADI" and headers went to three lines: "just allow things to increase to maximums if they need to (set some
-  max)"; "you can measure lengths of strings right?"). Every table or grid list sizes its columns through the ONE
-  helper, `src/renderer/src/lib/columnFit.ts` (pure) + `useColumnFit.ts` (memoised on the rows, measured with
-  `lib/textWidth.ts` in the theme font) + `FitColGroup.tsx` (`<colgroup>` and `fitTableSx`: fixed layout, the
-  columns' sum as `minWidth`). A column is as wide as its header and its widest cell over EVERY row (not the drawn
-  window), up to its kind's max (`FIT_MAX_PX`: name 280, place 200, text 260, number 120, chip 220, control 200), never
-  under its header's longest word; cells 8 px a side and headers 4 (`fitTableSx`, 2026-12-17: "as SMALL and SHORT as
-  possible, without sacrificing UI/UX and information"), and a word column whose cells say themselves on hover may fit
-  its typical text (`cover`) instead of its longest; one flex column (the name) takes the rest. A wider table scrolls sideways in its
-  own `overflow: auto` box, never the page. A user's dragged width wins (owner, 2026-12-17: "allow useres to adjust
-  column widths if they want to"): every fitted table wraps its `<Table>` in `useColumnResize.tsx`'s
-  `ColumnResizeScope` with `useColumnWidths(TABLE_WIDTH_KEYS.<table>)` handed to `useColumnFit`, and each header cell
-  draws `<ColumnGrip col>` (`SortHeadCell` does it itself); the rule is `lib/columnResize.ts` (header floor to
-  `USER_MAX_PX` 900, the flex column's edge moves its neighbour) and the grip is `lib/ColumnResizeGrip.tsx`, the Gear
-  table's too (Gear keeps its own pixel mode: `gearHeaders.statedColumnPx`). Nothing stored is the fit, exactly. A grid list takes `fitGridTemplate`. Text past a max ellipsises with a `title`
-  (or a hover card, marked `data-hover-card`). Guard: `tests/e2e/clipGuards.mts` `expectNoCutText(page, root,
-  label)` (clipped text with no title, or a cell squeezed to a word a line); `table-fit.e2e.mts` runs it on every
-  fitted table at 1280 and 1000 px. A new table uses the helper; no percentage widths. A screen's page-level check is
-  `tests/e2e/pageGuards.mts` `expectNoSidewaysScroll(page, roots, label)` (the document, `app-content` and each root;
-  it names what sticks out); a card grid (`lib/AlignedGrid.tsx`) is checked with `expectAlignedCards`, its names with `expectNamesOnOneLine`.
 
 - **Real bugs get fixed, not listed** (owner, 2026-11-21: "if there are real bugs found fix them, why
   do you need to list them?"). Settle each audit item yourself. Bring back only what changes a number's
@@ -832,25 +790,6 @@ through a version that requires a reread"). A version change alone no longer re-
   action=...`, never curl or WebFetch: it is
   counted in `docs/community/wiki-usage/ledger.jsonl` and names the fork (owner, 2026-10-23: "he
   doesn't care for what reason we hit the EQLWiki, so i want to track it all"). Commit its line.
-- **Screen text is short** (owner, 2026-10-21: "Do we really need them to checkout a book from the
-  library to understand the drop down? ... a single 7-15 word sentence"; "we just hit them with so
-  much text to read"). A tooltip is one sentence of 7-15 words; a caption or status line says the one
-  thing the player acts on, in a few words, with detail behind a tooltip or an info icon. A tooltip
-  never covers the control it explains (a picker's tooltip hides while its menu is open).
-- **Every table sorts, on every column** (owner, 2026-12-03, standing: "all tabular grids need columns
-  to be sortable always"). Any grid of records under column headers (an MUI `<Table>`, a CSS grid with
-  a header row, a windowed list) gets a sortable header on each column. Use the shared machinery:
-  `useColumnSort(TABLE_SORT_KEYS.<new key>, SPEC)` (`lib/useTableSort.ts`; the sort is remembered per
-  table, keys added never renamed), `SortHeadCell` or `SortLabel` (`lib/SortHeadCell.tsx`), and
-  `sortByColumn` (`shared/tableSort.ts`): sort by the value the column shows; numbers by size, dates
-  by time, text case-blind in natural order, unknown ('?', '-', blank) last in both directions; a new
-  column opens names A to Z and numbers biggest first unless the table says otherwise; ties by the
-  row's name A to Z. A table whose rows arrive in an order of their own starts there and the third
-  click returns to it. Sort the whole data before a page cut or a window, never the visible rows.
-  Not sorted, on purpose: a headerless confirmation list, a tree (recipe materials: the order is the
-  nesting), a sequence (route steps), the respawn overlay grid (its header click hides a column; its
-  own sort setting orders the rows). `tests/tableSortPolicy.test.mts` turns red on a `<Table>`
-  without sort headers; an exemption there needs its reason.
 - **Wiki edits: what the player meets, never cleanup for its own sake** (owner, 2026-10-21: "we are
   not wiki admins, lets focus on things we notice while playing, and not as much on 100% cleanup,
   but we should always leave a wiki page better than we found it, as long as we aren't editing it
@@ -862,10 +801,6 @@ through a version that requires a reread"). A version change alone no longer re-
   about it, report those to me instead of attempting to fix them"). When a report's cause is a
   wrong or missing wiki page, give the owner the page, the field, what it says and what it should
   say. No code change and no data override for it, unless the owner asks for one on that issue.
-- **A player is never left guessing what is wrong** (owner, 2026-11-19, on fork #9: "The main point
-  is we don't want to have our users confused what is wrong."). A screen that is stuck, empty or
-  stale says why in plain words and, where the app can know it, what to try. A silent wait and a
-  wrong reason are both defects. Recovering by itself is welcome, and comes second to saying so.
 - **Where the log and the wiki disagree, the app trusts the log** (owner, 2026-11-25: "we should
   trust log data over wiki data since the wiki depends on manual free contributions from community,
   and daybreak who makes eql is constantly updating/changing/enhancing EQL"). A rank, name, value or
@@ -1001,6 +936,10 @@ Keeping the chat free:
     coordinator reads that list when reviewing the report. No merge-time duplicate check is added
     (Gate, "No checks added at merge time"); a whole-code duplicate look belongs to a periodic
     hunt (Bug hunts that worked; `audits/2026-11-27-bug-hunt-and-duplicates.md`).
+  - Look: "Before changing anything a player sees (a tab, a list, a control, a hover, a word, an
+    overlay), read `docs/community/agent/STYLE_GUIDE.md` and run its checklist." The report says
+    which guide components were used, and the branch updates the guide when it adds or changes a
+    shared control.
   - Add onto existing screens; never move, rename, remove or restyle what players use without the
     owner's word (RULES.md rule 23).
   - Gate: focused test files only, one typecheck and one lint at the end, no `git stash` (Gate,

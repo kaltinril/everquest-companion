@@ -407,7 +407,7 @@ test('witnessed kills and AA are context, and vanish when there are none', () =>
   assert.equal(aaText(stats({ aaGained: 0, aaGainEvents: 0 })), null)
   assert.equal(aaText(stats({ aaGained: 7, aaGainEvents: 5 })), '+7 AA')
   // The caption names the source in one phrase; the respec reservation lives in the doc
-  // comment, not on screen (AGENTS.md tooltip and caveat diet).
+  // comment, not on screen (STYLE_GUIDE.md, tooltip and caveat diet).
   assert.match(AA_RESPEC_CAPTION, /gain lines/)
   assert.ok(AA_RESPEC_CAPTION.split(/\s+/).length <= 6, AA_RESPEC_CAPTION)
 })
@@ -430,7 +430,7 @@ test('offline is SAID only where the log said it, and stays out of the idle word
 
 test('the offline caption and tooltip name the state, not the method', () => {
   assert.equal(OFFLINE_CAPTION, 'logged out')
-  // The tooltip diet (AGENTS.md UI conventions): one clause, no account of where the number
+  // The tooltip diet (STYLE_GUIDE.md): one clause, no account of where the number
   // came from or how it might be wrong. The evidence rule itself lives in the doc comments.
   assert.match(OFFLINE_TITLE, /logged out/)
   assert.ok(OFFLINE_TITLE.split(/\s+/).length <= 10, OFFLINE_TITLE)

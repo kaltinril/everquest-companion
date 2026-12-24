@@ -16,7 +16,7 @@
 // suite's job; a row that says nothing, or says it about the wrong side of the level, is this
 // step's.
 //
-// AND THE CAVEAT IS COUNTED. AGENTS.md's tooltip and caveat diet is the reason `directional` is
+// AND THE CAVEAT IS COUNTED. STYLE_GUIDE.md's tooltip and caveat diet is the reason `directional` is
 // one word in the panel header instead of a footnote per row, and the failure it guards against
 // is exactly the kind that creeps back: this asserts the word appears EXACTLY ONCE on the panel.
 

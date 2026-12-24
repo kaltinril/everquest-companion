@@ -177,7 +177,7 @@ test('every category is labelled and ordered exactly once', () => {
   for (const c of UPGRADE_CATEGORIES) {
     assert.ok(UPGRADE_CATEGORY_LABEL[c].length > 0)
     assert.ok(UPGRADE_RATES[c] !== undefined)
-    // No em dashes in user-facing copy (AGENTS.md, UI conventions).
+    // No em dashes in user-facing copy (STYLE_GUIDE.md, Words).
     assert.ok(!/[–—]/.test(UPGRADE_CATEGORY_LABEL[c]), c)
   }
   assert.equal(Object.keys(UPGRADE_RATES).length, UPGRADE_CATEGORIES.length)

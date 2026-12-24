@@ -249,7 +249,7 @@ test('the marker states the rows in force, and says nothing when nothing was foc
   assert.equal(wornFocusLabel([10.5]), 'worn +11%')
   assert.equal(wornFocusLabel([10.5, 10.5]), 'worn +11%')
   assert.equal(wornFocusLabel([5.25, 10.5]), 'worn +5% to +11%')
-  // No em dashes anywhere near a player (AGENTS.md).
+  // No em dashes anywhere near a player (STYLE_GUIDE.md, Words).
   for (const label of [wornFocusLabel([10.5]), wornFocusLabel([5.25, 10.5])]) {
     assert.doesNotMatch(String(label), /[–—]/)
   }

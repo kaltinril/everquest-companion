@@ -79,7 +79,8 @@ row names the head vetted).
   sibling feature). Use or extend it; a missing piece becomes a shared one. Logic repeated across
   two surfaces lives in one module both import.
 - **Look (rule 21):** new UI takes the app's controls, panels, chips, links, tooltips and hint
-  text (the same idiom the neighbouring toolbar uses), not a look of its own.
+  text, not a look of its own. Check it against
+  [STYLE_GUIDE.md](../../../docs/community/agent/STYLE_GUIDE.md) ("Which control" and the checklist).
 - **Efficiency:** per-keystroke, per-row and per-log-line paths; the repo's memo patterns
   (`lib/kept.ts`, keys precomputed once per data change, `useDeferredValue`); no work when the
   feature is off or empty.

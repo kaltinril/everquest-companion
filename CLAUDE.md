@@ -21,6 +21,8 @@ The short version:
 - The old feature branches are retired (2026-10-26) and kept for history: never deleted, never
   merged again.
 - Pushes go to `origin` only, never `upstream`.
+- Before changing anything a player sees (a tab, a list, a control, a hover, a word, an overlay), read
+  [docs/community/agent/STYLE_GUIDE.md](docs/community/agent/STYLE_GUIDE.md) and run its checklist.
 
 [docs/community/README.md](docs/community/README.md) explains why and how.
 [docs/community/agent/INDEX.md](docs/community/agent/INDEX.md) is the agent's working manual for

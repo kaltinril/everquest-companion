@@ -226,7 +226,9 @@ and 4).
     a component, hook, helper or module, find the one the repo already has and use it or extend
     it; a missing piece is built as a shared one beside its kind, not as a one-off inside one
     feature. New features take the app's existing look: its controls, panels, chips, links,
-    tooltips and hint text. This binds all code, ours and outside (rule 4, step 3), so the app
+    tooltips and hint text. Which piece for which job, and every look and wording rule, is in
+    [agent/STYLE_GUIDE.md](agent/STYLE_GUIDE.md): read it before changing anything a player sees,
+    and update it in the same branch as a shared control. This binds all code, ours and outside (rule 4, step 3), so the app
     keeps one look and feel as features are added (owner, 2026-12-05: "we need to always be
     thinking in reusable classes, methods, and modules so that we can have the same look and
     feel throughout our app, esspecailly on near features added").
@@ -243,8 +245,8 @@ and 4).
     - **Efficient and fast.** No feature may slow the log read, the launch or a tab switch. The
       existing performance rules and measurements apply (INDEX.md lists the perf audits).
     - **Easy by default, detailed on request.** The first view is simple; detail sits behind an
-      explicit "more" toggle, a chip or a hover, never forced on the player (WORKFLOW.md, "Screen
-      text is short").
+      explicit "more" toggle, a chip or a hover, never forced on the player (agent/STYLE_GUIDE.md,
+      "Hovers and links").
     - **Stable between releases.** Players of other EQL apps complain about the interface changing
       every release (research/2026-12-22-user-asks.md, theme 17); rule 23 says how we avoid that.
 

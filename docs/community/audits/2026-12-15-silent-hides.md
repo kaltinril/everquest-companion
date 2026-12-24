@@ -2,7 +2,7 @@
 
 Owner, 2026-12-15, after the Gear tab hid Blessed Guardian and Champion Arrows for his Cazic Thule character with no
 filter on screen: "we need to make sure nothing is ever hidden if we don't have a filter to bring it back". The law is
-in AGENTS.md "UI conventions" ("NOTHING IS HIDDEN WITHOUT A WAY BACK"); requirements/ui-consistency.md has the row.
+in agent/STYLE_GUIDE.md ("Nothing is hidden without a way back"); requirements/ui-consistency.md has the row.
 
 Round 1 built on branch `no-silent-hides-1215`, round 2 on `no-silent-hides-2-1215`. Shared pieces: `components/HiddenByFiltersNote.tsx` (`reason` + `onShow` give
 "N hidden: <reason> · Show"), `planner/bisHidden.ts`, `planner/planDeityHidden.ts`, `pets/usePetEra.ts`.
