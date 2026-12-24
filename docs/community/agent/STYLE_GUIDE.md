@@ -41,6 +41,7 @@ Owner, 2026-12-16: "we need to conform, some pages have buttons for filters, som
 | Do something | `Button size="small" variant="outlined"` | Best in slot, "Save as…" |
 | Finish a dialog or an editor | `Button variant="contained"` for the one main step, a text `Button` for Cancel | Alert editor, "Save" |
 | Change a setting that takes effect and stays | `Switch` (small by theme) | Preferences |
+| Change a setting that has a few short choices | `ViewToggle`, a short caption before it | Buffs, "Buffs on: You / You + pets / Everyone" |
 | Tick rows, or a yes/no field of a form | `Checkbox size="small"` | Wiki Gaps, editing a row |
 | Copy something | [CopyButton](../../../src/renderer/src/features/combat/CopyButton.tsx) (a panel as text), [CopyLoc](../../../src/renderer/src/components/CopyLoc.tsx) (a /loc). The icon flashes a check; no toast | Combat cards |
 

@@ -6,7 +6,7 @@
 // epoch). The overlay applies them in `shared/buffOverlayOptions.ts`. They ship off and on Everyone.
 //
 // WHOSE BUFFS is three choices since 2026-12-24 (lemurguy, fork issue #50), so it is the app's joined
-// toggle (`ViewToggle`; AGENTS.md "UI conventions", WHICH CONTROL): the lit one says at a glance which
+// toggle (`ViewToggle`; STYLE_GUIDE.md, "Which control"): the lit one says at a glance which
 // buffs the overlay leaves out. It was a switch, "Only show my buffs".
 //
 // "Missing" is the same switch, caption and hover sentence as the two switches in the header above it
