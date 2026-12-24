@@ -1015,6 +1015,8 @@ Keeping the chat free:
   filled its context mid-play). Investigation, log greps, diff reviews, wiki lookups and wikitext
   drafts go to subagents; keep only their conclusions. A recurring job is a FRESH small agent per
   round reading from a cursor file, not one resumed agent whose transcript keeps growing.
+  Long builds, test runs, fixes and waits go to one too, so the main session stays free to talk (owner,
+  2026-12-24: "try to do things in sub agents so we can talk and coordinate the work").
 - **Land small and stay answerable** (owner, 2026-11-19, after an 8-hour session of stacked
   background jobs left nothing testable and no answers). Scope a request to something that lands on
   `main_community` within about an hour, report, and let the owner test; offer follow-on work

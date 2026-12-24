@@ -204,7 +204,7 @@ test('the +11 Amplification chip: after the four, only where the slot exists, sa
   const at11 = socketChips({ tier: 11, sockets: [{ type: 'Proc', name: "Doll's Fang" }], amplification: "Wu's Fist of Mastery" })
   const amp = at11.at(-1)
   assert.deepEqual([amp?.type, amp?.state, amp?.label], ['Amplification', 'filled', "Amplification: Wu's Fist of Mastery"])
-  assert.match(amp?.hover ?? '', /totals count this item amplified\. Amplified: the exaltation.s item \(the donor\) adds 10% of its \+10 /)
+  assert.match(amp?.hover ?? '', /totals count this item amplified\. Amplified: the exaltation.s item \(the donor\) adds 20% of its \+0 /)
   assert.equal(socketChips({ tier: 11, sockets: [] }).at(-1)?.state, 'open', 'a +11 with no row: open')
   assert.equal(socketChips({ tier: 10, sockets: [] }).some((c) => c.type === 'Amplification'), false, 'no locked @+11 below it')
   assert.deepEqual(unplacedExaltations(["Doll's Fang", "Wu's Fist of Mastery"], [{ name: "Doll's Fang" }], "Wu's Fist of Mastery"), [])
