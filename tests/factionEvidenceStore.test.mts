@@ -1,7 +1,7 @@
 // The window's one faction evidence report (renderer/src/features/factions/factionEvidenceStore.ts,
 // efficiency review 2026-12-03 #6): readers share one ask, a new dump asks again, an overtaken reply is
-// dropped for the newest question, the live nudges are attached once, and a same answer keeps its
-// identity.
+// dropped for the newest question, the live nudges are attached once, a same answer keeps its
+// identity, and a reader that comes after the last one left asks (nobody heard the log in between).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -110,6 +110,42 @@ test('the live nudges ask through the store; a same answer keeps its identity; a
   await h.flush()
   assert.equal(h.store.current(30), null)
   off()
+})
+
+test('a reader mounting after the last one left asks, however new the answer: nobody heard the log in between', async () => {
+  const h = harness()
+  const overview = h.store.subscribe(30, () => undefined)
+  h.store.wanted(30, 'dump-1')
+  h.asks[0].resolve(report(1))
+  await h.flush()
+  overview() // a tab switch: the nudges are detached, and one still waiting is dropped
+  const tab = [1, 2].map(() => h.store.subscribe(30, () => undefined))
+  for (let i = 0; i < 2; i++) h.store.wanted(30, 'dump-1')
+  assert.equal(h.asks.length, 2, 'asked again, once for the readers mounting together')
+  h.asks[1].resolve(report(2))
+  await h.flush()
+  assert.equal(h.store.current(30)?.rows.length, 2)
+  h.store.wanted(30, 'dump-1')
+  assert.equal(h.asks.length, 2, 'the new answer is shared again')
+  for (const off of tab) off()
+})
+
+test('the same when the last one left with an ask still out: its reply is dropped for a newer one', async () => {
+  const h = harness()
+  h.store.subscribe(30, () => undefined)()
+  const first = h.store.subscribe(30, () => undefined)
+  h.store.wanted(30, 'dump-1')
+  first()
+  const tab = h.store.subscribe(30, () => undefined)
+  h.store.wanted(30, 'dump-1')
+  assert.equal(h.asks.length, 1, 'one ask out at a time')
+  h.asks[0].resolve(report(1))
+  await h.flush()
+  assert.equal(h.store.current(30), null, 'read before the switch, so not shown')
+  h.asks[1].resolve(report(2))
+  await h.flush()
+  assert.equal(h.store.current(30)?.rows.length, 2)
+  tab()
 })
 
 test('each recent window keeps its own report', async () => {
