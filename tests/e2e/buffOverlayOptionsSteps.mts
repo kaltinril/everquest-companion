@@ -110,6 +110,16 @@ function whoseLit(page: Page): Promise<string> {
   return page.evaluate((s) => document.querySelector(`${s} [aria-pressed="true"]`)?.getAttribute('data-testid')?.split('-').pop() ?? '', WHOSE)
 }
 
+/** The choice is the small toggle (ViewToggle.tsx): as tall as the filter chips on the line under it, words as written. */
+async function stepWhoseSize(page: Page): Promise<void> {
+  const size = await page.evaluate((s) => {
+    const b = document.querySelector(`${s} button`)
+    const chip = document.querySelector('[data-testid="buffs-debuff-kind-poison"]')
+    return { button: b?.getBoundingClientRect().height, chip: chip?.getBoundingClientRect().height, words: b === null ? '' : getComputedStyle(b).textTransform }
+  }, WHOSE)
+  check('the choice is as tall as a filter chip, its words as written', size.button !== undefined && size.button === size.chip && size.words === 'none', JSON.stringify(size))
+}
+
 async function pickWhose(page: Page, whose: Whose): Promise<boolean> {
   await page.click(`[data-testid="buffs-overlay-whose-${whose}"]`, { timeout: 15_000 })
   return check(`the choice reads ${whose} once picked`, (await settle(() => whoseLit(page), (v) => v === whose, { timeoutMs: 15_000 })) === whose)
@@ -268,6 +278,7 @@ export async function stepOverlayOptions(app: ElectronApplication, page: Page, o
   if (!check('the Buffs tab carries the Buffs overlay options', mounted === 1)) return
   const lit = await whoseLit(page)
   check('…"when missing" OFF and the choice on Everyone on an install that never touched them', !(await isOn(page, MISSING)) && lit === 'everyone', lit)
+  await stepWhoseSize(page)
   check(
     '…and "when missing" greyed while the opt-in mode is off',
     (await countOf(page, `${MISSING}.Mui-disabled`)) === 1
