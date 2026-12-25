@@ -576,8 +576,9 @@ disagree, RULES.md wins; fix this file.
     level) is staged so it runs, not guarded by a wait: bis-sheet stages a spellbook export with Strength
     for its buffs step only (removed before the later steps, which judge the no-buff sheet) and stores the
     BEST column; world-map appends a level line.
-  - A quest picked for a data property is picked from the shipped pack at run time
-    (`questNotePick.mts`: the first listed quest whose graph carries a step note), never pinned by name.
+  - A quest a spec opens for what it has (a step note, two ways, quests before it, a page warning) is picked from the
+    shipped pack at run time (`questPick.mts` `pickQuest`; `questEarlierPick.mts`, `questNotePick.mts`), never pinned by
+    name: 4 specs went red on 2026-12-25 only because the wiki rewrote its epic pages.
   - Read a list row before clicking it (a pick can move a virtual table); wait for the panel to name the
     tab it answered for (`data-tab`) instead of a row that tab cannot draw; after a log switch, wait for
     `eq.logReadReport()` to read `ok` on the new log before playing a line.

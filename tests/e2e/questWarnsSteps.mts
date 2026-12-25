@@ -1,17 +1,16 @@
 // The warnings a wiki page gives about its whole quest stand over the steps of the Quest page (owner, 2026-12-24, "Fix missed
 // warnings but fix the code that misses it"). WIRING ONLY: what is read and where it goes is tests/questCautions.test.mts and
-// tests/questCautionsPack.test.mts. Used by quest-earlier.e2e.mts, with the Shaman Epic Quest's page open. The same warnings
+// tests/questCautionsPack.test.mts. Used by quest-earlier.e2e.mts, on a quest that has one (questEarlierPick.mts). The same warnings
 // are one "!" per quest on the Plan page and in the quest overlay's Next list, their words on hover (owner, 2026-12-24).
 
 import type { Page } from 'playwright-core'
 import { overlayWindow } from './appWindow.mjs'
 import { check, settle } from './appHarness.mjs'
+import { PLAIN, WARNED as WARNED_QUEST } from './questEarlierPick.mjs'
 import type { App } from './questEarlierShots.mjs'
+import { openQuest } from './questsSteps.mjs'
 
-/** A quest whose page has two warnings about the whole quest, and one whose page has none. */
-const WARNED = 'Coldain Prayer Shawl Quests'
-const PLAIN = 'Monk Sash Quests'
-const BOTH = ['Some quest items are edible', 'store all food items in lower bags']
+const { page: WARNED, found: WARNS } = WARNED_QUEST
 const PLAN_MARK = '[data-testid="quest-plan-warn"]'
 const OVERLAY_MARK = '[data-testid="quest-overlay-quest-warn"]'
 const OVERLAY_CARD = '[data-testid="quest-overlay-quest-warn-card"]'
@@ -21,9 +20,10 @@ interface QuestBridge {
 }
 
 const text = (page: Page, sel: string): Promise<string> => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', sel)
-const saysBoth = (words: string): boolean => BOTH.every((w) => words.includes(w))
+const saysAll = (words: string): boolean => WARNS.every((w) => words.includes(w))
 
 export async function stepQuestWarns(page: Page): Promise<void> {
+  if (!check(`${WARNED} opens`, await openQuest(page, WARNED))) return
   const seen = await settle(
     () =>
       page.evaluate(() => {
@@ -35,7 +35,7 @@ export async function stepQuestWarns(page: Page): Promise<void> {
     (s) => s.text !== '',
     { timeoutMs: 10_000 }
   )
-  check('the Shaman Epic warns over its steps not to turn in while in a bear form', seen.above && seen.text.includes('DO NOT perform any of the quest turn-ins while using Form of the Bear'), JSON.stringify(seen))
+  check('the page warns over its steps', seen.above && saysAll(seen.text), JSON.stringify(seen))
 }
 
 /** Every "!" as the quest it stands on and the name a screen reader gets. */
@@ -50,18 +50,18 @@ async function planMark(page: Page): Promise<void> {
   const seen = await settle(() => marks(page, PLAN_MARK, '[data-testid="quest-plan-chip"]'), (m) => m.length > 0, { timeoutMs: 15_000 })
   const chips = await page.evaluate(() => document.querySelectorAll('[data-testid="quest-plan-chip"]').length)
   check('the Plan page: one "!" for the quest that has warnings, none for the other', chips === 2 && seen.length === 1 && seen[0].quest.startsWith(WARNED), JSON.stringify({ chips, seen }))
-  check('…its name says every warning', saysBoth(seen[0]?.name ?? ''), seen[0]?.name)
+  check('…its name says every warning', saysAll(seen[0]?.name ?? ''), seen[0]?.name)
   await page.hover(PLAN_MARK)
   const tip = '[role="tooltip"]'
-  const hovered = await settle(() => text(page, tip), saysBoth, { timeoutMs: 5_000 })
-  check('…and so does its hover', saysBoth(hovered), hovered)
+  const hovered = await settle(() => text(page, tip), saysAll, { timeoutMs: 5_000 })
+  check('…and so does its hover', saysAll(hovered), hovered)
   await page.mouse.move(2, 2)
   await settle(() => text(page, tip), (t) => t === '', { timeoutMs: 5_000 })
   // the header's last button stands right before the first chip
   await page.focus('[data-testid="quest-plan-add"]')
   for (let i = 0; i < 3 && !(await page.evaluate((m) => document.activeElement?.matches(m) ?? false, PLAN_MARK)); i++) await page.keyboard.press('Tab')
-  const tabbed = await settle(() => text(page, tip), saysBoth, { timeoutMs: 5_000 })
-  check('…and the keyboard opens it', saysBoth(tabbed), tabbed)
+  const tabbed = await settle(() => text(page, tip), saysAll, { timeoutMs: 5_000 })
+  check('…and the keyboard opens it', saysAll(tabbed), tabbed)
 }
 
 async function overlayMark(app: App, page: Page): Promise<void> {
@@ -69,16 +69,16 @@ async function overlayMark(app: App, page: Page): Promise<void> {
   const overlay = await overlayWindow(app, 'quests')
   if (!check('the Quest overlay opens for the warning', overlay !== null) || overlay === null) return
   const seen = await settle(() => marks(overlay, OVERLAY_MARK, 'div'), (m) => m.length > 0, { timeoutMs: 60_000 })
-  check('the overlay: one "!" on the header of the quest that has warnings, its name saying them all', seen.length === 1 && seen[0].quest.includes(WARNED) && saysBoth(seen[0].name), JSON.stringify(seen))
+  check('the overlay: one "!" on the header of the quest that has warnings, its name saying them all', seen.length === 1 && seen[0].quest.includes(WARNED) && saysAll(seen[0].name), JSON.stringify(seen))
   await overlay.hover(OVERLAY_MARK)
-  const hovered = await settle(() => text(overlay, OVERLAY_CARD), saysBoth, { timeoutMs: 5_000 })
-  check('…its hover card says them all', saysBoth(hovered), hovered)
+  const hovered = await settle(() => text(overlay, OVERLAY_CARD), saysAll, { timeoutMs: 5_000 })
+  check('…its hover card says them all', saysAll(hovered), hovered)
   await overlay.mouse.move(2, 2)
   await settle(() => text(overlay, OVERLAY_CARD), (t) => t === '', { timeoutMs: 5_000 })
   await overlay.focus(`[data-testid="quest-overlay-quest"][data-quest="${WARNED}"]`)
   await overlay.keyboard.press('Tab')
-  const tabbed = await settle(() => text(overlay, OVERLAY_CARD), saysBoth, { timeoutMs: 5_000 })
-  check('…and the keyboard opens it', saysBoth(tabbed), tabbed)
+  const tabbed = await settle(() => text(overlay, OVERLAY_CARD), saysAll, { timeoutMs: 5_000 })
+  check('…and the keyboard opens it', saysAll(tabbed), tabbed)
   await overlay.click('[aria-label^="Lock"]')
   const still = await settle(() => overlay.evaluate((m) => document.querySelector(m)?.hasAttribute('tabindex') ?? true, OVERLAY_MARK), (t) => !t, { timeoutMs: 5_000 })
   check('pinned, the "!" stays, with no hover of its own, like a step\'s marks', !still && (await marks(overlay, OVERLAY_MARK, 'div')).length === 1)

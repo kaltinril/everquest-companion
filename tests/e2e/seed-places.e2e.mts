@@ -11,8 +11,33 @@ import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from 
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { CARD, cardOf, shootCard } from './itemCardSteps.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
+import { drawnGraph, pack, pickQuest } from './questPick.mjs'
+import { seenOrSeed, type SeedPlace } from '../../src/shared/sightingsSeed'
 
-const QUEST = 'Warrior Epic Quest'
+interface Drop {
+  item: string
+  mob: string
+  zone: string
+}
+
+/** The one mob the item drops from, by the wiki; undefined when it has none or several. */
+function onlyDropper(item: string): Drop | undefined {
+  const [first, ...rest] = (pack.items[item]?.sources ?? []).filter((s) => s.kind === 'dropped')
+  return first?.from === undefined || rest.length > 0 ? undefined : { item, mob: first.from, zone: first.zone ?? '' }
+}
+
+/** A quest with an item one mob drops, which the shipped list places in exactly these places. */
+const dropAt = (places: readonly SeedPlace[]): { page: string; found: Drop } =>
+  pickQuest(`an item from a mob others looted in: ${places.join(', ')}`, (page) =>
+    drawnGraph(page)
+      .nodes.flatMap((n) => (n.kind === 'kill' && n.item !== undefined ? (onlyDropper(n.item) ?? []) : []))
+      .find((d) => {
+        const seen = seenOrSeed(d.mob, undefined)?.places
+        return seen?.size === places.length && places.every((p) => seen.has(p))
+      })
+  )
+const RAID = dropAt(['raid'])
+const OPEN = dropAt(['open', 'crawl'])
 
 /** The open card's place chips, `place: hover`. */
 const chips = (page: Page): Promise<string[]> =>
@@ -33,21 +58,21 @@ async function main(): Promise<void> {
       await page.click('[data-testid="nav-quests"]', { timeout: 30_000 })
       await page.waitForSelector('[data-testid="quests-row"]', { timeout: 60_000 })
 
-      await cardOf(page, QUEST, 'Ancient Blade')
+      await cardOf(page, RAID.page, RAID.found.item)
       const raid = await chips(page)
       check('a raid drop the player never saw: Raid, and the hover says other players looted it', raid.length === 1 && raid[0].startsWith('raid: ') && raid[0].includes('other players looted it in a raid instance (from their logs, not yours)'), raid.join(' | '))
       await shootCard(run.app, page, 'seed-raid')
 
-      await cardOf(page, QUEST, 'Spiroc Wingblade')
-      const sky = await chips(page)
-      check('a Plane of Sky drop: open world and Dungeon Crawl by other players', sky.some((c) => c.startsWith('open: ') && c.includes('other players')) && sky.some((c) => c.startsWith('crawl: ') && c.includes('other players')), sky.join(' | '))
-      await shootCard(run.app, page, 'seed-sky')
+      await cardOf(page, OPEN.page, OPEN.found.item)
+      const both = await chips(page)
+      check('a drop seen in both: open world and Dungeon Crawl by other players', both.some((c) => c.startsWith('open: ') && c.includes('other players')) && both.some((c) => c.startsWith('crawl: ') && c.includes('other players')), both.join(' | '))
+      await shootCard(run.app, page, 'seed-both')
 
-      log.append('You have entered The Plane of Sky.')
-      log.append("--You have looted a Spiroc Wingblade from The Spiroc Lord's corpse.--")
+      log.append(`You have entered ${OPEN.found.zone}.`)
+      log.append(`--You have looted a ${OPEN.found.item} from ${OPEN.found.mob}'s corpse.--`)
       const own = await settle(
         async () => {
-          await cardOf(page, QUEST, 'Spiroc Wingblade')
+          await cardOf(page, OPEN.page, OPEN.found.item)
           return chips(page)
         },
         (c) => c.some((x) => x.includes('you looted it in the open world')),

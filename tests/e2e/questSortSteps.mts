@@ -1,6 +1,6 @@
 // questSortSteps.mts — the Quests list's sortable headers and its reward line, as wiring (owner,
-// 2026-12-03: "all tabular grids need columns to be sortable always"; the Monk Epic Quest's Celestial
-// Fists cut from its row). The order rules are unit-tested (tests/questsBrowseSort.test.mts).
+// 2026-12-03: "all tabular grids need columns to be sortable always"; an epic's last reward cut
+// from its row). The order rules are unit-tested (tests/questsBrowseSort.test.mts).
 import type { Page } from 'playwright-core'
 import { check, settle } from './appHarness.mjs'
 
@@ -46,17 +46,23 @@ export async function stepLevelRange(page: Page): Promise<void> {
   check('both boxes emptied lists everything again', back === before)
 }
 
-/** Under the Epic chip, with no search, the Monk Epic Quest's row names Celestial Fists, its last reward. */
+/** Under the Epic chip, with no search, an epic with several rewards names its last one on its row. */
 export async function stepFinalReward(page: Page): Promise<void> {
+  // here only, so the specs without this step do not read the pack
+  const { drawnGraph, entries, pickQuest } = await import('./questPick.mjs')
+  const epic = pickQuest('several rewards under the Epic chip', (p) => {
+    const several = (entries.find((q) => q.page === p)?.rewards?.length ?? 0) > 1
+    return / Epic Quest$/.test(p) && several && drawnGraph(p).questFinals[p]?.at(0)
+  })
   const count = (): Promise<string> => page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? '')
   const before = await count()
   await page.click(EPIC)
   const text = await settle(
-    () => page.evaluate((s) => document.querySelector(`${s}[data-page="Monk Epic Quest"] [data-testid="quests-row-rewards"]`)?.textContent ?? null, ROW),
+    () => page.evaluate(([s, p]) => document.querySelector(`${s}[data-page="${p}"] [data-testid="quests-row-rewards"]`)?.textContent ?? null, [ROW, epic.page] as const),
     (t) => t !== null,
     { timeoutMs: 15_000 }
   )
-  check('the Monk Epic Quest row names its final reward, Celestial Fists, without a search', (text ?? '').includes('Celestial Fists'), String(text))
+  check(`${epic.page}'s row names its final reward, ${epic.found}, without a search`, (text ?? '').includes(epic.found), String(text))
   await page.click(EPIC)
   // the list follows the chip a render later: wait for it to be back before the next step counts
   await settle(count, (t) => t === before, { timeoutMs: 15_000 })

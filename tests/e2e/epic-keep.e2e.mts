@@ -5,10 +5,10 @@
  * rule are unit-tested (tests/questsEpicKeep.test.mts); this proves the pieces meet in the real app:
  *
  *   1. With an EMPTY plan, the item watcher is mounted (the list is on by default): a looted epic item
- *      the plan does not hold raises the Keep note in the epic list's words. The loot is the game's
- *      name, `Head of Sir Edwin Motte`, for the Necromancer epic page's `Head` (the pack's kill drop).
+ *      the plan does not hold raises the Keep note in the epic list's words. The items are picked from the shipped
+ *      list: a wiki page may name its items anew any day.
  *   2. The quest list's door for an empty plan opens the Plan page with the Epic keep list fold open:
- *      one row per epic, at least the 18 of today's data.
+ *      one row per epic of the shipped data.
  *   3. Unticking an epic and the whole list's switch reach the stored Quests view choices.
  *   4. With the switch off and the plan empty, a looted epic item raises nothing.
  */
@@ -17,6 +17,12 @@ import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, pickSkyCountSource, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
+import { DEFAULT_EPIC_KEEP_PREFS, epicKeepIndex, questEpicList } from '../../src/shared/quests/questEpicKeep'
+import { entries, pack } from './questPick.mjs'
+
+const EPICS = questEpicList({ quests: entries, details: pack.details, items: pack.items })
+/** Two items one epic alone wants one of: one to loot with the list on, one with it off. */
+const [FIRST, SECOND] = [...epicKeepIndex(EPICS, DEFAULT_EPIC_KEEP_PREFS).values()].filter((e) => e.count === 1 && e.keys.length === 1 && e.pages.length === 1)
 
 interface FiresBridge {
   getAppFires: () => Promise<Record<string, { matchedText: string }[]>>
@@ -48,10 +54,10 @@ async function stepCountBoth(page: Page): Promise<boolean> {
 }
 
 async function stepWarnsWithoutPlan(page: Page, log: FixtureLog): Promise<void> {
-  log.append("--You have looted a Head of Sir Edwin Motte from Sir Edwin Motte's corpse.--")
+  log.append(`--You have looted a ${FIRST.item} from a test mob's corpse.--`)
   const keep = await settle(() => fires(page, 'quest-item-keep'), (f) => f.length > 0, { timeoutMs: 45_000 })
   check('with an empty plan, a looted epic item raises the Keep note', keep.length > 0, keep.join(' | '))
-  check('…in the epic keep list\'s words, naming the epic', keep.some((t) => t.startsWith('Keep (epic): Head, 1 of 1 for Necromancer Epic Quest (epic keep list)')), keep.join(' | '))
+  check('…in the epic keep list\'s words, naming the epic', keep.some((t) => t.startsWith('Keep (epic): ') && t.includes(FIRST.item) && t.includes(FIRST.pages[0])), keep.join(' | '))
 }
 
 async function stepFold(page: Page): Promise<boolean> {
@@ -62,15 +68,15 @@ async function stepFold(page: Page): Promise<boolean> {
   await page.click('[data-testid="quests-open-epics"]')
   const open = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-epic-keep"]')?.getAttribute('data-open') ?? ''), (s) => s === 'true', { timeoutMs: 20_000 })
   check('…which opens the Plan page with the fold open', open === 'true', open)
-  const rows = await settle(() => page.evaluate(() => document.querySelectorAll('[data-testid="quest-epic-keep-row"]').length), (n) => n >= 18, { timeoutMs: 15_000 })
-  check('the fold lists every epic, one row each', rows >= 18, String(rows))
+  const rows = await settle(() => page.evaluate(() => document.querySelectorAll('[data-testid="quest-epic-keep-row"]').length), (n) => n >= EPICS.length, { timeoutMs: 15_000 })
+  check('the fold lists every epic, one row each', rows === EPICS.length && rows > 0, `${String(rows)} of ${String(EPICS.length)}`)
   return rows > 0
 }
 
 async function stepChoice(page: Page): Promise<void> {
-  await page.click('[data-testid="quest-epic-keep-row"][data-page="Warrior Epic Quest"] input[type="checkbox"]')
-  const off = await settle(() => stored(page), (s) => (s.offEpics ?? []).includes('Warrior Epic Quest'), { timeoutMs: 10_000 })
-  check('unticking an epic is stored with the Quests view choices', (off.offEpics ?? []).includes('Warrior Epic Quest'), JSON.stringify(off))
+  await page.click(`[data-testid="quest-epic-keep-row"][data-page="${EPICS[0].page}"] input[type="checkbox"]`)
+  const off = await settle(() => stored(page), (s) => (s.offEpics ?? []).includes(EPICS[0].page), { timeoutMs: 10_000 })
+  check('unticking an epic is stored with the Quests view choices', (off.offEpics ?? []).includes(EPICS[0].page), JSON.stringify(off))
   await page.click('[data-testid="quest-epic-keep-switch"] input')
   const now = await settle(() => stored(page), (s) => s.on === false, { timeoutMs: 10_000 })
   check('the switch turns the whole list off, stored', now.on === false, JSON.stringify(now))
@@ -80,7 +86,7 @@ async function stepChoice(page: Page): Promise<void> {
 
 async function stepQuietWhenOff(page: Page, log: FixtureLog): Promise<void> {
   const before = (await fires(page, 'quest-item-keep')).length
-  log.append('--You have looted a Silver Disc from an azarack\'s corpse.--')
+  log.append(`--You have looted a ${SECOND.item} from a test mob's corpse.--`)
   // Nothing to wait on but time: the first warning above came in well under this.
   await page.waitForTimeout(6_000)
   const after = (await fires(page, 'quest-item-keep')).length
