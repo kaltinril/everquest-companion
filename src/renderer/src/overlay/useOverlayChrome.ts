@@ -30,6 +30,7 @@ import {
   effectiveOverlayBgAlpha,
   type OverlayBgAlphaPrefs
 } from '@shared/overlayBgAlpha'
+import { DRAG, NO_DRAG } from './dragRegion'
 import { onOverlayPointerExit, overlayPointerExited } from './pointerExit'
 
 /**
@@ -325,7 +326,7 @@ export function useOverlayChrome(): OverlayChrome {
     capture,
     onEnter: () => capture('window', true),
     onLeave: () => capture('window', false),
-    dragRegion: !locked ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : {},
-    noDrag: { WebkitAppRegion: 'no-drag' } as React.CSSProperties
+    dragRegion: !locked ? DRAG : {},
+    noDrag: NO_DRAG
   }
 }

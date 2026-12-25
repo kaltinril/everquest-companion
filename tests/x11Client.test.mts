@@ -144,6 +144,26 @@ test('questions asked together are answered each with its own reply; an X error 
   )
 })
 
+test('giving a window the keyboard has no answer of its own, and the next question still gets its reply', async () => {
+  const asked: number[] = []
+  await withServer(
+    (opcode, message) => {
+      asked.push(opcode)
+      if (opcode === 42) return message.readUInt32LE(4) === 5 ? null : 'error'
+      const out = reply()
+      out.writeInt16LE(17, 18)
+      return out
+    },
+    async (c) => {
+      await c.focus(5)
+      await c.focus(99) // gone: an error, dropped
+      assert.equal((await c.pointer())?.y, 17)
+      assert.deepEqual(asked, [42, 43, 42, 43, 38])
+      assert.equal(c.alive(), true)
+    }
+  )
+})
+
 test('a server that goes away answers null from then on, at once', async () => {
   await withServer(
     () => null,

@@ -1,5 +1,6 @@
 // x11Client.ts — the few X11 questions the Linux presence watcher asks, over the X server's own
-// socket (Linux and Mac plan, phase 2). Read only: no window is created, moved or written to.
+// socket (Linux and Mac plan, phase 2). No window is created, moved or written to; the one
+// thing it changes is which window has the keyboard (overlayKeyboard.ts).
 //
 // WHY NOT libX11 THROUGH koffi. Xlib's default error handler ends the whole process when a window
 // disappears between two questions, and a native library would have to be packaged for it. The wire
@@ -97,6 +98,8 @@ export interface X11Client {
   pointer(): Promise<{ x: number; y: number } | null>
   /** Is a pointer drawn? A game hides it with an empty picture. Null when the server cannot say. */
   cursorDrawn(): Promise<boolean | null>
+  /** Give a window the keyboard. Resolves once the server has done it, or refused. */
+  focus(window: number): Promise<void>
   close(): void
 }
 
@@ -154,6 +157,13 @@ class Wire {
       this.setup = done
       this.socket.write(setupRequest(auth))
     })
+  }
+
+  /** A message the server answers only with an error, which is dropped. */
+  tell(message: Buffer): void {
+    if (!this.open) return
+    this.sequence = (this.sequence + 1) & 0xffff
+    this.socket.write(message)
   }
 
   /** The reply, or null for an X error (a window that is gone) or a lost server. */
@@ -260,6 +270,10 @@ function client(wire: Wire, root: number): X11Client {
       const major = await (xfixes ??= startXfixes(wire))
       const reply = major === null ? null : await wire.ask(request(major, 4, []))
       return reply === null ? null : pictureIsDrawn(reply)
+    },
+    async focus(window) {
+      wire.tell(request(42, 2, [window, 0])) // SetInputFocus; back to its parent when it goes; now
+      await wire.ask(request(43, 0, [])) // GetInputFocus: its answer says the other is done
     },
     close: () => wire.end()
   }

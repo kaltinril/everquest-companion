@@ -320,8 +320,10 @@ export const IPC = {
   // window shrinks instead" true even for a card dragged to the bottom of the screen. Main clamps
   // the request to the work area and does NOT persist the result as a chosen size.
   overlayFitHeight: 'overlay:fitHeight',
-  // renderer(overlay) -> main: a drag on the edges the page draws on Linux (issue #49). Args: kind, OverlayResizeStep.
+  // renderer(overlay) -> main: a drag on the edges, or the header, that the page answers itself on Linux (issue #49). Args: kind, OverlayResizeStep.
   overlayResize: 'overlay:resize',
+  // renderer(overlay) -> main: a text box was clicked in an unlocked overlay that moves itself. Arg: kind.
+  overlayTakeKeyboard: 'overlay:take-keyboard',
   // renderer(overlay) -> main: read a kind's persisted config. Arg: kind. Returns OverlayConfig.
   overlayGetConfig: 'overlay:getConfig',
   // renderer(overlay) -> main: persist a kind's config (partial merge). Args: kind, patch.

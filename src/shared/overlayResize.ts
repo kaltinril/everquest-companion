@@ -4,9 +4,11 @@
 
 export const OVERLAY_EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as const
 export type OverlayEdge = (typeof OVERLAY_EDGES)[number]
+/** What the mouse holds: an edge, or the whole window (a header, on a window that moves itself). */
+export type OverlayGrip = OverlayEdge | 'move'
 
 /** What the page sends: the edge taken, then how far the pointer is from there (DIP), then let go. */
-export type OverlayResizeStep = { phase: 'start'; edge: OverlayEdge } | { phase: 'move'; dx: number; dy: number } | { phase: 'end' }
+export type OverlayResizeStep = { phase: 'start'; edge: OverlayGrip } | { phase: 'move'; dx: number; dy: number } | { phase: 'end' }
 
 interface Rect {
   x: number
@@ -24,7 +26,8 @@ export interface OverlayResizeLimits {
 const clamp = (v: number, min = 0, max = 0): number => Math.max(min, max > 0 ? Math.min(max, v) : v)
 
 /** `from` with `edge` dragged by (dx, dy): the opposite edge stays where it is, at the size limits too. */
-export function overlayResized(from: Rect, edge: OverlayEdge, by: { dx: number; dy: number }, lim: OverlayResizeLimits): Rect {
+export function overlayResized(from: Rect, edge: OverlayGrip, by: { dx: number; dy: number }, lim: OverlayResizeLimits): Rect {
+  if (edge === 'move') return { ...from, x: Math.round(from.x + by.dx), y: Math.round(from.y + by.dy) }
   const west = edge.includes('w')
   const north = edge.includes('n')
   const dw = west ? -by.dx : edge.includes('e') ? by.dx : 0
@@ -40,7 +43,7 @@ export function readOverlayResizeStep(raw: unknown): OverlayResizeStep | null {
   const r = raw as Record<string, unknown>
   if (r.phase === 'end') return { phase: 'end' }
   if (r.phase === 'start') {
-    const edge = OVERLAY_EDGES.find((e) => e === r.edge)
+    const edge = r.edge === 'move' ? r.edge : OVERLAY_EDGES.find((e) => e === r.edge)
     return edge === undefined ? null : { phase: 'start', edge }
   }
   if (r.phase !== 'move' || !Number.isFinite(r.dx) || !Number.isFinite(r.dy)) return null

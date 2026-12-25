@@ -11549,14 +11549,21 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   KWin's Alt-Tab passes over it (with no type it is in the list; both tried under KWin 5.27).
 - The page's edges stay as the fallback: `overlay:resize` sends start / move / end with screen deltas,
   `shared/overlayResize.ts` keeps the size limits. 10 px was asked for and does not fit (`ResizeEdges.tsx`, `EDGE`).
-- OPEN, Linux: an overlay OPENED LOCKED and then unlocked cannot be moved, nor resized by its outer 5 px, until it is
-  closed and opened again. `focusable: false` at creation makes an override-redirect window, which no window manager
-  manages, and `setFocusable(true)` does not undo it. Creating it focusable would fix that, but KWin puts a managed
-  window under an active full-screen game, where an override-redirect one stays on top: the owner's call.
+- An overlay OPENED LOCKED on Linux moves itself (`linux-overlay-unlock-1225`, `overlayMovesItself`). `focusable: false`
+  at creation makes an override-redirect window for life, which no window manager manages, so after an unlock nobody
+  answered a drag. It stays that kind of window on purpose: KWin puts every window it manages under the active
+  full-screen game, whatever its type or level (tried: utility, notification, popup and dropdown menu), and an
+  override-redirect one stays on top. So it is created not `resizable` (Electron then leaves the outer 5 px to the page)
+  and its page does the edges and the header (`ResizeEdges.tsx`, `dragRegion.ts`). Take `DRAG` / `NO_DRAG` from
+  `dragRegion.ts`; a bare `WebkitAppRegion` does nothing on such a window.
+- Electron's `focus()` does nothing on it either, so a click in a text box asks the X server (`overlayKeyboard.ts`).
+- An overlay opened UNLOCKED is a managed window: it goes under an active full-screen game, locked later or not.
 - Every overlay page has the title "DPS Overlay" (overlay.html's `<title>` replaces `OVERLAY_TITLE`), so a desktop's
   window rule by title meets them all. Tell them apart by URL (`linux-smoke.mts`, `meterId`).
 - Test: `linux-smoke.mts --kwin` drags the packaged app's meter with a real mouse under KWin. `stepResizeEdges` (e2e)
   sends the page's messages itself, so it never sees the window manager.
+- `linux-smoke.mts` waits on `performance.now()`: this PC's WSL sets its wall clock 232 s forward for 50 ms every few
+  seconds, which ended waits early and failed "it is drawn when the game starts" now and then.
 
 ## Moving the alert banner (branch `popup-move-1224`, 2026-12-24; requirements/overlay-reset.md)
 

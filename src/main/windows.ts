@@ -33,8 +33,8 @@ import { installBackButton } from './appBack'
 import { devRendererUrl } from './devRendererUrl'
 import { E2E } from './e2e'
 import { logError, logInfo } from './errorLog'
-import { overlayWindowType } from './overlayWindowType'
-import { OVERLAY_MIN_SIZE, OVERLAY_TITLE, isStripKind, opaqueStripRests, overlayDefaultSize, overlayMinHeight } from './overlayLayout'
+import { overlayMovesItself, overlayWindowType } from './overlayWindowType'
+import { OVERLAY_TITLE, isStripKind, opaqueStripRests, overlayDefaultSize, overlayResizes, overlaySizeLimits } from './overlayLayout'
 // WHERE AN OVERLAY IS, HOW TALL IT IS, AND WHICH OF THAT IS WRITTEN DOWN (JOS-187 + JOS-386). Its
 // own module for the reason overlaySnapDrag.ts and OVERLAY_TITLE are: this file is at the
 // 400-code-line ceiling, and a persistence policy over pure geometry was never its subject.
@@ -816,22 +816,20 @@ export function createOverlayWindow(kind: OverlayKind): void {
   // `setFocusable` on Windows moves the FOREGROUND window, and an overlay opened from the
   // Companion's own Overlay menu used to deactivate itself the instant it appeared.
   const locked = getOverlayConfig(kind).locked
+  // Opened locked on Linux, no desktop will ever move or resize this window, so its page does (overlayWindowType.ts).
+  const selfMoved = overlayMovesItself(locked)
+  const limits = overlaySizeLimits(kind)
   const w = new BrowserWindow({
     ...overlayPlacement(kind),
     focusable: !locked,
     // THE FLOOR IS NOT A NUMBER THIS FILE OWNS (JOS-278). It is derived from what the overlay
     // chrome can render without losing a control off an edge, so it lives beside the other
     // overlay geometry — and beside the argument for it — in overlayLayout.ts.
-    minWidth: OVERLAY_MIN_SIZE.width,
-    minHeight: overlayMinHeight(kind),
-    // THE CEILING IS THE SCREEN FOR A STRIP (JOS-406). 720x820 is a sane ceiling for a PANEL — a
-    // meter dragged past it is a window nobody wanted — but a strip's window is its card times the
-    // text scale, and the con card's 530 at 2.0 is 1060: the cap would silently refuse the second
-    // half of a text size the app itself offers. The work-area clamp in `scaledStripBounds` is the
-    // real ceiling for these three, and it is the honest one — it knows how wide the screen is.
-    // The map pin overlay is uncapped too: it is sized to the game's map window (map-waypoints).
-    maxWidth: isStripKind(kind) || kind === 'mapPins' ? undefined : 720,
-    maxHeight: isStripKind(kind) || kind === 'mapPins' ? undefined : 820,
+    minWidth: limits.min[0],
+    minHeight: limits.min[1],
+    // The ceiling's reasons are there too (`overlaySizeLimits`).
+    maxWidth: limits.max[0] || undefined,
+    maxHeight: limits.max[1] || undefined,
     // The toast strip is a fixed-width card LANE, not a resizable panel: the card sizes itself
     // and everything around it is transparent, so resizing that window would only change how
     // much invisible nothing surrounds the card. It still MOVES, and its bounds still persist —
@@ -852,7 +850,10 @@ export function createOverlayWindow(kind: OverlayKind): void {
     // It stays `resizable` rather than growing a height lock, because Electron's flag is
     // both-axes-or-neither and the width IS the user's. Dragging the bottom edge is therefore
     // possible and simply does not stick: the 'resized' handler re-derives (`applyFitHeight`).
-    resizable: kind !== 'toast',
+    //
+    // A window that moves itself has no border for Electron to hand to a desktop that will not answer: its page takes
+    // the edges from the outermost pixel in.
+    resizable: overlayResizes(kind) && !selfMoved,
     show: false,
     frame: false,
     // THE ONE FLAG THE COMPATIBILITY SWITCH EXISTS FOR. A transparent window is composited by the
@@ -897,7 +898,7 @@ export function createOverlayWindow(kind: OverlayKind): void {
   raiseCursorRing()
 
   // A dead renderer or a failed load is logged and recovered like the main window's (windowErrors.ts).
-  captureOverlayWindowErrors(w.webContents, () => overlayWindows[kind], kind, (win) => loadOverlayPage(win, kind))
+  captureOverlayWindowErrors(w.webContents, () => overlayWindows[kind], kind, (win) => loadOverlayPage(win, kind, selfMoved))
 
   // External links (the event log's wiki links, Task #59) open in the user's DEFAULT BROWSER —
   // the overlay window itself must NEVER navigate away from overlay.html. Both halves of that
@@ -956,16 +957,17 @@ export function createOverlayWindow(kind: OverlayKind): void {
     sendToMain(IPC.onOverlayState, { kind, open: false })
   })
 
-  loadOverlayPage(w, kind)
+  loadOverlayPage(w, kind, selfMoved)
 }
 
 /** An overlay's page: the dev server's, else the bundled file; at creation and on a failed load's retry. */
-function loadOverlayPage(w: Electron.BrowserWindow, kind: OverlayKind): void {
+function loadOverlayPage(w: Electron.BrowserWindow, kind: OverlayKind, selfMoved: boolean): void {
+  const search = `kind=${kind}${selfMoved ? '&selfMoved=1' : ''}`
   const rendererUrl = devRendererUrl()
   if (rendererUrl) {
-    void w.loadURL(`${rendererUrl}/overlay.html?kind=${kind}`)
+    void w.loadURL(`${rendererUrl}/overlay.html?${search}`)
   } else {
-    void w.loadFile(join(__dirname, '../renderer/overlay.html'), { search: `kind=${kind}` })
+    void w.loadFile(join(__dirname, '../renderer/overlay.html'), { search })
   }
 }
 

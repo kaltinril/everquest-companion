@@ -31,6 +31,7 @@ interface RendererErrorPayload {
   name?: string
 }
 import { fitOverlayHeight, refitStripsForTextScale, restoreOverlayGrowBounds } from '../overlayBounds'
+import { giveKeyboard } from '../overlayKeyboard'
 import { stepOverlayResize } from '../overlayResize'
 import {
   applyOverlayLocked,
@@ -338,7 +339,10 @@ export function registerWindowIpc(): void {
     fitOverlayHeight(kind, height)
   })
   ipcMain.on(IPC.overlayResize, (_e, kind: OverlayKind, step: unknown) => {
-    stepOverlayResize(getOverlayWindow(kind), getOverlayConfig(kind).locked, step)
+    stepOverlayResize(getOverlayWindow(kind), kind, getOverlayConfig(kind).locked, step)
+  })
+  ipcMain.on(IPC.overlayTakeKeyboard, (_e, kind: OverlayKind) => {
+    if (!getOverlayConfig(kind).locked) void giveKeyboard(getOverlayWindow(kind))
   })
 
   // ---- overlay snapping (JOS-217) ----
