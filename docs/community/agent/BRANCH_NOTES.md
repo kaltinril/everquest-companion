@@ -4905,11 +4905,12 @@ Traps
     Stein Of Ulissa, Titan Samples (evil)). Old one kept, the new one being worse: Coldain Ring Quests, Dragon Scales Quest,
     Testament of Vanear Quest, Bonethunder Staff Quest (zone "Temple of Thunder", no zone of ours) and Ilanic's Scroll (it
     retired, and the Column of Frost reward and the rare-spawn note went with it: our catalog holds no reward for that quest).
-    Read twice: Screaming Mace Quest (the first reading lost the "not needed" marks of the side branch) and Bonethunder.
+    Read twice: Screaming Mace Quest (the first reading lost the "not needed" marks of the side branch), Sentry Xyrin Quest (it made the talk that spawns him optional) and Bonethunder.
   - `loss --base` prints LOST for a step whose item only got its right name (`dragons letter to wenglawks` to Wurmscale
     Scroll): the check matches by item name, so read each such line against the new steps.
   - LESSON: a new reading writes new step texts, so its step ids move and a player's tick becomes an Old step. Read a page
-    again for a gain the player sees, not for tidiness.
+    again for a gain the player sees, not for tidiness. The verdicts in `quest-talks.json` are keyed by step id too: they
+    orphan, the talks turn unmarked, and `tests/questTalks.test.mts` fails until each new talk has its verdict.
   - NOT read again, 55. Hand (`owner`) overrides, 8 (no AI reading replaces one): Rod of Insidious Glamour, Shaman
     Skull Quests, Monk Shackle Quests, Claw of the Spiritual Elder, and the Druid, Rogue, Shaman and Wizard Epics.
     Necromancer Epic Quest: held back at its old revision, branch `epics-rewrite-1224` reads it again.

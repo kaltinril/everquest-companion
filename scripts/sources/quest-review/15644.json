@@ -3,8 +3,12 @@
   "models": [
     "haiku"
   ],
-  "note": "The escort has no details: the page says 'More details about this escort portion of the quest are needed here.' The page does not say whether Xyrin's gift ('I offer you this, a weapon') or her despawn yields the Deepwater Harpoon; the despawn is read. The temple's zone is 'North Freeport' in the text and 'Freeport' at the return; the infobox lists East Freeport and West Freeport. The sentries' zone is not named; they are read as the Temple of Marr in North Freeport. Sentry Warren says Xyrin left to speak with the Sisterhood of Erollisi, but the walkthrough places her on the undead island; the page does not reconcile them. The page's author note asks for all dialogues, missing quest items and /loc of guards; the Freeport guards' locations are not given.",
+  "note": "The page has no checklist: the steps are read from the Walkthrough and Dialogue prose. The escort of Sentry Xyrin to the spectres has no steps: the page says more details are needed. The page does not say the Potion of Marr is handed to Sentry Xyrin; her energized line and the walkthrough imply it. Serna Tasknon's location is 'North Freeport' in the dialogue and 'Freeport' for the return hand-in; each is written as the page gives it. The seven sentry hand-ins come from one general line ('hand the Potion of Marr to each Sentry') and each sentry's receipt lines.",
   "override": {
+    "giverLoc": {
+      "x": -7343.81,
+      "y": -604.96
+    },
     "handIns": [
       {
         "item": "Potion of Marr"
@@ -17,9 +21,8 @@
       {
         "id": "1693017b",
         "kind": "talk",
-        "note": "If Sentry Xyrin is not up already; find the small hut to the right on Sister's Island",
+        "note": "Sister's Island, small hut to the right. Spawns Sentry Xyrin on the East coast of the Undead Island.",
         "npc": "Styria Fearnon",
-        "optional": true,
         "order": 0,
         "part": "Walkthrough",
         "say": "Where is Sentry Xyrin?",
@@ -29,7 +32,6 @@
       {
         "id": "73389c14",
         "kind": "talk",
-        "note": "Undead island, rough loc of -604.96, -7343.81; you may skip this first dialogue",
         "npc": "Sentry Xyrin",
         "optional": true,
         "order": 1,
@@ -39,51 +41,51 @@
         "zone": "Ocean of Tears"
       },
       {
-        "id": "e07d0cd0",
+        "id": "677ba7b5",
         "kind": "talk",
         "npc": "Sentry Xyrin",
         "optional": true,
         "order": 2,
         "part": "Dialogue",
         "say": "What boat disaster?",
-        "text": "Say 'What boat disaster?' to Sentry Xyrin",
+        "text": "Ask Sentry Xyrin about the boat disaster",
         "zone": "Ocean of Tears"
       },
       {
-        "id": "017902f0",
+        "id": "bdd8b85b",
         "kind": "talk",
         "npc": "Sentry Xyrin",
         "optional": true,
         "order": 3,
         "part": "Dialogue",
         "say": "What is a Potion of Marr?",
-        "text": "Say 'What is a Potion of Marr?' to Sentry Xyrin",
+        "text": "Ask Sentry Xyrin what a Potion of Marr is",
         "zone": "Ocean of Tears"
       },
       {
-        "id": "2ae225c4",
+        "id": "bfa9f586",
         "kind": "talk",
+        "note": "at the top of the Temple of Marr",
         "npc": "Serna Tasknon",
         "order": 4,
         "part": "Dialogue",
         "say": "Hail, Serna Tasknon",
-        "text": "Hail Serna Tasknon at the top of the Temple of Marr",
+        "text": "Find Serna Tasknon and hail",
         "zone": "North Freeport"
       },
       {
-        "id": "99c778ac",
+        "id": "91cdcc03",
         "kind": "talk",
         "npc": "Serna Tasknon",
         "order": 5,
         "part": "Dialogue",
         "say": "I will join the fight against the Freeport Militia",
-        "text": "Say 'I will join the fight against the Freeport Militia' to Serna Tasknon",
+        "text": "Say you will join the fight against the Freeport Militia",
         "zone": "North Freeport"
       },
       {
-        "id": "a506f978",
+        "id": "5b9caf7e",
         "kind": "talk",
-        "note": "Start in alphabetical order",
         "npc": "Serna Tasknon",
         "order": 6,
         "part": "Dialogue",
@@ -91,17 +93,7 @@
           "Potion of Marr"
         ],
         "say": "I will assist the Temple of Marr",
-        "text": "Say 'I will assist the Temple of Marr' to Serna Tasknon",
-        "zone": "North Freeport"
-      },
-      {
-        "id": "9950e7d6",
-        "kind": "talk",
-        "npc": "Sentry Andlin",
-        "order": 7,
-        "part": "Dialogue",
-        "say": "Hail, Sentry Andlin",
-        "text": "Hail Sentry Andlin",
+        "text": "Say you will assist the Temple of Marr",
         "zone": "North Freeport"
       },
       {
@@ -130,19 +122,9 @@
         "id": "2f7800dd",
         "kind": "give",
         "npc": "Sentry Andlin",
-        "order": 8,
+        "order": 7,
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Andlin",
-        "zone": "North Freeport"
-      },
-      {
-        "id": "55e55484",
-        "kind": "talk",
-        "npc": "Sentry Boris",
-        "order": 9,
-        "part": "Dialogue",
-        "say": "Hail, Sentry Boris",
-        "text": "Hail Sentry Boris",
         "zone": "North Freeport"
       },
       {
@@ -171,19 +153,9 @@
         "id": "619a392a",
         "kind": "give",
         "npc": "Sentry Boris",
-        "order": 10,
+        "order": 8,
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Boris",
-        "zone": "North Freeport"
-      },
-      {
-        "id": "58b26828",
-        "kind": "talk",
-        "npc": "Sentry Gallius",
-        "order": 11,
-        "part": "Dialogue",
-        "say": "Hail, Sentry Gallius",
-        "text": "Hail Sentry Gallius",
         "zone": "North Freeport"
       },
       {
@@ -212,19 +184,9 @@
         "id": "5fb05b02",
         "kind": "give",
         "npc": "Sentry Gallius",
-        "order": 12,
+        "order": 9,
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Gallius",
-        "zone": "North Freeport"
-      },
-      {
-        "id": "671833c0",
-        "kind": "talk",
-        "npc": "Sentry Janeal",
-        "order": 13,
-        "part": "Dialogue",
-        "say": "Hail, Sentry Janeal",
-        "text": "Hail Sentry Janeal",
         "zone": "North Freeport"
       },
       {
@@ -253,19 +215,9 @@
         "id": "a41968ad",
         "kind": "give",
         "npc": "Sentry Janeal",
-        "order": 14,
+        "order": 10,
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Janeal",
-        "zone": "North Freeport"
-      },
-      {
-        "id": "b577942e",
-        "kind": "talk",
-        "npc": "Sentry Meighan",
-        "order": 15,
-        "part": "Dialogue",
-        "say": "Hail, Sentry Meighan",
-        "text": "Hail Sentry Meighan",
         "zone": "North Freeport"
       },
       {
@@ -294,19 +246,9 @@
         "id": "0d8b6c9b",
         "kind": "give",
         "npc": "Sentry Meighan",
-        "order": 16,
+        "order": 11,
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Meighan",
-        "zone": "North Freeport"
-      },
-      {
-        "id": "19dbabcc",
-        "kind": "talk",
-        "npc": "Sentry Theo",
-        "order": 17,
-        "part": "Dialogue",
-        "say": "Hail, Sentry Theo",
-        "text": "Hail Sentry Theo",
         "zone": "North Freeport"
       },
       {
@@ -335,19 +277,9 @@
         "id": "f1fa637f",
         "kind": "give",
         "npc": "Sentry Theo",
-        "order": 18,
+        "order": 12,
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Theo",
-        "zone": "North Freeport"
-      },
-      {
-        "id": "0e467a8f",
-        "kind": "talk",
-        "npc": "Sentry Warren",
-        "order": 19,
-        "part": "Dialogue",
-        "say": "Hail, Sentry Warren",
-        "text": "Hail Sentry Warren",
         "zone": "North Freeport"
       },
       {
@@ -376,19 +308,10 @@
         "id": "4abcbe9e",
         "kind": "give",
         "npc": "Sentry Warren",
-        "order": 20,
+        "order": 13,
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Warren",
         "zone": "North Freeport"
-      },
-      {
-        "id": "9179b48a",
-        "kind": "talk",
-        "npc": "Sentry Xyrin",
-        "order": 21,
-        "part": "Walkthrough",
-        "text": "Hail Sentry Xyrin on the undead island",
-        "zone": "Ocean of Tears"
       },
       {
         "factions": [
@@ -413,36 +336,35 @@
             "item": "Potion of Marr"
           }
         ],
-        "id": "991f33e3",
+        "id": "ba790337",
         "kind": "give",
-        "note": "she will feel invigorated and decide march up to the spectres on the island and sit there",
         "npc": "Sentry Xyrin",
-        "order": 22,
+        "order": 14,
         "part": "Dialogue",
-        "text": "Hand the Potion of Marr to Sentry Xyrin",
+        "text": "Hand the Potion of Marr to Sentry Xyrin on the undead island",
         "zone": "Ocean of Tears"
       },
       {
-        "id": "6c590674",
+        "id": "62c27d6d",
         "kind": "other",
-        "note": "She will fight Gargoyles and Skeletons during her stay; if you invis vs. undead, you can avoid the spectres",
+        "note": "If you invis vs. undead, you can avoid the spectres.",
         "npc": "Sentry Xyrin",
-        "order": 23,
-        "part": "Dialogue",
-        "text": "Escort Sentry Xyrin",
+        "order": 15,
+        "part": "Walkthrough",
+        "text": "Wait for Sentry Xyrin to despawn",
         "zone": "Ocean of Tears"
       },
       {
-        "id": "a8947f2a",
+        "id": "06af9f12",
         "kind": "loot",
-        "note": "Xyrin despawns, leaving the Deepwater Harpoon as a ground spawn wherever she last was",
-        "order": 24,
+        "note": "Xyrin despawns, leaving the Deepwater Harpoon behind as a ground spawn wherever she last was.",
+        "order": 16,
         "part": "Dialogue",
         "receives": [
           "Deepwater Harpoon"
         ],
-        "text": "Pick up the Deepwater Harpoon Xyrin leaves behind",
-        "warn": "There may be a bug where the harpoon is difficult or impossible to pick up if she despawns on a slope",
+        "text": "Pick up the Deepwater Harpoon from the ground",
+        "warn": "a bug where the harpoon is difficult or impossible to pick up if she despawns on a slope",
         "zone": "Ocean of Tears"
       },
       {
@@ -471,11 +393,11 @@
         "id": "0fdf433b",
         "kind": "give",
         "npc": "Serna Tasknon",
-        "order": 25,
+        "order": 17,
         "part": "Dialogue",
         "receives": [
-          "Spell: True North",
-          "Spell: Summon Drink"
+          "True North",
+          "Summon Drink"
         ],
         "text": "Hand the Empty Potion of Marr to Serna Tasknon",
         "zone": "Freeport"
@@ -487,6 +409,10 @@
   "pageid": 15644,
   "reading": {
     "factionGates": [],
+    "giverLoc": {
+      "x": -7343.81,
+      "y": -604.96
+    },
     "handIns": [
       {
         "item": "Potion of Marr"
@@ -499,19 +425,17 @@
     "pageRev": 193446,
     "prereqQuests": [],
     "problems": [
-      "The escort has no details: the page says 'More details about this escort portion of the quest are needed here.'",
-      "The page does not say whether Xyrin's gift ('I offer you this, a weapon') or her despawn yields the Deepwater Harpoon; the despawn is read.",
-      "The temple's zone is 'North Freeport' in the text and 'Freeport' at the return; the infobox lists East Freeport and West Freeport.",
-      "The sentries' zone is not named; they are read as the Temple of Marr in North Freeport.",
-      "Sentry Warren says Xyrin left to speak with the Sisterhood of Erollisi, but the walkthrough places her on the undead island; the page does not reconcile them.",
-      "The page's author note asks for all dialogues, missing quest items and /loc of guards; the Freeport guards' locations are not given."
+      "The page has no checklist: the steps are read from the Walkthrough and Dialogue prose.",
+      "The escort of Sentry Xyrin to the spectres has no steps: the page says more details are needed.",
+      "The page does not say the Potion of Marr is handed to Sentry Xyrin; her energized line and the walkthrough imply it.",
+      "Serna Tasknon's location is 'North Freeport' in the dialogue and 'Freeport' for the return hand-in; each is written as the page gives it.",
+      "The seven sentry hand-ins come from one general line ('hand the Potion of Marr to each Sentry') and each sentry's receipt lines."
     ],
     "steps": [
       {
         "kind": "talk",
-        "note": "If Sentry Xyrin is not up already; find the small hut to the right on Sister's Island",
+        "note": "Sister's Island, small hut to the right. Spawns Sentry Xyrin on the East coast of the Undead Island.",
         "npc": "Styria Fearnon",
-        "optional": true,
         "part": "Walkthrough",
         "say": "Where is Sentry Xyrin?",
         "text": "Say 'Where is Sentry Xyrin?' to Styria Fearnon",
@@ -519,7 +443,6 @@
       },
       {
         "kind": "talk",
-        "note": "Undead island, rough loc of -604.96, -7343.81; you may skip this first dialogue",
         "npc": "Sentry Xyrin",
         "optional": true,
         "part": "Dialogue",
@@ -533,7 +456,7 @@
         "optional": true,
         "part": "Dialogue",
         "say": "What boat disaster?",
-        "text": "Say 'What boat disaster?' to Sentry Xyrin",
+        "text": "Ask Sentry Xyrin about the boat disaster",
         "zone": "Ocean of Tears"
       },
       {
@@ -542,15 +465,16 @@
         "optional": true,
         "part": "Dialogue",
         "say": "What is a Potion of Marr?",
-        "text": "Say 'What is a Potion of Marr?' to Sentry Xyrin",
+        "text": "Ask Sentry Xyrin what a Potion of Marr is",
         "zone": "Ocean of Tears"
       },
       {
         "kind": "talk",
+        "note": "at the top of the Temple of Marr",
         "npc": "Serna Tasknon",
         "part": "Dialogue",
         "say": "Hail, Serna Tasknon",
-        "text": "Hail Serna Tasknon at the top of the Temple of Marr",
+        "text": "Find Serna Tasknon and hail",
         "zone": "North Freeport"
       },
       {
@@ -558,27 +482,18 @@
         "npc": "Serna Tasknon",
         "part": "Dialogue",
         "say": "I will join the fight against the Freeport Militia",
-        "text": "Say 'I will join the fight against the Freeport Militia' to Serna Tasknon",
+        "text": "Say you will join the fight against the Freeport Militia",
         "zone": "North Freeport"
       },
       {
         "kind": "talk",
-        "note": "Start in alphabetical order",
         "npc": "Serna Tasknon",
         "part": "Dialogue",
         "receives": [
           "Potion of Marr"
         ],
         "say": "I will assist the Temple of Marr",
-        "text": "Say 'I will assist the Temple of Marr' to Serna Tasknon",
-        "zone": "North Freeport"
-      },
-      {
-        "kind": "talk",
-        "npc": "Sentry Andlin",
-        "part": "Dialogue",
-        "say": "Hail, Sentry Andlin",
-        "text": "Hail Sentry Andlin",
+        "text": "Say you will assist the Temple of Marr",
         "zone": "North Freeport"
       },
       {
@@ -611,14 +526,6 @@
         "zone": "North Freeport"
       },
       {
-        "kind": "talk",
-        "npc": "Sentry Boris",
-        "part": "Dialogue",
-        "say": "Hail, Sentry Boris",
-        "text": "Hail Sentry Boris",
-        "zone": "North Freeport"
-      },
-      {
         "factions": [
           {
             "amount": 5,
@@ -645,14 +552,6 @@
         "npc": "Sentry Boris",
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Boris",
-        "zone": "North Freeport"
-      },
-      {
-        "kind": "talk",
-        "npc": "Sentry Gallius",
-        "part": "Dialogue",
-        "say": "Hail, Sentry Gallius",
-        "text": "Hail Sentry Gallius",
         "zone": "North Freeport"
       },
       {
@@ -685,14 +584,6 @@
         "zone": "North Freeport"
       },
       {
-        "kind": "talk",
-        "npc": "Sentry Janeal",
-        "part": "Dialogue",
-        "say": "Hail, Sentry Janeal",
-        "text": "Hail Sentry Janeal",
-        "zone": "North Freeport"
-      },
-      {
         "factions": [
           {
             "amount": 5,
@@ -719,14 +610,6 @@
         "npc": "Sentry Janeal",
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Janeal",
-        "zone": "North Freeport"
-      },
-      {
-        "kind": "talk",
-        "npc": "Sentry Meighan",
-        "part": "Dialogue",
-        "say": "Hail, Sentry Meighan",
-        "text": "Hail Sentry Meighan",
         "zone": "North Freeport"
       },
       {
@@ -759,14 +642,6 @@
         "zone": "North Freeport"
       },
       {
-        "kind": "talk",
-        "npc": "Sentry Theo",
-        "part": "Dialogue",
-        "say": "Hail, Sentry Theo",
-        "text": "Hail Sentry Theo",
-        "zone": "North Freeport"
-      },
-      {
         "factions": [
           {
             "amount": 5,
@@ -793,14 +668,6 @@
         "npc": "Sentry Theo",
         "part": "Dialogue",
         "text": "Hand the Potion of Marr to Sentry Theo",
-        "zone": "North Freeport"
-      },
-      {
-        "kind": "talk",
-        "npc": "Sentry Warren",
-        "part": "Dialogue",
-        "say": "Hail, Sentry Warren",
-        "text": "Hail Sentry Warren",
         "zone": "North Freeport"
       },
       {
@@ -833,13 +700,6 @@
         "zone": "North Freeport"
       },
       {
-        "kind": "talk",
-        "npc": "Sentry Xyrin",
-        "part": "Walkthrough",
-        "text": "Hail Sentry Xyrin on the undead island",
-        "zone": "Ocean of Tears"
-      },
-      {
         "factions": [
           {
             "amount": 5,
@@ -863,29 +723,28 @@
           }
         ],
         "kind": "give",
-        "note": "she will feel invigorated and decide march up to the spectres on the island and sit there",
         "npc": "Sentry Xyrin",
         "part": "Dialogue",
-        "text": "Hand the Potion of Marr to Sentry Xyrin",
+        "text": "Hand the Potion of Marr to Sentry Xyrin on the undead island",
         "zone": "Ocean of Tears"
       },
       {
         "kind": "other",
-        "note": "She will fight Gargoyles and Skeletons during her stay; if you invis vs. undead, you can avoid the spectres",
+        "note": "If you invis vs. undead, you can avoid the spectres.",
         "npc": "Sentry Xyrin",
-        "part": "Dialogue",
-        "text": "Escort Sentry Xyrin",
+        "part": "Walkthrough",
+        "text": "Wait for Sentry Xyrin to despawn",
         "zone": "Ocean of Tears"
       },
       {
         "kind": "loot",
-        "note": "Xyrin despawns, leaving the Deepwater Harpoon as a ground spawn wherever she last was",
+        "note": "Xyrin despawns, leaving the Deepwater Harpoon behind as a ground spawn wherever she last was.",
         "part": "Dialogue",
         "receives": [
           "Deepwater Harpoon"
         ],
-        "text": "Pick up the Deepwater Harpoon Xyrin leaves behind",
-        "warn": "There may be a bug where the harpoon is difficult or impossible to pick up if she despawns on a slope",
+        "text": "Pick up the Deepwater Harpoon from the ground",
+        "warn": "a bug where the harpoon is difficult or impossible to pick up if she despawns on a slope",
         "zone": "Ocean of Tears"
       },
       {
@@ -915,14 +774,14 @@
         "npc": "Serna Tasknon",
         "part": "Dialogue",
         "receives": [
-          "Spell: True North",
-          "Spell: Summon Drink"
+          "True North",
+          "Summon Drink"
         ],
         "text": "Hand the Empty Potion of Marr to Serna Tasknon",
         "zone": "Freeport"
       }
     ],
-    "wikiFix": "Give the escort its own section with its steps, and name which act yields the Deepwater Harpoon: her gift or her despawn."
+    "wikiFix": "Add a Checklist section: Potion of Marr to each sentry Andlin to Xyrin, then Empty Potion of Marr to Serna Tasknon, then pick up the Deepwater Harpoon."
   },
   "reason": "missing",
   "reviewedAt": "2026-12-25",
@@ -935,10 +794,10 @@
     "unmatched": [],
     "unresolved": [
       "item \"Potion of Marr\": not in our data",
-      "item \"Spell: True North\": not in our data",
-      "item \"Spell: Summon Drink\": not in our data"
+      "item \"True North\": not in our data",
+      "item \"Summon Drink\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Give the escort its own section with its steps, and name which act yields the Deepwater Harpoon: her gift or her despawn."
+  "wikiFix": "Add a Checklist section: Potion of Marr to each sentry Andlin to Xyrin, then Empty Potion of Marr to Serna Tasknon, then pick up the Deepwater Harpoon."
 }
