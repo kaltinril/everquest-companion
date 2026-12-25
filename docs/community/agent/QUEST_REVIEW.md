@@ -3,6 +3,10 @@
 Plan: `../plans/2026-12-01-quests.md`, "Q4 (revised 2026-12-02)" (D9 to D18). Asks: `../requirements/quests.md`.
 Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`).
 
+- **16 epic pages are held back (2026-12-25, 0.1.85).** The wiki rewrote them on 2026-12-24 and about 70 tests pin the graphs as
+  approved, so their cached page, `revs` entry and stored review stand at `15531241d`. The re-read and the plan are on branch
+  `epics-rewrite-1224` (`docs/community/plans/2026-12-24-epic-pages-rewrite.md`), not merged. The next GitHub pack compare lists
+  the 16 as behind: use that branch, or hold them back again.
 - Rules first. A quest page goes to an AI reader only when a deterministic need signal says the
   rules may have misread it (D18); every other in-era page gets a `rules` stamp, no model.
 - New or changed is a signal of its own (owner, 2026-12-05: "we need to ai review any new quests that

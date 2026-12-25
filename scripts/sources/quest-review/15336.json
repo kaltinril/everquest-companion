@@ -1,15 +1,10 @@
 {
   "by": "ai",
   "models": [
-    "haiku",
-    "sonnet"
+    "haiku"
   ],
-  "note": "The parser read '2,000pp' and '1,000pp' as '000 platinum' (the comma split the number), took the Pulsating Hyacinth Telesm return as a bare step with no hand-in, and missed the reward item as Spell: Life Leech.",
+  "note": "The walkthrough's Prickly Pear sentence reads 'bring Xenyari Lisariel a . The Prickly Pear': the item word is missing. The Kazzel turn-in and the Life Leech steps name no zone; the walkthrough places Kazzel in the Rathe Mountains.",
   "override": {
-    "giverLoc": {
-      "x": -1561,
-      "y": -634
-    },
     "handIns": [
       {
         "item": "Prickly Pear"
@@ -76,6 +71,7 @@
             "item": "Prickly Pear"
           }
         ],
+        "note": "One of Lady Vox's guardians.",
         "npc": "an icy terror",
         "order": 2,
         "part": "Pulsating Hyacinth Telesm",
@@ -88,20 +84,23 @@
             "item": "Prickly Pear"
           }
         ],
-        "id": "dd169573",
+        "id": "6976d2c2",
         "kind": "give",
+        "note": "Somewhere around the druid ring (5298, 1765). She roams so tracking will help.",
         "npc": "Xenyari Lisariel",
         "order": 3,
         "part": "Pulsating Hyacinth Telesm",
         "receives": [
           "Bloodied Piece of Parchment"
         ],
-        "text": "Give the Prickly Pear to Xenyari Lisariel for Bloodied Piece of Parchment at the druid ring (5298, 1765)."
+        "text": "Give the Prickly Pear to Xenyari Lisariel for Bloodied Piece of Parchment somewhere around the druid ring (5298, 1765). She roams so tracking will help.",
+        "warn": "be careful and place it deep in your inventory or you might eat it before you return it"
       },
       {
         "coin": "2000 platinum",
         "id": "7b7d14bb",
         "kind": "give",
+        "note": "Roams around -634, -1561 from #24 on map to hill between #22 and #23.",
         "npc": "Kazzel D`Leryt",
         "order": 4,
         "part": "Pulsating Hyacinth Telesm",
@@ -120,6 +119,7 @@
         ],
         "id": "f49232f1",
         "kind": "give",
+        "note": "(4093, 896) #5 on map.",
         "npc": "Darfumpel Zirubbel",
         "order": 5,
         "part": "Pulsating Hyacinth Telesm",
@@ -127,6 +127,7 @@
           "Faceted Hyacinth"
         ],
         "text": "Give 1,000pp and Uncut Hyacinth to Darfumpel Zirubbel to receive the Faceted Hyacinth.",
+        "warn": "the gnome does not like the necromantic arts, so you will have to conceal your identity",
         "zone": "Rathe Mountains"
       },
       {
@@ -152,8 +153,7 @@
         "receives": [
           "Faceted Hyacinth Telesm"
         ],
-        "text": "Turn in White Gold Necklace, Crystalline Orb, Bloodied Piece of Parchment, Faceted Hyacinth to Kazzel D`Leryt and receive Faceted Hyacinth Telesm",
-        "zone": "Rathe Mountains"
+        "text": "Turn in White Gold Necklace, Crystalline Orb, Bloodied Piece of Parchment, Faceted Hyacinth to Kazzel D`Leryt and receive Faceted Hyacinth Telesm"
       },
       {
         "gives": [
@@ -163,6 +163,7 @@
         ],
         "id": "44990339",
         "kind": "give",
+        "note": "Upon receiving this, she will be struck dead.",
         "npc": "Xenyari Lisariel",
         "order": 7,
         "part": "Pulsating Hyacinth Telesm",
@@ -177,12 +178,13 @@
             "item": "Pulsating Hyacinth Telesm"
           }
         ],
-        "id": "2e77da94",
+        "id": "afe3e4ba",
         "kind": "give",
         "npc": "Kazzel D`Leryt",
         "order": 8,
-        "text": "Return the Pulsating Hyacinth Telesm to Kazzel D`Leryt to spawn the monstrous zombie",
-        "zone": "Rathe Mountains"
+        "part": "Spell: Life Leech",
+        "text": "Return the Pulsating Hyacinth Telesm to Kazzel D`Leryt",
+        "warn": "a level 53 giant skeleton called \"monstrous zombie\" spawns and attacks"
       },
       {
         "id": "0868597a",
@@ -203,26 +205,22 @@
         ],
         "id": "ec321995",
         "kind": "give",
+        "note": "This spell is DROPPABLE.",
         "npc": "Kazzel D`Leryt",
         "order": 10,
         "part": "Spell: Life Leech",
         "receives": [
           "Spell: Life Leech"
         ],
-        "text": "Give the Monstrous Zombie Heart to Kazzel D`Leryt for Spell: Life Leech.",
-        "zone": "Rathe Mountains"
+        "text": "Give the Monstrous Zombie Heart to Kazzel D`Leryt for Spell: Life Leech."
       }
     ]
   },
   "page": "The Etched Stone",
-  "pageRev": 176998,
+  "pageRev": 224081,
   "pageid": 15336,
   "reading": {
     "factionGates": [],
-    "giverLoc": {
-      "x": -1561,
-      "y": -634
-    },
     "handIns": [
       {
         "item": "Prickly Pear"
@@ -253,14 +251,11 @@
       }
     ],
     "page": "The Etched Stone",
-    "pageRev": 176998,
+    "pageRev": 224081,
     "prereqQuests": [],
     "problems": [
-      "The druid ring (5298, 1765) is not tied to a zone on the page.",
-      "The walkthrough line 'you must bring Xenyari Lisariel a .' has a missing word before the Prickly Pear sentence.",
-      "Handing the Faceted Hyacinth Telesm to Xenyari Lisariel kills her, per the walkthrough; the checklist does not say so.",
-      "Kazzel D`Leryt roams around -634, -1561 per the walkthrough, so the giver position is an area, not a fixed spot.",
-      "The monstrous zombie spawn has no zone on the page."
+      "The walkthrough's Prickly Pear sentence reads 'bring Xenyari Lisariel a . The Prickly Pear': the item word is missing.",
+      "The Kazzel turn-in and the Life Leech steps name no zone; the walkthrough places Kazzel in the Rathe Mountains."
     ],
     "steps": [
       {
@@ -272,7 +267,7 @@
         ],
         "npc": "A froglok noble",
         "part": "Pulsating Hyacinth Telesm",
-        "text": "White Gold Necklace from a froglok noble in Lower Guk",
+        "text": "Get White Gold Necklace from A froglok noble",
         "zone": "Lower Guk"
       },
       {
@@ -284,7 +279,7 @@
         ],
         "npc": "stone spider",
         "part": "Pulsating Hyacinth Telesm",
-        "text": "Crystalline Orb from a stone spider in Nagafen's Lair",
+        "text": "Get Crystalline Orb from a stone spider",
         "zone": "Nagafen's Lair"
       },
       {
@@ -294,9 +289,10 @@
             "item": "Prickly Pear"
           }
         ],
+        "note": "One of Lady Vox's guardians.",
         "npc": "an icy terror",
         "part": "Bloodied Piece of Parchment",
-        "text": "Prickly Pear from an icy terror, one of Lady Vox's guardians in Permafrost",
+        "text": "Obtain a Prickly Pear from an icy terror",
         "zone": "Permafrost"
       },
       {
@@ -306,22 +302,25 @@
           }
         ],
         "kind": "give",
+        "note": "Somewhere around the druid ring (5298, 1765). She roams so tracking will help.",
         "npc": "Xenyari Lisariel",
         "part": "Bloodied Piece of Parchment",
         "receives": [
           "Bloodied Piece of Parchment"
         ],
-        "text": "Give the Prickly Pear to Xenyari Lisariel for the Bloodied Piece of Parchment at the druid ring (5298, 1765)"
+        "text": "Give the Prickly Pear to Xenyari Lisariel",
+        "warn": "be careful and place it deep in your inventory or you might eat it before you return it"
       },
       {
         "coin": "2000 platinum",
         "kind": "give",
+        "note": "Roams around -634, -1561 from #24 on map to hill between #22 and #23.",
         "npc": "Kazzel D`Leryt",
         "part": "Faceted Hyacinth",
         "receives": [
           "Uncut Hyacinth"
         ],
-        "text": "Give 2000 platinum to Kazzel D`Leryt for an Uncut Hyacinth",
+        "text": "Give 2,000pp to Kazzel D`Leryt",
         "zone": "Rathe Mountains"
       },
       {
@@ -332,12 +331,14 @@
           }
         ],
         "kind": "give",
+        "note": "(4093, 896) #5 on map.",
         "npc": "Darfumpel Zirubbel",
         "part": "Faceted Hyacinth",
         "receives": [
           "Faceted Hyacinth"
         ],
-        "text": "Give 1000 platinum and the Uncut Hyacinth to Darfumpel Zirubbel for the Faceted Hyacinth",
+        "text": "Give 1,000pp and Uncut Hyacinth to Darfumpel Zirubbel",
+        "warn": "the gnome does not like the necromantic arts, so you will have to conceal your identity",
         "zone": "Rathe Mountains"
       },
       {
@@ -361,8 +362,7 @@
         "receives": [
           "Faceted Hyacinth Telesm"
         ],
-        "text": "Turn in White Gold Necklace, Crystalline Orb, Bloodied Piece of Parchment and Faceted Hyacinth to Kazzel D`Leryt for the Faceted Hyacinth Telesm",
-        "zone": "Rathe Mountains"
+        "text": "Turn in White Gold Necklace, Crystalline Orb, Bloodied Piece of Parchment and Faceted Hyacinth to Kazzel D`Leryt"
       },
       {
         "gives": [
@@ -371,12 +371,13 @@
           }
         ],
         "kind": "give",
+        "note": "Upon receiving this, she will be struck dead.",
         "npc": "Xenyari Lisariel",
         "part": "Pulsating Hyacinth Telesm",
         "receives": [
           "Pulsating Hyacinth Telesm"
         ],
-        "text": "Give the Faceted Hyacinth Telesm to Xenyari Lisariel for the Pulsating Hyacinth Telesm"
+        "text": "Give Faceted Hyacinth Telesm to Xenyari Lisariel"
       },
       {
         "gives": [
@@ -387,7 +388,8 @@
         "kind": "give",
         "npc": "Kazzel D`Leryt",
         "part": "Spell: Life Leech",
-        "text": "Return the Pulsating Hyacinth Telesm to Kazzel D`Leryt to spawn the monstrous zombie"
+        "text": "Return the Pulsating Hyacinth Telesm to Kazzel D`Leryt",
+        "warn": "a level 53 giant skeleton called \"monstrous zombie\" spawns and attacks"
       },
       {
         "kind": "kill",
@@ -396,7 +398,7 @@
         "receives": [
           "Monstrous Zombie Heart"
         ],
-        "text": "Kill the monstrous zombie and loot Monstrous Zombie Heart"
+        "text": "Kill monstrous zombie and loot Monstrous Zombie Heart"
       },
       {
         "gives": [
@@ -405,21 +407,23 @@
           }
         ],
         "kind": "give",
+        "note": "This spell is DROPPABLE.",
         "npc": "Kazzel D`Leryt",
         "part": "Spell: Life Leech",
         "receives": [
-          "Life Leech"
+          "Spell: Life Leech"
         ],
-        "text": "Give the Monstrous Zombie Heart to Kazzel D`Leryt for Spell: Life Leech"
+        "text": "Give the Monstrous Zombie Heart to Kazzel D`Leryt"
       }
     ],
-    "wikiFix": "Give the druid ring (5298, 1765) a zone name in the Xenyari steps, and fix the missing word in the walkthrough line about bringing Xenyari Lisariel a Prickly Pear."
+    "wikiFix": "Name the item in the Prickly Pear sentence, for example 'bring Xenyari Lisariel a Prickly Pear'."
   },
-  "reason": "format",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "22c3ebdf3a34",
+  "reason": "missing",
+  "reviewedAt": "2026-12-24",
+  "rulesHash": "89c853c99455",
   "signals": [
-    "proseSteps"
+    "proseSteps",
+    "pageChanged"
   ],
   "validation": {
     "ok": true,
@@ -427,5 +431,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Write the amounts without commas (2000pp, 1000pp), and name a zone for the druid ring (5298, 1765) in the Xenyari steps."
+  "wikiFix": "Name the item in the Prickly Pear sentence, for example 'bring Xenyari Lisariel a Prickly Pear'."
 }

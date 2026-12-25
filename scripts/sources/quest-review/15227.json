@@ -1,10 +1,9 @@
 {
   "by": "ai",
   "models": [
-    "haiku",
-    "sonnet"
+    "haiku"
   ],
-  "note": "The parser read only the Highlights checklist; the walkthrough adds the letter dialogue, the faction lines under each turn-in, the Vance kill and the Poacher's Head hand-in that the checklist calls 'his head'. The Lily level note is struck through on the page.",
+  "note": "Lily's 50+ Ranger line is struck through, and a tester's note says a lower-level Ranger was refused; the faction requirement is not stated. The Vampire Teeth subquest that gives the Electrum-Bladed Wakizashi is named but not described on this page. The page has no Checklist; the Highlights list is the only step list, and the Vance Bearstalker kill appears only there and in the Walkthrough. The page gives no faction standing requirement for Ganelorn Oast or Lily Ashwood; the only standing words are receipt lines.",
   "override": {
     "handIns": [
       {
@@ -20,9 +19,6 @@
         "item": "Note of Credit"
       },
       {
-        "item": "Gift"
-      },
-      {
         "item": "Burnt Sash"
       },
       {
@@ -32,16 +28,17 @@
         "item": "Electrum-Bladed Wakizashi"
       },
       {
+        "item": "Gift"
+      },
+      {
         "item": "Poacher's Head"
       }
-    ],
-    "prereqQuests": [
-      "Vampire Teeth"
     ],
     "steps": [
       {
         "id": "6da4248e",
         "kind": "talk",
+        "note": "Level 50+ Ranger",
         "npc": "Lily Ashwood",
         "order": 0,
         "receives": [
@@ -157,7 +154,7 @@
       },
       {
         "id": "64505ed4",
-        "kind": "loot",
+        "kind": "get",
         "needs": [
           {
             "item": "Burnt Sash"
@@ -170,7 +167,7 @@
       },
       {
         "id": "1cf78cf7",
-        "kind": "loot",
+        "kind": "get",
         "needs": [
           {
             "item": "Adamantite Band"
@@ -193,28 +190,6 @@
         "text": "Get An Electrum-Bladed Wakizashi, from the Vampire Teeth subquest"
       },
       {
-        "factions": [
-          {
-            "faction": "Faydarks Champions",
-            "up": true
-          },
-          {
-            "faction": "King Tearis Thex",
-            "up": true
-          },
-          {
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "faction": "Soldiers of Tunare",
-            "up": true
-          },
-          {
-            "faction": "Crushbone Orcs",
-            "up": false
-          }
-        ],
         "gives": [
           {
             "item": "Burnt Sash"
@@ -231,43 +206,22 @@
         ],
         "id": "dc762347",
         "kind": "give",
+        "note": "Cannot be MQ'd; turn them in all at once",
         "npc": "Ganelorn Oast",
         "order": 8,
         "text": "Give the sash, band, wakizashi, and gift to Ganelorn Oast in East Karana. (cannot be MQ'd)",
-        "warn": "You must turn them in all at once, you cannot MQ the pieces or turn them in individually",
         "zone": "East Karana"
       },
       {
-        "factions": [
-          {
-            "faction": "Karana Bandits",
-            "up": false
-          },
-          {
-            "faction": "Karana Residents",
-            "up": true
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Highpass Guards",
-            "up": true
-          },
-          {
-            "faction": "Circle Of Unseen Hands",
-            "up": true
-          }
-        ],
-        "id": "63ddede7",
+        "id": "3b929a8c",
         "kind": "kill",
         "npc": "Vance Bearstalker",
         "order": 9,
+        "part": "Walkthrough",
         "receives": [
           "Poacher's Head"
         ],
-        "text": "Kill Vance Bearstalker, the level 53 summoning warrior this spawns, and loot his Poacher's Head"
+        "text": "Kill Vance Bearstalker and loot his head"
       },
       {
         "factions": [
@@ -309,7 +263,7 @@
     ]
   },
   "page": "Call of Flame Quest",
-  "pageRev": 178597,
+  "pageRev": 224124,
   "pageid": 15227,
   "reading": {
     "factionGates": [],
@@ -327,9 +281,6 @@
         "item": "Note of Credit"
       },
       {
-        "item": "Gift"
-      },
-      {
         "item": "Burnt Sash"
       },
       {
@@ -339,28 +290,32 @@
         "item": "Electrum-Bladed Wakizashi"
       },
       {
+        "item": "Gift"
+      },
+      {
         "item": "Poacher's Head"
       }
     ],
     "page": "Call of Flame Quest",
-    "pageRev": 178597,
-    "prereqQuests": [
-      "Vampire Teeth"
-    ],
+    "pageRev": 224124,
+    "prereqQuests": [],
     "problems": [
-      "The walkthrough says a non-level-50 Ranger is refused the letter, but a later note says a ROG/ENC/DRU got it with Lily conning as an ally; the two conflict.",
-      "Vance's drop is called 'his head' in the kill step and 'Poacher's Head' in the hand-in; the hand-in item is recorded as Poacher's Head."
+      "Lily's 50+ Ranger line is struck through, and a tester's note says a lower-level Ranger was refused; the faction requirement is not stated.",
+      "The Vampire Teeth subquest that gives the Electrum-Bladed Wakizashi is named but not described on this page.",
+      "The page has no Checklist; the Highlights list is the only step list, and the Vance Bearstalker kill appears only there and in the Walkthrough.",
+      "The page gives no faction standing requirement for Ganelorn Oast or Lily Ashwood; the only standing words are receipt lines."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "Level 50+ Ranger",
         "npc": "Lily Ashwood",
         "part": "Walkthrough",
         "receives": [
           "Love Letter (Sealed)"
         ],
         "say": "I will take him the letter",
-        "text": "Take the sealed love letter from Lily Ashwood to Ganelorn Oast",
+        "text": "Hail Lily Ashwood, then say I am a ranger and I will take him the letter",
         "zone": "Greater Faydark"
       },
       {
@@ -397,7 +352,7 @@
         "receives": [
           "Albino Rattlesnake Eggs"
         ],
-        "text": "Give the sealed love letter to Ganelorn Oast; receive the Albino Rattlesnake Eggs",
+        "text": "Give the sealed love letter to Ganelorn Oast in East Karana",
         "zone": "East Karana"
       },
       {
@@ -430,7 +385,7 @@
         "receives": [
           "Symbol of Achievement"
         ],
-        "text": "Give the Albino Rattlesnake Eggs to Kithicor; receive a Symbol of Achievement",
+        "text": "Give the Albino Rattlesnake Eggs to Kithicor in Kithicor Forest",
         "zone": "Kithicor Forest"
       },
       {
@@ -445,7 +400,7 @@
         "receives": [
           "Note of Credit"
         ],
-        "text": "Take the Symbol of Achievement to Ganelorn Oast; receive a Note of Credit",
+        "text": "Give the Symbol of Achievement to Ganelorn Oast in East Karana",
         "zone": "East Karana"
       },
       {
@@ -460,11 +415,11 @@
         "receives": [
           "Gift"
         ],
-        "text": "Take the Note of Credit to Aanina Rockfinder in North Kaladim; receive a Gift",
+        "text": "Give the Note of Credit to Aanina Rockfinder in North Kaladim",
         "zone": "North Kaladim"
       },
       {
-        "kind": "loot",
+        "kind": "get",
         "needs": [
           {
             "item": "Burnt Sash"
@@ -472,11 +427,11 @@
         ],
         "npc": "imp protector",
         "part": "Walkthrough",
-        "text": "Get a Burnt Sash from imp protectors",
+        "text": "Get a Burnt Sash from the imp protectors",
         "zone": "Nagafen's Lair"
       },
       {
-        "kind": "loot",
+        "kind": "get",
         "needs": [
           {
             "item": "Adamantite Band"
@@ -498,28 +453,6 @@
         "text": "Get an Electrum-Bladed Wakizashi from the Vampire Teeth subquest"
       },
       {
-        "factions": [
-          {
-            "faction": "Faydarks Champions",
-            "up": true
-          },
-          {
-            "faction": "King Tearis Thex",
-            "up": true
-          },
-          {
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "faction": "Soldiers of Tunare",
-            "up": true
-          },
-          {
-            "faction": "Crushbone Orcs",
-            "up": false
-          }
-        ],
         "gives": [
           {
             "item": "Burnt Sash"
@@ -535,39 +468,20 @@
           }
         ],
         "kind": "give",
+        "note": "Cannot be MQ'd; turn them in all at once",
         "npc": "Ganelorn Oast",
         "part": "Walkthrough",
-        "text": "Give the sash, band, wakizashi and gift to Ganelorn Oast, all at once",
-        "warn": "You must turn them in all at once, you cannot MQ the pieces or turn them in individually",
+        "text": "Give the Burnt Sash, Adamantite Band, Electrum-Bladed Wakizashi and Gift to Ganelorn Oast in East Karana",
         "zone": "East Karana"
       },
       {
-        "factions": [
-          {
-            "faction": "Karana Bandits",
-            "up": false
-          },
-          {
-            "faction": "Karana Residents",
-            "up": true
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Highpass Guards",
-            "up": true
-          },
-          {
-            "faction": "Circle Of Unseen Hands",
-            "up": true
-          }
-        ],
         "kind": "kill",
         "npc": "Vance Bearstalker",
         "part": "Walkthrough",
-        "text": "Kill Vance Bearstalker, the level 53 summoning warrior this spawns, and loot his head"
+        "receives": [
+          "Poacher's Head"
+        ],
+        "text": "Kill Vance Bearstalker and loot his head"
       },
       {
         "factions": [
@@ -603,27 +517,29 @@
         "receives": [
           "Call of Flame"
         ],
-        "text": "Give the Poacher's Head to Ganelorn Oast; receive the Call of Flame spell"
+        "text": "Give the Poacher's Head to Ganelorn Oast"
       }
     ],
-    "wikiFix": "Name Poacher's Head as the item Vance Bearstalker drops in the kill step, and drop the 'his head' wording."
+    "wikiFix": "Add a Checklist section that includes the Vampire Teeth subquest and the Vance Bearstalker kill, and state the Ranger requirement in one line."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reason": "missing",
+  "reviewedAt": "2026-12-24",
   "rulesHash": "0e9c570a26ba",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",
-    "unaccountedItems"
+    "unaccountedItems",
+    "factionWordNoGate",
+    "pageChanged"
   ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
       "item \"Call of Flame\": not in our data",
-      "quest \"Vampire Teeth\": not in our data"
+      "note \"Level 53 summoning warrior; spawned by the turn-in above\": not the page's words (spawned, above), dropped"
     ]
   },
   "verdict": "override",
-  "wikiFix": "In the Highlights line, say 'Kill [[Vance Bearstalker]] and loot the [[Poacher's Head]]' and 'Give [[Poacher's Head]] to [[Ganelorn Oast]]'."
+  "wikiFix": "Add a Checklist section that includes the Vampire Teeth subquest and the Vance Bearstalker kill, and state the Ranger requirement in one line."
 }

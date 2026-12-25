@@ -10050,6 +10050,9 @@ test that failed before the fix.
   old script 94 s; full 78 s at `--jobs 1`, 30 s at 4; no new log 4.3 s; one more day of live log
   11.8 s; live log cut into a new archive 5.7 s; every run byte-identical to the old full output, and
   325/325 level and 555/555 gold rows match the merged My log.
+  **2026-12-24, OPEN BUG, the file not refreshed for 0.1.85:** a run on the log to Dec 24 dropped about 56 level-49 gold
+  rows (11 h) and filed 4 Kunark group rows at level 19; `b377250da` (Dec 18) wobbled the same way. The level a span is filed
+  at moves when a day of log is added. The file stays at the Dec 23 run; compare the level-49 rows before committing the next.
 - The S / G mark is a badge (`MODE_BADGE`), white on dark gold / blue with a dark border: a 10px
   coloured letter on the gold winner fill read as a speck.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone

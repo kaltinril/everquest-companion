@@ -22,6 +22,9 @@ const RCAT = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as Qu
 const EVIDENCE = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
 
 const key = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').replace(/[.!?…:;,\s]+$/u, '').trim()
+/** Said in the page's own words: every word of the sentence is in one node's note ("old FV city area, south side", the page: "on south side"). */
+const wordsOf = (s: string): string[] => s.toLowerCase().match(/[a-z0-9'-]+/gu) ?? []
+const inOneNote = (sentence: string, notes: Set<string>[]): boolean => notes.some((n) => wordsOf(sentence).every((w) => n.has(w)))
 /** A note's sentences of three words or more (a shorter one is its whole note). */
 const sentences = (note: string): string[] => {
   const all = note.split(/(?<=[.!?…])\s+/u).map(key).filter((x) => x !== '')
@@ -40,10 +43,11 @@ test("every step's own note and danger in the shipped pack is said on a node (th
     const swapped = new Set(steps.map((s) => s.id).filter((id) => !kept.has(id)))
     const g = buildQuestGraph({ quests: [q as QuestEntry], catalog: (p) => RCAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, progress: { ticks: {}, plan: [], pins: [] }, evidence: EVIDENCE, options: { countKey: questCountKey, fanOut: 1000, depthLimit: 1000, everyWay: true } })
     const said = g.nodes.map((n) => key(`${n.note ?? ''} ${n.warn ?? ''}`)).join(' | ')
+    const notes = g.nodes.map((n) => new Set(wordsOf(`${n.note ?? ''} ${n.warn ?? ''}`)))
     const marks = steps.filter((s) => !swapped.has(s.id)).flatMap((s) => [s.note, s.warn].flatMap((w) => (w === undefined || w === '' ? [] : [{ s, w }])))
     for (const { s, w } of marks) {
       all++
-      const missing = sentences(w).filter((x) => !said.includes(x))
+      const missing = sentences(w).filter((x) => !said.includes(x) && !inOneNote(x, notes))
       if (missing.length > 0) lost.push(`${q.page} [${s.kind}] ${s.text.slice(0, 60)}: ${missing.join(' / ')}`)
     }
   }

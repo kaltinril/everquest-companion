@@ -1,0 +1,1065 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The Checklist is a summary whose section links the parser read as items; the hand-ins, ingredients, scroll kills and combines are in the Walkthrough.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Trog Brew"
+      },
+      {
+        "item": "Shackle of Tynnonium"
+      },
+      {
+        "item": "Human Blood"
+      },
+      {
+        "item": "Jade Inlaid Coffin"
+      },
+      {
+        "item": "Vial of Clear Mana"
+      },
+      {
+        "item": "Essence Emerald"
+      },
+      {
+        "item": "First Half of Torn Note"
+      },
+      {
+        "item": "Second Half of Torn Note"
+      },
+      {
+        "item": "Thin Flute"
+      },
+      {
+        "item": "A Stone Key"
+      },
+      {
+        "item": "A Bone Key"
+      },
+      {
+        "item": "A Bone Necklace"
+      },
+      {
+        "item": "Crusader's Coffin"
+      },
+      {
+        "item": "Stupendous Tome"
+      },
+      {
+        "item": "Satchel of Cazic-Thule"
+      },
+      {
+        "count": 2,
+        "item": "Flayed Skin Tome"
+      }
+    ],
+    "prereqQuests": [
+      "Monk Shackle Quests"
+    ],
+    "steps": [
+      {
+        "id": "84ce346d",
+        "kind": "buy",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Trog Brew"
+          }
+        ],
+        "note": "on the second floor of the Tink n' Babble",
+        "npc": "Klok Poklon",
+        "order": 0,
+        "part": "Marthor and Gandan Tailfist",
+        "text": "Buy four Trog Brew from Klok Poklon",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Trog Brew"
+          }
+        ],
+        "id": "3b5c0b9e",
+        "kind": "give",
+        "note": "in the sewers under West Cabilis",
+        "npc": "Marthor",
+        "order": 1,
+        "part": "Marthor and Gandan Tailfist",
+        "text": "Give the four Trog Brew to Marthor",
+        "zone": "West Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle of Tynnonium"
+          }
+        ],
+        "id": "ce657122",
+        "kind": "give",
+        "npc": "Marthor",
+        "order": 2,
+        "part": "Marthor and Gandan Tailfist",
+        "receives": [
+          "Shackle of Tynnonium"
+        ],
+        "text": "Give the Shackle of Tynnonium to Marthor",
+        "zone": "West Cabilis"
+      },
+      {
+        "id": "3b449a5c",
+        "kind": "talk",
+        "note": "at (300, -25, -176)",
+        "npc": "Gandan Tailfist",
+        "order": 3,
+        "part": "Marthor and Gandan Tailfist",
+        "receives": [
+          "Flayed Skin Tome"
+        ],
+        "text": "Hail Gandan Tailfist",
+        "zone": "Howling Stones"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle of Tynnonium"
+          }
+        ],
+        "id": "d72dec8b",
+        "kind": "give",
+        "npc": "Gandan Tailfist",
+        "order": 4,
+        "part": "Marthor and Gandan Tailfist",
+        "receives": [
+          "Shackle of Tynnonium",
+          "Satchel of Flayed Skin"
+        ],
+        "text": "Give the Shackle of Tynnonium to Gandan Tailfist",
+        "zone": "Howling Stones"
+      },
+      {
+        "id": "90d9e987",
+        "kind": "talk",
+        "note": "Keep both tomes separate from the four relics you will combine in the satchel.",
+        "npc": "Cazic-Thule (God)",
+        "order": 5,
+        "part": "The second tome",
+        "receives": [
+          "Flayed Skin Tome"
+        ],
+        "say": "Gandan has failed in his task.",
+        "text": "Tell Cazic-Thule that Gandan has failed in his task",
+        "zone": "Plane of Fear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Human Blood"
+          },
+          {
+            "item": "Jade Inlaid Coffin"
+          },
+          {
+            "item": "Vial of Clear Mana"
+          },
+          {
+            "item": "Essence Emerald"
+          }
+        ],
+        "id": "ceb6399a",
+        "kind": "give",
+        "note": "Jade Inlaid Coffin from a vendor, Vial of Clear Mana with Clarify Mana, Essence Emerald with Sacrifice",
+        "npc": "Annaelia Wylassi",
+        "order": 6,
+        "receives": [
+          "Resonant Bone Chips"
+        ],
+        "text": "Resonant Bone Chips from Annaelia Wylassi in The Feerrott",
+        "zone": "The Feerrott"
+      },
+      {
+        "id": "c0e6259b",
+        "kind": "kill",
+        "npc": "An Iksar Bandit",
+        "order": 7,
+        "part": "Ancient Thin Flute",
+        "receives": [
+          "First Half of Torn Note",
+          "Second Half of Torn Note"
+        ],
+        "text": "Kill iksar bandits until you have both halves of the Torn Note",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "9854c239",
+        "kind": "talk",
+        "npc": "Master Raska",
+        "order": 8,
+        "part": "Ancient Thin Flute",
+        "say": "Who is Gandan Tailfist?",
+        "text": "Ask Master Raska who Gandan Tailfist is",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "First Half of Torn Note"
+          },
+          {
+            "item": "Second Half of Torn Note"
+          }
+        ],
+        "id": "91925622",
+        "kind": "give",
+        "npc": "Master Raska",
+        "order": 9,
+        "part": "Ancient Thin Flute",
+        "receives": [
+          "Thin Flute"
+        ],
+        "text": "Hand both halves of the Torn Note to Master Raska",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "bc8f6543",
+        "kind": "travel",
+        "note": "near (975, 9055); his placeholder is a plaguebone skeleton",
+        "npc": "Brother Balatin",
+        "order": 10,
+        "part": "Ancient Thin Flute",
+        "text": "Find Brother Balatin in the Dreadlands",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Thin Flute"
+          }
+        ],
+        "id": "d19156a5",
+        "kind": "give",
+        "npc": "Brother Balatin",
+        "order": 11,
+        "part": "Ancient Thin Flute",
+        "text": "Give the Thin Flute to Brother Balatin",
+        "zone": "Dreadlands"
+      },
+      {
+        "id": "e7303089",
+        "kind": "kill",
+        "note": "This is the flute that goes in the satchel.",
+        "npc": "Brother Balatin",
+        "order": 12,
+        "receives": [
+          "Ancient Thin Flute"
+        ],
+        "text": "Ancient Thin Flute from Brother Balatin in the Dreadlands",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle of Tynnonium"
+          }
+        ],
+        "id": "bb86a8be",
+        "kind": "give",
+        "note": "in the small room near the Crypt Caretaker spawn",
+        "npc": "a fallen monk",
+        "order": 13,
+        "part": "Faintly Glowing Fist",
+        "text": "Give the Shackle of Tynnonium to a fallen monk",
+        "warn": "This hand-in consumes the Shackle of Tynnonium",
+        "zone": "Old Sebilis"
+      },
+      {
+        "id": "9a3caa93",
+        "kind": "kill",
+        "npc": "a fallen iksar master",
+        "order": 14,
+        "receives": [
+          "Faintly Glowing Fist"
+        ],
+        "text": "Faintly Glowing Fist from a fallen iksar master in Old Sebilis",
+        "zone": "Old Sebilis"
+      },
+      {
+        "id": "007c7c78",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Crusader's Coffin"
+          }
+        ],
+        "note": "Keep it for Crusader Vragor.",
+        "npc": "A mortician",
+        "order": 15,
+        "part": "Thule Touched Bones",
+        "text": "Buy a Crusader's Coffin from a mortician upstairs near the Necromancer guild",
+        "zone": "West Cabilis"
+      },
+      {
+        "id": "2357ff8e",
+        "kind": "kill",
+        "note": "Clear the placeholders if the raider is absent.",
+        "npc": "failed crypt raider",
+        "order": 16,
+        "part": "Collect six Illegible Scrolls",
+        "receives": [
+          "Illegible Scroll"
+        ],
+        "text": "Kill the failed crypt raider and loot Vok Na Zov I",
+        "zone": "Kaesora"
+      },
+      {
+        "id": "0d06cc5f",
+        "kind": "kill",
+        "note": "in the stables",
+        "npc": "spectral courier",
+        "order": 17,
+        "part": "Collect six Illegible Scrolls",
+        "receives": [
+          "Illegible Scroll"
+        ],
+        "text": "Kill the spectral courier until you have Vok Na Zov II, III and IV",
+        "zone": "City of Mist"
+      },
+      {
+        "id": "5d4ccbd6",
+        "kind": "kill",
+        "note": "in the library",
+        "npc": "A Dark Librarian",
+        "order": 18,
+        "part": "Collect six Illegible Scrolls",
+        "receives": [
+          "Illegible Scroll"
+        ],
+        "text": "Kill a dark librarian and loot Vok Na Zov V",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "id": "79fc3aa4",
+        "kind": "kill",
+        "note": "in the guest room opposite the library",
+        "npc": "A dark ass`t librarian",
+        "order": 19,
+        "part": "Collect six Illegible Scrolls",
+        "receives": [
+          "Illegible Scroll"
+        ],
+        "text": "Kill a dark ass't librarian and loot Vok Na Zov VI",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "id": "d8f86d36",
+        "kind": "loot",
+        "note": "in the prison area",
+        "npc": "A goblin penkeeper",
+        "order": 20,
+        "part": "Make the Stupendous Tome",
+        "receives": [
+          "A Stone Key"
+        ],
+        "text": "Loot a stone key from a goblin penkeeper",
+        "zone": "Temple of Droga"
+      },
+      {
+        "id": "4c37920a",
+        "kind": "loot",
+        "note": "in the prison area",
+        "npc": "A goblin penmaster",
+        "order": 21,
+        "part": "Make the Stupendous Tome",
+        "receives": [
+          "A Bone Key",
+          "A Bone Necklace"
+        ],
+        "text": "Loot a bone key and a bone necklace from a goblin penmaster",
+        "zone": "Temple of Droga"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Stone Key"
+          },
+          {
+            "item": "A Bone Key"
+          },
+          {
+            "item": "A Bone Necklace"
+          }
+        ],
+        "id": "e4e49608",
+        "kind": "give",
+        "note": "wearing yellow armor; in the Droga jail cell at (-200, 1300, -252)",
+        "npc": "An enslaved iksar",
+        "order": 22,
+        "part": "Make the Stupendous Tome",
+        "receives": [
+          "Coarse Iron Needle"
+        ],
+        "text": "Give all three items to an enslaved iksar",
+        "zone": "Temple of Droga"
+      },
+      {
+        "id": "e6eae9ea",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Coarse Iron Needle"
+          },
+          {
+            "count": 6,
+            "item": "Illegible Scroll"
+          }
+        ],
+        "note": "in the cell across from the enslaved iksar; the pottery wheel at (-197, 1114, -249)",
+        "order": 23,
+        "part": "Make the Stupendous Tome",
+        "receives": [
+          "Stupendous Tome"
+        ],
+        "text": "Combine the needle and all six scrolls with the Stupendous Contraption",
+        "zone": "Temple of Droga"
+      },
+      {
+        "id": "ee9403bc",
+        "kind": "talk",
+        "note": "at (-2800, 2785, -337)",
+        "npc": "Crusader Vragor",
+        "order": 24,
+        "part": "Spawn Zhaoku",
+        "text": "Hail Crusader Vragor",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "id": "b77a6bae",
+        "kind": "talk",
+        "npc": "Crusader Vragor",
+        "order": 25,
+        "part": "Spawn Zhaoku",
+        "say": "no",
+        "text": "Answer no to Crusader Vragor",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "id": "941f2582",
+        "kind": "talk",
+        "npc": "Crusader Vragor",
+        "order": 26,
+        "part": "Spawn Zhaoku",
+        "say": "yes",
+        "text": "Answer yes to Crusader Vragor",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "gives": [
+          {
+            "item": "Stupendous Tome"
+          },
+          {
+            "item": "Crusader's Coffin"
+          }
+        ],
+        "id": "bdaa58cf",
+        "kind": "give",
+        "note": "spawns Zhaoku at (2230, -1925, -350)",
+        "npc": "Crusader Vragor",
+        "order": 27,
+        "part": "Spawn Zhaoku",
+        "text": "Give Crusader Vragor the Stupendous Tome and the Crusader's Coffin",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "id": "50ab53ba",
+        "kind": "kill",
+        "npc": "Zhaoku",
+        "order": 28,
+        "part": "Spawn Zhaoku",
+        "receives": [
+          "Thule Touched Bones"
+        ],
+        "text": "Kill Zhaoku and loot the Thule Touched Bones",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "id": "78e14cd7",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Satchel of Flayed Skin"
+          },
+          {
+            "item": "Resonant Bone Chips"
+          },
+          {
+            "item": "Ancient Thin Flute"
+          },
+          {
+            "item": "Faintly Glowing Fist"
+          },
+          {
+            "item": "Thule Touched Bones"
+          }
+        ],
+        "order": 29,
+        "part": "Return to Cazic-Thule",
+        "receives": [
+          "Satchel of Cazic-Thule"
+        ],
+        "text": "Place the four relics in the Satchel of Flayed Skin and Combine"
+      },
+      {
+        "gives": [
+          {
+            "item": "Satchel of Cazic-Thule"
+          },
+          {
+            "count": 2,
+            "item": "Flayed Skin Tome"
+          }
+        ],
+        "id": "90194e07",
+        "kind": "give",
+        "npc": "Cazic-Thule (God)",
+        "order": 30,
+        "part": "Return to Cazic-Thule",
+        "receives": [
+          "Whistling Fists"
+        ],
+        "text": "Give the Satchel of Cazic-Thule and both Flayed Skin Tomes to Cazic-Thule",
+        "zone": "Plane of Fear"
+      }
+    ]
+  },
+  "page": "Whistling Fists Quest",
+  "pageRev": 224106,
+  "pageid": 74560,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Trog Brew"
+      },
+      {
+        "item": "Shackle of Tynnonium"
+      },
+      {
+        "item": "Human Blood"
+      },
+      {
+        "item": "Jade Inlaid Coffin"
+      },
+      {
+        "item": "Vial of Clear Mana"
+      },
+      {
+        "item": "Essence Emerald"
+      },
+      {
+        "item": "First Half of Torn Note"
+      },
+      {
+        "item": "Second Half of Torn Note"
+      },
+      {
+        "item": "Thin Flute"
+      },
+      {
+        "item": "A Stone Key"
+      },
+      {
+        "item": "A Bone Key"
+      },
+      {
+        "item": "A Bone Necklace"
+      },
+      {
+        "item": "Crusader's Coffin"
+      },
+      {
+        "item": "Stupendous Tome"
+      },
+      {
+        "item": "Satchel of Cazic-Thule"
+      },
+      {
+        "count": 2,
+        "item": "Flayed Skin Tome"
+      }
+    ],
+    "page": "Whistling Fists Quest",
+    "pageRev": 224106,
+    "prereqQuests": [
+      "Monk Shackle Quests"
+    ],
+    "problems": [
+      "Finding Marthor gives two coordinates from two guides, (-348, 116) and (-348, -116); the page does not say which is current.",
+      "'He should con indifferent' names a con colour, not a faction standing; no gate is written for the fallen monk.",
+      "Whether the second-tome step needs a Monk or a raid instance is unconfirmed, as the page says.",
+      "The page gives no source for Human Blood.",
+      "The Feerrott coordinates (-2419, 2797) are not in Loc form, so the order is not stated; no giverLoc is written.",
+      "The enslaved iksar's slave caves in the Frontier Mountains are a reported location, not confirmed; only the Droga jail cell is written.",
+      "Whether Zhaoku needs an instance is unconfirmed; the page reports one player's instance, not a requirement."
+    ],
+    "steps": [
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Trog Brew"
+          }
+        ],
+        "note": "on the second floor of the Tink n' Babble",
+        "npc": "Klok Poklon",
+        "part": "Marthor and Gandan Tailfist",
+        "text": "Buy four Trog Brew from Klok Poklon",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Trog Brew"
+          }
+        ],
+        "kind": "give",
+        "note": "in the sewers under West Cabilis",
+        "npc": "Marthor",
+        "part": "Marthor and Gandan Tailfist",
+        "text": "Give the four Trog Brew to Marthor",
+        "zone": "West Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle of Tynnonium"
+          }
+        ],
+        "kind": "give",
+        "npc": "Marthor",
+        "part": "Marthor and Gandan Tailfist",
+        "receives": [
+          "Shackle of Tynnonium"
+        ],
+        "text": "Give the Shackle of Tynnonium to Marthor",
+        "zone": "West Cabilis"
+      },
+      {
+        "kind": "talk",
+        "note": "at (300, -25, -176)",
+        "npc": "Gandan Tailfist",
+        "part": "Marthor and Gandan Tailfist",
+        "receives": [
+          "Flayed Skin Tome"
+        ],
+        "text": "Hail Gandan Tailfist",
+        "zone": "Howling Stones"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle of Tynnonium"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gandan Tailfist",
+        "part": "Marthor and Gandan Tailfist",
+        "receives": [
+          "Shackle of Tynnonium",
+          "Satchel of Flayed Skin"
+        ],
+        "text": "Give the Shackle of Tynnonium to Gandan Tailfist",
+        "zone": "Howling Stones"
+      },
+      {
+        "kind": "talk",
+        "note": "Keep both tomes separate from the four relics you will combine in the satchel.",
+        "npc": "Cazic-Thule (God)",
+        "part": "The second tome",
+        "receives": [
+          "Flayed Skin Tome"
+        ],
+        "say": "Gandan has failed in his task.",
+        "text": "Tell Cazic-Thule that Gandan has failed in his task",
+        "zone": "Plane of Fear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Human Blood"
+          },
+          {
+            "item": "Jade Inlaid Coffin"
+          },
+          {
+            "item": "Vial of Clear Mana"
+          },
+          {
+            "item": "Essence Emerald"
+          }
+        ],
+        "kind": "give",
+        "note": "give all four items together; near the portal to the Plane of Fear",
+        "npc": "Annaelia Wylassi",
+        "part": "Resonant Bone Chips",
+        "receives": [
+          "Resonant Bone Chips"
+        ],
+        "text": "Give the four items to Annaelia Wylassi",
+        "zone": "The Feerrott"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Human Blood"
+          }
+        ],
+        "part": "Resonant Bone Chips",
+        "text": "Get Human Blood"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Jade Inlaid Coffin"
+          }
+        ],
+        "part": "Resonant Bone Chips",
+        "text": "Buy a Jade Inlaid Coffin from a vendor"
+      },
+      {
+        "kind": "other",
+        "part": "Resonant Bone Chips",
+        "receives": [
+          "Vial of Clear Mana"
+        ],
+        "text": "Make a Vial of Clear Mana with the Enchanter spell Clarify Mana"
+      },
+      {
+        "kind": "other",
+        "part": "Resonant Bone Chips",
+        "receives": [
+          "Essence Emerald"
+        ],
+        "text": "Obtain an Essence Emerald with the Necromancer spell Sacrifice"
+      },
+      {
+        "kind": "kill",
+        "npc": "An Iksar Bandit",
+        "part": "Ancient Thin Flute",
+        "receives": [
+          "First Half of Torn Note",
+          "Second Half of Torn Note"
+        ],
+        "text": "Kill iksar bandits until you have both halves of the Torn Note",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "talk",
+        "npc": "Master Raska",
+        "part": "Ancient Thin Flute",
+        "say": "Who is Gandan Tailfist?",
+        "text": "Ask Master Raska who Gandan Tailfist is",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "First Half of Torn Note"
+          },
+          {
+            "item": "Second Half of Torn Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Raska",
+        "part": "Ancient Thin Flute",
+        "receives": [
+          "Thin Flute"
+        ],
+        "text": "Hand both halves of the Torn Note to Master Raska",
+        "zone": "East Cabilis"
+      },
+      {
+        "kind": "travel",
+        "note": "near (975, 9055); his placeholder is a plaguebone skeleton",
+        "npc": "Brother Balatin",
+        "part": "Ancient Thin Flute",
+        "text": "Find Brother Balatin in the Dreadlands",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Thin Flute"
+          }
+        ],
+        "kind": "give",
+        "npc": "Brother Balatin",
+        "part": "Ancient Thin Flute",
+        "text": "Give the Thin Flute to Brother Balatin",
+        "zone": "Dreadlands"
+      },
+      {
+        "kind": "kill",
+        "note": "This is the flute that goes in the satchel.",
+        "npc": "Brother Balatin",
+        "part": "Ancient Thin Flute",
+        "receives": [
+          "Ancient Thin Flute"
+        ],
+        "text": "Kill Brother Balatin and loot the Ancient Thin Flute",
+        "zone": "Dreadlands"
+      },
+      {
+        "kind": "travel",
+        "note": "in the small room near the Crypt Caretaker spawn",
+        "npc": "a fallen monk",
+        "part": "Faintly Glowing Fist",
+        "text": "Find a fallen monk in the crypt in Old Sebilis",
+        "zone": "Old Sebilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle of Tynnonium"
+          }
+        ],
+        "kind": "give",
+        "npc": "a fallen monk",
+        "part": "Faintly Glowing Fist",
+        "text": "Give the Shackle of Tynnonium to a fallen monk",
+        "warn": "This hand-in consumes the Shackle of Tynnonium",
+        "zone": "Old Sebilis"
+      },
+      {
+        "kind": "kill",
+        "npc": "a fallen iksar master",
+        "part": "Faintly Glowing Fist",
+        "receives": [
+          "Faintly Glowing Fist"
+        ],
+        "text": "Kill the fallen iksar master and loot the Faintly Glowing Fist",
+        "zone": "Old Sebilis"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Crusader's Coffin"
+          }
+        ],
+        "note": "Keep it for Crusader Vragor.",
+        "npc": "A mortician",
+        "part": "Thule Touched Bones",
+        "text": "Buy a Crusader's Coffin from a mortician upstairs near the Necromancer guild",
+        "zone": "West Cabilis"
+      },
+      {
+        "kind": "loot",
+        "note": "in the prison area",
+        "npc": "A goblin penkeeper",
+        "part": "Make the Stupendous Tome",
+        "receives": [
+          "A Stone Key"
+        ],
+        "text": "Loot a stone key from a goblin penkeeper",
+        "zone": "Temple of Droga"
+      },
+      {
+        "kind": "loot",
+        "note": "in the prison area",
+        "npc": "A goblin penmaster",
+        "part": "Make the Stupendous Tome",
+        "receives": [
+          "A Bone Key",
+          "A Bone Necklace"
+        ],
+        "text": "Loot a bone key and a bone necklace from a goblin penmaster",
+        "zone": "Temple of Droga"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Stone Key"
+          },
+          {
+            "item": "A Bone Key"
+          },
+          {
+            "item": "A Bone Necklace"
+          }
+        ],
+        "kind": "give",
+        "note": "wearing yellow armor; in the Droga jail cell at (-200, 1300, -252)",
+        "npc": "An enslaved iksar",
+        "part": "Make the Stupendous Tome",
+        "receives": [
+          "Coarse Iron Needle"
+        ],
+        "text": "Give all three items to an enslaved iksar",
+        "zone": "Temple of Droga"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Coarse Iron Needle"
+          },
+          {
+            "count": 6,
+            "item": "Illegible Scroll"
+          }
+        ],
+        "note": "in the cell across from the enslaved iksar; the pottery wheel at (-197, 1114, -249)",
+        "part": "Make the Stupendous Tome",
+        "receives": [
+          "Stupendous Tome"
+        ],
+        "text": "Combine the needle and all six scrolls with the Stupendous Contraption",
+        "zone": "Temple of Droga"
+      },
+      {
+        "kind": "talk",
+        "note": "at (-2800, 2785, -337)",
+        "npc": "Crusader Vragor",
+        "part": "Spawn Zhaoku",
+        "text": "Hail Crusader Vragor",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "kind": "talk",
+        "npc": "Crusader Vragor",
+        "part": "Spawn Zhaoku",
+        "say": "no",
+        "text": "Answer no to Crusader Vragor",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "kind": "talk",
+        "npc": "Crusader Vragor",
+        "part": "Spawn Zhaoku",
+        "say": "yes",
+        "text": "Answer yes to Crusader Vragor",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "gives": [
+          {
+            "item": "Stupendous Tome"
+          },
+          {
+            "item": "Crusader's Coffin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Crusader Vragor",
+        "part": "Spawn Zhaoku",
+        "text": "Give Crusader Vragor the Stupendous Tome and the Crusader's Coffin",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "kind": "kill",
+        "npc": "Zhaoku",
+        "part": "Spawn Zhaoku",
+        "receives": [
+          "Thule Touched Bones"
+        ],
+        "text": "Kill Zhaoku and loot the Thule Touched Bones",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Satchel of Flayed Skin"
+          },
+          {
+            "item": "Resonant Bone Chips"
+          },
+          {
+            "item": "Ancient Thin Flute"
+          },
+          {
+            "item": "Faintly Glowing Fist"
+          },
+          {
+            "item": "Thule Touched Bones"
+          }
+        ],
+        "part": "Return to Cazic-Thule",
+        "receives": [
+          "Satchel of Cazic-Thule"
+        ],
+        "text": "Place the four relics in the Satchel of Flayed Skin and Combine"
+      },
+      {
+        "gives": [
+          {
+            "item": "Satchel of Cazic-Thule"
+          },
+          {
+            "count": 2,
+            "item": "Flayed Skin Tome"
+          }
+        ],
+        "kind": "give",
+        "npc": "Cazic-Thule (God)",
+        "part": "Return to Cazic-Thule",
+        "receives": [
+          "Whistling Fists"
+        ],
+        "text": "Give the Satchel of Cazic-Thule and both Flayed Skin Tomes to Cazic-Thule",
+        "zone": "Plane of Fear"
+      }
+    ],
+    "wikiFix": "Write each coordinate in Loc form with its zone, drop or label the conflicting Monkly Business coordinates, and add a source line for Human Blood."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-24",
+  "ruled": [
+    "steps: drops the rule step get [#Marthor and Gandan Tailfist] (\"Show the shackle to Marthor and Gandan Tailfist. Collect the\")",
+    "steps: drops the rule step get [#Spawn Zhaoku] (\"Thule Touched Bones from Zhaoku in Trakanon's Teeth\")",
+    "steps: drops the rule step get [#The second tome] (\"Get the second Flayed Skin Tome from Cazic-Thule. Keep both \")"
+  ],
+  "rulesHash": "d34fd71a3a42",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionWordNoGate",
+    "getNeverHandedIn",
+    "pageChanged"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Flayed Skin Tome\": not in our data",
+      "item \"Satchel of Flayed Skin\": not in our data",
+      "item \"Resonant Bone Chips\": not in our data",
+      "item \"First Half of Torn Note\": not in our data",
+      "item \"Second Half of Torn Note\": not in our data",
+      "item \"Thin Flute\": not in our data",
+      "item \"Faintly Glowing Fist\": not in our data",
+      "item \"Thule Touched Bones\": not in our data",
+      "item \"Satchel of Cazic-Thule\": not in our data",
+      "npc \"Gandan Tailfist\": not in our data",
+      "npc \"a fallen monk\": not in our data",
+      "npc \"a fallen iksar master\": not in our data",
+      "npc \"Crusader Vragor\": not in our data",
+      "npc \"Zhaoku\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Expand the Checklist to one line per hand-in, kill and combine with linked NPCs and items (not section anchors), including the six Vok Na Zov scroll kills."
+}
