@@ -106,6 +106,8 @@ export interface MirrorDeps {
   request: (module: string) => Promise<MirrorReply>
   /** Where the one narration goes. */
   note: (line: string) => void
+  /** A mirror took a new state: the export receipts send main to look at the exports again (fork #51). */
+  moved?: (module: string) => void
 }
 
 /** Filled by `engineClientHost.ts` at install, null otherwise — which is what makes a launch with no
@@ -194,6 +196,7 @@ async function refresh(moduleId: string, m: Mirror): Promise<void> {
     if (reply.seq < m.seq) return
     m.state = reply.state
     m.seq = reply.seq
+    d.moved?.(moduleId)
   } catch (err) {
     // A REFUSAL IS NOT AN ERROR HERE, it is the fallback path. The mirror keeps whatever it had —
     // which for a fresh one is `null`, i.e. nothing to report yet — and says so once, at debug, on

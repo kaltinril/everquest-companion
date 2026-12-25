@@ -47,10 +47,20 @@ test('pet picks: toggle keeps one and at most three, a stored list is read back 
 test('the kept check: the newer of the stored one and the log\'s wins', () => {
   const a = { ts: 1, items: [] }
   const b = { ts: 2, items: [{ slot: 'Primary', name: 'Fangol +10' }] }
-  assert.equal(newerPetGear(a, b), b)
-  assert.equal(newerPetGear(b, a), b)
-  assert.equal(newerPetGear(b, null), b)
-  assert.equal(newerPetGear(b, { ...b, items: [...b.items] }), b, 'the same check: the stored copy, so its identity holds across snapshots')
+  const now = b.ts + 1_000
+  assert.equal(newerPetGear(a, b, now), b)
+  assert.equal(newerPetGear(b, a, now), b)
+  assert.equal(newerPetGear(b, null, now), b)
+  assert.equal(newerPetGear(b, { ...b, items: [...b.items] }, now), b, 'the same check: the stored copy, so its identity holds across snapshots')
+})
+
+test("a stored check stamped hours ahead of the PC never hides the log's new one (fork #51: the game's clock in another zone)", () => {
+  const now = Date.parse('2026-12-23T19:31:00')
+  const ahead = { ts: now + 5 * 3_600_000, items: [{ slot: 'Primary', name: 'Fangol +9' }] }
+  const fresh = { ts: now - 5_000, items: [{ slot: 'Primary', name: 'Fangol +10' }] }
+  assert.equal(newerPetGear(ahead, fresh, now), fresh)
+  assert.equal(newerPetGear(ahead, { ...ahead }, now), ahead, 'the log still says the same check: nothing moves')
+  assert.equal(newerPetGear({ ...ahead, ts: now + 2_000 }, fresh, now)?.ts, now + 2_000, 'a second or two is no other zone')
 })
 
 test('no pet picked: the rule falls back to WAR, every summoned pet being a Warrior', () => {

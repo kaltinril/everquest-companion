@@ -37,9 +37,9 @@ export function useKeptPetGear(who: CharacterSnap | null): PetGearRead | null {
   const active = useActiveCharacter()
   const known = c !== null && activeGroupKnown(c, active)
   const live = who?.petGear
-  const gear = newerPetGear(stored, live)
+  const gear = newerPetGear(stored, live, Date.now())
   useEffect(() => {
-    if (known && live && (stored === null || live.ts > stored.ts)) setRaw(JSON.stringify(live))
-  }, [known, live, stored, setRaw])
+    if (known && live && gear === live) setRaw(JSON.stringify(live))
+  }, [known, live, gear, setRaw])
   return gear
 }

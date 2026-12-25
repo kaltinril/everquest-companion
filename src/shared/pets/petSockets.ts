@@ -16,12 +16,16 @@
 // record waited for a click on "Read the bag"). `autoReadoutDue`: the newest export has one bag that
 // holds every item of the pet's check and nothing else, newer than the record and every note.
 //
+// An export typed AGAIN after the items went back to the pet has no such bag (fork #51), and only the newest file is on
+// disk. The exports the page saw while it was open are kept (`keepExport`), and the last one whose bag held every item
+// of the check is read in its place (`readoutFrom`). When no bag counts, `noBagText` says why.
+//
 // The record is kept per character by the renderer (`eq.pets.sockets.<server>.<name>`). petPlan's
 // `petWornRows` puts it on the pet's copies, so Exaltations and Best gear's proc lines use it. Until
 // the next export, the readout's export still shows the pet's items in the bag: `withoutPetCopies`
 // keeps them out of storage and the exaltations you own, so the pet's own exaltation is never offered to itself.
 
-import type { CarryRow } from '../carryAll'
+import { slotText, type CarryRow } from '../carryAll'
 import type { PetGearRead } from '../characterTypes'
 import { EXALTATION_SLOT_TYPES, itemBaseName } from '../itemStats'
 import { parseItemName } from '../outputs/inventory'
@@ -106,17 +110,20 @@ export function copyKey(name: string): string {
   return `${itemBaseName(p.base).toLowerCase()}|${String(p.tier ?? 0)}`
 }
 
-/** An item in a bag slot: `General 9-Slot1`, `Bank3-Slot12`, `SharedBank1-Slot2`. */
-const IN_BAG = /^((?:General |Bank|SharedBank)\d+)-Slot\d+$/
+/** An item in a bag slot: `General 9-Slot1`, `Bank3-Slot12`, `SharedBank1-Slot2`, `Hoard 4-Slot2`. */
+const IN_BAG = /^((?:General |Bank|SharedBank|Hoard )\d+)-Slot\d+$/
+/** An item in a slot of its own, in no bag: `General 3`, `Bank4`. */
+const LOOSE = /^(?:General |Bank|SharedBank|Hoard )\d+$/
 const SOCKET_UNDER = /^(.*)-Slot(\d+)$/
 
 const opensAt = (kind: PetSocketKind): number => EXALTATION_SLOT_TYPES.find((s) => s.type === kind)?.unlocksAt ?? 4
 
-/** The bag a dump names in words ("Bag 9", "Bank 3", "Shared bank 1"). */
+const BAG_WORDS: Record<string, string> = { General: 'Bag', Bank: 'Bank', SharedBank: 'Shared bank', Hoard: "Dragon's Hoard" }
+
+/** The bag a dump names in words ("Bag 9", "Bank 3", "Shared bank 1", "Dragon's Hoard 4"). */
 export function bagWords(bag: string): string {
-  const m = /^(General |Bank|SharedBank)(\d+)$/.exec(bag)
-  if (m === null) return bag
-  return `${m[1] === 'General ' ? 'Bag' : m[1] === 'Bank' ? 'Bank' : 'Shared bank'} ${m[2]}`
+  const m = /^(General|Bank|SharedBank|Hoard) ?(\d+)$/.exec(bag)
+  return m === null ? bag : `${BAG_WORDS[m[1]]} ${m[2]}`
 }
 
 /** Each bag's items (not exaltations), in dump order. */
@@ -137,10 +144,13 @@ interface CheckCopy {
   key: string
 }
 
-function checkCopies(check: PetGearRead): CheckCopy[] {
+/** A name without its +N: what `noBagText` looks for when no bag matched by `copyKey`. */
+const baseKey = (name: string): string => itemBaseName(parseItemName(name.trim()).base).toLowerCase()
+
+function checkCopies(check: PetGearRead, keyOf = copyKey): CheckCopy[] {
   const seen = new Map<string, number>()
   return check.items.map((it) => {
-    const key = copyKey(it.name)
+    const key = keyOf(it.name)
     const nth = seen.get(key) ?? 0
     seen.set(key, nth + 1)
     return { item: it.name, nth, key }
@@ -148,11 +158,11 @@ function checkCopies(check: PetGearRead): CheckCopy[] {
 }
 
 /** The check's copies matched to a bag's items: the n-th of a name to the n-th in the bag. */
-function matchBag(copies: readonly CheckCopy[], items: readonly CarryRow[]): Map<CheckCopy, CarryRow> {
+function matchBag(copies: readonly CheckCopy[], items: readonly CarryRow[], keyOf = copyKey): Map<CheckCopy, CarryRow> {
   const free = [...items]
   const out = new Map<CheckCopy, CarryRow>()
   for (const c of copies) {
-    const i = free.findIndex((r) => copyKey(r.name) === c.key)
+    const i = free.findIndex((r) => keyOf(r.name) === c.key)
     if (i < 0) continue
     out.set(c, free[i])
     free.splice(i, 1)
@@ -161,10 +171,10 @@ function matchBag(copies: readonly CheckCopy[], items: readonly CarryRow[]): Map
 }
 
 /** The bag holding most of the pet's items; on a tie the one with fewer other items ("one empty bag"), then the first. */
-function pickBag(copies: readonly CheckCopy[], bags: ReadonlyMap<string, CarryRow[]>): { bag: string; hits: Map<CheckCopy, CarryRow>; others: number } | null {
+function pickBag(copies: readonly CheckCopy[], bags: ReadonlyMap<string, CarryRow[]>, keyOf = copyKey): { bag: string; hits: Map<CheckCopy, CarryRow>; others: number } | null {
   let best: { bag: string; hits: Map<CheckCopy, CarryRow>; others: number } | null = null
   for (const [bag, items] of bags) {
-    const hits = matchBag(copies, items)
+    const hits = matchBag(copies, items, keyOf)
     const others = items.length - hits.size
     if (hits.size === 0) continue
     if (best === null || hits.size > best.hits.size || (hits.size === best.hits.size && others < best.others)) best = { bag, hits, others }
@@ -235,6 +245,50 @@ export function autoReadoutDue(rec: PetSocketRecord | null, r: BagReadout, expor
   if (exportAt === null || r.bag === null || r.found.length === 0 || r.missing.length > 0 || r.others > 0) return false
   if (rec === null) return true
   return exportAt > (rec.readAt ?? -Infinity) && rec.entries.every((e) => e.at < exportAt)
+}
+
+/** One inventory export as the readout reads it: its time and its rows. */
+export interface ExportRead {
+  at: number
+  rows: readonly CarryRow[]
+}
+
+/** How many exports the page keeps while it is open: the one with the bag, and a slip or two after it. */
+const KEPT_EXPORTS = 3
+
+/** The exports seen, the newest first, with `next` in front (the same list when it is there already). */
+export function keepExport(seen: readonly ExportRead[], next: ExportRead): readonly ExportRead[] {
+  if (seen[0]?.at === next.at) return seen
+  return [next, ...seen.filter((e) => e.at !== next.at)].slice(0, KEPT_EXPORTS)
+}
+
+/**
+ * The export to read the bag from, and what it gives: the newest when it has a bag with a pet item, else the last
+ * earlier one whose bag held EVERY item of the check (typed before the items went back to the pet). Null: none has.
+ */
+export function readoutFrom(check: PetGearRead | null, seen: readonly ExportRead[]): { at: number; r: BagReadout } | null {
+  for (const [i, e] of seen.entries()) {
+    const r = bagReadout(check, e.rows, e.at)
+    if (r.bag !== null && (i === 0 || r.missing.length === 0)) return { at: e.at, r }
+  }
+  return null
+}
+
+/**
+ * Why no bag of the newest export counts, and the step that helps (fork #51: the page said "do steps 1 and 2" whatever
+ * was wrong, to a player who had done them). `checked`: the check's time in words.
+ */
+export function noBagText(check: PetGearRead, rows: readonly CarryRow[], checked: string): string {
+  if (check.items.length === 0) return `Your last pet check (${checked}) lists no items. Give them back to the pet, then do step 4.`
+  // The bag that came closest: the same items at another +N. All of them there means the check is the old one.
+  const near = pickBag(checkCopies(check, baseKey), bagItems(rows), baseKey)
+  const [copy, row] = near === null ? [] : [...near.hits][0]
+  const differs = near === null ? '' : `${bagWords(near.bag)} holds ${row?.name ?? ''}, but your last pet check (${checked}) lists ${copy?.item ?? ''}.`
+  if (near?.hits.size === check.items.length) return `${differs} Do step 4 again.`
+  const wanted = new Set(check.items.map((i) => copyKey(i.name)))
+  const loose = rows.find((r) => LOOSE.test(r.location) && wanted.has(copyKey(r.name)))
+  if (loose !== undefined) return `${loose.name} is in ${slotText(loose.location)}, not inside a bag. Put your pet's items in one bag, then do step 2.`
+  return `No bag in this export holds any of your pet's ${String(check.items.length)} items. Do steps 1 and 2 before you give them back. ${differs}`.trimEnd()
 }
 
 /**

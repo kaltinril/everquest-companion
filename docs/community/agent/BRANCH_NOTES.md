@@ -10527,7 +10527,7 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
 ## Pets tab (2026-12-04, branch `pets-tab-1204`; plans/2026-12-04-pets-tab.md, fork #18)
 
 - **The pet's gear comes only from `/pet inventory check`** (eqstr 10029 header, 10028 `Slot: Item +N`
-  rows stamped the same second, 10032 the empty reply). `/outputfile inventory` has no pet location.
+  rows stamped the same second or the next one, 10032 the empty reply). `/outputfile inventory` has no pet location.
   Engine `fold/src/modules/pet_gear.rs` reads the block (it ends at the first line that is not such a
   row; a chat line never passes: a slot is letters and spaces only) and the `character` module publishes
   the newest as `petGear`. The renderer keeps it per character (`eq.pets.gear.<server>.<name>`), newer
@@ -10875,6 +10875,20 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
     note (a later note is never overwritten). The record carries `auto: true`; the status says "found
     in your inventory export by itself". A bag with a stranger in it or a pet item missing still needs
     the button.
+  - WHY THE READOUT SAID "DO STEPS 1 AND 2" (fork #51, a Linux player, 2026-12-24; branch `issues-51-52-1224`; their
+    own case is NOT proved). Ways to that line that were real, all fixed: Linux with no inotify watches left (chokidar
+    gives no event and no error: the old export stays on screen); a check read while the pet was bare; the export typed
+    again after the items went back; the pet's item at another +N; the items loose in inventory slots; a bag in the
+    Dragon's Hoard; a check block written across a clock tick; a kept check stamped in the future (a Wine clock).
+    Tried with the real watch and parser on Windows and on Linux (WSL ext4) and all read right: rewritten in place,
+    slowly, deleted then written, renamed over, other letter case, a symlinked drive. Wine itself was not run.
+  - THE LOG IS THE SECOND WITNESS FOR AN EXPORT: the engine's `outputFiles` state moves on `Outputfile Complete: <file>`
+    and `serveMirrors` `moved` then calls `recheckOutputFiles` (`outputs/registry.ts`, 600 ms later), so every live
+    output watch looks at the disk by itself. A watch tells once per (path, mtime), whichever witness came first.
+  - Up to 3 exports of the file are kept while the Pet Den is open (`useSeenExports`, `readoutFrom`), so an export typed
+    after step 3 does not lose the bag. An export made while the Pet Den was not open is not kept.
+  - When no bag counts, `noBagText` names the reason and the closest bag, and the line under the steps
+    (`pets-sockets-read-from`) names the export file and both times: ask a reporter for that line.
   - TRAP: petSockets.ts must not import petExalt.ts at runtime (petExalt -> petPlan -> petSockets
     would cycle): it takes `PetSocketKind` as a type and the open-at levels from
     `EXALTATION_SLOT_TYPES`.

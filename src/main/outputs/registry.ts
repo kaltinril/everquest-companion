@@ -33,6 +33,7 @@ import {
 } from '../../shared/outputs/kinds'
 import { effectiveEqRoot } from '../log/config'
 import { findOutputFile } from './discovery'
+import { forgetRootListing } from './rootListing'
 import { subscribeOutputDir, watchOutputFile } from './watch'
 import type { FSWatcher } from 'chokidar'
 
@@ -85,6 +86,30 @@ export interface OutputWatchOptions {
 /** A live watch on one kind. The caller owns the lifecycle — only it knows when its subject changed. */
 export interface OutputKindWatch {
   close: () => void
+}
+
+/** Every live watch's own look at the disk (`recheckOutputFiles`). */
+const looks = new Set<() => void>()
+
+/** After the log's line, as long as `armFile` waits: the watcher's own word (400 ms to settle) comes first. */
+const RECHECK_MS = 600
+
+/**
+ * THE LOG IS THE SECOND WITNESS (fork #51). The game prints `Outputfile Complete: <file>` when it has
+ * written an export, and main calls this when the engine reads that line. Each watch then looks at the
+ * disk itself, and tells its owner only when the file is not the one it last told of.
+ *
+ * WHY. A folder watch can be missing without a word: on Linux every program shares one limited stock of
+ * file watches, and with none left chokidar raises neither an event nor an error (measured 2026-12-24 in
+ * WSL, `user.max_inotify_watches` 0). The log is followed by reading it, so everything else went on
+ * working while every open page kept the old export until the player left it and came back.
+ */
+export function recheckOutputFiles(): void {
+  setTimeout(() => {
+    // A first export ever is a new name in the root.
+    forgetRootListing()
+    for (const look of [...looks]) look()
+  }, RECHECK_MS)
 }
 
 /**
@@ -145,6 +170,16 @@ export function watchOutputKind(
   // next re-arm (which decides afresh) and by close (a closed watch tells nobody anything).
   let announceTimer: ReturnType<typeof setTimeout> | null = null
   let closed = false
+  // The file and time the owner was last told of, for the look the log's line asks for.
+  const stamp = (): string => {
+    const s = outputStatus(id, character)
+    return `${s.path ?? ''}|${s.updatedAt ?? ''}`
+  }
+  let told = stamp()
+  const tell = (): void => {
+    told = stamp()
+    opts.onChange()
+  }
 
   const armFile = (announce = false): void => {
     if (announceTimer !== null) clearTimeout(announceTimer)
@@ -156,7 +191,7 @@ export function watchOutputKind(
     if (path === null) return
     fileWatcher = watchOutputFile(path, {
       onChange: () => {
-        if (active()) opts.onChange()
+        if (active()) tell()
       },
       // The file was deleted. Re-arm — either the replacement is already on disk (and it must be
       // ANNOUNCED from here, see below) or it is not, in which case the directory watcher below is
@@ -180,7 +215,7 @@ export function watchOutputKind(
     if (announce) {
       announceTimer = setTimeout(() => {
         announceTimer = null
-        if (!closed && active()) opts.onChange()
+        if (!closed && active()) tell()
       }, 600)
     }
   }
@@ -191,15 +226,27 @@ export function watchOutputKind(
       // Re-arm FIRST: whatever just appeared may be a better answer than what we were watching,
       // so discovery runs before the consumer is told to read.
       armFile()
-      opts.onChange()
+      tell()
     },
     onError: opts.onError
   })
 
+  const look = (): void => {
+    try {
+      if (!active() || stamp() === told) return
+      armFile()
+      tell()
+    } catch (err) {
+      opts.onError(err)
+    }
+  }
+
   armFile()
+  looks.add(look)
   return {
     close: () => {
       closed = true
+      looks.delete(look)
       if (announceTimer !== null) clearTimeout(announceTimer)
       announceTimer = null
       void fileWatcher?.close()

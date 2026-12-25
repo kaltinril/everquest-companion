@@ -455,6 +455,28 @@ async function stepPetSockets(p: Page, log: FixtureLog): Promise<void> {
   check('an export with every pet item alone in one bag is read by itself', auto.includes('found in your inventory export by itself') && !auto.includes('left unknown'), auto)
   await p.$eval('[data-testid="pets-exaltations"]', (el) => el.scrollIntoView({ block: 'start' })).catch(() => undefined)
   await shoot(p, 'pets-exaltations-read-by-itself')
+  await stepNoBag(p, log)
+}
+
+/** Fork #51: the command typed again after the items went back, then a check of a bare pet: the page says what it read. */
+async function stepNoBag(p: Page, log: FixtureLog): Promise<void> {
+  if ((await countOf(p, '[data-testid="pets-sockets-steps"]')) === 0) await p.click('[data-testid="pets-sockets-read-open"]')
+  const preview = '[data-testid="pets-sockets-preview"]'
+  const withBag = await settle(() => cellText(p, preview), (t) => t.includes('Bag 9'), { timeoutMs: 15_000 })
+  const at = join(log.installDir, 'Primitive_freeport-Inventory.txt')
+  writeFileSync(at, readFileSync(FIXTURE_DUMP, 'utf8'))
+  const later = new Date(Date.now() + 60_000)
+  utimesSync(at, later, later)
+  log.appendAt(new Date(), 'Outputfile Complete: Primitive_freeport-Inventory.txt')
+  await p.waitForTimeout(2_500)
+  const still = await cellText(p, preview)
+  check('an export typed again after the items went back leaves the bag of the one before it', withBag.includes('holds 3 of your pet') && still === withBag, still)
+  log.appendAt(new Date(), 'Your pet does not have any items equipped currently. ')
+  const bare = await settle(() => cellText(p, preview), (t) => t.includes('lists no items'), { timeoutMs: 15_000 })
+  check('a check of a bare pet is named as the reason, with the step that helps', bare.startsWith('Your last pet check (') && bare.includes('do step 4'), bare)
+  const from = await cellText(p, '[data-testid="pets-sockets-read-from"]')
+  check('and the page says which export and which check it read', from.includes('Primitive_freeport-Inventory.txt, written ') && from.includes('Pet check read: ') && from.includes('0 items'), from)
+  await shoot(p, 'pets-sockets-no-bag')
 }
 
 async function main(): Promise<void> {

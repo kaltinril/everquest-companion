@@ -14,7 +14,7 @@ import type { PetGearRead } from '../src/shared/characterTypes'
 import { ownedPetExaltations, petExaltItems, socketEffect, socketText, socketVerdict, type PetExaltItem, type PetSocketKind } from '../src/shared/pets/petExalt'
 import { procLine, petWornRows, type PetPick } from '../src/shared/pets/petPlan'
 import { refusedProcIds } from '../src/shared/pets/petProcs'
-import { autoReadoutDue, bagReadout, bagWords, exaltNamesFor, forgetSocket, noteSocket, notedProc, notedSocketsFor, procEmptied, recordOfReadout, sanitizePetSockets, withoutPetCopies, type PetSocketRecord } from '../src/shared/pets/petSockets'
+import { autoReadoutDue, bagReadout, bagWords, exaltNamesFor, forgetSocket, keepExport, noBagText, noteSocket, notedProc, notedSocketsFor, procEmptied, readoutFrom, recordOfReadout, sanitizePetSockets, withoutPetCopies, type ExportRead, type PetSocketRecord } from '../src/shared/pets/petSockets'
 
 interface Eff {
   name: string
@@ -285,4 +285,67 @@ test('THE GAME REFUSED THE PROC: the line under the weapon is definite, without 
   assert.deepEqual([...refusedProcIds(read, 20, CHECK.ts, CHECK.ts)], [read[0].candidate!.id], 'needs 25 on a 20 pet')
   assert.deepEqual([...refusedProcIds(read, 46, CHECK.ts, CHECK.ts)], [read[0].candidate!.id], 'no weapon too high by our data: every pet weapon with a proc')
   assert.equal(procLine(read[0].candidate!.proc, 46, true)?.text, 'Proc: Haste (Earthen Blade) needs 25, pet 46. Your pet cannot fire it: the game says so.')
+})
+
+// ---- fork #51: "The newest export has no bag holding your pet's items: do steps 1 and 2", after doing them ----
+
+/** The export once the items are back on the pet: the bag is there, empty. */
+const GIVEN_BACK = [HEAD, item('General 1', 'Backpack', 17005, 8), item('General 1-Slot1', 'Rusty Short Sword', 5013), item('General 10', 'Large Bag', 17003, 8), empty('General 10-Slot1')].join('\r\n')
+const at = (min: number): number => EXPORT_AT + min * 60_000
+const exp = (min: number, text: string): ExportRead => ({ at: at(min), rows: rowsOf(text) })
+const checkOf = (min: number, ...names: string[]): PetGearRead => ({ ts: at(min), items: names.map((name) => ({ slot: 'Primary', name })) })
+const WORN_NOW = CHECK.items.map((i) => i.name)
+
+test('THE FOUR STEPS, the export typed again after the items went back: the one with the bag is still read', () => {
+  // An old export and an old check of other gear; then steps 1 to 3, the command once more, and step 4.
+  let seen = keepExport([], exp(-1_000, GIVEN_BACK))
+  assert.equal(readoutFrom(checkOf(-2_000, 'Cap of Mending +4'), seen), null)
+  seen = keepExport(seen, exp(0, TRICK_EXPORT))
+  assert.equal(readoutFrom(checkOf(-2_000, 'Cap of Mending +4'), seen), null, 'the old check names other gear: nothing yet')
+  seen = keepExport(seen, exp(2, GIVEN_BACK))
+  const got = readoutFrom(checkOf(3, ...WORN_NOW), seen)
+  assert.ok(got !== null, 'step 4 gives the bag of step 2')
+  assert.deepEqual([got.at, got.r.bag, got.r.missing], [at(0), 'General 10', []])
+  assert.equal(autoReadoutDue(null, got.r, got.at), true, 'and it is kept without a click')
+  assert.equal(petWornRows(CHECK, BY_KEY, recordOfReadout(got.r, got.at, true))[0].candidate?.proc?.exaltation, 'Earthen Blade')
+})
+
+test('an earlier export counts only when its bag held EVERY item of the check; the newest wins when it has a bag', () => {
+  const check = checkOf(3, ...WORN_NOW)
+  assert.equal(readoutFrom(check, [exp(2, GIVEN_BACK), exp(0, BAG_EXPORT)]), null, 'a bag with one of the two, from before, is no readout')
+  assert.equal(readoutFrom(check, [exp(2, BAG_EXPORT), exp(0, TRICK_EXPORT)])?.at, at(2))
+  assert.equal(readoutFrom(null, [exp(0, TRICK_EXPORT)]), null)
+})
+
+test('the exports kept: newest first, the same one once, three at most', () => {
+  const one = keepExport([], exp(0, TRICK_EXPORT))
+  assert.equal(keepExport(one, exp(0, TRICK_EXPORT)), one, 'the same list, so nothing draws again')
+  const many = [1, 2, 3].reduce((s2, m) => keepExport(s2, exp(m, GIVEN_BACK)), one)
+  assert.deepEqual(many.map((e) => e.at), [at(3), at(2), at(1)])
+})
+
+test('WHY NO BAG COUNTS is said as it is, never "do steps 1 and 2" to a player whose pet check is the trouble', () => {
+  const rows = rowsOf(TRICK_EXPORT)
+  // Inventory clicked in the pet window while the pet was bare: the check is empty, the export is fine.
+  assert.equal(noBagText(checkOf(1), rows, 'Dec 23, 07:30 PM'), 'Your last pet check (Dec 23, 07:30 PM) lists no items. Give them back to the pet, then do step 4.')
+  // A check from before the items were upgraded.
+  assert.equal(
+    noBagText(checkOf(-60, "Brewer's Mesh Cloak +6", 'Fangol +9'), rows, 'Dec 20, 08:00 PM'),
+    "Bag 10 holds Brewer's Mesh Cloak +7, but your last pet check (Dec 20, 08:00 PM) lists Brewer's Mesh Cloak +6. Do step 4 again."
+  )
+  // The items lie in the inventory's own slots.
+  assert.equal(noBagText(CHECK, rowsOf([HEAD, item('General 3', 'Fangol +10', 11621)].join('\n')), 'x'), "Fangol +10 is in General 3, not inside a bag. Put your pet's items in one bag, then do step 2.")
+  // Worn by the player is no pet item gone astray.
+  assert.equal(noBagText(CHECK, rowsOf([HEAD, item('Primary', 'Fangol +10', 11621)].join('\n')), 'x'), "No bag in this export holds any of your pet's 2 items. Do steps 1 and 2 before you give them back.")
+  // A spare at another +N is named as the closest, not taken for the pet's.
+  assert.equal(
+    noBagText(CHECK, rowsOf([HEAD, item('General 2', 'Backpack', 17005, 8), item('General 2-Slot1', 'Fangol +3', 11621)].join('\n')), 'Dec 5'),
+    "No bag in this export holds any of your pet's 2 items. Do steps 1 and 2 before you give them back. Bag 2 holds Fangol +3, but your last pet check (Dec 5) lists Fangol +10."
+  )
+})
+
+test("a bag in the Dragon's Hoard is a bag, as one in the bank is", () => {
+  const r = bagReadout(CHECK, rowsOf(TRICK_EXPORT.replaceAll('General 10', 'Hoard 4')), EXPORT_AT)
+  assert.deepEqual([r.bag, bagWords(r.bag ?? ''), r.missing], ['Hoard 4', "Dragon's Hoard 4", []])
+  assert.deepEqual([bagWords('General 9'), bagWords('Bank3'), bagWords('SharedBank1')], ['Bag 9', 'Bank 3', 'Shared bank 1'])
 })
