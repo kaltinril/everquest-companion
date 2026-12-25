@@ -4929,7 +4929,7 @@ Traps
   - `questReviewValidate.ts withScrollPrefix`: a reading's `True North` is `Spell: True North` again when the page writes
     it only that way and our data has no item of the bare name.
   - `questPack.ts withoutNpcSuffix`: `Clurg (NPC)`, a wiki page's name, is `Clurg` in steps, when one mob page has it.
-  - OPEN, a parser gap no AI reading fixes: about 40 quests reward a scroll written `[[X|Spell: X]]` (Beguile Plants,
+  - OPEN, a parser gap no AI reading fixes: 52 quests reward a scroll written `[[X|Spell: X]]` (Beguile Plants,
     Holy Armor Scroll, Xelha's Cyclops Eye); the reward parser drops that link, so the app shows no reward, or part.
 - CURRENTLY UNKNOWN IS A STEP (owner 2026-12-18: "sure, for now, ultimately we need wiki updates from users"; was a note
   after the steps): `withCabilisTrialSteps` in the loader (`questData.ts`) appends "Currently Unknown: the wiki doesn't
