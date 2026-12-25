@@ -47,7 +47,7 @@ import { useMemo, useState, type HTMLAttributes, type JSX } from 'react'
 import { Autocomplete, Box, Checkbox, FormControlLabel, Slider, Stack, TextField, Typography } from '@mui/material'
 import { itemMaxTierNow } from '@shared/eraScope'
 import { ITEM_MERGE_MAX_TIER, PLUS11_HOW_TO, PLUS11_HOW_TO_FULL } from '@shared/itemStats'
-import { ITEM_UPGRADE_BASE, isAmplified, isPlus11, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { ITEM_UPGRADE_BASE, isAmplified, isPlus11, movedTo, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
 import InfoTip from '../../lib/InfoTip'
 import { useCurrentClasses } from '../profiles/ClassComboData'
 import { normalizeSlotTokens } from '@shared/planner/normalize'
@@ -286,7 +286,7 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
           // tier 1 with 17 banked would state a fraction its own denominator (2) cannot hold.
           onChange={(_e, v) => {
             const full = typeof v === 'number' ? v : v[0]
-            onChange(withBox({ full, fraction: Math.min(state.fraction, fractionMax(full)) }, state.amplified === true))
+            onChange(movedTo(state, full, Math.min(state.fraction, fractionMax(full))))
           }}
         />
       </Box>
@@ -319,7 +319,7 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
             data-testid={`${testId}-fraction-slider`}
             aria-label="Merge exp banked toward the next tier"
             onChange={(_e, v) => {
-              onChange(withBox({ full: state.full, fraction: typeof v === 'number' ? v : v[0] }, state.amplified === true))
+              onChange(movedTo(state, state.full, typeof v === 'number' ? v : v[0]))
             }}
           />
         </Box>

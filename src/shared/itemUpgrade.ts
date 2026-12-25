@@ -280,6 +280,11 @@ export function isAmplified(state: ItemUpgradeState): boolean {
   return normalizeUpgradeState(state).amplified === true
 }
 
+/** The same state with its slider moved: the Amplified box and its donor stay as picked (they count at +11 only), so a look at a lower tier does not lose them. */
+export function movedTo(state: ItemUpgradeState, full: number, fraction: number): ItemUpgradeState {
+  return { ...state, full, fraction }
+}
+
 /** `full + fraction / 2^full` — the multiplier every stat reads (11 at +11: ALL OF +11 in the header). */
 export function effectiveLevel(state: ItemUpgradeState): number {
   const s = normalizeUpgradeState(state)
