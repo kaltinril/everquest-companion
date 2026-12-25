@@ -68,8 +68,16 @@ Shackle Quests", cached), page 15584 ("The Penance") and items.json on 2026-12-2
   5000, 3000 (wiki -5055, +2790); Whistling Fists 12 DMG and "+10 all stats" (ours 15/20, +40 End,
   "Jonthan's Whistling Warsong"). No override taken.
 - What it adds: the Shackle of Tynnonium (three trials, the ten tattered tomes) and the Whistling
-  Fists quest. The wiki has no page for either; our Tynnonium item is tagged Luclin, Whistling Fists
-  Kunark (an era-tag oddity in our data to look at). Waits until confirmed in EQ Legends.
+  Fists quest. On 2026-12-22 the wiki had steps for neither. **Since 2026-12-24 it has both**, and the
+  app ships them (0.1.85), so this pasted guide is superseded: "Whistling Fists Quest" (page 74560,
+  written by Maergoth from a walkthrough by the player Gares, based on a completed Legends run) and
+  Shackle Quest No. 7 on "Monk Shackle Quests" (page 15184). The wiki says No. 7's trial steps and
+  tome solutions still follow older accounts and need confirming on Legends.
+- Where the two differ the app follows the wiki: three keys (not four) to an enslaved iksar for a Coarse
+  Iron Needle; Thule Touched Bones (not Remains of Tynn) from Zhaoku at 2230, -1925, -350; scrolls V and
+  VI from Mistmoore only; an Earthenware Bowl for the Dim White Tome.
+- Our Tynnonium item is tagged Luclin because its own wiki page opens with `{{Luclin Era}}` ("a
+  post-Velious (non-Classic) item"), though the quest is Kunark: a wiki fix, not ours.
 
 ## 4. Pet Primary and Secondary weapons (author unknown, passed on by Malkil, relayed by the owner 2026-12-23)
 
