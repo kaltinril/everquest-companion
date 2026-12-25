@@ -404,3 +404,62 @@ onEach('a window dragged off the screen is put back, and the spot it was put on 
   still()
   assert.equal(desk.writes.length, 1)
 })
+
+// ---- the alert banner stays where it was moved to (owner, 2026-12-24) -------------------------------------------
+//
+// "Permanently" and "lock it in place": the spot the drag left it at is the spot of every later open, whatever the text
+// size, at every place a drag may leave a window (over the taskbar, a little past an edge, across two screens).
+
+const BANNER: Rectangle = { x: 600, y: 347, width: 720, height: 260 }
+/** 1920 x 1080 with a 40 px taskbar. */
+const TASKBAR: Desk['displays'][number] = { bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: LAPTOP }
+
+/** Drag the open banner by its frame, and answer where it came to rest. */
+function moveTo(w: FakeWindow, to: Partial<Rectangle>): Rectangle {
+  w.drag(to)
+  w.release('moved')
+  still()
+  return w.getBounds()
+}
+
+/** Every kind of place a drag may leave it, by the width it has at that text size. */
+const SPOTS: Record<string, (width: number) => Partial<Rectangle>> = {
+  'the top of the screen': () => ({ y: 0 }),
+  'the top left corner': () => ({ x: 0, y: 0 }),
+  'the top right corner': (width) => ({ x: 1920 - width, y: 0 }),
+  'a little past the left edge': () => ({ x: -30 }),
+  'the bottom, over the taskbar': () => ({ y: 800 }),
+  'across two screens': () => ({ x: 1700, y: 20 })
+}
+
+for (const textScale of [1, 0.8, 1.5, 2]) {
+  for (const [place, to] of Object.entries(SPOTS)) {
+    onEach(`the alert banner moved to ${place} at ${String(textScale * 100)}% text opens there again`, () => {
+      desk.displays = [TASKBAR, display(SECOND)]
+      desk.textScale = textScale
+      desk.config.alertBanner = { bounds: BANNER }
+      const w = open('alertBanner')
+      const left = moveTo(w, to(w.getBounds().width))
+      w.close()
+      assert.deepEqual(open('alertBanner').getBounds(), left)
+    })
+  }
+}
+
+onEach('a new text size keeps the moved banner by its top and its middle, and going back puts it back', () => {
+  desk.displays = [TASKBAR, display(SECOND)]
+  desk.config.alertBanner = { bounds: BANNER }
+  const w = open('alertBanner')
+  const left = moveTo(w, { x: 500, y: 0 })
+  const writes = desk.writes.length
+  const resize = (textScale: number): Rectangle => {
+    desk.textScale = textScale
+    refitStripsForTextScale()
+    still()
+    return w.getBounds()
+  }
+  assert.deepEqual(resize(2), { x: 140, y: 0, width: 1440, height: 520 })
+  assert.deepEqual(resize(0.8), { x: 572, y: 0, width: 576, height: 208 })
+  assert.deepEqual(resize(1), left)
+  assert.equal(desk.writes.length, writes, 'the app moved it, so nothing is written down')
+})

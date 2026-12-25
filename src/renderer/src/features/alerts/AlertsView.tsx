@@ -327,9 +327,9 @@ export default function AlertsView({
   const store = useAlertsStore()
   const { alerts, prefs, sortedPacks, history, persistAlerts, removeAlert } = store
   const voiceSetup = useVoiceSetupNotice(onOpenVoicePrefs)
-  // ONE reader for the whole tab (useBannerOverlay.ts): the list's column and the dialog's block
-  // obey the same visibility rule, so they must read the same answer rather than each asking.
-  const bannerOverlayOn = useBannerOverlay()
+  // ONE reader for the whole tab (useBannerOverlay.ts): the toolbar's move button, the list's column
+  // and the dialog's block obey the same visibility rule, so they must read the same answer.
+  const banner = useBannerOverlay()
   // Local search over every facet an alert carries (JOS-178). It narrows the LIST and nothing
   // else: every alert still fires, whatever the box says.
   const filter = useAlertFilter(alerts, sortedPacks)
@@ -351,6 +351,7 @@ export default function AlertsView({
         onPrefsDrag={store.setPrefs}
         onPrefsCommit={(next) => void store.persistPrefs(next)}
         search={filter}
+        banner={banner}
         hasAlerts={alerts.length > 0}
         onOpenPacks={() => setSoundSurface('packs')}
         onOpenMySounds={() => setSoundSurface('mine')}
@@ -375,7 +376,7 @@ export default function AlertsView({
         packs={sortedPacks}
         voiceSetup={voiceSetup}
         defaultPackId={store.defaultPackId}
-        bannerOverlayOn={bannerOverlayOn}
+        bannerOverlayOn={banner.on}
         filtering={filter.filtering}
         onAddSuggestion={() => setSuggestOpen(true)}
         handlers={{
@@ -392,7 +393,7 @@ export default function AlertsView({
         store={store}
         edit={edit}
         voiceSetup={voiceSetup}
-        banner={{ on: bannerOverlayOn, ...(onOpenOverlayPrefs ? { onOpenPrefs: onOpenOverlayPrefs } : {}) }}
+        banner={{ on: banner.on, ...(onOpenOverlayPrefs ? { onOpenPrefs: onOpenOverlayPrefs } : {}) }}
       />
 
       <SoundLibraryDialogs

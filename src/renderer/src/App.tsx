@@ -479,8 +479,10 @@ function keepPrefsSnapshotCurrent(): () => void {
     recordPref('cursorRing', p)
   })
   const offOverlays = window.eq.onOverlayState((s) => {
-    const cur = peekPrefsSnapshot()?.overlayOpen
-    if (cur) recordPref('overlayOpen', { ...cur, [s.kind]: s.open })
+    const cur = peekPrefsSnapshot()
+    if (cur) recordPref('overlayOpen', { ...cur.overlayOpen, [s.kind]: s.open })
+    // Moved from the Alerts tab or by the banner's own Done, with Preferences nowhere in sight.
+    if (cur && s.kind === 'alertBanner' && s.locked !== undefined) recordPref('alertBanner', { ...cur.alertBanner, open: s.open, locked: s.locked })
   })
   // Per-overlay sizes and alphas change from the windows and the Overlay menu's reset too.
   const offScales = window.eq.onOverlayTextScales((m) => {

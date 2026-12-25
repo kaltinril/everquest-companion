@@ -585,6 +585,17 @@ export function scaledStripBounds(
 }
 
 /**
+ * The same window with no screen to hold it in: the exact inverse of `stripLayoutBounds` for a strip
+ * whose height scales too. The alert banner opens on it wherever a drag may leave a window
+ * (overlayBounds.ts `overlayAppliedBounds`).
+ */
+export function unheldStripBounds(layout: Bounds, scale: number): Bounds {
+  const width = Math.max(OVERLAY_MIN_SIZE.width, scaled(layout.width, scale))
+  const height = Math.max(OVERLAY_MIN_SIZE.height, scaled(layout.height, scale))
+  return { width, height, x: Math.round(layout.x + layout.width / 2 - width / 2), y: layout.y }
+}
+
+/**
  * THE INVERSE: what a window the USER just dragged is worth as a layout box.
  *
  * A strip dragged wider at 150% is remembered as the box it would be at 100%, so that pressing A−

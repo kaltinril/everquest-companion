@@ -9,7 +9,7 @@ import { logInfo } from './errorLog'
 import { DEFAULT_OVERLAY_CONFIG, setOverlayConfig } from './store'
 import { raiseTopmost } from './topmost'
 import { setWindowSeen } from './windowSeen'
-import { getOverlayWindow, isOverlayOpen, opaqueStripResting, overlaysParked, raiseCursorRing } from './windows'
+import { getOverlayWindow, isOverlayOpen, opaqueStripResting, overlaysParked, pushBannerLock, raiseCursorRing } from './windows'
 
 function closeAndWait(kind: OverlayKind): Promise<void> {
   const w = getOverlayWindow(kind)
@@ -52,6 +52,7 @@ export async function resetOverlays(kinds?: unknown): Promise<OverlayKind[]> {
   const open = reset.filter((k) => isOverlayOpen(k))
   await Promise.all(open.map(closeAndWait))
   for (const kind of reset) setOverlayConfig(kind, overlayResetPatch(DEFAULT_OVERLAY_CONFIG[kind]))
+  if (reset.includes('alertBanner')) pushBannerLock()
   logInfo('[everquest-companion]', `overlays reset: ${reset.join(', ')}; reopening ${open.join(', ') || 'none'}`)
   return open
 }

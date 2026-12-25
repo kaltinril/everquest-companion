@@ -11480,6 +11480,22 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   `overlay:resize` sends start / move / end with screen deltas, `shared/overlayResize.ts` keeps the size limits. A Wayland
   session where the app may not place its own windows could still move oddly from the top or left edge.
 
+## Moving the alert banner (branch `popup-move-1224`, 2026-12-24; requirements/overlay-reset.md)
+
+- The mouse rule: a locked banner takes the mouse on a line's move button and × only. `BANNER_CLOSE_SCALED_PX`
+  (`main/overlayHotZone.ts`) counts what `BannerLine.tsx` draws there, and the invisible twin on the left is as wide as both
+  buttons. Change one and change the others; `alert-banner.e2e.mts` measures the real buttons at 100% and 200%.
+- Its LOCK is one state with four doors: the line's button, the frame's Done, the Alerts tab's button (`useBannerOverlay`),
+  Preferences' "Move it". Main tells the main window of every change (`pushBannerLock`, on `onOverlayState` with `locked`).
+  The toast and the con card still re-read theirs on focus only.
+- A lock flip forgets the hover on both sides (main retracts the zone and sends no leave), so `useBannerMouseCapture` drops
+  its own "inside" on it. Without that the press on the move button left the mouse captured after Done.
+- The frame stands UNDER the lines and a sample line holds the spot, so what is dragged is where the next alert lands.
+  `useCardClock(…, held)` stops every clock while it is open. The toast and the con card keep their frame on top.
+- Where it opens: the rule that ends a drag (`overlayDragFit`) is asked first for this kind (`overlayAppliedBounds`); the
+  work-area clamp of `scaledStripBounds` only when that would move it. The clamp had moved or shrunk a banner left over
+  the taskbar, past an edge or across two screens. The toast and the con card still open by the clamp alone.
+
 ## Pet Den: procs, Balanced and the community's weapon pairs (branch `pet-procs-1224`, 2026-12-24; requirements/pets.md)
 
 - `petCommunityPairs.test.mts` holds Malkil's list against the real items. The app names none of those items; when a wiki

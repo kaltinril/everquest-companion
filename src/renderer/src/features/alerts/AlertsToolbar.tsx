@@ -17,6 +17,8 @@ import {
   Switch,
   Typography
 } from '@mui/material'
+import CheckIcon from '@mui/icons-material/Check'
+import OpenWithIcon from '@mui/icons-material/OpenWith'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import VolumeUpIcon from '@mui/icons-material/VolumeUp'
 import VolumeOffIcon from '@mui/icons-material/VolumeOff'
@@ -29,6 +31,7 @@ import { SearchField } from '../../lib/SearchField'
 import { Tooltip } from '../../lib/Tooltip'
 import { ClearFilters } from '../../lib/ClearFilters'
 import { sourceCreditText } from '@shared/sourceCredits'
+import type { BannerOverlay } from './useBannerOverlay'
 
 /**
  * The global volume + mute pair. Split out of the toolbar body so the strip's own function
@@ -123,11 +126,30 @@ function AlertSearchField({
   )
 }
 
+/** Opens the alert banner's own drag frame, and puts it away (owner, 2026-12-24). Only while the banner is on. */
+function MoveBannerButton({ banner }: { banner: BannerOverlay }): JSX.Element | null {
+  if (!banner.on) return null
+  return (
+    <Tooltip title={banner.moving ? 'Leaves the alert banner where it is now, locked in place.' : 'Shows the alert banner so you can drag it where you want it.'}>
+      <Button
+        startIcon={banner.moving ? <CheckIcon /> : <OpenWithIcon />}
+        variant="outlined"
+        size="small"
+        data-testid="alerts-move-banner"
+        onClick={() => banner.setMoving(!banner.moving)}
+      >
+        {banner.moving ? 'Done moving' : 'Move alert banner'}
+      </Button>
+    </Tooltip>
+  )
+}
+
 export default function AlertsToolbar({
   prefs,
   onPrefsDrag,
   onPrefsCommit,
   search,
+  banner,
   hasAlerts,
   onOpenPacks,
   onOpenMySounds,
@@ -142,6 +164,7 @@ export default function AlertsToolbar({
   onPrefsCommit: (next: AlertPrefs) => void
   /** The list filter's own state (JOS-178) — the box lives here, the matching lives elsewhere. */
   search: { query: string; setQuery: (q: string) => void }
+  banner: BannerOverlay
   hasAlerts: boolean
   onOpenPacks: () => void
   /** Open the user's own imported sounds (JOS-68) — beside the registry browser. */
@@ -212,6 +235,8 @@ export default function AlertsToolbar({
         >
           Reset to defaults
         </Button>
+        {/* Last, so nothing players know moves when the banner is turned on. */}
+        <MoveBannerButton banner={banner} />
       </Stack>
     </Paper>
   )

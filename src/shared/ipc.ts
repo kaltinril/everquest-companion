@@ -301,7 +301,8 @@ export const IPC = {
   // main -> renderer(main app): a /who listing came by. Payload: WhoResult (shared/whoFriends.ts).
   onWhoResult: 'who:result',
   // main -> renderer(main app): a kind's open-state changed. Payload: {kind, open}. Keeps the
-  // TitleBar overlay menu in sync (also fires when an overlay closes itself).
+  // TitleBar overlay menu in sync (also fires when an overlay closes itself). The alert banner's
+  // lock changes come this way too, with `locked` (windows.ts `pushBannerLock`).
   onOverlayState: 'overlay:state',
   // renderer(overlay) -> main: set click-through (locked) vs interactive. Args: kind, locked.
   overlaySetLocked: 'overlay:setLocked',

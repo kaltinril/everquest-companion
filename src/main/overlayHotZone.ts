@@ -27,9 +27,10 @@
 //   'window' — the LIST kinds (events, buffs, debuffs). Their renderers hold capture over the
 //     WHOLE window while hovered (`onEnter`/`onLeave` on the root), which overlayScale.tsx already
 //     names as "the same trade taken at the other extreme". One rectangle: the window.
-//   'close'  — the ALERT BANNER (owner, 2026-12-10: "it should not allow clicks except on the X").
-//     A line on screen is click-through everywhere but its × button, which sits at the right end
-//     of every line. One rectangle: the right-edge column the × buttons live in, full height.
+//   'close'  — the ALERT BANNER (owner, 2026-12-10: "it should not allow clicks except on the X";
+//     2026-12-24: and on the move button beside it, nothing more). A line on screen is
+//     click-through everywhere but those two buttons, which sit at the right end of every line.
+//     One rectangle: the right-edge column the buttons live in, full height.
 //     Published only while a line is on screen (overlayHover.ts reads the strip's idle flag), so
 //     an empty strip claims nothing.
 //   'none'   — the other two STRIPS (toast, conCard). They have no hover sensor at all;
@@ -63,13 +64,15 @@ export interface ZoneRect {
 export type HotZoneStyle = 'chrome' | 'window' | 'tail' | 'close' | 'none'
 
 /**
- * The alert banner's × column, from the window's right edge (BannerLine.tsx / AlertBannerOverlay
- * .tsx). UNSCALED: the root's 6 px padding sits outside the text-size zoom. SCALED: the line's
- * 1 px border, 16 px right padding and the 20 px button sit inside it. Plus 4 px of slack on the
- * safe side (CHROME_STRIP_PX's argument: too narrow is an X you cannot press).
+ * The alert banner's button column (the move button, then the ×), from the window's right edge
+ * (BannerLine.tsx / AlertBannerOverlay.tsx). UNSCALED: the root's 6 px padding sits outside the
+ * text-size zoom. SCALED: the line's 1 px border, 16 px right padding, the 20 px ×, the 4 px gap and
+ * the 20 px move button sit inside it. Plus 4 px of slack on the safe side (CHROME_STRIP_PX's
+ * argument: too narrow is a button you cannot press). tests/e2e/alert-banner.e2e.mts measures the
+ * real buttons against it.
  */
 export const BANNER_CLOSE_EDGE_PX = 6
-export const BANNER_CLOSE_SCALED_PX = 37
+export const BANNER_CLOSE_SCALED_PX = 61
 export const BANNER_CLOSE_SLACK_PX = 4
 
 /**

@@ -103,7 +103,8 @@ import {
   placedOverlayBounds,
   scaledStripBounds,
   storedGrowBounds,
-  stripLayoutBounds
+  stripLayoutBounds,
+  unheldStripBounds
 } from './overlayLayout'
 import { getOverlayConfig, setOverlayConfig } from './store'
 import { getOverlayTextSize } from './storeOverlayTextSize'
@@ -323,9 +324,18 @@ function stripTextScale(kind: OverlayKind): number {
  * cannot know, so change nothing" (windowPlacement.ts). A strip with no work area to clamp inside
  * gets its layout box unscaled rather than a guess: that is the headless path, where nothing is on
  * a screen to be the wrong size on.
+ *
+ * THE ALERT BANNER OPENS WHERE IT WAS LEFT (owner, 2026-12-24: "adjust it's position permanently"), so
+ * the rule its drag ended by (`overlayDragFit`) is asked first. The clamp below stops at the work area,
+ * and a banner left over the taskbar, past an edge or across two screens moved or shrank on every open.
  */
 export function overlayAppliedBounds(kind: OverlayKind): Rectangle | null {
-  const layout = overlayFittedBounds(kind, getOverlayConfig(kind).bounds)
+  const stored = getOverlayConfig(kind).bounds
+  if (kind === 'alertBanner' && stored) {
+    const left = unheldStripBounds(stored, stripTextScale(kind))
+    if (overlayDragFit(left) === left) return left
+  }
+  const layout = overlayFittedBounds(kind, stored)
   if (!layout || !isStripKind(kind)) return layout
   const workArea = workAreaFor(layout)
   if (!workArea) return layout

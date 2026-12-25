@@ -197,8 +197,9 @@ Overlays are small windows over the game ([src/renderer/src/overlay](../../../sr
 - Plain React and inline styles. Never import `@mui` there; the theme does not reach them.
 - **No tooltips** (owner, 2026-08-16): a button's name is its `aria-label`. Item and mob hover cards are fine. Guard:
   `tests/overlayTooltipPolicy.test.mts`.
-- Locked, clicks go through to the game, except on the header's selector and the scroll grip. Draw tools and the footer only
-  while unlocked. Guard: `tests/overlayLockedSelector.test.mts`.
+- Locked, clicks go through to the game, except on the header's selector and the scroll grip; on the alert banner, except on a
+  line's move button and × (owner, 2026-12-10 and 2026-12-24). Draw tools and the footer only while unlocked. Guards:
+  `tests/overlayLockedSelector.test.mts`, `tests/overlayHotZone.test.mts`.
 - It works at the smallest size, 140 x 90. `useToolsRowRoom` says when the tools row fits.
 
 | Need | Use |

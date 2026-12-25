@@ -175,37 +175,37 @@ export function useQueueMouseCapture(ready: boolean, locked: boolean, hasCards: 
 }
 
 /**
- * THE ALERT BANNER'S MOUSE RULE (owner, 2026-12-10: "it should not allow clicks except on the X").
- * PURE, so the table is a unit test.
+ * THE ALERT BANNER'S MOUSE RULE (owner, 2026-12-10: "it should not allow clicks except on the X";
+ * since 2026-12-24 on the move button beside it too). PURE, so the table is a unit test.
  *
  * `idle` is the queue rule above ("drawing nothing"); main reads it for the opaque strip's
- * visibility and to publish the x column hot zone only while a line is on screen. `ignore` is
+ * visibility and to publish the button column's hot zone only while a line is on screen. `ignore` is
  * narrower: locked, a line on screen is STILL click-through unless main says the pointer is in the
- * x column (`overlay:hover`, overlayHotZone.ts 'close'). Unlocked (being moved) keeps the mouse.
+ * column of those two buttons (`overlay:hover`, overlayHotZone.ts 'close'). Unlocked (being moved)
+ * keeps the mouse.
  */
 export function bannerMouseState(
   ready: boolean,
   locked: boolean,
   hasCards: boolean,
-  overClose: boolean
+  overButtons: boolean
 ): { ignore: boolean; idle: boolean } {
   if (!ready) return { ignore: true, idle: true }
   if (!locked) return { ignore: false, idle: false }
-  return { ignore: !(hasCards && overClose), idle: !hasCards }
+  return { ignore: !(hasCards && overButtons), idle: !hasCards }
 }
 
 /** `bannerMouseState`, wired: main's hover edges in, one `setIgnoreMouse(ignore, idle)` out. */
 export function useBannerMouseCapture(ready: boolean, locked: boolean, hasCards: boolean): void {
-  const [overClose, setOverClose] = useState(false)
-  useEffect(() => window.eqOverlay.onHover((inside) => setOverClose(inside)), [])
-  // An emptied strip loses its hot zone; a stale "inside" must not capture the next line's arrival.
+  const [overButtons, setOverButtons] = useState(false)
+  useEffect(() => window.eqOverlay.onHover((inside) => setOverButtons(inside)), [])
+  // An emptied strip loses its hot zone, and so does one being moved: main forgets with it, so no
+  // "outside" ever comes. A stale "inside" must not capture the next line, or the mouse after Done.
+  useEffect(() => setOverButtons(false), [locked, hasCards])
   useEffect(() => {
-    if (!hasCards) setOverClose(false)
-  }, [hasCards])
-  useEffect(() => {
-    const s = bannerMouseState(ready, locked, hasCards, overClose)
+    const s = bannerMouseState(ready, locked, hasCards, overButtons)
     window.eqOverlay.setIgnoreMouse(s.ignore, s.idle)
-  }, [ready, locked, hasCards, overClose])
+  }, [ready, locked, hasCards, overButtons])
 }
 
 /**
@@ -257,24 +257,38 @@ export function useUnpinOnPointerExit<P extends QueuedPayload>(
  *
  * The returned dispatch is stable: hand it to every subscriber in place of the reducer's own.
  * An empty queue keeps no timer at all, as before.
+ *
+ * `held` stops every clock: nothing leaves while the alert banner is being moved, and the time it
+ * took is charged to no card.
  */
-export function useCardClock<A>(cards: readonly CardState<QueuedPayload>[], dispatch: Dispatch<A | CardTick>): Dispatch<A> {
+export function useCardClock<A>(
+  cards: readonly CardState<QueuedPayload>[],
+  dispatch: Dispatch<A | CardTick>,
+  held = false
+): Dispatch<A> {
   /** When the queue's clocks were last brought up to date (performance.now()). */
   const synced = useRef(0)
   const latest = useRef(cards)
   latest.current = cards
+  const stopped = useRef(held)
+  stopped.current = held
   const advance = useCallback(() => {
     const now = performance.now()
     const dtMs = now - synced.current
     synced.current = now
-    if (latest.current.length > 0 && dtMs > 0) dispatch({ type: 'tick', dtMs })
+    if (!stopped.current && latest.current.length > 0 && dtMs > 0) dispatch({ type: 'tick', dtMs })
   }, [dispatch])
   useEffect(() => {
+    // The clocks start again from the moment the hold ends.
+    if (held)
+      return () => {
+        synced.current = performance.now()
+      }
     const wait = nextCardDeadlineMs(cards)
     if (wait === null) return
     const id = setTimeout(advance, Math.max(0, wait - (performance.now() - synced.current)))
     return () => clearTimeout(id)
-  }, [cards, advance])
+  }, [cards, advance, held])
   return useCallback(
     (a: A) => {
       advance()
