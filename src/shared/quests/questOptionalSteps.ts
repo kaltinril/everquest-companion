@@ -118,13 +118,24 @@ export function questHideOptional(nodes: readonly QuestGraphNode[], links: Quest
   const c: Ctx = { links, roots, stepOf, isOptional }
   const off = hideable(nodes.filter((n) => links.drawn(n.key)), c)
   // kids first, so what hangs on an optional step climbs past every one of them
-  for (const n of [...nodes].reverse()) if (off.has(n.key)) stepOver(n, off, c)
+  const climbed: [string, string][] = []
+  for (const n of [...nodes].reverse()) if (off.has(n.key)) climbed.push(...stepOver(n, off, c))
+  for (const [p, k] of climbed) if (!off.has(p)) dropIfLed(links, p, k)
   return off
 }
 
-/** Takes `o` off, its required steps and what it only passed on hung on what it fed. */
-function stepOver(o: QuestGraphNode, off: ReadonlySet<string>, c: Ctx): void {
+/** A climbed line goes when `p` still leads to `k` without it: the step is done once, not once per path (the wait of the
+ *  Shaman Epic's Test of Patience, under Abe's arrow and again under the final hand-in, read x2). */
+function dropIfLed(links: QuestLinks, p: string, k: string): void {
+  const others = links.kids(p).flatMap(([x]) => (x === k ? [] : [x]))
+  if (links.under(others).has(k)) links.cut(p, k)
+}
+
+/** Takes `o` off, its required steps and what it only passed on hung on what it fed. Returns the new lines to its required
+ *  steps, parent then kid. */
+function stepOver(o: QuestGraphNode, off: ReadonlySet<string>, c: Ctx): [string, string][] {
   const { links } = c
+  const climbed: [string, string][] = []
   const kids = links.kids(o.key)
   for (const p of links.parents(o.key)) {
     const parent = links.node(p)
@@ -133,7 +144,13 @@ function stepOver(o: QuestGraphNode, off: ReadonlySet<string>, c: Ctx): void {
     links.cut(p, o.key)
     if (from !== undefined) links.link(p, from, n)
     // a step the page does not call optional is still to do; a bare item only this step took is not
-    for (const [k] of kids) if (k !== from && !off.has(k) && c.stepOf(links.node(k) ?? o) !== undefined) links.link(p, k, 1)
+    for (const [k] of kids) {
+      if (k === from || off.has(k) || c.stepOf(links.node(k) ?? o) === undefined) continue
+      // a line that was there before is the page's own: it stays
+      if (!links.kids(p).some(([x]) => x === k)) climbed.push([p, k])
+      links.link(p, k, 1)
+    }
   }
   for (const [k] of kids) links.cut(o.key, k)
+  return climbed
 }

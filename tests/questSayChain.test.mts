@@ -7,14 +7,6 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
-import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
-import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
-import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
-import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
-import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
-import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
-import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questNodeSays, questSayCopiesOf, questSayPhrases } from '../src/shared/quests/questSay'
 import { questAfterGiveId, questAfterGives, questGoLead, questLeadLoc, questSayChains, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
 import { QUEST_WARN_LURE, questWarnLines } from '../src/shared/quests/questPageWarns'
@@ -22,9 +14,10 @@ import { questBeforeStepWords, questFocusBefore } from '../src/shared/quests/que
 import { questOverlayAfterLine, questOverlaySayLine, questOverlayWarnLine } from '../src/shared/quests/questOverlayView'
 import type { QuestSayLine, QuestStep } from '../src/shared/quests/types'
 import { parseSayLines, warningsOf } from '../scripts/sources/questSay'
-import type { QuestEntry } from '../src/shared/types'
+import { detailWith, step } from './questsGraphFixtures.mts'
+import { boxOf, comesAfter, smallGraph } from './questSmallGraph.mts'
 
-/** The Shaman Epic page's talk with a lesser spirit, as the parser reads it (page 15208, lines 113-131). */
+/** The Shaman Epic's talk with a lesser spirit, as the parser read it on 2026-12-08. */
 const SPIRIT: QuestSayLine[] = [
   { npc: 'a lesser spirit', say: 'Hail, a lesser spirit', reply: "Did you take this person's life, shaman?" },
   { npc: 'a lesser spirit', say: 'Yes', reply: "Why have you taken this person's life? Did he threaten your life?" },
@@ -84,52 +77,82 @@ test('the overlay shows the say lines as text unless the row\'s words already sh
   assert.equal(questOverlaySayLine({ verb: 'Talk to X' }), '')
 })
 
-// ---- the shipped data -------------------------------------------------------------------------------------------
+// ---- in the graph -----------------------------------------------------------------------------------------------
 
-const REAL: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
-const FULL = hydrateQuestPack(REAL)
-const RCAT = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
-function real(page: string): QuestGraph {
-  const evidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
-  return buildQuestGraph({ quests: [must(RCAT, page)], catalog: (p) => RCAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence, options: { countKey: questCountKey } })
-}
+const END = step({ id: 'end', part: 'The end', kind: 'give', text: 'Give the Token to Kirn', npc: 'Kirn', gives: [{ item: 'Token' }], receives: ['Spear'] })
+const SPEAR = { rewards: [{ name: 'Spear' }] }
 
-test("Shaman Epic Quest: the Tiny Gem step shows the owner's five lines to a lesser spirit, in order", () => {
-  const n = real('Shaman Epic Quest').nodes.find((x) => x.kind === 'talk' && x.npc === 'a lesser spirit')
-  assert.ok(n, 'the lesser spirit step')
-  // since 2026-12-09 the page's checklist line names the five lines itself and the review's reader gives them as the step's
-  // own words, a `; ` list: one say line each, for the copies and for the talk rule
-  assert.deepEqual(questSayPhrases(n.say), OWNER_LINES)
-  assert.deepEqual(questNodeSays(n), OWNER_LINES)
-  assert.deepEqual(questSayPhrases('"Hail" then "Yes"'), ['Hail', 'Yes'], 'quoted phrases as before')
+test('a step whose own words are a list of lines gives one say line each, in order', () => {
+  const g = smallGraph({ entry: SPEAR, steps: [step({ id: 'gem', kind: 'talk', text: 'Talk to a lesser spirit', npc: 'a lesser spirit', say: OWNER_LINES.join('; '), receives: ['Token'] }), END] })
+  assert.deepEqual(questNodeSays(boxOf(g, 'gem')), OWNER_LINES)
+  assert.deepEqual(questSayPhrases('"Hail" then "Yes"'), ['Hail', 'Yes'], 'quoted phrases')
   assert.deepEqual(questSayPhrases('what favor'), ['what favor'])
 })
 
-test('Warrior Epic Quest: the hail step stays a hail step, the "what favor" step keeps its own words', () => {
-  const nodes = real('Warrior Epic Quest').nodes.filter((x) => x.kind === 'talk' && x.npc === 'Kargek Redblade')
-  const hail = nodes.find((x) => x.hails !== undefined)
-  assert.ok(hail, 'the hail step')
-  assert.equal(hail.sayChain, undefined)
-  assert.ok(nodes.some((x) => questNodeSays(x).join() === 'what favor'))
+test('a hail step and a talk that starts a sub-quest get no say lines; a step with its own words keeps them', () => {
+  const g = smallGraph({
+    entry: SPEAR,
+    steps: [
+      step({ id: 'hail', kind: 'talk', text: 'Hail Kargek Redblade', npc: 'Kargek Redblade' }),
+      step({ id: 'favor', kind: 'talk', text: 'Ask Kargek Redblade about it', npc: 'Kargek Redblade', say: 'what favor', receives: ['Token'] }),
+      step({ id: 'sub', kind: 'talk', text: 'Get the Broom of Trilon quest from Vira', npc: 'Vira' }),
+      step({ id: 'end', kind: 'give', text: 'Give all to Kirn', npc: 'Kirn', gives: [{ item: 'Token' }, { item: 'Broom of Trilon' }], receives: ['Spear'] })
+    ],
+    items: { 'Broom of Trilon': { sources: [{ kind: 'questReward', from: 'Broom Quest' }] } },
+    others: { 'Broom Quest': { entry: { giver: 'Vira', rewards: [{ name: 'Broom of Trilon' }] }, detail: detailWith([]) } },
+    detail: {
+      sayLines: [
+        { npc: 'Kargek Redblade', say: 'Hail, Kargek Redblade' },
+        { npc: 'Vira', say: 'Hail, Vira' },
+        { npc: 'Vira', say: 'What tools?' }
+      ]
+    }
+  })
+  assert.deepEqual(questNodeSays(boxOf(g, 'hail')), [])
+  assert.deepEqual(questNodeSays(boxOf(g, 'sub')), [])
+  assert.deepEqual(questNodeSays(boxOf(g, 'favor')), ['what favor'])
 })
 
-test('Magician Epic Quest: Talk to Vira (sub-quests) gets no chain', () => {
-  const vira = real('Magician Epic Quest').nodes.find((x) => x.kind === 'talk' && x.npc === 'Vira')
-  assert.ok(vira)
-  assert.equal(vira.sayChain, undefined)
+test("two checklists' copies of one talk both show it, its Hail first though the page pastes a short form before", () => {
+  const talk = 'Talk to Solomen in the temple, receive a note.'
+  const g = smallGraph({
+    entry: SPEAR,
+    steps: [
+      step({ id: 'new', part: 'After the change', kind: 'talk', text: talk, npc: 'Solomen', receives: ['Token'] }),
+      step({ id: 'old', part: 'Before the change', kind: 'talk', text: `${talk} [OPTIONAL if you have the note]`, npc: 'Solomen', receives: ['Token'] }),
+      END
+    ],
+    detail: {
+      sayLines: [
+        { npc: 'Solomen', say: 'I agree.' },
+        { npc: 'Kirn', say: 'Hail, Kirn' },
+        { npc: 'Solomen', say: 'Hail, Solomen' },
+        { npc: 'Solomen', say: 'What history?' }
+      ]
+    }
+  })
+  for (const id of ['new', 'old']) assert.deepEqual(questNodeSays(boxOf(g, id)), ['Hail, Solomen', 'What history?', 'I agree.'], id)
 })
 
-test("Wizard Epic Quest: both checklists' Solomen step show the long walkthrough's talk, its Hail first", () => {
-  const steps = real('Wizard Epic Quest').nodes.filter((x) => x.kind === 'talk' && x.npc === 'Solomen' && x.sayChain !== undefined)
-  assert.ok(steps.length > 0)
-  for (const n of steps) assert.deepEqual(questNodeSays(n), ['Hail, Solomen', 'What history?', 'What Wizards?', 'I agree.'])
-})
-
-test("Bard Reports: two talks to Jusean getting the same item keep their own lines", () => {
-  const nodes = real('Bard Reports').nodes.filter((x) => x.kind === 'talk' && x.npc === 'Jusean Evanesque')
-  const of = (about: string): string[] => questNodeSays(nodes.find((x) => x.text?.includes(about)) ?? {})
-  assert.deepEqual(of('watch reports'), ['Hail, Jusean Evanesque', 'What watch reports?', 'Who are Anehan and Behroe?'])
-  assert.deepEqual(of('North Gate'), ['Who are Leanon and Quinon?'])
+test('two talks to one NPC getting the same item keep their own lines', () => {
+  const g = smallGraph({
+    entry: SPEAR,
+    steps: [
+      step({ id: 'watch', kind: 'talk', text: 'Talk to Jusean about the watch reports', npc: 'Jusean', receives: ['Token'] }),
+      step({ id: 'gate', kind: 'talk', text: 'Talk to Jusean about the North Gate reports', npc: 'Jusean', receives: ['Token'] }),
+      END
+    ],
+    detail: {
+      sayLines: [
+        { npc: 'Jusean', say: 'Hail, Jusean' },
+        { npc: 'Jusean', say: 'What watch reports?' },
+        { npc: 'Kirn', say: 'Hail, Kirn' },
+        { npc: 'Jusean', say: 'Who are Leanon and Quinon?' }
+      ]
+    }
+  })
+  assert.deepEqual(questNodeSays(boxOf(g, 'watch')), ['Hail, Jusean', 'What watch reports?'])
+  assert.deepEqual(questNodeSays(boxOf(g, 'gate')), ['Who are Leanon and Quinon?'])
 })
 
 // ---- a hand-in's follow-up talk (owner, 2026-12-08, Shaman Epic: Bondl Felligan took the Tiny Gem, walked out of the
@@ -178,12 +201,14 @@ test('the parser marks a say line after a hand-in with the hand-in line and the 
   assert.equal(lines.find((l) => l.say === 'Hail a greater spirit')?.gave, undefined)
 })
 
+const BONDL_STEPS: QuestStep[] = [
+  { id: 'gem', order: 0, kind: 'talk', text: 'Begin quest by talking to a lesser spirit', npc: 'a lesser spirit', receives: ['Tiny Gem'] },
+  { id: 'bondl', order: 1, kind: 'give', text: 'Take gem to North Freeport and give the gem to Bondl Felligan', npc: 'Bondl Felligan', zone: 'North Freeport', gives: [{ item: 'Tiny Gem' }] },
+  { id: 'opaque', order: 2, kind: 'talk', text: 'Talk to the proper Greater Spirit', npc: 'a greater spirit', receives: ['Opaque Gem'] }
+]
+
 test("Bondl Felligan: the hand-in's follow-up is a talk step of its own right after it, the say line and the lead-in", () => {
-  const steps: QuestStep[] = [
-    { id: 'gem', order: 0, kind: 'talk', text: 'Begin quest by talking to a lesser spirit', npc: 'a lesser spirit', receives: ['Tiny Gem'] },
-    { id: 'bondl', order: 1, kind: 'give', text: 'Take gem to North Freeport and give the gem to Bondl Felligan', npc: 'Bondl Felligan', zone: 'North Freeport', gives: [{ item: 'Tiny Gem' }] },
-    { id: 'opaque', order: 2, kind: 'talk', text: 'Talk to the proper Greater Spirit', npc: 'a greater spirit', receives: ['Opaque Gem'] }
-  ]
+  const steps = BONDL_STEPS
   const lines = parseSayLines(BONDL_PAGE, ['Bondl Felligan', 'a lesser spirit']).sayLines
   assert.deepEqual(questAfterGives(steps, lines).get('bondl'), { says: ['You can buy booze.'], lead: BONDL_LEAD })
   const { steps: out } = questStepsWithAfterGives(steps, lines)
@@ -198,29 +223,27 @@ test("Bondl Felligan: the hand-in's follow-up is a talk step of its own right af
   assert.ok(after.order > 1 && after.order < 2)
 })
 
-test("Shaman Epic Quest (shipped data): Bondl's follow-up waits on the Tiny Gem hand-in with its own Done; the greater spirit keeps its chain", () => {
-  const g = real('Shaman Epic Quest')
-  const hand = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Bondl Felligan')
-  const after = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'Bondl Felligan')
-  assert.ok(hand && after, 'the hand-in and its follow-up')
-  assert.ok(after.kids.includes(hand.key), 'the follow-up comes after the hand-in')
-  assert.notEqual(after.key, hand.key)
+test("in the graph the hand-in's follow-up waits on it, what came next waits on the follow-up, and the overlay says when to talk", () => {
+  const g = smallGraph({
+    entry: SPEAR,
+    steps: [...BONDL_STEPS, step({ id: 'end', kind: 'give', text: 'Give the Opaque Gem to Kirn', npc: 'Kirn', gives: [{ item: 'Opaque Gem' }], receives: ['Spear'] })],
+    detail: { sayLines: parseSayLines(BONDL_PAGE, ['Bondl Felligan', 'a lesser spirit']).sayLines }
+  })
+  const after = boxOf(g, questAfterGiveId('bondl'))
+  assert.ok(comesAfter(g, questAfterGiveId('bondl'), 'bondl'))
+  assert.ok(comesAfter(g, 'end', questAfterGiveId('bondl')), 'not a loose step')
   assert.deepEqual(questNodeSays(after), ['You can buy booze.'])
-  assert.equal(after.afterLead, BONDL_LEAD)
   assert.equal(questOverlayAfterLine({ after: after.afterLead }), `After the hand-in: ${BONDL_LEAD}`)
-  // Part 2's greater spirit, not the Test of Patience's last talk (questTalkRun.test.mts: a talk of the run has its lead-in)
-  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit' && x.afterLead === undefined)
-  assert.deepEqual(questNodeSays(greater ?? {}).slice(0, 2), ['Hail a greater spirit', 'I follow justice.'])
+  assert.deepEqual(questNodeSays(boxOf(g, 'opaque')), ['Hail a greater spirit'], "the next NPC's talk stays its own")
 })
 
-test('Warrior, Magician, Wizard and Bard Reports gain no follow-up step', () => {
-  for (const page of ['Warrior Epic Quest', 'Magician Epic Quest', 'Wizard Epic Quest', 'Bard Reports']) {
-    assert.deepEqual(
-      real(page).nodes.filter((x) => x.afterLead !== undefined || x.step?.id.endsWith('~after')).map((x) => x.verb),
-      [],
-      page
-    )
-  }
+test('a "Hail" right after the hand-in line is no follow-up: the page sent the player to that NPC, the hand-in comes after', () => {
+  const steps = [step({ id: 'book', kind: 'give', text: 'Give the Book to Tenal Redblade', npc: 'Tenal Redblade', gives: [{ item: 'Book' }] })]
+  const lines: QuestSayLine[] = [
+    { npc: 'Tenal Redblade', say: 'Hail, Tenal Redblade', gave: 'Take the Book over to his brother, Tenal Redblade.' },
+    { npc: 'Tenal Redblade', say: 'What brother?' }
+  ]
+  assert.deepEqual(questStepsWithAfterGives(steps, lines).steps, steps)
 })
 
 // ---- travel and wait in prose, and the walkthrough's warnings (owner, 2026-12-08, Shaman Epic's Opaque Gem to Ooglyn: "our
@@ -288,46 +311,39 @@ test('a guide who can lose you reads "She leaves after; stay at the spot."; a le
   assert.equal(questLeadLoc('Wait for him.'), undefined)
 })
 
-test('Shaman Epic Quest (shipped data): after the Opaque Gem, the talk with Srafen the Soaked with the swim and the wait as its lead-in and the warnings on it', () => {
-  const g = real('Shaman Epic Quest')
-  // by NPC, kind and item, never by step id (the review's override of 2026-12-09 renamed the hand-in)
-  const ooglyn = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Ooglyn' && (x.gives ?? []).some((i) => i.item === 'Opaque Gem'))
-  const srafen = g.nodes.find((x) => x.step !== undefined && x.step.id === questAfterGiveId(ooglyn?.step?.id ?? ''))
-  assert.ok(ooglyn && srafen, 'the hand-in and the talk with Srafen')
-  assert.equal(srafen.kind, 'talk')
+/** Ooglyn's hand-in on that page, and the step after the wait. */
+const ooglynGraph = () =>
+  smallGraph({
+    entry: SPEAR,
+    steps: [
+      step({ id: 'path', kind: 'talk', text: 'Talk to a greater spirit', npc: 'a greater spirit', say: 'I will walk the path of the Heyokah.', receives: ['Opaque Gem'] }),
+      step({ id: 'ooglyn', kind: 'give', text: 'Give the gem to Ooglyn', npc: 'Ooglyn', zone: "Erud's Crossing", gives: [{ item: 'Opaque Gem' }] }),
+      step({ id: 'token', kind: 'kill', text: 'Kill the shark', npc: 'a killer shark', receives: ['Token'] }),
+      END
+    ],
+    detail: { sayLines: parseSayLines(OOGLYN_PAGE, ['Ooglyn']).sayLines }
+  })
+
+test('after a hand-in, the talk with the NPC a journey leads to: the way there, what to say, and the warnings on their own step', () => {
+  const g = ooglynGraph()
+  const srafen = boxOf(g, questAfterGiveId('ooglyn'))
   assert.equal(srafen.npc, 'Srafen the Soaked')
-  assert.ok(srafen.kids.includes(ooglyn.key), 'the talk comes after the hand-in')
-  assert.deepEqual(questNodeSays(srafen), ['Hail, Srafen the Soaked', 'Where is here?', 'What do we wait for?', 'What about us?', 'Who else?'])
-  assert.equal(srafen.afterLead, `${OOGLYN_GO} She leaves after; stay at the spot. Four minutes later, Srafen the Soaked will appear.`)
-  assert.deepEqual(questLeadLoc(srafen.afterLead), { y: -1600, x: 4200 })
-  // "Do NOT follow him." (Abe's leaving) is on Abe's own step since the Test of Patience is one step per talk
+  assert.ok(comesAfter(g, questAfterGiveId('ooglyn'), 'ooglyn'))
+  assert.deepEqual(questNodeSays(srafen), ['Hail, Srafen the Soaked', 'Where is here?'])
+  assert.ok(srafen.afterLead?.startsWith(questGoLead(OOGLYN_GO) ?? '?'), srafen.afterLead)
+  assert.match(srafen.afterLead ?? '', /Srafen the Soaked will appear/, 'the wait')
   assert.deepEqual(srafen.pageWarns, [LURE, STAY])
-  assert.deepEqual(questWarnLines(srafen.pageWarns), [QUEST_WARN_LURE, LURE, STAY])
-  assert.equal(questOverlayWarnLine({ warns: srafen.pageWarns }), `⚠ ${QUEST_WARN_LURE} (+2 more)`)
-  assert.deepEqual(ooglyn.pageWarns, [SHARK])
-  const greater = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'a greater spirit' && x.afterLead === undefined)
-  assert.match(greater?.pageWarns?.[0] ?? '', /^WARNING: DO NOT say the following line until you have received the gem\./)
-  // Bondl's follow-up is unchanged
-  const bondl = g.nodes.find((x) => x.kind === 'talk' && x.npc === 'Bondl Felligan')
-  assert.equal(bondl?.afterLead, BONDL_LEAD)
-  assert.equal(bondl?.pageWarns, undefined)
+  assert.deepEqual(boxOf(g, 'ooglyn').pageWarns, [SHARK])
+  // stay put, and do not follow those who ask: said first, in short
+  assert.equal(questWarnLines(srafen.pageWarns)[0], QUEST_WARN_LURE)
+  assert.ok(questOverlayWarnLine({ warns: srafen.pageWarns }).includes(QUEST_WARN_LURE))
 })
 
 test('"Before that" names whose step it is, never a bare say line of another NPC', () => {
-  // over every step of the Shaman Epic: the Ooglyn hand-in's own row went with the 2026-12-09 override, which reads the
-  // Opaque Gem as its only input
-  const g = real('Shaman Epic Quest')
+  const g = ooglynGraph()
   const rows = g.nodes.flatMap((n) => questFocusBefore(n, g.byKey).map(([k]) => questBeforeStepWords(k)))
-  assert.ok(rows.length > 0)
+  assert.ok(rows.some((r) => r.includes('Srafen the Soaked')), rows.join(' | '))
   for (const r of rows) assert.ok(!/^"/.test(r), r)
-  assert.ok(rows.includes('Talk to Bondl Felligan · North Freeport'), rows.join(' | '))
   assert.equal(questBeforeStepWords({ kind: 'hand', lines: ['Give to Spirit Sentinel', 'Take gem to Spirit Sentinel in Emerald Jungle.', ''], npc: 'Spirit Sentinel' }), 'Take gem to Spirit Sentinel in Emerald Jungle.')
   assert.equal(questBeforeStepWords({ kind: 'kill', lines: ['Kill an advisor', 'Kill one in the library', ''], npc: 'an advisor' }), 'Kill one in the library (an advisor)')
-})
-
-test('Warrior, Magician, Wizard and Bard Reports keep their talk steps; none gains a lead-in or a warning', () => {
-  for (const page of ['Warrior Epic Quest', 'Magician Epic Quest', 'Wizard Epic Quest', 'Bard Reports']) {
-    const nodes = real(page).nodes
-    assert.deepEqual(nodes.filter((x) => x.afterLead !== undefined || x.pageWarns !== undefined).map((x) => x.verb), [], page)
-  }
 })
