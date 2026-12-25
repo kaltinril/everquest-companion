@@ -80,11 +80,15 @@ const NAMESPACED = /^(file|image|category|template|help|user|special|talk|media|
 /** `{{:UNKNOWN}}`-style boxes an editor left where the item is not yet known. */
 const PLACEHOLDER = /^(unknown|none|n\/?a|tbd|does not exist)$/i
 
-/** [[Page|Label]] → Label, [[Page]] → Page, then drop templates/html/quotes. */
+/** `{{Loc|Kaesora|116, -415}}`, with the label the page shows for it when it gives one. */
+const LOC_RE = /\{\{\s*Loc\s*\|[^{}|]*\|\s*([^{}|]*?)\s*(?:\|([^{}|]*))?\}\}/gi
+
+/** [[Page|Label]] → Label, [[Page]] → Page, a {{Loc}} → its place, then drop templates/html/quotes. */
 export function stripMarkup(v: string): string {
   return v
     .replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1')
     .replace(/\[\[([^\]]*)\]\]/g, '$1')
+    .replace(LOC_RE, (_m, at: string, label?: string) => ` ${(label ?? `(${at})`).trim()}`)
     .replace(/\{\{[^{}]*\}\}/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/'''?/g, '')

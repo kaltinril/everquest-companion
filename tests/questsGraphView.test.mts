@@ -268,8 +268,7 @@ test('the list indents every kid under the step it feeds, an only child too, nev
   assert.equal(Math.max(...flat(questTree(g2)).map((r) => r.level)), 10)
 })
 
-// On the shipped pack (owner, 2026-12-07, the Magician Epic's List view: "Token of Mastery comes from Rykas and has to
-// be turned in to Jahsohn Aksot. So one of them is dependent on the other, and the tree structure shows that dependency").
+// On the shipped pack.
 const PACK: QuestPackFiles = {
   details: questDetailsJson as unknown as QuestPackFiles['details'],
   items: questItemsJson as unknown as QuestPackFiles['items'],
@@ -282,18 +281,19 @@ const packEvidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], stand
 const packGraph = (q: QuestEntry): ReturnType<typeof buildQuestGraph> =>
   buildQuestGraph({ quests: [q], catalog: (p) => packCat.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, progress: { ticks: {}, plan: [], pins: [] }, evidence: packEvidence, options: { countKey: questCountKey, everyWay: true } })
 
-test('Magician Epic: Talk to Rykas (Token of Mastery) is listed under Give to Jahsohn Aksot, the step it feeds', () => {
-  const q = packCat.get('Magician Epic Quest')
-  assert.ok(q !== undefined)
-  const g = packGraph(q)
-  const give = g.nodes.find((n) => n.kind === 'hand' && n.npc === 'Jahsohn Aksot' && (n.gives ?? []).some((x) => x.item === 'Token of Mastery'))
-  const talk = g.nodes.find((n) => n.kind === 'talk' && n.npc === 'Rykas' && n.item === 'Token of Mastery')
-  assert.ok(give !== undefined && talk !== undefined)
-  assert.deepEqual(give.kids, [talk.key], 'the graph: the token Rykas gives is what the hand-in to Jahsohn takes')
-  const rows = flat(questTree(g))
-  const at = (key: string): QuestTreeItem | undefined => rows.find((r) => r.key === key && !r.repeat)
-  assert.equal(at(give.key)?.level, 1, 'the hand-in to Jahsohn sits under the final')
-  assert.equal(at(talk.key)?.level, 2, 'the talk to Rykas sits one level under the hand-in it feeds, not level with it')
+test('a talk that gives a token is listed under the hand-in that takes it, not level with it', () => {
+  // owner, 2026-12-07, the Magician Epic's List view: "Token of Mastery comes from Rykas and has to be turned in to Jahsohn
+  // Aksot. So one of them is dependent on the other, and the tree structure shows that dependency"
+  const Q = 'Token Quest'
+  const steps = [
+    step({ id: 'talk', kind: 'talk', text: 'Talk to Rykas for the Token', npc: 'Rykas', receives: ['Token'] }),
+    step({ id: 'give', kind: 'give', text: 'Give the Token to Jahsohn', npc: 'Jahsohn', gives: [{ item: 'Token' }] }),
+    step({ id: 'end', kind: 'give', text: 'Give the Page to Akk', npc: 'Akk', gives: [{ item: 'Page' }], receives: ['Orb'] })
+  ]
+  const g = buildQuestGraph(input([entry(Q, { giver: 'Akk', rewards: [{ name: 'Orb' }] })], { details: { [Q]: detailWith(steps) }, items: {} }))
+  const level = (npc: string): number | undefined => flat(questTree(g)).find((r) => g.byKey.get(r.key)?.npc === npc && !r.repeat)?.level
+  assert.equal(level('Jahsohn'), 1, 'under the final')
+  assert.equal(level('Rykas'), 2, 'one level under the hand-in it feeds')
 })
 
 test('an armour set lists its pieces in page order: the main root (the last piece) last, the graph roots untouched', () => {

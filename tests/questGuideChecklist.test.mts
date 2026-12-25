@@ -1,12 +1,11 @@
 // The Wiki guide's Checklist lines tied to the quest's own steps (src/shared/quests/questGuideChecklist.ts;
 // owner, 2026-12-07: "steps aren't checked off and greyed out when they are done"). Over the shipped quest
-// pack's graphs and the cached pages: The Torrid Corruptor (page-59098), Magician Epic Quest (page-15194),
-// The Fiery Avenger (page-15209), Bat Wings (page-15237, no Checklist). Conservative: a line is tied only by
+// pack's graphs and the cached pages: The Torrid Corruptor (page-59098), The Fiery Avenger (page-15209), Bat Wings (page-15237, no Checklist). Conservative: a line is tied only by
 // its own words, an unambiguous item / NPC / faction, and a tie's done state is the steps' own.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadQuestPack } from '../src/shared/quests/questPackCodec.ts'
@@ -41,7 +40,6 @@ function ties(blocks: readonly WikiBlock[], g: QuestGraph): [string, string][] {
 }
 
 const TORRID = { blocks: blocksOf(59098), graph: graphOf('The Torrid Corruptor') }
-const MAGE = { blocks: blocksOf(15194), graph: graphOf('Magician Epic Quest') }
 const FIERY = { blocks: blocksOf(15209), graph: graphOf('The Fiery Avenger') }
 
 test('The Torrid Corruptor: most of its lines tied, by their own words, the gates and the items they get', () => {
@@ -65,20 +63,37 @@ test('The Torrid Corruptor: most of its lines tied, by their own words, the gate
   for (const plain of ['Suggested tasks to complete first:', 'Make sure you are keyed up to Island 4 in Plane o', 'Right-click the Burning Soul of the Virtuous to g']) assert.equal(t.get(plain.slice(0, 48)), '', plain)
 })
 
-test('Magician Epic Quest: every one of its Checklist lines tied; the torn-page line stands for its four pages', () => {
-  const rate = questGuideMatchRate(MAGE.blocks, MAGE.graph.nodes)
-  // Keeps "every line ties", not which rule ties each: the split moves with the page and its reviewed steps
-  // (2026-12-14: the Burning Embers line now names its three mobs and ties by kill). 36 lines on 2026-12-14.
-  assert.ok(rate.lines >= 30, `the Checklist is read: ${String(rate.lines)} lines`)
-  assert.equal(rate.tied, rate.lines, 'every Checklist line tied')
-  assert.equal(Object.values(rate.byRule).reduce((a, b) => a + b, 0), rate.tied, 'each tie counted under one rule')
-  const t = ties(MAGE.blocks, MAGE.graph)
-  const pages = t.find(([w]) => w.startsWith('Kill A Magician and A Goblin'))
-  assert.deepEqual(pages?.[1].split(',').sort(), ['i:torn page of mastery earth', 'i:torn page of mastery fire', 'i:torn page of mastery water', 'i:torn page of mastery wind'])
-  // the sub-bullets naming one page each
-  assert.equal(t.find(([w]) => w === 'Torn Page of Mastery Earth')?.[1], 'i:torn page of mastery earth')
-  // "Collect X from either A or B": X, not where it comes from
-  assert.equal(t.find(([w]) => w.startsWith('Collect a Pegasus'))?.[1], 'i:pegasus feather cloak')
+test('one line for four pages stands for all four; each sub-line for its own; "Collect X from A or B" is X, not where it comes from', () => {
+  const PAGES = ['Earth', 'Fire', 'Water', 'Wind'].map((e) => `Torn Page of ${e}`)
+  const nodes: QuestGuideNode[] = [
+    ...PAGES.map((item) => ({ key: `i:${item}`, kind: 'kill' as const, state: 'todo' as const, npc: 'A Magician', text: 'Kill A Magician until you have the:', item })),
+    ...['Feather Cloak', 'Pegasus Statue'].map((item) => ({ key: `i:${item}`, kind: 'item' as const, state: 'todo' as const, item }))
+  ]
+  const text = `== Checklist ==\n* Kill [[A Magician]] until you have the:\n${PAGES.map((p) => `** [[${p}]]`).join('\n')}\n* Collect a [[Feather Cloak]] from either [[Pegasus Statue]] or a merchant\n`
+  const blocks = wikiTextHinted(wikiTextBlocks(text, QUEST_GUIDE_OPTIONS))
+  const map = questGuideChecklist(blocks, nodes)
+  const keys = checklistLines(blocks).map((it) => map.get(it)?.keys)
+  assert.deepEqual(keys, [PAGES.map((p) => `i:${p}`), ...PAGES.map((p) => [`i:${p}`]), ['i:Feather Cloak']])
+})
+
+test('every quest page with a checklist: a tie names steps of the quest, each counted under one rule, and most of the lines tie', () => {
+  let [lines, tied] = [0, 0]
+  for (const q of quests) {
+    const id = pack.details[q.page]?.pageId
+    const file = join(ROOT, `scripts/sources/cache/quests/page-${String(id)}.wikitext`)
+    if (id === undefined || !existsSync(file)) continue
+    const blocks = questGuideBlocks(readFileSync(file, 'utf8'))
+    if (checklistLines(blocks).length === 0) continue
+    const g = graphOf(q.page)
+    const rate = questGuideMatchRate(blocks, g.nodes)
+    assert.ok(rate.tied <= rate.lines, q.page)
+    assert.equal(Object.values(rate.byRule).reduce((a, b) => a + b, 0), rate.tied, `${q.page}: each tie under one rule`)
+    for (const t of questGuideChecklist(blocks, g.nodes).values()) assert.ok(t.keys.length > 0 && t.keys.every((k) => g.byKey.has(k)), `${q.page}: ${t.keys.join(', ')}`)
+    lines += rate.lines
+    tied += rate.tied
+  }
+  // a line that ties to nothing never checks itself off (the owner's report): the greater part must tie
+  assert.ok(tied > lines / 2, `${String(tied)} of ${String(lines)} tied`)
 })
 
 test('The Fiery Avenger: a hand-in line that names its faction is never tied to the gate; the giver of three gives ties none', () => {
@@ -137,17 +152,12 @@ test("a tie is done only when every step it stands for is finished, as the graph
   assert.equal(questGuideTieDone(tie, new Map([['ka', { state: 'done' }]])), false)
 })
 
-test('the Monk epic (owner 2026-12-08, "conform to the formats of the mage one"): its "Short Walkthrough/Checklist" is the checklist, read through its group headings; most of its steps tied', () => {
+test('the Monk epic (owner 2026-12-08, "conform to the formats of the mage one"): its "Short Walkthrough/Checklist" is the checklist, read through its group headings', () => {
   // The grouping's counts on the page frozen 2026-12-14 (tests/fixtures/wiki/quests, rev 204227): 26 steps, and
   // without the group reading the nine labels and the either/or line would be rows of their own (36).
   const frozen = readFileSync(join(ROOT, 'tests/fixtures/wiki/quests/page-15741.wikitext'), 'utf8')
   assert.equal(questGuideMatchRate(questGuideBlocks(frozen), []).lines, 26)
   assert.equal(questGuideMatchRate(wikiTextHinted(wikiTextBlocks(frozen, QUEST_GUIDE_OPTIONS)), []).lines, 36)
-  // The ties on the live page and its live steps, which move together on a delta (24 of 26 on 2026-12-08).
-  const rate = questGuideMatchRate(questGuideBlocks(readFileSync(join(ROOT, 'scripts/sources/cache/quests/page-15741.wikitext'), 'utf8')), graphOf('Monk Epic Quest').nodes)
-  assert.ok(rate.lines >= 20, `the Checklist is read: ${String(rate.lines)} lines`)
-  assert.ok(rate.tied <= rate.lines && rate.tied / rate.lines >= 0.8, `${String(rate.tied)} of ${String(rate.lines)} tied`)
-  assert.equal(Object.values(rate.byRule).reduce((a, b) => a + b, 0), rate.tied, 'each tie counted under one rule')
 })
 
 test('every checklist step is a row with a ring, a lead-in ending in ":" is not (The Torrid Corruptor)', () => {

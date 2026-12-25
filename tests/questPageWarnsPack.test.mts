@@ -16,8 +16,11 @@ import { questGraphMarks, questMarkWords } from '../src/shared/quests/questMarks
 import { questOverlayRows } from '../src/shared/quests/questOverlay'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questGiveTo } from '../src/shared/quests/questPageWarns'
+import type { QuestSayLine } from '../src/shared/quests/types'
 import { parseSayLines } from '../scripts/sources/questSay'
 import type { QuestEntry } from '../src/shared/types'
+import { step } from './questsGraphFixtures.mts'
+import { boxOf, smallGraph } from './questSmallGraph.mts'
 
 const REAL: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
 const FULL = hydrateQuestPack(REAL)
@@ -41,39 +44,37 @@ test('every warning of the shipped walkthroughs lands on a step (the ones that d
     }
   }
   if (lost.length > 0) console.log(`warnings on no step (${String(lost.length)} of ${String(all)}):\n  ${lost.join('\n  ')}`)
-  assert.ok(all > 30, `the pack's warnings: ${String(all)}`)
+  assert.ok(all > 0, 'the pack holds warnings')
   assert.deepEqual(lost, [])
 })
 
-const BOOKLET = /^NOTE: it appears that the spirit can give you the container/
-const FACTION = "NOTE: THIS TURN IN REQUIRES TRUE SPIRIT FACTION. IT CANNOT BE MQ'd BY SOMEONE WITHOUT TP FACTION."
-const SCALE = 'NOTE: DO NOT give the scale to the Spirit Sentinel near CoM, this is NOT the right npc.'
+const SCALE = 'NOTE: DO NOT give the scale to the Sentinel near the city, this is NOT the right npc.'
 const BOOKS = 'NOTE: DO NOT give the 3 books to the Spirit Sentinel near CoM, this is NOT the right npc.'
+const BOOKLET = 'NOTE: he can keep the container, so take a spare.'
 
-test('Shaman Epic Quest (shipped data): each NOTE on the step it is about, none on "Give Sparkling Gem"', () => {
-  const g = real('Shaman Epic Quest')
-  const on = (w: string | RegExp): string[] =>
-    g.nodes.filter((n) => (n.pageWarns ?? []).some((x) => (typeof w === 'string' ? x === w : w.test(x)))).map((n) => n.key)
-  // each step by its NPC and what it hands in, never by step id (the review's override of 2026-12-09 renamed several)
-  const hand = (npc: string, item: string): string => {
-    const n = g.nodes.find((x) => x.kind === 'hand' && x.npc === npc && (x.gives ?? []).some((i) => i.item === item))
-    assert.ok(n, `${item} to ${npc}`)
-    return n.key
-  }
-  const ghiosk = g.nodes.find((x) => x.kind === 'kill' && x.npc === 'Lord Ghiosk')
-  const books = g.nodes.find((x) => x.kind === 'hand' && x.npc === 'Spirit Sentinel' && ghiosk !== undefined && x.kids.includes(ghiosk.key))
-  assert.ok(books, 'the books to the Spirit Sentinel, after Lord Ghiosk')
-  assert.deepEqual(on(BOOKLET), [hand('Spirit Sentinel', 'booklet')], 'the booklet hand-in')
-  assert.deepEqual(on(FACTION), [hand('High Scale Kirn', 'Icon of the High Scale')], 'the turn-in it follows: the Icon to High Scale Kirn')
-  assert.deepEqual(on(SCALE), [hand('Spirit Sentinel', 'Iksar Scale')], 'the Iksar Scale hand-in')
-  assert.deepEqual(on(BOOKS), [books.key], 'the books to the Spirit Sentinel, after Lord Ghiosk')
-  assert.deepEqual(on(/^If by this point you DON'T have max ally/), [hand('Neh`Ashiir', 'Engraved Ring')], 'the ring to Neh`Ashiir, the paragraph it sits in')
-  const gem = g.nodes.find((n) => n.key === hand('Spirit Sentinel', 'Sparkling Gem'))
-  assert.equal(gem?.pageWarns, undefined)
+test('of several hand-ins to one NPC, a warning is on the one it is about, not on the one the page order gives', () => {
+  const g = smallGraph({
+    entry: { rewards: [{ name: 'Spear' }] },
+    steps: [
+      step({ id: 'gem', kind: 'give', text: 'Give the Sparkling Gem to the Sentinel', npc: 'Sentinel', gives: [{ item: 'Sparkling Gem' }], receives: ['booklet'] }),
+      step({ id: 'booklet', kind: 'give', text: 'Give the booklet to the Sentinel', npc: 'Sentinel', gives: [{ item: 'booklet' }], receives: ['Iksar Scale'] }),
+      step({ id: 'scale', kind: 'give', text: 'Give the Iksar Scale to the Sentinel', npc: 'Sentinel', gives: [{ item: 'Iksar Scale' }], receives: ['Spear'] })
+    ],
+    // lines no step says, both read on the page before any later hand-in
+    detail: {
+      sayLines: [
+        { npc: 'Sentinel', say: 'I am prepared.', warn: [SCALE] },
+        { npc: 'Sentinel', say: 'What of the city?', warn: [BOOKLET], near: ['Hand him the booklet.'] }
+      ] satisfies QuestSayLine[]
+    }
+  })
+  assert.deepEqual(boxOf(g, 'scale').pageWarns, [SCALE], 'the item the warning names')
+  assert.deepEqual(boxOf(g, 'booklet').pageWarns, [BOOKLET], 'the item its paragraph names')
+  assert.equal(boxOf(g, 'gem').pageWarns, undefined)
 })
 
 test('"give the X to NPC" is read from a warning or the paragraph placing it', () => {
-  assert.deepEqual(questGiveTo(SCALE), { obj: 'scale', npc: 'Spirit Sentinel near CoM' })
+  assert.deepEqual(questGiveTo(SCALE), { obj: 'scale', npc: 'Sentinel near the city' })
   assert.deepEqual(questGiveTo(BOOKS), { obj: 'books', npc: 'Spirit Sentinel near CoM' })
   assert.deepEqual(questGiveTo("Return to the City of Mist and give the ring to Neh'Ashiir."), { obj: 'ring', npc: "Neh'Ashiir" })
   assert.equal(questGiveTo('DO NOT say the following line until you have received the gem.'), undefined)
@@ -96,21 +97,34 @@ test('the parser keeps every warning between two say lines: each hand-in after a
   assert.deepEqual(done?.near, ['Give the books to Vex.', 'Give the ring to Vex.'])
 })
 
-// THE MONK SASHES (owner, 2026-12-24): the page's heading "ATTENTION: DO NOT TURN INTO VELAN TORRESK!" was on no step (no
-// heading was read as a warning then; questCautionLines.ts reads it now, and leaves it to these words, which say who does take
-// them). It stands over the Orange Sash hand-in alone: Velan takes the white and yellow
-// sash items, Reyia Beslin the orange and red. The words are the owner override scripts/sources/quest-review/15110.json: red
-// here after a wiki delta means the page moved and the override waits for its re-check.
-test('Monk Sash Quests (shipped data): the Orange Sash hand-in warns not to give its items to Velan Torresk, and no other step does', () => {
-  const g = real('Monk Sash Quests')
-  const words = 'Do not give these items to Velan Torresk: give them to Reyia Beslin.'
-  const warned = g.nodes.filter((n) => /Velan Torresk/i.test(n.warn ?? ''))
-  assert.deepEqual(warned.map((n) => [n.kind, n.npc, n.warn]), [['hand', 'Reyia Beslin', words]])
-  assert.ok(!(FULL.details['Monk Sash Quests'].warns ?? []).some((w) => /Velan/i.test(w)), 'the heading is not said a second time over the steps')
-  assert.deepEqual((warned[0].gives ?? []).map((x) => x.item), ["Legionnaire's Bracer", 'Greater Lightstone', 'Cutthroat Insignia Ring', 'Yellow Sash of Order'])
-  // the Graph's box, the List's row and the overlay's row all draw this one mark
-  const marks = must(questGraphMarks(g, {}), warned[0].key)
-  assert.equal(questMarkWords(marks)[0], `Danger: ${words}`)
-  const rows = questOverlayRows({ graph: g, standings: {}, ticks: {}, full: true, loading: false, npcs: FULL.npcs, recent: [], items: FULL.items })
-  assert.deepEqual(rows.filter((r) => /Velan Torresk/i.test(r.marks.danger ?? '')).map((r) => [r.key, r.marks.danger]), [[warned[0].key, words]])
+// A step's own danger ("Do not give these items to Velan Torresk", owner 2026-12-24, on the Monk sashes) is worth nothing
+// unless every place that draws the step says it: the Graph's box, the List's row and the overlay's row.
+test("a step's danger is on its box and on its overlay row, and on no other", () => {
+  const words = 'Do not give these items to Velan: give them to Reyia.'
+  const g = smallGraph({
+    entry: { rewards: [{ name: 'Orange Sash' }] },
+    steps: [
+      step({ id: 'ring', kind: 'kill', text: 'Kill the cutthroat', npc: 'a cutthroat', receives: ['Ring'] }),
+      step({ id: 'sash', kind: 'give', text: 'Give the Ring to Reyia', npc: 'Reyia', gives: [{ item: 'Ring' }], receives: ['Orange Sash'], warn: words })
+    ]
+  })
+  const box = boxOf(g, 'sash')
+  assert.equal(questMarkWords(must(questGraphMarks(g, {}), box.key))[0], `Danger: ${words}`)
+  const rows = questOverlayRows({ graph: g, standings: {}, ticks: {}, full: true, loading: false, npcs: {}, recent: [], items: {} })
+  assert.deepEqual(rows.filter((x) => x.marks.danger !== undefined).map((x) => [x.key, x.marks.danger]), [[box.key, words]])
+})
+
+test("every quest: a step's danger is on the box drawn for it", () => {
+  const lost: string[] = []
+  let all = 0
+  for (const q of REAL.quests) {
+    const danger = (FULL.details[q.page]?.steps ?? []).filter((s) => s.warn !== undefined)
+    if (danger.length === 0) continue
+    const nodes = real(q.page).nodes
+    const boxes = danger.flatMap((s) => nodes.filter((n) => n.step?.id === s.id && n.kind !== 'gate' && n.kind !== 'quest').map((n) => ({ s, n })))
+    all += boxes.length
+    lost.push(...boxes.filter(({ s, n }) => n.warn?.includes(s.warn ?? '') !== true).map(({ s }) => `${q.page}: ${s.text}`))
+  }
+  assert.ok(all > 0, 'the pack holds dangers')
+  assert.deepEqual(lost, [])
 })

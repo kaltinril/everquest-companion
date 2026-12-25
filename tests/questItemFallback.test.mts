@@ -1,39 +1,49 @@
 // A quest step fills what its page leaves out from the ITEM's own data (owner, 2026-12-06: "We should be looking up the
 // item if we can to get details from them, in case they are missing from the quest extraction right?"), the quest
-// page's values still winning. The four asks of that evening, on the shipped Warrior Epic data:
+// page's values still winning. The asks of that evening, on a small quest with its items:
 //   "why do we not show the location for this item?" (Unjeweled Dragon Head Hilt: its item page says +2513, +920)
 //   "why does this not say the zone?" (Get / Giant Sized Monocle / A mountain giant patriarch)
 //   "why do we not list anywhere to get it, not even one place?" (BUY / Keg of Vox Tail Ale)
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
-import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
-import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
-import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import { groundSpawnOf } from '../scripts/sources/questItemWhere'
 import { normalizeLine } from '../scripts/sources/questLine'
-import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
+import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
 import { questFocus } from '../src/shared/quests/questFocus'
 import { itemStepSource, itemStepZone } from '../src/shared/quests/questItemFallback'
 import { questGetSources } from '../src/shared/quests/questKillSources'
-import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { ITEM_PLACE_MAX } from '../src/shared/quests/questText'
-import type { QuestEntry } from '../src/shared/types'
+import type { QuestItemIndex } from '../src/shared/quests/types'
+import { detailWith, entry, step } from './questsGraphFixtures.mts'
 
-const REAL: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
-const FULL = hydrateQuestPack(REAL)
-const CAT = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
-const PAGE = 'Warrior Epic Quest'
-
-function warriorEpic(everyWay = false) {
-  const q = must(CAT, PAGE)
-  const evidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
-  return buildQuestGraph({ quests: [q], catalog: (p) => CAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([PAGE]), progress: { ticks: {}, plan: [PAGE], pins: [] }, evidence, options: { countKey: questCountKey, everyWay } })
+const PAGE = 'War Quest'
+const ALE = 'Keg of Ale'
+const HILT = 'Unjeweled Hilt'
+const steps = [
+  step({ kind: 'get', text: 'Obtain a Giant Monocle', needs: [{ item: 'Giant Monocle' }] }),
+  step({ kind: 'get', text: `Obtain the ${HILT}`, needs: [{ item: HILT }] }),
+  step({ kind: 'buy', text: `Buy a ${ALE}`, needs: [{ item: ALE }] }),
+  step({ kind: 'give', text: 'Give the monocle, the hilt and the keg to Wen', npc: 'Wen', gives: [{ item: 'Giant Monocle' }, { item: HILT }, { item: ALE }], receives: ['War Sword'] })
+]
+const ITEMS: QuestItemIndex = {
+  'Giant Monocle': { sources: [{ kind: 'dropped', from: 'A mountain giant patriarch', zone: 'The Dreadlands' }] },
+  [HILT]: { sources: [{ kind: 'groundSpawn', zone: 'Lake Rathetear', loc: { y: 2513, x: 920 } }] },
+  [ALE]: {
+    sources: [
+      { kind: 'purchased', from: 'a clockwork merchant', zone: "Ak'Anon", loc: { y: 733, x: 153 } },
+      ...['Jak', 'Tom', 'Ned'].map((from) => ({ kind: 'purchased' as const, from, zone: 'Highpass Hold' }))
+    ]
+  }
 }
 
-const itemNode = (g: ReturnType<typeof warriorEpic>, item: string) => {
+function warGraph() {
+  const evidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
+  return buildQuestGraph({ quests: [entry(PAGE, { giver: 'Wen', rewards: [{ name: 'War Sword' }] })], catalog: () => undefined, details: { [PAGE]: detailWith(steps) }, items: ITEMS, npcs: {}, inPlan: new Set([PAGE]), progress: { ticks: {}, plan: [PAGE], pins: [] }, evidence, options: { countKey: questCountKey } })
+}
+
+const itemNode = (g: ReturnType<typeof warGraph>, item: string) => {
   const n = g.nodes.find((x) => x.kind === 'item' && x.item === item)
   assert.ok(n, `${item}: its step is in the plan`)
   return n
@@ -67,54 +77,36 @@ test('a bare "Ground Spawn" list line takes its zone above and its loc below', (
   assert.deepEqual(groundSpawnOf(listOnly, 'Unjeweled Dragon Head Hilt')?.loc, { y: 2513, x: 920 })
 })
 
-test('the shipped data: Unjeweled Dragon Head Hilt is at Lake Rathetear 2513, 920; Severely Damaged keeps Timorous Deep', () => {
-  const unjeweled = FULL.items['Unjeweled Dragon Head Hilt']?.sources.find((s) => s.kind === 'groundSpawn')
-  assert.equal(unjeweled?.zone, 'Lake Rathetear')
-  assert.deepEqual(unjeweled?.loc, { y: 2513, x: 920 })
-  const damaged = FULL.items['Severely Damaged Dragon Head Hilt']?.sources.find((s) => s.kind === 'groundSpawn')
-  assert.equal(damaged?.zone, 'Timorous Deep')
-  // its item page since the 2026-12-09 delta: "on the chessboard in Timorous Deep at loc (-6322.34, 2831.42, 6.82)"
-  assert.deepEqual(damaged?.loc, { y: -6322.34, x: 2831.42, z: 6.82 })
-})
-
 test('an item node always says its zone, the source name cut before the zone, never the zone', () => {
-  const g = warriorEpic()
-  // its step is a Get or, since the 2026-12-23 reading, the kill that drops it: either way the plan names it, its mob and its zone
-  const monocle = g.nodes.find((x) => (x.kind === 'item' || x.kind === 'kill') && x.item === 'Giant Sized Monocle')
-  assert.ok(monocle, 'Giant Sized Monocle: its step is in the plan')
-  assert.match(monocle.lines[2], /Dreadlands( · L\d+)?$/, `the Monocle's place line: ${monocle.lines[2]}`)
+  const g = warGraph()
+  const monocle = itemNode(g, 'Giant Monocle')
+  assert.match(monocle.lines[2], /^A mount.*Dreadlands$/)
   assert.ok(monocle.lines[2].length <= ITEM_PLACE_MAX, monocle.lines[2])
   // the hover has it in full
-  if (monocle.kind === 'item') assert.match(monocle.sourceWords ?? '', /A mountain giant patriarch · (The )?Dreadlands/)
-  else assert.equal(monocle.lines[0], 'Kill A mountain giant patriarch')
-  for (const n of g.nodes.filter((x) => x.kind === 'item')) assert.ok(n.lines[2].length <= ITEM_PLACE_MAX + 1, `${n.item}: ${n.lines[2]}`)
-  // ground spawns as before
-  assert.equal(itemNode(g, 'Unjeweled Dragon Head Hilt').lines[2], 'Lake Rathetear')
+  assert.match(monocle.sourceWords ?? '', /A mountain giant patriarch · (The )?Dreadlands/)
+  // a ground spawn has no source to name: its zone alone
+  assert.equal(itemNode(g, HILT).lines[2], 'Lake Rathetear')
 })
 
 test('a quest page zone wins over the item data; the item data answers what the page left out', () => {
-  const items = FULL.items
-  assert.equal(itemStepZone({ item: 'Keg of Vox Tail Ale', zone: 'Freeport' }, items, {}), 'Freeport')
-  assert.equal(itemStepZone({ item: 'Keg of Vox Tail Ale', from: 'a clockwork merchant', how: 'Buy' }, items, {}), "Ak'Anon")
+  assert.equal(itemStepZone({ item: ALE, zone: 'Freeport' }, ITEMS, {}), 'Freeport')
+  assert.equal(itemStepZone({ item: ALE, from: 'a clockwork merchant', how: 'Buy' }, ITEMS, {}), "Ak'Anon")
   // two zones and no source of the step's own: no guess
-  assert.equal(itemStepZone({ item: 'Keg of Vox Tail Ale', how: 'Buy' }, items, {}), undefined)
-  assert.deepEqual(itemStepSource({ item: 'Keg of Vox Tail Ale' }, items, {}), { who: 'a clockwork merchant', zone: "Ak'Anon" })
+  assert.equal(itemStepZone({ item: ALE, how: 'Buy' }, ITEMS, {}), undefined)
+  assert.deepEqual(itemStepSource({ item: ALE }, ITEMS, {}), { who: 'a clockwork merchant', zone: "Ak'Anon" })
 })
 
-// The Keg's buy step is Option 2 of the Ancient Sword Blade, which the quest review marks optional since the 2026-12-18
-// delta (rev 210889), and the other way (kill Denken) is the one shown: the step is read from the graph nothing is left
-// out of (`everyWay`). Intent kept: the buy step's sources and card.
 test('a buy step lists who sells it, with zones and locs, and its card says At: the first merchant', () => {
-  const g = warriorEpic(true)
-  const keg = itemNode(g, 'Keg of Vox Tail Ale')
-  const get = questGetSources(keg, FULL.items)
+  const g = warGraph()
+  const keg = itemNode(g, ALE)
+  const get = questGetSources(keg, ITEMS)
   assert.equal(get?.title, 'Sold by')
   assert.equal(get?.sources.shown[0]?.name, 'a clockwork merchant')
   assert.equal(get?.sources.shown[0]?.zone, "Ak'Anon")
   assert.deepEqual(get?.sources.shown[0]?.loc, { y: 733, x: 153 })
-  assert.ok((get?.sources.total ?? 0) >= 5)
+  assert.equal(get?.sources.total, 4, 'every merchant is counted')
   const byKey = new Map(g.nodes.map((n) => [n.key, n]))
-  const focus = questFocus(keg, { byKey, standings: {}, npcs: FULL.npcs, items: FULL.items })
+  const focus = questFocus(keg, { byKey, standings: {}, npcs: {}, items: ITEMS })
   assert.equal(focus.to?.word, 'At')
   assert.equal(focus.to?.who, 'a clockwork merchant')
   assert.equal(focus.to?.zone, "Ak'Anon")

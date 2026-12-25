@@ -5,7 +5,7 @@
 // npc/source". shared/quests/questYieldSplit.ts, questProgressStore.ts `nodeTickOf` / `nodeTickKeys` (`tickWith`),
 // questGraphView.ts `questOldSteps`; the drop sources (owner, the same day: the item page lists more mobs than the
 // guide; "we don't want to see 500 ways to get an item in that little node or the side panel") questKillSources.ts.
-// On the shipped pack.
+// On a small quest of that shape; the shipped pack for the rule.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -24,6 +24,7 @@ import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/ques
 import { nodeTickKeys, nodeTickOf, setTicks } from '../src/shared/quests/questProgressStore'
 import type { QuestProgressState } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
+import { detailWith, entry, step } from './questsGraphFixtures.mts'
 
 const REAL: QuestPackFiles = {
   details: questDetailsJson as unknown as QuestPackFiles['details'],
@@ -34,23 +35,36 @@ const REAL: QuestPackFiles = {
 const full = hydrateQuestPack(REAL)
 const cat = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
 
-const MAGE = 'Magician Epic Quest'
+const MAGE = 'Mage Quest'
 const PAGES = ['Earth', 'Fire', 'Water', 'Wind'].map((e) => `Torn Page of Mastery ${e}`)
 const KEYS = PAGES.map((p) => 'i:' + p.toLowerCase())
 const AKKSSTAFF = 'i:words of mastery'
+const DROPPERS = ['A Rat', 'An alligator', 'A Magician', 'A Bat', 'A Goblin Magician', 'A Snake', 'A Wisp']
+const smallCat = new Map<string, QuestEntry>([[MAGE, entry(MAGE, { giver: 'Rykas', rewards: [{ name: 'Orb' }] })]])
+const small = {
+  details: {
+    [MAGE]: detailWith([
+      step({ id: 'kill', kind: 'kill', text: 'Kill A Magician, A Goblin Magician or An alligator until you have the four pages', npc: 'A Magician', zone: 'Najena', receives: PAGES }),
+      step({ id: 'akk', kind: 'give', text: 'Give the four pages to Akksstaff', npc: 'Akksstaff', gives: PAGES.map((item) => ({ item })), receives: ['Words of Mastery'] }),
+      step({ id: 'end', kind: 'give', text: 'Give the Words of Mastery to Rykas', npc: 'Rykas', gives: [{ item: 'Words of Mastery' }], receives: ['Orb'] })
+    ])
+  },
+  items: { [PAGES[0]]: { sources: DROPPERS.map((from) => ({ kind: 'dropped' as const, from, zone: from === 'A Rat' ? 'Qeynos Hills' : 'Najena' })) } },
+  npcs: {}
+}
 const NO_PROGRESS: QuestProgressState = { ticks: {}, plan: [], pins: [] }
 
 function graph(page: string, combineYields: boolean, progress: QuestProgressState = NO_PROGRESS, held: Record<string, number> = {}): QuestGraph {
-  const q = cat.get(page)
-  assert.ok(q !== undefined, page)
+  const [entries, data] = page === MAGE ? [smallCat, small] : [cat, full]
+  const q = must(entries, page)
   const evidence = buildQuestEvidence({ held, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
-  return buildQuestGraph({ quests: [q], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, progress, evidence, options: { fanOut: 1000, countKey: questCountKey, combineYields } })
+  return buildQuestGraph({ quests: [q], catalog: (p) => entries.get(p), details: data.details, items: data.items, npcs: data.npcs, progress, evidence, options: { fanOut: 1000, countKey: questCountKey, combineYields } })
 }
 
 const tick = (p: QuestProgressState, g: QuestGraph, key: string, value: boolean | null): QuestProgressState => setTicks(p, nodeTickKeys(must(g.byKey, key)), value)
 const ticked = (g: QuestGraph, p: QuestProgressState, key: string): boolean | undefined => nodeTickOf(must(g.byKey, key), p.ticks)
 
-test('Magician Epic, split (the default): Kill A Magician is four nodes, one per Torn Page, each fed to Akksstaff', () => {
+test('split (the default): Kill A Magician is four nodes, one per Torn Page, each fed to Akksstaff', () => {
   const g = graph(MAGE, false)
   const nodes = KEYS.map((k) => must(g.byKey, k))
   assert.deepEqual(nodes.map((n) => [n.kind, n.npc, n.item, n.yields]), PAGES.map((p) => ['kill', 'A Magician', p, undefined]))
@@ -64,7 +78,7 @@ test('Magician Epic, split (the default): Kill A Magician is four nodes, one per
   assert.equal(g.combinable, 1)
 })
 
-test('Magician Epic, combined: one node titled with the four pages, as before', () => {
+test('combined: one node titled with the four pages, as before', () => {
   const g = graph(MAGE, true)
   const kill = must(g.byKey, KEYS[0])
   assert.deepEqual(kill.yields, PAGES)
@@ -119,7 +133,7 @@ test('ticks never move: one page ticked in split mode does not finish the combin
 })
 
 test('the Done box and the overlay row follow the switch: one row per page split, one for the step combined', () => {
-  const rows = (g: QuestGraph) => questOverlayRows({ graph: g, standings: {}, ticks: {}, full: false, loading: false, npcs: full.npcs, recent: [] })
+  const rows = (g: QuestGraph) => questOverlayRows({ graph: g, standings: {}, ticks: {}, full: false, loading: false, npcs: {}, recent: [] })
   const split = rows(graph(MAGE, false)).filter((r) => KEYS.includes(r.key))
   assert.deepEqual(split.map((r) => r.key).sort(), [...KEYS].sort())
   assert.deepEqual(split.find((r) => r.key === KEYS[1])?.box?.keys, [`${MAGE}|${KEYS[1]}`])
@@ -153,23 +167,20 @@ test('the shipped pack: split and combined keep every node key; the extra split 
   assert.ok(pages >= 30 && steps >= pages, `${String(pages)} pages, ${String(steps)} steps`)
 })
 
-test('Torn Page of Mastery Earth: the item data names more droppers than the page; the node says one and "+N more", the panel at most five', () => {
-  const info = full.items[PAGES[0]]
-  const dropped = Math.max(info.counts?.dropped ?? 0, info.sources.filter((r) => r.kind === 'dropped').length)
-  assert.ok(dropped > 3, 'more than the three mobs the quest line names')
+test('an item more mobs drop than the page names: the node says one and "+N more", the panel at most five, the page\'s own first', () => {
   const n = must(graph(MAGE, false).byKey, KEYS[0])
   const s = n.sources
   assert.ok(s !== undefined)
-  assert.equal(s.total, dropped)
-  assert.equal(n.lines[0], `Kill A Magician · ${String(dropped - 1)} more`)
-  assert.ok(s.shown.length <= QUEST_SOURCES_MAX)
+  assert.equal(s.total, DROPPERS.length)
+  assert.equal(n.lines[0], `Kill A Magician · ${String(DROPPERS.length - 1)} more`)
+  assert.ok(s.shown.length <= QUEST_SOURCES_MAX && s.shown.length < DROPPERS.length)
   // the page's own first (its NPC, then the mobs its line names, in its order), then the rest: the step's zone first
-  assert.deepEqual(s.shown.slice(0, 3).map((x) => [x.name, x.named]), [['A Magician', true], ['A Goblin Magician', true], ['An alligator', true]])
-  assert.ok(s.shown.slice(3).every((x) => !x.named && x.zone === 'Najena'))
-  assert.equal(questSourcesRest(s), dropped - s.shown.length)
+  assert.deepEqual(s.shown.filter((x) => x.named).map((x) => x.name), ['A Magician', 'A Goblin Magician', 'An alligator'])
+  assert.deepEqual(s.shown.map((x) => x.named === true), s.shown.map((_, i) => i < 3))
+  assert.ok(s.shown.every((x) => x.zone === 'Najena'), 'the rat of another zone waits')
+  assert.equal(questSourcesRest(s), DROPPERS.length - s.shown.length)
   const line = questSourcesLine(s) ?? ''
-  assert.match(line, /^Drops from: A Magician \(Najena, L17/)
-  assert.ok(line.endsWith(` and ${String(questSourcesRest(s))} more`))
+  assert.ok(line.startsWith('Drops from: A Magician') && line.endsWith(` and ${String(questSourcesRest(s))} more`), line)
   assert.ok(questNodeTitle(n).includes(line), 'the hover lists them, capped as the panel is')
   // combined mode keeps its title: no source line on a node yielding several items
   assert.equal(must(graph(MAGE, true).byKey, KEYS[0]).sources, undefined)

@@ -1,8 +1,7 @@
 {
   "by": "ai",
   "minor": [
-    "a hail to a known NPC: a step the rules lack: talk Byzar Bloodforge (\"Hail Byzar Bloodforge and say you have come to return goblin\")",
-    "the giver position: giver at -108, 381 the rules lack"
+    "a hail to a known NPC: a step the rules lack: talk Byzar Bloodforge (\"Hail Byzar Bloodforge and say you have come to return goblin\")"
   ],
   "models": [
     "haiku"
@@ -77,7 +76,7 @@
     ],
     "wikiFix": "Add a line naming where the RunnyEye Warbeads are looted (the goblin warrior and its zone), as the Rogue page does."
   },
-  "reviewedAt": "2026-12-05",
-  "rulesHash": "e40c26d286bc",
+  "reviewedAt": "2026-12-25",
+  "rulesHash": "b8cc534d75fd",
   "verdict": "agrees"
 }

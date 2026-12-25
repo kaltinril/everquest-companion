@@ -2,11 +2,12 @@
 // the nodes are made, then while their states are worked out). Pure.
 //
 // IN ALL (`need`): a kid's need is, over every parent edge, the edge's count times that parent's need (SoulFire x2 in a
-// plan makes Drom's Champagne 4 x 2 = 8). Three edges differ:
+// plan makes Drom's Champagne 4 x 2 = 8). Four edges differ:
 //   - a step yielding several items is run as often as its most-asked item needs (`questYieldsNeed`);
 //   - an input shared by the options of a list of options is asked the most one option asks (`optionAsked`);
 //   - an edge asked `once` (TEdge.once) is asked once per run of its quest: the hammer that comes before grinding bones
 //     seven times, and the mortar they are ground in (The Penance asked for 28 of each, 2026-12-16).
+//   - a hand-in or combine giving several of its item at once is done that much less often (`givenEach`).
 // STILL (`needLeft`): the same over the parents whose work is not done. A Dufrenite a finished step used up is not needed
 // any more, so seven left for seven steps read held, and the plan's Keep line asks for seven, not eight.
 
@@ -15,6 +16,7 @@ import { parentsNeed } from './questGraphStandIn'
 import type { QuestGraphNode } from './questGraphTypes'
 import { rootKey } from './questTemplate'
 import { questYieldsAsked, questYieldsNeed } from './questYieldSplit'
+import { questStatedCount } from './questStatedCount'
 import type { QuestItemNeed } from './types'
 
 /** What a node's parent edges carry beyond their counts (questGraph.ts walks them). */
@@ -78,7 +80,7 @@ export class QuestNeeds {
       const page = asks?.once.get(pk)
       const root = page === undefined ? undefined : this.byKey.get(rootKey(page))
       const only = asks?.onlyFor.get(pk)
-      const done = only === undefined ? times(p) : Math.min(times(p), this.share(p, only, times))
+      const done = Math.ceil((only === undefined ? times(p) : Math.min(times(p), this.share(p, only, times))) / givenEach(p))
       return (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * (root === undefined ? done : Math.min(done, times(root)))
     }
     // a quest's link to a planned quest and its copied hand-in ask once (questGraphStandIn.ts parentsNeed)
@@ -86,6 +88,24 @@ export class QuestNeeds {
     return Math.max(1, questYieldsNeed(n, this.byKey, asks?.takes, runs) ?? optionAsked(n, this.owner, one) ?? parentsNeed(n, runs))
   }
 }
+
+/** How many of its item one hand-in or combine gives: as many as it took when it hands them back ("Give both claws ...
+ *  receive them back"), else what its line says ("receive two Jagged Claws of Rending"). The Beastlord Epic asked for four
+ *  of everything that leads to the one pair of claws (2026-12-25). */
+function givenEach(p: QuestGraphNode): number {
+  if ((p.kind !== 'hand' && p.kind !== 'combine') || p.item === undefined) return 1
+  const item = p.item.toLowerCase()
+  const back = p.gives?.find((g) => g.item.toLowerCase() === item)
+  return Math.max(1, back?.count ?? questStatedCount(oneOf(GIVES.exec(p.text ?? '')?.[1] ?? '', item), item) ?? 1)
+}
+/** The item's name in a line as one of it: "two Jagged Claws of Rending" are two of "Jagged Claw of Rending". */
+function oneOf(line: string, item: string): string {
+  const [head, ...rest] = item.split(' of ')
+  const tail = ` of ${rest.join(' of ')}`
+  return rest.length === 0 ? line : line.toLowerCase().replace(`${head}s${tail}`, item)
+}
+/** What a line says after its hand-over: what comes back. Not "Make 2x Steel Boning": that is how many to make. */
+const GIVES = /\b(?:receive|get)s?\b(.*)/i
 
 /** A standing or a coin cost is one requirement however many steps ask for it. */
 const counted = (n: QuestGraphNode): boolean => n.parents.length > 0 && n.kind !== 'gate' && n.kind !== 'coin'

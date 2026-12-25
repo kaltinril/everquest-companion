@@ -119,7 +119,7 @@ function waysToItems(p: QuestGraphNode, links: QuestLinks): { item: string; node
     const [main] = mains
     // a list where the page marks every one optional is a list of ways ("Get Koalindl Fish": three)
     const anyOf = list.every((n) => n.optional === true)
-    const others = list.filter((n) => n !== main && (anyOf || otherWay(n) || wordedWay(main)))
+    const others = list.filter((n) => n !== main && (anyOf || otherWay(n) || main.shortcut === true || wordedWay(main)))
     return others.length === 0 ? [] : [{ item, nodes: [main, ...others] }]
   })
 }

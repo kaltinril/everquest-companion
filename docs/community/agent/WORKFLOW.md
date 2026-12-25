@@ -576,8 +576,9 @@ disagree, RULES.md wins; fix this file.
     level) is staged so it runs, not guarded by a wait: bis-sheet stages a spellbook export with Strength
     for its buffs step only (removed before the later steps, which judge the no-buff sheet) and stores the
     BEST column; world-map appends a level line.
-  - A quest picked for a data property is picked from the shipped pack at run time
-    (`questNotePick.mts`: the first listed quest whose graph carries a step note), never pinned by name.
+  - A quest a spec opens for what it has (a step note, two ways, quests before it, a page warning) is picked from the
+    shipped pack at run time (`questPick.mts` `pickQuest`; `questEarlierPick.mts`, `questNotePick.mts`), never pinned by
+    name: 4 specs went red on 2026-12-25 only because the wiki rewrote its epic pages.
   - Read a list row before clicking it (a pick can move a virtual table); wait for the panel to name the
     tab it answered for (`data-tab`) instead of a row that tab cannot draw; after a log switch, wait for
     `eq.logReadReport()` to read `ok` on the new log before playing a line.
@@ -1067,6 +1068,12 @@ Since 0.1.55 the subject is `Community build 0.1.N: <one line>` (`Test build 0.1
   cleanup). Check the junction exists before a gate (a missing one fails as `tsc` not recognized),
   and keep long jobs under `.claude/worktrees/`. A junction to `engine/target` is unlinked before
   removal exactly like `node_modules` (RULES.md rule 18).
+- **A test checks what the code is for, not the exact output** (owner, 2026-12-25: "if you make a function to generate
+  random numbers, you don't check to make sure it generates a 5"; "the tests are not testing the purpose of code and are
+  instead testing for exact output and structure of data"). Ask what a player would lose if the code broke, and assert that.
+  Never use a live wiki page as the test data: write a small quest, item or mob in the test, or state a rule that holds for
+  every record shipped ("each warning lands on a step"). Why: 65 tests pinned 16 epic pages, and held the better pages
+  back from 0.1.85 when the wiki rewrote them. Pages are never held back for tests again.
 - A test pinned to a data count goes red at the next data refresh. Use a floor
   (`tests/corpusFloor.mts`), a property, or a fixture under `tests/fixtures/` (BRANCH_NOTES.md,
   Test hygiene).

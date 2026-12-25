@@ -13,6 +13,7 @@ import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from 
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { capture, resize, type App } from './questEarlierShots.mjs'
+import { drawnGraph, QUESTS } from './questPick.mjs'
 import { nodeSel, openQuest } from './questsSteps.mjs'
 
 const TOTEMIC = 'Totemic Armor Quests'
@@ -30,9 +31,6 @@ function stageInventory(log: FixtureLog): void {
 
 async function open(page: Page, name: string): Promise<boolean> {
   if ((await page.$('[data-testid="quests-to-list"]')) !== null) await page.click('[data-testid="quests-to-list"]')
-  await page.waitForSelector('[data-testid="quests-chip-epic"]', { timeout: 15_000 })
-  const epic = name.endsWith(' Epic Quest')
-  if ((await page.getAttribute('[data-testid="quests-chip-epic"]', 'aria-pressed')) !== String(epic)) await page.click('[data-testid="quests-chip-epic"]')
   if (!check(`${name} opens`, await openQuest(page, name))) return false
   await page.click('[data-testid="quest-mode-graph"]').catch(() => undefined)
   return page.waitForSelector('[data-testid="quest-node"]', { timeout: 15_000 }).then(() => true, () => false)
@@ -65,13 +63,23 @@ async function stepTotemic(app: App, page: Page): Promise<void> {
   await capture(app, page, 'counts-totemic')
 }
 
-/** A page with more steps under one box than the old limit of 16: every one is drawn, none is only counted. */
+/** The two quests with the most steps under one box, more than the old limit of 16: every one is drawn, none is only counted. */
+const WIDEST = QUESTS.map((page) => ({ page, wide: Math.max(0, ...drawnGraph(page).nodes.map((n) => n.kids.length)) }))
+  .sort((a, b) => b.wide - a.wide)
+  .slice(0, 2)
+
 async function stepLongPages(app: App, page: Page): Promise<void> {
-  for (const [name, least] of [['Beastlord Epic Quest', 50], ['The Worldly Path', 90]] as const) {
-    if (!(await open(page, name))) continue
-    const boxes = await settle(() => page.evaluate(() => document.querySelectorAll('[data-testid="quest-node"]').length), (n) => n >= least, { timeoutMs: 15_000 })
-    const all = await page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-node"]')].map((n) => n.textContent ?? '').filter((t) => /\+\d+ more$/.test(t)))
-    check(`${name}: every step has its box`, boxes >= least && all.length === 0, `${String(boxes)} boxes; ${all.slice(0, 2).join(' | ')}`)
+  for (const { page: name, wide } of WIDEST) {
+    if (!check(`${name} has more than 16 steps under one box`, wide > 16, String(wide)) || !(await open(page, name))) continue
+    const want = drawnGraph(name).nodes.map((n) => n.key)
+    // an item drawn beside each step that uses it is on screen by those boxes (questGraphBoxes.ts)
+    const missing = (): Promise<string[]> => page.evaluate((all) => {
+      const drawn = new Set([...document.querySelectorAll('[data-testid="quest-node"]')].map((n) => (n.getAttribute('data-key') ?? '').replace(/~for~.*$/, '')))
+      return all.filter((k) => !drawn.has(k))
+    }, want)
+    const left = await settle(missing, (m) => m.length === 0, { timeoutMs: 15_000 })
+    const more = await page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-node"]')].map((n) => n.textContent ?? '').filter((t) => /\+\d+ more$/.test(t)))
+    check(`${name}: every step has its box`, left.length === 0 && more.length === 0, `${String(want.length)} steps; not drawn: ${left.slice(0, 3).join(' | ')}; ${more.slice(0, 2).join(' | ')}`)
     await capture(app, page, `counts-${name.replace(/\W+/g, '-')}`)
   }
 }

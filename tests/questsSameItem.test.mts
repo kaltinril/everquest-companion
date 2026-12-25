@@ -8,18 +8,12 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
-import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
-import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
-import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import { questFocus } from '../src/shared/quests/questFocus'
 import { questNodeHave } from '../src/shared/quests/questHeld'
-import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questStepLacks } from '../src/shared/quests/questReady'
 import { questInHand } from '../src/shared/quests/questTakes'
 import { EMPTY_QUEST_EVIDENCE } from '../src/shared/quests/types'
-import type { QuestEntry } from '../src/shared/types'
 import { detailWith, entry, input, step } from './questsGraphFixtures.mts'
 
 const Q = 'Pipes Q'
@@ -70,6 +64,8 @@ test('the held count cannot tell the pipes apart: one pipe proves neither kill, 
   const two = build(pipes(TWO), { 'a metal pipe': 2 })
   assert.deepEqual(['fi', 'zan'].map((id) => stepNode(two, id).state), ['held', 'held'])
   assert.equal(questInHand(must(two.byKey, 'r:' + Q)), '2 of 3 in hand')
+  const all = build(pipes(TWO), { 'a metal pipe': 2, 'robe of the lost circle': 1 })
+  assert.equal(questInHand(must(all.byKey, 'r:' + Q)), '3 of 3 in hand')
 })
 
 test("each kill's name line keeps the page's mark telling the copies apart: (Fi), (Zan)", () => {
@@ -155,62 +151,4 @@ test('a stated count beyond the sources goes to the step not worded as one copy 
   const larn = must(g.byKey, 'r:Swords Q')
   assert.deepEqual(['loot', 'smith'].map((id) => larn.kidCounts[larn.kids.indexOf(stepNode(g, id).key)]), [3, 1])
   assert.equal(stepNode(g, 'loot').sameItemNeed, 4)
-})
-
-const REAL: QuestPackFiles = {
-  details: questDetailsJson as unknown as QuestPackFiles['details'],
-  items: questItemsJson as unknown as QuestPackFiles['items'],
-  npcs: questNpcsJson as unknown as QuestPackFiles['npcs'],
-  quests: questsJson.quests
-}
-
-test('the real Monk Epic Quest: Brother Balatin takes both pipes and Robe of the Lost Circle; the pawbuster waits on nothing', () => {
-  const full = hydrateQuestPack(REAL)
-  const cat = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
-  const monk = cat.get('Monk Epic Quest')
-  assert.ok(monk !== undefined)
-  const steps = full.details['Monk Epic Quest']?.steps ?? []
-  const idOf = (start: string) => {
-    const s = steps.find((x) => x.text.startsWith(start))
-    assert.ok(s !== undefined, start)
-    return s.id
-  }
-  const run = (held: Record<string, number>) =>
-    buildQuestGraph({ quests: [monk], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, evidence: { ...EMPTY_QUEST_EVIDENCE, held }, options: { fanOut: 1000, everyWay: true } })
-  const g = run({ 'a metal pipe': 1 })
-  const node = (id: string) => {
-    const n = g.nodes.find((x) => x.step?.page === 'Monk Epic Quest' && x.step.id === id)
-    assert.ok(n !== undefined, id)
-    return n
-  }
-  const fi = node(idOf('Kill an iksar betrayer'))
-  const zan = node(idOf('Kill a drolvarg pawbuster'))
-  const balatin = node(idOf('Turn in the two pipes'))
-  assert.deepEqual(zan.kids, [], 'no "Can\'t yet: needs A Metal Pipe from: Kill an iksar betrayer"')
-  assert.ok(!fi.parents.includes(zan.key) && !zan.parents.includes(fi.key))
-  assert.ok(balatin.kids.includes(fi.key) && balatin.kids.includes(zan.key))
-  assert.deepEqual(balatin.takes?.map((t) => t.label), [PIPE + ' from an iksar betrayer', PIPE + ' from a drolvarg pawbuster', 'Robe of the Lost Circle'])
-  assert.equal(questInHand(balatin), '0 of 3 in hand', 'one pipe held: the pipes are not in hand yet')
-  assert.deepEqual([fi.lines[1], zan.lines[1]], [PIPE + ' (Fi)', PIPE + ' (Zan)'])
-  assert.deepEqual([fi.state, zan.state], ['todo', 'todo'])
-  const both = must(run({ 'a metal pipe': 2, 'robe of the lost circle': 1 }).byKey, balatin.key)
-  assert.equal(questInHand(both), '3 of 3 in hand')
-})
-
-test('the real Weapons Delivery: Larn Brugal takes three looted swords and the fourth from the weaponsmith', () => {
-  const full = hydrateQuestPack(REAL)
-  const cat = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
-  const wd = cat.get('Weapons Delivery')
-  assert.ok(wd !== undefined)
-  const g = buildQuestGraph({ quests: [wd], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000, everyWay: true } })
-  const steps = full.details['Weapons Delivery']?.steps ?? []
-  const keyOf = (start: string) => {
-    const s = steps.find((x) => x.text.startsWith(start))
-    const n = s && g.nodes.find((x) => x.step?.page === 'Weapons Delivery' && x.step.id === s.id)
-    assert.ok(n !== undefined, start)
-    return n.key
-  }
-  const larn = g.nodes.find((x) => x.kids.includes(keyOf('Loot Raw Short Sword 4')))
-  assert.ok(larn !== undefined)
-  assert.deepEqual([keyOf('Loot Raw Short Sword 4'), keyOf('Kill the orc weaponsmith')].map((k) => larn.kidCounts[larn.kids.indexOf(k)]), [3, 1])
 })

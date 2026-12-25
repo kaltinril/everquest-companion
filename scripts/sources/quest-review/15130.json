@@ -1,14 +1,7 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku"
-  ],
-  "note": "No spawn or respawn information is given for Xalgoz or the Chancellor of Di`Zok. The Walkthrough dialogue ('a vampire's fang', 'a jade weapon') describes the items without their item names; the checklist-style lines give the item names.",
+  "by": "owner",
+  "note": "Written by an agent, 2026-12-25; the owner has not read it. The AI reading as it stood, kept because the parser makes one vague line of the page: No spawn or respawn information is given for Xalgoz or the Chancellor of Di`Zok. The Walkthrough dialogue ('a vampire's fang', 'a jade weapon') describes the items without their item names; the checklist-style lines give the item names.",
   "override": {
-    "giverLoc": {
-      "x": -1775,
-      "y": -254
-    },
     "handIns": [
       {
         "item": "Xalgozian Fang"
@@ -81,96 +74,13 @@
   "page": "Key to Charasis Quest",
   "pageRev": 204353,
   "pageid": 15130,
-  "reading": {
-    "factionGates": [],
-    "giverLoc": {
-      "x": -1775,
-      "y": -254
-    },
-    "handIns": [
-      {
-        "item": "Xalgozian Fang"
-      },
-      {
-        "item": "Green Jade Chokidai Prod"
-      }
-    ],
-    "page": "Key to Charasis Quest",
-    "pageRev": 204353,
-    "prereqQuests": [],
-    "problems": [
-      "No spawn or respawn information is given for Xalgoz or the Chancellor of Di`Zok.",
-      "The Walkthrough dialogue ('a vampire's fang', 'a jade weapon') describes the items without their item names; the checklist-style lines give the item names."
-    ],
-    "steps": [
-      {
-        "kind": "talk",
-        "note": "just north of the medium settlement in the southeast of the Swamp of No Hope",
-        "npc": "Dugroz",
-        "part": "Walkthrough",
-        "say": "What small favor?",
-        "text": "Say \"What small favor?\" to Dugroz",
-        "zone": "Swamp of No Hope"
-      },
-      {
-        "kind": "kill",
-        "note": "a vampire who haunts the ruins of Kaesora",
-        "npc": "Xalgoz",
-        "part": "Dugroz wants",
-        "receives": [
-          "Xalgozian Fang"
-        ],
-        "text": "Kill Xalgoz in the depths of Kaesora for a Xalgozian Fang",
-        "zone": "Kaesora"
-      },
-      {
-        "kind": "kill",
-        "note": "At the back of the Sarnak fort; make sure it is the Green Jade Chokidai Prod, not the Jade Chokidai Prod",
-        "npc": "Chancellor of Di`Zok",
-        "part": "Dugroz wants",
-        "receives": [
-          "Green Jade Chokidai Prod"
-        ],
-        "text": "Kill the Chancellor of Di`Zok for a Green Jade Chokidai Prod",
-        "zone": "Lake of Ill Omen"
-      },
-      {
-        "gives": [
-          {
-            "item": "Xalgozian Fang"
-          },
-          {
-            "item": "Green Jade Chokidai Prod"
-          }
-        ],
-        "kind": "give",
-        "note": "This key is soulbound.",
-        "npc": "Dugroz",
-        "part": "Dugroz wants",
-        "receives": [
-          "Key to Charasis"
-        ],
-        "text": "Give the Xalgozian Fang and the Green Jade Chokidai Prod to Dugroz",
-        "warn": "Hand the items to Dugroz, not Dugroz's Pet who sits very close to him"
-      }
-    ],
-    "wikiFix": "Add a Checklist section: say 'What small favor?' to Dugroz; kill Xalgoz in Kaesora; kill the Chancellor of Di`Zok at the Lake of Ill Omen sarnak fort; hand both items to Dugroz."
-  },
   "reason": "prose",
-  "reviewedAt": "2026-12-13",
-  "rulesHash": "21f825d012b4",
-  "signals": [
-    "proseSteps",
-    "uncoveredHandIn",
-    "unaccountedItems",
-    "pageChanged"
-  ],
+  "reviewedAt": "2026-12-25",
+  "rulesHash": "760d3ab2e79b",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Green Jade Chokidai Prod\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: say 'What small favor?' to Dugroz; kill Xalgoz in Kaesora; kill the Chancellor of Di`Zok at the Lake of Ill Omen sarnak fort; hand both items to Dugroz."

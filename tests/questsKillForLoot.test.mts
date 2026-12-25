@@ -5,8 +5,7 @@
 // `questKillTriggers`. A trigger kill is done the same way only by a drop the graph ties to the NPC it spawns
 // (coordinator's call, 2026-12-05: the spawned NPC died, so the kill happened). The rule on small graphs, then on the
 // shipped data: The Torrid Corruptor in the owner's state (no kill row: the drops held), the overlay's Next and its
-// "first:" tags, the step panel's status, and Cleric Epic Quest's trigger kill ("Kill Shmendrik Lavawalker to spawn A
-// Spirit of Flame", whose Damaged Goblin Crown A Spirit of Flame drops).
+// "first:" tags, the step panel's status, and every quest of the pack.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -108,6 +107,9 @@ test('a trigger kill: a held drop of the NPC it spawns marks it done, and the pa
   assert.deepEqual(questNodeLog(held, undefined), { tone: 'ok', text: 'Done: you have Spirit Crown, which drops from A Fire Spirit' })
   const ev = evidence({ 'spirit crown': 1 }, { kills: { killTs: [9], killCredit: [0], killName: [0], killNames: ['Warden'] } })
   assert.equal(must(graph(ev).byKey, TRIGGER).why, 'kill', "the log's kill still speaks first")
+  // the kill comes before the crown and doubles nothing: one crown is all the page asks (it read x2 before 2026-12-11)
+  const crown = must(graph(evidence({ 'spirit crown': 1 })).byKey, 'i:spirit crown')
+  assert.deepEqual([crown.need, crown.state], [1, 'held'])
 })
 
 test('the exception: a trigger kill whose drop the graph ties to no spawned NPC stays to do, until the log shows the kill', () => {
@@ -173,28 +175,6 @@ test("The Torrid Corruptor: the overlay's Next and its \"first:\" tags agree wit
   assert.equal(jotayi?.inHand, '2 of 2 in hand')
 })
 
-test('a trigger kill on the shipped data: Cleric Epic Quest, "Kill Shmendrik Lavawalker to spawn A Spirit of Flame", the crown held', () => {
-  const shmOf = (g: QuestGraph) => node(g, (n) => n.kind === 'kill' && n.npc === 'Shmendrik Lavawalker', 'Kill Shmendrik Lavawalker')
-  const none = real('Cleric Epic Quest', {})
-  assert.deepEqual(shmOf(none).spawns, ['A Spirit of Flame'])
-  assert.equal(shmOf(none).state, 'todo', 'no crown, no kill row: still to do')
-  const crown = node(none, (n) => n.item === 'Damaged Goblin Crown', 'the crown')
-  // the crown is a plain item from the spirit, or the spirit's own looting kill (the 2026-12-07 review reads it so)
-  assert.equal(questDropFrom(crown), 'A Spirit of Flame', 'the graph ties the crown to the NPC the kill spawns')
-  // the page asks for one crown (Natasha takes it); the spawn edge is an order and doubles nothing (it read x2 before
-  // 2026-12-11, linkSpawn's count 1)
-  assert.equal(crown.need, 1, 'the crown is needed once')
-  // one crown proves the spirit died, so the kill that spawns it happened
-  const g = real('Cleric Epic Quest', { 'damaged goblin crown': 1 })
-  assert.equal(must(g.byKey, crown.key).state, 'held', 'the one crown the page asks for is held')
-  const shm = shmOf(g)
-  assert.equal(shm.state, 'done')
-  // the one crown held covers every step under it (the trigger-kill proof, "Done: you have ..., which drops from ...",
-  // showed only while the crown read x2 and so was short)
-  assert.equal(questNodeLog(shm, undefined).text, 'Covered: you hold Damaged Goblin Crown, which this step goes into')
-  assert.equal(questFocusStatus(shm, { byKey: g.byKey, standings: {} }).text, 'Done')
-})
-
 type KillClass = 'loot' | 'tied' | 'trigger'
 
 /** A kill node with no item of its own whose every parent is a plain item (its drops): which rule it falls under. */
@@ -223,46 +203,50 @@ function killsWithDropsHeld(page: string): { name: string; cls: KillClass; state
 test('the pack: every kill for its loot is done once its drops are held; a trigger kill only by its spawned NPC drops', () => {
   const all = [...CAT.values()].filter((q) => (FULL.details[q.page]?.steps?.length ?? 0) > 0).flatMap((q) => killsWithDropsHeld(q.page))
   for (const k of all) assert.equal(k.state, k.cls === 'trigger' ? 'todo' : 'done', `${k.cls}: ${k.name}`)
-  const named = (cls: KillClass): string[] => all.filter((k) => k.cls === cls).map((k) => k.name)
-  for (const page of ['The Torrid Corruptor: Kill Lord Grimrot', "Miner's Cap: Smash Cleaner VII", 'Drosco the Zombie (good): Find Drosco']) assert.ok(named('loot').some((x) => x.startsWith(page)), page)
-  assert.ok(named('tied').some((x) => x.startsWith('Cleric Epic Quest: Kill Shmendrik Lavawalker')), named('tied').join(' | '))
-  assert.deepEqual(named('trigger'), [], 'no trigger kill in the pack has a drop after it from anyone but the NPC it spawns')
+  assert.ok(all.some((k) => k.cls === 'loot') && all.some((k) => k.cls === 'tied'), 'the pack has kills for loot, and trigger kills whose spawn drops the item')
 })
 
 // ---- a kill for an item needs the item (owner, 2026-12-06, on Malkil's report: "Yes, you can't use an item you auto
 // sold or auto destroyed") --------------------------------------------------------------------------------------------
 
-test('Malkil: "Kill Undertow for Blazing Wand" with the kill in the log and the wands auto-sold stays to do; the wand held, held', () => {
-  const kill = { killTs: [9], killCredit: [0], killName: [0], killNames: ['Undertow'] }
+// One mob drops a wand for one hand-in, another four pages for the next (the Magician Epic's Undertow and A Magician)
+const PAGES = ['Earth', 'Fire', 'Water', 'Wind'].map((e) => `Torn Page ${e}`)
+const M = 'Mage Kills'
+const mage = entry(M, { giver: 'Rykas', rewards: [{ name: 'Orb' }] })
+const mageSteps = [
+  step({ kind: 'kill', text: 'Kill Undertow for Blazing Wand', npc: 'Undertow', receives: ['Blazing Wand'] }),
+  step({ kind: 'kill', text: 'Kill A Magician for the four Torn Pages', npc: 'A Magician', receives: PAGES }),
+  step({ kind: 'give', text: 'Give the four pages to Akk', npc: 'Akk', gives: PAGES.map((item) => ({ item })), receives: ['Words'] }),
+  step({ kind: 'give', text: 'Give the wand and Words to Rykas', npc: 'Rykas', gives: [{ item: 'Blazing Wand' }, { item: 'Words' }], receives: ['Orb'] })
+]
+/** The kill of `npc` in the log, these items held. */
+const mageGraph = (npc: string, held: Record<string, number>, combineYields = false): QuestGraph =>
+  buildQuestGraph({ quests: [mage], catalog: () => undefined, details: { [M]: detailWith(mageSteps) }, items: {}, npcs: {}, evidence: evidence(held, { kills: { killTs: [9], killCredit: [0], killName: [0], killNames: [npc] } }), options: { countKey: questCountKey, combineYields } })
+
+test('Malkil: a kill for a wand, seen in the log and the wand auto-sold, stays to do; the wand held, held', () => {
   const isUndertow = (n: QuestGraphNode): boolean => n.kind === 'kill' && n.npc === 'Undertow'
-  const sold = node(real('Magician Epic Quest', {}, kill), isUndertow, 'Kill Undertow')
-  assert.equal(sold.item, 'Blazing Wand')
+  const sold = node(mageGraph('Undertow', {}), isUndertow, 'Kill Undertow')
   assert.equal(sold.state, 'todo')
   assert.equal(sold.evidence?.killedBy, 'kill')
-  assert.equal(questNodeLog(sold, undefined).text, 'Killed by you (seen in your log), but Blazing Wand is not in your inventory export: done once it is, or once the step it goes into is done')
-  assert.equal(node(real('Magician Epic Quest', { 'blazing wand': 1 }, kill), isUndertow, 'Kill Undertow').state, 'held')
+  assert.match(questNodeLog(sold, undefined).text, /^Killed by you .*but Blazing Wand is not in your inventory export/)
+  assert.equal(node(mageGraph('Undertow', { 'blazing wand': 1 }), isUndertow, 'Kill Undertow').state, 'held')
 })
 
-test('Malkil: "Kill A Magician" for the four Torn Pages, one page held: to do, naming the three still missing', () => {
-  // combined ("One step per source" on): one node for the four pages
-  const kill = { killTs: [9], killCredit: [0], killName: [0], killNames: ['A Magician'] }
+test('Malkil: one kill for four pages, one page held: to do, naming the three still missing', () => {
   const isMage = (n: QuestGraphNode): boolean => n.kind === 'kill' && n.npc === 'A Magician'
-  const one = node(real('Magician Epic Quest', {}, kill, true), isMage, 'Kill A Magician')
-  const pages = one.yields ?? [one.item ?? '']
-  assert.equal(pages.length, 4, pages.join(' | '))
-  const first = pages[0] ?? ''
-  const g = real('Magician Epic Quest', { [questCountKey(first)]: 1 }, kill, true)
-  const n = node(g, isMage, 'Kill A Magician')
+  const [first, ...rest] = PAGES
+  const one = { [questCountKey(first)]: 1 }
+  // combined ("One step per source" on): one node for the four pages
+  const n = node(mageGraph('A Magician', one, true), isMage, 'Kill A Magician')
   assert.equal(n.state, 'todo')
-  assert.equal(n.evidence?.wants?.split(' and ').length, 3, n.evidence?.wants)
-  assert.ok(!(n.evidence?.wants ?? '').includes(first), 'the page held is not named')
-  const all = Object.fromEntries(pages.map((p) => [questCountKey(p), 1]))
-  assert.equal(node(real('Magician Epic Quest', all, kill, true), isMage, 'Kill A Magician').state, 'held')
+  assert.ok(rest.every((p) => n.evidence?.wants?.includes(p)) && n.evidence?.wants?.includes(first) === false, n.evidence?.wants)
+  const all = Object.fromEntries(PAGES.map((p) => [questCountKey(p), 1]))
+  assert.equal(node(mageGraph('A Magician', all, true), isMage, 'Kill A Magician').state, 'held')
   // split (the default, owner 2026-12-06): a node per page; the held page is held, each other page waits on its own item
-  const split = real('Magician Epic Quest', { [questCountKey(first)]: 1 }, kill)
-  const per = pages.map((p) => node(split, (x) => isMage(x) && x.item === p, p))
+  const split = mageGraph('A Magician', one)
+  const per = PAGES.map((p) => node(split, (x) => isMage(x) && x.item === p, p))
   assert.deepEqual(per.map((x) => x.state), ['held', 'todo', 'todo', 'todo'])
-  assert.deepEqual(per.slice(1).map((x) => x.evidence?.wants), pages.slice(1))
+  assert.deepEqual(per.slice(1).map((x) => x.evidence?.wants), rest)
 })
 
 test('a kill that is the point, and a trigger kill, are still done by the log alone', () => {

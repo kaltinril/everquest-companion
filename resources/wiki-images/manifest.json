@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T23:25:47.501Z",
+  "generatedAt": "2026-12-25T19:55:20.475Z",
   "note": "Images shipped with the app so it never fetches art at runtime. Every file states the exact upstream URL it came from. Item icons are taken from the GitHub data pack the wiki publishes when it holds them (the same wiki files), else fetched from that URL. Regenerate with `npm run fetch:images`.",
   "sources": [
     "https://eqlwiki.com/",
@@ -8,7 +8,7 @@
   ],
   "totals": {
     "files": 848,
-    "bytes": 2543377
+    "bytes": 2555138
   },
   "images": [
     {
@@ -5664,8 +5664,8 @@
       "file": "url-1c1e66df5c50125c13f62653.jpg",
       "url": "https://eqlwiki.com/images/b/b7/Sebilite_protector_2.png",
       "kind": "boss",
-      "bytes": 40300,
-      "sha256": "15c92cd7aefb7b48284712ae6a41eac1d90448650bcc4d773a082cf7c2571356"
+      "bytes": 52061,
+      "sha256": "4bcd21070650035aff23282ec2961af78e1f8c41d2dfe4a18e3f4222909899a0"
     },
     {
       "file": "url-1edc2fede2e4285994f810f9.jpg",

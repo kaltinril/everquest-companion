@@ -2,30 +2,36 @@
 // appraised; held 1") did not know it came from the Shaman Epic Quest. The game printed no receive line (at 2026-12-08
 // 21:14:19 a greater spirit only says "... give him this gem ..."); the quest page's talk step "Hail the greater spirit
 // after the wait" (a greater spirit, Erud's Crossing) receives "A Small Gem", the game's "Small Gem"
-// (quests/questItemSpelling.ts). shared/gapQuestGifts.ts.
+// (quests/questItemSpelling.ts). shared/gapQuestGifts.ts. The quest is the test's own: the wiki page changes.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
-import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
-import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
-import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import { questGiftFor, questGiftIndex, withQuestGifts } from '../src/shared/gapQuestGifts'
 import { giftLine, giftSource, npcGiftOf, rowGift, withNpcGifts } from '../src/shared/gapNpcGifts'
 import { questFactLines, questFactsOf } from '../src/shared/itemQuestFacts'
-import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { wikiPageText } from '../src/shared/wikiPage'
 import type { GapRow } from '../src/shared/gaps'
 
-const REAL: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
-const FULL = hydrateQuestPack(REAL)
-const INDEX = questGiftIndex(FULL)
 const SHAMAN = 'Shaman Epic Quest'
+const EC = "Erud's Crossing"
+/** A small quest of the test's own: a gem handed over in a talk, an arrow for the right words, a sword off a kill. */
+const INDEX = questGiftIndex({
+  details: {
+    [SHAMAN]: {
+      steps: [
+        { id: '1', order: 0, kind: 'talk', text: 'Hail the greater spirit', npc: 'a greater spirit', zone: EC, receives: ['A Small Gem'] },
+        { id: '2', order: 1, kind: 'talk', text: 'Talk to Abe', npc: 'Abe the Abandoned', zone: EC, say: 'I will give them the arrow.', receives: ['A Broken Arrow'] },
+        { id: '3', order: 2, kind: 'kill', text: 'Kill Glaron the Wicked', npc: 'Glaron the Wicked', receives: ['Envy'] }
+      ]
+    }
+  },
+  items: { 'A Small Gem': { sources: [], noPage: true }, 'A Broken Arrow': { sources: [], noPage: true }, Envy: { sources: [] } }
+})
 
 const itemRow = (name: string, kinds: string[], extra: object = {}): GapRow =>
   ({ domain: 'item', name, kinds, count: 1, first: '2026-12-10 19:46:13', last: '2026-12-10 19:46:13', details: { samples: [] }, ...extra }) as GapRow
 
-test("the quest data names the Small Gem's giver under the game's name: a greater spirit in Erud's Crossing, Shaman Epic Quest", () => {
+test("a talk step's item finds its giver under the game's name and the page's, with the words to say; a kill's drop is no gift", () => {
   const gift = { npc: 'a greater spirit', zone: "Erud's Crossing", quest: SHAMAN }
   assert.deepEqual(questGiftFor('Small Gem', INDEX), gift)
   assert.deepEqual(questGiftFor('A Small Gem', INDEX), gift, "the page's own words still find it")
@@ -34,7 +40,7 @@ test("the quest data names the Small Gem's giver under the game's name: a greate
   assert.equal(questGiftFor('Envy', INDEX), undefined)
 })
 
-test('THE ROW: Small Gem, seen only appraised, says it is a Shaman Epic Quest item given by a greater spirit in Erud\'s Crossing', () => {
+test('THE ROW: an item seen only appraised says its quest, who gives it, where, and what to say', () => {
   const [row] = withQuestGifts([itemRow('Small Gem', ['appraised'])], INDEX)
   const gift = rowGift(row)
   assert.equal(gift?.by, 'quest')

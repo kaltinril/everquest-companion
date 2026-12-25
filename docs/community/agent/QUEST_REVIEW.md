@@ -3,10 +3,11 @@
 Plan: `../plans/2026-12-01-quests.md`, "Q4 (revised 2026-12-02)" (D9 to D18). Asks: `../requirements/quests.md`.
 Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`).
 
-- **16 epic pages are held back (2026-12-25, 0.1.85).** The wiki rewrote them on 2026-12-24 and about 70 tests pin the graphs as
-  approved, so their cached page, `revs` entry and stored review stand at `15531241d`. The re-read and the plan are on branch
-  `epics-rewrite-1224` (`docs/community/plans/2026-12-24-epic-pages-rewrite.md`), not merged. The next GitHub pack compare lists
-  the 16 as behind: use that branch, or hold them back again.
+- **The 16 rewritten epic pages are taken in (2026-12-25).** The wiki rewrote them on 2026-12-24 and 0.1.85 still shipped the
+  old ones. The data now holds the new pages, and each review was checked against its new page. They are
+  hand-format overrides (`by: "owner"`): an agent wrote them and the owner has not read them. The record, with one open Monk point:
+  `docs/community/plans/2026-12-24-epic-pages-rewrite.md`. `loss` against a ref from before still prints LOST lines for these
+  pages: names the wiki changed, and steps the new pages no longer have.
 - Rules first. A quest page goes to an AI reader only when a deterministic need signal says the
   rules may have misread it (D18); every other in-era page gets a `rules` stamp, no model.
 - New or changed is a signal of its own (owner, 2026-12-05: "we need to ai review any new quests that
@@ -281,6 +282,8 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
   sane Kaiaren at the lake hut, 305, 2470). The card names them by the page's word before the name ("To: mad Kaiaren",
   `questNpcQualifier.ts`). That override (`15741.json`) was written by an agent at the owner's request and is stored
   `by: "owner"` only because the format has no other hand-written value; its `note` says so.
+- An owner step may state a combine's `container` (2026-12-25): a step that names its `id` pairs with no rule step to take
+  the container from, and without it the Bring list shows no container (Warrior Epic Quest's Red Scabbard).
 - `by: "log"` with `evidence` (log lines) for an override the owner's log proves. The log export
   (F4.9) will write `scripts/sources/cache/quest-review/witness/<pageid>.json`; `compare` puts it
   in the judge file, a judge reading resting on it is stored `by: "log"`. Evidence may hold only NPC

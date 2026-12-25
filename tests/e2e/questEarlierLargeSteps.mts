@@ -5,20 +5,11 @@
 import type { Page } from 'playwright-core'
 import { check, settle } from './appHarness.mjs'
 import type { FixtureLog } from './logFixture.mjs'
+import { BIG, LARGEST } from './questEarlierPick.mjs'
 import { openQuest } from './questsSteps.mjs'
 import { capture, type App } from './questEarlierShots.mjs'
 
 const BUTTON = '[data-testid="quest-earlier"]'
-/** Each with a zone some of its steps are in. The Monk Epic has finished steps to hide (`stageInventory`). */
-const MONK = 'Monk Epic Quest'
-const LARGEST: readonly [string, string][] = [
-  [MONK, 'North Qeynos'],
-  ['Warrior Pike Quests', 'Cabilis East'],
-  ["Crusader's Tests", 'Cabilis East'],
-  ['Magician Epic Quest', 'Najena'],
-  ['Shadow Knight Epic Quest', 'City of Mist']
-]
-
 interface Seen {
   boxes: number
   twice: number
@@ -60,10 +51,7 @@ async function stepView(page: Page, name: string, view: string): Promise<number>
 }
 
 export async function stepLargest(app: App, page: Page, log: FixtureLog): Promise<void> {
-  for (const [name, zone] of LARGEST) {
-    await page.click('[data-testid="quests-to-list"]')
-    await page.waitForSelector('[data-testid="quests-chip-epic"]', { timeout: 15_000 })
-    await press(page, 'quests-chip-epic', name.endsWith(' Epic Quest'))
+  for (const { page: name, zone } of LARGEST) {
     if (!check(`${name} opens`, await openQuest(page, name))) continue
     await page.click('[data-testid="quest-mode-graph"]').catch(() => undefined)
     await page.waitForSelector(BUTTON, { timeout: 15_000 })
@@ -76,7 +64,7 @@ export async function stepLargest(app: App, page: Page, log: FixtureLog): Promis
     await capture(app, page, `large-${name.replace(/\W+/g, '-')}-grouped`)
     await press(page, 'quest-hide-done', true)
     const left = await stepView(page, name, 'grouped, hiding')
-    check(`${name}: Hide complete ${name === MONK ? 'takes the finished steps off' : 'adds no box'}`, name === MONK ? left < all : left <= all, `${String(all)} -> ${String(left)}`)
+    check(`${name}: Hide complete ${name === BIG.page ? 'takes the finished steps off' : 'adds no box'}`, name === BIG.page ? left < all : left <= all, `${String(all)} -> ${String(left)}`)
     log.append(`You have entered ${zone}.`)
     await press(page, 'quest-this-zone', true)
     await settle(() => page.evaluate(() => document.querySelectorAll('[data-link-key]').length), (n) => n > 0 && n < left, { timeoutMs: 10_000 })

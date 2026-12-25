@@ -1,8 +1,8 @@
 {
-  "scrapedAt": "2026-12-24T23:17:21.377Z",
+  "scrapedAt": "2026-12-25T19:53:56.602Z",
   "schema": 3,
-  "count": 2127,
-  "withEffects": 2115,
+  "count": 2136,
+  "withEffects": 2124,
   "spells": [
     {
       "name": "Aanya's Animation",
@@ -725,6 +725,44 @@
       "mana": 0,
       "effects": [
         "Stun for 3.00s"
+      ]
+    },
+    {
+      "name": "Air Elemental Strike I",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 12000,
+      "targetType": "Single",
+      "spellType": "Stun",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "You are stunned by a gust of air.",
+      "msgCastOnOther": "Someone is stunned by a gust of air.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Stun for 3.00s",
+        "Decrease Hitpoints by 65"
+      ]
+    },
+    {
+      "name": "Air Elemental Strike II",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 12000,
+      "targetType": "Single",
+      "spellType": "Stun",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "You are stunned by a gust of air.",
+      "msgCastOnOther": "Someone is stunned by a gust of air.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Stun for 3.00s",
+        "Decrease Hitpoints by 77"
       ]
     },
     {
@@ -11914,6 +11952,44 @@
       ]
     },
     {
+      "name": "Earth Elemental Strike",
+      "eraTag": "Kunark",
+      "durationText": "18s",
+      "durationMs": 18000,
+      "castTimeMs": 0,
+      "recastMs": 16000,
+      "targetType": "Single",
+      "spellType": "Root",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "Your feet sink into the ground.",
+      "msgCastOnOther": "Someone sinks into the ground.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Root",
+        "Decrease Hitpoints by 44"
+      ]
+    },
+    {
+      "name": "Earth Elemental Strike II",
+      "eraTag": "Kunark",
+      "durationText": "18s",
+      "durationMs": 18000,
+      "castTimeMs": 0,
+      "recastMs": 16000,
+      "targetType": "Single",
+      "spellType": "Root",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "Your feet sink into the ground.",
+      "msgCastOnOther": "Someone sinks into the ground.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Root",
+        "Decrease Hitpoints by 65"
+      ]
+    },
+    {
       "name": "Earthcall",
       "durationText": "1 ticks @L1 to 2.5 minutes @L50",
       "durationMs": 150000,
@@ -16005,6 +16081,42 @@
       ]
     },
     {
+      "name": "Fire Elemental Bolt I",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 5000,
+      "targetType": "Single",
+      "spellType": "Direct Damage",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "Your skin ignites.",
+      "msgCastOnOther": "Someone's skin ignites.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Decrease Hitpoints by 436"
+      ]
+    },
+    {
+      "name": "Fire Elemental Bolt II",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 5000,
+      "targetType": "Single",
+      "spellType": "Direct Damage",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "Your skin ignites.",
+      "msgCastOnOther": "Someone's skin ignites.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Decrease Hitpoints by 539"
+      ]
+    },
+    {
       "name": "Fire Flux",
       "eraTag": "Classic",
       "durationText": "Instant",
@@ -18776,6 +18888,22 @@
       "mana": 5,
       "effects": [
         "Increase Magnification by 55%"
+      ]
+    },
+    {
+      "name": "Golem Plating",
+      "eraTag": "Kunark",
+      "durationText": "1 hour 30 minutes",
+      "durationMs": 5400000,
+      "castTimeMs": 7000,
+      "recastMs": 1000,
+      "targetType": "Single Friendly (or Self)",
+      "spellType": "Beneficial",
+      "classes": "No eligible class. Cast as level 51.",
+      "illusion": false,
+      "mana": 70,
+      "effects": [
+        "Increase AC by 12"
       ]
     },
     {
@@ -47528,6 +47656,42 @@
       "mana": 0,
       "effects": [
         "Decrease Hitpoints by 2 (L1) to 51 (L50)"
+      ]
+    },
+    {
+      "name": "Water Elemental Strike",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 6000,
+      "targetType": "Single",
+      "spellType": "Direct Damage",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "You are slashed by shards of ice.",
+      "msgCastOnOther": "Someone is slashed by shards of ice.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Decrease Hitpoints by 132"
+      ]
+    },
+    {
+      "name": "Water Elemental Strike II",
+      "eraTag": "Kunark",
+      "durationText": "Instant",
+      "durationMs": null,
+      "castTimeMs": 0,
+      "recastMs": 6000,
+      "targetType": "Single",
+      "spellType": "Direct Damage",
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "You are slashed by shards of ice.",
+      "msgCastOnOther": "Someone is slashed by shards of ice.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Decrease Hitpoints by 155"
       ]
     },
     {

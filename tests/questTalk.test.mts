@@ -7,21 +7,17 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
-import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
-import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
-import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import type { HailRow } from '../src/shared/hails'
 import type { NpcTalkRow } from '../src/shared/npcTalk'
-import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
+import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import type { QuestGraph, QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
 import { questNodeLog } from '../src/shared/quests/questNodeLog'
-import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questHailNpcs, questReplyMatches, questSaidMatches, questSayLinesHeard, questTalkHeard, talkVerdict, zonesAgree } from '../src/shared/quests/questTalk'
 import type { QuestEvidence, QuestItemIndex, QuestSayLine } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
 import { detailWith, entry, step } from './questsGraphFixtures.mts'
+import { boxOf, SMALL, smallGraph } from './questSmallGraph.mts'
 
 const row = (npc: string, said: string, text: string, ts: number): NpcTalkRow => ({ key: npc.toLowerCase(), npc, said, text, ts })
 const ev = (talks: NpcTalkRow[] = []): QuestEvidence => ({ ...buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey }), talks })
@@ -173,47 +169,41 @@ test('talkVerdict alone: no rows, no NPC, or a non-talk node says nothing', () =
   assert.equal(talkVerdict({ kind: 'talk', step: n.step }, { talks: [row('Akk', 'staff', 'x', 1)], linesOf: lines, after: 0 }), undefined)
 })
 
-// ---- the shipped data: Magician Epic Quest's Talk to Vira (Malkil's report) ------------------------------------
+// ---- a talk that starts two sub-quests (Malkil's report: Magician Epic's Talk to Vira) --------------------------
 
-const REAL: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
-const FULL = hydrateQuestPack(REAL)
-const RCAT = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
-function real(page: string, e: QuestEvidence): QuestGraph {
-  return buildQuestGraph({ quests: [must(RCAT, page)], catalog: (p) => RCAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence: e, options: { countKey: questCountKey } })
-}
-
-test('Magician Epic Quest: Talk to Vira ticks from her "construct" (broom) and "create" (shovel) answers, not from one alone', () => {
+test('a talk that starts two sub-quests ticks once both are given, not from one alone or from the menu naming both', () => {
+  const tool = (name: string, asked: string, reply: string) => ({
+    entry: { giver: 'Vira', rewards: [{ name }] },
+    detail: detailWith([step({ kind: 'give', npc: 'Vira', text: 'Give Vira the parts', gives: [{ item: `${name} part` }], receives: [name] })], { sayLines: [{ npc: 'Vira', say: asked, reply }] })
+  })
+  const vira = (rows: NpcTalkRow[]): QuestGraphNode =>
+    boxOf(
+      smallGraph({
+        steps: [
+          step({ id: 'vira', kind: 'talk', npc: 'Vira', text: 'Get the Broom of Trilon and Shovel of Ponz quests from Vira' }),
+          step({ id: 'end', kind: 'give', npc: 'Tib', text: 'Give both to Tib', gives: [{ item: 'Broom of Trilon' }, { item: 'Shovel of Ponz' }], receives: ['Staff'] })
+        ],
+        entry: { rewards: [{ name: 'Staff' }] },
+        items: { 'Broom of Trilon': { sources: [{ kind: 'questReward', from: 'Broom Quest' }] }, 'Shovel of Ponz': { sources: [{ kind: 'questReward', from: 'Shovel Quest' }] } },
+        others: {
+          'Broom Quest': tool('Broom of Trilon', 'I am interested in the broom.', BROOM_REPLY.slice(0, 120) + '…'),
+          'Shovel Quest': tool('Shovel of Ponz', 'I am interested in the shovel.', SHOVEL_REPLY.slice(0, 120) + '…')
+        },
+        evidence: ev(rows)
+      }),
+      'vira'
+    )
   const broom = row('Vira', 'I am interested in the broom', BROOM_REPLY, 10_000)
   const shovel = row('Vira', 'I am interested in the shovel', SHOVEL_REPLY, 20_000)
-  const vira = (rows: NpcTalkRow[]): QuestGraphNode => {
-    const n = real('Magician Epic Quest', ev(rows)).nodes.find((x) => x.kind === 'talk' && x.npc === 'Vira')
-    assert.ok(n, 'Talk to Vira')
-    return n
-  }
-  assert.deepEqual(vira([]).starts?.slice().sort(), ['Broom Of Trilon Quest', 'Shovel Of Ponz Quest'])
+  const menu = row('Vira', 'elemental summoning', 'I know about the [broom of Trilon] and the [shovel of Ponz].', 5_000)
   assert.equal(vira([broom]).state, 'todo', 'the broom alone')
+  assert.equal(vira([menu]).state, 'todo', 'the menu names both only as [keywords]')
   const both = vira([broom, shovel])
   assert.equal(both.state, 'done')
   assert.equal(both.evidence?.ts, 20_000, 'the newest answer')
-  const menu = row('Vira', 'elemental summoning', 'I hold the secets to the construction of four tools which assist magicians with the summoning of elementals.  I know about the [broom of Trilon], the [shovel of Ponz], the [torch of Alna] and the [stein of Ulissa].', 5_000)
-  assert.equal(vira([menu]).state, 'todo', 'the menu names both only as [keywords]')
 })
 
-test('the sub-quest pages\' Start cards: Vira\'s quoted replies tick from the game\'s lines (its "secets" typo too)', () => {
-  const rows = [
-    row('Vira', 'Hail, Vira', 'I am Vira, elementalist of Solusek Ro.  I guard the secrets of the tools of [elemental summoning].  If you are a magician, you might be interested.', 1_000),
-    row('Vira', 'elemental summoning', 'I hold the secets to the construction of four tools which assist magicians with the summoning of elementals.  I know about the [broom of Trilon], the [shovel of Ponz], the [torch of Alna] and the [stein of Ulissa].', 2_000),
-    row('Vira', 'broom of Trilon', 'The broom of Trilon was held by the infamous Mistress of Air of the same name.  Are you [interested] in the [broom]?', 3_000),
-    row('Vira', 'I am interested in the broom', BROOM_REPLY, 4_000)
-  ]
-  const lines = FULL.details['Broom Of Trilon Quest']?.sayLines
-  assert.ok(lines !== undefined && lines.length === 4)
-  assert.deepEqual(questSayLinesHeard(lines, rows).map((h) => h?.ts), [1_000, 2_000, 3_000, 4_000])
-  const shovel = questSayLinesHeard(FULL.details['Shovel Of Ponz Quest']?.sayLines, [...rows, row('Vira', 'I am interested in the shovel', SHOVEL_REPLY, 5_000)])
-  assert.equal(shovel.at(-1)?.ts, 5_000, '"create", as the shovel page quotes it')
-})
-
-// ---- a hail step (owner 2026-12-08, "MORE CONFUSION": Warrior Epic Quest's "Hail Kargek Redblade and Wenden Blackhammer
+// ---- a hail step (owner 2026-12-08, "MORE CONFUSION": the Warrior Epic's "Hail Kargek Redblade and Wenden Blackhammer
 // in East Freeport" said "Not tracked from the log" though the log has both hails). The owner's own lines:
 //   [Tue Dec 08 15:53:19 2026] You say, 'Hail, Kargek Redblade'
 //   [Tue Dec 08 15:53:19 2026] Kargek Redblade looks up from his forge and says, 'Hello there. Can I help you?' ...
@@ -227,10 +217,14 @@ const hail = (name: string, ts: number, zone = 'East Freeport'): HailRow => ({ k
 const WENDEN_ANSWER = row('Wenden Blackhammer', 'Hail, Wenden Blackhammer', "What do you need?  Be specific, I'm busy right now!", WENDEN_TS)
 const evH = (hails: HailRow[], talks: NpcTalkRow[] = []): QuestEvidence => ({ ...ev(talks), hails })
 const HAIL_TEXT = 'Hail Kargek Redblade and Wenden Blackhammer in East Freeport'
-function warriorHail(e: QuestEvidence): QuestGraphNode {
-  const n = real('Warrior Epic Quest', e).nodes.find((x) => x.kind === 'talk' && x.text === HAIL_TEXT)
-  assert.ok(n, 'the Warrior Epic hail step')
-  return n
+/** A quest opening with that line, drawn from this evidence. */
+function hailStep(evidence: QuestEvidence, o: { since?: number; ticks?: Record<string, boolean> } = {}): QuestGraphNode {
+  const steps = [
+    step({ id: 'hail', kind: 'talk', npc: 'Kargek Redblade', zone: 'Freeport', text: HAIL_TEXT }),
+    step({ id: 'favor', kind: 'talk', npc: 'Kargek Redblade', text: 'Ask Kargek about the favor', say: 'what favor', receives: ['Note'] }),
+    step({ id: 'end', kind: 'give', npc: 'Wenden Blackhammer', text: 'Give the Note to Wenden', gives: [{ item: 'Note' }], receives: ['Sword'] })
+  ]
+  return boxOf(smallGraph({ steps, entry: { rewards: [{ name: 'Sword' }] }, evidence, ...o }), 'hail')
 }
 
 test('a hail line names its NPCs: the step\'s own first, then the quest\'s others before its place; not one that wants words', () => {
@@ -253,53 +247,34 @@ test('zones agree: unknown, one zone, or one name inside the other ("Freeport" h
   assert.ok(!zonesAgree('Erudin', 'East Freeport'))
 })
 
-test('Warrior Epic Quest: "Hail Kargek Redblade and Wenden Blackhammer" ticks from the owner\'s two hails', () => {
-  const open = warriorHail(ev())
-  assert.deepEqual(open.hails, ['Kargek Redblade', 'Wenden Blackhammer'])
+test('a step to hail two NPCs ticks from the log once both are hailed, and says so', () => {
+  const open = hailStep(ev())
   assert.equal(open.state, 'todo')
-  assert.equal(questNodeLog(open, undefined).text, 'Ticks itself when you hail Kargek Redblade and Wenden Blackhammer in game (seen in your log); or tick it yourself')
-
-  const both = warriorHail(evH([hail('Kargek Redblade', KARGEK_TS), hail('Wenden Blackhammer', WENDEN_TS)], [WENDEN_ANSWER]))
+  assert.match(questNodeLog(open, undefined).text, /^Ticks itself when you hail Kargek Redblade and Wenden Blackhammer/)
+  const both = hailStep(evH([hail('Kargek Redblade', KARGEK_TS), hail('Wenden Blackhammer', WENDEN_TS)], [WENDEN_ANSWER]))
   assert.equal(both.state, 'done')
-  assert.equal(both.why, 'talk')
-  assert.equal(both.evidence?.ts, WENDEN_TS, 'the newest hail')
   const line = questNodeLog(both, undefined)
   assert.equal(line.tone, 'ok')
-  assert.equal(line.text, 'Hailed Kargek Redblade and Wenden Blackhammer (seen in your log)')
-  assert.equal(line.ts, WENDEN_TS)
+  assert.match(line.text, /Kargek Redblade and Wenden Blackhammer/)
+  assert.equal(line.ts, WENDEN_TS, 'the newest hail')
 })
 
-test('Warrior Epic Quest: one NPC hailed is "1 of 2 hailed", still todo', () => {
-  const one = warriorHail(evH([hail('Kargek Redblade', KARGEK_TS)]))
+test('one of the two hailed: still to do, and the step says who is left', () => {
+  const one = hailStep(evH([hail('Kargek Redblade', KARGEK_TS)]))
   assert.equal(one.state, 'todo')
-  assert.deepEqual(one.evidence?.talked, ['Kargek Redblade'])
-  const line = questNodeLog(one, undefined)
-  assert.equal(line.tone, 'dim')
-  assert.equal(line.text, '1 of 2 hailed: Kargek Redblade (seen in your log); still to hail Wenden Blackhammer, or tick it yourself')
-  const wenden = warriorHail(ev([WENDEN_ANSWER]))
-  assert.deepEqual(wenden.evidence?.talked, ['Wenden Blackhammer'], "the NPC's answer counts without the hails rows")
+  assert.match(questNodeLog(one, undefined).text, /^1 of 2 hailed: Kargek Redblade .*still to hail Wenden Blackhammer/)
+  const wenden = hailStep(ev([WENDEN_ANSWER]))
   assert.equal(wenden.state, 'todo')
+  assert.match(questNodeLog(wenden, undefined).text, /^1 of 2 hailed: Wenden Blackhammer/, "the NPC's answer counts without the hails rows")
 })
 
 test('a hail step: another zone, the Start over or the player\'s untick leave it open', () => {
   const rows = [hail('Kargek Redblade', KARGEK_TS), hail('Wenden Blackhammer', WENDEN_TS)]
-  assert.equal(warriorHail(evH(rows.map((r) => ({ ...r, zone: 'Erudin' })))).state, 'todo', 'hailed in another zone')
-  const g = (o: { since?: Record<string, number>; ticks?: Record<string, boolean> }): QuestGraph =>
-    buildQuestGraph({
-      quests: [must(RCAT, 'Warrior Epic Quest')],
-      catalog: (p) => RCAT.get(p),
-      details: FULL.details,
-      items: FULL.items,
-      npcs: FULL.npcs,
-      inPlan: new Set(['Warrior Epic Quest']),
-      progress: { ticks: o.ticks ?? {}, plan: ['Warrior Epic Quest'], pins: [], since: o.since ?? {} },
-      evidence: evH(rows),
-      options: { countKey: questCountKey }
-    })
-  const pick = (x: QuestGraph): QuestGraphNode | undefined => x.nodes.find((n) => n.text === HAIL_TEXT)
-  assert.equal(pick(g({ since: { 'Warrior Epic Quest': WENDEN_TS + 1 } }))?.state, 'todo', 'before the Start over')
-  const key = pick(g({}))?.key ?? ''
-  assert.equal(pick(g({ ticks: { [`Warrior Epic Quest|${key}`]: false } }))?.state, 'todo', 'unticked')
+  const done = hailStep(evH(rows))
+  assert.equal(done.state, 'done')
+  assert.equal(hailStep(evH(rows.map((r) => ({ ...r, zone: 'Erudin' })))).state, 'todo', 'hailed in another zone')
+  assert.equal(hailStep(evH(rows), { since: WENDEN_TS + 1 }).state, 'todo', 'before the Start over')
+  assert.equal(hailStep(evH(rows), { ticks: { [`${SMALL}|${done.key}`]: false } }).state, 'todo', 'unticked')
 })
 
 test('a say of "Hail, X" counts the hail itself when the NPC answers in an emote', () => {

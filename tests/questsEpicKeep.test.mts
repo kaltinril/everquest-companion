@@ -27,6 +27,7 @@ import {
 import { DEFAULT_EPIC_KEEP_PREFS, epicItemId, readEpicKeepPrefs, withEpicItemKept, withEpicKept } from '../src/shared/quests/questEpicKeepPrefs'
 import { questCountKey } from '../src/shared/quests/questEvidence'
 import { questFilterWarnings } from '../src/shared/quests/questFilterWarnings'
+import { questItemGameSpelling } from '../src/shared/quests/questItemSpelling'
 import { parseQuestItemLog, questItemLogEntry } from '../src/shared/quests/questItemLog'
 import { questItemAliases, questItemWarning, questNeedOf, type QuestItemNeed } from '../src/shared/quests/questLootWarn'
 import { DEFAULT_QUEST_VIEW_PREFS, readQuestViewPrefs, writeQuestViewPrefs } from '../src/shared/quests/questViewPrefs'
@@ -278,11 +279,18 @@ test('in our data: while the Rogue Epic owner override stands, its keep list has
   assert.ok(items.has(questCountKey('Ragebringer')))
 })
 
-test("in our data: the Necromancer epic's Head is the game's Head of Sir Edwin Motte, and the epics keep their finished weapons", () => {
-  const head = real.find((e) => e.page === NECRO)?.items.find((i) => i.item === 'Head')
-  assert.equal(head?.alias, questCountKey('Head of Sir Edwin Motte'))
-  assert.equal(pack.items.Head?.page, 'Head of Sir Edwin Motte')
-  assert.equal(pack.items.badge?.page, "Stald's Badge")
+test("in our data: every epic keeps its finished rewards and every item its steps hand over or combine, by the page's words and the game's own spelling", () => {
   const idx = epicKeepIndex(real, DEFAULT_EPIC_KEEP_PREFS)
-  for (const weapon of ['Ragebringer', 'Scythe of the Shadowed Soul', 'Jagged Blade of War']) assert.ok(idx.has(questCountKey(weapon)), weapon)
+  const lost: string[] = []
+  for (const { page } of real) {
+    const d = pack.details[page]
+    const off = new Set((d?.notNeeded ?? []).map((x) => questCountKey(x)))
+    const rewards = (quests.find((q) => q.page === page)?.rewards ?? []).map((r) => r.name)
+    const takes = (d?.steps ?? []).flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((g) => g.item)).filter((i) => !off.has(questCountKey(i)))
+    for (const item of [...rewards, ...takes]) {
+      const names = [item, questItemGameSpelling(item, pack.items[item]) ?? item]
+      lost.push(...names.filter((n) => idx.get(questCountKey(n))?.pages.includes(page) !== true).map((n) => `${page}: ${n}`))
+    }
+  }
+  assert.deepEqual(lost, [])
 })

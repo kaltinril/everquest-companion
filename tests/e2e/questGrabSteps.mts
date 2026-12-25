@@ -1,16 +1,21 @@
 // "Grab from bank" (owner 2026-12-16: "i think we need a Grab from bank button to see all the items i need to go snag from
-// bank or dragon horde or whatever"), on the Monk Epic Quest page and in the Quest overlay. Steps of
+// bank or dragon horde or whatever"), on a quest page and in the Quest overlay. Steps of
 // tests/e2e/quest-earlier.e2e.mts, over its staged export; what is on the list is tests/questsGrab.test.mts. The Copy
 // button is drawn, never pressed: it would write over the clipboard of whoever runs this.
 
 import type { Page } from 'playwright-core'
 import { overlayWindow } from './appWindow.mjs'
 import { check, settle } from './appHarness.mjs'
+import { questCountKey } from '../../src/shared/quests/questEvidence'
+import { BIG } from './questEarlierPick.mjs'
 import { capture, resize, type App } from './questEarlierShots.mjs'
 
 const BUTTON = '[data-testid="quest-grab"]'
 const ROW = '[data-testid="quest-grab-row"]'
-const SWATCH = 'bank|silk swatch'
+/** Three things of the staged export: two in the bank, one in the Hoard; one of the banked is all its step waits for. */
+const { late: LATE, ready: READY, hoard: HOARD } = BIG.found
+const rowKey = (place: string, item: string): string => `${place}|${questCountKey(item)}`
+const SWATCH = rowKey('bank', LATE.item)
 
 const text = (page: Page, sel: string): Promise<string> => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', sel)
 /** Every row as its place and key, its words, and whether it is ticked. */
@@ -27,9 +32,9 @@ export async function stepGrab(app: App, page: Page): Promise<void> {
   const list = await settle(() => rows(page, ROW), (r) => r.length > 0, { timeoutMs: 10_000 })
   const of = (key: string): string => list.find((r) => r.key === key)?.words ?? ''
   check('N is how many items are on it', list.length === left, list.map((r) => `${r.key}: ${r.words}`).join(' | '))
-  check('one swatch of the 92, with its slot', of(SWATCH).startsWith('1 ×Silk Swatch') && of(SWATCH).includes('Bank 4, slot 44'), of(SWATCH))
-  check("an earlier quest's pelt, and what is in the Hoard", of('bank|shadow wolf pelt') !== '' && of('hoard|jonthans whistling warsong') !== '')
-  check('the book makes its hand-in ready, the swatch does not', of('bank|immortals').endsWith('Ready after this') && !of(SWATCH).includes('Ready'), of('bank|immortals'))
+  check('only as many as the quest takes, with their slot', of(SWATCH).startsWith(`${String(LATE.need)} ×`) && of(SWATCH).includes('Bank 4, slot 44'), of(SWATCH))
+  check('what is in the Hoard is on it', of(rowKey('hoard', HOARD.item)) !== '')
+  check('the item its step waits for says so, one of several does not', of(rowKey('bank', READY.item)).endsWith('Ready after this') && !of(SWATCH).includes('Ready'), of(rowKey('bank', READY.item)))
   check('it says which export it is from, and how to refresh it', (await text(page, '[data-testid="quest-grab-export"]')).includes('/outputfile inventory'), await text(page, '[data-testid="quest-grab-export"]'))
   await page.click(`${ROW}[data-key="${SWATCH}"] input`)
   const ticked = await settle(() => rows(page, ROW), (r) => r.some((x) => x.done === 'true'), { timeoutMs: 5_000 })

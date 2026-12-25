@@ -17,6 +17,8 @@ To access rituals press "L" to open the 'Actions' window, then select the "Ritua
 * While it is possible to cast a ritual even when the original spell is available on a class in a players active loadout, it is not recommended as it will still result in draining 100% of your mana pool.
 
 == Rituals ==
+As of Rulers of Kunark, these are the in-game rituals:
+
 {| class="eoTable2 sortable"
 |+
 !Ritual
@@ -36,7 +38,7 @@ To access rituals press "L" to open the 'Actions' window, then select the "Ritua
 |-
 |[[Bind Affinity]]
 |Binds the soul of your target to their current location. Use of this spell is often limited to towns and cities.
-|CLR (14), DRU (14), ENC (12), MAG (12), NEC (12), SHM (14), WIZ (12)
+|CLR (10), DRU (12), ENC (12), MAG (12), NEC (12), SHM (14), WIZ (12)
 |Self, Group Member
 |-
 |[[Cazic Temple Gate]]

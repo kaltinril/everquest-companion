@@ -179,12 +179,14 @@ class Walker {
       }
       const kn = this.walk(e.t, sub)
       if (!kn || kn === root || this.leads(kn, root.key)) continue
+      // the page's quicker way to an item the planned hand-in already takes: another way to that copy, never a second one
+      const n = item !== undefined && taken.has(item) ? 0 : e.n
       if (!root.kidKeys.includes(kn.key)) {
         root.kidKeys.push(kn.key)
-        root.kidCounts.push(e.n)
+        root.kidCounts.push(n)
         kn.parentKeys.push(root.key)
       }
-      kn.need += e.n
+      kn.need += n
     }
   }
 

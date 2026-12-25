@@ -4,8 +4,8 @@
 // column; and, over many random DAGs, the v4 bubble rules: no two nodes overlap, no two bubbles
 // intersect, no bubble covers a foreign node, every zoned node sits in exactly one bubble, each label in
 // its own band. Grouped mode keeps a zone's run in one bubble where the dependency order allows (owner
-// 2026-12-04, the Tenal Redblade chain of the Warrior Epic Quest): the real-file cases below, and the
-// same laws over every quest page.
+// 2026-12-04, the Tenal Redblade chain of the Warrior Epic Quest): a small quest of that shape below,
+// and the same laws over every quest page.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -20,7 +20,7 @@ import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.js
 import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
 import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
 import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
-import { RZ, input, zimel } from './questsGraphFixtures.mts'
+import { RZ, detailWith, entry, input, step, zimel } from './questsGraphFixtures.mts'
 
 const box = (n: { x: number; y: number; w: number; h: number }): Rect => ({ x1: n.x, y1: n.y, x2: n.x + n.w, y2: n.y + n.h })
 
@@ -268,43 +268,35 @@ const realGraph = (page: string): QuestGraph => {
   assert.ok(quest, page)
   return buildQuestGraph({ quests: [quest], catalog: (p) => catalog.get(p), details: full.details, items: full.items, npcs: full.npcs })
 }
-/** a node and everything under it, as a finished sub-tree that Hide complete takes away */
-const subTree = (g: QuestGraph, key: string): Set<string> => {
-  const out = new Set<string>()
-  const walk = (k: string): void => {
-    if (out.has(k)) return
-    out.add(k)
-    for (const c of g.byKey.get(k)?.kids ?? []) walk(c)
-  }
-  walk(key)
-  return out
-}
-const piecesOf = (l: QuestLayout, zone: string): QuestLayout['bubbles'] => l.bubbles.filter((b) => b.zone === zone)
-
-test('the real Warrior Epic Quest: the Tenal Redblade chain is one East Karana bubble, done steps hidden or not', () => {
+test('four hand-ins in a row in one zone are one level bubble, whichever finished feeders are hidden', () => {
+  // the Warrior Epic Quest's Tenal Redblade chain: each hand-in takes the one before and things from other zones
+  const Q = 'War Quest'
   const EK = 'The Eastern Plains of Karana'
-  const tenal = ['i:totem of the freezing war', 'i:totem of fiery war', 'i:mark of the sword', 'i:tenal`s note to kargek']
-  const g = realGraph('Warrior Epic Quest')
-  for (const k of tenal) assert.equal(g.byKey.get(k)?.zone, EK, k)
-  // Before 2026-12-04, hiding Heart of Frost or Red Dragon Scales (Hide complete) broke the chain in two:
-  // the freezing-war hand-in a row (or six) off the fiery-war one.
-  for (const hidden of [[], ['i:heart of frost'], ['i:red dragon scales'], ['i:green dragon scales', 'i:hand of the maestro']]) {
-    const shown = hidden.length ? questHideGraph(g, new Set(hidden.flatMap((k) => [...subTree(g, k)]))) : g
+  const kill = (item: string, zone: string) => step({ kind: 'kill', text: `Kill a drake for ${item}`, npc: `drake of ${item}`, zone, receives: [item] })
+  const give = (gives: string[], out: string, npc = 'Tenal', zone = EK) => step({ kind: 'give', text: `Give ${gives.join(', ')} to ${npc}`, npc, zone, gives: gives.map((item) => ({ item })), receives: [out] })
+  const steps = [
+    kill('Frost Heart', 'Permafrost'), kill('Red Scales', "Nagafen's Lair"), kill('Green Scales', 'The Emerald Jungle'), kill('Maestro Hand', 'The Plane of Hate'),
+    give(['Frost Heart'], 'Totem One'), give(['Totem One', 'Red Scales'], 'Totem Two'), give(['Totem Two', 'Green Scales', 'Maestro Hand'], 'Mark'), give(['Mark'], 'Tenal Note'),
+    // a talk that gives a token, and the hand-in in the same zone that takes it
+    step({ kind: 'talk', text: 'Hail Kargek for the Token', npc: 'Kargek', zone: 'East Freeport', receives: ['Token'] }),
+    kill('Jewel', 'Lake Rathetear'), give(['Token', 'Jewel'], 'Hilt', 'Wenden', 'East Freeport'), give(['Hilt', 'Tenal Note'], 'War Sword', 'Kargek', 'East Freeport')
+  ]
+  const g = buildQuestGraph({ quests: [entry(Q, { giver: 'Kargek', rewards: [{ name: 'War Sword' }] })], catalog: () => undefined, details: { [Q]: detailWith(steps) }, items: {}, npcs: {} })
+  const chain = ['totem one', 'totem two', 'mark', 'tenal note'].map((k) => `i:${k}`)
+  for (const k of chain) assert.equal(g.byKey.get(k)?.zone, EK, k)
+  // Before 2026-12-04 hiding a finished feeder (Hide complete) broke the chain in two
+  for (const hidden of [[], ['i:frost heart'], ['i:red scales'], ['i:green scales', 'i:maestro hand']]) {
+    assert.ok(hidden.every((k) => g.byKey.has(k)), hidden.join(', '))
+    const shown = hidden.length ? questHideGraph(g, new Set(hidden)) : g
     const l = layoutQuestGraph(shown, { grouped: true, availWidth: 1000 })
-    const ek = piecesOf(l, EK)
-    assert.equal(ek.length, 1, `hidden ${hidden.join(', ') || 'nothing'}: one East Karana bubble`)
-    assert.deepEqual([...ek[0].keys].sort(), [...tenal].sort())
-    assert.equal(new Set(tenal.map((k) => l.byKey.get(k)!.row)).size, 1, 'the chain is level')
+    const ek = l.bubbles.filter((b) => b.zone === EK)
+    assert.equal(ek.length, 1, `hidden ${hidden.join(', ') || 'nothing'}: one bubble`)
+    assert.deepEqual([...ek[0].keys].sort(), [...chain].sort())
+    assert.equal(new Set(chain.map((k) => l.byKey.get(k)!.row)).size, 1, 'the chain is level')
+    const hail = shown.nodes.find((n) => n.npc === 'Kargek' && n.kids.length === 0)
+    assert.ok(hail && l.bubbles.some((b) => b.keys.includes('i:hilt') && b.keys.includes(hail.key)), "the hail sits in its hand-in's bubble")
     checkLayout(l, new Map(shown.nodes.map((n) => [n.key, n.zone])))
   }
-  // The Kargek Redblade hail feeds the Jeweled Dragon Head Hilt hand-in to Wenden, both East Freeport: one
-  // bubble now (before: the hail a row below, two pieces). East Freeport still shows several pieces,
-  // each a separate visit between other zones' steps.
-  const l = layoutQuestGraph(g, { grouped: true, availWidth: 1000 })
-  const hail = g.nodes.find((n) => n.text?.startsWith('Hail Kargek Redblade and Wenden'))
-  assert.ok(hail)
-  const ef = piecesOf(l, 'East Freeport').find((b) => b.keys.includes('i:jeweled dragon head hilt'))
-  assert.ok(ef?.keys.includes(hail.key), 'the hail sits in the hilt hand-in\'s bubble')
 })
 
 test('the real files: every quest page keeps the bubble laws, and most zones draw as one bubble', () => {

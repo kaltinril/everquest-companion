@@ -4913,7 +4913,7 @@ Traps
     orphan, the talks turn unmarked, and `tests/questTalks.test.mts` fails until each new talk has its verdict.
   - NOT read again, 30. Hand (`owner`) overrides, 8 (no AI reading replaces one): Rod of Insidious Glamour, Shaman
     Skull Quests, Monk Shackle Quests, Claw of the Spiritual Elder, and the Druid, Rogue, Shaman and Wizard Epics.
-    Necromancer Epic Quest: held back at its old revision, branch `epics-rewrite-1224` reads it again.
+    Necromancer Epic Quest: taken in at its new revision on 2026-12-25 with the 15 other rewritten epic pages.
     No word of a blank in the reading, 21: Darkforge, Armor of the Priest, Totemic and Crafted Armor Quests, Crude Stein
     Quest, The Orc Impaler, Caduceus of Sacrament, Bandit Spectacles, Qeynos Badge Quests, Zimel's Blades (SoulFire),
     Hukulk's Love, Cougarskin Boots, Cougarskin Sleeves, Regal Band of Bathezid, Collect Drops of Shadow, and the Bard,

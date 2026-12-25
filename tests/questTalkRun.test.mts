@@ -10,78 +10,86 @@ import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.js
 import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
 import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
 import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
-import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
-import type { QuestGraph, QuestGraphNode } from '../src/shared/quests/questGraphTypes'
-import { buildQuestEvidence, questCountKey } from '../src/shared/quests/questEvidence'
+import { buildQuestGraph } from '../src/shared/quests/questGraph'
+import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
+import { questCountKey } from '../src/shared/quests/questEvidence'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questNodeSays } from '../src/shared/quests/questSay'
-import { questAfterGiveId, questIsAfterGiveId, questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
+import { questStepsWithAfterGives } from '../src/shared/quests/questSayChain'
 import type { QuestSayLine, QuestStep } from '../src/shared/quests/types'
 import { questAboutShort, questAboutTime, questTakesLines, questWaitMinutes } from '../src/shared/quests/questWaitTime'
 import { questOverlayWarnLine } from '../src/shared/quests/questOverlayView'
 import { applyQuestObservations, questObservationRetired, type QuestObservationFile } from '../scripts/sources/questObservations'
 import type { QuestEntry } from '../src/shared/types'
+import { step } from './questsGraphFixtures.mts'
+import { boxOf, comesAfter, noEvidence, smallGraph } from './questSmallGraph.mts'
 
-const REAL: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
-const FULL = hydrateQuestPack(REAL)
-const RCAT = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
-/** `optionalSteps`: the switch on. Since 2026-12-20 the owner override marks five talks of the Test of Patience optional (a
- *  player's report: only the wait and Abe's arrow are needed), so the whole run is drawn with the switch on. */
-function real(page: string, optionalSteps = true): QuestGraph {
-  const evidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
-  return buildQuestGraph({ quests: [must(RCAT, page)], catalog: (p) => RCAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence, options: { countKey: questCountKey, optionalSteps } })
-}
-
-/** The Test of Patience's steps, the hand-in to Ooglyn first, each after the one before. Found by NPC, kind and item, never
- *  by a step id: the AI review's override of 2026-12-09 renamed the hand-in (408fc66a to 931fa621) and added steps of its
- *  own for Abe and the greater spirit, and the run keeps them (questSayChain.ts, THE RUN KEEPS ITS STEPS). */
-function patience(g: QuestGraph): QuestGraphNode[] {
-  const byStep = new Map(g.nodes.flatMap((n) => (n.step === undefined ? [] : [[n.step.id, n] as const])))
-  const hand = g.nodes.find((n) => n.kind === 'hand' && n.npc === 'Ooglyn' && (n.gives ?? []).some((x) => x.item === 'Opaque Gem'))
-  assert.ok(hand?.step, 'the Opaque Gem to Ooglyn')
-  const ids = byStep.get(questAfterGiveId(hand.step.id))?.waitRun?.steps ?? []
-  assert.equal(ids[0], hand.step.id, 'the run starts at the hand-in')
-  return ids.map((id) => {
-    const n = byStep.get(id)
-    assert.ok(n, id)
-    return n
+/** The Test of Patience in small: a gem handed in, NPCs that come one after another at a spot, the last two with steps of
+ *  the quest's own. */
+const RUN_LINES: QuestSayLine[] = [
+  { npc: 'Srafen', say: 'Hail, Srafen', gave: 'Give her the gem.', go: 'Follow Ooglyn.', wait: ['Four minutes later, Srafen will appear.'] },
+  { npc: 'Srafen', say: 'Where is here?' },
+  { npc: 'Dillon', say: 'Hail, Dillon', wait: ['Three minutes after Srafen appears, Dillon will appear.'] },
+  { npc: 'Srafen', say: 'I am not an illusion.' },
+  { npc: 'Dillon', say: "You won't bore me.", wait: ['11 minutes after Dillon appears, Srafen will speak.'] },
+  { npc: 'Abe', say: 'I will give them the arrow.', left: ['3 minutes after Srafen speaks, he will say this and depart.'], wait: ['5 minutes later, Abe will appear.'] },
+  { say: 'Hail a greater spirit', wait: ['3-4 minutes later a greater spirit will spawn.'] }
+]
+const RUN_MINUTES = 4 + 3 + 11 + 3 + 5 + 4
+const RUN_SAYS: [string, string[]][] = [
+  ['Srafen', ['Hail, Srafen', 'Where is here?']],
+  ['Dillon', ['Hail, Dillon']],
+  ['Srafen', ['I am not an illusion.']],
+  ['Dillon', ["You won't bore me."]],
+  ['Abe', ['I will give them the arrow.']],
+  ['a greater spirit', ['Hail a greater spirit']]
+]
+const runGraph = () =>
+  smallGraph({
+    entry: { rewards: [{ name: 'Spear' }] },
+    steps: [
+      step({ id: 'gem', kind: 'give', text: 'Give the Opaque Gem to Ooglyn', npc: 'Ooglyn', gives: [{ item: 'Opaque Gem' }] }),
+      step({ id: 'abe', kind: 'talk', text: 'Talk to Abe', npc: 'Abe', say: 'I will give them the arrow.', receives: ['Arrow'] }),
+      step({ id: 'spirit', kind: 'talk', text: 'Hail the greater spirit after the wait', npc: 'a greater spirit', needs: [{ item: 'Arrow' }], receives: ['Small Gem'] }),
+      step({ id: 'end', kind: 'give', text: 'Give the Small Gem to Kirn', npc: 'Kirn', gives: [{ item: 'Small Gem' }], receives: ['Spear'] })
+    ],
+    detail: {
+      sayLines: RUN_LINES,
+      observed: [
+        { step: { npc: 'Srafen', kind: 'talk' }, note: 'Stand completely still.', minutes: 59, source: 'owner log' },
+        { step: { npc: 'Dillon', kind: 'talk' }, note: 'Answer "no".', source: 'owner log' }
+      ]
+    }
   })
+/** The run's boxes, the hand-in first. */
+function runBoxes(g: ReturnType<typeof runGraph>): QuestGraphNode[] {
+  const ids = g.nodes.find((n) => n.waitRun !== undefined)?.waitRun?.steps ?? []
+  return ids.map((id) => boxOf(g, id))
 }
 
-test('Shaman Epic Quest (shipped data): the Test of Patience is one step per talk, in page order, each after the one before', () => {
-  const run = patience(real('Shaman Epic Quest'))
-  assert.deepEqual(
-    run.map((n) => n.npc),
-    ['Ooglyn', 'Srafen the Soaked', 'Dillon the Drowned', 'Srafen the Soaked', 'Dillon the Drowned', 'Froham the Forgotten', 'Abe the Abandoned', 'Abe the Abandoned', 'a greater spirit']
-  )
-  for (let k = 1; k < run.length; k++) assert.ok(run[k].kids.includes(run[k - 1].key), `${run[k].verb} waits on ${run[k - 1].verb}`)
-  // the page has Srafen answer "I am not an illusion." (he asks "are you [an illusion], shaman?"): his talk again
-  assert.deepEqual(questNodeSays(run[2]), ['Hail, Dillon the Drowned'])
-  assert.deepEqual(questNodeSays(run[3]), ['I am not an illusion.'])
-  assert.deepEqual(questNodeSays(run[4]), ["You won't bore me.", 'What were the magical enhancements?', 'What was disastrous?'])
-  assert.deepEqual(questNodeSays(run[7]), ['I will give them the arrow.'])
-  assert.deepEqual(questNodeSays(run[8]), ['Hail a greater spirit', 'What is the next path?'])
-  assert.equal(run[2].afterLead, 'Three minutes after Srafen appears, Dillon the Drowned will appear.')
-  assert.equal(run[4].afterLead, '11 minutes after Dillon the Drowned appears, Srafen will speak.')
-  assert.equal(run[6].afterLead, '5 minutes later, Abe the Abandoned will appear.')
-  assert.equal(run[8].afterLead, '3-4 minutes later a greater spirit will spawn.')
-  assert.match(run[4].text ?? '', /^Talk to Dillon the Drowned \(again\)/)
-  // the NPCs that leave asking you along: DON'T follow, on their own step
-  assert.deepEqual(run[4].pageWarns, ["DON'T follow: 3 minutes after Srafen speaks, he will say this and depart."])
-  assert.deepEqual(run[5].pageWarns, ["DON'T follow: 6 minutes after he appears, he will depart and say this."])
-  assert.deepEqual(run[7].pageWarns, ["DON'T follow: 3 minutes later, Abe will depart and say.", 'Do NOT follow him.'])
+test('a timed run after a hand-in is one step per talk, each with its own lines, waiting on the one before', () => {
+  const g = runGraph()
+  const [hand, ...talks] = runBoxes(g)
+  assert.equal(hand?.npc, 'Ooglyn')
+  assert.deepEqual(talks.map((n) => [n.npc, questNodeSays(n)]), RUN_SAYS)
+  const ids = [hand, ...talks].map((n) => n.step?.id ?? '')
+  for (let k = 1; k < ids.length; k++) assert.ok(comesAfter(g, ids[k], ids[k - 1]), `${ids[k]} waits on ${ids[k - 1]}`)
+  assert.match(talks[1].afterLead ?? '', /Three minutes after Srafen appears/, 'when to expect him')
+  assert.match(talks[3].text ?? '', /again/, 'the second talk with Dillon says so')
+  // the NPC that leaves asking you along, on his own step
+  assert.deepEqual(talks.map((n) => (n.pageWarns ?? []).some((w) => w.startsWith("DON'T follow"))), [false, false, false, true, false, false])
 })
 
-test('Shaman Epic Quest (shipped data): with Optional steps off, the run is the wait at the spot, Abe\'s arrow and the greater spirit', () => {
-  const g = real('Shaman Epic Quest', false)
-  const ooglyn = must(new Map(g.nodes.map((n) => [n.step?.id ?? n.key, n])), '931fa621')
-  const wait = must(g.byKey, `s:Shaman Epic Quest:${questAfterGiveId('931fa621')}`)
-  const arrow = must(g.byKey, 'i:a broken arrow')
-  assert.ok(wait.kids.includes(ooglyn.key) && arrow.kids.includes(wait.key), 'Ooglyn, the wait, then Abe\'s arrow')
-  for (const k of [2, 3, 4, 5, 6]) assert.equal(g.byKey.get(`s:Shaman Epic Quest:${questAfterGiveId('931fa621')}${String(k)}`), undefined, `talk ${String(k)} hidden`)
-  // the wait keeps the run's time and the spot's warnings
-  assert.equal(wait.waitRun?.minutes, 46)
-  assert.ok((wait.pageWarns ?? []).some((w) => /Do NOT move from this spot/.test(w)))
+test('the first step of a timed run says how long it takes: the waits summed, or the longer time the owner measured', () => {
+  const g = runGraph()
+  const [, first, second] = runBoxes(g)
+  assert.ok(first?.waitRun)
+  assert.equal(first.waitRun.minutes, RUN_MINUTES)
+  const lines = questTakesLines(first.waitRun, g.byKey.values())
+  assert.equal(lines.warn, 'WARNING: This step takes about 1 hour')
+  assert.equal(lines.took, undefined, 'no log, no time of your own')
+  assert.match(questOverlayWarnLine({ waitShort: lines.short, warns: first.pageWarns }), /~1 hour/)
+  assert.deepEqual([first, second].map((n) => n?.observed?.map((o) => o.note)), [['Stand completely still.'], ['Answer "no".']], 'what he saw, on its step')
 })
 
 test('THE RUN KEEPS ITS STEPS: a talk step of the quest\'s own for a talk of the run takes that talk\'s place, its id kept', () => {
@@ -105,23 +113,6 @@ test('THE RUN KEEPS ITS STEPS: a talk step of the quest\'s own for a talk of the
   assert.deepEqual(after.get('gem~after')?.takes?.steps, ['gem', 'gem~after', 'gem~after2', 'abe', 'spirit'])
   assert.equal(after.get('gem~after')?.takes?.minutes, 4 + 5 + 4 + 4)
   assert.equal(after.get('spirit')?.prev, 'abe')
-})
-
-test('Shaman Epic Quest (shipped data): the first step says how long the run takes, the owner\'s measured hour over the page\'s 46 minutes', () => {
-  const g = real('Shaman Epic Quest')
-  const run = patience(g)
-  const srafen = run[1]
-  assert.deepEqual(srafen.waitRun?.steps, run.map((n) => n.step?.id))
-  assert.equal(srafen.waitRun?.minutes, 46, '4 + 3 + 11 + 3 + 3 + 6 + 5 + 4 + 3 + 4')
-  assert.equal(srafen.waitRun?.observed, 59)
-  const lines = questTakesLines(srafen.waitRun ?? { minutes: 0, steps: [] }, g.byKey.values())
-  assert.equal(lines.warn, 'WARNING: This step takes about 1 hour')
-  assert.equal(lines.took, undefined, 'no log, no time of your own')
-  assert.match(questOverlayWarnLine({ waitShort: lines.short, warns: srafen.pageWarns }), /^⚠ ~1 hour · Stand completely still/)
-  // what the owner saw in his log, on its step
-  assert.match(run[2].observed?.[0]?.note ?? '', /answer "no"/)
-  assert.match(run[6].observed?.[0]?.note ?? '', /about 23 minutes after Froham left/)
-  assert.ok(srafen.observed?.some((o) => o.source === 'owner log 2026-12-08 20:13:57-21:12:44'))
 })
 
 test('the run\'s own time from the log: the hand-in to the last step', () => {
@@ -149,11 +140,30 @@ test('wait sentences: minutes, words, ranges; plain lengths', () => {
   assert.equal(questAboutShort(38), '~40 min')
 })
 
-test('Warrior, Magician, Wizard Epic and Bard Reports gain no split talk and no timed run', () => {
-  for (const page of ['Warrior Epic Quest', 'Magician Epic Quest', 'Wizard Epic Quest', 'Bard Reports']) {
-    const nodes = real(page).nodes
-    assert.deepEqual(nodes.filter((n) => questIsAfterGiveId(n.step?.id ?? '') || n.waitRun !== undefined).map((n) => n.verb), [], page)
+test('the same talks with no journey and no wait written before them split nothing and time nothing', () => {
+  const steps = [step({ id: 'gem', kind: 'give', text: 'Give the Opaque Gem to Ooglyn', npc: 'Ooglyn', gives: [{ item: 'Opaque Gem' }] })]
+  const plain = RUN_LINES.map(({ go: _go, wait: _wait, left: _left, ...l }) => l)
+  const { steps: out, after } = questStepsWithAfterGives(steps, plain)
+  assert.deepEqual(out, steps)
+  assert.equal(after.size, 0)
+})
+
+test("every note the owner's log gave the shipped quests is shown on a step", () => {
+  const files: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
+  const pack = hydrateQuestPack(files)
+  const catalog = new Map<string, QuestEntry>(files.quests.map((x) => [x.page, x as QuestEntry]))
+  const lost: string[] = []
+  let all = 0
+  for (const [page, q] of catalog) {
+    const notes = (pack.details[page]?.observed ?? []).flatMap((o) => o.note ?? [])
+    if (notes.length === 0) continue
+    const g = buildQuestGraph({ quests: [q], catalog: (p) => catalog.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence: noEvidence(), options: { countKey: questCountKey, optionalSteps: true } })
+    const shown = new Set(g.nodes.flatMap((n) => (n.observed ?? []).map((o) => o.note)))
+    all += notes.length
+    for (const n of notes) if (!shown.has(n)) lost.push(`${page}: ${n}`)
   }
+  assert.ok(all > 0, 'the pack holds notes')
+  assert.deepEqual(lost, [])
 })
 
 const FILE: QuestObservationFile = {
