@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the two optional combines in the Red Scabbard, Jagged Blade of War to Blade of Strategy and Blade of Tactics, and back. The page's Reward list still names both one-handed blades, and Kargek still says \"place your rewards into the scabbard and see what havoc you can unleash on the world\", but since 2026-12-24 its Checklist and Walkthrough no longer spell the two combines out: what goes in and what comes out is as the page's earlier Checklist stated it. The ids are those of the old override's same steps, so players' ticks stay.",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The combine that makes the blade names the container it is made in. The AI reading with these put back: the two optional combines in the Red Scabbard, Jagged Blade of War to Blade of Strategy and Blade of Tactics, and back. The page's Reward list still names both one-handed blades, and Kargek still says \"place your rewards into the scabbard and see what havoc you can unleash on the world\", but since 2026-12-24 its Checklist and Walkthrough no longer spell the two combines out: what goes in and what comes out is as the page's earlier Checklist stated it. The ids are those of the old override's same steps, so players' ticks stay.",
   "override": {
     "steps": [
       {
@@ -419,6 +419,7 @@
         "text": "Give Tenal`s note to Kargek and the Spiroc Wingblade to Kargek Redblade and receive the Red Scabbard"
       },
       {
+        "container": "Red Scabbard",
         "id": "02f10610",
         "kind": "craft",
         "needs": [

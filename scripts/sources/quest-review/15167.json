@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. A talk with several lines to say lists them all, in the page's order. As before, and the four creatures that take the gems have to be charmed or friendly before the hand-in. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: Jeb's Seal as the hand-in to each of the four masters, who gives it back with a sack; each combine gives back the filled Enchanters Sack that the master then takes (the new page names no Sack for Modani, Mizzle, Nadia or Polzin); buying Veeshan's Key from the Key Master, for the table with Charm and Sacrifice. Steps that mean the same as before keep their old ids.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. Each combine names the container it is made in. A talk with several lines to say lists them all, in the page's order. As before, and the four creatures that take the gems have to be charmed or friendly before the hand-in. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: Jeb's Seal as the hand-in to each of the four masters, who gives it back with a sack; each combine gives back the filled Enchanters Sack that the master then takes (the new page names no Sack for Modani, Mizzle, Nadia or Polzin); buying Veeshan's Key from the Key Master, for the table with Charm and Sacrifice. Steps that mean the same as before keep their old ids.",
   "override": {
     "giverLoc": {
       "x": -70,
@@ -297,6 +297,7 @@
         "zone": "Oggok"
       },
       {
+        "container": "Enchanters Sack",
         "id": "c8115887",
         "kind": "craft",
         "needs": [
@@ -390,6 +391,7 @@
         "zone": "Plane of Sky"
       },
       {
+        "container": "Enchanters Sack",
         "id": "e0dc1a36",
         "kind": "craft",
         "needs": [
@@ -544,6 +546,7 @@
         "zone": "The Overthere"
       },
       {
+        "container": "Enchanters Sack",
         "id": "44c7733f",
         "kind": "craft",
         "needs": [
@@ -607,6 +610,7 @@
         "zone": "The Hole"
       },
       {
+        "container": "Enchanters Sack",
         "id": "f0565e0d",
         "kind": "craft",
         "needs": [
@@ -663,6 +667,7 @@
         "text": "Ask Polzin Mrid for one more sack"
       },
       {
+        "container": "Enchanters Sack",
         "id": "1e891ad2",
         "kind": "craft",
         "needs": [

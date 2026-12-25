@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The AI reading. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. Before, the AI reading: Red Wurm Gut: the page says Nezekezena or Phurzikon, and that you need only one; the step names Nezekezena, Phurzikon is not named in the step. Stage 2: Baenar's invoice comes only after a letter of introduction from Belious Naliedin (50 platinum) in the dialogue, but the checklist does not name that letter; the Belious steps are marked optional here because the page heads them 'Optional'. Vedico Windwhisper: the page writes Vedico Windwhisper and says the game spells it Vedico Windwisper; the steps use the page's spelling. Stage 5: the page gives Red Dragon Scales and White Dragon Scales from one chest and also from optional kills; the chest step names no NPC.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The other dragons for the scales stand before the hand-in that takes the scales, and the chest is one step for each kind of scales, so each has its own other ways. A talk with several lines to say lists them all, in the page's order. The AI reading. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. Before, the AI reading: Red Wurm Gut: the page says Nezekezena or Phurzikon, and that you need only one; the step names Nezekezena, Phurzikon is not named in the step. Stage 2: Baenar's invoice comes only after a letter of introduction from Belious Naliedin (50 platinum) in the dialogue, but the checklist does not name that letter; the Belious steps are marked optional here because the page heads them 'Optional'. Vedico Windwhisper: the page writes Vedico Windwhisper and says the game spells it Vedico Windwisper; the steps use the page's spelling. Stage 5: the page gives Red Dragon Scales and White Dragon Scales from one chest and also from optional kills; the chest step names no NPC.",
   "override": {
     "giverLoc": {
       "x": 9657,
@@ -226,16 +226,27 @@
         "order": 10,
         "part": "Items You Can Get Any Time",
         "receives": [
-          "Red Dragon Scales",
+          "Red Dragon Scales"
+        ],
+        "text": "Loot the Red Dragon Scales from the chest",
+        "zone": "Skyfire Mountains"
+      },
+      {
+        "id": "0c097449",
+        "kind": "loot",
+        "note": "appears after all three dragons are dead",
+        "order": 11,
+        "part": "Items You Can Get Any Time",
+        "receives": [
           "White Dragon Scales"
         ],
-        "text": "Loot the chest",
+        "text": "Loot the White Dragon Scales from the chest",
         "zone": "Skyfire Mountains"
       },
       {
         "id": "848c2f94",
         "kind": "buy",
-        "order": 11,
+        "order": 12,
         "part": "Items You Can Get Any Time",
         "receives": [
           "Metal Bits"
@@ -247,7 +258,7 @@
         "kind": "kill",
         "note": "Start his raid at the Voidling in Old Sebilis.",
         "npc": "Trakanon",
-        "order": 12,
+        "order": 13,
         "part": "Items You Can Get Any Time",
         "receives": [
           "Undead Dragongut Strings"
@@ -261,7 +272,7 @@
         "kind": "talk",
         "note": "in a guard tower",
         "npc": "Konia Swiftfoot",
-        "order": 13,
+        "order": 14,
         "part": "Stage 1: Page 24, Top Half",
         "receives": [
           "Torch of Misty"
@@ -280,7 +291,7 @@
         "kind": "give",
         "note": "on the safe side of the wall",
         "npc": "Fajio Knejo",
-        "order": 14,
+        "order": 15,
         "part": "Stage 1: Page 24, Top Half",
         "receives": [
           "Torch of Ro"
@@ -298,7 +309,7 @@
         "kind": "give",
         "note": "by the Innothule Swamp zone line, near -3045, 1211",
         "npc": "Andad Filla",
-        "order": 15,
+        "order": 16,
         "part": "Stage 1: Page 24, Top Half",
         "receives": [
           "Torch of Rathe"
@@ -316,7 +327,7 @@
         "kind": "give",
         "note": "by the entrance to the Arena",
         "npc": "Misty Tekcihta",
-        "order": 16,
+        "order": 17,
         "part": "Stage 1: Page 24, Top Half",
         "receives": [
           "Proof of Speed"
@@ -333,7 +344,7 @@
         "id": "0cb6625c",
         "kind": "give",
         "npc": "Konia Swiftfoot",
-        "order": 17,
+        "order": 18,
         "part": "Stage 1: Page 24, Top Half",
         "receives": [
           "Maestro's Symphony Page 24 Top"
@@ -347,7 +358,7 @@
         "note": "Hand him 50pp and he gives you the letter",
         "npc": "Belious Naliedin",
         "optional": true,
-        "order": 18,
+        "order": 19,
         "part": "Stage 2: Page 24, Bottom Half",
         "receives": [
           "A Letter of Introduction"
@@ -365,7 +376,7 @@
         "kind": "give",
         "npc": "Baenar Swiftsong",
         "optional": true,
-        "order": 19,
+        "order": 20,
         "part": "Stage 2: Page 24, Bottom Half",
         "text": "Hand the Letter of Introduction to Baenar Swiftsong",
         "zone": "Southern Karana"
@@ -374,7 +385,7 @@
         "id": "d31787de",
         "kind": "talk",
         "npc": "Baenar Swiftsong",
-        "order": 20,
+        "order": 21,
         "part": "Stage 2: Page 24, Bottom Half",
         "receives": [
           "Solusek Mining Company Invoice"
@@ -392,7 +403,7 @@
         "id": "f0b69486",
         "kind": "give",
         "npc": "Marfen Binkdirple",
-        "order": 21,
+        "order": 22,
         "part": "Stage 2: Page 24, Bottom Half",
         "receives": [
           "Mechanical Doll"
@@ -410,7 +421,7 @@
         "kind": "give",
         "note": "After someone gives her the doll, she takes 30 minutes to come back.",
         "npc": "Serra",
-        "order": 22,
+        "order": 23,
         "part": "Stage 2: Page 24, Bottom Half",
         "receives": [
           "Note for Baenar"
@@ -427,7 +438,7 @@
         "id": "5d818776",
         "kind": "give",
         "npc": "Baenar Swiftsong",
-        "order": 23,
+        "order": 24,
         "part": "Stage 2: Page 24, Bottom Half",
         "receives": [
           "Note to Maligar"
@@ -443,7 +454,7 @@
         "id": "285d4e24",
         "kind": "give",
         "npc": "Maligar",
-        "order": 24,
+        "order": 25,
         "part": "Stage 2: Page 24, Bottom Half",
         "text": "Give the Note to Maligar to Maligar in Western Plains of Karana to spawn Maligar's Enraged Doppleganger",
         "warn": "Maligar in Stage 2 attacks many players on sight",
@@ -454,7 +465,7 @@
         "kind": "kill",
         "note": "appears when he takes the note",
         "npc": "Maligar's Enraged Doppleganger",
-        "order": 25,
+        "order": 26,
         "part": "Stage 2: Page 24, Bottom Half",
         "receives": [
           "Maligar's Head"
@@ -472,7 +483,7 @@
         "id": "1f016c52",
         "kind": "give",
         "npc": "Baenar Swiftsong",
-        "order": 26,
+        "order": 27,
         "part": "Stage 2: Page 24, Bottom Half",
         "receives": [
           "Mahlin's Mystical Bongos"
@@ -488,7 +499,7 @@
         "id": "f3506e1b",
         "kind": "give",
         "npc": "Konia Swiftfoot",
-        "order": 27,
+        "order": 28,
         "part": "Stage 2: Page 24, Bottom Half",
         "receives": [
           "Maestro's Symphony Page 24 Bottom"
@@ -510,7 +521,7 @@
         "id": "56a6c3a5",
         "kind": "give",
         "npc": "Kelkim Menkia",
-        "order": 28,
+        "order": 29,
         "part": "Stage 3: Page 25",
         "receives": [
           "Maestro's Symphony Page 25"
@@ -528,7 +539,7 @@
         "kind": "give",
         "note": "in the port building",
         "npc": "Vedico Windwhisper",
-        "order": 29,
+        "order": 30,
         "part": "Stage 4: Mystical Lute Head",
         "receives": [
           "Note to Forpar Fizfla"
@@ -546,7 +557,7 @@
         "kind": "give",
         "note": "in a windmill",
         "npc": "Forpar Fizfla",
-        "order": 30,
+        "order": 31,
         "part": "Stage 4: Mystical Lute Head",
         "receives": [
           "Forpar's Note to Himself"
@@ -572,34 +583,12 @@
         "id": "8f7f873e",
         "kind": "give",
         "npc": "Forpar Fizfla",
-        "order": 31,
+        "order": 32,
         "part": "Stage 4: Mystical Lute Head",
         "receives": [
           "Mystical Lute Head"
         ],
         "text": "Give Forpar's Note to Himself, the Kedge Backbone, Amygdalan Tendril and Petrified Werewolf Skull to Forpar and receive the Mystical Lute Head"
-      },
-      {
-        "gives": [
-          {
-            "item": "Red Dragon Scales"
-          },
-          {
-            "item": "White Dragon Scales"
-          },
-          {
-            "item": "Metal Bits"
-          }
-        ],
-        "id": "299d838f",
-        "kind": "give",
-        "npc": "Forpar Fizfla",
-        "order": 32,
-        "part": "Stage 5: Mystical Lute Body",
-        "receives": [
-          "Mystical Lute Body"
-        ],
-        "text": "Give the Red Dragon Scales, White Dragon Scales and 1 Metal Bits to Forpar and receive the Mystical Lute Body"
       },
       {
         "id": "e5fcf097",
@@ -656,6 +645,28 @@
       {
         "gives": [
           {
+            "item": "Red Dragon Scales"
+          },
+          {
+            "item": "White Dragon Scales"
+          },
+          {
+            "item": "Metal Bits"
+          }
+        ],
+        "id": "299d838f",
+        "kind": "give",
+        "npc": "Forpar Fizfla",
+        "order": 37,
+        "part": "Stage 5: Mystical Lute Body",
+        "receives": [
+          "Mystical Lute Body"
+        ],
+        "text": "Give the Red Dragon Scales, White Dragon Scales and 1 Metal Bits to Forpar and receive the Mystical Lute Body"
+      },
+      {
+        "gives": [
+          {
             "item": "Mystical Lute Head"
           },
           {
@@ -668,7 +679,7 @@
         "id": "56ee835a",
         "kind": "give",
         "npc": "Forpar Fizfla",
-        "order": 37,
+        "order": 38,
         "part": "Stage 6: Mystical Lute",
         "receives": [
           "Mystical Lute"
@@ -693,7 +704,7 @@
         "id": "5bdb75cf",
         "kind": "give",
         "npc": "Baldric Slezaf",
-        "order": 38,
+        "order": 39,
         "part": "Stage 7: Singing Short Sword",
         "receives": [
           "Singing Short Sword"

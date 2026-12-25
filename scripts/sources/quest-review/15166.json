@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and: which seeker works; the robe is lost if the keepers kill the priest; what Natasha refuses until Omat has his items; wait for the Avatar to stop. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the walkthrough's warning on Overking Bathezid (do not pull the Queen, be ready for him to gate and summon players, Gravity Flux tosses people into the creatures upstairs). The Shmendrik and Zordak kills carry their own act only: the next step is the second kill of the page's line. The ids are those of the old override's same steps, so players' ticks stay.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. Each combine names the container it is made in. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and: which seeker works; the robe is lost if the keepers kill the priest; what Natasha refuses until Omat has his items; wait for the Avatar to stop. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the walkthrough's warning on Overking Bathezid (do not pull the Queen, be ready for him to gate and summon players, Gravity Flux tosses people into the creatures upstairs). The Shmendrik and Zordak kills carry their own act only: the next step is the second kill of the page's line. The ids are those of the old override's same steps, so players' ticks stay.",
   "override": {
     "giverLoc": {
       "x": 0,
@@ -283,6 +283,7 @@
         "zone": "Nagafen's Lair"
       },
       {
+        "container": "Zordak's Box of Bindings",
         "id": "31572c7e",
         "kind": "craft",
         "needs": [

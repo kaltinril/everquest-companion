@@ -282,6 +282,8 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
   sane Kaiaren at the lake hut, 305, 2470). The card names them by the page's word before the name ("To: mad Kaiaren",
   `questNpcQualifier.ts`). That override (`15741.json`) was written by an agent at the owner's request and is stored
   `by: "owner"` only because the format has no other hand-written value; its `note` says so.
+- An owner step may state a combine's `container` (2026-12-25): a step that names its `id` pairs with no rule step to take
+  the container from, and without it the Bring list shows no container (Warrior Epic Quest's Red Scabbard).
 - `by: "log"` with `evidence` (log lines) for an override the owner's log proves. The log export
   (F4.9) will write `scripts/sources/cache/quest-review/witness/<pageid>.json`; `compare` puts it
   in the judge file, a judge reading resting on it is stored `by: "log"`. Evidence may hold only NPC

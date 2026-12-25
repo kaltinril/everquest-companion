@@ -215,8 +215,10 @@ const step = obj(STEP_SPEC)
 /** An owner step may name the stored step it stands for (`id`): it keeps that id and its own text (questReviewStore.ts
  *  `toOverrideSteps`), so a hand-written override never re-pairs a tick key to another step's text. A reader writes none.
  *  It may state the step's own `loc` (`QuestStep.loc`, the page's numbers only: questReviewValidate.ts `locFault`), for two
- *  NPCs of one name the NPC record cannot tell apart (Monk Epic's mad Kaiaren in the ruins, sane Kaiaren at the lake hut). */
-const ownerStep = obj({ ...STEP_SPEC, id: [str, 'opt'], loc: [loc, 'opt'] })
+ *  NPCs of one name the NPC record cannot tell apart (Monk Epic's mad Kaiaren in the ruins, sane Kaiaren at the lake hut).
+ *  It may state a combine's `container`: a step that keeps its id pairs with no rule step to take it from (Warrior Epic's
+ *  Red Scabbard, 2026-12-25). */
+const ownerStep = obj({ ...STEP_SPEC, id: [str, 'opt'], loc: [loc, 'opt'], container: [str, 'opt'] })
 const fieldsOf = (stepCheck: Check): Check =>
   obj({
     steps: [arr(stepCheck), 'opt'],
