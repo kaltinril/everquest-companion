@@ -3,42 +3,21 @@
   "models": [
     "haiku"
   ],
-  "note": "The reward list names no items, only 'very rare, vendors for 9g' three times. Chef Dooga's location is written 'location +200, -240' with no /loc label, so the /loc order is assumed.",
+  "note": "The page says this sub-quest takes place during the HEHE Meat Quest but can be done without it; that quest is not a prerequisite here. The Gobbler's reward line says 'possibly one of the following': the chance of each item is not stated beyond 'very rare' on one of them.",
   "override": {
-    "giverLoc": {
-      "x": -240,
-      "y": 200
-    },
     "steps": [
-      {
-        "id": "80c71ad2",
-        "kind": "travel",
-        "npc": "Chef Dooga",
-        "order": 0,
-        "part": "Walkthrough",
-        "text": "Find Chef Dooga in the Oggok tavern Meet and Drink Tew Bie",
-        "zone": "Oggok"
-      },
       {
         "id": "d6ab4d6f",
         "kind": "talk",
+        "note": "In the Oggok tavern 'Meet and Drink Tew Bie', at +200, -240",
         "npc": "Chef Dooga",
-        "order": 1,
+        "order": 0,
         "receives": [
           "Preserved Leg"
         ],
         "say": "I will deliver froglok legs",
         "text": "Say \"I will deliver froglok legs\" to Chef Dooga",
         "zone": "Oggok"
-      },
-      {
-        "id": "c6cc7d8f",
-        "kind": "travel",
-        "npc": "The Gobbler",
-        "order": 2,
-        "part": "Walkthrough",
-        "text": "Head to Neriak Foreign Quarter and find The Gobbler on the west side of the southern section",
-        "zone": "Neriak Foreign Quarter"
       },
       {
         "factions": [
@@ -53,22 +32,18 @@
             "item": "Preserved Leg"
           }
         ],
-        "id": "fff6a5e6",
+        "id": "134ba3d7",
         "kind": "give",
         "npc": "The Gobbler",
-        "order": 3,
+        "order": 1,
         "part": "Walkthrough",
-        "text": "Turn in Preserved Leg to The Gobbler",
-        "zone": "Neriak Foreign Quarter"
-      },
-      {
-        "id": "31d9a5e7",
-        "kind": "get",
-        "npc": "The Gobbler",
-        "order": 4,
-        "part": "Walkthrough",
-        "text": "Receive 1-5 gold from The Gobbler and possibly one reward",
-        "zone": "Neriak Foreign Quarter"
+        "receives": [
+          "Ogre Butcher Gloves",
+          "Ogre Meat Cleaver",
+          "Star Rose Quartz"
+        ],
+        "text": "Give Preserved Leg to The Gobbler",
+        "zone": "Neriak"
       }
     ]
   },
@@ -77,10 +52,6 @@
   "pageid": 15342,
   "reading": {
     "factionGates": [],
-    "giverLoc": {
-      "x": -240,
-      "y": 200
-    },
     "handIns": [
       {
         "item": "Preserved Leg"
@@ -90,34 +61,21 @@
     "pageRev": 178936,
     "prereqQuests": [],
     "problems": [
-      "The reward list names no items, only 'very rare, vendors for 9g' three times.",
-      "Chef Dooga's location is written 'location +200, -240' with no /loc label, so the /loc order is assumed."
+      "The page says this sub-quest takes place during the HEHE Meat Quest but can be done without it; that quest is not a prerequisite here.",
+      "The Gobbler's reward line says 'possibly one of the following': the chance of each item is not stated beyond 'very rare' on one of them."
     ],
     "steps": [
       {
-        "kind": "travel",
-        "npc": "Chef Dooga",
-        "part": "Walkthrough",
-        "text": "Find Chef Dooga in the Oggok tavern Meet and Drink Tew Bie",
-        "zone": "Oggok"
-      },
-      {
         "kind": "talk",
+        "note": "In the Oggok tavern 'Meet and Drink Tew Bie', at +200, -240",
         "npc": "Chef Dooga",
         "part": "Walkthrough",
         "receives": [
           "Preserved Leg"
         ],
         "say": "I will deliver froglok legs",
-        "text": "Say 'I will deliver froglok legs' to Chef Dooga",
+        "text": "Say I will deliver froglok legs to Chef Dooga",
         "zone": "Oggok"
-      },
-      {
-        "kind": "travel",
-        "npc": "The Gobbler",
-        "part": "Walkthrough",
-        "text": "Head to Neriak Foreign Quarter and find The Gobbler on the west side of the southern section",
-        "zone": "Neriak Foreign Quarter"
       },
       {
         "factions": [
@@ -135,21 +93,18 @@
         "kind": "give",
         "npc": "The Gobbler",
         "part": "Walkthrough",
-        "text": "Turn in Preserved Leg to The Gobbler",
-        "zone": "Neriak Foreign Quarter"
-      },
-      {
-        "kind": "get",
-        "npc": "The Gobbler",
-        "part": "Walkthrough",
-        "text": "Receive 1-5 gold from The Gobbler and possibly one reward",
-        "zone": "Neriak Foreign Quarter"
+        "receives": [
+          "Ogre Butcher Gloves",
+          "Ogre Meat Cleaver",
+          "Star Rose Quartz"
+        ],
+        "text": "Give Preserved Leg to The Gobbler",
+        "zone": "Neriak"
       }
-    ],
-    "wikiFix": "Name the reward items in the reward list and label the Chef Dooga location as /loc."
+    ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-12",
+  "reason": "missing",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "48bdeef47b22",
   "validation": {
     "ok": true,
@@ -157,5 +112,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the reward items in the reward list and label the Chef Dooga location as /loc."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

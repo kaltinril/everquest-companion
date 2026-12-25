@@ -4,9 +4,8 @@
     "haiku",
     "sonnet"
   ],
-  "note": "Page says Blackburrow Stout (parser had Black Burrow Stout). The page contradicts itself on standing: the Walkthrough note says Warmly required (no faction named), the No Faction Hit Option says at least indifferent with Barn. Standing left out of the gate.",
+  "note": "The faction hits belong to killing Mutt Rootlit, not the delivery. 'Warmly required' names no faction and is left as parsed; Barn needs Indifferent.",
   "override": {
-    "factionGates": [],
     "handIns": [
       {
         "item": "Blackburrow Stout"
@@ -14,15 +13,24 @@
     ],
     "steps": [
       {
-        "id": "4d5341ce",
+        "id": "6f898bc9",
         "kind": "talk",
+        "note": "at the Shrine of Bertoxxulus",
         "npc": "Commander Kane",
         "order": 0,
-        "say": "The disease is spreading.",
-        "text": "Talk to Commander Kane at the Shrine of Bertoxxulus",
+        "part": "No Faction Hit Option",
+        "receives": [
+          "Blackburrow Stout"
+        ],
+        "say": "The disease is spreading",
+        "text": "Talk to Commander Kane",
         "zone": "Qeynos Aqueducts"
       },
       {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Your faction with Barn needs to be at least indifferent."
+        },
         "gives": [
           {
             "item": "Blackburrow Stout"
@@ -30,6 +38,7 @@
         ],
         "id": "b04ac75d",
         "kind": "give",
+        "note": "outside the Golden Rooster",
         "npc": "Barn Bloodstone",
         "order": 1,
         "text": "Give Blackburrow Stout to Barn Bloodstone",
@@ -58,14 +67,16 @@
             "up": false
           }
         ],
-        "id": "1c02a530",
+        "id": "550b472c",
         "kind": "kill",
         "npc": "Mutt Rootlit",
+        "optional": true,
         "order": 2,
+        "part": "Faction Hit Option",
         "receives": [
           "Bayle List I"
         ],
-        "text": "Kill Mutt Rootlit, who stands next to Barn Bloodstone",
+        "text": "Or kill Mutt Rootlit instead",
         "warn": "Doing this will give a serious faction hit",
         "zone": "Highpass"
       }
@@ -90,24 +101,26 @@
     "pageRev": 124038,
     "prereqQuests": [],
     "problems": [
-      "The Walkthrough note requires Warmly faction, but the No Faction Hit Option needs only Indifferent with Barn; the page does not say which route the Warmly note covers.",
-      "The Warmly note names no faction.",
-      "The No Faction Hit Option gives the faction as 'Barn', which is the link label of Barn Bloodstone; the gate names the NPC.",
-      "The Faction Hit Option sentence ends at 'a serious faction hit for' with no amount; the receipt lines are tied to the Mutt Rootlit kill.",
-      "The page does not say how Commander Kane hands over the Blackburrow Stout."
+      "The Walkthrough says Warmly faction is required; No Faction Hit Option says Barn needs at least indifferent. The two conflict.",
+      "The No Faction Hit route names no reward from Commander Kane or Barn Bloodstone; Bayle List I is named only on the Faction Hit route.",
+      "The page says Barn's standing can be raised by the Note for Janam and/or Note for Rebby quests in East Freeport; not written as steps.",
+      "The Faction Hit route gives Highpass as the zone from Barn's location; the page names no zone for Mutt Rootlit."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "at the Shrine of Bertoxxulus",
         "npc": "Commander Kane",
         "part": "No Faction Hit Option",
-        "say": "The disease is spreading.",
-        "text": "Talk to Commander Kane at the Shrine of Bertoxxulus",
+        "receives": [
+          "Blackburrow Stout"
+        ],
+        "say": "The disease is spreading",
+        "text": "Talk to Commander Kane",
         "zone": "Qeynos Aqueducts"
       },
       {
         "gate": {
-          "faction": "Barn Bloodstone",
           "standing": "Indifferent",
           "text": "Your faction with Barn needs to be at least indifferent."
         },
@@ -117,9 +130,10 @@
           }
         ],
         "kind": "give",
+        "note": "outside the Golden Rooster",
         "npc": "Barn Bloodstone",
         "part": "No Faction Hit Option",
-        "text": "Deliver Blackburrow Stout to Barn Bloodstone",
+        "text": "Give Blackburrow Stout to Barn Bloodstone",
         "zone": "Highpass"
       },
       {
@@ -147,21 +161,20 @@
         ],
         "kind": "kill",
         "npc": "Mutt Rootlit",
+        "optional": true,
         "part": "Faction Hit Option",
         "receives": [
           "Bayle List I"
         ],
-        "text": "Kill Mutt Rootlit, who stands next to Barn Bloodstone",
-        "warn": "Doing this will give a serious faction hit",
+        "text": "Kill Mutt Rootlit",
+        "warn": "Doing this will give a serious faction hit for",
         "zone": "Highpass"
       }
-    ],
-    "wikiFix": "Name the faction in the Walkthrough Warmly note and make it match the No Faction Hit Option (Indifferent with Barn), or state which route it covers."
+    ]
   },
-  "reason": "contradiction",
-  "reviewedAt": "2026-12-05",
+  "reason": "prose",
+  "reviewedAt": "2026-12-25",
   "ruled": [
-    "factionGates: drops gate Warmly",
     "handIns: hand-in drops Black Burrow Stout",
     "steps: step \"Give Blackburrow Stout to Barn Bloodstone\": gives drops Black Burrow Stout"
   ],
@@ -172,5 +185,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "State one standing: the Walkthrough note says 'Warmly faction required' but the No Faction Hit Option says Barn needs to be at least indifferent. Name the faction."
+  "wikiFix": "Say which faction must be Warmly (or remove that line if Barn's Indifferent is all that is needed), and add a Checklist section for both options."
 }

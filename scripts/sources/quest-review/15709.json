@@ -1,113 +1,786 @@
 {
   "by": "ai",
-  "minor": [
-    "a count left unstated: hand-in Fire Emerald: count unstated against the rules' 4",
-    "a count left unstated: hand-in Sapphire: count unstated against the rules' 3",
-    "a count left unstated: hand-in Star Ruby: count unstated against the rules' 6"
-  ],
   "models": [
     "haiku",
     "sonnet"
   ],
-  "note": "Each step states 2 (or 3 rubies) per hand-in, but the page gives no total across parts, so the summed counts for Fire Emerald, Sapphire and Star Ruby are dropped; the long walkthrough also has the Illegible Note hand-ins the checklist lacks.",
+  "note": "Checklist read right; added from the walkthrough the required vambraces note (receipt and hand-in), the Diseased Tongue drop and Grik's Recommendation. Other notes are not required per the page.",
   "override": {
-    "handIns": [
+    "steps": [
       {
-        "item": "Snaorf's Medallion"
+        "id": "a0a04d81",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Fire Emerald"
+          }
+        ],
+        "order": 0,
+        "part": "Boots",
+        "text": "Acquire 2x Fire Emerald"
       },
       {
-        "item": "Fire Emerald"
+        "id": "65bc777c",
+        "kind": "kill",
+        "npc": "Snaorf",
+        "order": 1,
+        "part": "Boots",
+        "receives": [
+          "Snaorf's Medallion"
+        ],
+        "text": "Kill Snaorf (37) and loot Snaorf's Medallion"
       },
       {
-        "item": "Banded Boots"
+        "gives": [
+          {
+            "item": "Snaorf's Medallion"
+          },
+          {
+            "count": 2,
+            "item": "Fire Emerald"
+          }
+        ],
+        "id": "4eff329e",
+        "kind": "give",
+        "npc": "Master Rixiz",
+        "order": 2,
+        "part": "Boots",
+        "text": "Give Master Rixiz the Medallion and 2 fire emeralds (unstacked) to receive his recommendation."
       },
       {
-        "item": "Traitor's Heart"
+        "id": "5100ca7e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Banded Boots"
+          }
+        ],
+        "order": 3,
+        "part": "Boots",
+        "text": "Acquire Banded Boots"
       },
       {
-        "item": "Sapphire"
+        "gives": [
+          {
+            "item": "Banded Boots"
+          }
+        ],
+        "id": "1547ab60",
+        "kind": "give",
+        "npc": "Drixiv Arcut",
+        "order": 4,
+        "part": "Boots",
+        "receives": [
+          "Trooper Scale Boots"
+        ],
+        "text": "Give Drixiv the Banded Boots and recommendation."
       },
       {
-        "item": "Banded Bracer"
+        "id": "e5c2f898",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Sapphire"
+          }
+        ],
+        "order": 5,
+        "part": "Bracers",
+        "text": "Acquire 2x Sapphire"
       },
       {
-        "item": "Head of Blackhand"
+        "id": "c7ec0fe9",
+        "kind": "kill",
+        "npc": "an Iksar prisoner",
+        "order": 6,
+        "part": "Bracers",
+        "receives": [
+          "Traitor's Heart"
+        ],
+        "text": "Kill an Iksar prisoner (28) and loot his Traitor's Heart",
+        "zone": "Dalnir"
       },
       {
-        "item": "Star Ruby"
+        "gives": [
+          {
+            "item": "Traitor's Heart"
+          },
+          {
+            "count": 2,
+            "item": "Sapphire"
+          }
+        ],
+        "id": "b2119db6",
+        "kind": "give",
+        "npc": "Arch Duke Xog",
+        "order": 7,
+        "part": "Bracers",
+        "text": "Give Arch Duke Xog the Traitor's Heart and 2 sapphires (unstacked) to receive his recommendation."
       },
       {
-        "item": "Banded Gauntlets"
+        "id": "9f065257",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Banded Bracer"
+          }
+        ],
+        "order": 8,
+        "part": "Bracers",
+        "text": "Acquire Banded Bracer"
       },
       {
-        "item": "Iron Bound Tome"
+        "gives": [
+          {
+            "item": "Banded Bracer"
+          }
+        ],
+        "id": "82437869",
+        "kind": "give",
+        "npc": "Drixiv Arcut",
+        "order": 9,
+        "part": "Bracers",
+        "receives": [
+          "Trooper Scale Bracers"
+        ],
+        "text": "Give Drixiv the Banded Bracer and recommendation."
       },
       {
-        "item": "Banded Leggings"
+        "id": "e920cb88",
+        "kind": "other",
+        "order": 10,
+        "part": "Bracers",
+        "role": "action",
+        "text": "Repeat for a second Bracer"
       },
       {
-        "item": "Daelione's Implant"
+        "id": "739b64bc",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Star Ruby"
+          }
+        ],
+        "order": 11,
+        "part": "Gauntlets",
+        "text": "Acquire 2x Star Ruby"
       },
       {
-        "item": "Straeven's Head"
+        "id": "63332b4b",
+        "kind": "kill",
+        "npc": "Kerosh Blackhand",
+        "order": 12,
+        "part": "Gauntlets",
+        "receives": [
+          "Head of Blackhand"
+        ],
+        "text": "Kill Kerosh Blackhand (33) and loot the Head of Blackhand"
       },
       {
-        "count": 3,
-        "item": "Ruby"
+        "gives": [
+          {
+            "item": "Head of Blackhand"
+          },
+          {
+            "count": 2,
+            "item": "Star Ruby"
+          }
+        ],
+        "id": "727ca152",
+        "kind": "give",
+        "npc": "Arch Duke Xog",
+        "order": 13,
+        "part": "Gauntlets",
+        "text": "Give Arch Duke Xog the Head of Blackhand and 2 star rubies (unstacked) to receive his recommendation."
       },
       {
-        "item": "Banded Mail"
+        "id": "7a5410bd",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Banded Gauntlets"
+          }
+        ],
+        "order": 14,
+        "part": "Gauntlets",
+        "text": "Acquire Banded Gauntlets"
       },
       {
-        "item": "tiny collar"
+        "gives": [
+          {
+            "item": "Banded Gauntlets"
+          }
+        ],
+        "id": "2cb90e97",
+        "kind": "give",
+        "npc": "Drixiv Arcut",
+        "order": 15,
+        "part": "Gauntlets",
+        "receives": [
+          "Trooper Scale Gauntlets"
+        ],
+        "text": "Give Drixiv the Banded Gauntlets and recommendation."
       },
       {
-        "item": "Banded Helm"
+        "id": "739bae5b",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Star Ruby"
+          }
+        ],
+        "order": 16,
+        "part": "Greaves",
+        "text": "Acquire 2x Star Ruby"
       },
       {
-        "item": "Grayish Liquid"
+        "id": "9feebf4f",
+        "kind": "kill",
+        "npc": "Advisor Sh'Orok",
+        "order": 17,
+        "part": "Greaves",
+        "receives": [
+          "Iron Bound Tome"
+        ],
+        "text": "Kill Advisor Sh'Orok (30-35) and loot his Iron Bound Tome",
+        "zone": "Lake of Ill Omen"
       },
       {
-        "item": "Froglok Goo"
+        "gives": [
+          {
+            "item": "Iron Bound Tome"
+          },
+          {
+            "count": 2,
+            "item": "Star Ruby"
+          }
+        ],
+        "id": "d17cf20d",
+        "kind": "give",
+        "npc": "Master Xydoz",
+        "order": 18,
+        "part": "Greaves",
+        "text": "Give Master Xydoz the Iron Bound Tome and 2 star rubies (unstacked) to receive his recommendation."
       },
       {
-        "item": "Banded Mantle"
+        "id": "412d54ed",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Banded Leggings"
+          }
+        ],
+        "order": 19,
+        "part": "Greaves",
+        "text": "Acquire Banded Leggings"
       },
       {
-        "item": "Diseased Tongue"
+        "gives": [
+          {
+            "item": "Banded Leggings"
+          }
+        ],
+        "id": "fb9e9562",
+        "kind": "give",
+        "npc": "Drixiv Arcut",
+        "order": 20,
+        "part": "Greaves",
+        "receives": [
+          "Trooper Scale Greaves"
+        ],
+        "text": "Give Drixiv the Banded Leggings and recommendation."
       },
       {
-        "item": "Opal"
+        "id": "73d5b10b",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Ruby"
+          }
+        ],
+        "order": 21,
+        "part": "Breastplate",
+        "text": "Acquire 3x Ruby"
       },
       {
-        "item": "Hierophant's Knife"
+        "id": "c75fd150",
+        "kind": "kill",
+        "npc": "Sergeant Daelione",
+        "order": 22,
+        "part": "Breastplate",
+        "receives": [
+          "Daelione's Implant"
+        ],
+        "text": "Kill Sergeant Daelione (26) for Daelione's Implant"
       },
       {
-        "item": "Banded Sleeves"
+        "gives": [
+          {
+            "item": "Daelione's Implant"
+          }
+        ],
+        "id": "c11ab549",
+        "kind": "give",
+        "note": "near the giant Iksar statue where the river meets the lake",
+        "npc": "Vekis",
+        "order": 23,
+        "part": "Breastplate",
+        "text": "Hand Vekis the implant",
+        "warn": "she will go back into hiding shortly there after, so you must find her quickly"
       },
       {
-        "item": "Illegible Note: Boots"
+        "id": "30c4ec9b",
+        "kind": "kill",
+        "npc": "Commander Streaven",
+        "order": 24,
+        "part": "Breastplate",
+        "receives": [
+          "Straeven's Head"
+        ],
+        "text": "Kill Commander Streaven (45) for Straeven's Head"
       },
       {
-        "item": "Illegible Note: Bracer"
+        "gives": [
+          {
+            "item": "Straeven's Head"
+          },
+          {
+            "count": 3,
+            "item": "Ruby"
+          }
+        ],
+        "id": "05b4610c",
+        "kind": "give",
+        "npc": "Grik the Exile",
+        "order": 25,
+        "part": "Breastplate",
+        "receives": [
+          "Grik's Recommendation"
+        ],
+        "text": "Give Grik the Exile Straeven's Head and 3 rubies (unstacked) to receive his recommendation."
       },
       {
-        "item": "Illegible Note: Gauntlets"
+        "id": "ff4dcc1e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Banded Mail"
+          }
+        ],
+        "order": 26,
+        "part": "Breastplate",
+        "text": "Acquire Banded Mail"
       },
       {
-        "item": "Illegible Note: Greaves"
+        "gives": [
+          {
+            "item": "Banded Mail"
+          },
+          {
+            "item": "Grik's Recommendation"
+          }
+        ],
+        "id": "2067f832",
+        "kind": "give",
+        "npc": "Xlixinar Arcut",
+        "order": 27,
+        "part": "Breastplate",
+        "receives": [
+          "Trooper Scale Breastplate"
+        ],
+        "text": "Give Xlixinar the Banded Mail and recommendation."
       },
       {
-        "item": "Illegible Note: Breastplate"
+        "id": "96b80d63",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Star Ruby"
+          }
+        ],
+        "order": 28,
+        "part": "Helm",
+        "text": "Acquire 2x Star Ruby"
       },
       {
-        "item": "Illegible Note: Helm"
+        "id": "7d514aff",
+        "kind": "kill",
+        "note": "Atop the ancient tower of Kurn lives a mole",
+        "npc": "an odd mole",
+        "order": 29,
+        "part": "Helm",
+        "receives": [
+          "tiny collar"
+        ],
+        "text": "Kill an odd mole for the tiny collar"
       },
       {
-        "item": "Illegible Note: Pauldron"
+        "gives": [
+          {
+            "item": "tiny collar"
+          },
+          {
+            "count": 2,
+            "item": "Star Ruby"
+          }
+        ],
+        "id": "2805f946",
+        "kind": "give",
+        "npc": "Master Glox",
+        "order": 30,
+        "part": "Helm",
+        "text": "Give Master Glox the tiny collar and 2 star rubies (unstacked) to receive his recommendation."
       },
       {
-        "item": "Illegible Note: Vambraces"
+        "id": "eeffd5b1",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Banded Helm"
+          }
+        ],
+        "order": 31,
+        "part": "Helm",
+        "text": "Acquire Banded Helm"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Helm"
+          }
+        ],
+        "id": "4d49d892",
+        "kind": "give",
+        "npc": "Xlixinar Arcut",
+        "order": 32,
+        "part": "Helm",
+        "receives": [
+          "Trooper Scale Helm"
+        ],
+        "text": "Give Xlixinar the Banded Helm and recommendation."
+      },
+      {
+        "id": "e257c6e5",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Fire Emerald"
+          }
+        ],
+        "order": 33,
+        "part": "Pauldron",
+        "text": "Acquire 2x Fire Emerald"
+      },
+      {
+        "id": "b0f9912e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Gray Colored Ice"
+          }
+        ],
+        "note": "Ground spawn - Frontier Mountains",
+        "order": 34,
+        "part": "Pauldron",
+        "text": "Gray Colored Ice - Ground spawn - Frontier Mountains"
+      },
+      {
+        "id": "86a07bdd",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Pondfish Spine"
+          }
+        ],
+        "note": "Pond Sturgeon (14-18); Lake of Ill Omen",
+        "order": 35,
+        "part": "Pauldron",
+        "text": "2x Pondfish Spines (unstacked) - Pond Sturgeon (14-18)"
+      },
+      {
+        "id": "b3c3f585",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Pot"
+          }
+        ],
+        "note": "Blacksmithing or Pottery",
+        "order": 36,
+        "part": "Pauldron",
+        "text": "Pot (Blacksmithing or Pottery)"
+      },
+      {
+        "id": "77ffc00f",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Gray Colored Ice"
+          },
+          {
+            "count": 2,
+            "item": "Pondfish Spine"
+          },
+          {
+            "item": "Pot"
+          }
+        ],
+        "order": 37,
+        "part": "Pauldron",
+        "receives": [
+          "Spine Poison Extract"
+        ],
+        "text": "Bake (Trivial 21) the following to receive a Spine Poison Extract:"
+      },
+      {
+        "id": "7f89d6b1",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Hopeless Willow Moss"
+          }
+        ],
+        "note": "Foraged - The Swamp of No Hope",
+        "order": 38,
+        "part": "Pauldron",
+        "text": "Hopeless Willow Moss - Foraged - The Swamp of No Hope"
+      },
+      {
+        "id": "33fe360e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Water Flask"
+          }
+        ],
+        "note": "Purchased",
+        "order": 39,
+        "part": "Pauldron",
+        "text": "Water Flask - Purchased"
+      },
+      {
+        "id": "6e730d6f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Bottle"
+          }
+        ],
+        "note": "Purchased",
+        "order": 40,
+        "part": "Pauldron",
+        "text": "Bottle - Purchased"
+      },
+      {
+        "id": "9372eb31",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Spine Poison Extract"
+          },
+          {
+            "item": "Hopeless Willow Moss"
+          },
+          {
+            "item": "Water Flask"
+          },
+          {
+            "item": "Bottle"
+          }
+        ],
+        "order": 41,
+        "part": "Pauldron",
+        "receives": [
+          "Grayish Liquid"
+        ],
+        "text": "Brew (Trivial 21) the following to receive a Grayish Liquid:"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Must be indifferent, see long walkthrough for details"
+        },
+        "gives": [
+          {
+            "item": "Grayish Liquid"
+          }
+        ],
+        "id": "7caf794b",
+        "kind": "give",
+        "note": "Three slaves spawn near the abandoned building near the Cabilis Bank",
+        "npc": "a froglok slave",
+        "order": 42,
+        "part": "Pauldron",
+        "receives": [
+          "Froglok Goo"
+        ],
+        "text": "Give a froglok slave the grayish liquid to receive Froglok Goo (Must be indifferent, see long walkthrough for details)",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Froglok Goo"
+          },
+          {
+            "count": 2,
+            "item": "Fire Emerald"
+          }
+        ],
+        "id": "f62bcea7",
+        "kind": "give",
+        "npc": "Prime Hierophant Vek",
+        "order": 43,
+        "part": "Pauldron",
+        "text": "Give Prime Hierophant Vek the froglok goo and 2 fire emeralds (unstacked) to receive his recommendation."
+      },
+      {
+        "id": "67a1d97a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Banded Mantle"
+          }
+        ],
+        "order": 44,
+        "part": "Pauldron",
+        "text": "Acquire a Banded Mantle"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Mantle"
+          }
+        ],
+        "id": "327125b5",
+        "kind": "give",
+        "npc": "Xlixinar Arcut",
+        "order": 45,
+        "part": "Pauldron",
+        "receives": [
+          "Trooper Scale Pauldron"
+        ],
+        "text": "Give Xlixinar the Banded Mantle and recommendation."
+      },
+      {
+        "id": "360fb681",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sapphire"
+          }
+        ],
+        "order": 46,
+        "part": "Vambraces",
+        "text": "Acquire a Sapphire"
+      },
+      {
+        "id": "0d94a97a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Opal"
+          }
+        ],
+        "order": 47,
+        "part": "Vambraces",
+        "text": "Acquire an Opal"
+      },
+      {
+        "id": "e95ecc9a",
+        "kind": "talk",
+        "npc": "Xlixinar Arcut",
+        "order": 48,
+        "part": "Vambraces",
+        "receives": [
+          "Illegible Note: Vambraces"
+        ],
+        "say": "What vambraces?",
+        "text": "Ask Xlixinar 'What vambraces?' to receive a note (item name?)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Vambraces"
+          }
+        ],
+        "id": "379e5254",
+        "kind": "give",
+        "npc": "Prime Hierophant Vek",
+        "order": 49,
+        "part": "Vambraces",
+        "receives": [
+          "Hierophant's Knife"
+        ],
+        "text": "Give Prime Hierophant Vek the note to receive Hierophant's Knife"
+      },
+      {
+        "id": "c4366414",
+        "kind": "kill",
+        "npc": "Pit Fighter Dob",
+        "order": 50,
+        "part": "Vambraces",
+        "receives": [
+          "Diseased Tongue"
+        ],
+        "text": "Kill Pit Fighter Dob (33) for his Diseased Tongue"
+      },
+      {
+        "gives": [
+          {
+            "item": "Diseased Tongue"
+          },
+          {
+            "item": "Opal"
+          },
+          {
+            "item": "Sapphire"
+          },
+          {
+            "item": "Hierophant's Knife"
+          }
+        ],
+        "id": "ce9b3476",
+        "kind": "give",
+        "npc": "Prime Hierophant Vek",
+        "order": 51,
+        "part": "Vambraces",
+        "text": "Give Prime Hierophant Vek the tongue, opal, sapphire, and knife to receive his recommendation."
+      },
+      {
+        "id": "0d02df31",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Banded Sleeves"
+          }
+        ],
+        "order": 52,
+        "part": "Vambraces",
+        "text": "Acquire Banded Sleeves"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Sleeves"
+          }
+        ],
+        "id": "9c2d18fe",
+        "kind": "give",
+        "npc": "Xlixinar Arcut",
+        "order": 53,
+        "part": "Vambraces",
+        "receives": [
+          "Trooper Scale Vambraces"
+        ],
+        "text": "Give Xlixinar the Banded Sleeves and recommendation."
       }
     ]
   },
@@ -122,42 +795,52 @@
     },
     "handIns": [
       {
+        "count": 1,
         "item": "Snaorf's Medallion"
       },
       {
         "item": "Fire Emerald"
       },
       {
+        "count": 1,
         "item": "Banded Boots"
       },
       {
+        "count": 1,
         "item": "Traitor's Heart"
       },
       {
         "item": "Sapphire"
       },
       {
+        "count": 1,
         "item": "Banded Bracer"
       },
       {
+        "count": 1,
         "item": "Head of Blackhand"
       },
       {
         "item": "Star Ruby"
       },
       {
+        "count": 1,
         "item": "Banded Gauntlets"
       },
       {
+        "count": 1,
         "item": "Iron Bound Tome"
       },
       {
+        "count": 1,
         "item": "Banded Leggings"
       },
       {
+        "count": 1,
         "item": "Daelione's Implant"
       },
       {
+        "count": 1,
         "item": "Straeven's Head"
       },
       {
@@ -165,74 +848,170 @@
         "item": "Ruby"
       },
       {
+        "count": 1,
         "item": "Banded Mail"
       },
       {
+        "count": 1,
         "item": "tiny collar"
       },
       {
+        "count": 1,
         "item": "Banded Helm"
       },
       {
+        "count": 1,
         "item": "Grayish Liquid"
       },
       {
+        "count": 1,
         "item": "Froglok Goo"
       },
       {
+        "count": 1,
         "item": "Banded Mantle"
       },
       {
+        "count": 1,
         "item": "Diseased Tongue"
       },
       {
+        "count": 1,
         "item": "Opal"
       },
       {
+        "count": 1,
         "item": "Hierophant's Knife"
       },
       {
+        "count": 1,
         "item": "Banded Sleeves"
       },
       {
+        "count": 1,
         "item": "Illegible Note: Boots"
       },
       {
+        "count": 1,
         "item": "Illegible Note: Bracer"
       },
       {
+        "count": 1,
         "item": "Illegible Note: Gauntlets"
       },
       {
+        "count": 1,
         "item": "Illegible Note: Greaves"
       },
       {
+        "count": 1,
         "item": "Illegible Note: Breastplate"
       },
       {
+        "count": 1,
         "item": "Illegible Note: Helm"
       },
       {
+        "count": 1,
         "item": "Illegible Note: Pauldron"
       },
       {
+        "count": 1,
         "item": "Illegible Note: Vambraces"
+      },
+      {
+        "item": "recommendation"
+      },
+      {
+        "count": 1,
+        "item": "Grik's Recommendation"
       }
     ],
     "page": "Trooper Scale Armor",
     "pageRev": 156970,
     "prereqQuests": [],
     "problems": [
-      "Breastplate reward: the checklist says Trooper Scale Breastplate, the long walkthrough says Trooper Scale Chestplate.",
-      "Recommendations: only Grik's Recommendation is named on the page; the other NPCs' recommendations are only called 'recommendation'.",
-      "'Repeat for a second Bracer' does not say whether the sapphire, Traitor's Heart and Arch Duke Xog steps repeat too, or how many Banded Bracers are handed in.",
-      "Brother's Fallen is the book that starts the quest; no step or hand-in carries it.",
-      "The Illegible Note hand-offs (Boots, Bracer, Gauntlets, Greaves, Breastplate, Helm, Pauldron) appear only in the long walkthrough, not in the checklist.",
-      "Names differ: Commander Streaven (checklist) vs Commander Straeven (walkthrough); Grik the Exile vs Grik the Exiled; Master Glox vs Grand Master Glox.",
-      "Sergeant Daelione's step says the kill is in FV, which the page does not spell out, so no zone is given.",
-      "The quests 'can be completed by anyone given sufficient faction', but no standing is stated for the quest as a whole."
+      "Checklist 'Repeat for a second Bracer' names no items or NPCs; the second bracer is read as a repeat of the first bracer's steps.",
+      "Checklist 'Ask Xlixinar 'What vambraces?' to receive a note (item name?)': the long walkthrough names the note Illegible Note: Vambraces.",
+      "The checklist omits the Illegible Note receipts and hand-ins; they are read from the long walkthrough only (Glosk, Xog, Xydoz, Grik, Glox, Vek, Rixiz).",
+      "Reward names are not in one form: 'trooper scale boots', 'legionnaire scale bracers', 'Trooper Scale Greaves', 'Trooper Scale Chestplate', 'legionnaire scale vampraces'.",
+      "'legionnaire scale vampraces' looks like a typo for vambraces; written as the page has it.",
+      "Commander Streaven (checklist) and Commander Straeven (long walkthrough) appear to be the same NPC under two spellings.",
+      "Grik the Exile (checklist) and Grik the Exiled (long walkthrough) appear to be the same NPC under two spellings.",
+      "Master Glox (checklist) and Grand Master Glox (long walkthrough) appear to be the same NPC under two spellings.",
+      "The General section says the quests can be completed by anyone given sufficient faction but names no standing.",
+      "Several NPCs and mobs have no zone on the page (Master Rixiz, Master Xydoz, Grik the Exile, Vekis, Prime Hierophant Vek, Pit Fighter Dob, Glox); those steps carry no zone.",
+      "The tower of Kurn where the odd mole lives is named but not given as a zone.",
+      "Pond Sturgeon (14-18) is a drop source in the checklist; the walkthrough gives Lake of Ill Omen as where it drops the spines.",
+      "The froglok slave step needs the slave to be indifferent; the checklist gives only 'Must be indifferent', the con method is in the long walkthrough.",
+      "Brother's Fallen is named as the book the quest begins with, but the page does not say how it is obtained.",
+      "Breastplate reward is written 'Trooper Scale Chestplate' in the text, while the checklist calls the part Breastplate."
     ],
     "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Brother's Fallen"
+          }
+        ],
+        "note": "which tells you about two cursed brothers, born of War and Fear",
+        "part": "Long Walkthrough",
+        "text": "Obtain the book Brother's Fallen"
+      },
+      {
+        "kind": "talk",
+        "npc": "Drixiv Arcut",
+        "part": "Drixiv Arcut",
+        "say": "Hail, Drixiv Arcut",
+        "text": "Hail Drixiv Arcut",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "talk",
+        "npc": "Xlixinar Arcut",
+        "part": "Xlixinar Arcut",
+        "say": "what virtue",
+        "text": "Ask Xlixinar Arcut what virtue",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "talk",
+        "npc": "Drixiv Arcut",
+        "part": "Boots",
+        "receives": [
+          "Illegible Note: Boots"
+        ],
+        "say": "What boots?",
+        "text": "Ask Drixiv Arcut 'What boots?'",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Boots"
+          }
+        ],
+        "kind": "give",
+        "npc": "Harbinger Glosk",
+        "part": "Boots",
+        "receives": [
+          "Illegible Note: Boots"
+        ],
+        "text": "Give the note to Harbinger Glosk",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Boots"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Rixiz",
+        "part": "Boots",
+        "text": "Give the note to Master Rixiz"
+      },
       {
         "kind": "get",
         "needs": [
@@ -267,7 +1046,10 @@
         "kind": "give",
         "npc": "Master Rixiz",
         "part": "Boots",
-        "text": "Give Master Rixiz the Medallion and 2 fire emeralds (unstacked) to receive his recommendation"
+        "receives": [
+          "recommendation"
+        ],
+        "text": "Give Master Rixiz the Medallion and 2 fire emeralds (unstacked)"
       },
       {
         "kind": "get",
@@ -283,15 +1065,42 @@
         "gives": [
           {
             "item": "Banded Boots"
+          },
+          {
+            "item": "recommendation"
           }
         ],
         "kind": "give",
         "npc": "Drixiv Arcut",
         "part": "Boots",
         "receives": [
-          "Trooper Scale Boots"
+          "trooper scale boots"
         ],
-        "text": "Give Drixiv Arcut the Banded Boots and recommendation"
+        "text": "Give Drixiv the Banded Boots and recommendation",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "talk",
+        "npc": "Drixiv Arcut",
+        "part": "Bracers",
+        "receives": [
+          "Illegible Note: Bracer"
+        ],
+        "say": "What bracers?",
+        "text": "Ask Drixiv Arcut 'What bracers?'",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Bracer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Arch Duke Xog",
+        "part": "Bracers",
+        "text": "Give the note to Arch Duke Xog",
+        "zone": "Cabilis"
       },
       {
         "kind": "get",
@@ -327,7 +1136,11 @@
         "kind": "give",
         "npc": "Arch Duke Xog",
         "part": "Bracers",
-        "text": "Give Arch Duke Xog the Traitor's Heart and 2 sapphires (unstacked) to receive his recommendation"
+        "receives": [
+          "recommendation"
+        ],
+        "text": "Give Arch Duke Xog the Traitor's Heart and 2 sapphires (unstacked)",
+        "zone": "Cabilis"
       },
       {
         "kind": "get",
@@ -343,21 +1156,48 @@
         "gives": [
           {
             "item": "Banded Bracer"
+          },
+          {
+            "item": "recommendation"
           }
         ],
         "kind": "give",
         "npc": "Drixiv Arcut",
         "part": "Bracers",
         "receives": [
-          "Trooper Scale Bracers"
+          "legionnaire scale bracers"
         ],
-        "text": "Give Drixiv Arcut the Banded Bracer and recommendation"
+        "text": "Give Drixiv the Banded Bracer and recommendation",
+        "zone": "The Overthere"
       },
       {
         "kind": "other",
         "part": "Bracers",
         "role": "action",
         "text": "Repeat for a second Bracer"
+      },
+      {
+        "kind": "talk",
+        "npc": "Drixiv Arcut",
+        "part": "Gauntlets",
+        "receives": [
+          "Illegible Note: Gauntlets"
+        ],
+        "say": "What gauntlets?",
+        "text": "Ask Drixiv Arcut 'What gauntlets?'",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Gauntlets"
+          }
+        ],
+        "kind": "give",
+        "npc": "Arch Duke Xog",
+        "part": "Gauntlets",
+        "text": "Give the note to Arch Duke Xog",
+        "zone": "Cabilis"
       },
       {
         "kind": "get",
@@ -378,7 +1218,7 @@
           "Head of Blackhand"
         ],
         "text": "Kill Kerosh Blackhand (33) and loot the Head of Blackhand",
-        "zone": "the field of bone"
+        "zone": "Field of Bone"
       },
       {
         "gives": [
@@ -393,7 +1233,11 @@
         "kind": "give",
         "npc": "Arch Duke Xog",
         "part": "Gauntlets",
-        "text": "Give Arch Duke Xog the Head of Blackhand and 2 star rubies (unstacked) to receive his recommendation"
+        "receives": [
+          "recommendation"
+        ],
+        "text": "Give Arch Duke Xog the Head of Blackhand and 2 star rubies (unstacked)",
+        "zone": "Cabilis"
       },
       {
         "kind": "get",
@@ -409,15 +1253,56 @@
         "gives": [
           {
             "item": "Banded Gauntlets"
+          },
+          {
+            "item": "recommendation"
           }
         ],
         "kind": "give",
         "npc": "Drixiv Arcut",
         "part": "Gauntlets",
         "receives": [
-          "Trooper Scale Gauntlets"
+          "legionnaire scale gauntlets"
         ],
-        "text": "Give Drixiv Arcut the Banded Gauntlets and recommendation"
+        "text": "Give Drixiv the Banded Gauntlets and recommendation",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "talk",
+        "npc": "Drixiv Arcut",
+        "part": "Greaves",
+        "receives": [
+          "Illegible Note: Greaves"
+        ],
+        "say": "What greaves?",
+        "text": "Ask Drixiv Arcut 'What greaves?'",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Greaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Harbinger Glosk",
+        "part": "Greaves",
+        "receives": [
+          "Illegible Note: Greaves"
+        ],
+        "text": "Give the note to Harbinger Glosk",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Greaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Xydoz",
+        "part": "Greaves",
+        "text": "Give the note to Master Xydoz"
       },
       {
         "kind": "get",
@@ -453,7 +1338,10 @@
         "kind": "give",
         "npc": "Master Xydoz",
         "part": "Greaves",
-        "text": "Give Master Xydoz the Iron Bound Tome and 2 star rubies (unstacked) to receive his recommendation"
+        "receives": [
+          "recommendation"
+        ],
+        "text": "Give Master Xydoz the Iron Bound Tome and 2 star rubies (unstacked)"
       },
       {
         "kind": "get",
@@ -469,6 +1357,9 @@
         "gives": [
           {
             "item": "Banded Leggings"
+          },
+          {
+            "item": "recommendation"
           }
         ],
         "kind": "give",
@@ -477,7 +1368,30 @@
         "receives": [
           "Trooper Scale Greaves"
         ],
-        "text": "Give Drixiv Arcut the Banded Leggings and recommendation"
+        "text": "Give Drixiv the Banded Leggings and recommendation",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "talk",
+        "npc": "Xlixinar Arcut",
+        "part": "Breastplate",
+        "receives": [
+          "Illegible Note: Breastplate"
+        ],
+        "say": "What breastplate?",
+        "text": "Ask Xlixinar Arcut 'What breastplate?'",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Breastplate"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grik the Exile",
+        "part": "Breastplate",
+        "text": "Give the note to Grik the Exile"
       },
       {
         "kind": "get",
@@ -497,7 +1411,9 @@
         "receives": [
           "Daelione's Implant"
         ],
-        "text": "Kill Sergeant Daelione (26) for Daelione's Implant"
+        "text": "Kill Sergeant Daelione (26) for Daelione's Implant",
+        "warn": "Retrieving it will most likely leave quite a traumatic wound",
+        "zone": "FV"
       },
       {
         "gives": [
@@ -506,12 +1422,15 @@
           }
         ],
         "kind": "give",
+        "note": "near the giant Iksar statue where the river meets the lake. She will only appear after you have dispatched the noble",
         "npc": "Vekis",
         "part": "Breastplate",
-        "text": "Hand Vekis the implant"
+        "text": "Hand Vekis the implant",
+        "warn": "she will go back into hiding shortly there after, so you must find her quickly"
       },
       {
         "kind": "kill",
+        "note": "causes Commander Straeven to spawn back at the town on the bridge",
         "npc": "Commander Streaven",
         "part": "Breastplate",
         "receives": [
@@ -535,7 +1454,7 @@
         "receives": [
           "Grik's Recommendation"
         ],
-        "text": "Give Grik the Exile Straeven's Head and 3 rubies (unstacked) to receive his recommendation"
+        "text": "Give Grik the Exile Straeven's Head and 3 rubies (unstacked)"
       },
       {
         "kind": "get",
@@ -551,15 +1470,44 @@
         "gives": [
           {
             "item": "Banded Mail"
+          },
+          {
+            "item": "Grik's Recommendation"
           }
         ],
         "kind": "give",
         "npc": "Xlixinar Arcut",
         "part": "Breastplate",
         "receives": [
-          "Trooper Scale Breastplate"
+          "Trooper Scale Chestplate"
         ],
-        "text": "Give Xlixinar Arcut the Banded Mail and recommendation"
+        "text": "Give Xlixinar the Banded Mail and recommendation",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "talk",
+        "npc": "Xlixinar Arcut",
+        "part": "Helm",
+        "receives": [
+          "Illegible Note: Helm"
+        ],
+        "say": "What helm?",
+        "text": "Ask Xlixinar Arcut 'What helm?'",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Helm"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grand Master Glox",
+        "part": "Helm",
+        "receives": [
+          "Illegible Note: Helm"
+        ],
+        "text": "Give the note to Grand Master Glox"
       },
       {
         "kind": "get",
@@ -574,6 +1522,7 @@
       },
       {
         "kind": "kill",
+        "note": "Atop the ancient tower of Kurn lives a mole",
         "npc": "an odd mole",
         "part": "Helm",
         "receives": [
@@ -594,7 +1543,10 @@
         "kind": "give",
         "npc": "Master Glox",
         "part": "Helm",
-        "text": "Give Master Glox the tiny collar and 2 star rubies (unstacked) to receive his recommendation"
+        "receives": [
+          "recommendation"
+        ],
+        "text": "Give Master Glox the tiny collar and 2 star rubies (unstacked)"
       },
       {
         "kind": "get",
@@ -610,15 +1562,41 @@
         "gives": [
           {
             "item": "Banded Helm"
+          },
+          {
+            "item": "recommendation"
           }
         ],
         "kind": "give",
         "npc": "Xlixinar Arcut",
         "part": "Helm",
         "receives": [
-          "Trooper Scale Helm"
+          "legionnaire scale helm"
         ],
-        "text": "Give Xlixinar Arcut the Banded Helm and recommendation"
+        "text": "Give Xlixinar the Banded Helm and recommendation",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "talk",
+        "npc": "Xlixinar Arcut",
+        "part": "Pauldron",
+        "receives": [
+          "Illegible Note: Pauldron"
+        ],
+        "say": "What pauldron?",
+        "text": "Ask Xlixinar Arcut 'What pauldron?'",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Illegible Note: Pauldron"
+          }
+        ],
+        "kind": "give",
+        "npc": "Prime Hierophant Vek",
+        "part": "Pauldron",
+        "text": "Give the note to Prime Hierophant Vek"
       },
       {
         "kind": "get",
@@ -632,23 +1610,15 @@
         "text": "Acquire 2x Fire Emerald"
       },
       {
-        "kind": "craft",
-        "part": "Pauldron",
-        "receives": [
-          "Spine Poison Extract"
-        ],
-        "text": "Bake (Trivial 21) the ingredients to receive a Spine Poison Extract"
-      },
-      {
         "kind": "get",
         "needs": [
           {
             "item": "Gray Colored Ice"
           }
         ],
+        "note": "Ground spawn - Frontier Mountains",
         "part": "Pauldron",
-        "text": "Gray Colored Ice (ground spawn)",
-        "zone": "Frontier Mountains"
+        "text": "Acquire Gray Colored Ice"
       },
       {
         "kind": "get",
@@ -658,10 +1628,9 @@
             "item": "Pondfish Spine"
           }
         ],
-        "npc": "Pond Sturgeon",
+        "note": "Dropped by Pond Sturgeon (14-18) - Lake of Ill Omen",
         "part": "Pauldron",
-        "text": "2x Pondfish Spines (unstacked) from Pond Sturgeon (14-18)",
-        "zone": "Lake of Ill Omen"
+        "text": "Acquire 2x Pondfish Spines (unstacked)"
       },
       {
         "kind": "get",
@@ -670,21 +1639,30 @@
             "item": "Pot"
           }
         ],
+        "note": "Blacksmithing or Pottery",
         "part": "Pauldron",
-        "text": "Pot (Blacksmithing or Pottery)"
+        "text": "Acquire a Pot"
       },
       {
         "kind": "craft",
+        "needs": [
+          {
+            "item": "Gray Colored Ice"
+          },
+          {
+            "count": 2,
+            "item": "Pondfish Spine"
+          },
+          {
+            "item": "Pot"
+          }
+        ],
+        "note": "melt the rare gray ice in a pot and boil 2 pondfish spines until the poison is extracted",
         "part": "Pauldron",
         "receives": [
-          "Grayish Liquid"
+          "Spine Poison Extract"
         ],
-        "text": "Brew (Trivial 21) the ingredients to receive a Grayish Liquid"
-      },
-      {
-        "kind": "other",
-        "part": "Pauldron",
-        "text": "Use the Spine Poison Extract in the brew"
+        "text": "Bake (Trivial 21) the following to receive a Spine Poison Extract"
       },
       {
         "kind": "get",
@@ -693,9 +1671,9 @@
             "item": "Hopeless Willow Moss"
           }
         ],
+        "note": "Foraged - The Swamp of No Hope",
         "part": "Pauldron",
-        "text": "Hopeless Willow Moss (foraged)",
-        "zone": "The Swamp of No Hope"
+        "text": "Acquire Hopeless Willow Moss"
       },
       {
         "kind": "get",
@@ -704,8 +1682,9 @@
             "item": "Water Flask"
           }
         ],
+        "note": "Purchased",
         "part": "Pauldron",
-        "text": "Water Flask (purchased)"
+        "text": "Acquire a Water Flask"
       },
       {
         "kind": "get",
@@ -714,8 +1693,46 @@
             "item": "Bottle"
           }
         ],
+        "note": "Purchased",
         "part": "Pauldron",
-        "text": "Bottle (purchased)"
+        "text": "Acquire a Bottle"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Bottle"
+          },
+          {
+            "item": "Hopeless Willow Moss"
+          },
+          {
+            "item": "Spine Poison Extract"
+          },
+          {
+            "item": "Water Flask"
+          }
+        ],
+        "note": "brew this with plain water in a common bottle",
+        "part": "Pauldron",
+        "receives": [
+          "Grayish Liquid"
+        ],
+        "text": "Brew (Trivial 21) the following to receive a Grayish Liquid"
+      },
+      {
+        "kind": "other",
+        "note": "open a trade window with the froglok, then have a shaman cast invisibility on you before completing the trade",
+        "part": "Pauldron",
+        "role": "advice",
+        "text": "Con indifferent to the slave before the trade"
+      },
+      {
+        "kind": "other",
+        "note": "Three slaves spawn near the abandoned building near the Cabilis Bank",
+        "part": "Pauldron",
+        "role": "advice",
+        "text": "Alternatively, drag an enchanter friend to Cabilis to charm the slave for you"
       },
       {
         "gate": {
@@ -728,12 +1745,13 @@
           }
         ],
         "kind": "give",
+        "note": "after a while they walk over to the zone out area to the Field of Bone",
         "npc": "a froglok slave",
         "part": "Pauldron",
         "receives": [
           "Froglok Goo"
         ],
-        "text": "Give a froglok slave the grayish liquid to receive Froglok Goo",
+        "text": "Give a froglok slave the grayish liquid",
         "zone": "Cabilis"
       },
       {
@@ -749,7 +1767,10 @@
         "kind": "give",
         "npc": "Prime Hierophant Vek",
         "part": "Pauldron",
-        "text": "Give Prime Hierophant Vek the froglok goo and 2 fire emeralds (unstacked) to receive his recommendation"
+        "receives": [
+          "recommendation"
+        ],
+        "text": "Give Prime Hierophant Vek the froglok goo and 2 fire emeralds (unstacked)"
       },
       {
         "kind": "get",
@@ -765,15 +1786,19 @@
         "gives": [
           {
             "item": "Banded Mantle"
+          },
+          {
+            "item": "recommendation"
           }
         ],
         "kind": "give",
         "npc": "Xlixinar Arcut",
         "part": "Pauldron",
         "receives": [
-          "Trooper Scale Pauldron"
+          "legionnaire scale pauldron"
         ],
-        "text": "Give Xlixinar Arcut the Banded Mantle and recommendation"
+        "text": "Give Xlixinar the Banded Mantle and recommendation",
+        "zone": "The Overthere"
       },
       {
         "kind": "get",
@@ -803,7 +1828,8 @@
           "Illegible Note: Vambraces"
         ],
         "say": "What vambraces?",
-        "text": "Ask Xlixinar Arcut 'What vambraces?' to receive a note"
+        "text": "Ask Xlixinar 'What vambraces?' to receive a note",
+        "zone": "The Overthere"
       },
       {
         "gives": [
@@ -812,15 +1838,17 @@
           }
         ],
         "kind": "give",
+        "note": "you must get this, because you have to hand it back to him",
         "npc": "Prime Hierophant Vek",
         "part": "Vambraces",
         "receives": [
           "Hierophant's Knife"
         ],
-        "text": "Give Prime Hierophant Vek the note to receive Hierophant's Knife"
+        "text": "Give Prime Hierophant Vek the note"
       },
       {
         "kind": "kill",
+        "note": "Do not forget this. This is the one piece you must actually go get the note for.",
         "npc": "Pit Fighter Dob",
         "part": "Vambraces",
         "receives": [
@@ -846,7 +1874,10 @@
         "kind": "give",
         "npc": "Prime Hierophant Vek",
         "part": "Vambraces",
-        "text": "Give Prime Hierophant Vek the tongue, opal, sapphire and knife to receive his recommendation"
+        "receives": [
+          "recommendation"
+        ],
+        "text": "Give Prime Hierophant Vek the tongue, opal, sapphire, and knife"
       },
       {
         "kind": "get",
@@ -862,21 +1893,25 @@
         "gives": [
           {
             "item": "Banded Sleeves"
+          },
+          {
+            "item": "recommendation"
           }
         ],
         "kind": "give",
         "npc": "Xlixinar Arcut",
         "part": "Vambraces",
         "receives": [
-          "Trooper Scale Vambraces"
+          "legionnaire scale vampraces"
         ],
-        "text": "Give Xlixinar Arcut the Banded Sleeves and recommendation"
+        "text": "Give Xlixinar the Banded Sleeves and recommendation",
+        "zone": "The Overthere"
       }
     ],
-    "wikiFix": "Name the recommendation each NPC hands out, as Grik's Recommendation is named, and make the Breastplate reward match the infobox's naming."
+    "wikiFix": "Add the Illegible Note receipts and hand-ins to each checklist part (ask the Arcut 'What X?', hand the note to the next NPC), use one spelling for Streaven/Straeven, Grik the Exile/Exiled and Glox/Grand Master Glox, and name each reward in one form."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-05",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "c6753e2404de",
   "signals": [
     "proseSteps",
@@ -886,8 +1921,10 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": []
+    "unresolved": [
+      "item \"Grik's Recommendation\": not in our data"
+    ]
   },
   "verdict": "override",
-  "wikiFix": "Add the Illegible Note hand-ins to the Checklist, name each NPC's recommendation as Grik's Recommendation is named, and make the Breastplate reward match (checklist says Breastplate, walkthrough says Chestplate)."
+  "wikiFix": "Name Illegible Note: Vambraces in the Vambraces checklist (replace '(item name?)'), add Grik's Recommendation to the Breastplate lines, and name the rewards one way (walkthrough says 'legionnaire scale')."
 }

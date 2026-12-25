@@ -1,17 +1,49 @@
 {
   "by": "ai",
   "minor": [
-    "a hail to a known NPC: a step the rules lack: talk Cindl (\"Ask Cindl about the extra hides\")",
-    "where a handed item comes from: a step the rules lack: loot [Polar Bear Skin] (\"Get a Polar Bear Skin from the polar bears in Everfrost Peak\")"
+    "where a handed item comes from: a step the rules lack: loot a polar bear cub [Polar Bear Skin] (\"Take a Polar Bear Skin from a polar bear cub\")",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Patchwork Boots the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Patchwork Cloak the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Patchwork Pants the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Patchwork Sleeves the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Patchwork Tunic the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Raw-hide Leggings the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Tattered Belt the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Tattered Gloves the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Tattered Gorget the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Tattered Mask the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Tattered Shoulderpads the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Tattered Skullcap the rules lack",
+    "a reward on a step: step \"Give Polar Bear Skin to Cindl\": receives Large Tattered Wristbands the rules lack"
   ],
   "models": [
     "haiku"
   ],
+  "note": "'Can be done with dubious faction' is unclear: read here as a minimum of Dubious; it could instead mean the quest is possible at Dubious and needs no more. After the reward line 'You also receive minor coin and an item:' the page lists 13 items; it does not say how many are given or whether one is chosen at random. The Polar Bear Skin source is not a step on the page; it is only Cindl's line that the skins come from the polar bear cubs. The zone of Cindl is not written on the page; Halas is taken from the start zone.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "Can be done with dubious faction"
+      }
+    ],
+    "stepFacts": [
+      {
+        "id": "af4d6d4b",
+        "note": "inside Mac's Kilts, at +300, -160"
+      }
+    ]
+  },
   "page": "Cindl's Polar Bear Collection",
   "pageRev": 174726,
   "pageid": 15327,
   "reading": {
-    "factionGates": [],
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "Can be done with dubious faction"
+      }
+    ],
     "giverLoc": {
       "x": -160,
       "y": 300
@@ -25,27 +57,21 @@
     "pageRev": 174726,
     "prereqQuests": [],
     "problems": [
-      "'Can be done with dubious faction' does not say whether dubious is a minimum or an allowed case, so no gate is written.",
-      "The page does not say how to obtain a Polar Bear Skin; the only hint is Cindl's dialogue about the cubs.",
-      "The 'You also receive minor coin and an item' list is empty; the armour pieces the checker expects are not named on the page.",
-      "Cindl's 'second job' leads to Cindl's Wristband Collection; the page does not say it is a prerequisite."
+      "'Can be done with dubious faction' is unclear: read here as a minimum of Dubious; it could instead mean the quest is possible at Dubious and needs no more.",
+      "After the reward line 'You also receive minor coin and an item:' the page lists 13 items; it does not say how many are given or whether one is chosen at random.",
+      "The Polar Bear Skin source is not a step on the page; it is only Cindl's line that the skins come from the polar bear cubs.",
+      "The zone of Cindl is not written on the page; Halas is taken from the start zone."
     ],
     "steps": [
       {
-        "kind": "talk",
-        "npc": "Cindl",
-        "part": "Walkthrough",
-        "say": "What extra hides?",
-        "text": "Ask Cindl about the extra hides",
-        "zone": "Halas"
-      },
-      {
         "kind": "loot",
+        "note": "Cindl: wrestle the skins from the backs of the polar bear cubs",
+        "npc": "a polar bear cub",
         "part": "Walkthrough",
         "receives": [
           "Polar Bear Skin"
         ],
-        "text": "Get a Polar Bear Skin from the polar bears in Everfrost Peaks (the dialogue mentions the cubs)",
+        "text": "Take a Polar Bear Skin from a polar bear cub",
         "zone": "Everfrost Peaks"
       },
       {
@@ -77,20 +103,41 @@
           }
         ],
         "kind": "give",
+        "note": "inside Mac's Kilts, at +300, -160",
         "npc": "Cindl",
         "part": "Walkthrough",
-        "text": "Turn in a Polar Bear Skin to Cindl",
+        "receives": [
+          "Large Patchwork Boots",
+          "Large Patchwork Cloak",
+          "Large Patchwork Pants",
+          "Large Patchwork Sleeves",
+          "Large Patchwork Tunic",
+          "Large Raw-hide Leggings",
+          "Large Tattered Belt",
+          "Large Tattered Gloves",
+          "Large Tattered Gorget",
+          "Large Tattered Mask",
+          "Large Tattered Shoulderpads",
+          "Large Tattered Skullcap",
+          "Large Tattered Wristbands"
+        ],
+        "text": "Turn in Polar Bear Skin to Cindl",
         "zone": "Halas"
       }
-    ],
-    "wikiFix": "Name the armour pieces in the empty reward list after 'You also receive', and say which polar bear NPC drops the Polar Bear Skin."
+    ]
   },
-  "reviewedAt": "2026-12-12",
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "943b15a460f7",
   "signals": [
     "unaccountedItems",
-    "walkthroughNoSteps",
     "factionWordNoGate"
   ],
-  "verdict": "agrees"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

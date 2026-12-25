@@ -3,25 +3,43 @@
   "models": [
     "haiku"
   ],
-  "note": "The search line reads 'until you obtain three s.' with the item name missing; the dialogue calls it 'insignia rings'. The page does not say whether the dervish cutthroats are in Oasis of Marr or Northern Desert of Ro, so the kill has no zone. The page gives no limit on turn-ins. Ortallius's position '+1100, 1275' has no height and no order label; it is read as /loc order (y, x).",
+  "note": "The kill step names no zone; the related zones are Oasis of Marr and Northern Desert of Ro. The page says the reward comes for every three rings; the 8 copper and 4 silver are rewards from Ortallius and are not written as receives. The questions the player asks Ortallius ('What dervish cutthroats?', 'Do you wish to join') are dialogue with no act of their own, so only the hail and the join are steps.",
   "override": {
     "handIns": [
       {
         "count": 3,
-        "item": "insignia rings"
+        "item": "Cutthroat Insignia Ring"
       }
     ],
     "steps": [
       {
-        "id": "b8fd7ca4",
-        "kind": "kill",
-        "npc": "A Dervish Cutthroat",
+        "id": "49605f80",
+        "kind": "talk",
+        "npc": "Ortallius",
         "order": 0,
         "part": "Walkthrough",
+        "say": "Hail, Ortallius",
+        "text": "Hail Ortallius"
+      },
+      {
+        "id": "b8157d13",
+        "kind": "talk",
+        "npc": "Ortallius",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I wish to join the crusade",
+        "text": "Join the crusade with Ortallius"
+      },
+      {
+        "id": "c0563717",
+        "kind": "kill",
+        "npc": "a Dervish Cutthroat",
+        "order": 2,
+        "part": "Walkthrough",
         "receives": [
-          "insignia rings"
+          "Cutthroat Insignia Ring"
         ],
-        "text": "Kill dervish cutthroats until you have three insignia rings"
+        "text": "Kill dervish cutthroats"
       },
       {
         "factions": [
@@ -37,16 +55,15 @@
         "gives": [
           {
             "count": 3,
-            "item": "insignia rings"
+            "item": "Cutthroat Insignia Ring"
           }
         ],
-        "id": "bfab8cba",
+        "id": "0f529cfc",
         "kind": "give",
         "npc": "Ortallius",
-        "order": 1,
+        "order": 3,
         "part": "Walkthrough",
-        "text": "Hand three insignia rings to Ortallius",
-        "zone": "Southern Desert of Ro"
+        "text": "Hand the Cutthroat Insignia Ring to Ortallius"
       }
     ]
   },
@@ -62,27 +79,40 @@
     "handIns": [
       {
         "count": 3,
-        "item": "insignia rings"
+        "item": "Cutthroat Insignia Ring"
       }
     ],
     "page": "Ortallius' Cutthroat Rings",
     "pageRev": 31647,
     "prereqQuests": [],
     "problems": [
-      "The search line reads 'until you obtain three s.' with the item name missing; the dialogue calls it 'insignia rings'.",
-      "The page does not say whether the dervish cutthroats are in Oasis of Marr or Northern Desert of Ro, so the kill has no zone.",
-      "The page gives no limit on turn-ins.",
-      "Ortallius's position '+1100, 1275' has no height and no order label; it is read as /loc order (y, x)."
+      "The kill step names no zone; the related zones are Oasis of Marr and Northern Desert of Ro.",
+      "The page says the reward comes for every three rings; the 8 copper and 4 silver are rewards from Ortallius and are not written as receives.",
+      "The questions the player asks Ortallius ('What dervish cutthroats?', 'Do you wish to join') are dialogue with no act of their own, so only the hail and the join are steps."
     ],
     "steps": [
       {
+        "kind": "talk",
+        "npc": "Ortallius",
+        "part": "Walkthrough",
+        "say": "Hail, Ortallius",
+        "text": "Hail Ortallius"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ortallius",
+        "part": "Walkthrough",
+        "say": "I wish to join the crusade",
+        "text": "Join the crusade with Ortallius"
+      },
+      {
         "kind": "kill",
-        "npc": "A Dervish Cutthroat",
+        "npc": "a Dervish Cutthroat",
         "part": "Walkthrough",
         "receives": [
-          "insignia rings"
+          "Cutthroat Insignia Ring"
         ],
-        "text": "Kill dervish cutthroats until you have three insignia rings"
+        "text": "Kill dervish cutthroats"
       },
       {
         "factions": [
@@ -98,20 +128,19 @@
         "gives": [
           {
             "count": 3,
-            "item": "insignia rings"
+            "item": "Cutthroat Insignia Ring"
           }
         ],
         "kind": "give",
         "npc": "Ortallius",
         "part": "Walkthrough",
-        "text": "Hand three insignia rings to Ortallius",
-        "zone": "Southern Desert of Ro"
+        "text": "Hand the Cutthroat Insignia Ring to Ortallius"
       }
     ],
-    "wikiFix": "Restore the missing item name in the 'obtain three s.' line and link it, and name the zone the dervish cutthroats are in."
+    "wikiFix": "Name the zone where the dervish cutthroats are in the Search and destroy line."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "3381e9b1af5c",
   "signals": [
     "unaccountedItems",
@@ -120,10 +149,8 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"insignia rings\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Restore the missing item name in the 'obtain three s.' line and link it, and name the zone the dervish cutthroats are in."
+  "wikiFix": "Name the zone where the dervish cutthroats are in the Search and destroy line."
 }

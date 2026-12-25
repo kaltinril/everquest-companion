@@ -1,45 +1,191 @@
 {
   "by": "ai",
-  "minor": [
-    "a reward on a step: step \"Combine Scroll, Blade, Heart, Hilt in Nobleman's B\": receives Ghoulbane the rules lack"
-  ],
   "models": [
     "haiku"
   ],
-  "note": "The last walkthrough line reads 'You are holding a .' with the reward name missing; the checklist names the reward Ghoulbane sword. The walkthrough ends 'The quest may continue from here', and says what follows is not written. Drop sources are uncertain on the page: ghouls 'and other monsters?', and Amstaf's Scroll 'can come off of any goblin in the basement ... it seems'. The Hilt's skeleton is named only as 'a skeleton' in the walkthrough; which mob drops it is not clear.",
+  "note": "The page does not say which line makes Kanthuk give the A Pendant, or which makes Llara give the Note to Ruathey. Ghoul's Heart source: 'a crazed ghoul' in Unrest, and the page adds '(and other monsters?)'; the step names only the ghouls. Amstaf's Scroll is an unconfirmed drop ('it seems'); the page says it can be confirmed but does not confirm it.",
   "override": {
-    "stepFacts": [
+    "steps": [
       {
         "id": "40c6c5f8",
-        "optional": true
+        "kind": "talk",
+        "npc": "Ryshon Hunsti",
+        "optional": true,
+        "order": 0,
+        "receives": [
+          "Note to Kanthuk"
+        ],
+        "say": "I seek the sword of nobility",
+        "text": "Talk to Ryshon Hunsti to obtain Note to Kanthuk",
+        "zone": "Western Plains of Karana"
       },
       {
+        "id": "1b2e6663",
+        "kind": "travel",
+        "note": "If you go around the wall on the north side to the shore line and follow that north",
+        "optional": true,
+        "order": 1,
+        "part": "OPTIONAL: The Notes (see below)",
+        "role": "action",
+        "text": "Travel to Butcherblock to the boat docks",
+        "zone": "Butcherblock"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Kanthuk"
+          }
+        ],
         "id": "97416d7a",
-        "optional": true
+        "kind": "give",
+        "npc": "Kanthuk Ogrebane",
+        "optional": true,
+        "order": 2,
+        "text": "Trade the Note to Kanthuk Ogrebane",
+        "zone": "Butcherblock Mountains"
       },
       {
         "id": "c71bef98",
-        "optional": true
+        "kind": "talk",
+        "npc": "Kanthuk Ogrebane",
+        "optional": true,
+        "order": 3,
+        "receives": [
+          "A Pendant"
+        ],
+        "text": "Talk to Kanthuk to receive A Pendant"
       },
       {
+        "gives": [
+          {
+            "item": "A Pendant"
+          }
+        ],
         "id": "69bbef3b",
-        "optional": true
+        "kind": "give",
+        "note": "She is standing on a rock outside of Unrest.",
+        "npc": "Llara",
+        "optional": true,
+        "order": 4,
+        "text": "Trade the Pendant to Llara"
       },
       {
         "id": "d9642bcd",
-        "optional": true
+        "kind": "talk",
+        "npc": "Llara",
+        "optional": true,
+        "order": 5,
+        "receives": [
+          "Note to Ruathey"
+        ],
+        "text": "Talk to Llara to receive Note to Ruathey"
       },
       {
+        "gives": [
+          {
+            "item": "Note to Ruathey"
+          }
+        ],
         "id": "0bd404c3",
-        "optional": true
+        "kind": "give",
+        "note": "Next you find Ruathey in Lavastorm at -1512, 275 near the Nektulos Forest zoneline.",
+        "npc": "Ruathey",
+        "optional": true,
+        "order": 6,
+        "text": "Trade the Note to Ruathey",
+        "zone": "Lavastorm"
       },
       {
         "id": "a159c035",
-        "optional": true
+        "kind": "talk",
+        "note": "even if you don't give her the note",
+        "npc": "Ruathey",
+        "order": 7,
+        "receives": [
+          "Nobleman's Bag"
+        ],
+        "say": "What bag",
+        "text": "Ask Ruathey, \"What bag\" to receive a Nobleman's Bag",
+        "zone": "Lavastorm"
+      },
+      {
+        "id": "bb9d039e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Amstaf's Scroll"
+          }
+        ],
+        "note": "can come off of any goblin in the basement in High Keep, it seems",
+        "order": 8,
+        "text": "Obtain Amstaf's Scroll from High Keep goblins",
+        "zone": "High Keep"
       },
       {
         "id": "13d52802",
-        "npc": "A crazed goblin (Butcherblock)"
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Blade of Nobility"
+          }
+        ],
+        "note": "crazed goblins/goblins at stone camp with 3 spawns",
+        "npc": "A crazed goblin (Butcherblock)",
+        "order": 9,
+        "text": "Obtain Blade of Nobility from Butcherblock Mountains A crazed goblin (Butcherblock)",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "id": "07e5c680",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Ghoul's Heart"
+          }
+        ],
+        "npc": "a crazed ghoul",
+        "order": 10,
+        "text": "Obtain A Ghoul's Heart from Unrest ghouls",
+        "zone": "Unrest"
+      },
+      {
+        "id": "5099c931",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Hilt of the Nobleman"
+          }
+        ],
+        "npc": "a skeleton",
+        "order": 11,
+        "text": "Obtain Hilt of the Nobleman from Najena skeletons",
+        "zone": "Najena"
+      },
+      {
+        "id": "1c516ee9",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Amstaf's Scroll"
+          },
+          {
+            "item": "Blade of Nobility"
+          },
+          {
+            "item": "A Ghoul's Heart"
+          },
+          {
+            "item": "Hilt of the Nobleman"
+          },
+          {
+            "item": "Nobleman's Bag"
+          }
+        ],
+        "order": 12,
+        "receives": [
+          "Ghoulbane"
+        ],
+        "text": "Combine Scroll, Blade, Heart, Hilt in Nobleman's Bag to receive Ghoulbane sword"
       }
     ]
   },
@@ -63,21 +209,31 @@
     "pageRev": 170082,
     "prereqQuests": [],
     "problems": [
-      "The last walkthrough line reads 'You are holding a .' with the reward name missing; the checklist names the reward Ghoulbane sword.",
-      "The walkthrough ends 'The quest may continue from here', and says what follows is not written.",
-      "Drop sources are uncertain on the page: ghouls 'and other monsters?', and Amstaf's Scroll 'can come off of any goblin in the basement ... it seems'.",
-      "The Hilt's skeleton is named only as 'a skeleton' in the walkthrough; which mob drops it is not clear."
+      "The page does not say which line makes Kanthuk give the A Pendant, or which makes Llara give the Note to Ruathey.",
+      "Ghoul's Heart source: 'a crazed ghoul' in Unrest, and the page adds '(and other monsters?)'; the step names only the ghouls.",
+      "Amstaf's Scroll is an unconfirmed drop ('it seems'); the page says it can be confirmed but does not confirm it."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Ryshon Hunsti",
         "optional": true,
-        "part": "Checklist",
+        "part": "OPTIONAL: The Notes (see below)",
         "receives": [
           "Note to Kanthuk"
         ],
-        "text": "(Optional) Talk to Ryshon Hunsti to obtain Note to Kanthuk"
+        "say": "I seek the sword of nobility",
+        "text": "Talk to Ryshon Hunsti to obtain Note to Kanthuk",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "kind": "travel",
+        "note": "If you go around the wall on the north side to the shore line and follow that north",
+        "optional": true,
+        "part": "OPTIONAL: The Notes (see below)",
+        "role": "action",
+        "text": "Travel to Butcherblock to the boat docks",
+        "zone": "Butcherblock"
       },
       {
         "gives": [
@@ -88,18 +244,19 @@
         "kind": "give",
         "npc": "Kanthuk Ogrebane",
         "optional": true,
-        "part": "Checklist",
-        "text": "(Optional) Trade the Note to Kanthuk Ogrebane"
+        "part": "OPTIONAL: The Notes (see below)",
+        "text": "Hand the Note to Kanthuk Ogrebane",
+        "zone": "Butcherblock Mountains"
       },
       {
         "kind": "talk",
         "npc": "Kanthuk Ogrebane",
         "optional": true,
-        "part": "Checklist",
+        "part": "OPTIONAL: The Notes (see below)",
         "receives": [
           "A Pendant"
         ],
-        "text": "(Optional) Talk to Kanthuk to receive A Pendant"
+        "text": "Talk to Kanthuk Ogrebane to receive A Pendant"
       },
       {
         "gives": [
@@ -108,20 +265,21 @@
           }
         ],
         "kind": "give",
+        "note": "She is standing on a rock outside of Unrest.",
         "npc": "Llara",
         "optional": true,
-        "part": "Checklist",
-        "text": "(Optional) Trade the Pendant to Llara"
+        "part": "OPTIONAL: The Notes (see below)",
+        "text": "Trade the Pendant to Llara"
       },
       {
         "kind": "talk",
         "npc": "Llara",
         "optional": true,
-        "part": "Checklist",
+        "part": "OPTIONAL: The Notes (see below)",
         "receives": [
           "Note to Ruathey"
         ],
-        "text": "(Optional) Talk to Llara to receive Note to Ruathey"
+        "text": "Talk to Llara to receive Note to Ruathey"
       },
       {
         "gives": [
@@ -130,21 +288,24 @@
           }
         ],
         "kind": "give",
+        "note": "Next you find Ruathey in Lavastorm at -1512, 275 near the Nektulos Forest zoneline.",
         "npc": "Ruathey",
         "optional": true,
-        "part": "Checklist",
-        "text": "(Optional) Trade the Note to Ruathey"
+        "part": "OPTIONAL: The Notes (see below)",
+        "text": "Hand the Note to Ruathey",
+        "zone": "Lavastorm"
       },
       {
         "kind": "talk",
+        "note": "even if you don't give her the note",
         "npc": "Ruathey",
-        "optional": true,
-        "part": "Checklist",
+        "part": "OPTIONAL: The Notes (see below)",
         "receives": [
           "Nobleman's Bag"
         ],
         "say": "What bag",
-        "text": "(Optional) Ask Ruathey, What bag, to receive a Nobleman's Bag"
+        "text": "Ask Ruathey \"What bag\" to receive the Nobleman's Bag",
+        "zone": "Lavastorm"
       },
       {
         "kind": "get",
@@ -153,6 +314,7 @@
             "item": "Amstaf's Scroll"
           }
         ],
+        "note": "can come off of any goblin in the basement in High Keep, it seems",
         "part": "Components",
         "text": "Obtain Amstaf's Scroll from High Keep goblins",
         "zone": "High Keep"
@@ -164,9 +326,10 @@
             "item": "Blade of Nobility"
           }
         ],
+        "note": "crazed goblins/goblins at stone camp with 3 spawns",
         "npc": "A crazed goblin (Butcherblock)",
         "part": "Components",
-        "text": "Obtain Blade of Nobility from a crazed goblin in Butcherblock Mountains",
+        "text": "Obtain Blade of Nobility from A crazed goblin (Butcherblock)",
         "zone": "Butcherblock Mountains"
       },
       {
@@ -176,9 +339,10 @@
             "item": "A Ghoul's Heart"
           }
         ],
+        "npc": "a crazed ghoul",
         "part": "Components",
         "text": "Obtain A Ghoul's Heart from Unrest ghouls",
-        "zone": "The Estate of Unrest"
+        "zone": "Unrest"
       },
       {
         "kind": "get",
@@ -187,6 +351,7 @@
             "item": "Hilt of the Nobleman"
           }
         ],
+        "npc": "a skeleton",
         "part": "Components",
         "text": "Obtain Hilt of the Nobleman from Najena skeletons",
         "zone": "Najena"
@@ -205,19 +370,22 @@
           },
           {
             "item": "Hilt of the Nobleman"
+          },
+          {
+            "item": "Nobleman's Bag"
           }
         ],
         "part": "Components",
         "receives": [
           "Ghoulbane"
         ],
-        "text": "Combine Scroll, Blade, Heart, Hilt in Nobleman's Bag to receive Ghoulbane sword"
+        "text": "Combine Scroll, Blade, Heart, Hilt in Nobleman's Bag"
       }
     ],
-    "wikiFix": "Fill in the reward name in the last walkthrough line (You are holding a .) and name the one mob that drops each component."
+    "wikiFix": "Name the dialogue line that makes Kanthuk give the Pendant and Llara give the Note to Ruathey, in their checklist lines."
   },
-  "reason": "ambiguous",
-  "reviewedAt": "2026-12-05",
+  "reason": "missing",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "a6cb579ff7ec",
   "validation": {
     "ok": true,
@@ -225,5 +393,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Fill in the reward name in the last walkthrough line (You are holding a .) and name the one mob that drops each component."
+  "wikiFix": "Name the dialogue line that makes Kanthuk give the Pendant and Llara give the Note to Ruathey, in their checklist lines."
 }
