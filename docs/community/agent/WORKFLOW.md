@@ -1067,6 +1067,12 @@ Since 0.1.55 the subject is `Community build 0.1.N: <one line>` (`Test build 0.1
   cleanup). Check the junction exists before a gate (a missing one fails as `tsc` not recognized),
   and keep long jobs under `.claude/worktrees/`. A junction to `engine/target` is unlinked before
   removal exactly like `node_modules` (RULES.md rule 18).
+- **A test checks what the code is for, not the exact output** (owner, 2026-12-25: "if you make a function to generate
+  random numbers, you don't check to make sure it generates a 5"; "the tests are not testing the purpose of code and are
+  instead testing for exact output and structure of data"). Ask what a player would lose if the code broke, and assert that.
+  Never use a live wiki page as the test data: write a small quest, item or mob in the test, or state a rule that holds for
+  every record shipped ("each warning lands on a step"). Why: 65 tests pinned 16 epic pages, and held the better pages
+  back from 0.1.85 when the wiki rewrote them. Pages are never held back for tests again.
 - A test pinned to a data count goes red at the next data refresh. Use a floor
   (`tests/corpusFloor.mts`), a property, or a fixture under `tests/fixtures/` (BRANCH_NOTES.md,
   Test hygiene).
