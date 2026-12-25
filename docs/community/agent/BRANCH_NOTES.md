@@ -4886,6 +4886,15 @@ Traps
   up to it (Warrior: Champion's, Warlord, Pride of the Legion), or the reward alone when the page never names it (Monk
   Whistling Fists, Shaman Skyiron Cudgel of the Ancients). LAW: a page that links the reward outside its reward list says
   nothing (its steps may be there unread: the Beastlord page's rule reading had 4 of 45).
+- A TRIAL'S REWARD MAY HAVE A QUEST OF ITS OWN (2026-12-25; `questTrials.ts givenByAnother`): the wiki put the steps to
+  Whistling Fists on "Whistling Fists Quest" (2026-12-24), and the Monk trial still ended in "the wiki doesn't list the
+  steps", while the new quest's box for the trial read "Quest for Whistling Fists". A reward another listed quest's step
+  gives is never unknown (a {{Delete}} page with a reason does not count). None left unknown -> no end step: the trial
+  ends in its own last reward by the ordinary rules, so HOLDING the Shackle of Tynnonium closes it, and the next-quest box
+  and "Next in chain" lead on. `goesOnIn` in the curated list gives that quest the tag. `tests/questsTrials.test.mts`
+  checks every trial on the shipped data: when it goes red after a delta, add `goesOnIn` or see why no link is drawn.
+  OPEN: Shaman Skull Quests still calls Iron Cudgel of the Channeler unknown, though its page gives it (Skull Quest No. 5):
+  the stored AI reading's last step has no `receives`. A quest-review fix, not this code.
 - CURRENTLY UNKNOWN IS A STEP (owner 2026-12-18: "sure, for now, ultimately we need wiki updates from users"; was a note
   after the steps): `withCabilisTrialSteps` in the loader (`questData.ts`) appends "Currently Unknown: the wiki doesn't
   list the steps to <reward> yet. If you know them, add them to the wiki." (kind `other`, `role: 'action'` or the prose

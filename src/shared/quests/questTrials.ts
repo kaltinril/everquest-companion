@@ -18,6 +18,11 @@
 // outside its reward list while no step yields it gets none: its steps may be there and unread (the Beastlord page before
 // its review read 4 of its 45 steps), and "the wiki doesn't list" would be false. The first quest pack whose page gives
 // the steps (a step yields the reward) drops it. Pure; relative imports only.
+//
+// THE REWARD MAY HAVE A QUEST OF ITS OWN (2026-12-25: the wiki put the steps to Whistling Fists on their own page, and the
+// Monk trial still said it lists none). A reward another quest's steps give is not unknown. With none left unknown the
+// trial gets no such step: it ends in its own last reward, and the graph's next-quest box and the List's "Next in chain"
+// (questNextChain.ts) lead to the quest that takes it. That quest wears the tag too (`goesOnIn`).
 
 import type { ClassAbbr } from '../classCombo'
 import type { QuestEntry } from '../types'
@@ -41,13 +46,15 @@ export interface CabilisTrial {
   cls: ClassAbbr
   /** the trial's last reward, the wiki item's name */
   reward: string
+  /** the wiki page of the quest the trial's last steps are on, when it is not `page`: tagged as part of the trial */
+  goesOnIn?: string
 }
 
 /** The six trials, by class (Malkil's list, 2026-12-18), each on the wiki page that holds its steps. */
 export const CABILIS_TRIALS: readonly CabilisTrial[] = [
   { page: 'Warrior Pike Quests', cls: 'WAR', reward: 'Pride of the Legion' },
   { page: "Crusader's Tests", cls: 'SHD', reward: 'Greenmist' },
-  { page: 'Monk Shackle Quests', cls: 'MNK', reward: 'Whistling Fists' },
+  { page: 'Monk Shackle Quests', cls: 'MNK', reward: 'Whistling Fists', goesOnIn: 'Whistling Fists Quest' },
   { page: 'Shaman Skull Quests', cls: 'SHM', reward: 'Skyiron Cudgel of the Ancients' },
   { page: 'Necromancer Skullcap Quests', cls: 'NEC', reward: 'Demi Lich Skullcap' },
   { page: 'Claw of the Spiritual Elder Quest', cls: 'BST', reward: 'Claw of the Spiritual Elder' }
@@ -55,22 +62,24 @@ export const CABILIS_TRIALS: readonly CabilisTrial[] = [
 
 const BY_PAGE: ReadonlyMap<string, CabilisTrial> = new Map(CABILIS_TRIALS.map((t) => [t.page, t]))
 
-/** The trial a quest page is, or undefined. */
+const TRIAL_PAGES: ReadonlySet<string> = new Set(CABILIS_TRIALS.flatMap((t) => (t.goesOnIn === undefined ? [t.page] : [t.page, t.goesOnIn])))
+
+/** The trial a quest page is, or undefined (also for the quest a trial goes on in). */
 export function cabilisTrialOf(page: string): CabilisTrial | undefined {
   return BY_PAGE.get(page)
 }
 
-/** Is the quest one of the Trials of Cabilis? */
+/** Is the quest one of the Trials of Cabilis, or the quest one goes on in? */
 export function isCabilisTrial(q: Pick<QuestEntry, 'page'>): boolean {
-  return BY_PAGE.has(q.page)
+  return TRIAL_PAGES.has(q.page)
 }
 
 const nameKey = (s: string): string => s.trim().toLowerCase()
 
 export interface CabilisTrialUnknown {
-  /** the trial's last reward */
+  /** the last reward the wiki gives no steps for: the trial's own, unless another quest gives that one */
   reward: string
-  /** what the wiki gives no steps for, in the page's order, the trial's reward last */
+  /** what the wiki gives no steps for, in the page's order, `reward` last */
   rewards: string[]
   /** the step's words */
   text: string
@@ -83,9 +92,10 @@ function andList(names: readonly string[]): string {
 
 /**
  * The "Currently Unknown" end of a trial: what the wiki gives no steps for yet, or undefined when a step yields the
- * trial's reward (or the quest is no trial). Steps are the detail's; rewards the catalog's, in the page's order.
+ * trial's reward (or the quest is no trial). Steps are the detail's; rewards the catalog's, in the page's order;
+ * `elsewhere` says whether another quest's steps give a reward (`givenByAnother`).
  */
-export function cabilisTrialUnknown(q: Pick<QuestEntry, 'page' | 'rewards' | 'requiredItems'>, detail: Pick<QuestDetail, 'steps'> | undefined): CabilisTrialUnknown | undefined {
+export function cabilisTrialUnknown(q: Pick<QuestEntry, 'page' | 'rewards' | 'requiredItems'>, detail: Pick<QuestDetail, 'steps'> | undefined, elsewhere: (reward: string) => boolean = () => false): CabilisTrialUnknown | undefined {
   const trial = cabilisTrialOf(q.page)
   if (trial === undefined) return undefined
   const yielded = new Set((detail?.steps ?? []).flatMap((s) => s.receives ?? []).map(nameKey))
@@ -102,8 +112,11 @@ export function cabilisTrialUnknown(q: Pick<QuestEntry, 'page' | 'rewards' | 're
     })
     rewardsLeft = rewards.slice(last + 1, at + 1)
   }
+  rewardsLeft = rewardsLeft.filter((r) => !elsewhere(r))
+  const reward = rewardsLeft.at(-1)
+  if (reward === undefined) return undefined
   const text = `${CURRENTLY_UNKNOWN}: the wiki doesn't list the steps to ${andList(rewardsLeft)} yet. If you know them, add them to the wiki.`
-  return { reward: trial.reward, rewards: rewardsLeft, text }
+  return { reward, rewards: rewardsLeft, text }
 }
 
 /** The "Currently Unknown" step a trial ends in: after the page's last step, marked `end` with the reward. It names no
@@ -115,6 +128,17 @@ export function cabilisTrialUnknownStep(u: CabilisTrialUnknown, steps: readonly 
   return { id: stepId(undefined, u.text), order, kind: 'other', text: u.text, role: 'action', end: { reward: u.reward } }
 }
 
+/** Does a listed quest other than `page` have a step that gives the reward? A page the wiki marks as gone does not count. */
+function givenByAnother(quests: readonly Pick<QuestEntry, 'page'>[], details: QuestDetailIndex, page: string): (reward: string) => boolean {
+  return (reward) => {
+    const want = nameKey(reward)
+    return quests.some((o) => {
+      const d = o.page === page ? undefined : details[o.page]
+      return d !== undefined && !d.wikiDeleted && d.steps?.some((s) => s.receives?.some((r) => nameKey(r) === want)) === true
+    })
+  }
+}
+
 /**
  * The details with each trial's "Currently Unknown" step added (the loader, questData.ts): derived on every load, never
  * written to the pack, so the step goes away on the first pack whose page gives the steps. Details not touched are the
@@ -124,7 +148,7 @@ export function withCabilisTrialSteps(quests: readonly Pick<QuestEntry, 'page' |
   let out: QuestDetailIndex | undefined
   for (const q of quests) {
     const d = details[q.page]
-    const u = d?.steps?.some((st) => st.end !== undefined) === true ? undefined : cabilisTrialUnknown(q, d)
+    const u = d?.steps?.some((st) => st.end !== undefined) === true ? undefined : cabilisTrialUnknown(q, d, givenByAnother(quests, details, q.page))
     if (u === undefined) continue
     const steps = d?.steps ?? []
     out ??= { ...details }

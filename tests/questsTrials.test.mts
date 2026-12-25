@@ -9,6 +9,7 @@ import { loadQuestPack } from '../src/shared/quests/questPackCodec'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { questCountKey } from '../src/shared/quests/questEvidence'
 import { questDone, questStepCount } from '../src/shared/quests/questGraphView'
+import { questNextInChain, questsBefore } from '../src/shared/quests/questNextChain'
 import type { QuestDetailIndex } from '../src/shared/quests/types'
 import { nodeTickKeys } from '../src/shared/quests/questProgressStore'
 import { questNodeLog } from '../src/shared/quests/questNodeLog'
@@ -33,14 +34,20 @@ test('the six trials, one per class, each keyed by its wiki page', () => {
   )
   assert.equal(cabilisTrialOf('Monk Shackle Quests')?.reward, 'Whistling Fists')
   assert.equal(isCabilisTrial({ page: 'Monk Epic Quest' }), false)
+  // the Monk trial goes on in a quest of its own (wiki, 2026-12-24): tagged, and no seventh trial
+  assert.equal(isCabilisTrial({ page: 'Whistling Fists Quest' }), true)
+  assert.equal(cabilisTrialOf('Whistling Fists Quest'), undefined)
 })
 
-test('every trial page is in the quest catalog, for its class', () => {
+test('every trial page, and the quest a trial goes on in, is in the quest catalog, for its class', () => {
   const data = JSON.parse(readFileSync('src/renderer/src/data/eqlegends/quests.json', 'utf8')) as { quests: QuestEntry[] }
   for (const t of CABILIS_TRIALS) {
-    const q = data.quests.find((x) => x.page === t.page)
-    assert.ok(q, `${t.page} is in quests.json`)
-    assert.deepEqual([...(questClassSet(q.classes) ?? [])], [t.cls], `${t.page} is for ${t.cls}`)
+    for (const page of [t.page, ...(t.goesOnIn === undefined ? [] : [t.goesOnIn])]) {
+      const q = data.quests.find((x) => x.page === page)
+      assert.ok(q, `${page} is in quests.json`)
+      // a page may state no class (Whistling Fists Quest's table says "Reward class"); never another one
+      if (page === t.page || q.classes !== undefined) assert.deepEqual([...(questClassSet(q.classes) ?? [])], [t.cls], `${page} is for ${t.cls}`)
+    }
   }
 })
 
@@ -114,6 +121,57 @@ test('the Currently Unknown STEP: added after the last step, marked end with the
   assert.equal(withCabilisTrialSteps([quests[1]], { "Crusader's Tests": details["Crusader's Tests"] })["Crusader's Tests"], details["Crusader's Tests"])
 })
 
+test("another quest's steps give the reward: no Currently Unknown, and only what no quest gives stays unknown", () => {
+  const monk: QuestEntry = { name: 'Monk Shackle Quests', page: 'Monk Shackle Quests', rewards: rewards('Shackle of Steel', 'Shackle of Tynnonium') }
+  const fists: QuestEntry = { name: 'Whistling Fists Quest', page: 'Whistling Fists Quest', rewards: rewards('Whistling Fists') }
+  const details: QuestDetailIndex = {
+    'Monk Shackle Quests': { pageId: 1, steps: [step(0, ['Shackle of Steel']), step(1, ['Shackle of Tynnonium'])] },
+    'Whistling Fists Quest': { pageId: 2, steps: [step(0, ['whistling fists'])] }
+  }
+  const out = withCabilisTrialSteps([monk, fists], details)
+  assert.equal(out, details, 'nothing to add: the same details')
+  // a quest page the catalog does not list cannot be pointed at
+  assert.equal(withCabilisTrialSteps([monk], details)['Monk Shackle Quests'].steps?.length, 3)
+  // a page the wiki marks as gone from the game gives nothing
+  const gone = { ...details, 'Whistling Fists Quest': { ...details['Whistling Fists Quest'], wikiDeleted: 'not in game' } }
+  assert.equal(withCabilisTrialSteps([monk, fists], gone)['Monk Shackle Quests'].steps?.length, 3)
+  // the last reward is given elsewhere but one before it is not: that one is still unknown, and the end waits on it
+  const war: QuestEntry = { name: 'Warrior Pike Quests', page: 'Warrior Pike Quests', rewards: rewards('Militia Pike', 'Warlord Mancatcher', 'Pride of the Legion') }
+  const pride: QuestEntry = { name: 'Pride Quest', page: 'Pride Quest' }
+  const end = withCabilisTrialSteps([war, pride], { 'Warrior Pike Quests': { pageId: 3, steps: [step(0, ['Militia Pike'])] }, 'Pride Quest': { pageId: 4, steps: [step(0, ['Pride of the Legion'])] } })['Warrior Pike Quests'].steps?.at(-1)
+  assert.equal(end?.text, "Currently Unknown: the wiki doesn't list the steps to Warlord Mancatcher yet. If you know them, add them to the wiki.")
+  assert.deepEqual(end?.end, { reward: 'Warlord Mancatcher' })
+})
+
+test('on the shipped data no trial calls a reward unknown that some quest gives, and it leads to the quest that gives it', () => {
+  const rd = (p: string): unknown => JSON.parse(readFileSync(`src/renderer/src/data/eqlegends/${p}`, 'utf8'))
+  const quests = (rd('quests.json') as { quests: QuestEntry[] }).quests
+  const pack = loadQuestPack({ details: rd('questDetails.json'), items: rd('questItems.json'), npcs: rd('questNpcs.json'), quests })
+  const details = withCabilisTrialSteps(quests, pack.details)
+  const byPage = new Map(quests.map((q) => [q.page, q]))
+  const givers = (reward: string): string[] => quests.filter((q) => (pack.details[q.page]?.steps ?? []).some((s) => s.receives?.some((r) => r.toLowerCase() === reward.toLowerCase()))).map((q) => q.page)
+  const graphOf = (page: string) => buildQuestGraph({ quests: [byPage.get(page) as QuestEntry], catalog: (p) => byPage.get(p), details, items: pack.items, npcs: pack.npcs, options: { countKey: questCountKey } })
+  for (const t of CABILIS_TRIALS) {
+    const end = details[t.page]?.steps?.find((s) => s.end !== undefined)
+    const elsewhere = givers(t.reward).filter((p) => p !== t.page)
+    // the rewards the sentence names ("... the steps to A, B and C yet.")
+    const unknown = /the steps to (.+) yet\./.exec(end?.text ?? '')?.[1].split(/, | and /) ?? []
+    assert.equal(unknown.length > 0, end !== undefined, `${t.page}: an end step names what is unknown`)
+    for (const r of unknown) assert.deepEqual(givers(r), [], `${t.page} calls ${r} unknown`)
+    if (elsewhere.length === 0) continue
+    // the box beside the last step in the graph, and "Next in chain" under the list, are both these links
+    const g = graphOf(t.page)
+    const next = questNextInChain({ sources: [byPage.get(t.page) as QuestEntry], roots: g.questRoots, finals: g.questFinals, before: questsBefore(g), items: pack.items, quests, details, byPage, skip: new Set(), outOfEra: () => false })
+    for (const p of elsewhere) {
+      assert.ok(next.some((l) => l.page === p), `${t.page} leads to ${p}`)
+      assert.ok(isCabilisTrial({ page: p }), `${p} wears the trial's tag`)
+    }
+  }
+  assert.deepEqual(givers('Whistling Fists'), ['Whistling Fists Quest'])
+  // the quest it goes on in takes the trial's last shackle, so the trial's box there says so (it read "Quest for Whistling Fists")
+  assert.equal(graphOf('Whistling Fists Quest').byKey.get('q:Monk Shackle Quests')?.lines[0], 'Quest for Shackle of Tynnonium')
+})
+
 test("on the shipped data the Currently Unknown step is each open trial's last box, and the trial is not done", () => {
   const rd = (p: string): unknown => JSON.parse(readFileSync(`src/renderer/src/data/eqlegends/${p}`, 'utf8'))
   const quests = (rd('quests.json') as { quests: QuestEntry[] }).quests
@@ -142,15 +200,15 @@ test("on the shipped data the Currently Unknown step is each open trial's last b
   }
 })
 
-// Monk Shackle Quests on the shipped data: its end step closes only on the log's RECEIPT of Whistling Fists after the
+// Shaman Skull Quests on the shipped data: its end step closes only on the log's RECEIPT of its last cudgel after the
 // quest's last Start over, never on holding it (owner 2026-12-18: "possession doesn't mean ... complete always").
-function monkEnd(evidence: Partial<QuestEvidence>, since?: number): { state: string; why?: string; lines: readonly string[]; log: string } {
+function shamanEnd(evidence: Partial<QuestEvidence>, since?: number): { state: string; why?: string; lines: readonly string[]; log: string } {
   const rd = (p: string): unknown => JSON.parse(readFileSync(`src/renderer/src/data/eqlegends/${p}`, 'utf8'))
   const quests = (rd('quests.json') as { quests: QuestEntry[] }).quests
   const pack = loadQuestPack({ details: rd('questDetails.json'), items: rd('questItems.json'), npcs: rd('questNpcs.json'), quests })
   const details = withCabilisTrialSteps(quests, pack.details)
   const byPage = new Map(quests.map((q) => [q.page, q]))
-  const page = 'Monk Shackle Quests'
+  const page = 'Shaman Skull Quests'
   const q = byPage.get(page)
   assert.ok(q)
   const progress = { ticks: {}, plan: [page], pins: [], ...(since === undefined ? {} : { since: { [page]: since } }) }
@@ -163,23 +221,23 @@ function monkEnd(evidence: Partial<QuestEvidence>, since?: number): { state: str
 const key = (name: string): string => questCountKey(name)
 
 test('the end step: holding the reward closes nothing; its box reads "Step missing from wiki" over the reward', () => {
-  const held = monkEnd({ held: { [key('Whistling Fists')]: 1 }, heldFrom: { [key('Whistling Fists')]: 'inventory' } })
+  const held = shamanEnd({ held: { [key('Skyiron Cudgel of the Ancients')]: 1 }, heldFrom: { [key('Skyiron Cudgel of the Ancients')]: 'inventory' } })
   assert.notEqual(held.state, 'done')
   assert.notEqual(held.state, 'held')
   assert.equal(held.lines[0], 'Step missing from wiki')
-  assert.equal(held.lines[1], 'Whistling Fists')
-  assert.equal(held.log, 'Ticks itself when your log shows you receiving Whistling Fists (holding one is not enough); or tick it yourself')
+  assert.equal(held.lines[1], 'Skyiron Cudgel of the Ancients')
+  assert.equal(held.log, 'Ticks itself when your log shows you receiving Skyiron Cudgel of the Ancients (holding one is not enough); or tick it yourself')
 })
 
 test('the end step: done when the log shows the reward received (looted, given or any arrival) after the last Start over', () => {
-  const fists = key('Whistling Fists')
-  const got = monkEnd({ arrived: { [fists]: 2000 } })
+  const cudgel = key('Skyiron Cudgel of the Ancients')
+  const got = shamanEnd({ arrived: { [cudgel]: 2000 } })
   assert.deepEqual([got.state, got.why], ['done', 'received'])
-  assert.equal(got.log, 'Received Whistling Fists (seen in your log)')
-  assert.equal(monkEnd({ looted: { [fists]: { ts: 2000 } } }).state, 'done', 'a loot counts as a receipt too')
+  assert.equal(got.log, 'Received Skyiron Cudgel of the Ancients (seen in your log)')
+  assert.equal(shamanEnd({ looted: { [cudgel]: { ts: 2000 } } }).state, 'done', 'a loot counts as a receipt too')
   // no earlier reward needed in the log any more (owner 2026-12-18: the round 3 wait confused him)
-  assert.equal(monkEnd({ arrived: { [key('Shackle of Steel')]: 3000, [fists]: 2000 } }).state, 'done')
+  assert.equal(shamanEnd({ arrived: { [key('Iron Cudgel of the Prophet')]: 3000, [cudgel]: 2000 } }).state, 'done')
   // a Start over after the receipt sets it aside; one after it does not
-  assert.notEqual(monkEnd({ arrived: { [fists]: 2000 } }, 2500).state, 'done')
-  assert.equal(monkEnd({ arrived: { [fists]: 3000 } }, 2500).state, 'done')
+  assert.notEqual(shamanEnd({ arrived: { [cudgel]: 2000 } }, 2500).state, 'done')
+  assert.equal(shamanEnd({ arrived: { [cudgel]: 3000 } }, 2500).state, 'done')
 })

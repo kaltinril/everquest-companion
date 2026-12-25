@@ -38,7 +38,7 @@ async function readQuestFiles(): Promise<QuestTabData> {
   return {
     quests,
     byPage: new Map(quests.map((q) => [q.page, q])),
-    // a Trial of Cabilis whose reward no step yields ends in a derived "Currently Unknown" step (questTrials.ts)
+    // a Trial of Cabilis whose reward no quest's step yields ends in a derived "Currently Unknown" step (questTrials.ts)
     details: withCabilisTrialSteps(quests, pack.details),
     items: pack.items,
     npcs: pack.npcs
