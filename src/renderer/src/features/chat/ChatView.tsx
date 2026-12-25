@@ -10,7 +10,7 @@
 // (`useHeldModule`): a busy General channel moves the module every few seconds. Chat never leaves the machine.
 
 import { useDeferredValue, useMemo, useState, type JSX } from 'react'
-import { Box, Button, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery } from '@mui/material'
+import { Box, Button, FormControlLabel, Stack, Switch, Typography, useMediaQuery } from '@mui/material'
 import ForumIcon from '@mui/icons-material/Forum'
 import StarIcon from '@mui/icons-material/Star'
 import { CHAT_MODULE, chatKeyCounts, chatSearchText, filterChat, isMine, type ChatRow, type ChatSnap } from '@shared/chat'
@@ -43,8 +43,9 @@ import { ChatMentionContext } from './chatMentionContext'
 import { QuickFilterChips } from './QuickFilterChips'
 import { useChatNameBits } from './useChatMentions'
 import { Tooltip } from '../../lib/Tooltip'
-import { CHAT_GAP_CHOICES, chatGapChoiceLabel, readChatGap, type ChatGapMinutes } from '@shared/chatGroups'
+import { CHAT_GAP_CHOICES, chatGapChoiceLabel, type ChatGapMinutes } from '@shared/chatGroups'
 import { FilterChip } from '../../components/FilterChip'
+import { ViewToggle } from '../../components/ViewToggle'
 
 
 /** Below this window width the docked panel squeezed the table to a third of the page (the visual review, 2026-12-12:
@@ -100,6 +101,8 @@ function ChannelChips({ counts, hidden, onHidden }: { counts: readonly { key: st
   )
 }
 
+const GAP_OPTIONS = CHAT_GAP_CHOICES.map((m) => ({ value: m, label: chatGapChoiceLabel(m), testId: `chat-gap-${String(m)}` }))
+
 /** The gap setting (owner, 2026-12-07, the grouping mockup): a pause longer than this is a divider in the panel and
  *  a band in the table. */
 function GapPicker({ gap, onGap }: { gap: ChatGapMinutes; onGap: (next: ChatGapMinutes) => void }): JSX.Element {
@@ -110,22 +113,7 @@ function GapPicker({ gap, onGap }: { gap: ChatGapMinutes; onGap: (next: ChatGapM
           Gap
         </Typography>
       </Tooltip>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        value={gap}
-        onChange={(_e, v: unknown) => {
-          if (v !== null) onGap(readChatGap(v))
-        }}
-        aria-label="Gap setting"
-        data-testid="chat-gap"
-      >
-        {CHAT_GAP_CHOICES.map((m) => (
-          <ToggleButton key={m} value={m} sx={{ py: 0.25 }} data-testid={`chat-gap-${String(m)}`}>
-            {chatGapChoiceLabel(m)}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Gap setting" value={gap} options={GAP_OPTIONS} onChange={onGap} testId="chat-gap" />
     </Stack>
   )
 }

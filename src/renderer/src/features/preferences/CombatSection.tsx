@@ -18,10 +18,11 @@
 // "what does this app count".
 
 import { type JSX } from 'react'
-import { FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { FormControlLabel, Stack, Switch, Typography } from '@mui/material'
+import { ViewToggle } from '../../components/ViewToggle'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import { useDpsMode, usePetLayout, usePetPack, usePetsTogether } from '../combat/useCombatPrefs'
-import { DPS_MODES, DPS_MODE_HINT, DPS_MODE_LABEL, type DpsMode } from '@shared/meterDpsMode'
+import { DPS_MODES, DPS_MODE_HINT, DPS_MODE_LABEL } from '@shared/meterDpsMode'
 import { PET_LAYOUTS, type PetLayout } from '../combat/combatPrefs'
 import { useModule } from '../../lib/useModule'
 import { petsLabel } from '@shared/combatPetPacks'
@@ -99,6 +100,8 @@ function PetsTogetherSetting({ layout, label }: { layout: PetLayout; label: stri
   )
 }
 
+const LAYOUT_OPTIONS = PET_LAYOUTS.map((l) => ({ value: l, label: LAYOUT_LABEL[l], testId: `pref-pet-layout-${l}` }))
+
 function PetLayoutSetting(): JSX.Element {
   const [layout, setLayout] = usePetLayout()
   const selfName = useModule<CharacterSnap>('character')?.character?.name ?? null
@@ -106,24 +109,7 @@ function PetLayoutSetting(): JSX.Element {
   const showName = useShowSelfName()
   return (
     <Stack spacing={1}>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        value={layout}
-        data-testid="pref-pet-layout"
-        // `exclusive` hands back null when the chosen button is pressed again; there is no fourth
-        // state, so that is a no-op.
-        onChange={(_e, v: PetLayout | null) => {
-          if (v !== null) setLayout(v)
-        }}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        {PET_LAYOUTS.map((l) => (
-          <ToggleButton key={l} value={l} data-testid={`pref-pet-layout-${l}`} sx={{ px: 1.5, py: 0.25 }}>
-            {LAYOUT_LABEL[l]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Pet layout" value={layout} options={LAYOUT_OPTIONS} onChange={setLayout} testId="pref-pet-layout" />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {LAYOUT_HINT[layout]}
       </Typography>
@@ -132,6 +118,8 @@ function PetLayoutSetting(): JSX.Element {
     </Stack>
   )
 }
+
+const DPS_MODE_OPTIONS = DPS_MODES.map((m) => ({ value: m, label: DPS_MODE_LABEL[m], testId: `pref-dps-mode-${m}` }))
 
 /**
  * WHAT A METER ROW'S DPS DIVIDES BY (owner, 2026-12-13; shared/meterDpsMode.ts). Fight by default,
@@ -143,23 +131,7 @@ function DpsModeSetting(): JSX.Element {
   const [mode, setMode] = useDpsMode()
   return (
     <Stack spacing={1}>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        value={mode}
-        data-testid="pref-dps-mode"
-        // `exclusive` hands back null when the chosen button is pressed again: a no-op.
-        onChange={(_e, v: DpsMode | null) => {
-          if (v !== null) setMode(v)
-        }}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        {DPS_MODES.map((m) => (
-          <ToggleButton key={m} value={m} data-testid={`pref-dps-mode-${m}`} sx={{ px: 1.5, py: 0.25 }}>
-            {DPS_MODE_LABEL[m]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="DPS on the meters" value={mode} options={DPS_MODE_OPTIONS} onChange={setMode} testId="pref-dps-mode" />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {DPS_MODE_HINT[mode]}
       </Typography>

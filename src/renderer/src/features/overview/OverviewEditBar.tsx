@@ -5,7 +5,7 @@
 // is drawn, so a card cannot be dragged by accident.
 
 import type { JSX } from 'react'
-import { Box, Button, IconButton, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
 import ViewQuiltIcon from '@mui/icons-material/ViewQuilt'
 import CheckIcon from '@mui/icons-material/Check'
@@ -20,6 +20,7 @@ import {
   type OverviewWidth
 } from '@shared/overviewLayout'
 import { Tooltip } from '../../lib/Tooltip'
+import { ViewToggle } from '../../components/ViewToggle'
 import type { OverviewDrag } from './useOverviewGrid'
 
 /** The zone strip's "Edit layout" toggle. */
@@ -107,30 +108,15 @@ export function OverviewEditBar({ entry, edit }: { entry: OverviewWidgetEntry; e
         </span>
       </Tooltip>
       <Tooltip title={`How many of the ${String(OVERVIEW_COLUMNS)} columns this card spans across the page.`}>
-        <ToggleButtonGroup
-          size="small"
-          exclusive
-          value={edit.width}
-          aria-label={`${label} width`}
-          data-testid={`overview-width-${id}`}
-          onChange={(_e, w: OverviewWidth | null) => {
-            if (w !== null) edit.onWidth(w)
-          }}
-          sx={{ flexShrink: 0 }}
-        >
-          {WIDTHS.map((w) => (
-            <ToggleButton
-              key={w}
-              value={w}
-              disabled={w < min}
-              aria-label={`${label} width ${String(w)}`}
-              data-testid={`overview-width-${id}-${String(w)}`}
-              sx={{ py: 0, px: 0.75, minWidth: 0, lineHeight: 1.5, fontSize: 12 }}
-            >
-              {w}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        <Box component="span" sx={{ display: 'inline-flex', flexShrink: 0 }}>
+          <ViewToggle
+            label={`${label} width`}
+            value={edit.width}
+            options={WIDTHS.map((w) => ({ value: w, label: String(w), ariaLabel: `${label} width ${String(w)}`, disabled: w < min, testId: `overview-width-${id}-${String(w)}` }))}
+            onChange={edit.onWidth}
+            testId={`overview-width-${id}`}
+          />
+        </Box>
       </Tooltip>
     </Stack>
   )

@@ -11,6 +11,7 @@
 
 import { type JSX, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { Button, MenuItem, Select, Stack, ToggleButton, Typography } from '@mui/material'
+import { TOGGLE_SX } from '../../components/ViewToggle'
 import { type CursorDrawing, DRAWING_SIZES, normalizeRingColor } from '@shared/presencePrefs'
 import { drawingIsBlank, gridCellAt, resizeDrawing } from '@shared/cursorPicture'
 
@@ -100,6 +101,7 @@ function GridTools({
         value="eraser"
         selected={eraser}
         data-testid="pref-cursor-draw-eraser"
+        sx={TOGGLE_SX}
         onChange={() => onEraser(!eraser)}
       >
         Eraser

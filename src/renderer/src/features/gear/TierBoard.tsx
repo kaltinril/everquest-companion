@@ -6,7 +6,8 @@
 // features/macros/ButtonGrid.tsx), or clicked for a menu, so nothing is drag-only.
 
 import { useState, type DragEvent, type JSX } from 'react'
-import { Box, Button, Popover, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, Popover, Stack, TextField, ToggleButton, Typography } from '@mui/material'
+import { TOGGLE_SX, ViewToggle } from '../../components/ViewToggle'
 import {
   TIERS,
   TIER_STEPS,
@@ -199,6 +200,8 @@ function BoardText({ setup, onLoad }: { setup: TierSetup; onLoad: (text: string)
   )
 }
 
+const STEP_OPTIONS = TIER_STEPS.map((s) => ({ value: s, label: s === 25 ? 'S always wins' : `${String(s)}x the next`, testId: `bis-step-${String(s)}` }))
+
 export default function TierBoard(props: TierBoardProps): JSX.Element {
   const [menu, setMenu] = useState<{ chip: TierChip; anchor: HTMLElement } | null>(null)
   const open = (anchor: HTMLElement, chip: TierChip): void => setMenu({ chip, anchor })
@@ -216,14 +219,8 @@ export default function TierBoard(props: TierBoardProps): JSX.Element {
       </Box>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Each tier counts</Typography>
-        <ToggleButtonGroup size="small" exclusive value={setup.step} onChange={(_e, v: TierStep | null) => v !== null && props.onStep(v)}>
-          {TIER_STEPS.map((s) => (
-            <ToggleButton key={s} value={s} data-testid={`bis-step-${String(s)}`} sx={{ py: 0.25 }}>
-              {s === 25 ? 'S always wins' : `${String(s)}x the next`}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <ToggleButton size="small" value="split" selected={setup.split} onChange={props.onSplit} data-testid="bis-split" sx={{ py: 0.25 }}>
+        <ViewToggle label="Each tier counts" value={setup.step} options={STEP_OPTIONS} onChange={props.onStep} />
+        <ToggleButton size="small" value="split" selected={setup.split} onChange={props.onSplit} data-testid="bis-split" sx={TOGGLE_SX}>
           Split resists
         </ToggleButton>
         <Button size="small" variant="outlined" color="error" onClick={props.onClear} data-testid="bis-clear" sx={{ py: 0.25 }}>

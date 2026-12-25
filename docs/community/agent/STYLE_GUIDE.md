@@ -30,7 +30,7 @@ Owner, 2026-12-16: "we need to conform, some pages have buttons for filters, som
 | The player wants to | Use | Seen at |
 | --- | --- | --- |
 | Turn a list filter, or an extra on the list, on or off | [FilterChip](../../../src/renderer/src/components/FilterChip.tsx), several in `FilterChips`. Filled when on; `count` adds "(12)" | Loot, "Hide tradeskill items" |
-| Pick one of a few views, groupings or scopes with short names | [ViewToggle](../../../src/renderer/src/components/ViewToggle.tsx): the joined [ A \| B \| C ], [in one of two sizes](#the-two-sizes-of-viewtoggle) | Loot, "By item / Every loot" |
+| Pick one of a few views, groupings or scopes with short names | [ViewToggle](../../../src/renderer/src/components/ViewToggle.tsx): the joined [ A \| B \| C ], in [its one look](#the-one-look-of-a-joined-toggle) | Loot, "By item / Every loot" |
 | Pick one of many, or of long names | MUI `TextField select size="small"` with a `label` | Exaltations, "Slot" |
 | Pick one from a list too long to scroll | MUI `Autocomplete size="small"` | Maps, [zone picker](../../../src/renderer/src/features/maps/MapZoneSelect.tsx) |
 | Pick several from a closed list | [ChipMultiSelect](../../../src/renderer/src/components/ChipMultiSelect.tsx) | Gear, class filter |
@@ -42,29 +42,32 @@ Owner, 2026-12-16: "we need to conform, some pages have buttons for filters, som
 | Finish a dialog or an editor | `Button variant="contained"` for the one main step, a text `Button` for Cancel | Alert editor, "Save" |
 | Delete or reset something | `Button color="error"`, never `warning` ([colours](#colour-type-spacing)) | Alerts, "Reset to defaults" |
 | Change a setting that takes effect and stays | `Switch` (small by theme) | Preferences |
-| Change a setting that has a few short choices | `ViewToggle small`, a short caption before it | Buffs, "Buffs on: You / You + pets / Everyone" |
+| Change a setting that has a few short choices | `ViewToggle`, a short caption before it | Buffs, "Buffs on: You / You + pets / Everyone" |
 | Tick rows, or a yes/no field of a form | `Checkbox size="small"` | Wiki Gaps, editing a row |
 | Copy something | [CopyButton](../../../src/renderer/src/features/combat/CopyButton.tsx) (a panel as text), [CopyLoc](../../../src/renderer/src/components/CopyLoc.tsx) (a /loc). The icon flashes a check; no toast | Combat cards |
 
 - A chip filters, a toggle picks one of a few, a switch is an on/off setting, an outlined button acts. Do not swap them. Guard:
   `tests/filterChip.test.mts` lists every file that draws a `Switch`, with its reason.
-- **ViewToggle is the standard for new work.** Two compact looks keep their place and are not copied elsewhere: the pill
+- **Every joined toggle is a `ViewToggle`.** Two compact looks keep their place and are not copied elsewhere: the pill
   track of the Combat tab's header and cards ([segmented.ts](../../../src/renderer/src/features/combat/segmented.ts)), and the time strip All / Zone
   / Custom ([SliceBar](../../../src/renderer/src/features/timeslice/SliceBar.tsx)), which is reused whole for a time range.
 - A filter covers everything on the tab that its name says, and sits with the tab's other filters above the list.
 - A control that cannot be used now is `disabled` and says why on hover (`title`).
 
-### The two sizes of ViewToggle
+### The one look of a joined toggle
 
-| Size | Looks like | Use it |
-| --- | --- | --- |
-| `small` | 24 px, as tall as a filter chip; 12 px words as written, 8 px at each side | Beside chips or switches, in a card, for a setting |
-| Without it | 39 px; 13 px words in capitals, 7 px at each side | Only in a row with a search box (40 px) |
+24 px, as tall as a filter chip; 12 px words as written, 8 px at each side. The same everywhere: beside chips, beside a search
+box, in a card, for a setting.
 
-- Owner, 2026-12-24, shown the 39 px one in Preferences and on the Maps list: "Those things are too tall now". Whether it stays
-  beside search boxes is not ruled yet; when unsure, `small`.
-- `small` is the look the Maps list already had (`PaneViewToggle`), so do not draw a third. The words have a contrast of 10 to 1
-  or more, picked or not. Tests: `tests/viewToggle.test.mts`, e2e `buffs-overlay`.
+- Owner, 2026-12-24, shown the 39 px one in capitals in Preferences and on the Maps list: "Those things are too tall now". Then,
+  asked whether every joined button takes the new small look: "All buttons should look like that yeah".
+- **What an option can hold:** a `label` (words, or a picture with an `ariaLabel`), a dimmed `note` after it (a count), a hover
+  (`title`, or `tip` for one the app draws), `disabled`. `onNone` lets the picked one go. A row that needs more adds an option to
+  `ViewToggle`, never a group of its own.
+- **A button that cannot be one** (a group that picks several, like the map layers; a lone on/off button in the same row, like
+  "Split resists") wears `TOGGLE_SX` from the same file. Never a height, font or padding of its own.
+- The words have a contrast of 10 to 1 or more, picked or not. Guard: `tests/viewToggle.test.mts` lists every file that draws a
+  `ToggleButtonGroup`, with its reason. The chip's height beside it: e2e `buffs-overlay`.
 
 ## Nothing is hidden without a way back
 
@@ -211,8 +214,8 @@ Overlays are small windows over the game ([src/renderer/src/overlay](../../../sr
   is "-" or a short label. This covers strings, hovers, overlays and release notes, old ones too; not code comments.
   Guard: `tests/copyNoEmDash.test.mts`.
 - **Sentence case:** "Hide tradeskill items". Names keep their capitals: "Plane of Sky", "Open in Combat".
-- Never type capitals. Buttons, tabs and the tall `ViewToggle` are drawn in capitals by the theme; the small one draws the words
-  as written, and names a player typed keep their own case (`asWritten`).
+- Never type capitals. Buttons and tabs are drawn in capitals by the theme; a `ViewToggle` and a chip draw the words as
+  written, so a label starts with a capital in the code.
 - **Say what the log did, not what we did to the number:** "no amount", not "unvalued" (`UNSTATED_AMOUNT`,
   [healRows](../../../src/renderer/src/features/combat/healRows.ts)). Once per row; any longer form goes in the hover.
 - Plain, short words a player knows. Never file names, ticket numbers or how a number was worked out.

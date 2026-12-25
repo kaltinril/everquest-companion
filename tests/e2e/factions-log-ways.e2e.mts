@@ -89,7 +89,7 @@ async function logWay(page: Page): Promise<void> {
 /** The Kills tab agrees with Best ways: its count and its families are the same two log kills, tagged. */
 async function killsTab(page: Page, ways: number): Promise<void> {
   const count = await page.evaluate(() => document.querySelector('[data-testid="factions-raise-kills"]')?.textContent ?? '')
-  check('the Kills count equals the kill ways Best ways lists', count === `Kills${String(ways)}`, count)
+  check('the Kills count equals the kill ways Best ways lists', count === `Kills ${String(ways)}`, count)
   await page.click('[data-testid="factions-raise-kills"]', { timeout: 30_000 })
   const groups = await settle(
     () => page.evaluate(() => [...document.querySelectorAll('[data-testid="factions-kill-group"]')].map((r) => r.textContent ?? '')),

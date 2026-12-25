@@ -17,7 +17,8 @@
 // The heavy children are memoized on stable props, so the controls' own render skips them.
 
 import { useCallback, useDeferredValue, useMemo, type JSX } from 'react'
-import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Paper, Stack, Typography } from '@mui/material'
+import { ViewToggle, type ViewChoiceOption } from '../../../components/ViewToggle'
 import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuideOptions, type GuidePrefs, type GuideTable } from '@shared/levelingGuide'
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
 import { filterGuideData, guideRaidZones, guideZoneNames, wishesFor, type GuideZoneFilter, type WishIndex } from '@shared/levelingGuideZones'
@@ -233,6 +234,11 @@ function useGuideSource(prefs: GuidePrefs, shown: GuidePrefs, journey: ReturnTyp
   return { own, hasLog, mine, mineNow: guideShowsOwnLog(prefs.source, hasLog, prefs.journey), journeyOn: journey.enabled && mine }
 }
 
+const SOURCES: readonly ViewChoiceOption<'log' | 'dev'>[] = [
+  { value: 'log', label: 'My log', testId: 'guide-source-log' },
+  { value: 'dev', label: "Developer's route", testId: 'guide-source-dev' }
+]
+
 export default function LevelingGuide(): JSX.Element {
   const [prefs, set] = useGuidePrefs()
   const journey = useGuideJourney(prefs, set)
@@ -244,24 +250,8 @@ export default function LevelingGuide(): JSX.Element {
     <Stack spacing={2} sx={{ minWidth: 0 }} data-testid="leveling-guide">
       <GuideTips />
       <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1, minWidth: 0 }}>
-        <ToggleButtonGroup
-          size="small"
-          exclusive
-          color="primary"
-          value={mineNow ? 'log' : 'dev'}
-          onChange={(_e, next: 'log' | 'dev' | null) => {
-            // the run's checkbox is left as it is: hidden under the developer's route, back with My log
-            if (next !== null) set({ source: next })
-          }}
-          sx={{ justifySelf: 'start' }}
-        >
-          <ToggleButton value="log" sx={{ py: 0.25 }} data-testid="guide-source-log">
-            My log
-          </ToggleButton>
-          <ToggleButton value="dev" sx={{ py: 0.25 }} data-testid="guide-source-dev">
-            Developer&apos;s route
-          </ToggleButton>
-        </ToggleButtonGroup>
+        {/* a pick leaves the run's checkbox as it is: hidden under the developer's route, back with My log */}
+        <ViewToggle label="Whose numbers" value={mineNow ? 'log' : 'dev'} options={SOURCES} onChange={(source) => set({ source })} />
         {/* the run never rewrites the other settings: grouping, rate and range stay the player's */}
         {mineNow && <GuideJourneyControls journey={journey} />}
         <SourceNote mine={mine} log={own.log} days={shown.since} scoped={journeyOn || shown.since !== 0} />

@@ -7,7 +7,7 @@
 // grants, the player's picks); the combo's view of them is shared/aaBoard.ts through useAaBoard.
 
 import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
-import { Box, Chip, IconButton, InputAdornment, Stack, Tab, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Chip, IconButton, InputAdornment, Stack, Tab, TextField, Typography } from '@mui/material'
 import { SECTION_ROW_SX, SectionTabs } from '../../components/SectionTabs'
 import SearchIcon from '@mui/icons-material/Search'
 import CloseIcon from '@mui/icons-material/Close'
@@ -24,6 +24,7 @@ import ChipMultiSelect from '../../components/ChipMultiSelect'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import OutputFileLine from '../../components/OutputFileLine'
 import { LogReadInline } from '../../components/LogReadInline'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 import type { TradeskillFocus } from '../../lib/tradeskillLink'
 import { useModule } from '../../lib/useModule'
 import { Tooltip } from '../../lib/Tooltip'
@@ -149,6 +150,11 @@ function LevelBox({ maxLevel, setMaxLevel }: { maxLevel: number | null; setMaxLe
   )
 }
 
+const SCOPE_OPTIONS: readonly ViewChoiceOption<AaScope>[] = [
+  { value: 'usable', label: 'Usable by these classes' },
+  { value: 'all', label: 'All AAs' }
+]
+
 function ClassBar({ s, scope, setScope, maxLevel, setMaxLevel }: { s: AaBoardState; scope: AaScope; setScope: (v: AaScope) => void; maxLevel: number | null; setMaxLevel: (n: number | null) => void }): JSX.Element {
   const { pick } = s
   return (
@@ -158,14 +164,7 @@ function ClassBar({ s, scope, setScope, maxLevel, setMaxLevel }: { s: AaBoardSta
         {pick.offer !== null && (
           <Chip size="small" color="success" variant="outlined" label={`back to detected · ${pick.offer.join('/')}`} onClick={pick.adopt} data-testid="aa-class-offer" />
         )}
-        <ToggleButtonGroup exclusive size="small" value={scope} onChange={(_e, v: AaScope | null) => v !== null && setScope(v)} data-testid="aa-scope">
-          <ToggleButton value="usable" sx={{ textTransform: 'none', py: 0.25 }}>
-            Usable by these classes
-          </ToggleButton>
-          <ToggleButton value="all" sx={{ textTransform: 'none', py: 0.25 }}>
-            All AAs
-          </ToggleButton>
-        </ToggleButtonGroup>
+        <ViewToggle label="Which AAs" value={scope} options={SCOPE_OPTIONS} onChange={setScope} testId="aa-scope" />
         <LevelBox maxLevel={maxLevel} setMaxLevel={setMaxLevel} />
       </Stack>
       {s.planning && (

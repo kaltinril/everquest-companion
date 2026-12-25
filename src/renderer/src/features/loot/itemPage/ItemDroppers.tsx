@@ -152,13 +152,12 @@ function Choices({ rows, view, setView }: Pick<DroppersProps, 'rows' | 'view' | 
   const order = mine.length > 1 && view.droppers !== 'wiki'
   if (!which && !order) return null
   return (
-    <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'space-between', mb: 0.5, '& .MuiToggleButton-root': { py: 0.25, px: 1 } }}>
+    <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'space-between', mb: 0.5 }}>
       {which && (
         <ViewToggle
           label="Which mobs"
           value={view.droppers}
           testId="item-droppers-view"
-          asWritten
           options={[
             { value: 'all', label: `All ${String(mobCount(rows))}`, testId: 'item-droppers-view-all' },
             { value: 'seen', label: `You saw ${String(seen)}`, testId: 'item-droppers-view-seen' },
@@ -172,7 +171,6 @@ function Choices({ rows, view, setView }: Pick<DroppersProps, 'rows' | 'view' | 
           label="In order of"
           value={view.sort}
           testId="item-droppers-sort"
-          asWritten
           options={[
             { value: 'drops', label: 'Most drops', testId: 'item-droppers-sort-drops' },
             { value: 'chance', label: 'Best chance', title: 'Drops over your kills of the mob, once you have 10 kills.', testId: 'item-droppers-sort-chance' }

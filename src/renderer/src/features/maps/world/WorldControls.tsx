@@ -7,14 +7,15 @@
 // come last, so turning the layer on or off never moves a chip under the pointer.
 
 import { useState, type JSX } from 'react'
-import { Box, IconButton, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
+import { Box, IconButton, MenuItem, Stack, TextField } from '@mui/material'
 import TuneIcon from '@mui/icons-material/Tune'
-import { WORLD_STYLES, WORLD_STYLE_LABEL, type WorldStyle } from '@shared/worldMap/linePrefs'
+import { WORLD_STYLES, WORLD_STYLE_LABEL } from '@shared/worldMap/linePrefs'
 import { ROUTE_MODES, type RouteMode } from '@shared/worldMap/route'
 import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
 import { WorldLineSettings } from './WorldLineSettings'
 import { WorldFilters, type FiltersProps } from './WorldFilters'
 import { FilterChip } from '../../../components/FilterChip'
+import { ViewToggle } from '../../../components/ViewToggle'
 import { SUCCOR_TRICKS_HINT, saveSuccorTricks, useSuccorTricksOn } from '../travelSuccorTricks'
 import { SuccorMinSaveField } from '../SuccorMinSaveField'
 
@@ -24,6 +25,9 @@ const MODE_HINT: Readonly<Record<RouteMode, string>> = {
   near: 'Always go to the nearest zone with a ready step',
   gain: 'Go where the most ready steps per zone line are'
 }
+
+const MODE_OPTIONS = ROUTE_MODES.map((m) => ({ value: m, label: MODE_LABEL[m], title: MODE_HINT[m], testId: `world-mode-${m}` }))
+const STYLE_OPTIONS = WORLD_STYLES.map((s) => ({ value: s, label: WORLD_STYLE_LABEL[s], testId: `world-style-${s}` }))
 
 export interface ControlsProps {
   options: readonly { id: string; name: string; ready: number }[]
@@ -67,13 +71,7 @@ function PlanControls({ options, start, here, onStart, known }: Omit<ControlsPro
           </MenuItem>
         ))}
       </TextField>
-      <ToggleButtonGroup size="small" exclusive value={prefs.mode} onChange={(_e, v: RouteMode | null) => v !== null && setWorldPrefs({ mode: v })} aria-label="Route order">
-        {ROUTE_MODES.map((m) => (
-          <ToggleButton key={m} value={m} title={MODE_HINT[m]} data-testid={`world-mode-${m}`} sx={{ py: 0.25, textTransform: 'none' }}>
-            {MODE_LABEL[m]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Route order" value={prefs.mode} options={MODE_OPTIONS} onChange={(mode) => setWorldPrefs({ mode })} />
       <Toggle label="Route" on={prefs.route} onClick={() => setWorldPrefs({ route: !prefs.route })} testId="world-route-toggle" title="Show the suggested route" />
       {prefs.route && (
         <Toggle label="Use my ports" on={prefs.myPorts && known !== null && known > 0} onClick={() => setWorldPrefs({ myPorts: !prefs.myPorts })} testId="world-route-ports" title={portsHint(prefs.myPorts ? known : null)} />
@@ -100,13 +98,7 @@ export function WorldControls({ filters, ...plan }: ControlsProps): JSX.Element 
   return (
     <Stack direction="row" useFlexGap spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'center', rowGap: 1 }} data-testid="world-controls">
       <WorldFilters {...filters} />
-      <ToggleButtonGroup size="small" exclusive value={prefs.style} onChange={(_e, v: WorldStyle | null) => v !== null && setWorldPrefs({ style: v })} aria-label="Map style">
-        {WORLD_STYLES.map((s) => (
-          <ToggleButton key={s} value={s} data-testid={`world-style-${s}`} sx={{ py: 0.25, textTransform: 'none' }}>
-            {WORLD_STYLE_LABEL[s]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Map style" value={prefs.style} options={STYLE_OPTIONS} onChange={(style) => setWorldPrefs({ style })} />
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <Toggle label="Plan quests" on={prefs.plan} onClick={() => setWorldPrefs({ plan: !prefs.plan })} testId="world-layer-plan" title="Show your quest plan's steps by zone, and a route through them" />
         <Toggle label="Ports" on={prefs.ports} onClick={() => setWorldPrefs({ ports: !prefs.ports })} testId="world-layer-ports" title="Mark where druid ports (D), wizard ports (W) and Timorous Deep's portals (TD) land." />

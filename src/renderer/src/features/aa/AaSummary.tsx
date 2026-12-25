@@ -2,7 +2,8 @@
 // amber titles, and the Recommendations beside it (shared/aaRecommend.ts).
 
 import { type JSX, useMemo } from 'react'
-import { Box, LinearProgress, Link, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 import { aaByGroup, type AaBoardRow } from '@shared/aaBoard'
 import { AA_BANK_CAP, aaNotForPoints, aaRecFit, type AaRecItem, type AaRecs } from '@shared/aaRecommend'
 import { aaSigned, aaStatTotals, type AaStatLine } from '@shared/aaStats'
@@ -66,6 +67,11 @@ function RecLine({ item, budget }: { item: AaRecItem; budget: number }): JSX.Ele
   )
 }
 
+const SORT_OPTIONS: readonly ViewChoiceOption<'cheap' | 'group'>[] = [
+  { value: 'cheap', label: 'Cheapest first' },
+  { value: 'group', label: 'By what it does' }
+]
+
 function Recommendations({ recs, board, unspent, classes, onSpecial }: { recs: AaRecs; board: readonly AaBoardRow[]; unspent: number | null; classes: readonly ClassAbbr[]; onSpecial: () => void }): JSX.Element {
   const nav = useAaNav()
   const [sort, setSort] = useHistoryState<'cheap' | 'group'>('aa', 'summarySort', 'cheap')
@@ -92,10 +98,9 @@ function Recommendations({ recs, board, unspent, classes, onSpecial }: { recs: A
         sx={{ my: 0.75, height: 4, borderRadius: 2 }}
       />
       {recs.items.length > 0 && (
-        <ToggleButtonGroup exclusive size="small" value={sort} onChange={(_e, v: 'cheap' | 'group' | null) => v !== null && setSort(v)} sx={{ my: 0.5 }}>
-          <ToggleButton value="cheap" sx={{ textTransform: 'none', py: 0.1, fontSize: 12 }}>Cheapest first</ToggleButton>
-          <ToggleButton value="group" sx={{ textTransform: 'none', py: 0.1, fontSize: 12 }}>By what it does</ToggleButton>
-        </ToggleButtonGroup>
+        <Box sx={{ my: 0.5 }}>
+          <ViewToggle label="Order" value={sort} options={SORT_OPTIONS} onChange={setSort} />
+        </Box>
       )}
       {sort === 'cheap'
         ? recs.items.map((i) => <RecLine key={i.b.r.key} item={i} budget={budget} />)

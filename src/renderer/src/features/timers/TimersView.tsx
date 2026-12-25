@@ -99,8 +99,6 @@ import {
   Divider,
   Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography
 } from '@mui/material'
 import {
@@ -128,6 +126,7 @@ import { ClearAllClocks } from './ClearAllClocks'
 import { RespawnAlertControl } from './RespawnAlertControl'
 import { MobNameLink, ZoneLink, type TimerLinks } from './timerLinks'
 import { LogReadInline } from '../../components/LogReadInline'
+import { ViewToggle } from '../../components/ViewToggle'
 import {
   useConfirmSighting,
   useRespawnServed,
@@ -345,24 +344,16 @@ function ScopeSwitch({
   total: string
 }): JSX.Element {
   return (
-    <ToggleButtonGroup
-      size="small"
-      exclusive
-      data-testid="respawn-scope"
+    <ViewToggle
+      label="Which zones"
       value={scope}
-      onChange={(_e, v: Scope | null) => {
-        // MUI hands back null when the pressed button was already selected; a scope must always
-        // have a value, so that click is a no-op rather than an unscoped page.
-        if (v !== null) onScope(v)
-      }}
-    >
-      <ToggleButton data-testid="respawn-scope-zone" value="zone">
-        {zoneName} ({here})
-      </ToggleButton>
-      <ToggleButton data-testid="respawn-scope-all" value="all">
-        All zones ({total})
-      </ToggleButton>
-    </ToggleButtonGroup>
+      options={[
+        { value: 'zone', label: `${zoneName} (${String(here)})`, testId: 'respawn-scope-zone' },
+        { value: 'all', label: `All zones (${total})`, testId: 'respawn-scope-all' }
+      ]}
+      onChange={onScope}
+      testId="respawn-scope"
+    />
   )
 }
 

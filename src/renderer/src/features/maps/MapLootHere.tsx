@@ -11,12 +11,13 @@
 // and the mobs that drop it here. The sidebar's search box narrows these rows too (item and mob names).
 
 import { useMemo, useState, type JSX, type ReactNode } from 'react'
-import { Box, Button, Link, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, Link, Stack, Typography } from '@mui/material'
 import { upgradeTitle, type LootHereRow } from '@shared/lootHere'
 import { goodBadVar } from '@shared/goodBad'
 import { PLACE_MODE_LABEL } from '@shared/zonePlace'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import OutputKindLine from '../../components/OutputKindLine'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 import { CellLink } from '../../lib/CellLink'
 import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
@@ -199,22 +200,14 @@ export function MapLootHere({ query, mobs, onMob, onOpenLoot, onOpenBis }: {
   )
 }
 
+const PANE_VIEWS: readonly ViewChoiceOption<PaneView>[] = [
+  { value: 'mobs', label: 'Mobs', testId: 'maps-pane-view-mobs' },
+  { value: 'loot', label: 'Loot here', testId: 'maps-pane-view-loot' },
+  { value: 'drops', label: 'Drops by mob', testId: 'maps-pane-view-drops', title: "Every drop of the zone for the toolbar's All / Normal / Raid choice, by mob" }
+]
+
 /** The sidebar's views: the zone's mobs, its loot ranked for you (MapLootHere.tsx, 2026-12-14), or every drop by mob
  *  (MapZoneDrops.tsx, 2026-12-15). */
 export function PaneViewToggle({ view, onView }: { view: PaneView; onView: (view: PaneView) => void }): JSX.Element {
-  return (
-    <ToggleButtonGroup
-      size="small"
-      exclusive
-      value={view}
-      onChange={(_e, next: PaneView | null) => {
-        if (next !== null) onView(next)
-      }}
-      sx={{ '& .MuiToggleButton-root': { py: 0, px: 1, height: 24, fontSize: 12, textTransform: 'none' } }}
-    >
-      <ToggleButton value="mobs" data-testid="maps-pane-view-mobs">Mobs</ToggleButton>
-      <ToggleButton value="loot" data-testid="maps-pane-view-loot">Loot here</ToggleButton>
-      <ToggleButton value="drops" data-testid="maps-pane-view-drops" title="Every drop of the zone for the toolbar's All / Normal / Raid choice, by mob">Drops by mob</ToggleButton>
-    </ToggleButtonGroup>
-  )
+  return <ViewToggle label="What the list shows" value={view} options={PANE_VIEWS} onChange={onView} />
 }

@@ -8,7 +8,7 @@
 // memoized rows redraw only when the view's answer moves.
 
 import { createContext, useContext, useMemo, useSyncExternalStore, type JSX } from 'react'
-import { Box, Link, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Link, Typography } from '@mui/material'
 import { JUNK_TITLE } from '@shared/junkItem'
 import { perObject } from '@shared/gapMemo'
 import { mobKey } from '@shared/planner/itemSupply'
@@ -18,6 +18,7 @@ import { useLootHistory } from '../loot/useLootHistory'
 import { useCrawlStays } from '../../lib/lootedByYou'
 import type { PaneHiddenCounts } from './paneHidden'
 import { FilterChip } from '../../components/FilterChip'
+import { ViewToggle } from '../../components/ViewToggle'
 import { onOffStore } from './onOffStore'
 
 export const PLACE_MODE_KEY = 'eq.maps.placeMode'
@@ -101,27 +102,12 @@ export function usePlaceMode(): PlaceMode {
   return useSyncExternalStore(subscribe, loadPlaceMode)
 }
 
+const PLACE_OPTIONS = PLACE_MODES.map((m) => ({ value: m, label: PLACE_MODE_LABEL[m], title: PLACE_MODE_TITLE[m], testId: `maps-place-${m}` }))
+
 /** The toolbar's segmented control. */
 export function PlaceModeToggle(): JSX.Element {
   const mode = usePlaceMode()
-  return (
-    <ToggleButtonGroup
-      size="small"
-      exclusive
-      value={mode}
-      data-testid="maps-place-mode"
-      aria-label="Raid or normal"
-      onChange={(_e, next: PlaceMode | null) => {
-        if (next !== null) savePlaceMode(next)
-      }}
-    >
-      {PLACE_MODES.map((m) => (
-        <ToggleButton key={m} value={m} title={PLACE_MODE_TITLE[m]} data-testid={`maps-place-${m}`} sx={{ textTransform: 'none', px: 1 }}>
-          {PLACE_MODE_LABEL[m]}
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
-  )
+  return <ViewToggle label="Raid or normal" value={mode} options={PLACE_OPTIONS} onChange={savePlaceMode} testId="maps-place-mode" />
 }
 
 /** What the pane's rows read of the view: the choice, the rows listed with no known place, and the zone's raid data. */

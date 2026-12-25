@@ -3,10 +3,11 @@
 // words. This fails over 25, so the longest never come back; the ones of 16 to 25 words are old and wait for their turn.
 //
 // What it reads: words written at the hover itself, in a `.tsx` under src/renderer: `title`, `tip`, `hint`, `hover` (and
-// names that end so) on a tag, and the same names inside a tag's own value (a ViewToggle's `options`). Plain strings,
-// `+`, templates and both sides of a condition; a value the app fills in counts as one word.
+// names that end so) on a tag, and the same names inside a tag's own value (a ViewToggle's `options`) or in a list of
+// options typed `ViewChoiceOption`. Plain strings, `+`, templates and both sides of a condition; a value the app fills in
+// counts as one word.
 //
-// What it cannot read: words kept in a constant or built by a function. Some of those are still long
+// What it cannot read: words kept in another constant or built by a function. Some of those are still long
 // (docs/community/audits/2026-12-24-style-guide-gaps.md, "Long hovers").
 
 import { test } from 'node:test'
@@ -45,6 +46,9 @@ interface Hover {
   text: string
 }
 
+/** A ViewToggle's options kept beside the component: `const MODES: readonly ViewChoiceOption<Mode>[] = [...]`. */
+const isOptionList = (node: ts.Node, sf: ts.SourceFile): boolean => ts.isVariableDeclaration(node) && node.type?.getText(sf).includes('ViewChoiceOption') === true
+
 /** Every hover text written in a source file. */
 function hoversIn(source: string): Hover[] {
   const sf = ts.createSourceFile('page.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
@@ -57,7 +61,7 @@ function hoversIn(source: string): Hover[] {
       const value = ts.isJsxExpression(node.initializer) ? node.initializer.expression : node.initializer
       if (value !== undefined) add(value)
     } else if (inTag && ts.isPropertyAssignment(node) && isHoverName(node.name.getText(sf))) add(node.initializer)
-    ts.forEachChild(node, (child) => visit(child, inTag || ts.isJsxAttribute(node)))
+    ts.forEachChild(node, (child) => visit(child, inTag || ts.isJsxAttribute(node) || isOptionList(node, sf)))
   }
   visit(sf, false)
   return out
@@ -86,7 +90,9 @@ test('the scan sees every way a hover is written, and only hovers', () => {
       'const b = <Tip tip={on ? `one ${n} three four` : "one"} />',
       'const c = <Row hint={"one two " + (known ? "" : WHY)} label="not a hover" onHover={go} />',
       'const d = <ViewToggle options={[{ value: 1, label: "One", title: "one two" }]} />',
-      'const e = <Head tailTitle="a spoken name" />'
+      'const e = <Head tailTitle="a spoken name" />',
+      'const f: readonly ViewChoiceOption<Mode>[] = [{ value: 1, label: "One", tip: "one two three four" }]',
+      'const g = { title: "not a hover here" }'
     ].join('\n')
   )
   assert.deepEqual(
@@ -95,7 +101,8 @@ test('the scan sees every way a hover is written, and only hovers', () => {
       [2, 3],
       [3, 4],
       [4, 3],
-      [5, 2]
+      [5, 2],
+      [7, 4]
     ]
   )
   assert.equal(wordCount('Too many events - figures marked ~ are estimates.'), 7, 'a lone sign is no word')

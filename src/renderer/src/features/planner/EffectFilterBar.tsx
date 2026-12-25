@@ -32,7 +32,7 @@
 // `title`s now: same words, no DOM node, no hit area.
 
 import { type JSX, useState } from 'react'
-import { Chip, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
+import { Chip, MenuItem, Stack, TextField } from '@mui/material'
 import { EQUIP_SLOTS, type EquipSlot, type SocketType } from '@shared/planner/types'
 import ItemFilterPicker from './ItemFilterPicker'
 import { type DonorFilters, type OwnedMode } from './plannerData'
@@ -41,6 +41,7 @@ import type { ItemFocus } from './plannerPreset'
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { ClearFilters } from '../../lib/ClearFilters'
 import { FilterChip } from '../../components/FilterChip'
+import { ViewToggle } from '../../components/ViewToggle'
 
 /** The socket tabs, in the order the planner leads with (proc first — see DEFAULT_FILTERS). */
 const SOCKETS: SocketType[] = ['proc', 'worn', 'focus', 'click']
@@ -237,6 +238,8 @@ export interface EffectFilterBarProps {
   setFocus?: (f: ItemFocus | null) => void
 }
 
+const SOCKET_OPTIONS = SOCKETS.map((s) => ({ value: s, label: SOCKET_LABEL[s], testId: `planner-socket-${s}` }))
+
 export default function EffectFilterBar({
   filters,
   setFilters,
@@ -258,21 +261,7 @@ export default function EffectFilterBar({
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
       <ItemNarrowing focus={focus} setFocus={setFocus} />
-      <ToggleButtonGroup
-        exclusive
-        size="small"
-        value={filters.socket}
-        onChange={(_e, v: SocketType | null) => {
-          if (v !== null) setSocket(v)
-        }}
-        sx={{ flexShrink: 0 }}
-      >
-        {SOCKETS.map((s) => (
-          <ToggleButton key={s} value={s} data-testid={`planner-socket-${s}`} sx={{ px: 1.5 }}>
-            {SOCKET_LABEL[s]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Effect type" value={filters.socket} options={SOCKET_OPTIONS} onChange={setSocket} />
 
       {/* The testid arrived with JOS-329: the box is remembered now (session tier), and an e2e that
           asserts a search survived a module switch has to be able to read what is in it. */}

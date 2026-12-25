@@ -5,25 +5,30 @@
 // option?").
 
 import type { JSX } from 'react'
-import { Box, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material'
+import { Box, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import { GROUP_BYS, hasUnsplitMotes, type GroupBy, type GuideData, type GuidePick, type GuidePrefs, type GuideView } from '@shared/levelingGuide'
 import { RATE_MODES, SINCE_CHOICES, type RateMode, type SinceDays } from '@shared/levelingGuideRate'
 import { GROUP_COLOR, SOLO_COLOR } from './guideColors'
 import { FilterChip } from '../../../components/FilterChip'
+import { ViewToggle, type ViewChoiceOption } from '../../../components/ViewToggle'
 
-const VIEWS: readonly { view: GuideView; label: string }[] = [
-  { view: 'levels', label: 'Levels/hr' },
-  { view: 'gold', label: 'Gold/hr' },
-  { view: 'potential', label: 'Major Potential/hr' }
+const VIEWS: readonly ViewChoiceOption<GuideView>[] = [
+  { value: 'levels', label: 'Levels/hr', testId: 'guide-view-levels' },
+  { value: 'gold', label: 'Gold/hr', testId: 'guide-view-gold' },
+  { value: 'potential', label: 'Major Potential/hr', testId: 'guide-view-potential' }
 ]
+
+const Dot = ({ color }: { color: string }): JSX.Element => (
+  <Box component="span" sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: color, mr: 0.75, display: 'inline-block' }} />
+)
 
 // "Either", not "All": solo and group are never pooled (owner, 2026-11-29: "solo and group need to be
 // split that's not fair because if i suck, and i'm in a group with 4 bards doing DDD at 3k dps... and
 // i'm doing 300dps that's not valid"); each cell shows its better side with an S or G badge
-const PICKS: readonly { pick: GuidePick; label: string; color?: string; tip: string }[] = [
-  { pick: 'S', label: 'Solo', color: SOLO_COLOR, tip: 'Solo time only' },
-  { pick: 'G', label: 'Group', color: GROUP_COLOR, tip: 'Group time only' },
-  { pick: 'A', label: 'Either', tip: 'The better of solo and group in each cell, never the two mixed: the S or G badge says which' }
+const PICKS: readonly ViewChoiceOption<GuidePick>[] = [
+  { value: 'S', label: <><Dot color={SOLO_COLOR} />Solo</>, testId: 'guide-pick-S', title: 'Solo time only' },
+  { value: 'G', label: <><Dot color={GROUP_COLOR} />Group</>, testId: 'guide-pick-G', title: 'Group time only' },
+  { value: 'A', label: 'Either', testId: 'guide-pick-A', title: 'The better of solo and group in each cell, never the two mixed: the S or G badge says which' }
 ]
 
 const RATES: Record<RateMode, { label: string; tip: string }> = {
@@ -39,22 +44,13 @@ const DEV_TIP = "The developer's route keeps final rates only, so it has no visi
 /** Rate (Best visit | Typical | Every visit) and Since, over My log; shown disabled on the developer's route. */
 function VisitControls({ prefs, set, mine }: { prefs: GuidePrefs; set: (patch: Partial<GuidePrefs>) => void; mine: boolean }): JSX.Element {
   const rate = (
-    <ToggleButtonGroup
-      size="small"
-      exclusive
+    <ViewToggle
+      label="Rate"
       disabled={!mine}
       value={mine ? prefs.rateMode : 'all'}
-      onChange={(_e, next: RateMode | null) => {
-        if (next !== null) set({ rateMode: next })
-      }}
-      aria-label="Rate"
-    >
-      {RATE_MODES.map((m) => (
-        <ToggleButton key={m} value={m} sx={{ py: 0.25 }} data-testid={`guide-rate-mode-${m}`} title={mine ? RATES[m].tip : undefined}>
-          {RATES[m].label}
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
+      options={RATE_MODES.map((m) => ({ value: m, label: RATES[m].label, title: mine ? RATES[m].tip : undefined, testId: `guide-rate-mode-${m}` }))}
+      onChange={(rateMode) => set({ rateMode })}
+    />
   )
   const since = (
     <TextField
@@ -98,10 +94,6 @@ function VisitControls({ prefs, set, mine }: { prefs: GuidePrefs; set: (patch: P
   )
 }
 
-const Dot = ({ color }: { color: string }): JSX.Element => (
-  <Box component="span" sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: color, mr: 0.75, display: 'inline-block' }} />
-)
-
 export default function GuideControls({
   prefs,
   set,
@@ -118,37 +110,9 @@ export default function GuideControls({
   const unsplitPotential = prefs.view === 'potential' && rows !== undefined && hasUnsplitMotes(rows)
   return (
     <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        color="primary"
-        value={prefs.view}
-        onChange={(_e, next: GuideView | null) => {
-          if (next !== null) set({ view: next })
-        }}
-      >
-        {VIEWS.map((v) => (
-          <ToggleButton key={v.view} value={v.view} sx={{ py: 0.25 }} data-testid={`guide-view-${v.view}`}>
-            {v.label}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Rank by" value={prefs.view} options={VIEWS} onChange={(view) => set({ view })} />
       {/* every view, Major Potential too (owner, 2026-11-29: "they should have the same feeling, toggle for solo/group") */}
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        value={prefs.pick}
-        onChange={(_e, next: GuidePick | null) => {
-          if (next !== null) set({ pick: next })
-        }}
-      >
-        {PICKS.map((p) => (
-          <ToggleButton key={p.pick} value={p.pick} sx={{ py: 0.25 }} data-testid={`guide-pick-${p.pick}`} title={p.tip}>
-            {p.color !== undefined && <Dot color={p.color} />}
-            {p.label}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label="Solo or group" value={prefs.pick} options={PICKS} onChange={(pick) => set({ pick })} />
       <TextField
         select
         size="small"

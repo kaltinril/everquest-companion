@@ -14,9 +14,10 @@
 // was above the ALL | QUEST | KILL".
 
 import { type JSX } from 'react'
-import { Box, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Stack, Typography } from '@mui/material'
+import { ViewToggle } from '../../components/ViewToggle'
 import type { HeldCounts } from '@shared/types'
-import { raiseSegments, sanitizeRaiseView, waysIn, type RaiseWay } from '@shared/factionRaiseWays'
+import { raiseSegments, waysIn, type RaiseWay } from '@shared/factionRaiseWays'
 import FactionKillsSection from './FactionKillsSection'
 import FactionWaysList from './FactionWaysList'
 import FactionWorkPanel, { FactionCostsFold, type WorkPanelLinks } from './FactionWorkPanel'
@@ -73,28 +74,13 @@ export default function FactionRaisePanel(p: RaisePanelProps): JSX.Element {
   const view = p.raise.view
   return (
     <Stack spacing={0.5} sx={{ py: 1 }} data-testid="factions-raise">
-      <ToggleButtonGroup
-        exclusive
-        size="small"
+      <ViewToggle
+        label="ways to raise this faction"
         value={view}
-        aria-label="ways to raise this faction"
-        data-testid="factions-raise-switch"
-        onChange={(_e, v: unknown) => {
-          if (v !== null) p.raise.onView(sanitizeRaiseView(v))
-        }}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        {segments.map((s) => (
-          <ToggleButton key={s.view} value={s.view} data-testid={`factions-raise-${s.view}`} sx={{ textTransform: 'none', py: 0.25, px: 1.5 }}>
-            {s.label}
-            {s.count !== null && (
-              <Box component="span" sx={{ ml: 0.75, color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
-                {s.count}
-              </Box>
-            )}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+        options={segments.map((s) => ({ value: s.view, label: s.label, note: s.count === null ? undefined : String(s.count), testId: `factions-raise-${s.view}` }))}
+        onChange={p.raise.onView}
+        testId="factions-raise-switch"
+      />
       {/* Best ways: every quest and mob on one list, fewest repeats to max first (Malkil's idea, owner 2026-12-07). */}
       {view === 'best' && <BestWays {...p} />}
       {waysIn(view).map((way) => (
