@@ -54,10 +54,22 @@ test('small frames are plain bitmaps, the form every Windows reader takes', () =
 test('the tray and the main window are handed the .ico path, never a picture resized to 16', () => {
   const tray = readFileSync('src/main/tray.ts', 'utf8')
   assert.match(tray, /import trayIconAsset from '\.\.\/\.\.\/build\/tray\.ico\?asset'/)
-  assert.match(tray, /new Tray\(trayIconAsset\)/)
+  assert.match(tray, /new Tray\(process\.platform === 'win32' \? trayIconAsset : trayPngAsset\)/)
   assert.doesNotMatch(tray, /import \{[^}]*\bnativeImage\b[^}]*\} from 'electron'/, 'no picture is made to resize')
   const windows = readFileSync('src/main/windows.ts', 'utf8')
   assert.match(windows, /import appIconAsset from '\.\.\/\.\.\/build\/icon\.ico\?asset'/)
-  assert.match(windows, /icon: appIconAsset,/)
+  assert.match(windows, /icon: process\.platform === 'win32' \? appIconAsset : appPngAsset,/)
   assert.match(readFileSync('electron-builder.yml', 'utf8'), /^ {2}icon: build\/icon\.ico\r?$/m)
+})
+
+// Only Windows reads an .ico. Handed one on Linux, `new Tray` threw "Failed to load image from path" and the window
+// showed the desktop's stand-in icon (fork issue #53). scripts/community/linux-smoke.mts asks the packaged app itself.
+test('Linux and Mac are handed a PNG for the tray and the main window (fork issue #53)', () => {
+  assert.match(readFileSync('src/main/tray.ts', 'utf8'), /import trayPngAsset from '\.\.\/\.\.\/build\/tray\.png\?asset'/)
+  assert.match(readFileSync('src/main/windows.ts', 'utf8'), /import appPngAsset from '\.\.\/\.\.\/build\/icon\.png\?asset'/)
+  for (const [path, size] of [['build/tray.png', 48], ['build/icon.png', 256]] as const) {
+    const png = readFileSync(path)
+    assert.equal(png.readUInt32BE(0), 0x89504e47, `${path}: a PNG`)
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size, size], path)
+  }
 })

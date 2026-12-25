@@ -16,8 +16,8 @@ declare module '*.png?asset' {
   export default src
 }
 
-// The logo's .ico files (build/icon.ico for the main window, build/tray.ico for the tray): handed
-// to Electron as a PATH, so Windows picks the frame for the display's scale (scripts/gen-icon.mts).
+// The logo's .ico files (build/icon.ico for the main window, build/tray.ico for the tray; Linux and Mac
+// take the .png beside each): handed to Electron as a PATH, so Windows picks the frame for the display's scale (scripts/gen-icon.mts).
 declare module '*.ico?asset' {
   const src: string
   export default src

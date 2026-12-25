@@ -19,6 +19,8 @@
 //   build/tray.ico        the notification-area icon (src/main/tray.ts). Windows asks for the size
 //                         the display needs (16 px at 100%, 20 at 125%, 24 at 150%, 32 at 200%)
 //                         and takes that frame, instead of a 16 px picture blurred up.
+//   build/tray.png        the same mark at 48 px for the Linux and Mac tray: only Windows reads an .ico
+//                         (fork issue #53: the tray failed and the window had no icon on Linux).
 //   site/assets/icon.png  the landing page's top bar mark, 64 px (drawn at 24, sharp at 2x).
 //   site/assets/favicon.ico  the landing page's browser tab icon.
 //
@@ -174,5 +176,6 @@ console.log(`${MARKS[MARK].label}: master from ${String(MARKS[MARK].smallUpTo + 
 write('build/icon.png', master, '256x256')
 write('build/icon.ico', icoFile(pick(APP_SIZES)), `frames ${APP_SIZES.join('/')}`)
 write('build/tray.ico', icoFile(pick(TRAY_SIZES)), `frames ${TRAY_SIZES.join('/')}`)
+write('build/tray.png', frame(48).png, '48x48')
 write('site/assets/icon.png', frame(64).png, '64x64')
 write('site/assets/favicon.ico', icoFile(pick(FAVICON_SIZES)), `frames ${FAVICON_SIZES.join('/')}`)

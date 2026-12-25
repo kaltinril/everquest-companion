@@ -49,6 +49,8 @@ import { join } from 'path'
 // Windows takes that frame from the file; `scripts/gen-icon.mts` draws one for each. The old
 // `createFromPath(png).resize(16)` handed it a 16 px picture to blur up on every scaled display.
 import trayIconAsset from '../../build/tray.ico?asset'
+// Only Windows reads an .ico: anywhere else `new Tray` throws on it and there is no tray (fork issue #53).
+import trayPngAsset from '../../build/tray.png?asset'
 import { IPC } from '../shared/ipc'
 import {
   TRAY_NOTICE_MS,
@@ -376,7 +378,7 @@ export function installCloseToTray(): void {
   })
   if (E2E) return
   try {
-    tray = new Tray(trayIconAsset)
+    tray = new Tray(process.platform === 'win32' ? trayIconAsset : trayPngAsset)
     tray.setToolTip('EQ Legends Companion CE')
     tray.on('click', restoreMainWindow)
     syncTrayMenu(getCloseToTray())

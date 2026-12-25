@@ -11,7 +11,7 @@
  * `eqgame.exe` process appears (asked of the X server with `xwininfo`, package x11-utils). `--shots` keeps `xwd` pictures of the display at each step.
  */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { _electron as electron, type Page } from 'playwright-core'
@@ -55,6 +55,12 @@ function overlayWidths(): number[] {
     return Number((cut ?? /Width: (\d+)/.exec(facts))?.[1] ?? 0)
   })
 }
+/** The main window carries an icon: a desktop shows its stand-in for a window with none (fork issue #53). */
+function windowHasIcon(): boolean {
+  const tree = spawnSync('xwininfo', ['-root', '-tree'], { encoding: 'utf8' }).stdout ?? ''
+  const ids = [...tree.matchAll(/^\s*(0x[0-9a-f]+) "EQ Legends Companion CE"/gm)].map((m) => m[1])
+  return ids.some((id) => (spawnSync('xprop', ['-id', id, '_NET_WM_ICON'], { encoding: 'utf8' }).stdout ?? '').includes('_NET_WM_ICON(CARDINAL)'))
+}
 const drawn = (): boolean => overlayWidths().length > 0 && overlayWidths().every((w) => w > 100)
 const notDrawn = (): boolean => overlayWidths().length > 0 && overlayWidths().every((w) => w <= 1)
 
@@ -84,7 +90,7 @@ async function mainPage(): Promise<Page | null> {
 }
 
 try {
-  const facts = await app.evaluate(({ app }) => ({ packaged: app.isPackaged, version: app.getVersion() }))
+  const facts = await app.evaluate(({ app }) => ({ packaged: app.isPackaged, version: app.getVersion(), data: app.getPath('userData') }))
   check('it is the packaged app', facts.packaged, facts.version)
   let page: Page | null = null
   await until(async () => (page = await mainPage()) !== null, 60_000)
@@ -94,6 +100,10 @@ try {
   const text = (): Promise<string> => main.evaluate(() => document.body.innerText).catch(() => '')
   check('the log inside the Wine prefix is found and shown', await until(async () => (await text()).includes('Primitive'), 60_000))
   check('the packaged engine is running', spawnSync('pgrep', ['-x', 'engined']).status === 0)
+
+  check('the main window has its icon', await until(windowHasIcon, 10_000))
+  const errors = join(facts.data, 'errors.log')
+  check('the tray icon loads', !existsSync(errors) || !readFileSync(errors, 'utf8').includes('[main:tray]'))
 
   await main.evaluate(() => (window as unknown as { eq: { toggleOverlay: (k: string) => Promise<unknown> } }).eq.toggleOverlay('fight'))
   check('an overlay is open but not drawn while the game is closed', await until(notDrawn, 20_000), overlayWidths().join(', '))
