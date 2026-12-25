@@ -228,6 +228,7 @@ test("a red button is the setting's bad colour, an amber one its caution: orange
 /** AMBER: `file: what the button says` (a filled-in value is "…") -> what is not lost. */
 const AMBER = new Map([
   ['components/OverlayResetDialog.tsx: Reset', 'place, size, lock, transparency and text size go to their defaults; what an overlay shows is kept'],
+  ['components/OverlayResetDialog.tsx: Reset and turn on', 'the same reset, then the overlay is opened'],
   ['features/gaps/NpcGiftNote.tsx: Put back / Remove', 'leaves a giver out of the page; "Put back" takes its place'],
   ['features/gear/BisAims.tsx: Clear', 'the sets of targets are one click away'],
   ['features/gear/BisTargets.tsx: Clear targets', 'a few numbers, typed again or filled by the buttons beside it'],
