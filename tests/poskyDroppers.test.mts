@@ -258,21 +258,21 @@ test('itemCountKey variant folding: a `+N` upgrade resolves its BASE item droppe
 })
 
 test('more droppers than the cap fold into "+N more"', () => {
-  // Four Sky mobs drop this one — the only item in the dataset that overflows a cap of 3.
-  const four = skyDroppersFor('Crown Of Elemental Mastery')
-  assert.equal(four.length, 4)
-  const disp = dropperDisplay(four)
+  // Five Sky mobs drop this one (an undine spirit since the delta of 2026-12-24) — the item that overflows a cap of 3.
+  const five = skyDroppersFor('Crown Of Elemental Mastery')
+  assert.equal(five.length, 5)
+  const disp = dropperDisplay(five)
   assert.equal(disp.shown.length, DROPPER_DISPLAY_CAP)
-  assert.equal(disp.more, 1)
+  assert.equal(disp.more, 2)
   assert.equal(
-    dropperLabel(four),
-    'a fatestealer drake, a greater sphinx, a heartsbane drake +1 more'
+    dropperLabel(five),
+    'a fatestealer drake, a greater sphinx, a heartsbane drake +2 more'
   )
   // Under the cap: no overflow clause at all.
   assert.equal(dropperLabel(skyDroppersFor('Ceremonial Belt')), 'The Spiroc Lord')
   assert.equal(dropperLabel([]), '')
   // An explicit cap of 1 collapses the rest.
-  assert.equal(dropperLabel(four, 1), 'a fatestealer drake +3 more')
+  assert.equal(dropperLabel(five, 1), 'a fatestealer drake +4 more')
 })
 
 // =============================================================================

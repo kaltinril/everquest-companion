@@ -48,7 +48,9 @@ test('a worn item the index does not hold keeps its own key', () => {
 test('the committed item data: a redirect spelling keys the way its record`s own name does', () => {
   const file = JSON.parse(readFileSync(new URL('../src/main/data/items.json', import.meta.url), 'utf8')) as ItemDbFile
   const index = buildItemDbIndex(file)
-  assert.equal(wornKey("Djarn's Amethyst Ring +1", index), 'djarns amethyst ring')
+  // The wiki moved the ring's page to the game's spelling (delta of 2026-12-24); the old title is the redirect now.
+  assert.equal(wornKey("Djarn's Amethyst Ring +1", index), "djarn's amethyst ring")
+  assert.equal(wornKey('Djarns Amethyst Ring +1', index), "djarn's amethyst ring")
   // A Gear row's key is `itemKey` of the record's name (gearIndex.ts), so that is what every
   // spelling that lands on the record must come out as.
   let aliases = 0
