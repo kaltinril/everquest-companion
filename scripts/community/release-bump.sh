@@ -23,7 +23,9 @@
 #   1. checks (stops on any): the main clone, on main_community, no tracked change; Node 24; a plain
 #      0.1.N newer than package.json and with no community-<v> tag; no "Community build <v>:" commit
 #      yet (a correction to pushed notes is a new empty commit, by hand); the notes file has a
-#      "NEW IN <v>" line and no "WHAT THIS BUILD ADDS" heading (publish-release.sh refuses that).
+#      "NEW IN <v>" line and no "WHAT THIS BUILD ADDS" heading (publish-release.sh refuses that); no
+#      sell warning players have now is gone unless someone said it is right to go (sell-warnings.mts,
+#      about 15 s, against the release marked Latest; 0.1.86 was taken back for this, 2026-12-25).
 #      Printed, not stopped on: the age of the last "Delta scrape" commit (owner, 2026-12-09: hours
 #      old at release prep means run a fresh delta first), unmerged branches that are not retired
 #      (skill step 1.2), and whether a gate ran or is running on the trunk (skill step 1.3).
@@ -128,6 +130,9 @@ branch="release-$version"
 wt="$repo/.claude/worktrees/$branch"
 git rev-parse -q --verify "refs/heads/$branch" >/dev/null && fail "branch $branch already exists"
 [ -e "$wt" ] && fail "$wt already exists"
+
+say "sell warnings against the release players have:"
+node --import tsx "$here/sell-warnings.mts" || fail "players would lose the sell warnings named LOST above (or the check could not run): fix them, or say why each is right in scripts/community/sell-warnings-accepted.json"
 
 # Printed, not stopped on.
 delta=$(git log main_community -1 -E --grep='^Delta scrape ' --format='%ct %h %s')
