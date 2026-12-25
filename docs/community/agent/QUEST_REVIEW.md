@@ -434,6 +434,16 @@ step of its kind and NPC, a quest gate, a prereq, a hand-in no longer drawn, a s
 no longer stated, a faction hit on no step and not on the catalog line; it notes the rest (steps that went by why, hits now only on the catalog line, notes and
 optional marks on steps that went, step ids gone). Run it after every `redecide`, parser rule or review run. Its
 runs: [history](../history/QUEST_REVIEW.md#when-the-bar-or-the-decide-rules-change-loss-runs-2026-12-05).
+
+`loss` also runs the sell-warning check (`scripts/community/sell-warnings.mts`, about 15 s; owner, 2026-12-25), and so does
+`release-bump.sh`, which stops on it: every item the release marked Latest warns before selling, by its own code and data
+(each quest planned alone, each epic's keep list), against this tree's. A `LOST` line is one of two things:
+- A fault: fix the rule or the reading. The two of 2026-12-25 were a quest only linked as another way (Monk Epic) and a step that
+  named an item by what it identifies as (Rare Coins; Illusion: Iksar's powder), which the game's log never writes.
+- Right to go (the page no longer takes the item): read the page, then name it in `scripts/community/sell-warnings-accepted.json`
+  with the release as `since` and the reason as `why`. An entry holds against that release only; drop it once another is Latest.
+A loss a player would feel is asked of the owner before the release, never put under known issues. A `look:` line is a name with no
+item page: mostly a page's wording, but some are items of the game (Broken Arrow), so read them.
 - Words to say are keyed without the joiner `then` ("what mail, then I am interested" is "what mail; I am interested");
   a step whose id, kind, items and words are still drawn is the same step whatever its NPC is now written as (an accepted
   misspelling renames it). Both were false LOST lines on the 2026-12-05 misspelling re-read.
