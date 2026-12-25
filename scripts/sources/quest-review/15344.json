@@ -3,61 +3,107 @@
   "models": [
     "haiku"
   ],
-  "note": "The random item from the Captain's hand-in reads 'could include the  or .' with the names missing, so no reward is named. The page's note says the Captain's hand-in leads into Marda's Secret Mission; that quest is not written into these steps.",
+  "note": "The page first says to advance at least 5 ranks after Grevak's service, then says you simply need to be level 5 or higher; the step uses level 5, the later line. The Captain's hand-in names a random item that could include the Forager Bag or Hopper Spear; receives lists both, and the page does not say which one you get. The page does not say where Emissary Glib is handed the necklaces; the steps name Oggok, where he spawns.",
   "override": {
     "steps": [
       {
-        "id": "51f61295",
+        "id": "3792030d",
         "kind": "talk",
+        "note": "#1 on the map",
         "npc": "Marda",
         "order": 0,
         "part": "Walkthrough",
-        "say": "I am one of the smart ogres",
-        "text": "Hail Marda and say 'I am one of the smart ogres'",
+        "say": "Hail, Marda",
+        "text": "Hail Marda in the Shaman guild hall of Oggok",
         "zone": "Oggok"
       },
       {
-        "id": "05f1f9bc",
+        "id": "cbf6917e",
         "kind": "talk",
         "npc": "Marda",
         "order": 1,
         "part": "Walkthrough",
-        "say": "What secret mission?",
-        "text": "Ask Marda 'What secret mission?' (if Glib has not spawned, ask 'Where is Emissary Glib?')",
+        "say": "I am one of the smart ogres",
+        "text": "Tell Marda you are one of the smart ogres",
         "zone": "Oggok"
       },
       {
-        "id": "f4110b51",
+        "id": "4602b43e",
         "kind": "talk",
-        "npc": "Emissary Glib",
+        "note": "you do not need to do his quests",
+        "npc": "Grevak",
+        "optional": true,
         "order": 2,
         "part": "Walkthrough",
-        "say": "The Greenblood Shaman sent me",
-        "text": "Hail Emissary Glib and say 'The Greenblood Shaman sent me'",
+        "text": "Speak with Grevak"
+      },
+      {
+        "id": "fc1d7f40",
+        "kind": "talk",
+        "note": "you simply need to be level 5 or higher",
+        "npc": "Marda",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "What secret mission?",
+        "text": "Ask Marda about the secret mission",
         "zone": "Oggok"
       },
       {
-        "id": "ab4dd290",
+        "id": "8d99ac75",
+        "kind": "talk",
+        "note": "If she does not respond to this key phrase, Emissary Glib will not spawn",
+        "npc": "Marda",
+        "optional": true,
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "Where is Emissary Glib?",
+        "text": "Ask Marda where Emissary Glib is",
+        "zone": "Oggok"
+      },
+      {
+        "id": "abda0139",
+        "kind": "talk",
+        "note": "spawns at the top of the guard tower (#10 on the map)",
+        "npc": "Emissary Glib",
+        "order": 5,
+        "part": "Walkthrough",
+        "say": "Hail, Emissary Glib",
+        "text": "Hail Emissary Glib",
+        "zone": "Oggok"
+      },
+      {
+        "id": "91cb6414",
+        "kind": "talk",
+        "npc": "Emissary Glib",
+        "order": 6,
+        "part": "Walkthrough",
+        "say": "The Greenblood Shaman sent me",
+        "text": "Tell Emissary Glib that the Greenblood shaman sent you",
+        "zone": "Oggok"
+      },
+      {
+        "id": "338c2b8e",
         "kind": "kill",
+        "note": "The slayer necklaces are tradeable, not lore",
         "npc": "a troll slayer",
-        "order": 3,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
           "Frog Eye Necklace"
         ],
-        "text": "Kill a troll slayer in Innothule Swamp for a Frog Eye Necklace",
+        "text": "Kill a troll slayer",
         "zone": "Innothule Swamp"
       },
       {
-        "id": "02f87301",
+        "id": "2d3caea4",
         "kind": "kill",
         "npc": "Slayer Captain",
-        "order": 4,
+        "order": 8,
         "part": "Walkthrough",
         "receives": [
           "Frog Eye Necklace"
         ],
-        "text": "Kill the Slayer Captain in Innothule Swamp for a Frog Eye Necklace",
+        "text": "Kill the slayer captain",
         "zone": "Innothule Swamp"
       },
       {
@@ -73,13 +119,13 @@
             "item": "Frog Eye Necklace"
           }
         ],
-        "id": "1a094e84",
+        "id": "dfd1db0c",
         "kind": "give",
+        "note": "You receive 7 silver from Emissary Glib.",
         "npc": "Emissary Glib",
-        "order": 5,
+        "order": 9,
         "part": "Slayer Necklace",
-        "text": "Hand a troll slayer's Frog Eye Necklace to Emissary Glib",
-        "zone": "Oggok"
+        "text": "Hand a Frog Eye Necklace to Emissary Glib"
       },
       {
         "factions": [
@@ -94,13 +140,35 @@
             "item": "Frog Eye Necklace"
           }
         ],
-        "id": "18e4a807",
+        "id": "1316e24f",
         "kind": "give",
+        "note": "You receive 1 silver from Emissary Glib.",
         "npc": "Emissary Glib",
-        "order": 6,
+        "order": 10,
         "part": "Captain Necklace",
-        "text": "Hand the Captain's Frog Eye Necklace to Emissary Glib",
-        "zone": "Oggok"
+        "receives": [
+          "Forager Bag",
+          "Hopper Spear"
+        ],
+        "text": "Hand a Frog Eye Necklace to Emissary Glib"
+      },
+      {
+        "id": "6289983a",
+        "kind": "talk",
+        "npc": "Groak",
+        "order": 11,
+        "part": "Captain Necklace",
+        "text": "Find Groak in Grobb and tell him Glib sent you",
+        "zone": "Grobb"
+      },
+      {
+        "id": "5384c85f",
+        "kind": "other",
+        "note": "Handing in the Captain's necklace leads you into the quest",
+        "order": 12,
+        "part": "Captain Necklace",
+        "role": "advice",
+        "text": "Continue into Marda's Secret Mission"
       }
     ]
   },
@@ -118,24 +186,62 @@
     "pageRev": 133514,
     "prereqQuests": [],
     "problems": [
-      "The random item from the Captain's hand-in reads 'could include the  or .' with the names missing, so no reward is named.",
-      "The page's note says the Captain's hand-in leads into Marda's Secret Mission; that quest is not written into these steps."
+      "The page first says to advance at least 5 ranks after Grevak's service, then says you simply need to be level 5 or higher; the step uses level 5, the later line.",
+      "The Captain's hand-in names a random item that could include the Forager Bag or Hopper Spear; receives lists both, and the page does not say which one you get.",
+      "The page does not say where Emissary Glib is handed the necklaces; the steps name Oggok, where he spawns."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "#1 on the map",
         "npc": "Marda",
         "part": "Walkthrough",
-        "say": "I am one of the smart ogres",
-        "text": "Hail Marda and say 'I am one of the smart ogres'",
+        "say": "Hail, Marda",
+        "text": "Hail Marda in the Shaman guild hall of Oggok",
         "zone": "Oggok"
       },
       {
         "kind": "talk",
         "npc": "Marda",
         "part": "Walkthrough",
+        "say": "I am one of the smart ogres",
+        "text": "Tell Marda you are one of the smart ogres",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "talk",
+        "note": "you do not need to do his quests",
+        "npc": "Grevak",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Speak with Grevak"
+      },
+      {
+        "kind": "talk",
+        "note": "you simply need to be level 5 or higher",
+        "npc": "Marda",
+        "part": "Walkthrough",
         "say": "What secret mission?",
-        "text": "Ask Marda 'What secret mission?' (if Glib has not spawned, ask 'Where is Emissary Glib?')",
+        "text": "Ask Marda about the secret mission",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "talk",
+        "note": "If she does not respond to this key phrase, Emissary Glib will not spawn",
+        "npc": "Marda",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "Where is Emissary Glib?",
+        "text": "Ask Marda where Emissary Glib is",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "talk",
+        "note": "spawns at the top of the guard tower (#10 on the map)",
+        "npc": "Emissary Glib",
+        "part": "Walkthrough",
+        "say": "Hail, Emissary Glib",
+        "text": "Hail Emissary Glib",
         "zone": "Oggok"
       },
       {
@@ -143,17 +249,18 @@
         "npc": "Emissary Glib",
         "part": "Walkthrough",
         "say": "The Greenblood Shaman sent me",
-        "text": "Hail Emissary Glib and say 'The Greenblood Shaman sent me'",
+        "text": "Tell Emissary Glib that the Greenblood shaman sent you",
         "zone": "Oggok"
       },
       {
         "kind": "kill",
+        "note": "The slayer necklaces are tradeable, not lore",
         "npc": "a troll slayer",
         "part": "Walkthrough",
         "receives": [
           "Frog Eye Necklace"
         ],
-        "text": "Kill a troll slayer in Innothule Swamp for a Frog Eye Necklace",
+        "text": "Kill a troll slayer",
         "zone": "Innothule Swamp"
       },
       {
@@ -163,7 +270,7 @@
         "receives": [
           "Frog Eye Necklace"
         ],
-        "text": "Kill the Slayer Captain in Innothule Swamp for a Frog Eye Necklace",
+        "text": "Kill the slayer captain",
         "zone": "Innothule Swamp"
       },
       {
@@ -180,10 +287,10 @@
           }
         ],
         "kind": "give",
+        "note": "You receive 7 silver from Emissary Glib.",
         "npc": "Emissary Glib",
         "part": "Slayer Necklace",
-        "text": "Hand a troll slayer's Frog Eye Necklace to Emissary Glib",
-        "zone": "Oggok"
+        "text": "Hand a Frog Eye Necklace to Emissary Glib"
       },
       {
         "factions": [
@@ -199,22 +306,42 @@
           }
         ],
         "kind": "give",
+        "note": "You receive 1 silver from Emissary Glib.",
         "npc": "Emissary Glib",
         "part": "Captain Necklace",
-        "text": "Hand the Captain's Frog Eye Necklace to Emissary Glib",
-        "zone": "Oggok"
+        "receives": [
+          "Forager Bag",
+          "Hopper Spear"
+        ],
+        "text": "Hand a Frog Eye Necklace to Emissary Glib"
+      },
+      {
+        "kind": "talk",
+        "npc": "Groak",
+        "part": "Captain Necklace",
+        "text": "Find Groak in Grobb and tell him Glib sent you",
+        "zone": "Grobb"
+      },
+      {
+        "kind": "other",
+        "note": "Handing in the Captain's necklace leads you into the quest",
+        "part": "Captain Necklace",
+        "role": "advice",
+        "text": "Continue into Marda's Secret Mission"
       }
     ],
-    "wikiFix": "Name the two random items in the Captain Necklace line in place of the blank 'the  or .'."
+    "wikiFix": "Make the Marda level condition one line (Level 5 or higher; no Grevak task needed) and list the Captain hand-in's random reward options."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "bdaaa09feb49",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": []
+    "unresolved": [
+      "npc \"Groak\": not in our data"
+    ]
   },
   "verdict": "override",
-  "wikiFix": "Name the two random items in the Captain Necklace line in place of the blank 'the  or .'."
+  "wikiFix": "Make the Marda level condition one line (Level 5 or higher; no Grevak task needed) and list the Captain hand-in's random reward options."
 }

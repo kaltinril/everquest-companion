@@ -3,38 +3,49 @@
   "models": [
     "haiku"
   ],
-  "note": "The reward line reads 'reward you with the . Wear it' and the item name is missing. Unclear whether casks are turned in one at a time ('turning in your third') or three together ('recovered three of these casks'); the step is written one at a time.",
+  "note": "Page does not name a zone for the turn-in to Larsk Juton, so the give step has none. Page says to return any casks found and that three earn the cloak, but not whether each is handed in as found or all three together; the step follows 'upon turning in your third'. The Master Brewer's spawn time (~5-10 minutes) and that it always spawns are left out of the step; only its location is kept as the note.",
   "override": {
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Blackburrow Cask"
+      }
+    ],
     "steps": [
       {
-        "id": "a502f374",
+        "id": "8dc5d33c",
         "kind": "talk",
+        "note": "You do not have to complete Gnasher's Head turn in to begin this quest",
         "npc": "Larsk Juton",
         "order": 0,
         "part": "Walkthrough",
-        "say": "I will assist in the extermination of the gnoll brewers.",
-        "text": "Say 'I will assist in the extermination of the gnoll brewers.' to Larsk Juton",
+        "say": "I will assist in the extermination of the gnoll brewers",
+        "text": "Agree to assist Larsk Juton against the gnoll brewers",
         "zone": "Surefall Glade"
       },
       {
-        "id": "653f9db1",
+        "id": "2f342b95",
         "kind": "kill",
+        "note": "The cask is a very rare drop from the gnoll brewer",
         "npc": "a gnoll brewer",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Slay the gnoll brewers in Blackburrow",
+        "receives": [
+          "Blackburrow Cask"
+        ],
+        "text": "Kill a gnoll brewer",
         "zone": "Blackburrow"
       },
       {
-        "id": "60282ae0",
-        "kind": "loot",
+        "id": "50b77bab",
+        "kind": "kill",
         "npc": "Master Brewer",
         "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Blackburrow Cask"
         ],
-        "text": "Loot Blackburrow Cask from a gnoll brewer (rare drop) or the Master Brewer on level three (guaranteed)",
+        "text": "Kill the Master Brewer",
         "zone": "Blackburrow"
       },
       {
@@ -63,13 +74,15 @@
             "item": "Blackburrow Cask"
           }
         ],
-        "id": "09484a30",
+        "id": "a5101465",
         "kind": "give",
         "npc": "Larsk Juton",
         "order": 3,
         "part": "Walkthrough",
-        "text": "Turn in Blackburrow Casks to Larsk Juton; the third one earns the reward",
-        "zone": "Surefall Glade"
+        "receives": [
+          "Cloak of Jaggedpine"
+        ],
+        "text": "Turn in your third Blackburrow Cask to Larsk Juton"
       }
     ]
   },
@@ -80,6 +93,7 @@
     "factionGates": [],
     "handIns": [
       {
+        "count": 3,
         "item": "Blackburrow Cask"
       }
     ],
@@ -87,33 +101,39 @@
     "pageRev": 198057,
     "prereqQuests": [],
     "problems": [
-      "The reward line reads 'reward you with the . Wear it' and the item name is missing.",
-      "Unclear whether casks are turned in one at a time ('turning in your third') or three together ('recovered three of these casks'); the step is written one at a time."
+      "Page does not name a zone for the turn-in to Larsk Juton, so the give step has none.",
+      "Page says to return any casks found and that three earn the cloak, but not whether each is handed in as found or all three together; the step follows 'upon turning in your third'.",
+      "The Master Brewer's spawn time (~5-10 minutes) and that it always spawns are left out of the step; only its location is kept as the note."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "You do not have to complete Gnasher's Head turn in to begin this quest",
         "npc": "Larsk Juton",
         "part": "Walkthrough",
-        "say": "I will assist in the extermination of the gnoll brewers.",
-        "text": "Say 'I will assist in the extermination of the gnoll brewers.' to Larsk Juton",
+        "say": "I will assist in the extermination of the gnoll brewers",
+        "text": "Agree to assist Larsk Juton against the gnoll brewers",
         "zone": "Surefall Glade"
       },
       {
         "kind": "kill",
+        "note": "The cask is a very rare drop from the gnoll brewer",
         "npc": "a gnoll brewer",
         "part": "Walkthrough",
-        "text": "Slay the gnoll brewers in Blackburrow",
+        "receives": [
+          "Blackburrow Cask"
+        ],
+        "text": "Kill a gnoll brewer",
         "zone": "Blackburrow"
       },
       {
-        "kind": "loot",
+        "kind": "kill",
         "npc": "Master Brewer",
         "part": "Walkthrough",
         "receives": [
           "Blackburrow Cask"
         ],
-        "text": "Loot Blackburrow Cask from a gnoll brewer (rare drop) or the Master Brewer on level three (guaranteed)",
+        "text": "Kill the Master Brewer",
         "zone": "Blackburrow"
       },
       {
@@ -145,20 +165,24 @@
         "kind": "give",
         "npc": "Larsk Juton",
         "part": "Walkthrough",
-        "text": "Turn in Blackburrow Casks to Larsk Juton; the third one earns the reward",
-        "zone": "Surefall Glade"
+        "receives": [
+          "Cloak of Jaggedpine"
+        ],
+        "text": "Turn in your third Blackburrow Cask to Larsk Juton"
       }
     ],
-    "wikiFix": "Put the reward name back in Larsk Juton's final line; the page names it earlier as the Cloak of Jaggedpine."
+    "wikiFix": "Add a Checklist section: Kill a gnoll brewer or the Master Brewer in Blackburrow for Blackburrow Cask; turn in three Blackburrow Cask to Larsk Juton for the Cloak of Jaggedpine."
   },
-  "reason": "ambiguous",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "c901eeb12e51",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": []
+    "unresolved": [
+      "note \"Level three; spawns in the barrels next to the water under t\": not the page's words (under), dropped"
+    ]
   },
   "verdict": "override",
-  "wikiFix": "Put the reward name back in Larsk Juton's final line; the page names it earlier as the Cloak of Jaggedpine."
+  "wikiFix": "Add a Checklist section: Kill a gnoll brewer or the Master Brewer in Blackburrow for Blackburrow Cask; turn in three Blackburrow Cask to Larsk Juton for the Cloak of Jaggedpine."
 }

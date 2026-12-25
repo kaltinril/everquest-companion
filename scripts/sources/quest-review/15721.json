@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The first walkthrough sentence is garbled: 'wants 5 gp and three s. In return, he gives you .' leaves the reward blank. The page never names the coif handed over in the first step; it is written as 'the coif', so the name Shestar's Unfinished Coif is taken from the combine line. The page does not say which forge to use; the combine line says any forge.",
+  "note": "Where the Loose Scales come from is not stated; the related NPC scaled wolfs is named but no step ties to it. The page says giving the crafted coif back to Shestar loses it with no dialog; it is a warning only, not a step or a hand-in. The page does not say which forge; it says any forge.",
   "override": {
     "steps": [
       {
@@ -14,19 +14,20 @@
             "item": "Loose Scale"
           }
         ],
-        "id": "fa0f225f",
+        "id": "11cd907d",
         "kind": "give",
+        "note": "inside the gates to the Field of Bone. No faction or experience is awarded.",
         "npc": "Trooper Shestar",
         "order": 0,
         "part": "Walkthrough",
         "receives": [
           "Shestar's Unfinished Coif"
         ],
-        "text": "Give Trooper Shestar 3 scaled wolf scales and 5 gold",
-        "zone": "Field of Bone"
+        "text": "Hand 3 Loose Scale and 5 gold to Trooper Shestar",
+        "zone": "East Cabilis"
       },
       {
-        "id": "a2e17964",
+        "id": "2961ad27",
         "kind": "craft",
         "needs": [
           {
@@ -37,12 +38,13 @@
             "item": "Loose Scale"
           }
         ],
+        "note": "no water needed",
         "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Shestar's Scaled Coif"
         ],
-        "text": "In any forge, combine Shestar's Unfinished Coif with 3 Loose Scale to create Shestar's Scaled Coif",
+        "text": "Combine Shestar's Unfinished Coif and Loose Scale in any forge",
         "warn": "Giving the coif to Shestar after crafting it causes you to lose the coif with no dialog."
       }
     ]
@@ -62,9 +64,9 @@
     "pageRev": 31491,
     "prereqQuests": [],
     "problems": [
-      "The first walkthrough sentence is garbled: 'wants 5 gp and three s. In return, he gives you .' leaves the reward blank.",
-      "The page never names the coif handed over in the first step; it is written as 'the coif', so the name Shestar's Unfinished Coif is taken from the combine line.",
-      "The page does not say which forge to use; the combine line says any forge."
+      "Where the Loose Scales come from is not stated; the related NPC scaled wolfs is named but no step ties to it.",
+      "The page says giving the crafted coif back to Shestar loses it with no dialog; it is a warning only, not a step or a hand-in.",
+      "The page does not say which forge; it says any forge."
     ],
     "steps": [
       {
@@ -76,13 +78,14 @@
           }
         ],
         "kind": "give",
+        "note": "inside the gates to the Field of Bone. No faction or experience is awarded.",
         "npc": "Trooper Shestar",
         "part": "Walkthrough",
         "receives": [
           "Shestar's Unfinished Coif"
         ],
-        "text": "Give Trooper Shestar 3 scaled wolf scales and 5 gold",
-        "zone": "Field of Bone"
+        "text": "Hand 3 Loose Scale and 5 gold to Trooper Shestar",
+        "zone": "East Cabilis"
       },
       {
         "kind": "craft",
@@ -95,24 +98,29 @@
             "item": "Loose Scale"
           }
         ],
+        "note": "no water needed",
         "part": "Walkthrough",
         "receives": [
           "Shestar's Scaled Coif"
         ],
-        "text": "In any forge, combine Shestar's Unfinished Coif with 3 Loose Scale to create Shestar's Scaled Coif",
+        "text": "Combine Shestar's Unfinished Coif and Loose Scale in any forge",
         "warn": "Giving the coif to Shestar after crafting it causes you to lose the coif with no dialog."
       }
     ],
-    "wikiFix": "Rewrite the first walkthrough sentence as: Give Trooper Shestar 3 Loose Scale and 5 gold to receive Shestar's Unfinished Coif."
+    "wikiFix": "Add a Checklist section: Hand 3 Loose Scale and 5 gold to Trooper Shestar; then combine Shestar's Unfinished Coif and 3 Loose Scale in any forge."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "7d91cd42617e",
+  "signals": [
+    "uncoveredHandIn",
+    "walkthroughNoSteps"
+  ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Rewrite the first walkthrough sentence as: Give Trooper Shestar 3 Loose Scale and 5 gold to receive Shestar's Unfinished Coif."
+  "wikiFix": "Add a Checklist section: Hand 3 Loose Scale and 5 gold to Trooper Shestar; then combine Shestar's Unfinished Coif and 3 Loose Scale in any forge."
 }

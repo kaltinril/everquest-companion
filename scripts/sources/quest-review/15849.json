@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "Three chained quests (Initiate, Disciple, Regent) are told in prose under three headings; the parser kept only the Regent tail and made the document step a loot rather than a kobold missionary kill.",
+  "note": "The page states three symbol chains in prose and bold lines; the Encrypted Document comes from killing a kobold missionary. The parser lacked the kills, combines, bag hand-ins and Drigaz. Kobold Shaman Paws is read from 'continuation from'.",
   "override": {
     "handIns": [
       {
@@ -37,32 +37,49 @@
     ],
     "steps": [
       {
-        "id": "8b525c00",
+        "id": "4c35753d",
         "kind": "talk",
+        "note": "in the Temple of Peace (Quellious)",
         "npc": "Leraena Shelyrak",
         "order": 0,
         "receives": [
           "Small Embroidered Sack"
         ],
         "say": "What more powerful shamen?",
-        "text": "Speak to Leraena Shelyrak in the Temple of Peace and ask about more powerful shamen",
+        "text": "Say \"What more powerful shamen?\" to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
-        "id": "9d72ccc4",
+        "id": "27513c56",
+        "kind": "kill",
+        "note": "The necklaces drop about 1 in 10 times",
+        "npc": "lesser kobold shaman",
+        "order": 1,
+        "part": "Initiate Symbol",
+        "receives": [
+          "Odd Bone Necklace"
+        ],
+        "text": "Kill lesser kobold shamen for 8 Odd Bone Necklaces",
+        "zone": "The Warrens"
+      },
+      {
+        "id": "5655bae7",
         "kind": "craft",
         "needs": [
+          {
+            "item": "Small Embroidered Sack"
+          },
           {
             "count": 8,
             "item": "Odd Bone Necklace"
           }
         ],
-        "order": 1,
+        "order": 2,
+        "part": "Initiate Symbol",
         "receives": [
           "Embroidered Bag of Bone Necklaces"
         ],
-        "text": "Fill the sack with 8 Odd Bone Necklaces from lesser kobold shaman and combine it into an Embroidered Bag of Bone Necklaces",
-        "zone": "The Warrens"
+        "text": "Combine 8 Odd Bone Necklaces in the Small Embroidered Sack"
       },
       {
         "factions": [
@@ -84,43 +101,60 @@
             "item": "Embroidered Bag of Bone Necklaces"
           }
         ],
-        "id": "6b26143e",
+        "id": "6d603a8b",
         "kind": "give",
         "npc": "Leraena Shelyrak",
-        "order": 2,
+        "order": 3,
+        "part": "Initiate Symbol",
         "receives": [
           "Initiate Symbol of Quellious"
         ],
-        "text": "Hand the Embroidered Bag of Bone Necklaces back to Leraena",
+        "text": "Hand the Embroidered Bag of Bone Necklaces to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
-        "id": "4f19853f",
+        "id": "c8f4ebd3",
         "kind": "talk",
         "npc": "Leraena Shelyrak",
-        "order": 3,
+        "order": 4,
         "receives": [
           "Small Embroidered Sack"
         ],
         "say": "What greater kobold shamen?",
-        "text": "Ask Leraena about the greater kobold shaman",
+        "text": "Say \"What greater kobold shamen?\" to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
-        "id": "48e12bc7",
+        "id": "07ad5b3f",
+        "kind": "kill",
+        "note": "in The Warrens and Stonebrunt Mountains",
+        "npc": "greater shaman",
+        "order": 5,
+        "part": "Disciple Symbol",
+        "receives": [
+          "Odd Bronze Necklace"
+        ],
+        "text": "Kill greater shamen for 8 Odd Bronze Necklaces",
+        "zone": "The Warrens"
+      },
+      {
+        "id": "951695ab",
         "kind": "craft",
         "needs": [
+          {
+            "item": "Small Embroidered Sack"
+          },
           {
             "count": 8,
             "item": "Odd Bronze Necklace"
           }
         ],
-        "order": 4,
+        "order": 6,
+        "part": "Disciple Symbol",
         "receives": [
           "Embroidered Bag of Bronze Symbols"
         ],
-        "text": "In the sack, combine 8 Odd Bronze Necklaces from greater shaman in The Warrens and Stonebrunt Mountains into an Embroidered Bag of Bronze Symbols",
-        "zone": "The Warrens"
+        "text": "Combine 8 Odd Bronze Necklaces in the Small Embroidered Sack"
       },
       {
         "factions": [
@@ -148,36 +182,38 @@
             "item": "Initiate Symbol of Quellious"
           }
         ],
-        "id": "93952b9b",
+        "id": "0f1ad91a",
         "kind": "give",
         "npc": "Leraena Shelyrak",
-        "order": 5,
+        "order": 7,
+        "part": "Disciple Symbol",
         "receives": [
           "Disciple Symbol of Quellious"
         ],
-        "text": "Hand the Embroidered Bag of Bronze Symbols and your Initiate Symbol of Quellious to Leraena",
+        "text": "Hand the Embroidered Bag of Bronze Symbols and Initiate Symbol of Quellious to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
-        "id": "de2a3ae3",
+        "id": "683198a8",
         "kind": "talk",
         "npc": "Leraena Shelyrak",
-        "order": 6,
+        "order": 8,
+        "part": "Regent Symbol",
         "say": "I am ready to advance",
-        "text": "Tell Leraena you are ready to advance",
+        "text": "Say 'I am ready to advance' to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
-        "id": "54d83b8d",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Odd Cold Iron Necklace"
-          }
-        ],
+        "id": "5f0ab23d",
+        "kind": "kill",
+        "note": "or various kobolds in Stonebrunt Mountains",
         "npc": "High Shaman Drogik",
-        "order": 7,
-        "text": "Obtain an Odd Cold Iron Necklace from High Shaman Drogik in The Warrens, or from kobolds in Stonebrunt Mountains",
+        "order": 9,
+        "part": "Regent Symbol",
+        "receives": [
+          "Odd Cold Iron Necklace"
+        ],
+        "text": "Kill High Shaman Drogik for an Odd Cold Iron Necklace",
         "zone": "The Warrens"
       },
       {
@@ -189,7 +225,7 @@
         "id": "2696ebb6",
         "kind": "give",
         "npc": "Leraena Shelyrak",
-        "order": 8,
+        "order": 10,
         "receives": [
           "Sealed Parchment",
           "Odd Cold Iron Necklace"
@@ -230,8 +266,9 @@
         ],
         "id": "4c110b95",
         "kind": "give",
+        "note": "at the Academy of Arcane Science (-335, -795)",
         "npc": "Glyssa Sonshaw",
-        "order": 9,
+        "order": 11,
         "receives": [
           "Sealed Parchment",
           "Odd Cold Iron Necklace"
@@ -240,11 +277,14 @@
         "zone": "Freeport"
       },
       {
-        "id": "cf684e90",
+        "id": "fa171e9a",
         "kind": "talk",
+        "note": "located at a bar (1245, -925) near the bank",
         "npc": "Drigaz Grumblegrowl",
-        "order": 10,
-        "text": "Travel to Ak'Anon and find Drigaz Grumblegrowl at a bar near the bank",
+        "order": 12,
+        "part": "Regent Symbol",
+        "say": "Hail, Drigaz Grumblegrowl",
+        "text": "Hail Drigaz Grumblegrowl",
         "zone": "Ak'Anon"
       },
       {
@@ -278,21 +318,23 @@
             "item": "Odd Cold Iron Necklace"
           }
         ],
-        "id": "4d3ddb39",
+        "id": "1cb4565e",
         "kind": "give",
         "npc": "Drigaz Grumblegrowl",
-        "order": 11,
+        "order": 13,
+        "part": "Regent Symbol",
         "receives": [
           "Hieroglyph Translations"
         ],
-        "text": "Hand Drigaz Grumblegrowl the Sealed Parchment and the Odd Cold Iron Necklace",
+        "text": "Hand the Sealed Parchment and Odd Cold Iron Necklace to Drigaz Grumblegrowl",
         "zone": "Ak'Anon"
       },
       {
         "id": "b01460e6",
         "kind": "kill",
+        "note": "outside the minotaur caves, behind the massive broken cog",
         "npc": "a kobold missionary",
-        "order": 12,
+        "order": 14,
         "receives": [
           "Encrypted Document"
         ],
@@ -328,7 +370,7 @@
         "id": "4ec55169",
         "kind": "give",
         "npc": "Leraena Shelyrak",
-        "order": 13,
+        "order": 15,
         "receives": [
           "Regent Symbol of Quellious"
         ],
@@ -374,26 +416,41 @@
       "Kobold Shaman Paws"
     ],
     "problems": [
-      "The Regent hand-in asks for 'the doctrine of Rolfron Zek' with the translations; the step names Encrypted Document, and the page does not say the doctrine is the Encrypted Document.",
-      "The Odd Cold Iron Necklace is handed to Leraena and returned with the Sealed Parchment; the page does not say whether it is kept or handed over a second time.",
-      "The three 'Reward:' lines are blank; the rank names in the text (Disciple, Regent) are the only reward names.",
-      "The bronze necklaces may come from The Warrens or Stonebrunt Mountains, and the odd cold iron necklace from High Shaman Drogik or Stonebrunt Mountains; the steps name The Warrens first."
+      "Leraena's line asking for 'the doctrine of Rolfron Zek' is not tied to the Encrypted Document by name; read as the kobold missionary's loot.",
+      "Leraena's 'I require the hieroglyph translations...' line appears twice on the page; the repeat is not a separate step.",
+      "High Shaman Drogik's necklace is found in The Warrens or Stonebrunt Mountains; the first zone is used.",
+      "The Sealed Parchment is named two ways in the receipts (Sealed Letter to Heraldry Researcher; Sealed Letter to Drigaz Grumblegrowl); both written as 'Sealed Parchment'.",
+      "The Odd Cold Iron Necklace is received back from Leraena and again from Glyssa; both receipts are kept as the page states them."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "In the Temple of Peace (Quellious).",
         "npc": "Leraena Shelyrak",
         "part": "Initiate Symbol",
         "receives": [
           "Small Embroidered Sack"
         ],
         "say": "What more powerful shamen?",
-        "text": "Speak to Leraena Shelyrak in the Temple of Peace and ask about more powerful shamen",
+        "text": "Say 'What more powerful shamen?' to Leraena Shelyrak",
         "zone": "Erudin"
+      },
+      {
+        "kind": "kill",
+        "npc": "lesser kobold shaman",
+        "part": "Initiate Symbol",
+        "receives": [
+          "Odd Bone Necklace"
+        ],
+        "text": "Kill lesser kobold shamen for 8 Odd Bone Necklaces",
+        "zone": "The Warrens"
       },
       {
         "kind": "craft",
         "needs": [
+          {
+            "item": "Small Embroidered Sack"
+          },
           {
             "count": 8,
             "item": "Odd Bone Necklace"
@@ -403,8 +460,7 @@
         "receives": [
           "Embroidered Bag of Bone Necklaces"
         ],
-        "text": "Fill the sack with 8 Odd Bone Necklaces from lesser kobold shamen and combine it into an Embroidered Bag of Bone Necklaces",
-        "zone": "The Warrens"
+        "text": "Combine 8 Odd Bone Necklaces in the Small Embroidered Sack"
       },
       {
         "factions": [
@@ -432,7 +488,7 @@
         "receives": [
           "Initiate Symbol of Quellious"
         ],
-        "text": "Hand the Embroidered Bag of Bone Necklaces back to Leraena",
+        "text": "Hand the Embroidered Bag of Bone Necklaces to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
@@ -443,12 +499,25 @@
           "Small Embroidered Sack"
         ],
         "say": "What greater kobold shamen?",
-        "text": "Ask Leraena about the greater kobold shamen",
+        "text": "Say 'What greater kobold shamen?' to Leraena Shelyrak",
         "zone": "Erudin"
+      },
+      {
+        "kind": "kill",
+        "npc": "greater shaman",
+        "part": "Disciple Symbol",
+        "receives": [
+          "Odd Bronze Necklace"
+        ],
+        "text": "Kill greater shamen for 8 Odd Bronze Necklaces",
+        "zone": "The Warrens"
       },
       {
         "kind": "craft",
         "needs": [
+          {
+            "item": "Small Embroidered Sack"
+          },
           {
             "count": 8,
             "item": "Odd Bronze Necklace"
@@ -458,8 +527,7 @@
         "receives": [
           "Embroidered Bag of Bronze Symbols"
         ],
-        "text": "In the sack, combine 8 Odd Bronze Necklaces from greater shamen in The Warrens and Stonebrunt Mountains into an Embroidered Bag of Bronze Symbols",
-        "zone": "The Warrens"
+        "text": "Combine 8 Odd Bronze Necklaces in the Small Embroidered Sack"
       },
       {
         "factions": [
@@ -493,7 +561,7 @@
         "receives": [
           "Disciple Symbol of Quellious"
         ],
-        "text": "Hand the Embroidered Bag of Bronze Symbols and your Initiate Symbol of Quellious to Leraena",
+        "text": "Hand the Embroidered Bag of Bronze Symbols and Initiate Symbol of Quellious to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
@@ -501,19 +569,18 @@
         "npc": "Leraena Shelyrak",
         "part": "Regent Symbol",
         "say": "I am ready to advance",
-        "text": "Tell Leraena you are ready to advance",
+        "text": "Say 'I am ready to advance' to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Odd Cold Iron Necklace"
-          }
-        ],
+        "kind": "kill",
+        "note": "Or various kobolds in Stonebrunt Mountains.",
         "npc": "High Shaman Drogik",
         "part": "Regent Symbol",
-        "text": "Obtain an Odd Cold Iron Necklace from High Shaman Drogik in The Warrens, or from kobolds in Stonebrunt Mountains",
+        "receives": [
+          "Odd Cold Iron Necklace"
+        ],
+        "text": "Kill High Shaman Drogik for an Odd Cold Iron Necklace",
         "zone": "The Warrens"
       },
       {
@@ -529,7 +596,7 @@
           "Sealed Parchment",
           "Odd Cold Iron Necklace"
         ],
-        "text": "Hand Leraena the Odd Cold Iron Necklace",
+        "text": "Hand an Odd Cold Iron Necklace to Leraena Shelyrak",
         "zone": "Erudin"
       },
       {
@@ -564,20 +631,30 @@
           }
         ],
         "kind": "give",
+        "note": "At the Academy of Arcane Science (-335, -795).",
         "npc": "Glyssa Sonshaw",
         "part": "Regent Symbol",
         "receives": [
           "Sealed Parchment",
           "Odd Cold Iron Necklace"
         ],
-        "text": "Hand Glyssa Sonshaw the Sealed Parchment and the Odd Cold Iron Necklace",
+        "text": "Hand the Sealed Parchment and Odd Cold Iron Necklace to Glyssa Sonshaw",
         "zone": "Freeport"
+      },
+      {
+        "kind": "travel",
+        "note": "At a bar (1245, -925) near the bank.",
+        "npc": "Drigaz Grumblegrowl",
+        "part": "Regent Symbol",
+        "text": "Travel to Ak'Anon and find Drigaz Grumblegrowl",
+        "zone": "Ak'Anon"
       },
       {
         "kind": "talk",
         "npc": "Drigaz Grumblegrowl",
         "part": "Regent Symbol",
-        "text": "Travel to Ak'Anon and find Drigaz Grumblegrowl at a bar near the bank",
+        "say": "Hail, Drigaz Grumblegrowl",
+        "text": "Say 'Hail, Drigaz Grumblegrowl' to Drigaz Grumblegrowl",
         "zone": "Ak'Anon"
       },
       {
@@ -617,17 +694,18 @@
         "receives": [
           "Hieroglyph Translations"
         ],
-        "text": "Hand Drigaz Grumblegrowl the Sealed Parchment and the Odd Cold Iron Necklace",
+        "text": "Hand the Sealed Parchment and Odd Cold Iron Necklace to Drigaz Grumblegrowl",
         "zone": "Ak'Anon"
       },
       {
         "kind": "kill",
+        "note": "Outside the minotaur caves, behind the massive broken cog.",
         "npc": "a kobold missionary",
         "part": "Regent Symbol",
         "receives": [
           "Encrypted Document"
         ],
-        "text": "Kill a kobold missionary outside the minotaur caves, behind the massive broken cog, and loot an Encrypted Document",
+        "text": "Kill a kobold missionary for an Encrypted Document",
         "zone": "Steamfont Mountains"
       },
       {
@@ -662,20 +740,18 @@
         "receives": [
           "Regent Symbol of Quellious"
         ],
-        "text": "Return to Erudin and hand Leraena the Hieroglyph Translations, the Encrypted Document and your Disciple Symbol of Quellious",
+        "text": "Hand the Hieroglyph Translations, Encrypted Document and Disciple Symbol of Quellious to Leraena Shelyrak",
         "zone": "Erudin"
       }
-    ],
-    "wikiFix": "Name the reward item in each 'Reward:' line, and name the doctrine's item in the Regent hand-in line."
+    ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-12",
+  "reviewedAt": "2026-12-25",
   "ruled": [
     "steps: step \"Loot Encrypted Document\": kind kill against the rules' loot"
   ],
   "rulesHash": "4566cca22f3d",
   "signals": [
-    "uncoveredHandIn",
     "unaccountedItems",
     "stepsPartial"
   ],
@@ -685,5 +761,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist per heading with each step in order, name the reward item in each blank 'Reward:' line, and name the doctrine's item in the Regent hand-in line."
+  "wikiFix": "Add a Checklist section listing each kill, combine and hand-in for the Initiate, Disciple and Regent symbols in order, including 'Kill [[a kobold missionary]] (to loot [[Encrypted Document]])'; merge the two Notes sections."
 }

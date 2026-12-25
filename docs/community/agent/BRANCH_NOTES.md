@@ -4897,9 +4897,31 @@ Traps
 - A PAGE'S TOP-LEVEL HEADINGS AND "REWARD CLASS" ARE READ (2026-12-25; `questPage.ts`): `= Reward =` was no section, so six
   quests had no reward and listed it as a turn-in (Hollow Skull, Militia Seals, The Betrayer, The Lost Snake, The Tragic
   Tale of House Everling, Whistling Fists Quest). A header row "Reward class" gives the class when there is no Classes row.
-  OPEN: `questReviewTrim.ts cleanWikitext` strips every `{{:Item}}` box from what a reader is given, so "you will get
-  {{:X}}" reads as blank and readings say "the reward is blank" (33 of the 86 stored readings whose page lost a box that way) where the page names it. Only
-  Shaman is corrected; keeping the name in the reader's text, and which pages to read again, is the owner's call.
+- AN ITEM BOX REACHES THE AI READER AS THE ITEM (2026-12-25; owner: "Yes fix it reread them (from cache right)?";
+  `questReviewTrim.ts cleanWikitext`): `{{:Item}}` was deleted from the reader's text, so "you will get {{:X}}" was read as
+  a blank. It is now `[[X]]`; a subpage (`{{:Class_Race_Quest_List/Monk}}`), a file and a placeholder box (`UNKNOWN`,
+  `Does Not Exist`) are dropped as before. No stored hash moved and no page became due. 86 reviewed pages had lost a name.
+  - 31 read again from the cache (26 new readings kept, four of them a retired override: Mask of War, Miranda's Dice,
+    Stein Of Ulissa, Titan Samples (evil)). Old one kept, the new one being worse: Coldain Ring Quests, Dragon Scales Quest,
+    Testament of Vanear Quest, Bonethunder Staff Quest (zone "Temple of Thunder", no zone of ours) and Ilanic's Scroll (it
+    retired, and the Column of Frost reward and the rare-spawn note went with it: our catalog holds no reward for that quest).
+    Read twice: Screaming Mace Quest (the first reading lost the "not needed" marks of the side branch) and Bonethunder.
+  - `loss --base` prints LOST for a step whose item only got its right name (`dragons letter to wenglawks` to Wurmscale
+    Scroll): the check matches by item name, so read each such line against the new steps.
+  - LESSON: a new reading writes new step texts, so its step ids move and a player's tick becomes an Old step. Read a page
+    again for a gain the player sees, not for tidiness.
+  - NOT read again, 55. Hand (`owner`) overrides, 8 (no AI reading replaces one): Rod of Insidious Glamour, Shaman
+    Skull Quests, Monk Shackle Quests, Claw of the Spiritual Elder, and the Druid, Rogue, Shaman and Wizard Epics.
+    Necromancer Epic Quest: held back at its old revision, branch `epics-rewrite-1224` reads it again.
+    Reading speaks of a blank the page fills, 25: Broom Of Trilon, Shovel Of Ponz, Torch Of Alna, Tunare Symbol Quests,
+    Exotic Drinks, Thex Mallet, Protect the Shipyard, The Mystic Cloak, Rain Caller, Kilij's Plans, The Lost Pet, The Bayle
+    List, Drosco the Zombie (good), Rogue Errands, Cindl's Polar Bear Collection, The Etched Stone, Tibrinn's Quest,
+    Preserved Meat Delivery, Respecialization, Necromancer Words - X`Ta Tompi, Lizard Dolls, Spirit Wracked Cord,
+    Ortallius' Cutthroat Rings, The Sword of Nobility, McMannus Revenge.
+    No such word, 21: Darkforge, Armor of the Priest, Totemic and Crafted Armor Quests, Crude Stein Quest, The Orc Impaler,
+    Caduceus of Sacrament, Bandit Spectacles, Qeynos Badge Quests, Zimel's Blades (SoulFire), Hukulk's Love, Cougarskin
+    Boots, Cougarskin Sleeves, Regal Band of Bathezid, Collect Drops of Shadow, and the Bard, Cleric, Enchanter, Paladin,
+    Ranger and Shadow Knight Epics.
 - CURRENTLY UNKNOWN IS A STEP (owner 2026-12-18: "sure, for now, ultimately we need wiki updates from users"; was a note
   after the steps): `withCabilisTrialSteps` in the loader (`questData.ts`) appends "Currently Unknown: the wiki doesn't
   list the steps to <reward> yet. If you know them, add them to the wiki." (kind `other`, `role: 'action'` or the prose

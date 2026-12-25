@@ -1,56 +1,15 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Captain Bvellos (\"Say 'I am looking for work' to Captain Bvellos\")",
+    "the no-step fallback draws it: a step the rules lack: talk Captain Bvellos (\"Say 'what proof?' to Captain Bvellos\")",
+    "the no-step fallback draws it: a step the rules lack: loot Chetari Courier [Wurmscale Scroll] (\"Get the Wurmscale Scroll from a Chetari Courier\")",
+    "the no-step fallback draws it: a step the rules lack: give Captain Bvellos [Wurmscale Scroll, Mask of War] (\"Hand the scroll into Captain Bvellos\")",
+    "the hand-ins the fallback draws: hand-in Wurmscale Scroll the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The drop line has a blank item name ('drops a , which identifies as'); the scroll is named only by its identified text, dragons letter to wenglawks. The page says Indifferent is not enough faction for the turn-in but names no faction and no standing that is needed. Captain Bvellos calls the player Feninie, then Leata in the thank-you.",
-  "override": {
-    "handIns": [
-      {
-        "item": "dragons letter to wenglawks"
-      }
-    ],
-    "steps": [
-      {
-        "id": "22f0702a",
-        "kind": "talk",
-        "npc": "Captain Bvellos",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "what proof?",
-        "text": "Ask Captain Bvellos for work and what proof he needs",
-        "zone": "Kael Drakkel"
-      },
-      {
-        "id": "bc074b64",
-        "kind": "kill",
-        "npc": "Chetari Courier",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "dragons letter to wenglawks"
-        ],
-        "text": "Kill a Chetari Courier for the letter it drops",
-        "zone": "Dragon Necropolis"
-      },
-      {
-        "gives": [
-          {
-            "item": "dragons letter to wenglawks"
-          }
-        ],
-        "id": "35b8d537",
-        "kind": "give",
-        "npc": "Captain Bvellos",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
-          "Mask of War"
-        ],
-        "text": "Hand the scroll to Captain Bvellos"
-      }
-    ]
-  },
   "page": "Mask of War Quest",
   "pageRev": 31695,
   "pageid": 15823,
@@ -58,40 +17,48 @@
     "factionGates": [],
     "handIns": [
       {
-        "item": "dragons letter to wenglawks"
+        "item": "Wurmscale Scroll"
       }
     ],
     "page": "Mask of War Quest",
     "pageRev": 31695,
     "prereqQuests": [],
     "problems": [
-      "The drop line has a blank item name ('drops a , which identifies as'); the scroll is named only by its identified text, dragons letter to wenglawks.",
-      "The page says Indifferent is not enough faction for the turn-in but names no faction and no standing that is needed.",
-      "Captain Bvellos calls the player Feninie, then Leata in the thank-you."
+      "The turn-in line says 'Indifferent is not enough faction for this turn in.' and names no standing or faction, so no gate is set.",
+      "The Chetari Courier 'drops' the Wurmscale Scroll; the page does not say the Courier must be killed, so the step is read as a loot.",
+      "The zone of Captain Bvellos is read from the infobox Start Zone (Kael Drakkel); the walkthrough does not name it."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Captain Bvellos",
         "part": "Walkthrough",
-        "say": "what proof?",
-        "text": "Ask Captain Bvellos for work and what proof he needs",
+        "say": "I am looking for work",
+        "text": "Say 'I am looking for work' to Captain Bvellos",
         "zone": "Kael Drakkel"
       },
       {
-        "kind": "kill",
+        "kind": "talk",
+        "npc": "Captain Bvellos",
+        "part": "Walkthrough",
+        "say": "what proof?",
+        "text": "Say 'what proof?' to Captain Bvellos",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "loot",
         "npc": "Chetari Courier",
         "part": "Walkthrough",
         "receives": [
-          "dragons letter to wenglawks"
+          "Wurmscale Scroll"
         ],
-        "text": "Kill a Chetari Courier for the letter it drops",
+        "text": "Get the Wurmscale Scroll from a Chetari Courier",
         "zone": "Dragon Necropolis"
       },
       {
         "gives": [
           {
-            "item": "dragons letter to wenglawks"
+            "item": "Wurmscale Scroll"
           }
         ],
         "kind": "give",
@@ -100,26 +67,18 @@
         "receives": [
           "Mask of War"
         ],
-        "text": "Hand the scroll to Captain Bvellos"
+        "text": "Hand the scroll into Captain Bvellos",
+        "zone": "Kael Drakkel"
       }
     ],
-    "wikiFix": "Name the dropped item in the Chetari Courier line, and give the faction and the standing the turn-in needs."
+    "wikiFix": "Write the turn-in's required standing and faction on its own line, as 'requires [standing] with [faction]'."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "c25e6b3f3fe4",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps",
     "factionWordNoGate"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": [
-      "item \"dragons letter to wenglawks\": not in our data"
-    ]
-  },
-  "verdict": "override",
-  "wikiFix": "Name the dropped item in the Chetari Courier line, and give the faction and the standing the turn-in needs."
+  "verdict": "agrees"
 }
