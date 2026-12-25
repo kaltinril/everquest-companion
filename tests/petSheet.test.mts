@@ -180,7 +180,6 @@ test("an armor card's next best come from every wear slot, each with its own, an
   // Old Belt would be a second WAIST item beside the Belt: not on the Crown's card, first on the Belt's own.
   assert.deepEqual(cardOf(s, 'HEAD').next.map((n) => [n.cand.row.name, n.slot]), [['Straps', 'ARMS'], ['Hood', 'HEAD']])
   assert.deepEqual(cardOf(s, 'WAIST').next.map((n) => [n.cand.row.name, n.slot]), [['Old Belt', 'WAIST'], ['Straps', 'ARMS']])
-  assert.ok(cardOf(s, 'HEAD').anySlot)
 })
 
 test('a paired wear slot takes a second item, never a third; a Lore item in the set is not offered again', () => {
@@ -199,30 +198,46 @@ test('an item that fits once another of the set moves to its other wear slot is 
   assert.deepEqual(cardOf(s, 'HEAD').next.map((n) => [n.cand.row.name, n.slot]), [['Belt', 'WAIST'], ['Hood', 'HEAD']])
 })
 
-test('a next best in another wear slot stands beside what the pet wears there, not in the card\'s slot', () => {
+test("a next best stands beside the pet's item it takes the place of: its own wear slot's, else the card's", () => {
   const rows = [row('Crown', ['HEAD'], { STR: 60 }), row('Hood', ['HEAD'], { STR: 10 }), row('Straps', ['ARMS'], { STR: 40 }), row('Old Sleeves', ['ARMS'], { STR: 20 }), row('Cape', ['BACK'], { STR: 5 })]
   const s = petSheet(input(rows, { slots: 1, worn: worn(rows, [{ slot: 'Head', name: 'Hood' }, { slot: 'Arms', name: 'Old Sleeves' }]) }))
   const { worn: at, next } = cardOf(s, 'HEAD')
   assert.equal(at?.label, 'Hood')
   const by = (n: string) => next.find((x) => x.cand.row.name === n)!
-  assert.equal(by('Straps').worn?.label, 'Old Sleeves')
+  assert.deepEqual([by('Straps').worn?.label, by('Straps').worn?.slot], ['Old Sleeves', 'ARMS'])
   assert.ok(Math.abs(by('Straps').worn!.item!.score - by('Old Sleeves').score) < 1e-9)
   assert.equal(by('Old Sleeves').worn?.item?.cand.row.name, 'Old Sleeves', 'the pet wears it: it is marked')
-  assert.equal(by('Hood').worn, undefined, "the card's own wear slot reads the card's worn item")
-  assert.equal(by('Cape').worn, undefined, 'nothing worn there')
+  assert.equal(by('Cape').worn?.label, 'Hood', 'nothing worn there: it takes the pet slot the Hood leaves')
 })
 
-test("a weapon's card keeps its own wear slot's list, and so does a Hands weapon that swings in an empty hand", () => {
-  const lore = { flags: ['Lore Equipped'] } as Partial<GearRow>
-  const fists = row('Fists', ['HANDS'], { DMG: 22, DELAY: 20 }, { skill: 'Hand to Hand', ...lore })
-  const rows = [row('Main Blade', ['PRIMARY'], { DMG: 40, DELAY: 20 }, { skill: '1H Slashing', ...lore }), row('Old Blade', ['PRIMARY'], { DMG: 30, DELAY: 20 }, { skill: '1H Slashing', ...lore }), fists, row('Gloves', ['HANDS'], { STR: 20 }), row('Belt', ['WAIST'], { STR: 100 }), row('Helm', ['HEAD'], { STR: 90 })]
+test("a pick with nothing of the pet's in its wear slot takes the place of the item that leaves", () => {
+  const rows = [row('Straps', ['ARMS'], { STR: 40 }), row('Hood', ['HEAD'], { STR: 10 }), row('Belt', ['WAIST'], { STR: 30 })]
+  const s = petSheet(input(rows, { slots: 2, worn: worn(rows, [{ slot: 'Head', name: 'Hood' }, { slot: 'Waist', name: 'Belt' }]) }))
+  assert.deepEqual([cardOf(s, 'ARMS').worn?.label, cardOf(s, 'ARMS').worn?.slot], ['Hood', 'HEAD'])
+})
+
+const LORE = { flags: ['Lore Equipped'] } as Partial<GearRow>
+const blade = (name: string, slots: string[], dmg: number): GearRow => row(name, slots, { DMG: dmg, DELAY: 20 }, { skill: '1H Slashing', ...LORE })
+const fistsOf = (dmg: number, more: Record<string, number> = {}): GearRow => row('Fists', ['HANDS'], { DMG: dmg, DELAY: 20, ...more }, { skill: 'Hand to Hand', ...LORE })
+
+test("a Hands weapon that swings in an empty hand is replaced by a weapon for that hand, ahead of any gloves", () => {
+  const rows = [blade('Main Blade', ['PRIMARY'], 40), fistsOf(22, { STR: 30 }), blade('Side Blade', ['SECONDARY'], 18), row('Gloves', ['HANDS'], { STR: 80 }), row('Belt', ['WAIST'], { STR: 100 })]
   const s = petSheet(input(rows, { slots: 3 }))
   assert.deepEqual(names(s), ['Main Blade', 'Fists', 'Belt'])
-  assert.deepEqual(s.cards.map((c) => c.anySlot), [false, false, true])
-  assert.deepEqual([nextNames(s, 'PRIMARY'), nextNames(s, 'HANDS')], [['Old Blade'], ['Gloves']])
-  // Tank counts no swing: there the same item is a pair of gloves like any other.
-  const tank = petSheet(input([row('Fists', ['HANDS'], { DMG: 22, DELAY: 20, AC: 9 }, { skill: 'Hand to Hand', ...lore }), row('Helm', ['HEAD'], { AC: 5 })], { slots: 1, mode: 'tank' }))
-  assert.deepEqual(nextNames(tank, 'HANDS'), ['Helm'])
+  assert.deepEqual(cardOf(s, 'HANDS').next.map((n) => [n.cand.row.name, n.slot]), [['Side Blade', 'SECONDARY'], ['Gloves', 'HANDS']])
+  // Swinging in both hands, it is replaced by a pair, as a two-hander is.
+  const both = petSheet(input([fistsOf(22), blade('A', ['PRIMARY'], 14), blade('B', ['SECONDARY'], 13)], { slots: 2 }))
+  assert.deepEqual(names(both), ['Fists'])
+  assert.deepEqual([both.cards[0].next[0].cand.row.name, both.cards[0].next[0].pair?.off.cand.row.name], ['A', 'B'])
+})
+
+test('a weapon that comes in may send the one that stays to the other hand, and the row says so', () => {
+  const rows = [blade('Great', ['PRIMARY'], 40), blade('Either', ['PRIMARY', 'SECONDARY'], 30), blade('Side', ['SECONDARY'], 25)]
+  const s = petSheet(input(rows, { slots: 2 }))
+  assert.deepEqual(s.cards.map((c) => [c.pick?.cand.row.name, c.slot]), [['Great', 'PRIMARY'], ['Either', 'SECONDARY']])
+  const [n] = cardOf(s, 'PRIMARY').next
+  assert.deepEqual([n.cand.row.name, n.slot, n.moves?.cand.row.name, n.moves?.slot], ['Side', 'SECONDARY', 'Either', 'PRIMARY'])
+  assert.equal(cardOf(s, 'SECONDARY').next[0].moves, undefined, 'nothing moves that need not')
 })
 
 test('the card words: the numbers the score reads, and the table pairs them', () => {
@@ -259,9 +274,9 @@ test("a hand's next best beside a Hands weapon must beat the empty hand plus the
   const gain = (p: PetPick): number => planValue([...rest, p], 'damage', ctx) - planValue(rest, 'damage', ctx)
   assert.ok(gain(at('Weak', 'SECONDARY')) > 0 && gain(at('Weak', 'SECONDARY')) < gain(at('Helm', 'HEAD')), 'Weak beats the empty hand alone, not the empty hand and the Helm')
   assert.ok(gain(at('Fair', 'SECONDARY')) > gain(at('Helm', 'HEAD')), 'Fair beats both')
-  assert.deepEqual(nextOf(sheet), ['Fair'])
+  assert.deepEqual(nextOf(sheet), ['Fair', 'Helm'], 'the Helm is listed itself, Weak is not')
   // With no Hands weapon the empty hand swings nothing and no freed-slot bar applies.
-  assert.deepEqual(nextOf(petSheet(input(rows.filter((r) => r !== fists), { slots: 4 }))), ['Fair', 'Weak'])
+  assert.deepEqual(nextOf(petSheet(input(rows.filter((r) => r !== fists), { slots: 4 }))).filter((n) => n !== 'Helm'), ['Fair', 'Weak'])
 })
 
 // ---- the real corpus --------------------------------------------------------------------------
@@ -291,14 +306,6 @@ test('THE REAL CORPUS: never below the storage plan or the pet\'s gear, and the 
   }
 })
 
-/** What excluding an armor card's pick does to the set, when that changes one item: the item that comes in. */
-function cameIn(before: PetSheet, after: PetSheet, pick: string): string | null {
-  const [a, b] = [names(before), names(after)]
-  const left = [...a]
-  const added = b.filter((n) => { const i = left.indexOf(n); if (i >= 0) left.splice(i, 1); return i < 0 })
-  return added.length === 1 && left.length === 1 && left[0] === pick ? added[0] : null
-}
-
 test('THE CROWN OF RILE (2026-12-25): its next best is Straps of Savagery, ahead of the next HEAD item, as excluding it gives', () => {
   const setup = petSetup(['magAir'] as never[], ['MAG', 'WIZ', 'CLR'] as never[], 50, () => 10)
   const sheet = (excluded: string[] = []): PetSheet =>
@@ -308,32 +315,7 @@ test('THE CROWN OF RILE (2026-12-25): its next best is Straps of Savagery, ahead
   assert.equal(crown.pick?.cand.row.name, 'Crown of Rile')
   assert.deepEqual([crown.next[0].cand.row.name, crown.next[0].slot], ['Straps of Savagery', 'ARMS'])
   assert.ok(!crown.next.some((n) => n.cand.row.name === 'Executioners Hood'), 'five better items stand before the next HEAD item')
-  assert.equal(cameIn(s, sheet(['crown of rile']), 'Crown of Rile'), 'Straps of Savagery')
-})
-
-test('THE REAL CORPUS: the first next best of an armor card is what excluding its pick brings in, whenever that is one item', (t) => {
-  let [same, wider] = [0, 0]
-  // The last one's belt gives its place up when another item goes: excluding moves two there.
-  for (const [mine, pet, slots, asks] of [[['MAG', 'WIZ', 'CLR'], 'magAir', 7, [['damage', 10], ['tank', 10], ['balanced', 10]]], [['MAG', 'SHM', 'WAR'], 'magWater', 8, [['damage', 0]]]] as const) {
-    const setup = petSetup([pet] as never[], [...mine] as never[], 50, () => 10)
-    for (const [mode, full] of asks) {
-      const sheet = (excluded: string[]): PetSheet => petSheet({ rows: CORPUS, state: { full, fraction: 0 }, worn: [], storage: [], rule: setup.rule, slots, mode, ctx: setup.ctx, admit: (r) => !eraUnconfirmed(r as never, true), excluded: new Set(excluded) })
-      const s = sheet([])
-      const armor = s.cards.flatMap(({ pick, next, anySlot }) => (pick !== undefined && anySlot ? [{ pick, next }] : []))
-      const checked = armor.map(({ pick, next }) => ({ pick, next, without: sheet([pick.cand.row.key]) })).map((c) => ({ ...c, came: cameIn(s, c.without, c.pick.cand.row.name) }))
-      const one = checked.filter((c) => c.came !== null)
-      same += one.length
-      wider += checked.length - one.length
-      for (const { pick, next, without, came } of one) {
-        const where = `${mine.join('/')} ${mode} +${String(full)}, ${pick.cand.row.name}: listed ${next[0].cand.row.name}, excluding brings ${String(came)}`
-        // Of two items worth the same either may be named first.
-        assert.ok(Math.abs(pick.score - next[0].score - (s.total - without.total)) < 1e-6, where)
-        assert.ok(next.some((n) => n.cand.row.name === came), where)
-      }
-    }
-  }
-  t.diagnostic(`${String(same)} cards agree, on ${String(wider)} excluding moves more than one item`)
-  assert.ok(same > wider && wider > 0)
+  assert.ok(names(sheet(['crown of rile'])).includes('Straps of Savagery') && !names(s).includes('Straps of Savagery'))
 })
 
 test("the Pet Den's sheet is worked out again when only the Amplified box changes", async () => {

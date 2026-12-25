@@ -166,7 +166,7 @@ test('the sweep: good / bad colours outside the tokens go through goodBadVar or 
     ['renderer/src/features/gear/BisParts.tsx', /DIFF_COLOUR: Readonly<Record<StatPair\['ahead'\], string>> = \{ best: 'success\.main', worn: 'error\.main'/],
     ['renderer/src/features/pets/PetsPlan.tsx', /const LOSS = goodBadVar\('bad', '#f2665c'\)/],
     ['renderer/src/features/pets/PetsPlan.tsx', /r\.vsNow >= 0 \? 'success\.main' : LOSS/],
-    ['renderer/src/features/pets/PetsWish.tsx', /color: 'success\.main' \}\}>\{`\+/],
+    ['renderer/src/features/pets/PetsWish.tsx', /color: 'success\.main' \}\}>\{gainText\(r\.gain\)\}/],
     ['renderer/src/features/gaps/PublishDialog.tsx', /add: \{ bgcolor: goodBadTint\('good', 'rgb\(76, 175, 80\)', 18\) \}, del: \{ bgcolor: \(t: Theme\) => alpha\(t\.palette\.error\.main, 0\.18\)/],
     ['renderer/src/features/gaps/QuestCopyDialog.tsx', /goodBadTint\('good', 'rgb\(76, 175, 80\)', 22\)/],
     ['renderer/src/features/gear/BisParts.tsx', /goodBadTint\('good', 'rgb\(102, 187, 106\)', 18\)/],

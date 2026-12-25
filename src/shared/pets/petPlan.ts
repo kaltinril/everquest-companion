@@ -216,6 +216,9 @@ const NO_PET_SLOTS: ReadonlySet<EquipSlot> = new Set<EquipSlot>(['RANGE', 'AMMO'
 /** The wear slots a pet can use an item in: its own slots without Range and Ammo. */
 export const petSlots = (row: GearRow): EquipSlot[] => row.slots.filter((s) => !NO_PET_SLOTS.has(s))
 
+/** The row in the wear slots a pet can use it in: no Range or Ammo, and a two-hander never in the off hand. */
+export const petWearRow = (row: GearRow): GearRow => ({ ...row, slots: petSlots(row).filter((s) => s !== 'SECONDARY' || !isTwoHand(row)) })
+
 function slotFree(slot: EquipSlot, picks: readonly Placed[]): boolean {
   const used = picks.filter((p) => p.slot === slot).length
   if (used >= (PAIRED.has(slot) ? 2 : 1)) return false
