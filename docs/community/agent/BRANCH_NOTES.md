@@ -11505,9 +11505,21 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - On Linux a close and a text-size change end the wait at once (`endWait`), the drag written at the text size it was made
   at. A monitor change and the Recover key do NOT: the desktop itself moves windows off a lost screen, and saving that
   would destroy the docking round trip. Tests: `tests/overlayBoundsSave.test.mts`, the real module on both platform paths.
-- Why the borders do not drag on Linux is not known (no Linux desktop here). The page's own edges do not depend on it:
-  `overlay:resize` sends start / move / end with screen deltas, `shared/overlayResize.ts` keeps the size limits. A Wayland
-  session where the app may not place its own windows could still move oddly from the top or left edge.
+- WHY THE BORDERS DID NOT DRAG ON LINUX (branch `linux-overlay-resize-1225`, 2026-12-25): `type: 'toolbar'`. On X11 it is
+  `_NET_WM_WINDOW_TYPE_TOOLBAR`, and KWin's `X11Window::isResizable` says no to every toolbar. Electron keeps the outer 5 px
+  of a frameless window for the window manager (`FramelessView`, `kResizeInsideBoundsSize`), so the page's 6 px edges
+  (0.1.85) had 1 px left. An overlay on Linux is a `utility` window now (`main/overlayWindowType.ts`): it resizes, and
+  KWin's Alt-Tab passes over it (with no type it is in the list; both tried under KWin 5.27).
+- The page's edges stay as the fallback: `overlay:resize` sends start / move / end with screen deltas,
+  `shared/overlayResize.ts` keeps the size limits. 10 px was asked for and does not fit (`ResizeEdges.tsx`, `EDGE`).
+- OPEN, Linux: an overlay OPENED LOCKED and then unlocked cannot be moved, nor resized by its outer 5 px, until it is
+  closed and opened again. `focusable: false` at creation makes an override-redirect window, which no window manager
+  manages, and `setFocusable(true)` does not undo it. Creating it focusable would fix that, but KWin puts a managed
+  window under an active full-screen game, where an override-redirect one stays on top: the owner's call.
+- Every overlay page has the title "DPS Overlay" (overlay.html's `<title>` replaces `OVERLAY_TITLE`), so a desktop's
+  window rule by title meets them all. Tell them apart by URL (`linux-smoke.mts`, `meterId`).
+- Test: `linux-smoke.mts --kwin` drags the packaged app's meter with a real mouse under KWin. `stepResizeEdges` (e2e)
+  sends the page's messages itself, so it never sees the window manager.
 
 ## Moving the alert banner (branch `popup-move-1224`, 2026-12-24; requirements/overlay-reset.md)
 

@@ -33,6 +33,7 @@ import { installBackButton } from './appBack'
 import { devRendererUrl } from './devRendererUrl'
 import { E2E } from './e2e'
 import { logError, logInfo } from './errorLog'
+import { overlayWindowType } from './overlayWindowType'
 import { OVERLAY_MIN_SIZE, OVERLAY_TITLE, isStripKind, opaqueStripRests, overlayDefaultSize, overlayMinHeight } from './overlayLayout'
 // WHERE AN OVERLAY IS, HOW TALL IT IS, AND WHICH OF THAT IS WRITTEN DOWN (JOS-187 + JOS-386). Its
 // own module for the reason overlaySnapDrag.ts and OVERLAY_TITLE are: this file is at the
@@ -868,7 +869,8 @@ export function createOverlayWindow(kind: OverlayKind): void {
     // switching into a lineup of accessories. NOT `parent: mainWindow` — an OWNED
     // window would also leave Alt-Tab but gets minimized with its owner, and hiding
     // the main app while playing must never take the overlays down with it.
-    type: 'toolbar',
+    // Linux gets another type: KDE will not resize a toolbar (issue #49).
+    type: overlayWindowType(),
     // A transparent window can't have a native background; element rgba does the
     // translucency (per-element alpha beats window-level setOpacity). Opaque, it is the SAME
     // RGB the page already paints, so the meter simply loses its see-through and keeps its
