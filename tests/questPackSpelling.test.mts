@@ -13,7 +13,7 @@ import { NameIndex, spellingClose, spellingKey, spellingWords, wordOrderKey, zon
 import { buildQuestItems, fullerRedirect, itemNameIndex, itemSpellingFix } from '../scripts/sources/questItemPack'
 import { buildQuestNpcs, npcSpellingFixes, questNpcMobs } from '../scripts/sources/questNpcPack'
 import { buildQuestNames } from '../scripts/sources/questNames'
-import { buildQuestPack, ITEM_WHERE_FILE, nameFold, nameIndexes, nearNames, withFixedNames } from '../scripts/sources/questPack'
+import { buildQuestPack, ITEM_WHERE_FILE, nameFold, nameIndexes, nearNames, withFixedNames, withoutNpcSuffix } from '../scripts/sources/questPack'
 import { compareReading, rulesHash } from '../scripts/sources/questReviewCompare'
 import { applyQuestReviews, overrideFrom } from '../scripts/sources/questReviewStore'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
@@ -459,4 +459,17 @@ test("near names: a name no step finds gets its close records; a known name or a
     { name: 'Goblin Caster Necklace' }
   ])
   assert.deepEqual(near, [{ kind: 'npc', page: 'Seamus Felligan', records: ['Shamus Felligan'] }])
+})
+
+test('a mob page named "X (NPC)" is X in the steps; a suffix that tells two mobs apart stays; no step id moves', () => {
+  const mob = (page: string, name: string): MobEntry => ({ page, name }) as MobEntry
+  const mobs = [mob('Clurg (NPC)', 'Clurg'), mob('Najena (NPC)', 'Najena'), mob('Najena (Ghost)', 'Najena'), mob('a goblin wizard (Permafrost)', 'a goblin wizard')]
+  const step = (npc: string, id: string) => ({ id, order: 0, kind: 'talk' as const, npc, text: `Hail ${npc}` })
+  const d = withoutNpcSuffix({ Q: { pageId: 1, pageRev: 1, steps: [step('Clurg (NPC)', 'a1'), step('Najena (NPC)', 'b2'), step('a goblin wizard (Permafrost)', 'c3')], sayLines: [{ npc: 'Clurg (NPC)', say: 'Hail, Clurg' }] } as never }, mobs).Q
+  assert.deepEqual(d.steps?.map((s) => [s.id, s.npc, s.text]), [
+    ['a1', 'Clurg', 'Hail Clurg'],
+    ['b2', 'Najena (NPC)', 'Hail Najena (NPC)'],
+    ['c3', 'a goblin wizard (Permafrost)', 'Hail a goblin wizard (Permafrost)']
+  ])
+  assert.equal(d.sayLines?.[0].npc, 'Clurg')
 })

@@ -168,3 +168,14 @@ test("a note is held to the warn's bar: the page's own words, at most 120 charac
   assert.equal(v.fields.steps?.[1].note, undefined)
   assert.match(v.validation.unresolved[0], /^note "only while the moon is full": not the page's words \(only, while, moon\), dropped$/)
 })
+
+test('a scroll the page writes only as "Spell: X" keeps its prefix when a reading drops it', () => {
+  const read = (page: string, item: string) => validateReading({ steps: [{ kind: 'give', text: 'Hand it over', receives: [item], gives: [{ item }] }], handIns: [{ item }] }, { wikitext: page, resolves: resolverFor(NAMES, LENKA_QUEST, {}) })
+  // Sentry Xyrin Quest's own line (page 15644)
+  const r = read('Spell: True North and Spell: Summon Drink received.', 'True North')
+  assert.deepEqual([r.fields.steps?.[0].receives, r.fields.steps?.[0].gives, r.fields.handIns], [['Spell: True North'], [{ item: 'Spell: True North' }], [{ item: 'Spell: True North' }]])
+  assert.deepEqual(r.validation.unresolved, ['item "Spell: True North": not in our data'])
+  // the page writes it both ways, or never with the prefix: left as read
+  assert.deepEqual(read('Receive Spell: True North. Memorize True North.', 'True North').fields.steps?.[0].receives, ['True North'])
+  assert.deepEqual(read('Receive the True North.', 'True North').fields.steps?.[0].receives, ['True North'])
+})

@@ -24,6 +24,7 @@
  */
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail, QuestItemNeed, QuestLoc, QuestSpelling } from '../../src/shared/quests/types'
+import { escapeRegExp } from '../../src/shared/regex'
 import { zoneEntryFor } from '../../src/shared/zones'
 import type { QuestNames } from './questNames'
 import type { NameIndexes } from './questPack'
@@ -31,7 +32,7 @@ import { titleKey } from './questPage'
 import { spellingClose } from './questResolve'
 import { questFactionName, squashFactionName } from '../../src/shared/quests/questFactionNames'
 import type { ReaderStep, ReadingFields, Witness } from './questReviewSchema'
-import { countStated, nameCore, normText, onPage, pageHaystack, pageLines, statesNumber } from './questReviewText'
+import { countStated, expandLinks, nameCore, normText, onPage, pageHaystack, pageLines, statesNumber } from './questReviewText'
 import { WARN_MAX } from './questStepFacts'
 import type { PageLine } from './questReviewText'
 
@@ -205,7 +206,29 @@ function keptSpellings(list: readonly QuestSpelling[], { hay, records, unmatched
   })
 }
 
-export function validateReading(f: ReadingFields, ctx: ValidateContext): CheckedReading {
+/**
+ * A scroll the page writes only as `Spell: X` / `Song: X` keeps that prefix when a reading drops it and our data holds
+ * no `X` (Sentry Xyrin's `Spell: True North`, 2026-12-25): the bare name would show a spell as if it were an item.
+ */
+function withScrollPrefix(f: ReadingFields, ctx: ValidateContext): ReadingFields {
+  const text = expandLinks(ctx.wikitext)
+  const as = (name: string): string => {
+    if (/^(?:Spell|Song): /i.test(name) || ctx.resolves.item(name)) return name
+    const written = [...text.matchAll(new RegExp(`((?:Spell|Song): )?(?<![A-Za-z])${escapeRegExp(name)}(?![A-Za-z])`, 'gi'))]
+    const prefixes = [...new Set(written.map((m) => (m[1] as string | undefined) ?? ''))]
+    return prefixes.length === 1 ? prefixes[0] + name : name
+  }
+  const need = (n: QuestItemNeed): QuestItemNeed => ({ ...n, item: as(n.item) })
+  const out: ReadingFields = { ...f }
+  if (f.steps) {
+    out.steps = f.steps.map((s) => ({ ...s, ...(s.gives && { gives: s.gives.map(need) }), ...(s.needs && { needs: s.needs.map(need) }), ...(s.receives && { receives: s.receives.map(as) }) }))
+  }
+  if (f.handIns) out.handIns = f.handIns.map(need)
+  return out
+}
+
+export function validateReading(read: ReadingFields, ctx: ValidateContext): CheckedReading {
+  const f = withScrollPrefix(read, ctx)
   const extra = witnessText(ctx.witness)
   const hay = pageHaystack(ctx.wikitext, extra)
   const unmatched = new Set<string>()

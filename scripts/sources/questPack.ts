@@ -349,6 +349,24 @@ export function withFixedNames(details: QuestDetailIndex, inp: Pick<QuestPackInp
   return out
 }
 
+/**
+ * A mob page the wiki tells apart from another kind of page by ` (NPC)` (`Clurg (NPC)`) is that mob by its own name in
+ * the steps: what a player sees, and what the log says. Only that word, and only when one mob page carries the name:
+ * `(Permafrost)` or `(undead)` tells two mobs apart and stays. Step ids are set already and do not move.
+ */
+export function withoutNpcSuffix(details: QuestDetailIndex, mobs: readonly MobEntry[]): QuestDetailIndex {
+  const pages = new Map<string, number>()
+  for (const m of mobs) pages.set(titleKey(m.name), (pages.get(titleKey(m.name)) ?? 0) + 1)
+  const bare = mobs.filter((m) => m.page === `${m.name} (NPC)` && pages.get(titleKey(m.name)) === 1)
+  const as = (s: string): string => bare.reduce((t, m) => t.replaceAll(m.page, m.name), s)
+  const named = <T extends { npc?: string }>(x: T): T => (x.npc === undefined ? x : { ...x, npc: as(x.npc) })
+  const out: QuestDetailIndex = {}
+  for (const [page, d] of Object.entries(details)) {
+    out[page] = { ...d, ...(d.steps && { steps: d.steps.map((s) => named({ ...s, text: as(s.text) })) }), ...(d.sayLines && { sayLines: d.sayLines.map(named) }) }
+  }
+  return out
+}
+
 export interface QuestPackOptions {
   /** name the gates whose line names no faction (questGateFaction.ts); default true. The review's corpus
    *  passes false: a reader is shown what the page states, and nothing it would have to repeat. */
@@ -396,7 +414,7 @@ export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, revie
   const dated = withEras(tipped, facts)
   const spelt = withSpellings(withResolvedNames(dated, fold), inp, itemIx)
   const fixed = spellingTables(spelt)
-  const settled = opts.fixSpellings === false ? spelt : withFixedNames(spelt, inp, fold)
+  const settled = opts.fixSpellings === false ? spelt : withoutNpcSuffix(withFixedNames(spelt, inp, fold), inp.mobs)
   const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects, fixed: fixed.npc }
   const mobs = questNpcMobs(npcSrc)
   const killed = withKillFactions(settled, mobs)
