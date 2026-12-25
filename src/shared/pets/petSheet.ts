@@ -10,13 +10,13 @@ import { bisAdmits, isLoreRow, type BisGate } from '../planner/bisSheet'
 import type { GearRow } from '../planner/gear'
 import { isHandsWeapon } from '../planner/handsWeapon'
 import { donorRowFor, scaleGearRow } from '../planner/gearScale'
-import { PAIRED_SLOTS, type EquipSlot } from '../planner/types'
+import { EQUIP_SLOTS, PAIRED_SLOTS, type EquipSlot } from '../planner/types'
 import { isAmplified, type ItemUpgradeState } from '../itemUpgrade'
-import { bestPetSet, rankSlots, type Ranked } from './petBestSet'
-import { canPlace, currentPicks, petSlots, petUse, planValue, type PetCandidate, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
+import { bestPetSet, isHand, rankSlots, seatByMoving, type Ranked } from './petBestSet'
+import { canPlace, currentPicks, petSlots, placedOfPicks, petUse, planValue, type PetCandidate, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
 import { planRows, takeOuts, type PlanRow } from './petPlanView'
 import { handProcs, type ProcDonor } from './petProcPick'
-import { isTwoHand, type PetMode, type PetScoreContext } from './petScore'
+import { isTwoHand, petHands, type PetMode, type PetScoreContext } from './petScore'
 
 /** How many next-best items a card lists: the Gear sheet's five. */
 const RUNNERS_UP = 5
@@ -57,6 +57,8 @@ export function petSheetKey(i: PetSheetInput): readonly unknown[] {
 /** An item in a card: what it adds to the set in that place. */
 export interface PetSheetItem {
   cand: PetCandidate
+  /** the wear slot it goes in: a next best's may be another than its card's (`anySlotNext`) */
+  slot: EquipSlot
   /** you hold a copy (in storage, or worn by you); its place in words is `cand.where` */
   owned: boolean
   score: number
@@ -68,6 +70,8 @@ export interface PetSheetItem {
    * that gives way (`displaces`). Absent on every other row.
    */
   pair?: PetSheetPair
+  /** a next best in another wear slot than its card's: what the pet wears there now (the card's `worn` is for the card's own) */
+  worn?: PetSheetWorn
 }
 
 /** The off hand that goes with a one-hand next best on a two-hander's card, and what makes room for it. */
@@ -83,7 +87,7 @@ export interface PetSheetPair {
 export interface PetSheetWorn {
   /** as its check printed it */
   label: string
-  /** the item at the sheet's tier and what it would add in the pick's place; absent when the data does not know it or the pet cannot use it */
+  /** the item at the sheet's tier and what it would add in the place of the item it stands beside; absent when the data does not know it or the pet cannot use it */
   item?: { cand: PetCandidate; score: number }
 }
 
@@ -94,8 +98,10 @@ export interface PetSheetCard {
   slot?: EquipSlot
   pick?: PetSheetItem
   worn?: PetSheetWorn
-  /** the next best items for the same wear slot, the rest of the set kept */
+  /** the next best items, the rest of the set kept: from every wear slot, or a weapon's own (`anySlot`) */
   next: PetSheetItem[]
+  /** `next` is from every wear slot, not the card's alone */
+  anySlot: boolean
 }
 
 export interface PetSheet {
@@ -217,8 +223,12 @@ interface NextAsk {
   owned: ReadonlySet<string>
   /** the off hand's ranked items, for a two-hander's card */
   offHands: readonly Ranked[]
-  /** every wear slot's ranked items, for the freed pet slot (`freedSlotFloor`) */
+  /** every wear slot's ranked items, for the freed pet slot (`freedSlotFloor`) and the any-slot list (`anySlotNext`) */
   ranked: ReadonlyMap<EquipSlot, readonly Ranked[]>
+  /** each copy's place in the pool, which the best set's ties go by */
+  order: ReadonlyMap<PetCandidate, number>
+  /** what the pet wears, at the sheet's tier */
+  worn: readonly PetWornRow[]
 }
 
 /**
@@ -275,7 +285,74 @@ function freedSlotFloor(pick: PetPick, rest: readonly PetPick[], base: number, {
   return floor
 }
 
-/** The five best other items for a pick's wear slot, the rest of the set kept; on a two-hander's card a one-hander may bring its off hand (`bestPair`). */
+/** A weapon's card keeps its own list (`nextBest`): the hands, and a weapon worn in Hands that swings in an empty one (Tank counts no swing). */
+function isWeaponCard({ slot }: PetPick, picks: readonly PetPick[], mode: PetMode): boolean {
+  if (isHand(slot)) return true
+  if (slot !== 'HANDS' || mode === 'tank') return false
+  const { primary, secondary } = petHands(placedOfPicks(picks))
+  return primary.from === 'hands' || secondary.from === 'hands'
+}
+
+/** `rest` with `cand` in `slot`, others moved to another of their wear slots only when it fits nowhere as they stand; null when it cannot join. */
+function joined(rest: readonly PetPick[], cand: PetCandidate, slot: EquipSlot): PetPick[] | null {
+  if (canPlace(rest, cand, slot)) return [...rest, { cand, slot }]
+  return isHand(slot) || cand.row.slots.some((s) => canPlace(rest, cand, s)) ? null : seatByMoving(rest, cand)
+}
+
+/**
+ * THE NEXT BEST OF ANY WEAR SLOT (feedback the owner passed on, 2026-12-25: "All pet slots are considered 'Any' slots ... always
+ * recommend the best gear for each slot"): a pet slot is not tied to the pick's wear slot, so what replaces the pick is
+ * the best item that can join the rest of the set wherever it is worn, which is what excluding the pick gives. With
+ * Crown of Rile out that is Straps of Savagery (ARMS), not the next HEAD item. Ties go by the pool's order, like the
+ * best set's.
+ */
+function anySlotNext(pick: PetPick, rest: readonly PetPick[], ask: NextAsk): PetSheetItem[] {
+  const { input, owned, ranked, order } = ask
+  const base = planValue(rest, input.mode, input.ctx)
+  const used = new Set(rest.map((p) => p.cand.id))
+  const best = new Map<string, { cand: PetCandidate; set: PetPick[]; score: number }>()
+  for (const slot of [pick.slot, ...EQUIP_SLOTS.filter((s) => s !== pick.slot)]) {
+    // Behind this many of its wear slot, five others are offered before it: only the set's own items there cannot be.
+    const reach = RUNNERS_REACH + [pick, ...rest].filter((p) => p.cand.row.slots.includes(slot)).length
+    for (const { cand, behind } of ranked.get(slot) ?? []) {
+      if (behind >= reach || cand.row.key === pick.cand.row.key || used.has(cand.id)) continue
+      const set = joined(rest, cand, slot)
+      if (set === null) continue
+      const score = planValue(set, input.mode, input.ctx) - base
+      if (score > (best.get(cand.row.key)?.score ?? 0) + EPS) best.set(cand.row.key, { cand, set, score })
+    }
+  }
+  const placeOf = (c: PetCandidate): number => order.get(c) ?? 0
+  const otherHaste = hasteOf(rest)
+  return [...best.values()]
+    .sort((a, b) => (Math.abs(a.score - b.score) > EPS ? b.score - a.score : placeOf(a.cand) - placeOf(b.cand)))
+    .slice(0, RUNNERS_UP)
+    .map(({ cand, set, score }) => {
+      const slot = set.find((p) => p.cand === cand)?.slot ?? pick.slot
+      const worn = slot === pick.slot ? undefined : wornInstead({ cand, slot, score }, set, base, ask)
+      return { cand, slot, owned: owned.has(cand.id), score, otherHaste, ...(worn === undefined ? {} : { worn }) }
+    })
+}
+
+/** What the pet wears in a next best's own wear slot, and what it would add there instead. */
+function wornInstead({ cand, slot, score }: Pick<PetSheetItem, 'cand' | 'slot' | 'score'>, set: readonly PetPick[], base: number, { input, worn }: NextAsk): PetSheetWorn | undefined {
+  const { rule, mode, ctx } = input
+  const own = worn.find((w) => w.candidate?.id === cand.id)
+  if (own !== undefined) return { label: own.label, item: { cand, score } }
+  const kept = new Set(set.map((p) => p.cand.id))
+  const was = worn.find((w) => w.slot === slot && w.candidate !== null && !kept.has(w.candidate.id) && petUse(w.candidate.row, rule) !== null)
+  if (!was?.candidate) return idleIn(slot, worn, rule)
+  const old = was.candidate
+  return { label: was.label, item: { cand: old, score: planValue(set.map((p) => (p.cand === cand ? { cand: old, slot } : p)), mode, ctx) - base } }
+}
+
+/** What the pet wears in this wear slot and gets nothing from: an item the data does not know, or its classes cannot use. */
+function idleIn(slot: EquipSlot, worn: readonly PetWornRow[], rule: PetWearRule): PetSheetWorn | undefined {
+  const idle = worn.find((w) => w.slot === slot && (w.candidate === null || petUse(w.candidate.row, rule) === null))
+  return idle === undefined ? undefined : { label: idle.label }
+}
+
+/** A weapon card's list: the five best other items for its wear slot, the rest of the set kept; on a two-hander's card a one-hander may bring its off hand (`bestPair`). */
 function nextBest(pick: PetPick, rest: readonly PetPick[], ranked: readonly Ranked[], ask: NextAsk): PetSheetItem[] {
   const { input, owned } = ask
   const base = planValue(rest, input.mode, input.ctx)
@@ -290,8 +367,8 @@ function nextBest(pick: PetPick, rest: readonly PetPick[], ranked: readonly Rank
     seen.add(cand.row.key)
     const score = planValue([...rest, { cand, slot: pick.slot }], input.mode, input.ctx) - base
     const paired = twoHanded && !isTwoHand(cand.row) ? bestPair(cand, rest, base, ask) : null
-    if (paired !== null && paired.score > Math.max(score, floor) + EPS) out.push({ cand, owned: owned.has(cand.id), score: paired.score, otherHaste: paired.otherHaste, pair: paired.pair })
-    else if (score > floor + EPS) out.push({ cand, owned: owned.has(cand.id), score, otherHaste })
+    if (paired !== null && paired.score > Math.max(score, floor) + EPS) out.push({ cand, slot: pick.slot, owned: owned.has(cand.id), score: paired.score, otherHaste: paired.otherHaste, pair: paired.pair })
+    else if (score > floor + EPS) out.push({ cand, slot: pick.slot, owned: owned.has(cand.id), score, otherHaste })
   }
   // The same two items with the hands swapped are one choice: the better way round is listed.
   const pairs = new Set<string>()
@@ -313,8 +390,7 @@ function wornIn({ pick, score, vsNow, was }: PlanRow, worn: readonly PetWornRow[
   const own = worn.find((w) => w.candidate?.id === pick.cand.id)
   if (own !== undefined) return { label: own.label, item: { cand: pick.cand, score } }
   if (was?.candidate) return { label: was.label, item: { cand: was.candidate, score: score - (vsNow ?? 0) } }
-  const idle = worn.find((w) => w.slot === pick.slot && (w.candidate === null || petUse(w.candidate.row, rule) === null))
-  return idle === undefined ? undefined : { label: idle.label }
+  return idleIn(pick.slot, worn, rule)
 }
 
 /** The sheet: the best set for the pets' slots, each item against what the pet wears there, and the next five. */
@@ -326,18 +402,21 @@ export function petSheet(input: PetSheetInput): PetSheet {
   const ranked = rankSlots(cands, ask, slots + RUNNERS_REACH)
   const picks = bestPetSet(cands, ranked, ask)
   const current = currentPicks(worn, rule, slots)
+  const next: NextAsk = { input, owned, offHands: ranked.get('SECONDARY') ?? [], ranked, order: new Map(cands.map((c, i) => [c, i])), worn }
   const cards = planRows(picks, worn, { mode, ctx, rule }).map((r): PetSheetCard => {
     const { order, pick, score } = r
     const rest = picks.filter((p) => p !== pick)
     const now = wornIn(r, worn, rule)
+    const anySlot = !isWeaponCard(pick, picks, mode)
     return {
       order,
       slot: pick.slot,
-      pick: { cand: pick.cand, owned: owned.has(pick.cand.id), score, otherHaste: hasteOf(rest) },
+      pick: { cand: pick.cand, slot: pick.slot, owned: owned.has(pick.cand.id), score, otherHaste: hasteOf(rest) },
       ...(now === undefined ? {} : { worn: now }),
-      next: nextBest(pick, rest, ranked.get(pick.slot) ?? [], { input, owned, offHands: ranked.get('SECONDARY') ?? [], ranked })
+      next: anySlot ? anySlotNext(pick, rest, next) : nextBest(pick, rest, ranked.get(pick.slot) ?? [], next),
+      anySlot
     }
   })
-  for (let order = cards.length + 1; order <= slots; order++) cards.push({ order, next: [] })
+  for (let order = cards.length + 1; order <= slots; order++) cards.push({ order, next: [], anySlot: true })
   return { cards, total: planValue(picks, mode, ctx), now: planValue(current, mode, ctx), leftOut: takeOuts(picks, worn).map((w) => w.label), ...hidden }
 }

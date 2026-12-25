@@ -47,6 +47,7 @@ import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { expectAlignedCards, expectNamesOnOneLine, expectNoSidewaysScroll } from './pageGuards.mjs'
 import { eraChip, setEraRow } from './eraFilterSteps.mjs'
 import { clearPicks, pickIn } from './gearFilterSteps.mjs'
+import { stepBisAnySlot } from './petsAnySlotSteps.mjs'
 
 const NAV = '[data-testid="nav-pets"]'
 const VIEW = '[data-testid="pets-view"]'
@@ -291,6 +292,7 @@ async function stepBestInSlot(p: Page): Promise<void> {
   await p.click('[data-testid="pets-bis-mode-damage"]')
   const damage = await settle(() => cellText(p, '[data-testid="pets-bis-summary"]'), (t) => t.startsWith('Damage'), { timeoutMs: 8_000 })
   check('Damage ranks the cards again', damage.startsWith('Damage'), damage)
+  await stepBisAnySlot(p, () => shoot(p, 'pets-bis-any-slot'))
   await shoot(p, 'pets-bis-damage')
   await p.click('[data-testid="pets-bis-mode-balanced"]')
   const balanced = await settle(() => cellText(p, '[data-testid="pets-bis-summary"]'), (t) => t.startsWith('Balanced'), { timeoutMs: 8_000 })
