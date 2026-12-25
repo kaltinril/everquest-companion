@@ -28,6 +28,151 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.85",
+    "date": "2026-12-25",
+    "title": "Move the alert popup, pet buffs kept when you zone, chat Jump, quest warnings, Linux icons",
+    "groups": [
+      {
+        "heading": "Alerts",
+        "items": [
+          {
+            "text": "Move the on-screen alert from the alert itself: click the small move button beside its x, drag it where you want it, press Done. It stays there. The Alerts tab has a button for it too."
+          }
+        ]
+      },
+      {
+        "heading": "Buffs",
+        "items": [
+          {
+            "text": "Your pet's buffs no longer vanish from the overlay when you zone (thanks to lemurguy)."
+          },
+          {
+            "text": "Savagery, Garrison's Superior Sundering and Blood of Hate are tracked, on pets too."
+          },
+          {
+            "text": "\"Buffs on\" is now You, You + pets or Everyone, in place of \"Only show my buffs\"."
+          }
+        ]
+      },
+      {
+        "heading": "Overlays",
+        "items": [
+          {
+            "text": "A size or place you drag an overlay to is kept, on Linux too (thanks to rookie6256)."
+          },
+          {
+            "text": "The mob card you get when you con something comes back after you close it and then reset it or switch it off and on. Preferences, Overlays shows your last con and why it had no card (thanks to jamieswoish)."
+          },
+          {
+            "text": "Every line in an overlay follows its text size. Map pins has its own A- and A+."
+          }
+        ]
+      },
+      {
+        "heading": "Chat",
+        "items": [
+          {
+            "text": "Jump on a search hit takes you to that moment in the chat, with the lines around it (thanks to dshep82)."
+          }
+        ]
+      },
+      {
+        "heading": "Quests (thanks to Malkil)",
+        "items": [
+          {
+            "text": "An item you need for several steps gets a box at each step on the quest graph, so its lines no longer cross the whole page."
+          },
+          {
+            "text": "Talks you do not need are set aside. What is left is what you must say, kill or hand in."
+          },
+          {
+            "text": "Warnings on a quest's wiki page now show on the step they are about, or over the whole quest, also on the Plan page and in the quest overlay."
+          },
+          {
+            "text": "New from the wiki: the Whistling Fists quest and the seventh Monk shackle."
+          }
+        ]
+      },
+      {
+        "heading": "Pet Den",
+        "items": [
+          {
+            "text": "Best in slot for pet weapons counts procs and the epic pet, with a Balanced choice."
+          },
+          {
+            "text": "The bag readout finds exports it used to miss. When it can count nothing, it says why and which export it read (thanks to rookie6256)."
+          }
+        ]
+      },
+      {
+        "heading": "Alternate abilities",
+        "items": [
+          {
+            "text": "21 class abilities added, with more ranks and prices, from the wiki."
+          }
+        ]
+      },
+      {
+        "heading": "Items",
+        "items": [
+          {
+            "text": "Amplification adds nothing to a stat under 5, as in the game."
+          }
+        ]
+      },
+      {
+        "heading": "Linux (beta)",
+        "items": [
+          {
+            "text": "The tray icon works and the window has the app's icon (thanks to acastle)."
+          }
+        ]
+      },
+      {
+        "heading": "Look",
+        "items": [
+          {
+            "text": "Joined buttons are smaller and look the same on every tab."
+          },
+          {
+            "text": "A button that deletes something you made is red. One that only resets is amber. Both follow the colorblind setting."
+          },
+          {
+            "text": "The longest hovers are one short sentence."
+          }
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          {
+            "text": "Factions no longer shows an old number for up to a minute when you open it right after another page with standings."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "The wiki rewrote 16 epic quest pages on December 24. This build still shows them as they were the day before."
+          },
+          {
+            "text": "A Defense skill mod on gear is still scored from an estimate: it has not been measured in game yet."
+          },
+          {
+            "text": "A worn amplified item can score above its own Best in slot pick on the card."
+          },
+          {
+            "text": "Linux: reading numbers from a screenshot can get digits wrong, and the natural voice is not available."
+          },
+          {
+            "text": "There is no Mac build yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.84",
     "date": "2026-12-23",
     "title": "Your own wiki key, What's new page, alerts off until you turn them on, Linux beta",
