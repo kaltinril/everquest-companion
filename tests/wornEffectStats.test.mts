@@ -28,7 +28,6 @@ import { candidatePool, ownedWornOf, wornHeldOutside, type PlanCorpora } from '.
 import { gearWornOf, statsWithWorn, withWornSocket, wornLine, wornRepeats, wornSource, wornStats } from '../src/shared/planner/wornEffect'
 import { zoneLevelKey } from '../src/shared/planner/zoneLevels'
 import { buildGearIndex } from '../src/main/planner/gearIndex'
-import { committedSpellLines } from '../src/main/planner/spellLines'
 import { sheetWornEffect } from '../src/main/planner/wornSheet'
 import itemsJson from '../src/main/data/items.json' with { type: 'json' }
 import type { ItemDbFile } from '../src/main/itemsDb'
@@ -93,7 +92,6 @@ test('the committed data: real items carry their worn effect read off the commit
   assert.deepEqual(by('Kerasian Axe of Ire')?.worn, { name: 'Rage of Keras' }, 'not on the spell list: counts nothing')
   assert.equal(index.stats.wornStatRows, index.rows.filter((r) => Object.keys(r.worn?.stats ?? {}).length > 0).length)
   assert.ok(index.stats.wornStatRows >= 20, `only ${String(index.stats.wornStatRows)} rows with worn stats`)
-  assert.equal(committedSpellLines('Golem Plating'), undefined, "the owner's example is not on the wiki spell list yet")
 })
 
 // ---- 2. the Character tab ----------------------------------------------------------------------
