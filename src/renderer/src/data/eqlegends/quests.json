@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-24T23:17:21.377Z",
+  "scrapedAt": "2026-12-25T19:53:56.602Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -42813,38 +42813,49 @@
     {
       "name": "Wizard Epic Quest",
       "page": "Wizard Epic Quest",
-      "eraTag": "Kunark",
-      "startZone": "Temple of Solusek Ro",
+      "eraTag": "Epics",
+      "startZone": "The Temple of Solusek Ro",
       "giver": "Solomen",
       "classes": [
         "Wizard"
       ],
       "relatedZones": [
-        "Various"
+        "The Temple of Solusek Ro",
+        "Erudin",
+        "Halas",
+        "Northern Felwithe",
+        "Butcherblock Mountains",
+        "Kedge Keep",
+        "Karnor's Castle",
+        "Plane of Fear"
       ],
       "relatedNpcs": [
-        "Various"
+        "Solomen",
+        "Camin",
+        "Dargon",
+        "Arantir Karondor",
+        "Challice",
+        "Kandin Firepot",
+        "Phinigel Autropos",
+        "Drusella Sathir",
+        "a broken golem",
+        "an enraged golem"
       ],
       "rewards": [
-        {
-          "name": "Staff of Gabstik"
-        },
         {
           "name": "Staff of the Four"
         }
       ],
       "requiredItems": [
-        "Ornate Velium Pendant",
-        "Golem Sprocket",
-        "Ro's Breath",
-        "Note from Arantir",
         "Blue Crystal Staff",
         "Gnarled Staff",
-        "Green Oil",
-        "Note to Arantir",
+        "Ro's Breath",
         "Arantir's Ring",
-        "Cazic's Skin",
-        "Mistletoe Powder"
+        "Note from Arantir",
+        "Golem Sprocket",
+        "Green Oil",
+        "Staff of Gabstik",
+        "Note to Arantir"
       ],
       "factions": [
         {

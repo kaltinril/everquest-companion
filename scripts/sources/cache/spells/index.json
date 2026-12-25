@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T23:17:21.377Z",
+  "updatedAt": "2026-12-25T19:53:56.602Z",
   "revs": {
     "45502": 165835,
     "46874": 192869,
@@ -1932,7 +1932,7 @@
     "58174": 155085,
     "58213": 155514,
     "58504": 157905,
-    "58509": 157903,
+    "58509": 224193,
     "58510": 157904,
     "58520": 202448,
     "58527": 157906,
@@ -2162,7 +2162,16 @@
     "74257": 222694,
     "74258": 210739,
     "74259": 210740,
-    "74260": 210741
+    "74260": 210741,
+    "74583": 224188,
+    "74584": 224189,
+    "74585": 224192,
+    "74586": 224191,
+    "74587": 224200,
+    "74588": 224198,
+    "74590": 224204,
+    "74591": 224203,
+    "74594": 224210
   },
   "titles": {
     "45502": "Anthem de Arms",
@@ -4326,6 +4335,15 @@
     "74257": "Drolvarg Disguise (Spell)",
     "74258": "Table Flip",
     "74259": "Shared Purity",
-    "74260": "Skyfire Mountains Portal"
+    "74260": "Skyfire Mountains Portal",
+    "74583": "Air Elemental Strike I",
+    "74584": "Air Elemental Strike II",
+    "74585": "Fire Elemental Bolt I",
+    "74586": "Fire Elemental Bolt II",
+    "74587": "Water Elemental Strike",
+    "74588": "Water Elemental Strike II",
+    "74590": "Earth Elemental Strike",
+    "74591": "Earth Elemental Strike II",
+    "74594": "Golem Plating"
   }
 }

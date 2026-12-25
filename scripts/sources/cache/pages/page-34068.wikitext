@@ -70,7 +70,7 @@ All keys are '''temporary''' (disappear if you log out), their locations are:
 
 Everywhere:
 
-* [[Tallow-marked Candle]] - any bottomless feaster or [[a bottomless gnawer]] can drop. This is for access to the North wing.
+* [[Tallow-marked Candle]] - any bottomless feaster or [[a bottomless gnawer]] can drop. This is for access to the North wing.<br>NOTE: For Everquest Legends, you only need this key.  All other doors are unlocked. (The other keys still drop, but are not needed.)
 
 
 North:

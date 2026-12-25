@@ -3184,3 +3184,9 @@ File:Npc_a_frantic_kerran.png
 Luminescent_Staff
 Shissar_Nullifier_Staff
 Key_to_the_Peak
+Challice
+Arantir_Karondor
+Wizard_Epic_Quest
+A_crystal_shard_golem
+Lord_Ghiosk
+Faelin_Bloodbriar

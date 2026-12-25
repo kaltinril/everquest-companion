@@ -2,56 +2,56 @@
   "rows": [
     {
       "file": "src/main/data/items.json",
-      "bytes": 10335245,
-      "parseMs": 108.1,
+      "bytes": 10336480,
+      "parseMs": 50.9,
       "heapMb": 24
     },
     {
       "file": "src/main/data/messageOverlay.baseline.json",
       "bytes": 410455,
-      "parseMs": 3.5,
+      "parseMs": 1.2,
       "heapMb": 0.7
     },
     {
       "file": "src/main/data/observedDrops.json",
       "bytes": 950785,
-      "parseMs": 9.3,
+      "parseMs": 3.4,
       "heapMb": 2.8
     },
     {
       "file": "src/main/data/pageEra.json",
-      "bytes": 243375,
-      "parseMs": 6.2,
+      "bytes": 243651,
+      "parseMs": 1.6,
       "heapMb": 0.7
     },
     {
       "file": "src/main/data/resistBaseline.json",
       "bytes": 397432,
-      "parseMs": 7.6,
+      "parseMs": 1.9,
       "heapMb": 1.7
     },
     {
       "file": "src/main/data/spellLines.json",
       "bytes": 192038,
-      "parseMs": 1.9,
+      "parseMs": 0.4,
       "heapMb": 0.2
     },
     {
       "file": "src/main/data/spells.json",
-      "bytes": 1409123,
-      "parseMs": 9.8,
+      "bytes": 1413784,
+      "parseMs": 3.1,
       "heapMb": 1.6
     },
     {
       "file": "src/main/data/wikiTitles.json",
-      "bytes": 619202,
-      "parseMs": 6.2,
+      "bytes": 619470,
+      "parseMs": 1.4,
       "heapMb": 1.2
     },
     {
       "file": "src/renderer/src/data/eqlegends/mobs.json",
-      "bytes": 6184686,
-      "parseMs": 66.3,
+      "bytes": 6184381,
+      "parseMs": 18.3,
       "heapMb": 9.6
     }
   ],

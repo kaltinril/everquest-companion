@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-24T23:17:21.377Z",
+  "scrapedAt": "2026-12-25T19:53:56.602Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -9359,7 +9359,6 @@
         "10"
       ],
       "image": "npc_a_crystal_shard_golem.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -32785,7 +32784,6 @@
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Rogue"
     },
     {
@@ -33328,7 +33326,6 @@
       ],
       "outOfEra": true,
       "image": "npc_a_haze_golem.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -55519,7 +55516,6 @@
       ],
       "outOfEra": true,
       "image": "npc_a_shadow.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -66698,7 +66694,6 @@
       ],
       "outOfEra": true,
       "image": "npc_a_vapor_golem.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -87947,7 +87942,6 @@
       "relatedQuests": [
         "Wizard Epic Quest"
       ],
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -92651,7 +92645,7 @@
     },
     {
       "page": "Basher Nkekta",
-      "eraTag": "Unknown",
+      "eraTag": "Kunark",
       "name": "Basher Nkekta",
       "level": "50",
       "zones": [
@@ -104482,7 +104476,6 @@
       "relatedQuests": [
         "Rare Coins"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -106196,7 +106189,6 @@
       "relatedQuests": [
         "Wizard Epic Quest"
       ],
-      "noImage": true,
       "class": "Cleric"
     },
     {
@@ -127630,7 +127622,8 @@
         "Lavastorm Mountains"
       ],
       "drops": [
-        "Charred Scale"
+        "Charred Scale",
+        "Saltpeter"
       ],
       "loc": [
         {
@@ -131983,7 +131976,6 @@
       "otherNames": [
         "Faelin Bloodbrir"
       ],
-      "noImage": true,
       "class": "Druid"
     },
     {
@@ -132139,7 +132131,8 @@
         "Swamp Leather Cloak",
         "Swamp Leather Gorget",
         "Swamp Leather Leggings",
-        "Swamp Leather Shoulderpads"
+        "Swamp Leather Shoulderpads",
+        "Swamp Leather Skullcap"
       ],
       "loc": [
         {
@@ -132160,7 +132153,6 @@
         "10"
       ],
       "image": "npc_fakraa_the_forsaken.png",
-      "noImage": true,
       "class": "Shadow Knight"
     },
     {
@@ -138177,7 +138169,6 @@
         "10"
       ],
       "image": "npc_froglok_reet_wizard.png",
-      "noImage": true,
       "class": "Wizard",
       "raidZones": [
         "Old Sebilis"
@@ -182778,7 +182769,6 @@
       "relatedQuests": [
         "Wizard Epic Quest"
       ],
-      "noImage": true,
       "class": "Magician"
     },
     {
@@ -199403,7 +199393,6 @@
       "relatedQuests": [
         "Shaman Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -200132,7 +200121,6 @@
       "otherNames": [
         "Lord Rak'Ashiir"
       ],
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -263197,13 +263185,6 @@
           "pct": 25
         }
       ],
-      "placeholders": [
-        "a jin ghoul wizard",
-        "a kor ghoul wizard"
-      ],
-      "otherNames": [
-        "The ghoul arch magus"
-      ],
       "factions": [
         "Undead Frogloks of Guk",
         "Frogloks of Guk"
@@ -263217,6 +263198,9 @@
         "Enchanter Epic Quest",
         "Rogue Epic Quest",
         "Shiny Robe of the Underfoot Quest"
+      ],
+      "otherNames": [
+        "The ghoul arch magus"
       ],
       "class": "Wizard"
     },
@@ -267564,7 +267548,6 @@
         "Wizard Epic Quest"
       ],
       "raidTarget": true,
-      "noImage": true,
       "class": "Enchanter",
       "raidZones": [
         "Old Sebilis"
@@ -279830,7 +279813,8 @@
       "drops": [
         "Swamp Leather Skullcap",
         "Swamp Leather Wristbands",
-        "Swamp Leather Leggings"
+        "Swamp Leather Leggings",
+        "Swamp Leather Tunic"
       ],
       "loc": [
         {
@@ -279856,7 +279840,6 @@
       ],
       "outOfEra": true,
       "image": "npc_venomwing.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -293739,7 +293722,7 @@
       "name": "Zordakalicus Ragefire",
       "level": "54",
       "zones": [
-        "Nagafen's Lair"
+        "Skyfire Mountains"
       ],
       "drops": [
         "Blazing Vambraces",
@@ -293756,9 +293739,6 @@
         "Heart of Zordak Ragefire"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Ragefire"
-      ],
       "factions": [
         "Zordakalicus Ragefire"
       ],
@@ -293770,7 +293750,13 @@
         "Cleric Epic Quest",
         "Bard Epic Quest"
       ],
-      "class": "Warrior"
+      "otherNames": [
+        "Ragefire"
+      ],
+      "class": "Warrior",
+      "categoryZones": [
+        "Nagafen's Lair (Sol B)"
+      ]
     },
     {
       "page": "Zorglim the Dead",

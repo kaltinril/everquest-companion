@@ -48,7 +48,7 @@ After the [[Potion of Mystical Aptitude]] at trivial 255, there is a large gap i
 
 '''Confirmed December 21, 2026:''' [[Distillate of Clarity IX]] can be crafted using a Reinforced Medicine Bag. A test of 1,000 attempts, starting at Alchemy skill 152 and ending at 259, produced 710 successful combines and 3,550 potions (five per success). This is an observed result, not a guaranteed success rate. Other Distillate IX recipes have not been confirmed by this test; Replenishment IX was previously reported craftable.
 
-<span style="color: #d00000; font-weight: bold;">WARNING: Although Distillate of Clarity IX can be crafted, it requires level 60 to use. The current level cap is 55. Do not craft or purchase it for immediate use. No date has been confirmed for an increase to level 60.</span>
+<span style="color: #d00000; font-weight: bold;">WARNING: Although Distillate of Clarity IX and Distillate of Alacrity IX can be crafted, they require level 60 to use. The current level cap is 55. Do not craft or purchase them for immediate use. No date has been confirmed for an increase to level 60.</span>
 
 Any of the following recipes can take Alchemy up to skill 300:
 

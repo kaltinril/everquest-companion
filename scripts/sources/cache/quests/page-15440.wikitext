@@ -63,6 +63,8 @@ Turn in these two medallions to [[Emperor Ganak]] and you should get the [[Traka
 
 {{CheckboxList}}
 *Obtain [[Drolvarg Disguise]]
+** (OPTIONAL) Collect [[Defaced Jade Pauldron]] from [[a drolvarg defector]] in the [[Dreadlands]].
+** (OPTIONAL) Trade [[Defaced Jade Pauldron]] to [[Packleader Tomar]] and complete dialogue for quest lore.
 ** Collect [[Head of Troveg]] from [[Watch Captain Troveg]] in the raid instance of [[Karnor's Castle]].
 ** Collect [[Runic Golem Core]] from the Chest after killing the Protector golems in the raid instance of [[Karnor's Castle]].
 ** Trade [[Head of Troveg]] and [[Runic Golem Core]] to [[Packleader Tomar]] for [[Drolvarg Disguise]]. Iksar will need a sneak class  in your trio [ BRD, MNK, RNG, ROG ] (Packleader is in old FV city area on south side)
@@ -75,6 +77,75 @@ Turn in these two medallions to [[Emperor Ganak]] and you should get the [[Traka
 
 
 The [[Defiled Key to the Peak]] is the key to [[Veeshan's Peak]]. Take it to [[Skyfire Mountains]] and click on the very big door in the northwest area to start a raid instance. 
+
+
+'''Quest Text for the [[Defiled Key to the Peak]] (key to [[Veeshan's Peak]]):'''
+
+You say, 'Hail, Emperor Ganak'
+
+: Emperor Ganak says, 'Greetings. It has been long since I was aware on this plane.  Who are you and what do you want of me, Ganak, wyrm scourge and slayer of Jaled-Dar?'
+
+You say, 'Veeshan's Peak'
+
+: Emperor Ganak says, 'You wish to know of Veeshan's Peak?! You are either very brave or very foolish! There is nothing there for the uninvited but a fiery death. I have been away from this plane of existence for a long time, yet, still, I feel the presence of the ancient wurms. I am sure they sense my presence as well, since I hold the only [key to the chambers] of the Ring of Scale.'
+
+You say, 'key to the chambers'
+
+: Emperor Ganak says, 'I am not so quick to grant someone the key to their death! If you truly wish your doom to fall upon you so soon, there are a pair of [tasks] that you must complete before I can hand you the key to Veeshans Peak.'
+
+You say, 'What tasks'
+
+: Emperor Ganak says, 'Normally, those who enter Veeshan's Peak without being invited by the Ring of Scale become nothing more than a snack for the denizens who dwell in its halls. One imagines that to be doubly true now that my Great-Grandfather's army has made it through the wards. Any dedicated fool can plunder a tomb, but it takes a truly mighty individual to slay the dragon who has plagued my people for ages. I speak of the poison dragon, Trakanon, the undead wurm who took advantage of a slave revolt, and slaughtered my people. Bring me proof of Trakanon's death, and I may deem you worthy of the key to the Ring of Scale.'
+
+ You offered 1 Trakanon's Tooth to Emperor Ganak.
+
+: Emperor Ganak says, 'I must say, I thought your flesh would be rotting from your bones alongside the remains of the ancient Sebilisians. I commend you on your victory over the poison dragon and thank you for avenging the memories of my people. I reward you with the key you seek, but know that Venril has corrupted the wards around the Peak. You will need to attune both this key, and whatever disguise you hope to carry you through this folly, with some source of power that's attuned to Venril. He likely has left something secreted away in his castle, called Karnor's.  Do this, and the defiled key should allow entry to the peak.'
+
+You say, 'Hail, a drolvarg defector'
+
+: A drolvarg defector growls as you approach. 'What.. Come to f.. [Finish] me off?'
+
+You say, 'Finish'
+
+: A drolvarg defector says, 'Old pack.. Wants me dead. Dying, packless... Go kill me. Take my armor... to Tomar..'
+
+ You have looted a Defaced Jade Pauldron from a drolvarg defector's corpse.
+
+You say, 'Hail, Packleader Tomar'
+
+: Packleader Tomar sniffs you before responding. 'Hail. What brings you here?'
+
+ You offered 1 Defaced Jade Pauldron to Packleader Tomar.
+
+: Packleader Tomar sighs and then lets out a small howl that ripples throughout the camp. 'Another lost to Venril'ss treachery. Thank you for delivering this pauldron to me. Someday we'll [pay that bastard back.]'
+
+You say, 'Payback?'
+
+: Packleader Tomar says, 'Yes, for enslaving us, and using us as fodder for his [burning ambitions]. He wants to rebuild his old empire, but in death. What should we care for an empire of the dead? What does that leave for us, bones to gnaw upon?! No, we will find our own way. Even if this camp is all we have, it's better than following him.'
+
+You say, 'I would put his ambitions to rest.'
+
+: Packleader Tomar says, 'You wish to fight him? Good luck, seriously. You'd have to be mad to fight him, or very sneaky... Actually, how do you feel about [disguises]?'
+
+You say, 'What kind of disguise'
+
+: Packleader Tomar says, 'I have enough of his armor here to outfit a small army. We'd just need a [suitable head], and something to [animate it].'
+
+You say, 'Where can I find a head?'
+
+: Packleader Tomar says, 'I can picture the perfect Drolvarg. The Watch Captain of Karnor's Castle, Troveg. Bring me his head, along with some kind of an animating force, and I'll see what we can rig together.'
+
+You say, 'Animate what?'
+
+: Packleader Tomar says, 'The head and armor! Most of Venril's army are stupid, if we can animate the armor and head to float around you, it should fool most parts of his army. Find a suitable power source, along with Troveg's head, and bring them to me. I imagine you should find something deep within Karnor's, maybe in one of the golems.'
+
+ You offered 1 [[Runic Golem Core]] to Packleader Tomar.
+
+ You offered 1 [[Head of Troveg]] to Packleader Tomar.
+
+: Packleader Tomar says, 'These should work. Give me a moment.'  Tomar turns to a pile of green armor, and assembles a rough stand of it, shoves the head into the helmet, placing it on top. As a finishing touch, he takes the runic golem core, and places it inside of the mouth before standing back.  'That should work. Put on the armor, and hold the helmet, and the head, above your own for a moment, and then everything should snap into place!''
+
+
 
 [[Category:Quests]]
 [[Category:Trakanon's Teeth]]

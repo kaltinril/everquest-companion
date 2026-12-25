@@ -67,7 +67,7 @@
 * [[Skill_Taunt|Taunt]]
 
 == Spell List ==
-* [[Water Elemental Strike I|<span class='itemeff'>Water Elemental Strike I</span>]]
+* [[Water Elemental Strike|<span class='itemeff'>Water Elemental Strike</span>]]
 
 == Focus Items ==
 * [[Staff of Elemental Mastery: Water]]
