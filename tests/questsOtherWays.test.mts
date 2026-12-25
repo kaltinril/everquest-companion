@@ -354,7 +354,7 @@ test('one of a run of kills (Shaman Epic Quest): one is drawn under the talk it 
 
 test('a mark whose line lost the page\'s word: only where the page was read', () => {
   const sword = graph(['The Sword of Nobility'])
-  assert.equal(sword.optionalSteps, 6, 'the notes')
+  assert.equal(sword.optionalSteps, 7, 'the notes, and the way to the docks between them')
   assert.ok(sword.nodes.some((n) => n.item === "Nobleman's Bag"), 'the bag is needed, whatever its mark')
   assert.equal(graph(['Terrorantula Quest']).optionalSteps, undefined)
 })

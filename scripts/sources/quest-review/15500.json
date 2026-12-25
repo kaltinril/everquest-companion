@@ -3,9 +3,12 @@
   "models": [
     "haiku"
   ],
-  "note": "The package is never named as an item, so the delivery step gives none. The note is named only as a note, not an item. Den Magason is usually at the docks or in Mermaid's Lure: no single zone. Returning the four items hits the same factions, but no receipt lines are given for that step. The reward is named only as a nice set of gloves; the Brown Leather Gloves name is not on the page.",
+  "note": "The package and the note are named only as 'a package' and 'a note', with no link; the lowercase nouns are used as the item names. The hand-in says 'the same factions get hit' with no direction or amount and no receipt line; no factions are set on that step. The hand-in gives 'a little gold' with no amount; no coin is set.",
   "override": {
     "handIns": [
+      {
+        "item": "package"
+      },
       {
         "item": "Snake Scales"
       },
@@ -24,13 +27,17 @@
     ],
     "steps": [
       {
-        "id": "6f138315",
+        "id": "1ed59b6d",
         "kind": "talk",
+        "note": "in the Qeynos Thieves' Guild",
         "npc": "Ghil Starn",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Talk to Ghil Starn in the Qeynos Thieves' Guild to start the quest",
-        "zone": "North Qeynos"
+        "receives": [
+          "package"
+        ],
+        "text": "Talk to Ghil Starn to start the quest",
+        "zone": "Qeynos"
       },
       {
         "factions": [
@@ -55,8 +62,14 @@
             "up": false
           }
         ],
+        "gives": [
+          {
+            "item": "package"
+          }
+        ],
         "id": "59d12918",
         "kind": "give",
+        "note": "usually at the docks or in Mermaid's Lure",
         "npc": "Den Magason",
         "order": 1,
         "part": "Walkthrough",
@@ -98,7 +111,7 @@
             "item": "Bat Fur"
           }
         ],
-        "id": "f310efd7",
+        "id": "718ebbbd",
         "kind": "give",
         "npc": "Den Magason",
         "order": 3,
@@ -106,7 +119,7 @@
         "receives": [
           "note"
         ],
-        "text": "Return the four items to Den Magason and receive a note for Ghil Starn"
+        "text": "Hand the Snake Scales, High Quality Bear Skin, High Quality Wolf Skin and Bat Fur to Den Magason"
       },
       {
         "factions": [
@@ -142,10 +155,9 @@
         "order": 4,
         "part": "Walkthrough",
         "receives": [
-          "a nice set of gloves"
+          "Brown Leather Gloves"
         ],
-        "text": "Return the note to Ghil Starn",
-        "zone": "North Qeynos"
+        "text": "Return the note to Ghil Starn"
       }
     ]
   },
@@ -160,6 +172,9 @@
       }
     ],
     "handIns": [
+      {
+        "item": "package"
+      },
       {
         "item": "Snake Scales"
       },
@@ -180,19 +195,21 @@
     "pageRev": 125455,
     "prereqQuests": [],
     "problems": [
-      "The package is never named as an item, so the delivery step gives none.",
-      "The note is named only as a note, not an item.",
-      "Den Magason is usually at the docks or in Mermaid's Lure: no single zone.",
-      "Returning the four items hits the same factions, but no receipt lines are given for that step.",
-      "The reward is named only as a nice set of gloves; the Brown Leather Gloves name is not on the page."
+      "The package and the note are named only as 'a package' and 'a note', with no link; the lowercase nouns are used as the item names.",
+      "The hand-in says 'the same factions get hit' with no direction or amount and no receipt line; no factions are set on that step.",
+      "The hand-in gives 'a little gold' with no amount; no coin is set."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "in the Qeynos Thieves' Guild",
         "npc": "Ghil Starn",
         "part": "Walkthrough",
-        "text": "Talk to Ghil Starn in the Qeynos Thieves' Guild to start the quest",
-        "zone": "North Qeynos"
+        "receives": [
+          "package"
+        ],
+        "text": "Talk to Ghil Starn to start the quest",
+        "zone": "Qeynos"
       },
       {
         "factions": [
@@ -217,7 +234,13 @@
             "up": false
           }
         ],
+        "gives": [
+          {
+            "item": "package"
+          }
+        ],
         "kind": "give",
+        "note": "usually at the docks or in Mermaid's Lure",
         "npc": "Den Magason",
         "part": "Walkthrough",
         "text": "Deliver the package to Den Magason"
@@ -262,7 +285,7 @@
         "receives": [
           "note"
         ],
-        "text": "Return the four items to Den Magason and receive a note for Ghil Starn"
+        "text": "Hand the Snake Scales, High Quality Bear Skin, High Quality Wolf Skin and Bat Fur to Den Magason"
       },
       {
         "factions": [
@@ -296,16 +319,15 @@
         "npc": "Ghil Starn",
         "part": "Walkthrough",
         "receives": [
-          "a nice set of gloves"
+          "Brown Leather Gloves"
         ],
-        "text": "Return the note to Ghil Starn",
-        "zone": "North Qeynos"
+        "text": "Return the note to Ghil Starn"
       }
     ],
-    "wikiFix": "Add a Checklist section: the package to Den, the four items, and the note to Ghil Starn, each with its receipt lines and the reward named."
+    "wikiFix": "Name the package and the note as linked items, and give the direction and amount of the faction change on the hand-in step."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "3fb24ba55149",
   "signals": [
     "unaccountedItems",
@@ -315,9 +337,9 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"a nice set of gloves\": not in our data"
+      "item \"package\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: the package to Den, the four items, and the note to Ghil Starn, each with its receipt lines and the reward named."
+  "wikiFix": "Name the package and the note as linked items, and give the direction and amount of the faction change on the hand-in step."
 }

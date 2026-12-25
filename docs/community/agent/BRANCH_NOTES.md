@@ -4911,18 +4911,26 @@ Traps
   - LESSON: a new reading writes new step texts, so its step ids move and a player's tick becomes an Old step. Read a page
     again for a gain the player sees, not for tidiness. The verdicts in `quest-talks.json` are keyed by step id too: they
     orphan, the talks turn unmarked, and `tests/questTalks.test.mts` fails until each new talk has its verdict.
-  - NOT read again, 55. Hand (`owner`) overrides, 8 (no AI reading replaces one): Rod of Insidious Glamour, Shaman
+  - NOT read again, 30. Hand (`owner`) overrides, 8 (no AI reading replaces one): Rod of Insidious Glamour, Shaman
     Skull Quests, Monk Shackle Quests, Claw of the Spiritual Elder, and the Druid, Rogue, Shaman and Wizard Epics.
     Necromancer Epic Quest: held back at its old revision, branch `epics-rewrite-1224` reads it again.
-    Reading speaks of a blank the page fills, 25: Broom Of Trilon, Shovel Of Ponz, Torch Of Alna, Tunare Symbol Quests,
-    Exotic Drinks, Thex Mallet, Protect the Shipyard, The Mystic Cloak, Rain Caller, Kilij's Plans, The Lost Pet, The Bayle
-    List, Drosco the Zombie (good), Rogue Errands, Cindl's Polar Bear Collection, The Etched Stone, Tibrinn's Quest,
-    Preserved Meat Delivery, Respecialization, Necromancer Words - X`Ta Tompi, Lizard Dolls, Spirit Wracked Cord,
-    Ortallius' Cutthroat Rings, The Sword of Nobility, McMannus Revenge.
-    No such word, 21: Darkforge, Armor of the Priest, Totemic and Crafted Armor Quests, Crude Stein Quest, The Orc Impaler,
-    Caduceus of Sacrament, Bandit Spectacles, Qeynos Badge Quests, Zimel's Blades (SoulFire), Hukulk's Love, Cougarskin
-    Boots, Cougarskin Sleeves, Regal Band of Bathezid, Collect Drops of Shadow, and the Bard, Cleric, Enchanter, Paladin,
-    Ranger and Shadow Knight Epics.
+    No word of a blank in the reading, 21: Darkforge, Armor of the Priest, Totemic and Crafted Armor Quests, Crude Stein
+    Quest, The Orc Impaler, Caduceus of Sacrament, Bandit Spectacles, Qeynos Badge Quests, Zimel's Blades (SoulFire),
+    Hukulk's Love, Cougarskin Boots, Cougarskin Sleeves, Regal Band of Bathezid, Collect Drops of Shadow, and the Bard,
+    Cleric, Enchanter, Paladin, Ranger and Shadow Knight Epics.
+- READ AGAIN FOR A GAIN ONLY (2026-12-25, branch `quest-reread25-1225`; owner: "Use your best judgement on which to read").
+  38 more pages from the cache, 11 new readings kept, 27 old ones: a new one stays only when a player sees an error, a gap
+  or a missing name fixed. Kept, of the 25 whose reading spoke of a blank: Lizard Dolls, Ortallius' Cutthroat Rings,
+  Preserved Meat Delivery, Necromancer Words - X`Ta Tompi, The Sword of Nobility, Cindl's Polar Bear Collection. Kept, of
+  13 found by a script over the pack (a vague item name, a step that names no item): The Package, Yegek's Test, Part 2,
+  Trooper Scale Armor, The Betrayer, Blackburrow Stout Delivery.
+  - A reading that says "blank" or "unnamed" is a weak sign: 19 of those 25 were no better read again. Compare the boxes
+    of `buildQuestGraph`, old and new, not the step texts: the graph fills in a hand-in or a reward the steps leave out.
+  - `questReviewValidate.ts withScrollPrefix`: a reading's `True North` is `Spell: True North` again when the page writes
+    it only that way and our data has no item of the bare name.
+  - `questPack.ts withoutNpcSuffix`: `Clurg (NPC)`, a wiki page's name, is `Clurg` in steps, when one mob page has it.
+  - OPEN, a parser gap no AI reading fixes: about 40 quests reward a scroll written `[[X|Spell: X]]` (Beguile Plants,
+    Holy Armor Scroll, Xelha's Cyclops Eye); the reward parser drops that link, so the app shows no reward, or part.
 - CURRENTLY UNKNOWN IS A STEP (owner 2026-12-18: "sure, for now, ultimately we need wiki updates from users"; was a note
   after the steps): `withCabilisTrialSteps` in the loader (`questData.ts`) appends "Currently Unknown: the wiki doesn't
   list the steps to <reward> yet. If you know them, add them to the wiki." (kind `other`, `role: 'action'` or the prose

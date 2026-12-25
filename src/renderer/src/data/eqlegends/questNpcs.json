@@ -2165,7 +2165,7 @@
 "a froglok shin knight": {"zones":["Upper Guk","Lower Guk"],"level":"27-31","class":"Warrior","factions":["Frogloks of Guk"]},
 "a froglok shinta warrior": {"zones":["Upper Guk"],"level":"26","loc":{"y":1424,"x":344},"class":"Warrior","factions":["Frogloks of Guk"]},
 "a froglok skipper": {"zones":["Swamp of No Hope"],"level":"4","class":"Warrior","factions":["Frogloks of Kunark","Exiled Frogloks"]},
-"a froglok slave": {"zones":["Lower Guk","East Cabilis","also in Chardok?"],"class":"Warrior"},
+"a froglok slave": {"zones":["East Cabilis","also in Chardok?"],"level":"2","loc":{"y":1144,"x":-284},"class":"Warrior","factions":["Frogloks of Kunark"]},
 "a froglok tad": {"zones":["Upper Guk","Innothule Swamp","The Feerrott","Swamp of No Hope"],"level":"1-2 or 1-5","class":"Warrior","factions":["Frogloks of Guk"]},
 "a froglok tonta knight": {"zones":["Upper Guk"],"level":"28","loc":{"y":612,"x":-48},"class":"Warrior","factions":["Frogloks of Guk"]},
 "a froglok tuk warrior": {"zones":["Upper Guk"],"level":"11 - 13","class":"Warrior","factions":["Frogloks of Guk"]},
