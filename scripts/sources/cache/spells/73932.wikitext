@@ -33,6 +33,10 @@
 | msg_wears_off = 
 
 | where_to_obtain =
+[[Chardok]]
+* [[An Alchemist`s Acolyte]]
+* [[An off duty Overseer]]
+* [[Di`zok elite guard]]
 
 | TableLocations =
 | TableEra = Kunark

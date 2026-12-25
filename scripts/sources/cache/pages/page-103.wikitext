@@ -21,7 +21,7 @@ You choose your character's stats when you create it, and have to live with the 
 |-
 | style="text-align: left"| '''[[Gnome]]''' || 60 || 70 || 85 || 85 || 67 || 98 || 60 || 525
 |-
-| style="text-align: left"| '''[[Half Dark Elf]]''' || 85 || 90 || 85 || 80 || 55 || 95 || 70 || 560
+| style="text-align: left"| '''[[Half Dark Elf]]''' || 75 || 75 || 80 || 80 || 55 || 95 || 70 || 530
 |-
 | style="text-align: left"| '''[[Half-Elf]]''' || 70 || 70 || 90 || 85 || 60 || 75 || 75 || 525
 |-
@@ -35,9 +35,9 @@ You choose your character's stats when you create it, and have to live with the 
 |-
 | style="text-align: left"| '''[[Kerra]]''' || 90 || 75 || 90 || 70 || 70 || 65 || 65 || 525
 |-
-| style="text-align: left"| '''[[Ogre]]''' || 130 || 127 || 70 || 70 || 67 || 60 || 37 || 556
+| style="text-align: left"| '''[[Ogre]]''' || 130 || 127 || 70 || 70 || 67 || 60 || 37 || 561
 |-
-| style="text-align: left"| '''[[Troll]]''' || 108 || 114 || 83 || 75 || 60 || 52 || 40 || 527
+| style="text-align: left"| '''[[Troll]]''' || 108 || 114 || 83 || 75 || 60 || 52 || 40 || 532
 |-
 | style="text-align: left"| '''[[Wood Elf]]''' || 65 || 65 || 95 || 80 || 80 || 75 || 75 || 535
 |}
@@ -83,6 +83,10 @@ Your chosen class(es) will also add modifiers to your starting attribute stats. 
 |}
 
 
+Each attribute is your race's base value plus the modifiers of '''all three''' of your classes. AA bonuses are added on top and are not included in the values on this page.
+
+''AAs that change attributes: [[Alternate Advancement|Innate Eminence]] raises all seven attributes (15/15 gives +30). Attribute caps are raised by Planar Power and by Human and Half Elf reincarnation.''
+
 ===Strength (STR)===
 
 Affects: Attack Power (see "ATK"), Weight Limit, Endurance (see "ENDR"),
@@ -121,7 +125,7 @@ Dexterity determines how quickly you learn weapon and rogue skills and how often
 
 ===Wisdom (WIS)===
 
-Affects: How fast you learn general and craft skills if higher than intelligence. Raises maximum mana amount and speed of raising magic skills for [[Cleric]]s, [[Paladin]]s, [[Druid]]s, [[Shaman]]s and [[Ranger]]s. 
+Affects: How fast you learn general and craft skills if higher than intelligence. Raises maximum mana amount and speed of raising magic skills for [[Cleric]]s, [[Paladin]]s, [[Druid]]s, [[Shaman]]s, [[Ranger]]s and [[Beastlord]]s. 
 
 *Max (hard-cap): 510
 *Soft-cap: 200?
@@ -150,6 +154,8 @@ Affects: [[Charm]]ing (ENC/BRD only) ; Merchant prices ; Increases success rate 
 == Secondary Stats ==
 
 ===Armor Class (AC)===
+''AAs that affect this: Physical Enhancement, Combat Agility, Combat Stability, Iksar reincarnation.''
+
 
 :''See also: [[Skill Defense]]''
 
@@ -174,6 +180,8 @@ When compared against an opponent's Mitigation AC it is further added to by the 
 Max (cap): None
 
 ===Hit Points (HP)===
+''AAs that affect this: Natural Durability (stamina-derived HP and item HP) and Race Completionist (maximum HP). HP regeneration: Innate Regeneration, Warriors Endurance, and Troll, Iksar and Froglok reincarnation.''
+
 
 Sometimes known as "health", a [[character]]'s HP determines how much damage you can sustain before dying.
 
@@ -182,10 +190,14 @@ Max (cap): None
 Hit points can be increased directly through +HP gear, or indirectly through +STA gear, or temporarily through HP enhancing spells like the [[Cleric]]'s symbol line and the [[Shaman]]'s talisman line of spells.
 
 ===Mana (MANA)===
+''AAs that affect this: Mental Clarity and Erudite reincarnation (mana regeneration).''
 
-A [[character]]'s mana pool determines how many [[spell]]s you can cast. Mana is increased directly through equipment, through WIS for priests, rangers and paladins, and through INT for casters, shadowknights and bards.
+
+A [[character]]'s mana pool determines how many [[spell]]s you can cast. Mana is increased directly through equipment, through WIS for priests, rangers, paladins and beastlords, and through INT for casters, shadowknights and bards.
 
 Max (cap): None 
+
+For how the mana of three classes combines, see [[Game Mechanics#Multiclass HP and Mana]].
 
 A character's [[Meditate]] skill determines how quickly they regenerate mana.  There are also [[Buff_Lines#Mana_Regeneration| spells]] that enhance the rate of mana regeneration, which are always prized by casters. There is also a [[Buff_Lines#Mana| single Enchanter line of spells]] that increases maximum mana directly, and [[Buff_Lines#Intelligence| another Enchanter line]] to increase Intelligence, as well as [[Buff_Lines#Wisdom| two spell lines]] which increase Wisdom, and both will increase mana indirectly.
 :
@@ -206,10 +218,14 @@ A character's [[Meditate]] skill determines how quickly they regenerate mana.  T
 
 Affects: Jumping, Disciplines.
 
+''AAs that affect this: Circular Breathing and Kerran reincarnation (endurance regeneration).''
+
 Endurance determines how long you can perform strenuous activities before becoming fatigued.
 
 ===Resists===
 A [[character]]'s resistances determine the chance for detrimental [[spell]]s to be resisted by the character and the damage those spells may deal. The resistance type checked is an attribute of the [[spell]] that is being cast. Resistances can be raised or lowered through beneficial or harmful spells (buffs like [[Resist Cold]] and debuffs like [[Tashani]]) and equipment. Many spells have adjusted resistance values (such as [[Malo]] or wizard lures), and many NPCs have adjusted resistances, especially to Magic type spells. The difference between two characters' levels is also a major factor.
+
+''AAs that affect this: Innate Spell Resistance and Half Elf reincarnation (all resists).''
 
 The six resistance types are:
 <ul>

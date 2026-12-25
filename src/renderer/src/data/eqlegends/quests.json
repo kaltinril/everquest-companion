@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-23T20:28:45.113Z",
+  "scrapedAt": "2026-12-24T23:17:21.377Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -23113,6 +23113,9 @@
         },
         {
           "name": "Shackle of Steel"
+        },
+        {
+          "name": "Shackle of Tynnonium"
         }
       ],
       "requiredItems": [
@@ -23154,7 +23157,10 @@
         "Carnelian",
         "Part of a Large Key",
         "Coppernickel Key",
-        "A Bronze Key"
+        "A Bronze Key",
+        "Mechanical Iksar Tail",
+        "Ring of the Construct",
+        "Chokidai Scale"
       ],
       "expReward": true,
       "coin": "5 gold"
@@ -31009,13 +31015,14 @@
         }
       ],
       "requiredItems": [
-        "Trakanon's Tooth",
         "Medallion of the Kunzar",
         "Medallion of the Nathsar",
         "Drolvarg Disguise",
         "Head of Troveg",
         "Runic Golem Core",
-        "Blackened Crystal Heart"
+        "Blackened Crystal Heart",
+        "Trakanon's Tooth",
+        "Key to the Peak"
       ]
     },
     {
@@ -42048,6 +42055,30 @@
           "up": true,
           "amount": 50
         }
+      ]
+    },
+    {
+      "name": "Whistling Fists Quest",
+      "page": "Whistling Fists Quest",
+      "eraTag": "Kunark",
+      "startZone": "West Cabilis, in the sewers",
+      "giver": "Marthor",
+      "requiredItems": [
+        "Whistling Fists",
+        "Trog Brew",
+        "Shackle of Tynnonium",
+        "Human Blood",
+        "Jade Inlaid Coffin",
+        "Vial of Clear Mana",
+        "Essence Emerald",
+        "Ancient Thin Flute",
+        "Crusader's Coffin",
+        "Illegible Scroll",
+        "A Stone Key",
+        "A Bone Key",
+        "A Bone Necklace",
+        "Coarse Iron Needle",
+        "Stupendous Tome"
       ]
     },
     {

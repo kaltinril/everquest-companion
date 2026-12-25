@@ -51,7 +51,9 @@ export interface AaCombo {
  * two gives rank 4 is not separated, and the other classes are unmeasured (MEASURED.md).
  */
 const CLASS_TOPS: Readonly<Record<string, { by: readonly [readonly ClassAbbr[], number][]; rest: number }>> = {
-  'Steadfast Will': { by: [[['WAR', 'PAL', 'SHD'], 8], [['RNG', 'MNK'], 7]], rest: 6 },
+  // The page of 2026-12-24: "all other classes are capped at 7/8" (6 for all but Rangers and Monks until then, the
+  // page's own number); Malkil's RNG/WIZ/MAG window shows 7/7, the owner's Warrior 8/8.
+  'Steadfast Will': { by: [[['WAR', 'PAL', 'SHD'], 8]], rest: 7 },
   // Rank 2 for WAR and BER (Daybreak's 2026-10-22 notes); 4 since the Kunark patch (the owner's WAR
   // window, 2026-12-08: 2/4, rank 3 at level 50, rank 4 at 55). A Berserker's 4 is not measured.
   Rampage: { by: [[['WAR', 'BER'], 4]], rest: 1 },

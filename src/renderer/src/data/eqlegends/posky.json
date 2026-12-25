@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-23T20:29:14.838Z",
+  "scrapedAt": "2026-12-24T23:24:30.813Z",
   "quests": [
     {
       "className": "Bard",
@@ -2428,7 +2428,7 @@
           "where": "",
           "count": 1,
           "page": "Efreeti War Shield",
-          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Secondary\nAC: 15\nSTR: +5\nSV FIRE: +10\nWT: 2.0 Size: MEDIUM\nSkill: Shield\nClass: WAR CLR PAL RNG SHD\nRace: ALL"
+          "stats": "Lore Equipped, Attunable, Quest, Placeable\nSlot: Secondary\nAC: 15\nSTR: +5\nSV FIRE: +10\nWT: 2.0 Size: MEDIUM\nType: Shield\nClass: WAR CLR PAL RNG SHD\nRace: ALL"
         },
         {
           "name": "Wind Rune Heda",

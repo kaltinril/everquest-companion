@@ -45,8 +45,8 @@ There are a number of different ways to gain haste, and the way they interact wi
 | 31-50    || 75%
 |Gain 1% max per level after 30
 |-
-| 51-60    || 100%
-|Will need to test once available!
+| 51-60    || 85%
+|Gain 1% max per level after 50
 |}
 
 = Haste Items and Buffs =

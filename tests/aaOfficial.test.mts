@@ -7,7 +7,7 @@ import { AA_CORRECTIONS, AA_ROWS, aaFactSources, aaMarks, applyAaCorrections, ty
 import { aaKey, aaPointsSpent, aaRankCosts, aaRankOf, rankAas } from '../src/shared/aaRanks'
 import { aaGrantedRank, aaRequirements } from '../src/shared/aaGranted'
 import { aaActivation } from '../src/shared/aaLinks'
-import { aaEffect } from '../src/shared/aaEffects'
+import { aaEffect, aaRequirementText } from '../src/shared/aaEffects'
 import { AA_TABLE, type AaTableRow } from '../src/shared/aaTable.generated'
 import type { AASpendEvent } from '../src/shared/types'
 
@@ -238,7 +238,7 @@ const laterRanks = (r: AaRow): boolean => /\?/.test(`${r.cost} ${r.text}`) || (r
 test("Malkil's Class tab on RNG/WIZ/MAG (2026-12-01): every Cur/Max matches the table, each tagged with his window", () => {
   const seen: [string, string, number][] = [
     ["Companion's Fury", 'Magician', 1], ["Conjurer's Efficiency", 'Magician', 5], ['Elemental Form', 'Magician', 1], ["Hunter's Attack Power", 'Ranger', 26],
-    ['Innate Called Shot', 'Ranger', 1], ['Mana Burn', 'Wizard', 1], ['Quick Evacuation', 'Wizard', 3], ['Strong Root', 'Wizard', 1],
+    ['Innate Called Shot', 'Ranger', 1], ['Quick Evacuation', 'Wizard', 3],
     ['Turn Summoned', 'Magician', 1], ['Unbound Strikethrough', 'Ranger', 3], ['Weapon Mastery of the Scout', 'Ranger', 3]
   ]
   for (const [name, cls, n] of seen) {
@@ -246,8 +246,9 @@ test("Malkil's Class tab on RNG/WIZ/MAG (2026-12-01): every Cur/Max matches the 
     assert.ok(r.ranks === n || (r.ranks > n && laterRanks(r)), name)
     assert.ok(aaFactSources(r).some((f) => f.field === 'ranks' && f.by === 'game' && f.tip.includes(`${String(n)}/${String(n)}`)), name)
   }
-  // Tops the page raised past his window since (rev 215559, the Kunark ranks): his 12-01 count no longer backs them.
-  for (const [name, cls, n] of [['Improved Familiar', 'Wizard', 1], ['Unbound Companion', 'Magician', 3], ['Unbound Destruction', 'Wizard', 3]] as const) {
+  // Tops the page raised past his window since (rev 215559, the Kunark ranks; Mana Burn and Strong Root on the
+  // 2026-12-24 page): his 12-01 count, from before the patch, no longer backs them.
+  for (const [name, cls, n] of [['Mana Burn', 'Wizard', 1], ['Strong Root', 'Wizard', 1], ['Improved Familiar', 'Wizard', 1], ['Unbound Companion', 'Magician', 3], ['Unbound Destruction', 'Wizard', 3]] as const) {
     const r = row(name, cls)
     assert.ok(r.ranks > n, name)
     assert.ok(!aaFactSources(r).some((f) => f.field === 'ranks' && f.tip.includes(`${String(n)}/${String(n)}`)), name)
@@ -285,7 +286,8 @@ test("UNBOUND VALUES: the ranks the owner's lists print are filled, every other 
   assert.deepEqual([values('Unbound Wrath', 'Warrior'), values('Unbound Cascade', 'Shaman'), values('Unbound Alacrity', 'Monk')], ['10/20/30/40', '10/20/30/40', '3/6/10/12'])
   // Wrath, Cascade and Companion's printed values are the page's since rev 215559; Alacrity's rank 4 is still the list's.
   for (const [name, cls] of [['Unbound Wrath', 'Warrior'], ['Unbound Cascade', 'Shaman'], ['Unbound Companion', 'Magician']] as const) assert.equal(aaMarks(row(name, cls), 'text').length, 0, name)
-  assert.equal(aaMarks(row('Unbound Alacrity', 'Monk'), 'text').length, 1)
+  // Its level (the log's grant at 55) is the first text mark, the list's 12% the second, since the page has the rank (2026-12-24).
+  assert.deepEqual(aaMarks(row('Unbound Alacrity', 'Monk'), 'text').map((m) => m.date), ['2026-12-09', '2026-12-08'])
   assert.match(values('Unbound Companion', 'Magician'), /^2\/4\/(\?|\d+)\/(\?|\d+)$/, 'the page fills its own ?')
   for (const [name, cls, want] of [['Unbound Boon', 'Cleric', '2/4/6/?'], ['Unbound Strikethrough', 'Ranger', '10/20/30/?'], ['Unbound Lethality', 'Rogue', '10/15/20/?'], ['Unbound Versatility', 'Bard', '5/10/15/?'], ['Unbound Destruction', 'Wizard', '2/4/6/?']] as const) assert.equal(values(name, cls), want, name)
   // The page states a value: it stands, nothing is marked.
@@ -296,8 +298,10 @@ test("UNBOUND VALUES: the ranks the owner's lists print are filled, every other 
 test("KUNARK (2026-12-08): the window's tops and new rows, its prices; the page states them all since rev 215559; no value or price guessed", () => {
   // 26 raised tops and 10 new rows on 2026-12-08. Rev 205653 stated 18 tops, rev 207093 five more, rev 215559
   // (2026-12-18) the rest, every window price and every new row (each class row under its own class): no 12-08
-  // raise, price or row is left. Unbound Alacrity's rank 4 is the log's grant at 55 (2026-12-09), not the page's.
-  assert.deepEqual(AA_ROWS.filter((r) => (r.marks ?? []).some((m) => m.date === '2026-12-08' && m.field !== 'text')).map((r) => r.name), [])
+  // raise, price or row is left. The 2026-12-24 page gives Living Shield a third rank: the window's 0/2 stands.
+  assert.deepEqual(AA_ROWS.filter((r) => (r.marks ?? []).some((m) => m.date === '2026-12-08' && m.field !== 'text')).map((r) => r.name), ['Living Shield'])
+  const shield = row('Living Shield')
+  assert.deepEqual([shield.ranks, shield.cost, fields(shield), aaRequirementText(shield.text)], [2, '2/?', ['ranks', 'cost'], 'Level 51/?'])
   assert.deepEqual(AA_ROWS.filter((r) => r.class === 'Warrior/Monk/Shaman').map((r) => r.name), [], 'no unsplit row stands beside the page\'s')
   // A top the page raised: the window's price in its place, the effect lists padded with `?`.
   const aid = row('First Aid')
@@ -318,7 +322,8 @@ test("KUNARK (2026-12-08): the window's tops and new rows, its prices; the page 
   assert.deepEqual([wrath.ranks, wrath.cost, aaRankCosts(wrath), wrath.marks], [4, '0', [0, 0, 0, 0], undefined])
   assert.match(wrath.text, /10\/20\/30\/40%\. Requirements: Level 12\/30\/50\/55\. Rank 4 Granted at level 55 for 0 AA points\.$/)
   const alacrity = row('Unbound Alacrity', 'Monk')
-  assert.deepEqual([alacrity.ranks, alacrity.cost, aaMarks(alacrity, 'ranks')[0].date], [4, '0/0/0/0', '2026-12-09'])
+  // The page has the 4th rank since 2026-12-24 and leaves its price `?`: the log's 0 fills it.
+  assert.deepEqual([alacrity.ranks, alacrity.cost, aaMarks(alacrity, 'cost')[0].date, aaMarks(alacrity, 'ranks')], [4, '0/0/0/0', '2026-12-09', []])
   assert.match(alacrity.text, /3\/6\/10\/12% .*Requirements: Level 12\/30\/50\/55\.$/)
   for (const [r, cls] of [[wrath, 'WAR'], [row('Unbound Cascade', 'Shaman'), 'SHM'], [alacrity, 'MNK'], [row('Unbound Versatility', 'Bard'), 'BRD']] as const) {
     const at = (level: number): number => aaGrantedRank(r, { level, classes: [cls] }, () => 0)
@@ -331,6 +336,7 @@ test("KUNARK (2026-12-08): the window's tops and new rows, its prices; the page 
   assert.deepEqual([row('Virulent Paralysis').class, row('Living Shield').class, row('Technique of Master Wu').class, row('Distant Strike').class], ['Shaman', 'Warrior', 'Monk', 'Monk'])
   assert.equal(row('Distant Strike').cost, '2', 'one rank')
   assert.match(row('Distant Strike').text, / Requirements: Level 51\.$/)
+  assert.deepEqual(aaMarks(row('Distant Strike'), 'text').map((m) => m.date), ['2026-12-08'], "the window's level, the page says 55 since 2026-12-24")
   // Race Completionist (Special tab): 3 ranks, rank 1 +1% max HP, ranks 2 and 3 unknown; its Level 1 is real.
   const race = row('Reincarnation: Race Completionist')
   assert.deepEqual([race.section, race.ranks, race.values, aaEffect(race).values], ['special', 3, ['1', '?', '?'], ['+1%', '?', '?']])
@@ -371,8 +377,8 @@ test('KUNARK: a raise the wiki has caught up with changes nothing; a part-way wi
 
 test("UNBOUND DESTRUCTION (Daybreak's 2026-12-15 notes): rank 4 granted automatically, at no cost, at level 55", () => {
   const r = row('Unbound Destruction', 'Wizard')
-  // The page states the notes since rev 215559 (4 ranks, `0/0/0/0`, rank 4 at 55): the correction retired.
-  assert.deepEqual([r.ranks, r.cost, aaRankCosts(r), r.marks], [4, '0/0/0/0', [0, 0, 0, 0], undefined])
+  // The page stated the notes from rev 215559 (`0/0/0/0`) until 2026-12-24, when it priced rank 4 at 5: the notes win again.
+  assert.deepEqual([r.ranks, r.cost, aaRankCosts(r), fields(r), aaMarks(r, 'cost')[0].date], [4, '0/0/0/0', [0, 0, 0, 0], ['cost'], '2026-12-15'])
   assert.match(r.text, /by 2\/4\/6\/\?%\. Requirements: Level 12\/30\/50\/55\.$/, "rank 4's value unknown, its level 55")
   const at = (level: number): number => aaGrantedRank(r, { level, classes: ['WIZ'] }, () => 0)
   assert.deepEqual([at(11), at(12), at(49), at(50), at(54), at(55)], [0, 1, 2, 3, 3, 4])

@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-23T20:29:06.865Z",
+  "scrapedAt": "2026-12-24T23:19:27.426Z",
   "names": {
     "BER": "Berserker",
     "BRD": "Bard",
@@ -759,8 +759,17 @@
     "Blood Rune": [
       "BER"
     ],
+    "Blur of Axes": [
+      "BER"
+    ],
+    "Boastful Bellow": [
+      "BRD"
+    ],
     "Cannibalization": [
       "SHM"
+    ],
+    "Celestial Regeneration": [
+      "CLR"
     ],
     "Chaotic Stab": [
       "ROG"
@@ -774,14 +783,26 @@
     "Dead Mesmerization": [
       "NEC"
     ],
+    "Deadly Aim": [
+      "BER"
+    ],
     "Distant Strike": [
       "MNK"
+    ],
+    "Divine Arbitration": [
+      "CLR"
+    ],
+    "Divine Resurrection": [
+      "CLR"
     ],
     "Divine Stun": [
       "PAL"
     ],
     "Dragon Force": [
       "MNK"
+    ],
+    "Eldritch Rune": [
+      "ENC"
     ],
     "Elemental Form": [
       "MAG"
@@ -795,14 +816,29 @@
     "Fear Storm": [
       "NEC"
     ],
+    "Fleet of Foot": [
+      "BRD"
+    ],
     "Flesh to Bone": [
       "NEC"
     ],
     "Frenzy of Spirit": [
       "BST"
     ],
+    "Guardian of the Forest": [
+      "RNG"
+    ],
+    "Hand of Piety": [
+      "PAL"
+    ],
     "Harm Touch": [
       "SHD"
+    ],
+    "Harvest of Druzzil": [
+      "WIZ"
+    ],
+    "Hastened Stealth": [
+      "ROG"
     ],
     "Heroic Leap": [
       "WAR"
@@ -816,11 +852,17 @@
     "Hunter's Attack Power": [
       "RNG"
     ],
+    "Improved Divine Intervention": [
+      "CLR"
+    ],
     "Improved Familiar": [
       "WIZ"
     ],
     "Improved Mend": [
       "MNK"
+    ],
+    "Improved War Cry": [
+      "BER"
     ],
     "Innate Called Shot": [
       "RNG"
@@ -858,11 +900,20 @@
     "Mana Burn": [
       "WIZ"
     ],
+    "Nimble Evasion": [
+      "ROG"
+    ],
     "Paragon of Spirit": [
       "BST"
     ],
     "Playing Possum": [
       "BST"
+    ],
+    "Poison Injection": [
+      "ROG"
+    ],
+    "Project Illusion": [
+      "ENC"
     ],
     "Purge Poison": [
       "ROG"
@@ -898,8 +949,14 @@
     "Slay Undead": [
       "PAL"
     ],
+    "Sonic Disturbance": [
+      "BRD"
+    ],
     "Soul Abrasion": [
       "SHD"
+    ],
+    "Spirit of the Wood": [
+      "DRU"
     ],
     "Strike As One": [
       "BST"
@@ -918,6 +975,9 @@
     ],
     "Tireless Sprint": [
       "BER"
+    ],
+    "Total Domination": [
+      "ENC"
     ],
     "Tricksters Misdirection": [
       "ENC"
@@ -993,6 +1053,9 @@
     ],
     "Weapon Mastery of the Scout": [
       "RNG"
+    ],
+    "Wrath of the Wild": [
+      "DRU"
     ]
   },
   "aas": {
@@ -1091,6 +1154,26 @@
         1
       ]
     },
+    "Blur of Axes": {
+      "group": "class",
+      "classes": [
+        "BER"
+      ],
+      "activated": false,
+      "levels": [
+        51
+      ]
+    },
+    "Boastful Bellow": {
+      "group": "class",
+      "classes": [
+        "BRD"
+      ],
+      "activated": true,
+      "levels": [
+        53
+      ]
+    },
     "Brewing Mastery": {
       "group": "general",
       "activated": false,
@@ -1113,6 +1196,16 @@
       "activated": true,
       "levels": [
         40
+      ]
+    },
+    "Celestial Regeneration": {
+      "group": "class",
+      "classes": [
+        "CLR"
+      ],
+      "activated": true,
+      "levels": [
+        51
       ]
     },
     "Chaotic Stab": {
@@ -1269,6 +1362,16 @@
         40
       ]
     },
+    "Deadly Aim": {
+      "group": "class",
+      "classes": [
+        "BER"
+      ],
+      "activated": false,
+      "levels": [
+        51
+      ]
+    },
     "Destructive Cascade": {
       "group": "archetype",
       "activated": false,
@@ -1290,6 +1393,16 @@
       ],
       "activated": false,
       "levels": [
+        55
+      ]
+    },
+    "Divine Arbitration": {
+      "group": "class",
+      "classes": [
+        "CLR"
+      ],
+      "activated": true,
+      "levels": [
         51
       ]
     },
@@ -1301,6 +1414,16 @@
       "activated": true,
       "levels": [
         50
+      ]
+    },
+    "Divine Resurrection": {
+      "group": "class",
+      "classes": [
+        "CLR"
+      ],
+      "activated": true,
+      "levels": [
+        54
       ]
     },
     "Divine Stun": {
@@ -1328,6 +1451,16 @@
       "activated": true,
       "levels": [
         15
+      ]
+    },
+    "Eldritch Rune": {
+      "group": "class",
+      "classes": [
+        "ENC"
+      ],
+      "activated": true,
+      "levels": [
+        51
       ]
     },
     "Elemental Form": {
@@ -1402,6 +1535,16 @@
         1
       ]
     },
+    "Fleet of Foot": {
+      "group": "class",
+      "classes": [
+        "BRD"
+      ],
+      "activated": false,
+      "levels": [
+        52
+      ]
+    },
     "Flesh to Bone": {
       "group": "class",
       "classes": [
@@ -1450,6 +1593,26 @@
         1
       ]
     },
+    "Guardian of the Forest": {
+      "group": "class",
+      "classes": [
+        "RNG"
+      ],
+      "activated": true,
+      "levels": [
+        51
+      ]
+    },
+    "Hand of Piety": {
+      "group": "class",
+      "classes": [
+        "PAL"
+      ],
+      "activated": true,
+      "levels": [
+        51
+      ]
+    },
     "Harm Touch": {
       "group": "class",
       "classes": [
@@ -1467,6 +1630,26 @@
         36,
         41,
         46
+      ]
+    },
+    "Harvest of Druzzil": {
+      "group": "class",
+      "classes": [
+        "WIZ"
+      ],
+      "activated": true,
+      "levels": [
+        52
+      ]
+    },
+    "Hastened Stealth": {
+      "group": "class",
+      "classes": [
+        "ROG"
+      ],
+      "activated": false,
+      "levels": [
+        51
       ]
     },
     "Healing Adept": {
@@ -1537,6 +1720,16 @@
         1
       ]
     },
+    "Improved Divine Intervention": {
+      "group": "class",
+      "classes": [
+        "CLR"
+      ],
+      "activated": false,
+      "levels": [
+        51
+      ]
+    },
     "Improved Familiar": {
       "group": "class",
       "classes": [
@@ -1551,6 +1744,16 @@
       "group": "class",
       "classes": [
         "MNK"
+      ],
+      "activated": false,
+      "levels": [
+        1
+      ]
+    },
+    "Improved War Cry": {
+      "group": "class",
+      "classes": [
+        "BER"
       ],
       "activated": false,
       "levels": [
@@ -1789,6 +1992,16 @@
         1
       ]
     },
+    "Nimble Evasion": {
+      "group": "class",
+      "classes": [
+        "ROG"
+      ],
+      "activated": false,
+      "levels": [
+        51
+      ]
+    },
     "Origin": {
       "group": "general",
       "activated": true,
@@ -1865,11 +2078,31 @@
         1
       ]
     },
+    "Poison Injection": {
+      "group": "class",
+      "classes": [
+        "ROG"
+      ],
+      "activated": false,
+      "levels": [
+        55
+      ]
+    },
     "Pottery Mastery": {
       "group": "general",
       "activated": false,
       "levels": [
         1
+      ]
+    },
+    "Project Illusion": {
+      "group": "class",
+      "classes": [
+        "ENC"
+      ],
+      "activated": true,
+      "levels": [
+        52
       ]
     },
     "Purge Poison": {
@@ -2084,6 +2317,16 @@
         1
       ]
     },
+    "Sonic Disturbance": {
+      "group": "class",
+      "classes": [
+        "BRD"
+      ],
+      "activated": true,
+      "levels": [
+        53
+      ]
+    },
     "Soul Abrasion": {
       "group": "class",
       "classes": [
@@ -2121,6 +2364,13 @@
       "levels": [
         1
       ]
+    },
+    "Spirit of the Wood": {
+      "group": "class",
+      "classes": [
+        "DRU"
+      ],
+      "activated": true
     },
     "Steadfast Will": {
       "group": "general",
@@ -2213,6 +2463,16 @@
       "activated": true,
       "levels": [
         10
+      ]
+    },
+    "Total Domination": {
+      "group": "class",
+      "classes": [
+        "ENC"
+      ],
+      "activated": false,
+      "levels": [
+        51
       ]
     },
     "Tricksters Misdirection": {
@@ -2499,6 +2759,16 @@
       "activated": false,
       "levels": [
         1
+      ]
+    },
+    "Wrath of the Wild": {
+      "group": "class",
+      "classes": [
+        "DRU"
+      ],
+      "activated": true,
+      "levels": [
+        52
       ]
     }
   },
@@ -3317,11 +3587,6 @@
         "kind": "skill"
       },
       {
-        "name": "CLASS REINCARNATION I",
-        "level": 1,
-        "kind": "skill"
-      },
-      {
         "name": "Conjuration",
         "level": 1,
         "kind": "skill"
@@ -3379,16 +3644,6 @@
       {
         "name": "Throwing",
         "level": 1,
-        "kind": "skill"
-      },
-      {
-        "name": "CLASS REINCARNATION II",
-        "level": 2,
-        "kind": "skill"
-      },
-      {
-        "name": "CLASS REINCARNATION III",
-        "level": 3,
         "kind": "skill"
       },
       {

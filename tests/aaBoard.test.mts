@@ -58,11 +58,11 @@ test('PLANNING: ranks carry over where the combo can use them; the rest are flag
   assert.ok(delta.drops > 0)
 })
 
-test('TOP RANK by class: Steadfast Will 8 for tanks, 7 for Monks and Rangers, 6 for the rest; Rampage 4 for WAR and BER (2 before Kunark)', () => {
+test('TOP RANK by class: Steadfast Will 8 for tanks, 7 for the rest (the page of 2026-12-24; 6 for most until then); Rampage 4 for WAR and BER (2 before Kunark)', () => {
   const r = ranked().find((x) => x.key === 'Steadfast Will')!
   assert.equal(aaComboMax(r, ['WAR']), 8)
   assert.equal(aaComboMax(r, ['MNK', 'SHM']), 7)
-  assert.equal(aaComboMax(r, ['CLR', 'WIZ']), 6)
+  assert.equal(aaComboMax(r, ['CLR', 'WIZ']), 7)
   const ramp = ranked().find((x) => x.key === 'Rampage')!
   assert.equal(aaComboMax(ramp, ['WAR']), 4, "the owner's window, 2026-12-08: 2/4")
   assert.equal(aaComboMax(ramp, ['SHM', 'CLR']), 1)

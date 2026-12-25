@@ -36,6 +36,12 @@
 
 [[Veeshan's Peak]]
 * [[Druushk]]
+* [[A lava drake]]
+* [[Commander Grimsnarl]]
+* [[Guardian wurm]]
+* [[Phara Dar]]
+* [[Venril`s Left Hand]]
+
 | TableLocations = Level 60+ Mobs
 | TableEra = {{{TableEra|Kunark}}}
 

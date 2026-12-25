@@ -3739,6 +3739,19 @@ All AAs are available at [[Alternate Advancement]], the class AAs listed here ar
 | 200
 |}
 
+= Reincarnation =
+Cleric reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -2% mana cost of healing spells || None
+|-
+| 2 || -4% mana cost of healing spells || None
+|-
+| 3 || -6% mana cost of healing spells || '''Divine Wrath''': +50% damage and -50% cast time on any Cleric or Paladin usable direct damage spell.
+|}
+
 = Cleric-Specific Quests =
 
 {{#lsth:Class Race Quest List|Cleric}}

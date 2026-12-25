@@ -35,6 +35,21 @@
 | msg_wears_off = The savagery fades.
 
 | where_to_obtain =
+[[Lake of Ill Omen]]
+* [[Faydedar]]
+
+[[Old Sebilis]]
+* [[Emperor Chottal]]
+* [[Sebilite Juggernaut]]
+* [[Sebilite protector]]
+
+[[Veeshan's Peak]]
+* [[A lava drake]]
+* [[Guardian wurm]]
+* [[Hoshkar]]
+* [[Nexona]]
+* [[Phara Dar]]
+* [[Venril`s Left Hand]]
 
 | TableLocations =
 | TableEra = Kunark

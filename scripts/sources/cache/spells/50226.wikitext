@@ -32,6 +32,14 @@
 
 * Kunark Level 50+ Mob Drop
 
+[[Old Sebilis]]
+* [[Froglok Bok Knight]]
+* [[Froglok Dar Knight]]
+* [[Froglok Jin Shaman]]
+
+[[Plane of Sky]]
+* [[A greater sphinx]]
+
 ==Related Quests==
 
 * [[Necromancer Spells|Necromancer Spells (The Overthere)]]

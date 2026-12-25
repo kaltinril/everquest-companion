@@ -12,7 +12,7 @@
 // THE ORDER: the player's pick, then the log or the grant, whichever is higher (a free rank is held
 // whatever the log says), then 0.
 
-import type { AaTableRow } from './aaTable.generated'
+import { AA_TABLE, type AaTableRow } from './aaTable.generated'
 import { aaFold } from './aaLogMatch'
 import { aaRankCosts, type AaRanked } from './aaRanks'
 import { archetypeFit } from './aaArchetypeClasses'
@@ -37,6 +37,8 @@ const LIST = String.raw`((?:\d+|\?)(?:\s*\/\s*(?:\d+|\?))*)`
 const LEVEL = new RegExp(String.raw`^level\s+${LIST}$`, 'i')
 const OTHER_AA = new RegExp(String.raw`^(.+?)\s+(?:at\s+)?(?:level|rank)\s+${LIST}$`, 'i')
 const REQUIRES = new RegExp(String.raw`\bRequires\s+([^.]+?)\s+rank\s+${LIST}`, 'gi')
+/** Every AA of the table, folded: a requirement can name one with no rank (`Level 52, Permanent Illusion`), which is its rank 1. */
+const AA_NAMES: ReadonlySet<string> = new Set(AA_TABLE.map((r) => aaFold(r.name)))
 /** A sentence of one rank's own requirement: `Rank 2 requires level 59 so not reachable for now.` */
 const PAST_RANK = /\bRank\s+(\d+)\s+requires\b[^.]*\.?/gi
 
@@ -73,6 +75,7 @@ function rowRequirements(row: AaTableRow): AaRequirements | null {
     const aa = level === null ? OTHER_AA.exec(clause) : null
     if (level !== null) out.levels = nums(level[1])
     else if (aa !== null) out.aas.push({ name: aa[1], ranks: nums(aa[2]) })
+    else if (AA_NAMES.has(aaFold(clause))) out.aas.push({ name: clause, ranks: [1] })
     else return null
   }
   return out

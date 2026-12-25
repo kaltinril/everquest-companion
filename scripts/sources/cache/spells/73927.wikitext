@@ -33,6 +33,16 @@
 | msg_wears_off = 
 
 | where_to_obtain =
+[[Old Sebilis]]
+* [[Emperor Chottal]]
+* [[Sebilite Juggernaut]]
+* [[Tolapumj]]
+
+[[Veeshan's Peak]]
+* [[Hoshkar]]
+* [[Nexona]]
+* [[Phara Dar]]
+* [[Venril`s Left Hand]]
 
 | TableLocations =
 | TableEra = Kunark

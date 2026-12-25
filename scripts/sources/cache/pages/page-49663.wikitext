@@ -597,7 +597,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=60
-|effects=1: {{:Summoned: Large Block of Magic Clay}}
+|effects=1: {{:Large Block of Magic Clay}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -608,7 +608,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=60
-|effects=1: {{:Summoned: Enchanted Silver Bar}}
+|effects=1: {{:Enchanted Silver Bar}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -619,7 +619,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=180
-|effects=1: {{:Summoned: Enchanted Silver Bar}} (×5)
+|effects=1: {{:Enchanted Silver Bar}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -691,7 +691,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=180
-|effects=1: {{:Summoned: Large Block of Magic Clay}} (×5)
+|effects=1: {{:Large Block of Magic Clay}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -885,7 +885,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=300
-|effects=1: {{:Summoned: Vial of Viscous Mana}} (×5)
+|effects=1: {{:Vial of Viscous Mana}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -896,7 +896,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=100
-|effects=1: {{:Summoned: Vial of Viscous Mana}}
+|effects=1: {{:Vial of Viscous Mana}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1046,7 +1046,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=75
-|effects=1: {{:Summoned: Enchanted Electrum Bar}}
+|effects=1: {{:Enchanted Electrum Bar}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1068,7 +1068,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=225
-|effects=1: {{:Summoned: Enchanted Electrum Bar}} (×5)
+|effects=1: {{:Enchanted Electrum Bar}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1384,7 +1384,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Vial of Cloudy Mana}}
+|effects=1: {{:Vial of Cloudy Mana}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1467,7 +1467,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Vial of Cloudy Mana}} (×5)
+|effects=1: {{:Vial of Cloudy Mana}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1656,7 +1656,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=150
-|effects=1: {{:Summoned: Enchanted Gold Bar}}
+|effects=1: {{:Enchanted Gold Bar}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1678,7 +1678,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=450
-|effects=1: {{:Summoned: Enchanted Gold Bar}} (×5)
+|effects=1: {{:Enchanted Gold Bar}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1817,7 +1817,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=300
-|effects=1: {{:Summoned: Vial of Clear Mana}}
+|effects=1: {{:Vial of Clear Mana}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -1939,7 +1939,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=900
-|effects=1: {{:Summoned: Vial of Clear Mana}} (×5)
+|effects=1: {{:Vial of Clear Mana}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -2111,7 +2111,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=225
-|effects=1: {{:Summoned: Enchanted Platinum Bar}}
+|effects=1: {{:Enchanted Platinum Bar}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -2122,7 +2122,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Enchant Metal
 |targ=Self
 |mana=675
-|effects=1: {{:Summoned: Enchanted Platinum Bar}} (×5)
+|effects=1: {{:Enchanted Platinum Bar}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -2400,7 +2400,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=400
-|effects=1: {{:Summoned: Vial of Distilled Mana}}
+|effects=1: {{:Vial of Distilled Mana}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -2483,7 +2483,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=1200
-|effects=1: {{:Summoned: Vial of Distilled Mana}} (×5)
+|effects=1: {{:Vial of Distilled Mana}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -2827,7 +2827,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=500
-|effects=1: {{:Summoned: Vial of Purified Mana}}
+|effects=1: {{:Vial of Purified Mana}}
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -2949,7 +2949,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=1500
-|effects=1: {{:Summoned: Vial of Purified Mana}} (×5)
+|effects=1: {{:Vial of Purified Mana}} (×5)
 |duration=Instant
 |school=Alteration
 |location=Vendor
@@ -3664,7 +3664,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Create Item
 |targ=Self
 |mana=4800
-|effects=1: {{:Summoned: Vial of Distilled Mana}} (×20)
+|effects=1: {{:Vial of Distilled Mana}} (×20)
 |duration=Instant
 |school=Alteration
 |location=
@@ -4201,6 +4201,19 @@ This behavior has been reported as a bug here: [https://www.project1999.com/foru
 | '''Boltran's Agacerie''' || 53 || 400 || 0 || 70 || 420 || 4.00 || 0.00 || 1.05 || 53
 |-
 | '''Dictate''' || 60 || 750 || -1000 || 8 || 48 || 5.00 || 2.25 || 1.2 || 58
+|}
+
+= Reincarnation =
+Enchanter reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -3% mana cost of non-damaging detrimental spells || None
+|-
+| 2 || -6% mana cost of non-damaging detrimental spells || None
+|-
+| 3 || -9% mana cost of non-damaging detrimental spells || '''Rune of Acceleration''': Your next 2 spells are cast instantly (2 minute window).
 |}
 
 = Enchanter-Specific Quests =

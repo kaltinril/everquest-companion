@@ -39,6 +39,9 @@ This is a group version of [[Symbol of Naltron]], with slightly lower total HP. 
 
 * Kunark Level 50+ Mob Drop
 
+[[Old Sebilis]]
+* [[Sebilite Juggernaut]]
+
 }}
 
 [[Category:Symbol line]]

@@ -36,6 +36,12 @@
 
 [[Chardok]]
 * [[A Reanimated Partisan]]
+* [[A Sarnak pitboss]]
+* [[A Treasury Guard]]
+
+[[Old Sebilis]]
+* [[Baron Yosig]]
+* [[Hierophant Prime Grekal]]
 
 | TableLocations =
 | TableEra = Kunark

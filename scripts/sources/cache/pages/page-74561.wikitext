@@ -1,0 +1,1074 @@
+{{Epics Era}}
+{{Kunark Era}}
+{{TOC limit|2}}
+'''Combined Route & Efficiency Guide'''
+
+This guide combines all 16 Epic 1.0 quests into one route, so each zone is visited as few times as possible. It covers '''123 stops'''. Full dialogue and strategy stay on each class page, listed in the [[Class Epic Quest List]].
+'''Note:''' This route is meant for players doing all 16 epic quests at once. If you have already completed some epics or stages, it may not be the best order for you.
+
+== How to use this route ==
+* Plan on level 46 or higher. The planes require it, and every class page with a level lists 46+. The Enchanter quest needs level 50.
+* '''Shaman:''' Shaman must be one of your active classes, or the Shaman quest NPCs will not advance your quest.
+* Work through the stops in order. Every item a step needs comes from an earlier stop or the same one.
+* Doing only some epics? Find your classes under [[#Stops by class|Stops by class]] and skip the rest.
+* Within a stop, do the steps from top to bottom.
+* If a spawn is not up, check [[#If a spawn is not up|If a spawn is not up]] for the stop where you must have its item.
+* Travel lines follow the [[Zone Connection World|zone connection map]]. They use druid and wizard ports, translocators, Bind and Gate.
+* Checkboxes save to your wiki account when you are signed in, and in your browser when you are not.
+
+=== Bind and Gate ===
+This route uses 11 Gates and 8 binds to skip long runs.
+* You can only have one bind point at a time. Binding somewhere new erases the old one.
+* Bind only where a Travel line says to. Binding anywhere else replaces the spot a later Gate needs.
+* [[Bind Affinity]] works in any zone that is not a dungeon. You do not need a Soulbinder.
+* Gate and Bind Affinity are also [[Rituals]], so you can use them in any loadout once you have leveled a caster far enough: level 4 or 5 for Gate, 12 to 14 for Bind Affinity.
+* A ritual takes 20 seconds, must be cast while resting, and uses all your mana.
+* Origin takes you to your home city and has an 18 minute cooldown. Use it when your home city is closer than the Travel line.
+{| class="eoTable2"
+! Bind in || Best spot || On the way to stop || Gate back on the way to stop
+|-
+| [[Lake Rathetear]] || near [[Emkel Kabae]] (250, -1500) || 16 (Lake Rathetear) || 44
+|-
+| [[Halas]] || beside [[Dargon]] (354, 356) || 48 (Halas) || 66, 69, 86
+|-
+| [[Paineel]] || near [[Duriek Bloodpool]] (905, -100) || 88 (The Hole) || 90
+|-
+| [[Lavastorm Mountains]] || near the Temple of Solusek Ro entrance || 93 (Nagafen's Lair) || 94
+|-
+| [[Frontier Mountains]] || near [[Mentrax Mountainbone]] (389, 459) || 96 (Mines of Nurga) || 97, 105
+|-
+| [[Lake of Ill Omen]] || beside Keras McArik (-110, -3400) || 105 (Lake of Ill Omen) || 114
+|-
+| [[Burning Woods]] || beside [[Telin Darkforest]] (3239, 2861) || 116 (Burning Woods) || 118
+|-
+| [[Lake Rathetear]] || near [[Kazen Fecae]] (342, -1589) || 120 (Lake Rathetear) || 123
+|}
+
+== Before you start ==
+Bring these with you, and finish the quest listed. Tick each one off as you go.
+{| class="eoTable2"
+! Item or quest !! Class !! Needed at stop
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Diamond">[[Diamond]]</li></ul></div>
+| Warrior || 24
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Jacinth">[[Jacinth]]</li></ul></div>
+| Warrior || 24
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Black-Sapphire">[[Black Sapphire]]</li></ul></div>
+| Warrior || 24
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Platinum-Bar">[[Enchanted Platinum Bar]]</li></ul></div>
+| Shadow Knight || 26
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Ruby">[[Ruby]]</li></ul></div>
+| Magician || 43
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Star-Ruby">[[Star Ruby]]</li></ul></div>
+| Magician || 43
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Milk">2 [[Bottle of Milk|Bottles of Milk]], kept unstacked</li></ul></div>
+| Rogue || 44
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Quill">[[Quill]]</li></ul></div>
+| Enchanter || 47
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Parchment">[[Piece of Parchment]]</li></ul></div>
+| Enchanter || 47
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Fiery-Avenger">[[The Fiery Avenger|Fiery Avenger]] quest</li></ul></div>
+| Paladin || 78
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Metal-Bits">1 [[Metal Bits]]</li></ul></div>
+| Bard || 89
+|-
+| <div class="checkbox-list"><ul style="margin-top:0; margin-bottom:0;"><li data-eql-persist="SUP-Gate-Potion">[[Gate Potion]]</li></ul></div>
+| Berserker || 105
+|}
+'''Platinum:''' turn-ins take about 3,100pp in total: Rogue 100pp at stop 44, Wizard about 1,000pp at stop 48, Wizard 1,000pp at stop 52, Berserker 1,000pp at stop 106.
+
+=== Faction to build first ===
+{| class="eoTable2"
+! Class || Faction || Needed at stop
+|-
+| Druid / Ranger || Amiable with [[Telin Darkforest]] (wolf form can help) || 5
+|-
+| Druid / Ranger || Keepers of the Art, Amiable ([[Farios Elianos]]) || 36
+|-
+| Shaman || True Spirit: Ally for [[Lord Rak`Ashiir]], then maximum Ally for the last hand-in. The quest itself gives this || 110
+|}
+
+=== Raid stops ===
+Each raid target needs one trip, except the Plane of Sky, which needs two.
+{| class="eoTable2"
+! Stop || Zone || Classes
+|-
+| 1 || [[Kedge Keep]] || Bard, Druid, Magician, Rogue, Wizard
+|-
+| 2 || [[Karnor's Castle]] || Bard, Beastlord, Druid, Magician, Monk, Ranger, Wizard
+|-
+| 4 || [[Skyfire Mountains]] || Bard, Monk, Warrior
+|-
+| 6 || [[Chardok]] || Cleric, Enchanter, Monk, Necromancer, Warrior
+|-
+| 10 || [[Lake of Ill Omen]] || Druid
+|-
+| 20 || [[Plane of Hate]] || Enchanter, Magician, Necromancer, Paladin, Ranger, Rogue, Shadow Knight, Warrior
+|-
+| 54 || [[Plane of Sky]] || Enchanter, Magician, Monk, Necromancer, Ranger, Shadow Knight, Warrior
+|-
+| 73 || [[Old Sebilis]] || Bard, Beastlord
+|-
+| 78 || [[Plane of Fear]] || Bard, Berserker, Enchanter, Necromancer, Paladin, Shadow Knight, Shaman, Warrior, Wizard
+|-
+| 110 || [[City of Mist]] || Shadow Knight
+|-
+| 122 || [[Plane of Sky]] || Magician, Necromancer
+|}
+
+=== Stops by class ===
+{| class="eoTable2"
+! Class || Reward || Stops || Finishes at
+|-
+| [[Bard Epic Quest|Bard]] || [[Singing Short Sword]] || 1, 2, 4, 5, 15, 17, 23, 30, 35, 45, 47, 70, 72, 73, 74, 78, 81, 83, 84, 85, 89, 95 || 95
+|-
+| [[Beastlord Epic Quest|Beastlord]] || [[Claw of the Savage Spirit|Claws of the Savage Spirit]] || 2, 11, 12, 13, 38, 50, 55, 56, 57, 58, 59, 60, 61, 72, 73, 74, 76, 77, 109 || 109
+|-
+| [[Berserker Epic Quest|Berserker]] || [[Kerasian Axe of Ire]] || 10, 11, 27, 55, 57, 62, 78, 80, 105, 106, 114 || 114
+|-
+| [[Cleric Epic Quest|Cleric]] || [[Water Sprinkler of Nem Ankh]] || 6, 16, 18, 30, 43, 59, 64, 75, 93, 99, 108 || 108
+|-
+| [[Druid Epic Quest|Druid]] || [[Nature Walkers Scimitar]] || 1, 2, 5, 9, 10, 12, 15, 16, 18, 23, 29, 31, 34, 36, 37, 38, 40, 49, 51, 56, 57, 59, 63, 64, 65, 66, 68, 70, 71, 82, 83, 98, 104, 119 || 119
+|-
+| [[Enchanter Epic Quest|Enchanter]] || [[Staff of the Serpent]] || 6, 11, 14, 19, 20, 22, 26, 28, 33, 36, 47, 51, 52, 54, 61, 64, 71, 77, 78, 88, 98, 99, 107, 110, 113, 115, 116 || 116
+|-
+| [[Magician Epic Quest|Magician]] || [[Orb of Mastery]] || 1, 2, 3, 5, 7, 12, 15, 20, 28, 30, 33, 35, 38, 39, 40, 43, 53, 54, 68, 77, 79, 80, 84, 98, 99, 122 || 122
+|-
+| [[Monk Epic Quest|Monk]] || [[Celestial Fists]] || 2, 4, 6, 15, 42, 52, 54, 95, 96, 98, 105, 108, 112 || 112
+|-
+| [[Necromancer Epic Quest|Necromancer]] || [[Scythe of the Shadowed Soul]] || 3, 6, 8, 16, 20, 21, 44, 54, 56, 78, 84, 108, 120, 122, 123 || 123
+|-
+| [[Paladin Epic Quest|Paladin]] || [[Fiery Defender]] || 8, 20, 21, 28, 34, 36, 52, 78 || 78
+|-
+| [[Ranger Epic Quest|Ranger]] || [[Swiftwind]] and [[Earthcaller]] || 2, 5, 9, 12, 18, 20, 29, 31, 34, 36, 37, 40, 49, 54, 59, 63, 64, 65, 66, 67, 68, 70, 71, 75, 88, 91, 97, 100, 101, 104, 115, 116, 117, 118, 119 || 119 (Earthcaller), 118 (Swiftwind)
+|-
+| [[Rogue Epic Quest|Rogue]] || [[Ragebringer]] || 1, 20, 22, 23, 26, 33, 34, 41, 44, 46, 47, 89, 101, 102, 103 || 103
+|-
+| [[Shadow Knight Epic Quest|Shadow Knight]] || [[Innoruuk's Curse]] || 15, 20, 26, 27, 28, 32, 54, 78, 87, 88, 90, 92, 110 || 110
+|-
+| [[Shaman Epic Quest|Shaman]] || [[Spear of Fate]] || 11, 12, 15, 24, 25, 28, 39, 47, 57, 78, 110, 111 || 111
+|-
+| [[Warrior Epic Quest|Warrior]] || [[Jagged Blade of War]] || 4, 6, 8, 13, 16, 18, 20, 23, 24, 50, 54, 68, 78, 95, 97, 121 || 121
+|-
+| [[Wizard Epic Quest|Wizard]] || [[Staff of the Four]] || 1, 2, 43, 48, 52, 66, 67, 69, 74, 78, 79, 86, 94 || 94
+|}
+Druid and Ranger share most of their early steps. If you are doing only one, gather one set, not two, and skip the steps marked Ranger (second set). A Ranger-only player takes the first Warmly Glowing Stone straight to Telin Darkforest.
+
+=== If a spawn is not up ===
+Keep going and come back before the stop shown.
+{| class="eoTable2"
+! Spawn or item || First chance || Needed by stop
+|-
+| [[Verina Tomb]] (2 to 4 days) || 22 (Neriak) || 98
+|-
+| [[Vessel Drozlin]] (2 to 7 days) || 61 (Cabilis) || 98
+|-
+| [[Kirak Vil]] || 21 (Nektulos Forest) || 36
+|-
+| [[Keeper of the Tombs]] || 28 (The Hole) || 52
+|-
+| [[Book of Souls]] (about 10 hours) || 20 (Plane of Hate) || 89
+|-
+| [[Cazel]] || 19 (Oasis of Marr) || 113
+|-
+| [[Wraith of a Shissir]] || 78 (Plane of Fear) || 88
+|-
+| [[The Tangrin]] || 11 (Field of Bone) || 88
+|-
+| [[Sir Edwin Motte]] || 8 (Freeport) || 16
+|}
+
+== The route ==
+
+== Stops 1-6: Kedge, Karnor's, Skyfire and Chardok ==
+{{CheckboxList}}
+=== 1. [[Kedge Keep]] ===
+'''Travel:''' Start here.
+
+'''Raid:''' Phinigel is in the raid instance (Voidling at the star room).
+<ul>
+<li data-eql-persist="B17">'''Bard:''' Kill [[Phinigel Autropos]] (raid). Loot [[Kedge Backbone]].</li>
+<li data-eql-persist="Z8">'''Wizard:''' Kill [[Phinigel Autropos]] (raid). Loot [[Blue Crystal Staff]].</li>
+<li data-eql-persist="G14">'''Magician:''' Kill [[Undertow]] (259, -288). Loot [[Blazing Wand]].</li>
+<li data-eql-persist="G20">'''Magician:''' Kill [[Phinigel Autropos]] (raid). Loot [[Staff of Elemental Mastery: Water]].</li>
+<li data-eql-persist="D23a">'''Druid:''' Kill the [[Corrupted Seahorse]]. Loot [[Kedge Cave Crystals]].</li>
+<li data-eql-persist="Q1">'''Rogue (backup):''' [[Robe of the Kedge]] from [[Phinigel Autropos]].</li>
+</ul>
+=== 2. [[Karnor's Castle]] ===
+'''Travel:''' Port to [[Dreadlands]] (druid or wizard), then [[Karnor's Castle]].
+
+'''Raid:''' Drusella Sathir is in the raid instance.
+<ul>
+<li data-eql-persist="B19">'''Bard:''' Kill [[A Drolvarg warlord]] (55, -573, basement). Loot [[Petrified Werewolf Skull]].</li>
+<li data-eql-persist="Z9">'''Wizard:''' Kill [[Drusella Sathir]] (raid). Loot [[Gnarled Staff]].</li>
+<li data-eql-persist="M3">'''Monk:''' Kill [[A Drolvarg Pawbuster|a drolvarg pawbuster]] (105, -590, 19). Loot [[A Metal Pipe]] (Zan).</li>
+<li data-eql-persist="G21">'''Magician:''' Kill [[Captain Rottgrime]] (164, -43, 34). Loot [[Tears of Erollisi]].</li>
+<li data-eql-persist="D19">'''Druid / Ranger:''' Kill [[Drusella Sathir]] (raid). Loot [[Pulsing Green Stone]] (x2 if doing both).</li>
+<li data-eql-persist="L1">'''Beastlord:''' Kill the [[Skeletal warlord]] (102, -611; 12, -238; or 90, -512). Loot [[Ancient War Commendation]].</li>
+</ul>
+=== 3. [[Najena]] ===
+'''Travel:''' Port to [[Lavastorm Mountains]] (druid), then [[Najena]].
+<ul>
+<li data-eql-persist="N3">'''Necromancer:''' Kill [[Najena (NPC)|Najena]] (353, 105). Loot [[Flowing Black Robe]].</li>
+<li data-eql-persist="G10">'''Magician:''' Kill magicians for the four Torn Pages of Mastery ([[Torn Page of Mastery Earth|Earth]], [[Torn Page of Mastery Fire|Fire]], [[Torn Page of Mastery Water|Water]], [[Torn Page of Mastery Wind|Wind]]), plus [[A Shovel]] and [[A Broom]]. Give the pages to [[Akksstaff]] (372, -73). Receive [[Words of Mastery]].</li>
+</ul>
+=== 4. [[Skyfire Mountains]] ===
+'''Travel:''' Port to [[Dreadlands]] (druid or wizard), then [[Burning Woods]], then [[Skyfire Mountains]].
+
+'''Raid:''' Dragons are in the raid instance (Voidling at the Veeshan's Peak entrance).
+<ul>
+<li data-eql-persist="B15">'''Bard:''' Kill [[Eldrig the Old]]. Loot [[Chromodrac Gut]].</li>
+<li data-eql-persist="B23">'''Bard:''' Loot [[Red Dragon Scales]] (1 of 2, for the lute) from the one chest that appears after [[Talendor]], [[Severilous]] and [[Gorenaire]] are all dead. [[Voidling]] at the Veeshan's Peak entrance.</li>
+<li data-eql-persist="B24">'''Bard:''' Loot [[White Dragon Scales]] from the one chest that appears after [[Talendor]], [[Severilous]] and [[Gorenaire]] are all dead (same raid). Backup: [[Lady Vox]].</li>
+<li data-eql-persist="W7">'''Warrior:''' Loot a second [[Red Dragon Scales]] (for the scabbard) from the one chest that appears after [[Talendor]], [[Severilous]] and [[Gorenaire]] are all dead. Backups: [[Lord Nagafen]], [[Nortlav the Scalekeeper]].</li>
+<li data-eql-persist="W8">'''Warrior:''' Loot [[Green Dragon Scales]] from the one chest that appears after [[Talendor]], [[Severilous]] and [[Gorenaire]] are all dead (same raid). Backup: [[Hoshkar]].</li>
+<li data-eql-persist="M5">'''Monk:''' Kill any named. Loot [[Immortals]].</li>
+</ul>
+=== 5. [[Burning Woods]] ===
+'''Travel:''' Zone line from [[Skyfire Mountains]].
+<ul>
+<li data-eql-persist="B14">'''Bard:''' Kill [[Nezekezena]] or [[Phurzikon]] (-454, -2554). Loot [[Red Wurm Gut]].</li>
+<li data-eql-persist="G13">'''Magician:''' Kill [[Gylton]], [[Phurzikon]] or [[Nezekezena]]. Loot [[Burning Embers]].</li>
+<li data-eql-persist="G17">'''Magician:''' Kill [[Slixin Klex]] (-678, -1129). Loot [[Dirt of Underfoot]].</li>
+<li data-eql-persist="D1">'''Druid / Ranger:''' Say "I will take action" to [[Telin Darkforest]] (3239, 2861). Receive Worn Note.</li>
+</ul>
+=== 6. [[Chardok]] ===
+'''Travel:''' Zone line from [[Burning Woods]].
+
+'''Raid:''' Queen, Prince and Overking are in the royal raid.
+<ul>
+<li data-eql-persist="W21">'''Warrior:''' Kill [[Queen Velazul Di`zok]] (raid). Loot [[Ancient Blade]].</li>
+<li data-eql-persist="M2">'''Monk:''' Kill [[an iksar betrayer]] (bridge, -325, -25). Loot [[A Metal Pipe]] (Fi).</li>
+<li data-eql-persist="N7">'''Necromancer:''' Kill [[Grand Herbalist Mak`ha]] (161, 31). Loot [[Manisi Herb]].</li>
+<li data-eql-persist="E9">'''Enchanter:''' Kill [[Prince Selrach Di'zok]] (raid). Loot [[Head of a Prince]].</li>
+<li data-eql-persist="C7">'''Cleric:''' Kill [[Overking Bathezid]] (raid). Loot [[A Singed Scroll]].</li>
+</ul>
+{{End}}
+
+== Stops 7-12: Freeport and the first Kunark loop ==
+{{CheckboxList}}
+=== 7. [[East Commonlands]] ===
+'''Travel:''' Port to [[West Commonlands]] (druid or wizard), then [[East Commonlands]].
+<ul>
+<li data-eql-persist="G18d">'''Magician:''' Loot [[Griffon Feathers]] (for the Broom).</li>
+</ul>
+=== 8. [[Freeport]] ===
+'''Travel:''' Zone line from [[East Commonlands]].
+<ul>
+<li data-eql-persist="W1">'''Warrior:''' East Freeport: ask [[Kargek Redblade]] (-239, -567) "what favor". Receive [[Wax Sealed Note]].</li>
+<li data-eql-persist="P4">'''Paladin:''' West Freeport: tell a [[peasant woman]] (-190, -725) "I will take this water to him", give the bucket to [[Joshua]] (-246, -706). Receive [[Bucket of Pure Water]].</li>
+<li data-eql-persist="N1">'''Necromancer:''' East Freeport, docks inn: kill [[Sir Edwin Motte]] (clear Tumpy, Groflah and the barbarian in leather until he spawns). Loot his head.</li>
+</ul>
+=== 9. [[Tomar's Terrorfields]] ===
+'''Travel:''' Port to [[Dreadlands]] (druid or wizard), then [[Tomar's Terrorfields]].
+<ul>
+<li data-eql-persist="D11">'''Druid / Ranger:''' Forage [[Rose of Firiona]] (x2 if doing both).</li>
+</ul>
+=== 10. [[Lake of Ill Omen]] ===
+'''Travel:''' Zone line from [[Tomar's Terrorfields]].
+
+'''Raid:''' Faydedar is in the raid instance.
+<ul>
+<li data-eql-persist="D24b">'''Druid:''' Kill [[Faydedar]] (raid). Loot [[Pod of Seawater]].</li>
+<li data-eql-persist="D24d">'''Druid:''' Kill the [[corrupted barracuda]] (-900, -830). Loot [[Pure Lakewater]].</li>
+<li data-eql-persist="X1">'''Berserker:''' [[Keras McArik]] (-110, -3400): say "I wish to master the fires", then "I wish to take this great stride". Give the [[Throwing Axe of the Spirit|axe]] to [[Lingering Axefall]] (65, 2490), ask "What were you sent to defeat?", kill the [[Impervious Bloodbeast]] with the [[Bore Axes of the Spirit|thrown axes]], return the [[Bloodbeast Tooth|Tooth]] and [[Medal of Blood]]. Say "I am ready for this challenge". Receive [[Sealed Note for Mardic]].</li>
+</ul>
+=== 11. [[Field of Bone]] ===
+'''Travel:''' [[Cabilis]], then [[Field of Bone]].
+<ul>
+<li data-eql-persist="H1">'''Shaman:''' Kill an [[An Iksar Manslayer|iksar manslayer]] (marauder cave). Tell the [[A lesser spirit|lesser spirit]], in order: Hail, Yes, "He threatened my life", "Who are you?", "I wish to know more". Receive [[Tiny Gem]]. Backups: [[Blinde the Cutpurse]], [[Peg Leg]], [[Capt Surestout]].</li>
+<li data-eql-persist="E27">'''Enchanter:''' Kill [[The Tangrin]] (3454, 2920). Loot [[Sands of the Mystics]].</li>
+<li data-eql-persist="X2">'''Berserker:''' Give the [[Sealed Note for Mardic|Sealed Note]] to [[Mardic Crimsonsteel]] (2115, 3625). Alone, kill [[Berserker's Image]], loot the [[Axe of Lost Souls]], say "Return", hail Mardic. Receive [[Image Essence]].</li>
+<li data-eql-persist="L2">'''Beastlord:''' Say "what beast" to [[Elder Animist Dumu]] (3303, 2057), give him the Commendation. Receive the [[Official Seal of the Khati Sha|Official Seal]] and [[Carved Wooden Chest]].</li>
+</ul>
+=== 12. [[City of Mist]] ===
+'''Travel:''' [[Emerald Jungle]], then [[City of Mist]].
+<ul>
+<li data-eql-persist="H8">'''Shaman:''' Collect all 6 reports ([[Personal Diary Page]], [[Crier's Scroll]], [[Merchant's Letter]], [[Written Announcement]], [[Priest's Diary Page]], [[Student's Log]]). Kill [[Lord Ghiosk]] for [[Historic Article]], [[Head Housekeeper's Log]] and [[Crusades of the High Scale]]. Pick up [[Icon of the High Scale]] (132, -369, -13).</li>
+<li data-eql-persist="G12">'''Magician:''' Kill [[Neh`Ashiir]] (spawns from the black reavers at the end of the floating path). Loot [[Torch of the Elements]].</li>
+<li data-eql-persist="D15">'''Druid / Ranger:''' Kill [[A black reaver|black reavers]]. Loot [[Jade Reaver]] (x2 if doing both; tradeable).</li>
+<li data-eql-persist="L9c">'''Beastlord:''' Kill the [[Mighty Golem]] (32, 279). Loot [[Shard of Skyiron]].</li>
+</ul>
+{{End}}
+
+== Stops 13-20: Feerrott, Rathe and the Plane of Hate ==
+{{CheckboxList}}
+=== 13. [[The Feerrott|Feerrott]] ===
+'''Travel:''' Port to [[The Feerrott|Feerrott]] (druid).
+<ul>
+<li data-eql-persist="W2">'''Warrior:''' Give the [[Wax Sealed Note]] to [[Oknoggin Stonesmacker]] (804, 1153). Receive [[Tiny Lute]].</li>
+<li data-eql-persist="L3c">'''Beastlord:''' [[Scout Noglak]] (367, -2439): Seal, kill the spirit (1104, -2828), return the totem. Receive [[Wrapped Spider Totem]].</li>
+</ul>
+=== 14. [[Oggok]] ===
+'''Travel:''' Zone line from [[The Feerrott|Feerrott]].
+<ul>
+<li data-eql-persist="E11">'''Enchanter:''' Pick up [[Large Muddy Sandals]] (230, 400), give to [[Bozlum Blossom]] (540, 1166), take the parchment to [[Brokk Boxtripper]] (220, 378), take his gift back to Bozlum. Receive [[Snow Blossoms]].</li>
+</ul>
+=== 15. [[Rathe Mountains]] ===
+'''Travel:''' [[The Feerrott|Feerrott]], then [[Rathe Mountains]].
+<ul>
+<li data-eql-persist="B13">'''Bard:''' Kill [[Blackwing]] (1412, 1993). Loot [[Onyx Drake Gut]].</li>
+<li data-eql-persist="K4">'''Shadow Knight:''' Kill [[Rharzar]] (-1700, -15). Loot [[Drake Spine]].</li>
+<li data-eql-persist="H5">'''Shaman:''' Kill [[Glaron the Wicked]] (2870, -1905) for [[Envy]] and [[Woe]], and [[Tabien the Goodly]] (6325, 1570) for [[Marr's Promise]].</li>
+<li data-eql-persist="M1">'''Monk:''' Kill [[Brother Zephyl]] (hill giant hill). Loot [[Robe of the Lost Circle]]. Backup: [[Brother Qwinn]] in South Karana, or the [[Monks of The Whistling Fist]] quest.</li>
+<li data-eql-persist="G18b">'''Magician:''' Loot [[Hill Giant Toes]] (for the Shovel).</li>
+<li data-eql-persist="G18c">'''Magician:''' Loot [[Cyclops Toes]] (for the Broom).</li>
+<li data-eql-persist="D22c">'''Druid:''' Kill a [[corrupted hill giant]]. Loot [[Ancient Rock]].</li>
+</ul>
+=== 16. [[Lake Rathetear]] ===
+'''Travel:''' Zone line from [[Rathe Mountains]]. '''Bind here''' near [[Emkel Kabae]] (250, -1500), for the Gate at stop 44.
+<ul>
+<li data-eql-persist="W12">'''Warrior:''' Pick up [[Unjeweled Dragon Head Hilt]] on the lake floor (2513, 920).</li>
+<li data-eql-persist="N2">'''Necromancer:''' Give Motte's head to [[Kazen Fecae]] (342, -1589). Receive [[Symbol of the Apprentice]].</li>
+<li data-eql-persist="D22b">'''Druid:''' Kill a [[corrupted shaman]] (2800, 160, underwater tower). Loot [[Clean Lakewater]].</li>
+<li data-eql-persist="C1">'''Cleric:''' Kill [[Lord Bergurgle]] (2777, 159) for his crown. Give it to [[Shmendrik Lavawalker]] (3614, 0), kill him, kill [[A Spirit of Flame]] yourself, give the [[Damaged Goblin Crown]] to [[Natasha Whitewater]] (5 minutes). Receive [[Ornate Sea Shell]].</li>
+</ul>
+=== 17. [[Southern Karana|South Karana]] ===
+'''Travel:''' Zone line from [[Lake Rathetear]].
+<ul>
+<li data-eql-persist="B6">'''Bard:''' Ask [[Baenar Swiftsong]] (-13, 94) "what doll". Receive [[Solusek Mining Company Invoice]].</li>
+<li data-eql-persist="B16">'''Bard:''' Give the Onyx Drake, Red Wurm and Chromodrac Guts to [[Kelkim Menkia]] (-246, -3671). Receive [[Maestro's Symphony Page 25]].</li>
+</ul>
+=== 18. [[Timorous Deep]] ===
+'''Travel:''' Port to [[Butcherblock Mountains]] (druid), then translocator to [[Timorous Deep]].
+<ul>
+<li data-eql-persist="W15">'''Warrior:''' Pick up [[Severely Damaged Dragon Head Hilt]] on the chessboard (-6322, 2831).</li>
+<li data-eql-persist="D8">'''Druid / Ranger:''' Ask [[Alrik Farsight]] (-6361, 2831) "How do you make an ancient bowl?", then say "I will take the artifact". Receive [[Crushed Pot]].</li>
+<li data-eql-persist="C2">'''Cleric:''' Hidden cove: give [[Ornate Sea Shell]] to [[Omat Vastsea]] (-11567, -2227). Receive [[Coral Statue of Tarew]].</li>
+</ul>
+=== 19. [[Oasis of Marr]] ===
+'''Travel:''' Translocator to [[Oasis of Marr]].
+<ul>
+<li data-eql-persist="E13">'''Enchanter:''' Kill [[Cazel]] (1553, 782 or -236, -667). Loot [[Spoon]].</li>
+</ul>
+=== 20. [[Plane of Hate]] ===
+'''Travel:''' One-way portal on the tower island.
+
+'''Raid:''' Maestro of Rancor is in the raid instance (Voidling in Oasis of Marr).
+<ul>
+<li data-eql-persist="W9">'''Warrior:''' Kill [[Maestro of Rancor]] (-82, 295). Loot [[Hand of the Maestro]].</li>
+<li data-eql-persist="P1">'''Paladin:''' Kill a [[thought destroyer]] (night only, spawns from the corpse of a [[A Scorn Banshee|scorn banshee]]) or [[thought corruptor]]. Loot [[Tainted Darksteel Breastplate]].</li>
+<li data-eql-persist="K5">'''Shadow Knight:''' Kill [[An Ashenbone Drake|an ashenbone drake]]. Loot [[Decrepit Hide]].</li>
+<li data-eql-persist="N11">'''Necromancer:''' Kill the minibosses. Loot [[Eye of Innoruuk]].</li>
+<li data-eql-persist="G16">'''Magician:''' Kill [[Magi P`Tasa]] (-371, -164). Loot [[Staff of Elemental Mastery: Earth]].</li>
+<li data-eql-persist="E26">'''Enchanter:''' Kill [[A Forsaken Revenant|a forsaken revenant]]. Loot [[Essence of a Vampire]].</li>
+<li data-eql-persist="R7">'''Ranger:''' Kill the minibosses. Loot [[Shattered Emerald of Corruption]].</li>
+<li data-eql-persist="T7">'''Rogue:''' Pick up the [[Book of Souls]] (-60, 325, 56; about a 10-hour spawn).</li>
+</ul>
+{{End}}
+
+== Stops 21-29: Neriak, Qeynos and The Hole ==
+{{CheckboxList}}
+=== 21. [[Nektulos Forest]] ===
+'''Travel:''' Port to [[Nektulos Forest]] (wizard).
+<ul>
+<li data-eql-persist="P5">'''Paladin:''' Say "I am a Paladin" to [[Kirak Vil]] (2045, -791) and kill him. Loot [[Tainted Darksteel Shield]].</li>
+<li data-eql-persist="N4">'''Necromancer:''' Give [[Venenzi Oberzendi]] (-1073, -685) the Symbol, then the Robe. Receive [[Twisted Symbol of the Apprentice|Twisted Symbol]] and [[Rolling Stone Moss]].</li>
+</ul>
+=== 22. [[Neriak]] ===
+'''Travel:''' Zone line from [[Nektulos Forest]].
+<ul>
+<li data-eql-persist="E8">'''Enchanter:''' Third Gate: kill [[Verina Tomb]] (411, -812; spawns every 2-4 days). Loot [[Innoruuk's Word]].</li>
+<li data-eql-persist="T2">'''Rogue:''' Third Gate: pickpocket [[Tani N`Mar]] (666, -1312). Obtain [[Stained Parchment Bottom]].</li>
+</ul>
+=== 23. [[Ocean of Tears]] ===
+'''Travel:''' Port to [[Butcherblock Mountains]] (druid), then translocator to [[Ocean of Tears]].
+<ul>
+<li data-eql-persist="B20">'''Bard:''' Kill [[Quag Maelstrom]] (1183, -5978). Loot [[Alluring Horn]].</li>
+<li data-eql-persist="W20">'''Warrior:''' Kill [[Denken Strongpick]] (1589, 4035). Loot [[Ancient Sword Blade]].</li>
+<li data-eql-persist="D23b">'''Druid:''' Kill the [[corrupted seafury cyclops]] (1183, -5978). Loot [[Ocean of Tears Seavines]].</li>
+<li data-eql-persist="Q3">'''Rogue (backup):''' [[Robe of the Oracle]] from [[Oracle of K`Arnon]] (always drops).</li>
+</ul>
+=== 24. [[Freeport]] ===
+'''Travel:''' Translocator to [[Freeport]].
+<ul>
+<li data-eql-persist="W3">'''Warrior:''' East Freeport: give [[Tiny Lute]] to [[Kargek Redblade]]. Receive [[Redblade's Legacy]].</li>
+<li data-eql-persist="W14">'''Warrior:''' East Freeport: give the Unjeweled Hilt, a [[Diamond]], a [[Jacinth]] and a [[Black Sapphire]] to [[Wenden Blackhammer]] (-211, -564). Receive [[Jeweled Dragon Head Hilt]].</li>
+<li data-eql-persist="H2">'''Shaman:''' North Freeport: give [[Tiny Gem]] to [[Bondl Felligan]], say "You can buy booze", follow him to the Jade Tiger's Den, talk to the greater spirit for your path. Receive [[Opaque Gem]], '''then''' say "I will walk the path of the Heyokah".</li>
+</ul>
+=== 25. [[Erud's Crossing]] ===
+'''Travel:''' Translocator to [[Qeynos|South Qeynos]], then translocator to [[Erud's Crossing]].
+<ul>
+<li data-eql-persist="H3">'''Shaman:''' Test of Patience: give [[Opaque Gem]] to [[Ooglyn]] (-919, 1638), wait on the sea floor at -1600, 4200 and never follow anyone. Take the [[Broken Arrow|broken arrow]] from Abe. Receive [[Small Gem]].</li>
+</ul>
+=== 26. [[Qeynos Aqueducts]] ===
+'''Travel:''' Translocator to [[Qeynos|South Qeynos]], then [[Qeynos Aqueducts]].
+<ul>
+<li data-eql-persist="K7">'''Shadow Knight:''' Give [[Drake Spine]], [[Decrepit Hide]] and an [[Enchanted Platinum Bar]] to [[Teydar]] (338, -409). '''Must con indifferent: open trade, Hide, check.''' Receive [[Decrepit Sheath]].</li>
+<li data-eql-persist="E1">'''Enchanter:''' Ask [[Reania Jukle]] (393, -389) to "find your own supply". Receive [[Empty Ink Vial]].</li>
+<li data-eql-persist="T3">'''Rogue:''' After 10 PM, tell [[Malka Rale]] (365, -204) "I can help". Receive [[Stanos' Pouch]]. You can skip this at level 50 or higher.</li>
+</ul>
+=== 27. [[Toxxulia Forest]] ===
+'''Travel:''' Port to [[Toxxulia Forest]] (druid or wizard).
+<ul>
+<li data-eql-persist="K9">'''Shadow Knight:''' Ask [[Knarthenne Skurl]] (-5, 1148) "what heart of an innocent?". Receive [[Soulcase]].</li>
+<li data-eql-persist="X7c">'''Berserker:''' Kill the [[Reeking Skunk]]. Loot [[Scent Gland]].</li>
+</ul>
+=== 28. [[The Hole]] ===
+'''Travel:''' [[Paineel]], then [[The Hole]].
+<ul>
+<li data-eql-persist="P3">'''Paladin:''' Kill [[Keeper of the Tombs]] (807, 569). Loot [[Tainted Darksteel Sword]].</li>
+<li data-eql-persist="K10">'''Shadow Knight:''' Kill [[a mimic]] (bank, -20, 265) for a [[Cell Key]]; give it to [[Caradon]] (420, -190) while indifferent; kill [[Kyrenna]]. Loot [[Blood of Kyrenna]] and [[Heart of Kyrenna]].</li>
+<li data-eql-persist="H9">'''Shaman:''' Give [[Icon of the High Scale]] to [[High Scale Kirn]] (-16, 266, -246) and kill him. Loot [[Engraved Ring]].</li>
+<li data-eql-persist="G25">'''Magician:''' Kill elementals near the entrance. Loot [[Elemental Binder]].</li>
+<li data-eql-persist="E25">'''Enchanter:''' Kill [[The Ghost of Kindle]] (-81, 175, -304). Loot [[Essence of a Ghost]].</li>
+</ul>
+=== 29. [[Surefall Glade]] ===
+'''Travel:''' Port to [[Surefall Glade]] (druid).
+<ul>
+<li data-eql-persist="D12">'''Druid / Ranger:''' Give the Rose to [[Merdan Fleetfoot]] (243, -70). Receive [[Wood Painting]].</li>
+</ul>
+{{End}}
+
+== Stops 30-39: Solusek's Eye, Guk and Faydwer ==
+{{CheckboxList}}
+=== 30. [[Solusek's Eye]] ===
+'''Travel:''' Port to [[Lavastorm Mountains]] (druid), then [[Solusek's Eye]].
+<ul>
+<li data-eql-persist="B7">'''Bard:''' Give the Invoice to [[Marfen Binkdirple]] (-306, -1072). Receive [[Mechanical Doll]].</li>
+<li data-eql-persist="G6">'''Magician:''' Kill a [[lava elemental]] (-136, -968). Loot [[Power of Fire]].</li>
+<li data-eql-persist="C4">'''Cleric:''' Kill [[Lord Gimblox]] (-796, -367). Loot [[Lord Gimblox's Signet Ring]].</li>
+</ul>
+=== 31. [[Innothule Swamp]] ===
+'''Travel:''' Port to [[Southern Desert of Ro|South Ro]] (druid or wizard), then [[Innothule Swamp]].
+<ul>
+<li data-eql-persist="D7c">'''Druid / Ranger:''' Forage [[Speckled Molded Mushroom]] (x2 if doing both).</li>
+</ul>
+=== 32. [[Upper Guk]] ===
+'''Travel:''' Zone line from [[Innothule Swamp]].
+<ul>
+<li data-eql-persist="K1">'''Shadow Knight:''' Kill [[the froglok shin lord]] (-5, 288). Loot [[Ghoulbane]].</li>
+</ul>
+=== 33. [[Lower Guk]] ===
+'''Travel:''' Zone line from [[Upper Guk]].
+<ul>
+<li data-eql-persist="G3">'''Magician:''' Kill [[a bloodthirsty ghoul]] (1072, -1073). Loot [[Torn Page of Magi`kot pg. 3]].</li>
+<li data-eql-persist="G18a">'''Magician:''' Loot a [[Gargoyle Eye]] (for the Shovel).</li>
+<li data-eql-persist="E2">'''Enchanter:''' Charm [[a ghoul scribe]] (538, -711) and give it the Vial. Receive [[Ink of the Dark]].</li>
+<li data-eql-persist="E2b">'''Enchanter / Rogue:''' Kill [[the ghoul arch magi]] (1184, -832). Loot [[Shining Metallic Robes]] '''x2''' (one Enchanter, one Rogue backup). The drop rate is very low in EQL.</li>
+</ul>
+=== 34. [[Kaladim]] ===
+'''Travel:''' Port to [[Butcherblock Mountains]] (druid), then [[Kaladim]].
+<ul>
+<li data-eql-persist="P2">'''Paladin:''' North: tell [[Jark]] (709, 225) "I will get your dinner", ask [[Nella Stonebraids]] (677, 115) "Do you have Jark's dinner?", return the plate to Jark. Receive [[Pure Crystal]].</li>
+<li data-eql-persist="D16">'''Druid / Ranger:''' North: give [[Jade Reaver]] to [[Kinlo Strongarm]] (347, -178). Receive [[Enchanted Clay]] (x2 if doing both).</li>
+<li data-eql-persist="T1">'''Rogue:''' North: pickpocket [[Founy Jestands]] (532, 317). Obtain [[Stained Parchment Top]].</li>
+</ul>
+=== 35. [[The Estate of Unrest|Estate of Unrest]] ===
+'''Travel:''' [[Butcherblock Mountains]], then [[Dagnor's Cauldron]], then [[The Estate of Unrest|Estate of Unrest]].
+<ul>
+<li data-eql-persist="B8">'''Bard:''' Give [[Mechanical Doll]] to [[Serra]]. Receive [[Note for Baenar]].</li>
+<li data-eql-persist="G2">'''Magician:''' Kill [[A tentacle terror (Unrest)|tentacle terrors]]. Loot [[Torn Page of Magi`kot pg. 2]].</li>
+</ul>
+=== 36. [[Felwithe]] ===
+'''Travel:''' Port to [[Greater Faydark]] (wizard), then [[Felwithe]].
+<ul>
+<li data-eql-persist="P6">'''Paladin:''' North: give [[Tainted Darksteel Shield]] to [[Elia the Pure]] (247, -713). Receive [[Gleaming Crested Shield]].</li>
+<li data-eql-persist="E10">'''Enchanter:''' South: give [[Head of a Prince]] to [[Joren Nobleheart]] (736, -658). Receive [[Chalice of Kings]].</li>
+<li data-eql-persist="D9">'''Druid / Ranger:''' [[Crushed Pot]] to [[Farios Elianos]] (South, 375, -846); [[Grocery List]] to [[Merchant Nora]] (North, 144, -414); [[Bag of Provisions]] back to Farios. Receive [[Receipt]].</li>
+</ul>
+=== 37. [[Greater Faydark]] ===
+'''Travel:''' Zone line from [[Felwithe]].
+<ul>
+<li data-eql-persist="D2">'''Druid / Ranger:''' Kill orc pawns until [[Faelin Bloodbriar]] spawns (1515, 555), give her the Note. Receive [[Faelin`s Ring]].</li>
+<li data-eql-persist="D7b">'''Druid / Ranger:''' Forage [[Ripened Heartfruit]] (x2 if doing both).</li>
+</ul>
+=== 38. [[Lesser Faydark]] ===
+'''Travel:''' Zone line from [[Greater Faydark]].
+<ul>
+<li data-eql-persist="G8">'''Magician:''' Kill [[A Fairy Guard|a fairy guard]] or a [[A Faerie Guard (Lesser Faydark)|faerie guard]] (1094, 3618). Loot [[Power of Earth]].</li>
+<li data-eql-persist="D23c">'''Druid:''' Kill the [[corrupted brownie]] (0, 0). Loot [[Green Heartwood Branch]].</li>
+<li data-eql-persist="D23d">'''Druid:''' Give [[Kedge Cave Crystals]], [[Ocean of Tears Seavines]] and [[Green Heartwood Branch]] to the [[Pained Unicorn]] (1307, -1218). Receive [[Gleaming Unicorn Horn]].</li>
+<li data-eql-persist="L3d">'''Beastlord:''' [[Scout Rauntiq]] (192, -1894): Seal, kill the spirit (-267, -1649), return the totem. Receive [[Wrapped Wolf Totem]].</li>
+</ul>
+=== 39. [[Mistmoore Castle]] ===
+'''Travel:''' Zone line from [[Lesser Faydark]].
+<ul>
+<li data-eql-persist="H6">'''Shaman:''' Kill [[Black Dire]] and loot [[Black Dire Pelt]]. A player reports Black Dire seems to be always up, in the back northeast corner of the zone near [[Enynti]], outside the castle.</li>
+<li data-eql-persist="G5">'''Magician:''' Kill [[a gypsy dancer]] (-160, 23). Loot [[Power of Wind]].</li>
+</ul>
+{{End}}
+
+== Stops 40-47: Highpass, Lavastorm and the Karanas ==
+{{CheckboxList}}
+=== 40. [[Kithicor Forest]] ===
+'''Travel:''' Port to [[West Commonlands]] (druid or wizard), then [[Kithicor Forest]].
+<ul>
+<li data-eql-persist="G1">'''Magician:''' At night, kill an [[enraged dread wolf]]. Loot [[Torn Page of Magi`kot pg. 1]].</li>
+<li data-eql-persist="D3">'''Druid / Ranger:''' Give the Ring to [[Giz X`Tin]] (1199, 1340) and run from the Reaver that spawns. Receive [[Dark Metal Coin]].</li>
+</ul>
+=== 41. [[Highpass Hold]] ===
+'''Travel:''' Zone line from [[Kithicor Forest]].
+<ul>
+<li data-eql-persist="T4">'''Rogue:''' Give the Pouch to [[Anson McBale]] (5, 325), or say "I need to see Stanos". Give both parchments to [[Stanos Herkanor]] (35, 327). Receive [[Combined Parchment]].</li>
+</ul>
+=== 42. [[Lavastorm Mountains]] ===
+'''Travel:''' Port to [[Lavastorm Mountains]] (druid).
+<ul>
+<li data-eql-persist="M8">'''Monk:''' Say "I challenge Eejag" to [[a fire sprite]] (901, 332), kill [[Eejag]] in the lava. Loot [[Charred Scale]].</li>
+</ul>
+=== 43. [[The Temple of Solusek Ro|Temple of Solusek Ro]] ===
+'''Travel:''' Zone line from [[Lavastorm Mountains]].
+<ul>
+<li data-eql-persist="Z0">'''Wizard:''' Talk to [[Solomen]] (426, 80, 32) and say "I agree". Receive a note for [[Camin]].</li>
+<li data-eql-persist="G18">'''Magician:''' [[Vira]] (411, 90): give a [[Ruby]], [[Gargoyle Eye]], [[A Shovel]] and [[Hill Giant Toes]] for [[Shovel of Ponz]]; give a [[Star Ruby]], [[Griffon Feathers]], [[A Broom]] and [[Cyclops Toes]] for [[Broom of Trilon]].</li>
+<li data-eql-persist="C3">'''Cleric:''' 9 AM to 9 PM: give [[Coral Statue of Tarew]] to [[A Seeker|a seeker]] (326, 38, 29) then kill [[A Plasmatic Priest]] away from the keepers. Loot [[Blood Soaked Plasmatic Priest Robe]].</li>
+</ul>
+=== 44. [[Lake Rathetear]] ===
+'''Travel:''' '''Gate''' to [[Lake Rathetear]].
+<ul>
+<li data-eql-persist="N5">'''Necromancer:''' Give the [[Twisted Symbol of the Apprentice|Twisted Symbol]] and Moss to [[Emkel Kabae]] (250, -1500). Receive [[Symbol of the Serpent]].</li>
+<li data-eql-persist="T5">'''Rogue:''' Give [[Combined Parchment]], 100pp and 2 '''unstacked''' [[Bottle of Milk|Bottles of Milk]] to [[Eldreth]] (2623, -551). Receive [[Scribbled Parchment]].</li>
+</ul>
+=== 45. [[Southern Karana|South Karana]] ===
+'''Travel:''' Zone line from [[Lake Rathetear]].
+<ul>
+<li data-eql-persist="B9">'''Bard:''' Give [[Note for Baenar]] to [[Baenar Swiftsong]]. Receive [[Note to Maligar]].</li>
+</ul>
+=== 46. [[Splitpaw Lair]] ===
+'''Travel:''' Zone line from [[Southern Karana|South Karana]].
+<ul>
+<li data-eql-persist="Q2">'''Rogue (backup):''' [[Robe of the Ishva]] from [[The Ishva Mal]].</li>
+</ul>
+=== 47. [[Western Karana|West Karana]] ===
+'''Travel:''' Port to [[Western Karana|West Karana]] (wizard).
+<ul>
+<li data-eql-persist="B1">'''Bard:''' Tell [[Konia Swiftfoot]] (guard tower, -526, -2439) "I would like to participate", then "I am ready". Receive [[Torch of Misty]].</li>
+<li data-eql-persist="B10">'''Bard:''' Give [[Note to Maligar]] to [[Maligar]] (1191, -10891), kill [[Maligar's Enraged Doppleganger]], loot [[Maligar's Head]].</li>
+<li data-eql-persist="H4">'''Shaman:''' Give [[Small Gem]] to [[a wandering spirit]] (path passes -500, -5300), then [[Envy]], [[Woe]] and [[Marr's Promise]]. Receive [[Shield of Falsehood]] and [[Sparkling Gem]].</li>
+<li data-eql-persist="E4">'''Enchanter:''' Give a [[Quill]] and [[Piece of Parchment]] to [[Chrislin Baker]] (1048, -1989), kill [[Thrackin Griften]] (800, -11570). Loot [[White Paper]].</li>
+<li data-eql-persist="Q4">'''Rogue (backup):''' After 11 PM, give all four robes to [[Vilnius the Small]] (167, -6696). Receive [[Cazic Quill]].</li>
+</ul>
+{{End}}
+
+== Stops 48-54: The north, Erudin and the Plane of Sky ==
+{{CheckboxList}}
+=== 48. [[Halas]] ===
+'''Travel:''' [[Qeynos Hills]], then [[Blackburrow]], then [[Everfrost Peaks]], then [[Halas]]. '''Bind here''' beside [[Dargon]] (354, 356), for the Gates at stops 66, 69 and 86.
+<ul>
+<li data-eql-persist="Z2">'''Wizard:''' Buy [[Ro's Breath]] (about 900-1,100pp) from [[Dargon]] (354, 356).</li>
+</ul>
+=== 49. [[Everfrost Peaks]] ===
+'''Travel:''' Zone line from [[Halas]].
+<ul>
+<li data-eql-persist="D7a">'''Druid / Ranger:''' Forage [[Chilled Tundra Root]] (x2 if doing both).</li>
+<li data-eql-persist="D22a">'''Druid:''' Kill a [[corrupted wooly mammoth]]. Loot [[Chunk of Tundra]].</li>
+</ul>
+=== 50. [[Permafrost]] ===
+'''Travel:''' Zone line from [[Everfrost Peaks]].
+<ul>
+<li data-eql-persist="W5">'''Warrior:''' Kill goblin wizards. Loot [[Heart of Frost]].</li>
+<li data-eql-persist="L3b">'''Beastlord:''' [[Scout Saoirse]] (-231, -26): Seal, kill the [[The Icebound Spirit|Icebound Spirit]] (ice giant fortress), return the totem. Receive [[Wrapped Ice Bear Totem]].</li>
+</ul>
+=== 51. [[Ak'Anon]] ===
+'''Travel:''' Port to [[Steamfont Mountains]] (druid), then [[Ak'Anon]].
+<ul>
+<li data-eql-persist="E3">'''Enchanter:''' Give [[Shining Metallic Robes]] to [[Rilgor Plegnog]] (2024, -579). Receive [[Mechanical Pen]].</li>
+<li data-eql-persist="D23">'''Druid:''' Give the Horn to [[Silox Azrix]] (2009, -262). Receive [[Cleansed Spirit of Faydwer]].</li>
+</ul>
+=== 52. [[Erudin]] ===
+'''Travel:''' Port to [[Toxxulia Forest]] (druid or wizard), then [[Erudin]].
+<ul>
+<li data-eql-persist="Z1">'''Wizard:''' Give Solomen's note to [[Camin]] (Vasty Deep Inn), hail him, then give him 1,000pp.</li>
+<li data-eql-persist="Z3">'''Wizard:''' Give [[Ro's Breath]] to [[Camin]] (Vasty Deep Inn). He returns it with the charge gone.</li>
+<li data-eql-persist="P7">'''Paladin:''' [[Reklon Gnallen]] (-724, -89), one visit: Breastplate + [[Pure Crystal]]; Sword + [[Bucket of Pure Water]]; then all three Gleaming pieces. Receive [[Mark of Atonement]].</li>
+<li data-eql-persist="M6">'''Monk:''' Give [[Immortals]] to [[Tomekeeper Danl]] (library, -1093, -243). Not while feigned. Receive [[Danl's Reference]].</li>
+<li data-eql-persist="E5">'''Enchanter:''' Hail [[Stofo Olan]] (Vasty Deep Inn, upstairs; you must be level 50), then give Stofo the Ink, Pen and Paper. Receive [[Copy of Notes]].</li>
+</ul>
+=== 53. [[West Commonlands]] ===
+'''Travel:''' Port to [[West Commonlands]] (druid or wizard).
+<ul>
+<li data-eql-persist="G4">'''Magician:''' Give all three pages to [[Jahsohn Ak`sot]] (1067, 3216, by the Kithicor line). Receive [[Words of Magi`kot]].</li>
+</ul>
+=== 54. [[Plane of Sky]] ===
+'''Travel:''' [[East Commonlands]], then [[Freeport]], then orb in the East Freeport bay.
+<ul>
+<li data-eql-persist="W10">'''Warrior:''' Island 5: kill [[The Spiroc Lord]]. Loot [[Spiroc Wingblade]].</li>
+<li data-eql-persist="K3">'''Shadow Knight:''' Kill common mobs. Loot [[Blade of Abrogation]].</li>
+<li data-eql-persist="M9">'''Monk:''' Island 1.5: give [[Charred Scale]] to [[a presence]] (286, 1043), kill [[Gwan]]. Loot [[Breath of Gwan]].</li>
+<li data-eql-persist="N10">'''Necromancer:''' Kill [[Keeper of Souls]] (island 4) for [[Black Silk Cape]], collect 1 [[Wind Rune Neza]], give both to [[Drakis Bloodcaster]]. Receive [[Cloak of Spiroc Feathers]].</li>
+<li data-eql-persist="G24">'''Magician:''' Island 7: kill drakes and sphinxes. Loot [[Crown of Elemental Mastery]].</li>
+<li data-eql-persist="G26">'''Magician:''' Kill [[Keeper of Souls]] (island 4). Loot [[Pegasus Feather Cloak]]. You can farm [[Quillmane]] in South Karana instead, but the spawn is very rare, so Keeper of Souls is recommended.</li>
+<li data-eql-persist="E16">'''Enchanter:''' Pick up [[Charm and Sacrifice]] (quest room table, 1300, 560).</li>
+<li data-eql-persist="R1">'''Ranger:''' Kill [[An Essence Tamer|an essence tamer]]. Loot [[Swirling Sphere of Color]].</li>
+</ul>
+{{End}}
+
+== Stops 55-64: Second Kunark loop ==
+{{CheckboxList}}
+=== 55. [[Stonebrunt Mountains]] ===
+'''Travel:''' Port to [[Stonebrunt Mountains]] (druid or wizard).
+<ul>
+<li data-eql-persist="X7b">'''Berserker:''' Kill the [[Gnashing Kobold]] (1885, 2340). Loot [[Gnashing Kobold Paw]].</li>
+<li data-eql-persist="L3e">'''Beastlord:''' [[Scout Skogsra]] (3642, -3532): Seal, kill the spirit atop the waterfall (levitate), return the totem. Receive [[Wrapped Watcher Totem]].</li>
+</ul>
+=== 56. [[Swamp of No Hope]] ===
+'''Travel:''' Port to [[Dreadlands]] (druid or wizard), then [[Tomar's Terrorfields]], then [[Swamp of No Hope]].
+<ul>
+<li data-eql-persist="N6">'''Necromancer:''' Give [[Symbol of the Serpent]] to [[Ssessthrass]] (3796, 1596), then give back the [[Scaled Symbol of the Serpent]] with the [[Manisi Herb]]. Receive [[Refined Manisi Herb]].</li>
+<li data-eql-persist="D24a">'''Druid:''' Kill [[Ulump Pujluk]] (-111, -1760). Loot [[Froglok Essence]].</li>
+<li data-eql-persist="L3f">'''Beastlord:''' [[Scout ODyer]] (-3654, 2324): Seal, kill the spirit (-2900, 2187), return the totem. Receive [[Wrapped Alligator Totem]].</li>
+</ul>
+=== 57. [[Emerald Jungle]] ===
+'''Travel:''' [[Field of Bone]], then [[Emerald Jungle]].
+<ul>
+<li data-eql-persist="H7">'''Shaman:''' [[Spirit Sentinel]] by City of Mist (1235, 285): give [[Sparkling Gem]], then the Pelt for [[Black Fur Boots]] and the booklet. Combine the 6 reports and hand the booklet in. Then give the 3 books to the '''pond''' Sentinel (about 3685, -640), not this one.</li>
+<li data-eql-persist="D24c">'''Druid:''' Kill the [[corrupted gorilla]] (northern plateau). Loot [[Green Tree Bark]].</li>
+<li data-eql-persist="X7a">'''Berserker:''' Kill the [[Disease-Ridden Gorilla]] (placeholder: [[a tottering ape]], about 2590, 3386). Loot [[Decaying Liver]].</li>
+<li data-eql-persist="L3a">'''Beastlord:''' [[Scout Vyrak]] (248, 4204): Seal, kill the spirit (-568, 4053), return the totem. Receive [[Wrapped Gorilla Totem]].</li>
+</ul>
+=== 58. [[Field of Bone]] ===
+'''Travel:''' Zone line from [[Emerald Jungle]].
+<ul>
+<li data-eql-persist="L4">'''Beastlord:''' Combine the six wrapped totems in the [[Carved Wooden Chest]] to make the [[Sealed Box of Totems]]. Give it to [[Elder Animist Dumu]] and receive the [[Seal of Elder Dumu]].</li>
+</ul>
+=== 59. [[Timorous Deep]] ===
+'''Travel:''' Translocator to [[Timorous Deep]].
+<ul>
+<li data-eql-persist="D10">'''Druid / Ranger:''' Give [[Receipt]] to [[Alrik Farsight]]. Receive [[Ancient Pattern]].</li>
+<li data-eql-persist="R8">'''Ranger (second set):''' Take a second [[Crushed Pot]] from [[Alrik Farsight]].</li>
+<li data-eql-persist="L5">'''Beastlord:''' Give the [[Seal of Elder Dumu]] to [[Scout Shmoj]] (-8974, 2978) and receive the [[Black Silk Sack]]. Kill the six [[Draz Nurakk`s Image|Draz Nurakk's Images]], loot six [[Shards of Broken Glass]], combine them in the sack to make the [[Sack of Broken Glass]] and give it to [[Scout Shmoj]].</li>
+<li data-eql-persist="C5">'''Cleric:''' Give the Robe to [[Omat Vastsea]] for the [[Orb of Frozen Water]], then at once give the Signet Ring to [[Natasha Whitewater]]. Receive the second Sea Shell.</li>
+</ul>
+=== 60. [[Field of Bone]] ===
+'''Travel:''' Translocator to [[Field of Bone]].
+<ul>
+<li data-eql-persist="L6">'''Beastlord:''' Give the [[Sack of Broken Glass]] to [[Elder Animist Dumu]]. Receive the [[Note for Zimor]].</li>
+</ul>
+=== 61. [[Cabilis]] ===
+'''Travel:''' Zone line from [[Field of Bone]].
+<ul>
+<li data-eql-persist="E7">'''Enchanter:''' Kill [[Vessel Drozlin]] (591, -826; spawns every 2-7 days). Loot [[Xolion Rod]].</li>
+<li data-eql-persist="L7">'''Beastlord:''' Give the note to [[Librarian Zimor]] (958, 296). Receive a receipt.</li>
+</ul>
+=== 62. [[Lake of Ill Omen]] ===
+'''Travel:''' Zone line from [[Cabilis]].
+<ul>
+<li data-eql-persist="X3">'''Berserker:''' Give [[Image Essence]] and [[Medal of Mirages]] to [[Keras McArik|Keras]]. Say "I will strategize in battle". Receive [[Note for Treanik]].</li>
+</ul>
+=== 63. [[Frontier Mountains]] ===
+'''Travel:''' Zone line from [[Lake of Ill Omen]].
+<ul>
+<li data-eql-persist="D13">'''Druid / Ranger:''' Give [[Wood Painting]] to [[a human skeleton]] (-814, -899, south wall of the giant fort). Receive [[Silver Chained Locket]].</li>
+</ul>
+=== 64. [[Burning Woods]] ===
+'''Travel:''' Zone line from [[Frontier Mountains]].
+<ul>
+<li data-eql-persist="E6">'''Enchanter:''' Give [[Copy of Notes]] to Jeb Lumsed ([[a sarnak imitator]], -1216, -3947). Receive [[Jeb's Seal]]. '''Never hand the Seal back to Jeb.'''</li>
+<li data-eql-persist="D4">'''Druid / Ranger:''' Give [[Dark Metal Coin]] to [[Telin Darkforest]]. Receive [[Worn Dark Metal Coin]].</li>
+<li data-eql-persist="C6">'''Cleric:''' 6 PM to 6 AM: give the Shell to [[Naxot Deepwater]] (3400, -2150) for [[Message to Natasha]]. Kill [[Ixiblat Fer]] (-1800, 1940). Loot [[Sceptre of Ixiblat Fer]].</li>
+</ul>
+{{End}}
+
+== Stops 65-73: Halas errands and Old Sebilis ==
+{{CheckboxList}}
+=== 65. [[Surefall Glade]] ===
+'''Travel:''' Port to [[Surefall Glade]] (druid).
+<ul>
+<li data-eql-persist="D14">'''Druid / Ranger:''' Give the Locket to [[Niera Farbreeze]] (111, -188). Receive [[Platinum speckled powder|Platinum Speckled Powder]].</li>
+<li data-eql-persist="R12">'''Ranger (second set):''' Give the second Rose to [[Merdan Fleetfoot]]. Receive a second [[Wood Painting]].</li>
+</ul>
+=== 66. [[Halas]] ===
+'''Travel:''' '''Gate''' to [[Halas]].
+<ul>
+<li data-eql-persist="Z4">'''Wizard:''' Give the used potion to [[Dargon]], hail [[Arantir Karondor]]. Receive [[Arantir's Ring]].</li>
+<li data-eql-persist="D17">'''Druid / Ranger:''' At a pottery wheel (The Golden Torc in Halas), combine Pattern, Powder and Clay into a [[Runecrested Bowl]].</li>
+</ul>
+=== 67. [[Felwithe]] ===
+'''Travel:''' Port to [[Greater Faydark]] (wizard), then [[Felwithe]].
+<ul>
+<li data-eql-persist="Z5">'''Wizard:''' Give [[Arantir's Ring]] to [[Challice]] (Paladin guild basement, -14, -262). Receive a different ring.</li>
+<li data-eql-persist="R9">'''Ranger (second set):''' Repeat the Farios, Nora, Farios errand. Receive a second [[Receipt]].</li>
+</ul>
+=== 68. [[Eastern Plains of Karana|East Karana]] ===
+'''Travel:''' Port to [[Eastern Plains of Karana|East Karana]] (druid).
+<ul>
+<li data-eql-persist="W6">'''Warrior:''' [[Tenal Redblade]] (by the Highpass ramp), all in one visit: [[Redblade's Legacy]]; then [[Totem of the Freezing War]] + [[Heart of Frost]]; then [[Totem of Fiery War]] + Red + [[Green Dragon Scales]]; then [[Mark of the Sword]] + [[Hand of the Maestro]]. Receive [[Tenal`s note to Kargek]].</li>
+<li data-eql-persist="G22">'''Magician:''' Kill [[Tarbul Earthstrider]] (728, -2347). Loot [[Rain of Karana]].</li>
+<li data-eql-persist="D5">'''Druid / Ranger:''' Give the Coin to [[Althele]] (-3658, -1593), then the Amulet to [[Sionae]], [[Nuien]] and [[Teloa]] in that order. Kill the [[Dark Elf Corruptor]] before he reaches the druids, loot [[Fleshbound Tome]], give it to [[Althele]]. Receive [[Earth Stained Note]].</li>
+</ul>
+=== 69. [[Halas]] ===
+'''Travel:''' '''Gate''' to [[Halas]].
+<ul>
+<li data-eql-persist="Z6">'''Wizard:''' Give the ring from Challice to [[Dargon]], then ask "Who is the gnome?". Receive [[Note from Arantir]].</li>
+</ul>
+=== 70. [[Misty Thicket]] ===
+'''Travel:''' Port to [[Misty Thicket]] (druid).
+<ul>
+<li data-eql-persist="B2">'''Bard:''' Give [[Torch of Misty]] to [[Fajio Knejo]] (-130, -54). Receive [[Torch of Ro]].</li>
+<li data-eql-persist="D7d">'''Druid / Ranger:''' Forage [[Sweetened Mudroot]] (x2 if doing both).</li>
+<li data-eql-persist="D18">'''Druid / Ranger:''' Give [[Earth Stained Note]] to [[Ella Foodcrafter]] (roams) for the [[Shiny tin bowl|Shiny Tin Bowl]]. Combine the 4 foraged items in it, then give her the [[Hardened Mixture]] and [[Runecrested Bowl]]. Receive [[Softly glowing stone|Softly Glowing Stone]]. '''Keep the Tin Bowl.''' If doing both, make the second [[Hardened Mixture]] now.</li>
+</ul>
+=== 71. [[Tomar's Terrorfields]] ===
+'''Travel:''' Port to [[Dreadlands]] (druid or wizard), then [[Tomar's Terrorfields]].
+<ul>
+<li data-eql-persist="E18">'''Enchanter:''' Show [[Nadia Starfeast]] the Seal; say [[Dull Diamond]], [[Dull Sapphire]], [[Dull Ruby]], [[Dull Emerald]]. Receive all four gems.</li>
+<li data-eql-persist="D20">'''Druid / Ranger:''' Give the Softly Glowing and [[Pulsing Green Stone]] to [[Foloal Stormforest]] (277, 5768). Receive [[Warmly Glowing Stone]].</li>
+</ul>
+=== 72. [[Trakanon's Teeth]] ===
+'''Travel:''' [[Swamp of No Hope]], then [[Trakanon's Teeth]].
+<ul>
+<li data-eql-persist="L9a">'''Beastlord:''' Kill the [[Spectral Champion]] and [[Spectral Commander]]. Loot [[Gem of the Void]] x2.</li>
+<li data-eql-persist="K0">'''Bard / Beastlord:''' '''Old Sebilis key:''' loot the [[Medallion of the Kunzar|Kunzar]] and [[Medallion of the Nathsar|Nathsar]] medallions from froglok foragers and hunters, give both to [[Emperor Ganak]]. Receive [[Trakanon Idol]]. (Needed for Bard and Beastlord.)</li>
+</ul>
+=== 73. [[Old Sebilis]] ===
+'''Travel:''' Zone line from [[Trakanon's Teeth]].
+
+'''Raid:''' Trakanon is in the raid instance.
+<ul>
+<li data-eql-persist="B25">'''Bard:''' Kill [[Trakanon]] (raid instance). Loot [[Undead Dragongut Strings]].</li>
+<li data-eql-persist="L9b">'''Beastlord:''' Kill myconids. Loot [[Chunk of Dense Fungal Padding]].</li>
+</ul>
+{{End}}
+
+== Stops 74-81: Third Kunark loop and the Plane of Fear ==
+{{CheckboxList}}
+=== 74. [[Butcherblock Mountains]] ===
+'''Travel:''' Port to [[Butcherblock Mountains]] (druid).
+<ul>
+<li data-eql-persist="B21">'''Bard:''' Give [[Alluring Horn]] to [[Vedico Windwhisper]] (1010, 3010). Receive [[Note to Forpar Fizfla]].</li>
+<li data-eql-persist="Z7">'''Wizard:''' Give [[Note from Arantir]] to [[Kandin Firepot]] (-1496, 2840), then ask "what oil?". Receive [[Golem Sprocket]].</li>
+<li data-eql-persist="L8">'''Beastlord:''' Give the receipt to [[Weapons Master Paqas]] (-1153, -1946) for the box. Combine 2 [[Gem of the Void]], the Padding and the Shard in it and hand it back. Receive two [[Jagged Claw of Rending|Jagged Claws of Rending]].</li>
+</ul>
+=== 75. [[Timorous Deep]] ===
+'''Travel:''' Translocator to [[Timorous Deep]].
+<ul>
+<li data-eql-persist="R10">'''Ranger (second set):''' Give the second [[Receipt]] to [[Alrik Farsight]]. Receive a second [[Ancient Pattern]].</li>
+<li data-eql-persist="C8">'''Cleric:''' Give Sceptre and Scroll to [[Omat Vastsea]] for the [[Orb of Clear Water]], then give [[Message to Natasha]] to Natasha. Receive [[Shimmering Pearl]].</li>
+</ul>
+=== 76. [[Field of Bone]] ===
+'''Travel:''' Translocator to [[Field of Bone]].
+<ul>
+<li data-eql-persist="L11">'''Beastlord:''' Give both Claws to [[Elder Animist Dumu]]. Receive them back with the [[Khati Sha Seal of War]] and the final box.</li>
+</ul>
+=== 77. [[Kaesora]] ===
+'''Travel:''' Zone line from [[Field of Bone]].
+<ul>
+<li data-eql-persist="G7">'''Magician:''' Kill a ravener ([[Famished ravener|famished]], [[Hungered Ravener|hungered]], gorged or enraged). Loot [[Power of Water]].</li>
+<li data-eql-persist="E19">'''Enchanter:''' Charm the [[spectral librarian]] (116, -415) and give it the [[Dull Diamond]]. Receive [[Enchanted Diamond]]. Leave the enraged version alone.</li>
+<li data-eql-persist="L12">'''Beastlord:''' Give the Seal of War to [[Scout Zydox]] (east end, 7, -600). [[Draz Nurakk]] appears at the entrance to Zydox's tunnel; Zydox gives the Seal of War back, so keep it. Normal melee cannot hurt [[Draz Nurakk]]: use the two Claws or spells. Loot his Head.</li>
+</ul>
+=== 78. [[Plane of Fear]] ===
+'''Travel:''' Port to [[The Feerrott|Feerrott]] (druid), then one-way portal in the specter caves.
+
+'''Raid:''' Dread, Fright, Terror and Cazic-Thule are in the raid instance (Voidling in The Feerrott).
+<ul>
+<li data-eql-persist="B18">'''Bard:''' Kill an [[Amygdalan Warrior|Amygdalan warrior]] or [[Amygdalan knight]]. Loot [[Amygdalan Tendril]].</li>
+<li data-eql-persist="W18">'''Warrior:''' Kill [[Fright]], [[Dread]] or [[Terror]]. Loot [[Ball of Everliving Golem]].</li>
+<li data-eql-persist="Z10">'''Wizard:''' Give [[Golem Sprocket]] to [[a broken golem]] (-717, -111), kill the enraged golem, loot [[Green Oil]].</li>
+<li data-eql-persist="P8">'''Paladin:''' '''Final turn-in:''' give [[Mark of Atonement]] and [[Fiery Avenger]] to [[Irak Altil]] (wanders). Receive [[Fiery Defender]].</li>
+<li data-eql-persist="K2">'''Shadow Knight:''' Kill [[Cazic-Thule (God)|Cazic-Thule]] (raid). Loot [[Soul Leech, Dark Sword of Blood]].</li>
+<li data-eql-persist="H12">'''Shaman:''' Kill [[Fright]], [[Dread]] or [[Terror]] until an [[Iksar Broodling]] spawns. Loot [[Child's Tear]].</li>
+<li data-eql-persist="N12">'''Necromancer:''' Kill [[Fright]], [[Dread]] or [[Terror]]. Loot [[Slime Blood of Cazic-Thule]].</li>
+<li data-eql-persist="E24">'''Enchanter:''' Kill the [[Wraith of a Shissir]] (804, 413). Loot [[Head of the Serpent]]. Check the public zone: a player reports it did not spawn in a private instance.</li>
+<li data-eql-persist="X6">'''Berserker:''' Kill scarelings until an [[Enraged Imp]] spawns, kill it and then the [[Ireblind Imp]]. Loot [[Burning Essence of Rage]].</li>
+</ul>
+=== 79. [[Butcherblock Mountains]] ===
+'''Travel:''' Port to [[Butcherblock Mountains]] (druid).
+<ul>
+<li data-eql-persist="Z11">'''Wizard:''' Give [[Green Oil]] to [[Kandin Firepot]]. Receive [[Staff of Gabstik]] and [[Note to Arantir]].</li>
+<li data-eql-persist="G9">'''Magician:''' Give all four Powers to [[Walnan]] (roams Kaladim to the docks). Receive [[Power of the Elements]].</li>
+</ul>
+=== 80. [[Dagnor's Cauldron]] ===
+'''Travel:''' Zone line from [[Butcherblock Mountains]].
+<ul>
+<li data-eql-persist="G23">'''Magician:''' Give the Water staff, [[Tears of Erollisi]] and [[Rain of Karana]] to [[Jinalis Andir]] (-444, -1999). Receive [[Element of Water]].</li>
+<li data-eql-persist="X4">'''Berserker:''' Give the note to [[Treanik Ireblade]] (-1585, 210), ask "What sense of strategy?", kill [[Praklion of the Cauldron]] (-525, -1400), return the [[Treanik's Tarnished Axe|Tarnished Axe]]. Receive [[Bone Trinket]].</li>
+</ul>
+=== 81. [[Southern Desert of Ro|South Ro]] ===
+'''Travel:''' Port to [[Southern Desert of Ro|South Ro]] (druid or wizard).
+<ul>
+<li data-eql-persist="B3">'''Bard:''' Give [[Torch of Ro]] to [[Andad Filla]] (-3045, 1211, by the Innothule line). Receive [[Torch of Rathe]].</li>
+</ul>
+{{End}}
+
+== Stops 82-94: The Karanas, Odus and Lavastorm ==
+{{CheckboxList}}
+=== 82. [[Northern Plains of Karana|North Karana]] ===
+'''Travel:''' Port to [[Northern Plains of Karana|North Karana]] (druid or wizard).
+<ul>
+<li data-eql-persist="D22d">'''Druid:''' Give [[Chunk of Tundra]], [[Clean Lakewater]] and [[Ancient Rock]] to the [[Withered treant]] (1209, -1070). Receive [[Warm Pulsing Treant Heart]].</li>
+</ul>
+=== 83. [[Southern Karana|South Karana]] ===
+'''Travel:''' Zone line from [[Northern Plains of Karana|North Karana]].
+<ul>
+<li data-eql-persist="B11">'''Bard:''' Give [[Maligar's Head]] to [[Baenar Swiftsong]]. Receive [[Mahlin's Mystical Bongos]].</li>
+<li data-eql-persist="D22">'''Druid:''' Give the Treant Heart to [[Yeka Ias]] (2335, -2350). Receive [[Cleansed Spirit of Antonica]].</li>
+</ul>
+=== 84. [[Lake Rathetear]] ===
+'''Travel:''' Zone line from [[Southern Karana|South Karana]].
+<ul>
+<li data-eql-persist="B4">'''Bard:''' Give [[Torch of Rathe]] to [[Misty Tekcihta]] (2430, 2580, by the Arena). Receive [[Proof of Speed]].</li>
+<li data-eql-persist="N8">'''Necromancer:''' Give the Refined Herb to [[Emkel Kabae]] for the [[Symbol of Testing]]. Give that to [[Kazen Fecae]], then kill [[A Bone Golem|a bone golem]], [[a failed apprentice]] and [[a tortured soul]] in turn. Loot [[Symbol of Insanity]].</li>
+<li data-eql-persist="G11">'''Magician:''' Give [[Words of Magi`kot]], [[Power of the Elements]] and [[Words of Mastery]] to [[Rykas]] (958, -652). Receive [[Power of the Orb]].</li>
+</ul>
+=== 85. [[Western Karana|West Karana]] ===
+'''Travel:''' Port to [[Western Karana|West Karana]] (wizard).
+<ul>
+<li data-eql-persist="B5">'''Bard:''' Give [[Proof of Speed]] to [[Konia Swiftfoot]]. Receive [[Maestro's Symphony Page 24 Top]].</li>
+<li data-eql-persist="B12">'''Bard:''' Give the Bongos to [[Konia Swiftfoot]]. Receive [[Maestro's Symphony Page 24 Bottom]].</li>
+</ul>
+=== 86. [[Halas]] ===
+'''Travel:''' '''Gate''' to [[Halas]].
+<ul>
+<li data-eql-persist="Z12">'''Wizard:''' Give [[Note to Arantir]] to [[Dargon]], hail [[Arantir Karondor]], then give him [[Blue Crystal Staff]], [[Gnarled Staff]] and [[Staff of Gabstik]]. Receive [[Magically Sealed Bag]].</li>
+</ul>
+=== 87. [[Kerra Island|Kerra Isle]] ===
+'''Travel:''' Port to [[Toxxulia Forest]] (druid or wizard), then [[Kerra Island|Kerra Isle]].
+<ul>
+<li data-eql-persist="K11">'''Shadow Knight:''' Give [[Blood of Kyrenna]] to [[Marl Kastane]] (565, 63) while indifferent. Receive [[Dark Shroud]]. If you need True Spirit faction, ask him "What prophecy?" several times; each [[Seal of Kastane]] gives +5 when handed to [[Gerot Kastane]] in Paineel.</li>
+</ul>
+=== 88. [[The Hole]] ===
+'''Travel:''' [[Toxxulia Forest]], then [[Paineel]] ('''Bind here''' near [[Duriek Bloodpool]] (905, -100), for the Gate at stop 90), then [[The Hole]].
+<ul>
+<li data-eql-persist="K12">'''Shadow Knight:''' Give [[Dark Shroud]] to the [[Ghost of Glohnor]] while indifferent (IVU), kill the [[Mummy of Glohnor]]. Loot [[Head of Glohnor]] and [[Glohnor wrappings|Glohnor Wrappings]].</li>
+<li data-eql-persist="E28">'''Enchanter:''' Show [[Polzin Mrid]] (216, -63) the Seal (it is returned) and say "I need a sack". Combine [[Head of the Serpent]], both Essences and Sands in it and give it to Polzin. Receive '''4th Piece of Staff'''. Ask for another sack.</li>
+<li data-eql-persist="R2">'''Ranger:''' Give the [[Shiny tin bowl|Shiny Tin Bowl]] to [[Jaeil the Wretched]] (238, 873) from behind with Sneak, kill [[Jaeil the Insane]]. Loot [[Soulbound Hammer]].</li>
+</ul>
+=== 89. [[Steamfont Mountains]] ===
+'''Travel:''' Port to [[Steamfont Mountains]] (druid).
+<ul>
+<li data-eql-persist="B22">'''Bard:''' [[Forpar Fizfla]] (133, -606), all in one visit: give the Note and get [[Forpar's Note to Himself]]; give that note, Backbone, Tendril and Skull for the [[Mystical Lute Head|Lute Head]]; give 1 [[Metal Bits]], Red and [[White Dragon Scales]] for the [[Mystical Lute Body|Lute Body]]; give Head, Body and Strings for the [[Mystical Lute]].</li>
+<li data-eql-persist="T6">'''Rogue:''' Give [[Scribbled Parchment]] to [[Yendar Starpyre]] (-1469, 1719). When he respawns give him [[Tattered Parchment]] and [[Book of Souls]], kill [[Renux Herkanor]]. Loot [[Translated Parchment]] and [[Jagged Diamond Dagger]].</li>
+</ul>
+=== 90. [[Paineel]] ===
+'''Travel:''' '''Gate''' to [[Paineel]].
+<ul>
+<li data-eql-persist="K8">'''Shadow Knight:''' Give [[Ghoulbane]], [[Soul Leech]], [[Blade of Abrogation]] and [[Decrepit Sheath]] to [[Duriek Bloodpool]] (905, -100). '''Must con indifferent.''' If he does not, first hand Seals of Kastane from Kerra Isle to [[Gerot Kastane]] (798, 670). Receive [[Corrupted Ghoulbane]].</li>
+<li data-eql-persist="K13">'''Shadow Knight:''' Give [[Head of Glohnor]] to [[Gerot Kastane]] (798, 670) while indifferent. Receive [[Head of the Valiant]].</li>
+</ul>
+=== 91. [[Erudin]] ===
+'''Travel:''' [[Toxxulia Forest]], then [[Erudin]].
+<ul>
+<li data-eql-persist="R3">'''Ranger:''' Palace basement: give [[Soulbound Hammer]] to [[Mairee Silentone]] (761, 556), then give her the [[Dwarven Smiths Hammer]] and Sphere. Receive [[Hammer of the Ancients]].</li>
+</ul>
+=== 92. [[Kerra Island|Kerra Isle]] ===
+'''Travel:''' [[Toxxulia Forest]], then [[Kerra Island|Kerra Isle]].
+<ul>
+<li data-eql-persist="K14">'''Shadow Knight:''' Give [[Glohnor wrappings|Glohnor Wrappings]] to [[Marl Kastane]] while indifferent. Receive [[Will of Innoruuk]].</li>
+</ul>
+=== 93. [[Nagafen's Lair]] ===
+'''Travel:''' Port to [[Lavastorm Mountains]] (druid) ('''Bind here''' near the Temple of Solusek Ro entrance, for the Gate at stop 94), then [[Nagafen's Lair]].
+<ul>
+<li data-eql-persist="C9">'''Cleric:''' Give [[Shimmering Pearl]] to [[Zordak Ragefire]] (-1434, -825). Receive [[Swirling Pearl]] and [[Zordak Ragefire|Zordak]]'s Box of Bindings.</li>
+</ul>
+=== 94. [[The Temple of Solusek Ro|Temple of Solusek Ro]] ===
+'''Travel:''' '''Gate''' to [[Lavastorm Mountains]], then [[The Temple of Solusek Ro|Temple of Solusek Ro]].
+<ul>
+<li data-eql-persist="Z13">'''Wizard:''' '''Final turn-in:''' give the sealed bag to [[Solomen]] (426, 80, 32). Receive [[Staff of the Four]].</li>
+</ul>
+{{End}}
+
+== Stops 95-104: Dreadlands to Highpass ==
+{{CheckboxList}}
+=== 95. [[Dreadlands]] ===
+'''Travel:''' Port to [[Dreadlands]] (druid or wizard).
+<ul>
+<li data-eql-persist="B26">'''Bard:''' '''Final turn-in:''' give Page 24 Top, Page 24 Bottom, Page 25 and [[Mystical Lute]] to [[Baldric Slezaf]] (779, 9657). Receive [[Singing Short Sword]].</li>
+<li data-eql-persist="W16">'''Warrior:''' Kill [[A mountain giant patriarch]]. Loot [[Giant Sized Monocle]].</li>
+<li data-eql-persist="M4">'''Monk:''' Give both pipes and [[Robe of the Lost Circle]] to [[Brother Balatin]] (973, 9055). He must not be aggressive; Sneak from behind or charm. Receive [[Robe of the Whistling Fists]].</li>
+</ul>
+=== 96. [[Mines of Nurga]] ===
+'''Travel:''' [[Frontier Mountains]] ('''Bind here''' near [[Mentrax Mountainbone]] (389, 459), for the Gates at stops 97 and 105), then [[Mines of Nurga]].
+<ul>
+<li data-eql-persist="M10">'''Monk:''' Give [[Breath of Gwan]] to [[A Sleeping Ogre|a sleeping ogre]] while indifferent (Sneak), kill [[Trunt]]. Loot [[Trunt's Head]].</li>
+</ul>
+=== 97. [[Frontier Mountains]] ===
+'''Travel:''' '''Gate''' to [[Frontier Mountains]].
+<ul>
+<li data-eql-persist="W17">'''Warrior:''' Give [[Giant Sized Monocle]] to [[Mentrax Mountainbone]] (389, 459). Receive [[Rejesiam Ore]].</li>
+<li data-eql-persist="R13">'''Ranger (second set):''' Give the second [[Wood Painting]] to [[a human skeleton]]. Receive a second [[Silver Chained Locket]].</li>
+</ul>
+=== 98. [[The Overthere]] ===
+'''Travel:''' Zone line from [[Frontier Mountains]].
+<ul>
+<li data-eql-persist="M11">'''Monk:''' Give [[Trunt's Head]] to [[Astral Projection (Overthere)|Astral Projection]] (bottom of the scorpion chasm). Receive [[Eye of Kaiaren]].</li>
+<li data-eql-persist="G19">'''Magician:''' Give the Earth staff, [[Dirt of Underfoot]], Shovel and Broom to [[Tiblner Milnik]] (885, -135, -206, in the chasm). Receive [[Element of Earth]].</li>
+<li data-eql-persist="E12">'''Enchanter:''' Combine Chalice, [[Xolion Rod]], [[Innoruuk's Word]] and [[Snow Blossoms]] in a sack, give to [[Modani Qu`Loni]] (536, -902). Receive '''1st Piece of Staff'''. Show him the Seal and ask for another sack.</li>
+<li data-eql-persist="E14">'''Enchanter:''' Pick up [[The One Key]] (-190, -380, on a pillar; levitate).</li>
+<li data-eql-persist="E22">'''Enchanter:''' Charm [[Impaler Tzilug]] (-27, 1359) and give him the [[Dull Emerald]]. Receive [[Enchanted Emerald]].</li>
+<li data-eql-persist="D24">'''Druid:''' Give Essence, Pod, Bark and Lakewater to [[Nekexin Virulence]] (3670, -795). Receive [[Cleansed Spirit of Kunark]].</li>
+</ul>
+=== 99. [[Skyfire Mountains]] ===
+'''Travel:''' Zone line from [[The Overthere]].
+<ul>
+<li data-eql-persist="G15">'''Magician:''' Give [[Power of the Orb]], [[Torch of the Elements]], [[Burning Embers]] and [[Blazing Wand]] to [[Jennus Lyklobar]] (roams near the lava lake). Receive [[Element of Fire]].</li>
+<li data-eql-persist="E20">'''Enchanter:''' Charm [[Felia Goldenwing]] (-3604, 957 or -2380, 145) and give her the [[Dull Sapphire]]. Receive [[Enchanted Sapphire]].</li>
+<li data-eql-persist="C10">'''Cleric:''' Loot 4 [[Pearlescent Fragment|Pearlescent Fragments]], combine in the Box, give the [[Assembled Pearlescent Shard|Shard]] to [[Warder Cecilia]] (3033, -3230). Kill [[Zordak Ragefire|Zordak]], then [[Zordakalicus Ragefire|Zordakalicus]]. Combine [[Swirling Pearl]] and [[Pearlescent Seal]] in the [[Impure Heart of Zordak Ragefire|Impure Heart]]. Receive [[Heart of Zordak Ragefire]].</li>
+</ul>
+=== 100. [[Surefall Glade]] ===
+'''Travel:''' Port to [[Surefall Glade]] (druid).
+<ul>
+<li data-eql-persist="R14">'''Ranger (second set):''' Give the second [[Silver Chained Locket]] to [[Niera Farbreeze]]. Receive a second [[Platinum speckled powder|Platinum Speckled Powder]].</li>
+</ul>
+=== 101. [[Highpass Hold]] ===
+'''Travel:''' Port to [[Eastern Plains of Karana|East Karana]] (druid), then [[Highpass Hold]].
+<ul>
+<li data-eql-persist="R17">'''Ranger (second set):''' At a pottery wheel (Highpass Hold has one), combine the second Pattern, Powder and Clay into a second [[Runecrested Bowl]].</li>
+<li data-eql-persist="T8">'''Rogue:''' Give [[Translated Parchment]] to [[Stanos Herkanor]]. Receive [[Sealed Box]].</li>
+</ul>
+=== 102. [[Kithicor Forest]] ===
+'''Travel:''' Zone line from [[Highpass Hold]].
+<ul>
+<li data-eql-persist="T9">'''Rogue:''' At night, Sneak (not hidden or invisible) and give [[Sealed Box]] to an indifferent dark elf in the cabin. Kill [[General V`ghera]]. Loot [[General's Pouch]], and [[Cazic Quill]] if it drops.</li>
+</ul>
+=== 103. [[Highpass Hold]] ===
+'''Travel:''' Zone line from [[Kithicor Forest]].
+<ul>
+<li data-eql-persist="T10">'''Rogue:''' '''Final turn-in:''' give [[General's Pouch]], [[Jagged Diamond Dagger]] and [[Cazic Quill]] to [[Stanos Herkanor]]. Receive [[Ragebringer]].</li>
+</ul>
+=== 104. [[Misty Thicket]] ===
+'''Travel:''' Port to [[Misty Thicket]] (druid).
+<ul>
+<li data-eql-persist="D21">'''Druid:''' Give [[Warmly Glowing Stone]] to [[Ella Foodcrafter]]. Receive [[Elaborate Scimitar]].</li>
+<li data-eql-persist="R18">'''Ranger (second set):''' Give the second [[Hardened Mixture]] and [[Runecrested Bowl]] to [[Ella Foodcrafter]]. Receive a second [[Softly glowing stone|Softly Glowing Stone]].</li>
+</ul>
+{{End}}
+
+== Stops 105-116: Fourth Kunark loop ==
+{{CheckboxList}}
+=== 105. [[Lake of Ill Omen]] ===
+'''Travel:''' '''Gate''' to [[Frontier Mountains]], then [[Lake of Ill Omen]]. '''Bind here''' beside Keras McArik (-110, -3400), for the Gate at stop 114.
+<ul>
+<li data-eql-persist="M12">'''Monk:''' Give [[Eye of Kaiaren]] to [[Astral Projection (LOIO)|Astral Projection]] (-806, -542). Kill [[Vorash]] and [[Deep]], then [[Xenevorash]]. Loot [[Demon Fangs]].</li>
+<li data-eql-persist="X8">'''Berserker:''' [[Keras McArik|Keras]], one visit: [[Bone Trinket]] + [[Medal of Strategy]]; then [[Burning Essence of Rage]] + [[Medal of Fervid Rage]]; ask "What must I do?" for the [[McArik Reagent Bag|bag]]; combine [[Decaying Liver|Liver]], [[Gnashing Kobold Paw|Paw]], [[Scent Gland]] and a [[Gate Potion]]; hand it in with the [[Medal of Hunting]]. Receive [[Medal of Mastery]]. Then ask "What next challenge?" and "What next test?"</li>
+</ul>
+=== 106. [[Warsliks Woods]] ===
+'''Travel:''' Zone line from [[Lake of Ill Omen]].
+<ul>
+<li data-eql-persist="X9">'''Berserker:''' 11 PM to 7 AM: give [[Lurking Hopeful]] (175, 630) 1,000pp. Tell the [[Raving Goblinmaster]] "I am a berserker and I am ready", clear four waves (1 minute each), kill him. Loot [[Maniac's Garbled Tome]].</li>
+</ul>
+=== 107. [[Dalnir|Crypt of Dalnir]] ===
+'''Travel:''' Zone line from [[Warsliks Woods]].
+<ul>
+<li data-eql-persist="E15">'''Enchanter:''' Pick up [[Lost Scroll]] (third floor, -20, 50, between bed and wall).</li>
+</ul>
+=== 108. [[Timorous Deep]] ===
+'''Travel:''' Port to [[Butcherblock Mountains]] (druid), then translocator to [[Timorous Deep]].
+<ul>
+<li data-eql-persist="M7">'''Monk:''' Give [[Danl's Reference]] and [[Robe of the Whistling Fists]] to [[Lheao]] (hidden cove, -11630, -2210). Receive [[Celestial Fists (book)]].</li>
+<li data-eql-persist="N9">'''Necromancer:''' Give [[Symbol of Insanity]] to [[Drendico Metalbones]] (6476, 3838) for his journal, then give the journal, Cloak, Eye and [[Slime Blood of Cazic-Thule|Slime Blood]]. Receive [[Prepared Reagents Box]].</li>
+<li data-eql-persist="C11">'''Cleric:''' '''Final turn-in:''' Heart to [[Omat Vastsea]] for the [[Orb of Vapor]]; all three Orbs to [[Jhassad Oceanson]] (-11903, -1768); the [[Orb of the Triumvirate]] to the [[Avatar of Water]] once he stands by Jhassad. Receive [[Water Sprinkler of Nem Ankh]].</li>
+</ul>
+=== 109. [[Field of Bone]] ===
+'''Travel:''' Translocator to [[Field of Bone]].
+<ul>
+<li data-eql-persist="L13">'''Beastlord:''' '''Final turn-in:''' combine the Head, Seal of War and both Claws in the final box, give to [[Elder Animist Dumu]]. Receive [[Claw of the Savage Spirit (Claw 1)|both Claws of the Savage Spirit]].</li>
+</ul>
+=== 110. [[City of Mist]] ===
+'''Travel:''' [[Emerald Jungle]], then [[City of Mist]].
+
+'''Raid:''' Lhranc is a raid fight.
+<ul>
+<li data-eql-persist="K15">'''Shadow Knight:''' '''Final turn-in:''' combine [[Heart of Kyrenna]] in the [[Soulcase]]. Give the [[Corrupted Ghoulbane]], [[Heart of the Innocent]], [[Head of the Valiant]] and [[Will of Innoruuk]] to [[Lhranc]] (0, 85) while indifferent (IVU). Kill him, then give [[Lhranc's Token]] to the [[Marl Kastane]] who spawns outside. Receive [[Innoruuk's Curse]].</li>
+<li data-eql-persist="H10">'''Shaman:''' Give [[Engraved Ring]] to [[Neh`Ashiir]] (144, 197, 293) and kill her. Loot [[Neh`Ashiir's Diary]].</li>
+<li data-eql-persist="H13">'''Shaman:''' Give [[Child's Tear]] to [[Lord Rak`Ashiir]] and kill him (needs Ally). Loot [[Iksar Scale]].</li>
+<li data-eql-persist="E21">'''Enchanter:''' Charm the [[Wraith of Jaxion]] (160, 226) and give it the [[Dull Ruby]]. Receive [[Enchanted Ruby]].</li>
+</ul>
+=== 111. [[Emerald Jungle]] ===
+'''Travel:''' Zone line from [[City of Mist]].
+<ul>
+<li data-eql-persist="H14">'''Shaman:''' '''Final turn-in, pond Sentinel:''' give the Diary first (large faction gain), check you are '''max ally''' with True Spirit, then give [[Iksar Scale]]. Receive [[Spear of Fate]].</li>
+</ul>
+=== 112. [[Trakanon's Teeth]] ===
+'''Travel:''' Zone line from [[Emerald Jungle]].
+<ul>
+<li data-eql-persist="M13">'''Monk:''' '''Final turn-in, [[Demon Fangs]] in hand:''' give the book to '''mad''' [[Kaiaren]] (-1609, -2679) and drop aggro. Go to '''sane''' Kaiaren (305, 2470), give only the book, then give the new book and Fangs. '''Giving the final items to mad Kaiaren loses them.''' Receive [[Celestial Fists]].</li>
+</ul>
+=== 113. [[Ak'Anon]] ===
+'''Travel:''' Port to [[Steamfont Mountains]] (druid), then [[Ak'Anon]].
+<ul>
+<li data-eql-persist="E17">'''Enchanter:''' Combine [[Spoon]], [[The One Key|One Key]], [[Lost Scroll]] and the book in a sack, give to [[Clockwork VIIX]] (2027, -517). Receive '''2nd Piece of Staff'''. Ask for another sack.</li>
+</ul>
+=== 114. [[Lake of Ill Omen]] ===
+'''Travel:''' '''Gate''' to [[Lake of Ill Omen]].
+<ul>
+<li data-eql-persist="X10">'''Berserker:''' '''Final turn-in:''' give the Tome and [[Medal of Mastery]] to [[Keras McArik]]. Receive [[Kerasian Axe of Ire]].</li>
+</ul>
+=== 115. [[Tomar's Terrorfields]] ===
+'''Travel:''' Zone line from [[Lake of Ill Omen]].
+<ul>
+<li data-eql-persist="E23">'''Enchanter:''' Combine the four enchanted gems in a sack, give to [[Nadia Starfeast]]. Receive '''3rd Piece of Staff'''. Ask for another sack.</li>
+<li data-eql-persist="R20">'''Ranger (second set):''' Give the second [[Softly glowing stone|Softly Glowing Stone]] and the second [[Pulsing Green Stone]] to [[Foloal Stormforest]]. Receive a second [[Warmly Glowing Stone]].</li>
+</ul>
+=== 116. [[Burning Woods]] ===
+'''Travel:''' [[Dreadlands]], then [[Burning Woods]]. '''Bind here''' beside [[Telin Darkforest]] (3239, 2861), for the Gate at stop 118.
+<ul>
+<li data-eql-persist="E29">'''Enchanter:''' '''Final turn-in:''' combine all four staff pieces in a sack and give the [[Bundle of Staves]] to Jeb Lumsed ([[a sarnak imitator]]). Receive [[Staff of the Serpent]].</li>
+<li data-eql-persist="R4">'''Ranger:''' Give [[Warmly Glowing Stone]] to [[Telin Darkforest]]. Receive [[Ancient Longsword]].</li>
+</ul>
+{{End}}
+
+== Stops 117-123: Finishing up ==
+{{CheckboxList}}
+=== 117. [[Kaladim]] ===
+'''Travel:''' Port to [[Butcherblock Mountains]] (druid), then [[Kaladim]].
+<ul>
+<li data-eql-persist="R5">'''Ranger:''' North: '''with [[Ancient Longsword]] in hand''', give [[Hammer of the Ancients]] to [[Kinlo Strongarm]]. Give the Longsword to [[Usbak the Old]] for the [[Refined Ancient Sword]], then the Mithril Ore to Kinlo. Receive [[Refined Mithril Blade]].</li>
+</ul>
+=== 118. [[Burning Woods]] ===
+'''Travel:''' '''Gate''' to [[Burning Woods]].
+<ul>
+<li data-eql-persist="R6">'''Ranger:''' '''Final turn-in for Swiftwind:''' give [[Refined Ancient Sword]] to [[Telin Darkforest]], then to [[Faelin Bloodbriar]] when she spawns. Receive [[Swiftwind]].</li>
+</ul>
+=== 119. [[Northern Plains of Karana|North Karana]] ===
+'''Travel:''' Port to [[Northern Plains of Karana|North Karana]] (druid or wizard).
+<ul>
+<li data-eql-persist="D25">'''Druid:''' '''Final turn-in:''' give [[Elaborate Scimitar]] and the three Cleansed Spirits to [[Xanuusus]] (1354, 499). Receive [[Nature Walkers Scimitar]].</li>
+<li data-eql-persist="R11">'''Ranger:''' '''Final turn-in for Earthcaller:''' give [[Refined Mithril Blade]] and [[Shattered Emerald of Corruption]] to [[Xanuusus]]. Receive [[Earthcaller]].</li>
+</ul>
+=== 120. [[Lake Rathetear]] ===
+'''Travel:''' [[Southern Karana|South Karana]], then [[Lake Rathetear]]. '''Bind here''' near [[Kazen Fecae]] (342, -1589), for the Gate at stop 123.
+<ul>
+<li data-eql-persist="N13">'''Necromancer:''' Give the Box to [[Kazen Fecae]]. Receive [[Tome of Instruction]].</li>
+</ul>
+=== 121. [[Freeport]] ===
+'''Travel:''' Port to [[The Northern Desert of Ro|North Ro]] (wizard), then [[Freeport]].
+<ul>
+<li data-eql-persist="W19">'''Warrior:''' East Freeport: give the Damaged Hilt, [[Rejesiam Ore]] and [[Ball of Everliving Golem]] to [[Wenden Blackhammer]]. Receive [[Finely Crafted Dragon Head Hilt]].</li>
+<li data-eql-persist="W22">'''Warrior:''' '''Final combine:''' give Tenal`s note and [[Spiroc Wingblade]] to [[Kargek Redblade]] for the [[Red Scabbard]], then combine both hilts and both blades in it. Receive [[Jagged Blade of War]].</li>
+</ul>
+=== 122. [[Plane of Sky]] ===
+'''Travel:''' Orb in the East Freeport bay.
+<ul>
+<li data-eql-persist="N14">'''Necromancer:''' Give 10 gold to [[Thunder Spirit Princess|a thunder spirit princess]] (despawns her), go to island 3 and give [[Tome of Instruction]] to [[Gkzzallk]]. Receive [[Gkzzallk in a Box]].</li>
+<li data-eql-persist="G27">'''Magician:''' '''Final turn-in:''' give the Crown, [[Elemental Binder]] and [[Pegasus Feather Cloak]] to [[Kihun Solstin]] for the [[Element of Wind]], then give all four Elements to the [[Master of Elements]]. Leave a free spellbook slot. Receive [[Orb of Mastery]].</li>
+</ul>
+=== 123. [[Lake Rathetear]] ===
+'''Travel:''' '''Gate''' to [[Lake Rathetear]].
+<ul>
+<li data-eql-persist="N15">'''Necromancer:''' '''Final turn-in:''' give [[Gkzzallk in a Box]] to [[Kazen Fecae]]. Receive [[Scythe of the Shadowed Soul]].</li>
+</ul>
+{{End}}
+
+== Steps left out on purpose ==
+These are optional or only give background, according to the class pages.
+* '''Paladin:''' the Fiery Avenger quest (see [[#Before you start|Before you start]]).
+* '''Shadow Knight:''' Kurron Ni, the Letter to Duriek, the Cough Elixir and the Dusty Tome.
+* '''Magician:''' the Token of Mastery from Rykas.
+* '''Necromancer:''' the opening hails to Venenzi and Kazen.
+* '''Bard:''' the Letter of Introduction from Belious Naliedin.
+
+== Not confirmed yet ==
+Please update this list as steps are confirmed on live servers.
+* '''Skyfire and Emerald Jungle ports:''' the zone map shows them, but the only seller listed was in the old Firiona Vie outpost. This route does not need them. If you have them, they save a few runs.
+* '''Second Crushed Pot:''' the route assumes [[Alrik Farsight]] gives another one as soon as the first errand is finished.
+* '''Looting ahead:''' Berserker trial items and the Beastlord armory pieces are collected before their NPCs ask for them.
+* '''Red Wurm Gut:''' [[Nezekezena]] drops it. [[Phurzikon]] is listed with a question mark.
+
+== See also ==
+* [[Class Epic Quest List]]
+* [[Epic 1.0 Checklist by Zones]]
+* [[Zone Connection World]]
+
+[[Category:Guides]]

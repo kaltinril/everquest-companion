@@ -34,6 +34,10 @@
 | where_to_obtain = 
 
 * Drops from Level 50+ Kunark Mobs
+
+[[Chardok]]
+* [[An Ancient Guardian]]
+
 | TableLocations = Level 50+ Mobs
 | TableEra = {{{TableEra|Kunark}}}
 

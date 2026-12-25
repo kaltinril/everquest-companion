@@ -1,5 +1,9 @@
 {{Cleanup Needed}}
 
+==Shields and proc rate==
+
+A shield worn in the off-hand (Secondary) slot alongside a weapon halves the proc rate of weapon effects and of the [[Spellblade]] invocation. A shield worn in an Any Slot does not reduce proc rate, and can still be used to [[Skill Bash|bash]].
+
 ==Proc rates==
 
 Sources:
@@ -67,6 +71,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | No
 | 25
 |-
+| {{:Abram's Axe of the Stoic}}
+| [[Invigor]]
+| 30
+| 2H Slashing
+| No
+| 48
+|-
 | {{:Ancient Fire Etched Flamberge}}
 | [[Flame of the Efreeti]]
 | 1
@@ -122,6 +133,55 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | Piercing
 | Yes
 | 18
+|-
+| {{:Bloodclaw Battle Axe}}
+| [[Blood Claw]]
+| 18
+| 1H Slashing
+| No
+| 31
+|-
+| {{:Bloodclaw Dagger}}
+| [[Blood Claw]]
+| 18
+| Piercing
+| No
+| 21
+|-
+| {{:Bloodclaw Long Sword}}
+| [[Blood Claw]]
+| 18
+| 1H Slashing
+| No
+| 25
+|-
+| {{:Bloodclaw Mace}}
+| [[Blood Claw]]
+| 18
+| 1H Blunt
+| No
+| 32
+|-
+| {{:Bloodclaw Rapier}}
+| [[Blood Claw]]
+| 18
+| Piercing
+| No
+| 23
+|-
+| {{:Bloodclaw Scimitar}}
+| [[Blood Claw]]
+| 18
+| 1H Slashing
+| No
+| 24
+|-
+| {{:Bow of the Huntsman}}
+| [[Spirit Strike]]
+| 49
+| Archery
+| Yes
+| 30
 |-
 | {{:Braid of Golden Hair}}
 | [[Swarming Pain]]
@@ -207,6 +267,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | No
 | 38
 |-
+| {{:Coldain Velium Rapier}}
+| [[Velium Shards]]
+| 25
+| Piercing
+| No
+| 23
+|-
 | {{:Coldain Velium Scimitar}}
 | [[Velium Shards]]
 | 1
@@ -220,6 +287,27 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | 1H Slashing
 | No
 | 23
+|-
+| {{:Coldain Velium Spear}}
+| [[Velium Shards]]
+| 25
+| Piercing
+| No
+| 27
+|-
+| {{:Coldain Velium Two Handed Sword}}
+| [[Velium Shards]]
+| 1
+| 2H Slashing
+| No
+| 43
+|-
+| {{:Coldain Velium Warhammer}}
+| [[Velium Shards]]
+| 25
+| 1H Blunt
+| No
+| 30
 |-
 | {{:Crookstinger}}
 | [[Weak Poison]]
@@ -340,6 +428,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | Yes
 | 30
 |-
+| {{:Fang of the Garou}}
+| [[Lifespike]]
+| 30
+| Piercing
+| No
+| 28
+|-
 | {{:Fire Crystal Staff}}
 | [[Shock of Fire]]
 | 1
@@ -353,6 +448,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | Hand to Hand
 | Yes
 | 18
+|-
+| {{:Flameweaver}}
+| [[Flame Shock]]
+| 33
+| 1H Blunt
+| Yes
+| 26
 |-
 | {{:Frost Giant Femur}}
 | [[Yaulp II]]
@@ -508,6 +610,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | Yes
 | 19
 |-
+| {{:Nevederia's Horn}}
+| [[Suffocate]]
+| 1
+| Piercing
+| Yes
+| 15
+|-
 | {{:Orchid Bloom Katana}}
 | [[Spirit of Wolf]]
 | 50
@@ -592,6 +701,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | Yes
 | 20
 |-
+| {{:Primal Velium Reinforced Bow}}
+| [[Avatar]]
+| 55
+| Archery
+| Yes
+| 35
+|-
 | {{:Primal Velium Spear}}
 | [[Avatar]]
 | 55
@@ -619,6 +735,20 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | Piercing
 | No
 | 21
+|-
+| {{:Rod of Understanding}}
+| [[Dyn's Dizzying Draught]]
+| 1
+| 1H Blunt
+| No
+| 25
+|-
+| {{:Runed Branding Iron}}
+| [[Burst of Flame]]
+| 25
+| 1H Blunt
+| No
+| 28
 |-
 | {{:Sarnak Devastator}}
 | [[Holy Might]]
@@ -683,6 +813,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | Yes
 | 35
 |-
+| {{:Skydarkener}}
+| [[Lightning Strike]]
+| 35
+| Archery
+| Yes
+| 44
+|-
 | {{:SkyIron Cudgel of the Arisen}}
 | [[Tainted Breath]]
 | 45
@@ -746,6 +883,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | No
 | 25
 |-
+| {{:The Butcherblock Hammer}}
+| [[Superior Healing]]
+| 1
+| 2H Blunt
+| Yes
+| 45
+|-
 | {{:The Jagged Scimitar of Slaying}}
 | [[Spirit Tap]]
 | 50
@@ -788,6 +932,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | No
 | 21
 |-
+| {{:Velium Spear}}
+| [[Velium Shards]]
+| 25
+| Piercing
+| No
+| 27
+|-
 | {{:Venomous Axe of the Velium Brood}}
 | [[Poisonous Chill]]
 | 1
@@ -807,6 +958,13 @@ This list was generated from what was found in the wiki. All procs that didn't h
 | 1
 | 2H Slashing
 | No
+| 45
+|-
+| {{:War Bow of Rallos Zek}}
+| [[Torment]]
+| 1
+| Archery
+| Yes
 | 45
 |-
 | {{:Warlord Mancatcher}}

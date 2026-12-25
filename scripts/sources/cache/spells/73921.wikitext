@@ -34,6 +34,17 @@
 | msg_wears_off = You regain your fighting edge.
 
 | where_to_obtain =
+[[Old Sebilis]]
+* [[Emperor Chottal]]
+* [[Sebilite Juggernaut]]
+* [[Sebilite protector]]
+* [[Trakanon]]
+
+[[Veeshan's Peak]]
+* [[Commander Grimsnarl]]
+* [[Guardian wurm]]
+* [[Nexona]]
+* [[Phara Dar]]
 
 | TableLocations =
 | TableEra = Kunark

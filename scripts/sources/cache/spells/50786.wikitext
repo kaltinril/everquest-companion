@@ -32,7 +32,16 @@
 | msg_cast_on_other = Someone  is covered in a foreboding aura.
 | msg_wears_off = The aura fades.
 
-| where_to_obtain = 
+| where_to_obtain =
+[[Howling Stones]]
+* [[The Crypt Feaster]]
+
+[[Old Sebilis]]
+* [[A Pox Scarab]]
+* [[Dar Ghoul Knight]]
+* [[Froglok Bok Knight]]
+* [[Froglok Krup Knight]]
+* [[Skeletal champion]] 
 <ul>
 <li>[[Kunark Spells Quests]]</li>
 </ul>

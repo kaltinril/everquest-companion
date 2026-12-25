@@ -15,6 +15,10 @@ All summoned pets are Warriors, and most have an additional class as well. The W
 |[[Paladin]]
 |Lay on Hands, Paladin Spells
 |-
+|[[Cleric|Cleric's]] [[Unswerving Hammer]]
+|[[Rogue]]
+|Backstab
+|-
 |[[Magician|Magician's]] Air Elementals
 |[[Monk]]
 |Monk special attacks
@@ -31,11 +35,15 @@ All summoned pets are Warriors, and most have an additional class as well. The W
 |[[Rogue]]
 |Backstab
 |-
+|[[Magician|Magician's]] [[Manifest Elements]]
+|[[Monk]] / [[Rogue]]
+|Monk special attacks, Backstab
+|-
 |[[Magician|Magician's]] Monster Summoning
 |[[Berserker]]
 |Frenzy
 |-
-|[[Necromancer|Necromancer's]] Undead
+|[[Necromancer|Necromancer's]] and [[Shadow Knight|Shadow Knight's]] Undead
 |[[Shadow Knight]]
 |Harm Touch, Shadow Knight Spells
 |-
@@ -61,8 +69,8 @@ These are applied to the base stats of the pet, and not limited by level.  If yo
 
 === Pet Related AAs ===
 * Companion's Discipline: Unlocks the /pet hold and /pet ghold commands.
-* Companion's Fury (Magician Only): Grants access to the [[Frenzied Burnout I]] ability. This is a powerful pet buff that includes a large ATK bonus, overhaste, and causes the pet to flurry.
-* Hobble of Spirits (Beastlord Only): Grants access to the [[Hobble of Spirit]] ability. This ability casts a permanent buff on your pet that lets it proc a 40% snare on its target.
+* Companion's Fury (Magician Only): Grants access to the [[Alternate Advancement#Magician Class AAs|Frenzied Burnout I]] ability. This is a powerful pet buff that includes a large ATK bonus, overhaste, and causes the pet to flurry.
+* Hobble of Spirits (Beastlord Only): Grants access to the [[Alternate Advancement#Beastlord Class AAs|Hobble of Spirits]] ability. This ability casts a permanent buff on your pet that lets it proc a 40% snare on its target.
 * Pet Affinity: Allows Group Buffs, including Bard Songs, to affect your pet.
 * Unbound Companion (Magician Only): Gives your pets an increased chance to land critical hits. Works on any pet you summon, not just Magician's elemental summons.
 * Unbound Ferocity (Beastlord Only): Gives your pets up to 9% chance to flurry. Works on any pet you summon, not just Beastlord warders.
@@ -316,7 +324,7 @@ The following information is complete for Everquest Legends' Classic Era. Rulers
 |69%
 |-
 | style="text-align:center;" |'''54'''
-|[[Spirit of Omakin Summon|Spirit of Omakin]]
+|[[Spirit of Omakin]]
 |41
 |???
 |???
@@ -325,7 +333,7 @@ The following information is complete for Everquest Legends' Classic Era. Rulers
 |???%
 |-
 | style="text-align:center;" |'''56'''
-|[[Spirit of Zehkes Summon|Spirit of Zehkes]]
+|[[Spirit of Zehkes]]
 |43
 |???
 |???
@@ -334,7 +342,7 @@ The following information is complete for Everquest Legends' Classic Era. Rulers
 |???%
 |-
 | style="text-align:center;" |'''58'''
-|[[Spirit of Khurenz Summon|Spirit of Khurenz]]
+|[[Spirit of Khurenz]]
 |45
 |???
 |???
@@ -343,7 +351,7 @@ The following information is complete for Everquest Legends' Classic Era. Rulers
 |???%
 |-
 | style="text-align:center;" |'''60'''
-|[[Spirit of Khati Sha Summon|Spirit of Khati Sha]]
+|[[Spirit of Khati Sha]]
 |47
 |???
 |???
@@ -392,7 +400,7 @@ Cleric pets do not have a reagent required to summon.
 ! Dual Wield 
 |-
 | 55
-| [[Nature Walkers Behest Summon|Nature Walkers Behest]]
+| [[Nature Walkers Behest]]
 | ??
 | ??
 | ??
@@ -525,7 +533,7 @@ Druid pets do not have a reagent required to summon.
 | 65%
 |-
 | style="text-align:center;"|'''55'''
-| [[Zumaik's Animation Summon|Zumaik's Animation]]
+| [[Zumaik`s Animation|Zumaik's Animation]]
 | 41 
 | ??
 | ??
@@ -883,11 +891,11 @@ Enchanter pets all require [[Tiny Dagger|Tiny Daggers]] to summon.
 |style="text-align: center;"| 31
 |style="text-align: center;"| 28
 |style="text-align: center;"| +17
-|style="text-align: center;"| 71%
+|style="text-align: center;"| 74%
 |}
 
 {| class="wikitable"
-|+Vocarate<br>(Level 45? Elementals)
+|+Vocarate<br>(Level 45 Elementals)
 !Character Level
 !Elemental
 !Hit Points
@@ -898,27 +906,36 @@ Enchanter pets all require [[Tiny Dagger|Tiny Daggers]] to summon.
 |-
 |style="text-align: center;"|51
 |style="text-align: center;"|[[Vocarate: Earth Summon|Earth]]
-|style="text-align: center;"|???
-|style="text-align: center;" rowspan="4"| ???
-|style="text-align: center;" rowspan="4"| 28?
-|style="text-align: center;" rowspan="4"| +???
-|style="text-align: center;" rowspan="4"| ???%
+|style="text-align: center;"|5777
+|style="text-align: center;"| 21
+|style="text-align: center;"| 28
+|style="text-align: center;"| +14
+|style="text-align: center;" rowspan="4"| 70%
 |-
 |style="text-align: center;"|52
 |style="text-align: center;"|[[Vocarate: Fire Summon|Fire]]
-|style="text-align: center;"|???
+|style="text-align: center;"|3360
+|style="text-align: center;"| 10
+|style="text-align: center;"| 28
+|style="text-align: center;"| +7
 |-
 |style="text-align: center;"|53
 |style="text-align: center;"|[[Vocarate: Air Summon|Air]]
-|style="text-align: center;"|???
+|style="text-align: center;"|4506
+|style="text-align: center;"| 21
+|style="text-align: center;"| 28
+|style="text-align: center;"| +14
 |-
 |style="text-align: center;"|54
 |style="text-align: center;"|[[Vocarate: Water Summon|Water]]
-|style="text-align: center;"|???
+|style="text-align: center;"|4581
+|style="text-align: center;"| 21
+|style="text-align: center;"| 28
+|style="text-align: center;"| +14
 |}
 
 {| class="wikitable"
-|+Greater Vocaration<br>(Level 48? Elementals)
+|+Greater Vocaration<br>(Level 49 Elementals)
 !Character Level
 !Elemental
 !Hit Points
@@ -929,23 +946,32 @@ Enchanter pets all require [[Tiny Dagger|Tiny Daggers]] to summon.
 |-
 |style="text-align: center;"|57
 |style="text-align: center;"|[[Greater Vocaration: Earth Summon|Earth]]
-|style="text-align: center;"|???
-|style="text-align: center;" rowspan="4"| ???
-|style="text-align: center;" rowspan="4"| 28?
-|style="text-align: center;" rowspan="4"| +???
-|style="text-align: center;" rowspan="4"| ???%
+|style="text-align: center;"|5098
+|style="text-align: center;"| 28
+|style="text-align: center;"| 28
+|style="text-align: center;"| +14
+|style="text-align: center;" rowspan="4"| 74%
 |-
 |style="text-align: center;"|58
 |style="text-align: center;"|[[Greater Vocaration: Fire Summon|Fire]]
-|style="text-align: center;"|???
+|style="text-align: center;"|3837
+|style="text-align: center;"| 20
+|style="text-align: center;"| 28
+|style="text-align: center;"| +8
 |-
 |style="text-align: center;"|59
 |style="text-align: center;"|[[Greater Vocaration: Air Summon|Air]]
-|style="text-align: center;"|???
+|style="text-align: center;"|4727
+|style="text-align: center;"| 27
+|style="text-align: center;"| 28
+|style="text-align: center;"| +14
 |-
 |style="text-align: center;"|60
 |style="text-align: center;"|[[Greater Vocaration: Water Summon|Water]]
-|style="text-align: center;"|???
+|style="text-align: center;"|4786
+|style="text-align: center;"| 27
+|style="text-align: center;"| 28
+|style="text-align: center;"| +14
 |}
 
 
@@ -1008,7 +1034,7 @@ The "glass cannons" of the Elementals. Fire Elementals have low hit points, but 
 *Dies easily due to significantly lower hit points
 
 ==== Manifestation of the Elements ====
-This is the pet summoned by the [[Orb of Mastery]], the reward for the [[Magician Epic Quest]]. It is not currently available in Everquest Legends, so this section mostly exists to retain information from traditional Everquest until Epic Quests have been added to Everquest Legends.
+This is the pet summoned by [[Manifest Elements]], scribed by the [[Orb of Mastery]] from the [[Magician Epic Quest]]. It is a Warrior / Monk / Rogue.
 
 This elemental looks like a huge Air Elemental, but it is essentially a combination of all of the elementals upgraded and wrapped into one.
 *Has by far the highest hit points of any summoned pet in the game
@@ -1065,7 +1091,7 @@ Monster Summons have been upgraded to be Berserkers. Unlike other Magician pets 
 | 65%
 |-
 | style="text-align:center;"|'''55?'''
-| [[Monster Summoning III Summon|Monster Summoning III]]
+| [[Monster Summoning III]]
 | X
 | X
 | X
@@ -1242,7 +1268,7 @@ The greater focus items ({{:Staff of Elemental Mastery: Water}}, {{:Staff of Ele
 | 68%
 |-
 | style="text-align:center;"|'''53'''
-| [[Minion of Shadows Summon|Minion of Shadows]]
+| [[Minion of Shadows]]
 | 43
 | ??
 | ??
@@ -1251,7 +1277,7 @@ The greater focus items ({{:Staff of Elemental Mastery: Water}}, {{:Staff of Ele
 | ??%
 |-
 | style="text-align:center;"|'''56'''
-| [[Servant of Bones Summon|Servant of Bones]]
+| [[Servant of Bones]]
 | 44
 | ??
 | ??
@@ -1260,7 +1286,7 @@ The greater focus items ({{:Staff of Elemental Mastery: Water}}, {{:Staff of Ele
 | ??%
 |-
 | style="text-align:center;"|'''59'''
-| [[Emissary of Thule Summon|Emissary of Thule]]
+| [[Emissary of Thule]]
 | 47
 | ??
 | ??
@@ -1338,7 +1364,7 @@ When used with [[Invoke Death]], the focus provides +10 STR/STA/AGI, which grant
 | 55%
 |-
 | style="text-align:center;"|'''45'''
-| [[Spirit of the Howler Summon|Spirit of the Howler]]
+| [[Spirit of the Howler]]
 | 39
 | ???
 | ??
@@ -1449,7 +1475,7 @@ Just like Necromancer pets, Shadow Knight pets all require [[Bone Chips]] to sum
 ! Dual Wield 
 |-
 | 59
-| [[Flaming Sword of Xuzl Summon|Flaming Sword of Xuzl]]
+| [[Flaming Sword of Xuzl]]
 | ??
 | ??
 | ??

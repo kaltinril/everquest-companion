@@ -47,6 +47,9 @@ Some wizards use this spell, plus a reclaim energy item, as an extra reserve man
 
 [[Veeshan's Peak]]
 * [[Silverwing]]
+* [[A lava drake]]
+* [[Guardian wurm]]
+* [[Phara Dar]]
 
 
 | TableLocations = Level 50+ Mobs

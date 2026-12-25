@@ -88,12 +88,15 @@ export function aaRowWikitext(row: AaRow, isNew: boolean): string {
 /** The Description's `Ability Timer(s): <n>` number, as the page writes it. */
 const timerOf = (text: string): string => /Ability Timer\(s\):\s*(\d+)/i.exec(text)?.[1] ?? '?'
 
-const said = (row: AaTableRow, field: AaField): string =>
-  ({ row: 'no row', name: row.name, ranks: plural(row.ranks, 'rank'), cost: `cost ${row.cost}`, text: 'a Description without it', hk: 'a hotkey cell without it', timer: `ability timer ${timerOf(row.text)}`, removed: 'the AA as current', header: 'the header' })[field]
+/** The Description's `Requirements: Level` list, as the page writes it. */
+const levelsOf = (text: string): string => /Requirements:\s*(Level\s+[\d?]+(?:\s*\/\s*[\d?]+)*)/i.exec(text)?.[1] ?? 'no level'
 
-/** What the corrected Description should say: a rank's value, or the words added. */
-const textShould = (c?: AaCorrection): string =>
-  c?.valueAt === undefined ? `the Description adds "${c?.append ?? ''}"` : `the Description gives rank ${String(c.valueAt.rank)}'s value, ${String(c.valueAt.value)}`
+const said = (row: AaTableRow, field: AaField, c?: AaCorrection): string =>
+  field === 'text' && c?.levelAt !== undefined ? levelsOf(row.text) : ({ row: 'no row', name: row.name, ranks: plural(row.ranks, 'rank'), cost: `cost ${row.cost}`, text: 'a Description without it', hk: 'a hotkey cell without it', timer: `ability timer ${timerOf(row.text)}`, removed: 'the AA as current', header: 'the header' })[field]
+
+/** What the corrected Description should say: the level list, a rank's value, or the words added. */
+const textShould = (row: AaRow, c?: AaCorrection): string =>
+  c?.levelAt !== undefined ? levelsOf(row.text) : c?.valueAt === undefined ? `the Description adds "${c?.append ?? ''}"` : `the Description gives rank ${String(c.valueAt.rank)}'s value, ${String(c.valueAt.value)}`
 
 /** What the corrected row should say of one field. */
 function should(row: AaRow, field: AaField, c?: AaCorrection): string {
@@ -101,7 +104,7 @@ function should(row: AaRow, field: AaField, c?: AaCorrection): string {
   if (field === 'name') return row.name
   if (field === 'ranks') return plural(row.ranks, 'rank')
   if (field === 'cost') return `cost ${row.cost}`
-  if (field === 'text') return textShould(c)
+  if (field === 'text') return textShould(row, c)
   if (field === 'hk') return `the hotkey cell adds "${c?.hkNote ?? ''}"`
   if (field === 'timer') return `ability timer ${timerOf(row.text)}`
   return 'the AA marked removed'
@@ -201,7 +204,7 @@ class Builder {
     const fields = (acc.fixed.marks ?? []).slice(before).map((m) => m.field)
     // A raised top carries the Cost cell with it (aaOfficial.ts `ranksTo`): the cost issue says so too.
     if (acc.fixed.cost !== cost && !fields.includes('cost')) fields.push('cost')
-    for (const f of fields) note(acc, issueOf(acc, f, said(target, f), should(acc.fixed, f, c)), sourceEvidence(c))
+    for (const f of fields) note(acc, issueOf(acc, f, said(target, f, c), should(acc.fixed, f, c)), sourceEvidence(c))
   }
 
   /** A table header line the game states otherwise: one row, its Copy the line itself. */

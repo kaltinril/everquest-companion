@@ -36,6 +36,8 @@
 | msg_wears_off = 
 
 | where_to_obtain =
+[[Old Sebilis]]
+* [[A Necrosis Scarab]]
 
 | TableLocations =
 | TableEra = Kunark

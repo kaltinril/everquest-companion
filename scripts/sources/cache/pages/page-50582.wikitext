@@ -20,7 +20,7 @@ The crude tunneled city of Oggok lies within the Feerrott, a jungle-like area bo
 |-
 ! STR !! STA !! AGI !! DEX !! WIS !! INT !! CHA
 |-
-|| 130 || 122 || 70 || 70 || 67 || 60 || 37
+|| 130 || 127 || 70 || 70 || 67 || 60 || 37
 |}
 
 ==Frontal Stun Immunity==

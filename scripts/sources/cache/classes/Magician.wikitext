@@ -3825,30 +3825,18 @@ All AAs are available at [[Alternate Advancement]], the class AAs listed here ar
 | 200</td>
 |}
 
-==SPECIAL AA==
+= Reincarnation =
+Magician reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
 {| class="wikitable"
-! Level
-! Trained
-! Skill
-! Lvl
+! Rank !! Passive !! Activated ability
 |-
-| 1
-| No
-| [[CLASS REINCARNATION I]]
-| Pet 3% Increace damage
+| 1 || +3% pet damage || None
 |-
-| 2
-| No
-| [[CLASS REINCARNATION II]]
-| Pet 6% Increace damage
+| 2 || +6% pet damage || None
 |-
-| 3
-| No
-| [[CLASS REINCARNATION III]]
-| COMPLETE RESTORE PET'S -  hp, mana, end & REMOVE ALL DETRIMENTAL EFFECTS -Hotkey
-
+| 3 || +9% pet damage || '''Summoner's Rune''': Fully restores your pet's hit points, mana and endurance and cures it (range 300).
 |}
-
 
 = Magician-Specific Quests =
 

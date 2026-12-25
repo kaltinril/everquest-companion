@@ -10,7 +10,7 @@ import { GAP_DOMAINS, GAP_DOMAIN_LABELS, gapActions, type GapRow } from '../src/
 import { gapJob } from '../src/shared/gapJob'
 import { gapDomainOf } from '../src/shared/gapsViewPrefs'
 import { wikiPageText } from '../src/shared/wikiPage'
-import type { AaTableRow } from '../src/shared/aaTable.generated'
+import { AA_TABLE, type AaTableRow } from '../src/shared/aaTable.generated'
 import type { AASpendEvent } from '../src/shared/types'
 
 const T = Date.parse('2026-11-12T18:00:00')
@@ -93,10 +93,20 @@ test('each row says what the page says, what it should say, and the evidence wit
   const [cost] = (rows.get('Rampage') as GapRow).aaFix?.issues ?? []
   assert.deepEqual([cost.says, cost.should], ['cost 5/?/5/?', 'cost 5/4/5/?'], "the page's ranks 1 and 3, the window's rank 2")
   assert.ok(cost.evidence.includes("the game's AA window and /alternateadv list, 2026-11-25"))
-  // On the live page: Unbound Alacrity's rank 4, from the owner's log.
-  const [alacrity] = ROWS.get('Unbound Alacrity')?.aaFix?.issues ?? []
-  assert.deepEqual([alacrity.field, alacrity.says, alacrity.should], ['ranks', '3 ranks', '4 ranks'])
-  assert.match(alacrity.evidence[0], /^the owner's log at the level-55 ding .*, 2026-12-09$/)
+  // On the live page (2026-12-24: 4 ranks, rank 4's price `?` and no level): Unbound Alacrity's rank 4, from the owner's log.
+  const [price, level] = ROWS.get('Unbound Alacrity')?.aaFix?.issues ?? []
+  assert.deepEqual([price.field, price.says, price.should], ['cost', 'cost 0/0/0/?', 'cost 0/0/0/0'])
+  assert.deepEqual([level.field, level.says, level.should], ['text', 'Level 12/30/50', 'Level 12/30/50/55'])
+  for (const i of [price, level]) assert.match(i.evidence[0], /^the owner's log at the level-55 ding .*, 2026-12-09$/)
+})
+
+test("the 2026-12-24 page against the game: rank 4's price, a rank the window lacks and a level are rows", () => {
+  const says = (name: string): string[][] => (ROWS.get(name)?.aaFix?.issues ?? []).map((i) => [i.field, i.says, i.should])
+  assert.deepEqual(says('Unbound Destruction'), [['cost', 'cost 0/0/0/5', 'cost 0/0/0/0']])
+  assert.match(ROWS.get('Unbound Destruction')?.aaFix?.issues[0].evidence[0] ?? '', /^Daybreak's 2026-12-15 notes: https:/)
+  assert.deepEqual(says('Living Shield'), [['ranks', '3 ranks', '2 ranks'], ['cost', 'cost 2/?/?', 'cost 2/?']])
+  assert.deepEqual(says('Distant Strike'), [['text', 'Level 55', 'Level 51']])
+  for (const name of ['Living Shield', 'Distant Strike']) assert.deepEqual(ROWS.get(name)?.aaFix?.issues[0].evidence, ["the owner's AA window (screenshots), 2026-12-08"], name)
 })
 
 test("a row's dates and kinds are its sources'; a second source joins the same issue", () => {
@@ -115,7 +125,8 @@ test("a row's dates and kinds are its sources'; a second source joins the same i
 
 test("KUNARK (2026-12-08): each new row and each raised top was a row, until the page stated it (rev 215559)", () => {
   // The page states every new row (each class row under its own class), every raised top and the window's prices.
-  for (const name of ['Energetic Attunement', 'Innate Enlightenment', 'Strikethrough', 'Rabid Bear', 'Virulent Paralysis', 'Living Shield', 'Technique of Master Wu', 'Distant Strike', 'Planar Power', 'Radiant Cure', 'Purify Body', 'Improved Mend', 'First Aid', 'Burst of Power', 'Area Taunt']) {
+  // Living Shield and Distant Strike are rows again since the 2026-12-24 page (the test above).
+  for (const name of ['Energetic Attunement', 'Innate Enlightenment', 'Strikethrough', 'Rabid Bear', 'Virulent Paralysis', 'Technique of Master Wu', 'Planar Power', 'Radiant Cure', 'Purify Body', 'Improved Mend', 'First Aid', 'Burst of Power', 'Area Taunt']) {
     assert.equal(ROWS.get(name), undefined, name)
   }
   // A new row the page lacks, in the page's own layout (Rabid Bear as it was until rev 215559).
@@ -128,10 +139,10 @@ test("KUNARK (2026-12-08): each new row and each raised top was a row, until the
 test("an Unbound rank's value the page leaves at `?` and the owner's lists print is a row (2026-12-16)", () => {
   // Wrath, Cascade and Companion: the page prints the lists' values since rev 215559, no row.
   for (const name of ['Unbound Wrath', 'Unbound Cascade', 'Unbound Companion']) assert.equal(ROWS.get(name), undefined, name)
-  // Alacrity's rank 4 is missing on the page altogether: the raise and the value make one line.
+  // Alacrity's rank 4 has no price, level or value on the page (2026-12-24): one row, a line each.
   const alacrity = ROWS.get('Unbound Alacrity')
-  assert.deepEqual(fieldsOf(alacrity), ['ranks', 'cost', 'text'])
-  assert.deepEqual(alacrity?.aaFix?.issues.find((i) => i.field === 'text')?.should, "the Description gives rank 4's value, 12")
+  assert.deepEqual(fieldsOf(alacrity), ['cost', 'text', 'text'])
+  assert.deepEqual(alacrity?.aaFix?.issues.map((i) => i.should).at(-1), "the Description gives rank 4's value, 12")
   assert.match(alacrity?.aaFix?.wikitext ?? '', /\|\| 4 \|\| 0\/0\/0\/0 \|\| Gives a passive 3\/6\/10\/12% /)
 })
 
@@ -142,7 +153,7 @@ test("Copy gives the row in the page's own layout; the chip opens the AA page's 
   assert.equal(wikiPageText(drakkin, [], {}), '|-\n| Race Reincarnation: Drakkin || ? || ? || ? || \n')
   const [chip] = gapActions(alacrity, 'unchecked')
   assert.deepEqual([chip.label, chip.href], ['Fix AA page', 'https://eqlwiki.com/index.php?title=Alternate_Advancement&action=edit'])
-  assert.match(chip.why, /^Monk Class AAs, row Unbound Alacrity: 4 ranks \(page: 3 ranks\);/)
+  assert.match(chip.why, /^Monk Class AAs, row Unbound Alacrity: cost 0\/0\/0\/0 \(page: cost 0\/0\/0\/\?\);/)
   assert.equal(gapActions(ROWS.get('Race Reincarnation: Race 18') as GapRow, 'unchecked')[0].label, 'Check AA page')
   assert.equal(gapJob(alacrity), 'update')
 })
@@ -172,8 +183,9 @@ test('the log: a name the page spells otherwise (a near match), and a rank above
 })
 
 test('the log joins a correction of the same AA as more evidence, never a second row', () => {
-  // Unbound Alacrity: the page's 3 ranks, the log's rank 4 (Purify Body was this example until the page stated its 4 ranks, rev 215559).
-  const rows = aaGapRows([spend('Unbound Alacrity', 4, 0), spend('Turn Summoned', undefined, 3), spend('Strike As One', undefined, 6)])
+  // Unbound Alacrity on the page as it stood until 2026-12-24 (3 ranks), the log's rank 4.
+  const old = AA_TABLE.map((r): AaTableRow => (r.name === 'Unbound Alacrity' ? { ...r, ranks: 3, cost: '0', text: 'by 3/6/10%. Requirements: Level 12/30/50.' } : r))
+  const rows = aaGapRows([spend('Unbound Alacrity', 4, 0), spend('Turn Summoned', undefined, 3), spend('Strike As One', undefined, 6)], old)
   const by = byName(rows)
   assert.equal(new Set(rows.map((r) => r.name)).size, rows.length)
   assert.ok(by.get('Unbound Alacrity')?.aaFix?.issues[0].evidence.some((e) => e.startsWith('Your log: Unbound Alacrity rank 4')))

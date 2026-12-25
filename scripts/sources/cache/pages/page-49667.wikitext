@@ -1608,7 +1608,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Amber}}
+|effects=1: {{:Imbued Amber}}
 |duration=Instant
 |school=Alteration
 |location=Paineel, Cabilis.
@@ -1619,7 +1619,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Black Pearl}}
+|effects=1: {{:Imbued Black Pearl}}
 |duration=Instant
 |school=Alteration
 |location=Erudin.
@@ -1630,7 +1630,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Black Sapphire}}
+|effects=1: {{:Imbued Black Sapphire}}
 |duration=Instant
 |school=Alteration
 |location=Q.Cats.
@@ -1641,7 +1641,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Diamond}}
+|effects=1: {{:Imbued Diamond}}
 |duration=Instant
 |school=Alteration
 |location=Freeport.
@@ -1652,7 +1652,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Emerald}}
+|effects=1: {{:Imbued Emerald}}
 |duration=Instant
 |school=Alteration
 |location=Felwithe.
@@ -1663,7 +1663,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Opal}}
+|effects=1: {{:Imbued Opal}}
 |duration=Instant
 |school=Alteration
 |location=Qeynos.
@@ -1674,7 +1674,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Peridot}}
+|effects=1: {{:Imbued Peridot}}
 |duration=Instant
 |school=Alteration
 |location=Vendor.
@@ -1685,7 +1685,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Plains Pebble}}
+|effects=1: {{:Imbued Plains Pebble}}
 |duration=Instant
 |school=Alteration
 |location=N.Karana.
@@ -1696,7 +1696,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Rose Quartz}}
+|effects=1: {{:Imbued Rose Quartz}}
 |duration=Instant
 |school=Alteration
 |location=Freeport.
@@ -1707,7 +1707,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Ruby}}
+|effects=1: {{:Imbued Ruby}}
 |duration=Instant
 |school=Alteration
 |location=Vendor.
@@ -1718,7 +1718,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Sapphire}}
+|effects=1: {{:Imbued Sapphire}}
 |duration=Instant
 |school=Alteration
 |location=Neriak.
@@ -1729,7 +1729,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=200
-|effects=1: {{:Summoned: Imbued Topaz}}
+|effects=1: {{:Imbued Topaz}}
 |duration=Instant
 |school=Alteration
 |location=Erudin.
@@ -1740,7 +1740,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Amber}} (×5)
+|effects=1: {{:Imbued Amber}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1751,7 +1751,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Black Pearl}} (×5)
+|effects=1: {{:Imbued Black Pearl}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1762,7 +1762,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Black Sapphire}} (×5)
+|effects=1: {{:Imbued Black Sapphire}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1773,7 +1773,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Diamond}} (×5)
+|effects=1: {{:Imbued Diamond}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1784,7 +1784,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Emerald}} (×5)
+|effects=1: {{:Imbued Emerald}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1795,7 +1795,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Opal}} (×5)
+|effects=1: {{:Imbued Opal}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1806,7 +1806,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Peridot}} (×5)
+|effects=1: {{:Imbued Peridot}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1817,7 +1817,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Plains Pebble}} (×5)
+|effects=1: {{:Imbued Plains Pebble}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1828,7 +1828,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Rose Quartz}} (×5)
+|effects=1: {{:Imbued Rose Quartz}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1839,7 +1839,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Ruby}} (×5)
+|effects=1: {{:Imbued Ruby}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1850,7 +1850,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Sapphire}} (×5)
+|effects=1: {{:Imbued Sapphire}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -1861,7 +1861,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Imbue Gem
 |targ=Self
 |mana=600
-|effects=1: {{:Summoned: Imbued Topaz}} (×5)
+|effects=1: {{:Imbued Topaz}} (×5)
 |duration=Instant
 |school=Alteration
 |location=
@@ -3532,7 +3532,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |kind=Summon Weapon
 |targ=Self
 |mana=250
-|effects=1: {{:Summoned: Hammer of Souls}}
+|effects=1: {{:Hammer of Souls}}
 |duration=Instant
 |school=Conjuration
 |location=
@@ -3737,6 +3737,19 @@ All AAs are available at [[Alternate Advancement]], the class AAs listed here ar
 | [[Swimming]]
 | 200
 | 200
+|}
+
+= Reincarnation =
+Cleric reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -2% mana cost of healing spells || None
+|-
+| 2 || -4% mana cost of healing spells || None
+|-
+| 3 || -6% mana cost of healing spells || '''Divine Wrath''': +50% damage and -50% cast time on any Cleric or Paladin usable direct damage spell.
 |}
 
 = Cleric-Specific Quests =

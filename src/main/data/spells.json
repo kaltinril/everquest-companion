@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-23T20:28:45.113Z",
+  "scrapedAt": "2026-12-24T23:17:21.377Z",
   "schema": 3,
   "count": 2127,
   "withEffects": 2115,
@@ -18128,15 +18128,19 @@
     },
     {
       "name": "Fury of the Chosen",
-      "durationMs": null,
+      "durationText": "18 seconds",
+      "durationMs": 18000,
+      "castTimeMs": 500,
+      "recastMs": 4000,
+      "targetType": "Self",
       "msgCastOnYou": "You simmer with fury.",
       "msgCastOnOther": "Someone simmers with fury.",
       "msgWearsOff": "Your fury fades.",
       "illusion": false,
+      "mana": 10,
       "effects": [
-        "Increase AC by 20",
-        "Increase AGI by 35",
-        "Increase Stamina by 1",
+        "Increase STR by 15",
+        "Increase AC by 5",
         "Increase DEX by 20"
       ]
     },
@@ -25050,8 +25054,8 @@
     },
     {
       "name": "Laceration",
-      "durationText": "0:00:24",
-      "durationMs": 24000,
+      "durationText": "0:01:00",
+      "durationMs": 60000,
       "castTimeMs": 2000,
       "recastMs": 1000,
       "targetType": "Single",
@@ -25063,7 +25067,7 @@
       "illusion": false,
       "mana": 60,
       "effects": [
-        "Need More Information"
+        "Decreases incoming healing by 20%"
       ]
     },
     {
@@ -35841,7 +35845,7 @@
       "mana": 170,
       "effects": [
         "Increase Disease Counter by 4",
-        "Increase Hitpoints by 1 per tick (L1) to 22 per tick (L65) (effect decreases over time)",
+        "Decrease Hitpoints by 1 to 41 per tick",
         "Decrease HP when cast by 110"
       ]
     },

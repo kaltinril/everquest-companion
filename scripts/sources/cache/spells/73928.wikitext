@@ -33,6 +33,8 @@
 | msg_wears_off = 
 
 | where_to_obtain =
+[[Plane of Sky]]
+* [[A windrider drake]]
 
 | TableLocations =
 | TableEra = Kunark

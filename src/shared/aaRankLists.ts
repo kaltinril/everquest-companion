@@ -3,8 +3,8 @@
 // rank label (scripts/sources/generalAas.ts `rankText`, the 2026-12-14 page's `Ranks 1–4` on an 8-rank
 // row) and a top the game raised before the wiki (aaOfficial.ts). Pure.
 
-/** A per-rank list of the Description (`2/5/10%`). */
-const RANK_LIST = /\d+(?:\.\d+)?%?(?:\s*\/\s*\d+(?:\.\d+)?%?)+/g
+/** A per-rank list of the Description, whole, its `?` for the ranks no source states included (`2/5/10%`, `10/20/30/?%`). */
+const RANK_LIST = /(?:\d+(?:\.\d+)?|\?)%?(?:\s*\/\s*(?:\d+(?:\.\d+)?|\?)%?)+/g
 
 /** The Description's effect lists (before its `Requirements:`) of `from` values, carried to `ranks` ranks with `?`. */
 export function padRankLists(text: string, from: number, ranks: number): string {
@@ -19,15 +19,12 @@ export function padRankLists(text: string, from: number, ranks: number): string 
   return at < 0 ? padded : padded + text.slice(at)
 }
 
-/** The same list with `?` for the ranks no source states (`10/20/30/?%`). */
-const OPEN_LIST = /(?:\d+(?:\.\d+)?|\?)%?(?:\s*\/\s*(?:\d+(?:\.\d+)?|\?)%?)+/g
-
 /** The Description with one rank's `?` filled in its effect list of `ranks` values; null when no such list
  *  holds a `?` there (stated already). Used by a correction's `valueAt` (aaOfficial.ts). */
 export function withRankValue(text: string, ranks: number, rank: number, value: number): string | null {
   const at = text.search(/Requirements:|\bRequires\b/)
   const body = at < 0 ? text : text.slice(0, at)
-  const filled = body.replace(OPEN_LIST, (list) => {
+  const filled = body.replace(RANK_LIST, (list) => {
     const parts = list.split('/')
     if (parts.length !== ranks || rank > ranks || !parts[rank - 1].includes('?')) return list
     return parts.map((p, i) => (i === rank - 1 ? p.replace('?', String(value)) : p)).join('/')

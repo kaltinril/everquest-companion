@@ -1905,7 +1905,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |era={{Classic Short}}
 }}
 {{KhazamSpellRow
-|name=Tishan's Relocation
+|name=Skyfire Mountains Portal
 |kind=Kunark
 |targ=Group
 |mana=300
@@ -1967,7 +1967,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |era={{Classic Short}}
 }}
 {{KhazamSpellRow
-|name=Markar's Relocation
+|name=Emerald Jungle Portal
 |kind=Kunark
 |targ=Group
 |mana=300
@@ -3598,6 +3598,19 @@ All AAs are available at [[Alternate Advancement]], the class AAs listed here ar
 |- 
 | [[Skunk Hunting]]
 | Various spells as a reward such as [[Gate]]
+|}
+
+= Reincarnation =
+Wizard reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || -2% mana cost of direct damage spells || None
+|-
+| 2 || -4% mana cost of direct damage spells || None
+|-
+| 3 || -6% mana cost of direct damage spells || '''Rune of Twincast''': Twincasts your next 2 direct damage spells (2 minute window).
 |}
 
 = Gearing =

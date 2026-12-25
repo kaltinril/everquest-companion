@@ -30,6 +30,7 @@ __NOTOC__
 </li><li> {{:Shackle of Copper}} (#4)
 </li><li> {{:Shackle of Bronze}} (#5) 
 </li><li> {{:Shackle of Steel}} (#6)
+</li><li> {{:Shackle of Tynnonium}} ([[#Shackle Quest No. 7 (Tynnonium)|#7]])
 </li></ul>
 
 == Shackle Quest No. 0 (Dust)==
@@ -521,13 +522,60 @@ Give Veltar the Coppernickel Key, and your Bronze and Copper Shackles.'''
 
 You receive the {{:Shackle of Steel}}.
 
+== Shackle Quest No. 7 (Tynnonium) ==
+
+After earning the [[Shackle of Steel]], find '''Veltar''' on the roof of the ruins in the [[Dreadlands]] near (394, -4383, 43). Ask him about the ''Tynnonium shackle'' and the ''three virtues''. Each trial earns one mark. Bring all three marks back to Veltar for the [[Shackle of Tynnonium]].
+
+'''Keep your Shackle of Steel for the tome keeper in Kaesora.''' He keeps it when he gives you a tome.
+
+''The trial steps and tome solutions below follow earlier player accounts. The NPC locations have been reported on Legends. Individual tome assignments and ground spawns still need confirmation on Legends.''
+
+=== Trial of Patience ===
+# Find [[An Iksar Master|an Iksar master]] on the mountain just north of the chessboard in [[Timorous Deep]] (-5061, 2799, 290). Ask about the ''trial of patience''.
+# Wait through both name changes, first to '''Grandmaster Rinmark''' and then to '''Master Rinmark'''. Hold your attack during both stages.
+# When the name changes to '''Rinmark''' alone, attack promptly. Defeat him and loot the '''Mark of Patience'''. If he despawns, start the trial again with the Iksar master.
+
+=== Trial of Agility ===
+# At the Court of Pain in [[Cabilis|East Cabilis]], ask [[Grand Master Glox]] (426, -10, 9) about the ''trial of agility''. When ready to fight alone, say ''I am ready''.
+# He teleports you to a locked room. Hail '''Master Glox''' inside, then defeat him.
+# Loot the '''Mark of Agility''' and the '''Potion of Escape''' before leaving. Use the potion to reach the [[Field of Bone]].
+
+=== Trial of Peace of Mind ===
+# Go to the upper floor of the [[Kaesora#Map Location Key|Kaesora library (map #5)]] at (136, -371, -72). If '''an iksar spectre''' is in the spot, clear it until '''a tome keeper''' appears.
+# Ask the keeper about the ''trial of peace of mind''. Wait for him to request the [[Shackle of Steel]]. '''This hand-in consumes the shackle.'''
+# Give him the shackle to receive one random tome. Find its name below. '''Only complete the entry for the tome you received.'''
+# Give '''both the tome and its matching item together''' to the listed NPC in [[Cabilis|East Cabilis]] to receive the '''Mark of Clarity'''.
+
+==== Tome solutions ====
+* '''Dark Black Tome''' — Bring '''Skyfire Pumice''' to [[Prime Hierophant Vek]]. Look on top of a pillar in the lava lake in [[Skyfire Mountains]] near (201, 659, -189).
+* '''Dark Grey Tome''' — Bring '''Sarnak Hide''' to [[War Baron Eator]]. Search the bedroom near the Kly on the third floor of [[Dalnir]] (-218, -197, -177).
+* '''Dim White Tome''' — Bring an '''Earthenware Bowl''' to [[Master Bain]]. Look in the water barrel in the froglok village in the [[Swamp of No Hope]] (-1262, -1411, 28).
+* '''Faded White Tome''' — Bring a [[Mechanical Iksar Tail]] to [[Master Raska]]. Complete [[Kwinn's Quest]] in [[Firiona Vie]] to obtain the tail.
+* '''Greyed Tome''' — Bring the [[Ring of the Construct]] to [[Master Niska]]. Look on the ground at the [[A cursed hand|cursed hand]] spawn in [[Karnor's Castle]] (-149, -302, 2).
+* '''Light Black Tome''' — Bring a [[Chokidai Scale]] to [[War Baron Eator]]. Check the left balcony of the fort between the entrance and exit in [[Chardok]] (166, 378, 74).
+* '''Light Grey Tome''' — Bring the '''Kromdul Bracelet''' to [[Master Niska]]. Search the giant mines in the [[Frontier Mountains]] (363, 221, -302).
+* '''Pale White Tome''' — Bring a '''Vine Woven Basket''' to [[Master Bain]]. Check the [[City of Mist#Map|City of Mist stables (map #6)]] near (-245, -620, 2).
+* '''Pure White Tome''' — Bring the '''Sealed Journal''' to [[Master Raska]]. In the [[Mines of Nurga]], face the waterfall from the entrance and look in the opening on the right (-1972, -1636, -46). Levitation can help you reach it.
+* '''Solid Black Tome''' — Bring the '''Frozen Soulstone''' to [[Prime Hierophant Vek]]. Search the yeti caves in the [[Dreadlands]].
+
+=== Return to Veltar ===
+Give Veltar the '''Mark of Patience''', '''Mark of Agility''' and '''Mark of Clarity''' together in the [[Dreadlands]] (394, -4383, 43).
+
+You receive the {{:Shackle of Tynnonium}}.
+
+Keep the shackle for the [[Whistling Fists Quest]]. Marthor and Gandan Tailfist return it. The fallen monk in [[Old Sebilis]] keeps it.
+
 == Related Quests ==
 
 * [[The Penance]]
+* [[Whistling Fists Quest]]
 </onlyinclude>
 == Reference Links ==
 
-* [http://monklybusiness43508.yuku.com/forum/viewtopic/id/1690 In-Depth Guide to Whistling Fists and Shackle Quests (Monkly Business)]
+* [https://www.tapatalk.com/groups/monklybusiness43508/guide-to-whistling-fists-shackle-quests-major-spoi-t1690.html In-Depth Guide to Whistling Fists and Shackle Quests (Monkly Business)]
+* [https://norrathcodex.com/quests/shackle-of-tynnonium Shackle of Tynnonium] on Norrath Codex and [https://eqlibrary.com/wiki/quest/a249160f-shackle-of-tynnonium-veltar/ Veltar's hand-ins] on The Library document the original trials and tome matches.
+* Ruby's Legends sightings for [https://eqlegendsruby.org/zone/the-dreadlands/veltar.html Veltar], [https://eqlegendsruby.org/zone/timorous-deep/an-iksar-master.html the Iksar master], [https://eqlegendsruby.org/zone/cabilis/grand-master-glox.html Grand Master Glox] and [https://eqlegendsruby.org/zone/kaesora/a-tome-keeper.html the tome keeper].
+* Earlier ground spawn records for [https://www.eqarchives.com/zones/view/skyfire Skyfire], [https://eqarchives.com/zones/view/dalnir Dalnir], [https://www.eqarchives.com/zones/view/swampofnohope Swamp of No Hope], [https://www.eqarchives.com/zones/view/karnor Karnor's Castle], [https://projectmiragul.org/zones/view/chardok Chardok], [https://www.eqarchives.com/zones/view/frontiermtns Frontier Mountains], [https://www.eqarchives.com/zones/view/citymist City of Mist] and [https://www.eqarchives.com/zones/view/nurga Nurga].
 
 [[Category:Quests]]
 [[Category:East Cabilis]]

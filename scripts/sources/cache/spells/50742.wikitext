@@ -43,4 +43,10 @@ Casting this spell will cause your spell gems to grey out for 30 seconds but a s
 [[Western Wastes]]
 * [[Harla Dar]]
 
+[[Veeshan's Peak]]
+* [[Guardian wurm]]
+* [[Hoshkar]]
+* [[Nexona]]
+* [[Phara Dar]]
+
 }}

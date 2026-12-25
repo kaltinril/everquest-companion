@@ -36,6 +36,17 @@
 [[City of Mist]]
 * [[Gyrating goo]]
 
+[[Howling Stones]]
+* [[A sepulcher skeleton]]
+* [[Hexbone Skeleton]]
+
+[[Old Sebilis]]
+* [[Dar Ghoul Knight]]
+* [[Froglok Bok Shaman]]
+* [[Froglok Krup Knight]]
+* [[Krup Ghoul Knight]]
+* [[Skeletal duke]]
+
 ==Related Quests==
 
 * [[Magician Spells (Good)]]

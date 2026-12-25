@@ -19,6 +19,7 @@ Also drains 750 mana from group members. Decreased mana of entire group, includi
 | items_with_effect = 
 
 <ul><li> {{:Di`zok Escape Staff}}
+</li><li> {{:Di'Zok Escape Staff}}
 </li></ul>
 
 | slots = 
@@ -54,6 +55,9 @@ Also drains 750 mana from group members. Decreased mana of entire group, includi
 
 [[Skyfire Mountains]]
 * [[an ancient wyvern]]
+
+[[Old Sebilis]]
+* [[A Necrosis Scarab]]
 
 | TableLocations = Level 50+ Mobs
 | TableEra = {{{TableEra|Kunark}}}

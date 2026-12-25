@@ -39,4 +39,8 @@ Abilities: [[Kick]], [[Bash]], [[FireElementalAura]], [[FireElementalAttack2]]
 * Kunark Level 50+ Mob Drop
 * Note: the item is called Spell: Dyzi`l's Deafening Decoy using the backtick instead of single quote or apostrophe ( ` vs ') but scribes using the apostrophe.
 
+[[Old Sebilis]]
+* [[Crypt Caretaker]]
+* [[Froglok Reet Knight]]
+
 }}

@@ -31,7 +31,20 @@
 
 | where_to_obtain = 
 
+
+* Plane of Sky Level 50+ Mob Drop
 * Kunark Level 50+ Mob Drop
+
+[[Chardok]]
+* [[A Reanimated Berserker]]
+* [[An iksar betrayer]]
+
+[[Old Sebilis]]
+* [[A Necrosis Scarab]]
+* [[Baron Yosig]]
+* [[Froglok Krup Shaman]]
+* [[Myconid Spore King]]
+* [[Skeletal harbinger]]
 
 ==Related Quests==
 

@@ -176,10 +176,6 @@
   "content": "<noinclude>{{Classic Era}}</noinclude>\n{{Spellpagesmart|\n\n| spellname = Cantana of Soothing\n| spellicon = 99\n| description = A light cantata that regenerates the health, mana, and endurance of your entire group.\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n\n| classes = \n\n* [[Bard]] - Level 34\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Increase Hitpoints by 4 per tick | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n{{SpellSlotRowSmart | 2 | Increase Mana by 5 per tick | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n{{SpellSlotRowSmart | 3 | Decrease Stamina Loss by 4 | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n{{SpellSlotRowSmart | Enhanced by instrument? | '''Required''' | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Stringed | Stringed]] †\n\n| mana = 0\n| range = 0\n| casting_time = 3.00\n| fizzle_time = 0.00\n| recast_time = 0.00\n| duration = 3 ticks\n| target_type = Group\n| spell_type = Beneficial\n| resist = Unresistable\n\n| other = \n\n* '''Focus:''' Lute\n\n| msg_cast_on_you = You feel replenished.\n| msg_cast_on_other =  \n| msg_wears_off = The cantata of soothing fades.\n\n| where_to_obtain = \n\n<ul>\n<li>[[Bard#Song_Vendors|Bard Song Vendors]]</li>\n</ul>\n}}"
  },
  {
-  "title": "Chant Rock",
-  "content": ""
- },
- {
   "title": "Chipped Onyx",
   "content": ""
  },
@@ -209,7 +205,7 @@
  },
  {
   "title": "Color Slant",
-  "content": "{{Spellpage|\n\n| spellname = Color Slant\n| spellicon = D\n| description = Creates a wave of intense color around you that assaults your opponent's senses, briefly stunning all nearby creatures, as well as draining their mana. Works on mobs up to level 55.\n\n| classes = \n\n* [[Enchanter]] - Level 52\n\n| slots = \n\n{{SpellSlotRow | 1 | Stun for 8.0 seconds }}\n{{SpellSlotRow | 2 | Decrease Mana by 100 }}\n{{SpellSlotRow | 3 | Hits up to 8 targets }}\n\n| skill = [[Skill Divination | Divination]]\n\n| mana = 125\n| range = 35 (AOE)\n| casting_time = 1.50\n| fizzle_time = 2.25\n| recast_time = 12.00\n| duration = Instant\n| target_type = PB AE\n| spell_type = Detrimental\n| resist = Magic (0)\n\n| msg_cast_on_you = Scintillating colors dazzle your brain.\n| msg_cast_on_other = Someone  is dazzled by scintillating colors.\n| msg_wears_off = The pretty colors fade.\n\n| where_to_obtain = \n\n* Kunark Level 50+ Mob Drop\n\n\n==Related Quests==\n\n* [[Enchanter Spells (Good)]]\n* [[Enchanter Spells (Evil)]]\n\n}}"
+  "content": "{{Spellpage|\n\n| spellname = Color Slant\n| spellicon = D\n| description = Creates a wave of intense color around you that assaults your opponent's senses, briefly stunning all nearby creatures, as well as draining their mana. Works on mobs up to level 55.\n\n| classes = \n\n* [[Enchanter]] - Level 52\n\n| slots = \n\n{{SpellSlotRow | 1 | Stun for 8.0 seconds }}\n{{SpellSlotRow | 2 | Decrease Mana by 100 }}\n{{SpellSlotRow | 3 | Hits up to 8 targets }}\n\n| skill = [[Skill Divination | Divination]]\n\n| mana = 125\n| range = 35 (AOE)\n| casting_time = 1.50\n| fizzle_time = 2.25\n| recast_time = 12.00\n| duration = Instant\n| target_type = PB AE\n| spell_type = Detrimental\n| resist = Magic (0)\n\n| msg_cast_on_you = Scintillating colors dazzle your brain.\n| msg_cast_on_other = Someone  is dazzled by scintillating colors.\n| msg_wears_off = The pretty colors fade.\n\n| where_to_obtain = \n\n* Kunark Level 50+ Mob Drop\n\n[[Chardok]]\n* [[Judicator of Di`zok]]\n\n[[Old Sebilis]]\n* [[Dar Ghoul Knight]]\n* [[Froglok Bok Knight]]\n\n\n==Related Quests==\n\n* [[Enchanter Spells (Good)]]\n* [[Enchanter Spells (Evil)]]\n\n}}"
  },
  {
   "title": "Composition of Ervaj",
@@ -264,10 +260,6 @@
   "content": "{{Velious Era}}\n\n{{Spellpage|\n\n| spellname = Divine Strength\n| spellicon = K\n| description = Fills your target with a divine strength, increasing their hit points for 50.0 mins.  Stacks with every other hp buff '''except''' the [[Ranger]]s' [[Strength of Nature]]. Upgrade from [[Divine Glory]].\n\n| classes = \n\n* [[Paladin]] - Level 60\n\n| slots = \n\n{{SpellSlotRow | 4 | Increase Max Hitpoints by 200 }}\n\n| skill = [[Skill Alteration | Alteration]]\n\n| mana = 75\n| range = 100\n| casting_time = 5.00\n| fizzle_time = 2.25\n| recast_time = 2.25\n| duration = 50 minutes\n| target_type = Single\n| spell_type = Beneficial\n| resist = Unresistable\n\n| msg_cast_on_you = You begin to radiate with divine strength.\n| msg_cast_on_other = Someone  begins to radiate with divine strength.\n| msg_wears_off = Your divine strength fades.\n\n| where_to_obtain = \n* Velious Level 50+ Mob Drop\n\n[[Cobalt Scar]]\n* [[Kelorek'Dar]]\n\n[[Icewell Keep]]\n* [[Dain Frostreaver IV]]\n\n[[Plane of Growth]]\n* [[Ail the Elder]]\n* [[Prince Thirneg]]\n* [[Treah Greenroot]]\n* [[Undogo Digolo]]\n\n[[Western Wastes]]\n* [[Harla Dar]]\n\n}}"
  },
  {
-  "title": "Djarn's Amethyst Ring",
-  "content": "\n<onlyinclude>{{Itempage\n|notes       = {{Item Lore Missing}}\n|itemname    = Djarns Amethyst Ring\n|lucy_img_ID = 612\n|statsblock  =\nMAGIC ITEM  LORE ITEM<br>\nSlot: FINGER<br>\nAGI: +9  HP: +80<br>\nWT: 0.1  Size: TINY<br>\nClass: ALL<br>\nRace: ALL<br>\n|focus_effect = Spell Haste II\n|dropsfrom =\n\n[[Nagafen's Lair]]\n\n* [[Efreeti Lord Djarn]]\n\n}}</onlyinclude>\n\n[[Category:Bard Equipment]]\n[[Category:Cleric Equipment]]\n[[Category:Druid Equipment]]\n[[Category:Enchanter Equipment]]\n[[Category:Magician Equipment]]\n[[Category:Monk Equipment]]\n[[Category:Necromancer Equipment]]\n[[Category:Paladin Equipment]]\n[[Category:Ranger Equipment]]\n[[Category:Rogue Equipment]]\n[[Category:Shaman Equipment]]\n[[Category:Shadow Knight Equipment]]\n[[Category:Warrior Equipment]]\n[[Category:Wizard Equipment]]\n[[Category:Fingers]]\n[[Category:Focus Items]]\n[[Category:Spell Haste II]]\n[[Category:Nagafen's Lair]]"
- },
- {
   "title": "Doll",
   "content": "{{Classic Era}}\n<onlyinclude>{{Itempage\n|notes       = \n|itemname    = A Doll\n|lucy_img_ID = 720\n|statsblock  = \nWT: 1.0  Size: TINY<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[East Freeport]]\n\n* [[a shark]]\n\n[[Erudin]]\n\n* [[a sand shark]]\n* [[a young shark]]\n\n[[Ocean of Tears]]\n\n* [[a shark]]\n\n[[Qeynos Aqueducts]]\n\n* [[a shark]]\n\n|relatedquests = \n\n* [[Indaria's Doll]]\n\n}}</onlyinclude>\n\n\n[[Category:Erudin]]\n[[Category:Ocean of Tears]]\n[[Category:East Freeport]]\n\n[[Category:Quest Items]]"
  },
@@ -286,6 +278,10 @@
  {
   "title": "Ethereal Mist Armor",
   "content": "{{Classic Era}}\nEthereal Mist is a planar armor set for [[Cleric|Clerics]]. It drops as part of [[Classic Planar Armor: Group 1|Group 1 Armor Sets]] in the [[Plane of Hate]] and [[Plane of Fear]]. The named target that always drops two pieces of this armor is [[High Priest M`kari]] in the [[Plane of Hate]].\n\n{{Gear Set\n|Ethereal Mist Boots\n|Ethereal Mist Bracers\n|Ethereal Mist Chestplate\n|Ethereal Mist Gauntlets\n|Ethereal Mist Greaves\n|Ethereal Mist Helm\n|Ethereal Mist Vambraces\n}}\n\n[[File:Ethereal_Mist_Armor.jpg|thumb|[[Human]] in Ethereal Mist set.]]\n\n[[Category: Armor Sets]]"
+ },
+ {
+  "title": "Eye of Xygoz",
+  "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|itemname = Eye of Xygoz\n|lucy_img_ID = 966\n|statsblock  = \nLore Equipped, No Trade, Placeable<br>\nSlot: PRIMARY SECONDARY<br>\nMANA: +40<br>\nWIS: +12  INT: +12<br>\nEffect: [[Ultravision]] (Worn)<br>\nSize: SMALL  WT: 1.5<br>\nClass: ALL<br>\nRace: ALL<br>\n\n|dropsfrom = \n\n[[Veeshan's Peak]]\n\n* [[Venril`s Left Hand]]\n\n}}</onlyinclude>\n\n[[Category:Bard Equipment]]\n[[Category:Beastlord Equipment]]\n[[Category:Berserker Equipment]]\n[[Category:Cleric Equipment]]\n[[Category:Druid Equipment]]\n[[Category:Enchanter Equipment]]\n[[Category:Magician Equipment]]\n[[Category:Monk Equipment]]\n[[Category:Necromancer Equipment]]\n[[Category:Paladin Equipment]]\n[[Category:Ranger Equipment]]\n[[Category:Rogue Equipment]]\n[[Category:Shadow Knight Equipment]]\n[[Category:Shaman Equipment]]\n[[Category:Warrior Equipment]]\n[[Category:Wizard Equipment]]\n[[Category:Primary]]\n[[Category:Secondary]]\n[[Category:Veeshan's Peak]]"
  },
  {
   "title": "Fading Shadow Weapons",
@@ -340,6 +336,10 @@
   "content": "{{Spellpage|\n\n| spellname = Gift of Insight\n| spellicon = H\n| description = Grants your target increased mental capacities, increasing their mana pool and mana regeneration.  Overwrites [[Gift of Magic]].\n\nThis spell is dissimilar to [[Insight]] which buffs WIS.\n\nYou must have a minimum level of 42 to receive this.\n\n| classes = \n\n* [[Enchanter]] - Level 55\n\n| slots = \n\n{{SpellSlotRow | 1 | Increase Max Mana by 100 }}\n{{SpellSlotRow | 3 | Increase Mana by 1 per tick }}\n\n| skill = [[Skill Alteration | Alteration]]\n\n| mana = 300\n| range = 100\n| casting_time = 5.00\n| fizzle_time = 2.50\n| recast_time = 2.25\n| duration = 1 hour 15 minutes\n| target_type = Single\n| spell_type = Beneficial\n| resist = Unresistable\n\n| msg_cast_on_you = Your thoughts begin to race and flow faster.\n| msg_cast_on_other = Someone  appears to be staring into nothingness.\n| msg_wears_off = Your gift of insight fades.\n\n| where_to_obtain = \n* Velious Level 50+ Mob Drop\n\n[[Dragon Necropolis]]\n* [[A Chetari seeker]]\n* [[Vaniki]]\n\n[[Plane of Growth]]\n* [[An abstruse phantasm]]\n* [[A Gleaming Sphere of Light]]\n* [[A Sylvan Protector]]\n\n[[Temple of Veeshan]]\n* [[A cerulean sky gazer]]\n* [[A shimmer drake]]\n* [[A shimmering green drake]]\n* [[An Ancient Sky Drake]]\n* [[An ancient shard wyvern]]\n* [[An ancient tigerclaw racnar]]\n* [[An elder crimson drake]]\n\n[[Western Wastes]]\n* [[Harla Dar]]\n\n}}"
  },
  {
+  "title": "Gloves of Wrath",
+  "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes = Part of the [[Wrath Armor]] set.\n|itemname = Gloves of Wrath\n|lucy_img_ID = 526\n|merchant_value = 438p 9s 5c\n|statsblock  = \nLore Equipped, Attunable<br>\nSlot: HANDS<br>\nAC: 25<br>\nSTR: +6  AGI: +2  DEX: +5  END: +10<br>\nSV Magic: +8<br>\nEffect: [[Lesser Shielding|<span class='itemeff'>Lesser Shielding</span>]] (Click, Must Equip, Casting Time: 10 seconds) at Level 45<br>\nSize: SMALL  WT: 5.0<br>\nClass: BER<br>\nRace: ALL<br>\n\n|dropsfrom = \n\n}}</onlyinclude>\n\n[[Category:Berserker Equipment]]\n[[Category:Hands]]"
+ },
+ {
   "title": "Glynda's Tongue",
   "content": ""
  },
@@ -350,6 +350,10 @@
  {
   "title": "Gnome Skin Armor",
   "content": "{{Velious Era}}\n\nAn armor set for all classes except pure INT casters. Drop from mobs in the [[Tower of Frozen Shadow]].\n\n{{Gear Set\n|Gnome Skin Belt\n|Gnome Skin Boots\n|Gnome Skin Gloves\n|Gnome Skin Gorget\n|Gnome Skin Leggings\n|Gnome Skin Mask\n|Gnome Skin Skullcap\n|Gnome Skin Sleeves\n|Gnome Skin Tunic\n|Gnome Skin Wristband\n}}\n\n[[File:fashion_gnome-skin.png|thumb|left|Full set of Gnome Skin Armor]]\n\n[[Category:Armor Sets]]"
+ },
+ {
+  "title": "Goblin Stone Dagger",
+  "content": ""
  },
  {
   "title": "Gossamer Armor",
@@ -388,16 +392,12 @@
   "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes       = '''Note:''' There are four identically named items. {{Item Lore|Notepage 1-4 of Rott}}\n|itemname    = An Illegible Note\n|lucy_img_ID = 504\n|statsblock  = \nLORE ITEM  NO DROP<br>\nWT: 0.1  Size: SMALL<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Warsliks Woods]]\n\n* [[a goblin soothsayer]]\n* [[goblin spirit caller]]\n\n[[Lake of Ill Omen]]\n* [[a goblin soothsayer]]\n\n|relatedquests = \n\n* [[Keeper Rott's Pages]]\n\n}}</onlyinclude>\n\n\n[[Category:Warsliks Woods]]\n\n[[Category:Quest Items]]"
  },
  {
-  "title": "Imbued Granite Spauldors",
-  "content": "{{Classic Era}}\n<onlyinclude>{{Itempage\n|itemname       = Imbued Granite Spaulders\n|lucy_img_ID    = 798\n|statsblock     = \nLore Equipped, Attunable<br>\nSlot: SHOULDERS<br>\nAC: 20<br>\nSV FIRE: +10  SV DISEASE: +10  SV COLD: +10  SV MAGIC: +10  SV POISON: +10<br>\nSize: SMALL  WT: 45.0<br>\nClass: WAR CLR PAL RNG SHD MNK BRD ROG SHM BER<br>\nRace: ALL<br>\n|merchant_value = 33p 3g 3s 3c\n|notes          = \n|dropsfrom      = \n\n[[The Hole]]\n\n* [[a rock golem]]\n* [[a revenant]]\n* [[a wanderer]]\n* [[Slizik the Mighty]]\n* [[A Ratman Warrior]]\n* [[Master Yael]]\n* [[Retseth Tretse]]\n\n}}</onlyinclude>\n\n[[Category:Bard Equipment]]\n[[Category:Berserker Equipment]]\n[[Category:Cleric Equipment]]\n[[Category:Monk Equipment]]\n[[Category:Paladin Equipment]]\n[[Category:Ranger Equipment]]\n[[Category:Rogue Equipment]]\n[[Category:Shadow Knight Equipment]]\n[[Category:Shaman Equipment]]\n[[Category:Warrior Equipment]]\n\n[[Category:Shoulders]]\n\n[[Category:The Hole]]"
- },
- {
   "title": "Improved Invisibility",
   "content": "<noinclude>{{Classic Era}}</noinclude>{{Spellpagesmart|\n\n| spellname = Improved Invisibility\n| spellicon = B\n| description = Cloaks you in a mystic veil, rendering you invisible to many creatures for 10 min.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n| classes = \n\n* [[Wizard]] - Level 55\n* [[Enchanter]] - Level 50\n\n| items_with_effect = \n\n<ul><li> {{:Phase Spider Blood}}\n</li></ul>\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Improved Invisibility | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Divination | Divination]]\n\n| mana = 75\n| range =  \n| casting_time = 4.00\n| fizzle_time = 2.25\n| recast_time = 1.50\n| duration = 10 minutes\n| target_type = Self\n| spell_type = Beneficial\n| resist = Unresistable\n\n| msg_cast_on_you = You vanish.\n| msg_cast_on_other = Someone  fades away.\n| msg_wears_off = You appear.\n\n| where_to_obtain = \n* Velious Level 50+ Mobs\n\n[[Dragon Necropolis]]\n* [[A Chetari Deathbinder]]\n* [[A Chetari Deathshaper]]\n* [[A Chetari Dominator]]\n* [[A Chetari dustshaper]]\n* [[A Chetari Packrat]]\n* [[A Chetari seeker]]\n\n[[Plane of Growth]]\n* [[A Rolling Plains Steed]]\n\n[[Siren's Grotto]]\n* [[A Neriad Maiden]]\n* [[A servant manatee]]\n* [[A siren priestess]]\n\n[[Temple of Veeshan]]\n* [[A cerulean sky gazer]]\n* [[A fiery drake]]\n* [[A fiery temple guardian]]\n* [[A fiery watcher]]\n* [[A glimmer drake]]\n* [[A greater sky drake]]\n* [[A shimmer drake]]\n* [[A shimmering green drake]]\n* [[An Ancient Sky Drake]]\n* [[An ancient tigerclaw racnar]]\n* [[An elder crimson drake]]\n\n[[Velketor's Labyrinth]]\n* [[A Crystalline Gargoyle]]\n* [[A Frenzied Velium Broodling]]\n* [[A Frenzied Velium Stalker]]\n* [[A Frost Spectre]]\n* [[A Large Crystal Shard]]\n* [[A Velium Broodling]]\n* [[A Velium Hunter]]\n\n| TableLocations = Level 50+ Mobs\n| TableEra = {{{TableEra|Velious}}}\n}}"
  },
  {
   "title": "Inferno of Al'Kabor",
-  "content": "<noinclude>{{Kunark Era}}</noinclude>{{Spellpagesmart|\n\n| spellname = Inferno of Al`Kabor\n| spellicon = O\n| description = Creates an inferno that causes 750 damage to five creatures in the vicinity of your target.\n<br> Single target mana efficiency of 1.2 DPM.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n| classes = \n\n* [[Wizard]] - Level 53\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Decrease Hitpoints by 750 (L53) to 800 (L58) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Evocation | Evocation]]\n\n| mana = 625\n| range = 200\n| casting_time = 5.00\n| fizzle_time = 2.50\n| recast_time = 9.00\n| duration = Instant\n| target_type = Targeted AE\n| spell_type = Detrimental\n| resist = Fire (-10)\n\n| msg_cast_on_you = You burn within the inferno of Al'Kabor.\n| msg_cast_on_other = Someone  burns within the inferno of Al'Kabor.\n| msg_wears_off =  \n\n| where_to_obtain = \n\n* Drops from Level 50+ Kunark Mobs\n* [[a forest giant ancient]]\n\n\n==Related Quests==\n\n* [[Wizard Spells (Good)]]\n* [[Wizard Spells (Evil)]]\n| TableLocations = [[Wizard Spells (Evil)]] or [[Wizard Spells (Good)]]\n| TableEra = {{{TableEra|Kunark}}}\n\n}}"
+  "content": "<noinclude>{{Kunark Era}}</noinclude>{{Spellpagesmart|\n\n| spellname = Inferno of Al`Kabor\n| spellicon = O\n| description = Creates an inferno that causes 750 damage to five creatures in the vicinity of your target.\n<br> Single target mana efficiency of 1.2 DPM.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n| classes = \n\n* [[Wizard]] - Level 53\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Decrease Hitpoints by 750 (L53) to 800 (L58) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Evocation | Evocation]]\n\n| mana = 625\n| range = 200\n| casting_time = 5.00\n| fizzle_time = 2.50\n| recast_time = 9.00\n| duration = Instant\n| target_type = Targeted AE\n| spell_type = Detrimental\n| resist = Fire (-10)\n\n| msg_cast_on_you = You burn within the inferno of Al'Kabor.\n| msg_cast_on_other = Someone  burns within the inferno of Al'Kabor.\n| msg_wears_off =  \n\n| where_to_obtain = \n\n* Drops from Level 50+ Kunark Mobs\n* [[a forest giant ancient]]\n\n[[City of Mist]]\n* [[A mist golem]]\n\n[[Old Sebilis]]\n* [[Froglok Bok Shaman]]\n* [[Froglok Krup Knight]]\n* [[Froglok Krup Shaman]]\n* [[Krup Ghoul Knight]]\n\n\n==Related Quests==\n\n* [[Wizard Spells (Good)]]\n* [[Wizard Spells (Evil)]]\n| TableLocations = [[Wizard Spells (Evil)]] or [[Wizard Spells (Good)]]\n| TableEra = {{{TableEra|Kunark}}}\n\n}}"
  },
  {
   "title": "Jade Chokidai Prod",
@@ -620,6 +620,10 @@
   "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes       = {{Item Lore|Head of Kwinn the Hunter}}\n|itemname    = An Outlander's Head\n|lucy_img_ID = 980\n|statsblock  = \nLORE ITEM  NO DROP<br>\nWT: 2.0  Size: TINY<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Firiona Vie]]\n\n* [[Kwinn the Outlander]]\n\n|relatedquests = \n\n* [[Monk Shackle Quests|Shackle of Copper]]\n\n}}</onlyinclude>\n\n\n[[Category:Firiona Vie]]\n\n[[Category:Quest Items]]"
  },
  {
+  "title": "Overseer's Shiv",
+  "content": ""
+ },
+ {
   "title": "Page of a Tome",
   "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes       = There are ten different pages total from [[Lord Gikzic]]. Eight pages are LORE, one is NO DROP (page 10), and one is NON-LORE (Page 8) from [[froglok raider]].<br>\n{{Item Lore|Page <Number> of <nowiki>'Origins of Pain'</nowiki>}}\n|itemname    = A Page of A Tome\n|lucy_img_ID = 504\n|statsblock  = \nLORE ITEM<br>\nWT: 0.1  Size: TINY<br>\n|dropsfrom = \n\n[[Swamp of No Hope]]\n\n* [[froglok raider]]\n\n|relatedquests = \n\n* [[Crusader's Tests|Crusader's Test of Pain (#2)]]\n\n}}</onlyinclude>\n\n\n[[Category:Swamp of No Hope]]\n\n[[Category:Quest Items]]"
  },
@@ -641,7 +645,7 @@
  },
  {
   "title": "Pillar of Frost",
-  "content": "<noinclude>{{Kunark Era}}</noinclude>{{Spellpagesmart|\n\n| spellname = Pillar of Frost\n| spellicon = S\n| description = Creates a pillar of frost, causing between 755 and 800 damage on up to four creatures in the vicinity of your target. Single target mana efficiency is 2.32 to 2.46.\n<br>\n<br>\nThis is a '''recommended''' quad-kiting spell for Wizards, replacing [[Circle of Force]] and being replaced by [[Pillar of Lightning]].\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n| classes = \n\n* [[Wizard]] - Level 51\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Decrease Hitpoints by 755 (L51) to 800 (L60) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Evocation | Evocation]]\n\n| mana = 325\n| range = 200\n| casting_time = 4.50\n| fizzle_time = 2.50\n| recast_time = 6.00\n| duration = Instant\n| target_type = Targeted AE\n| spell_type = Detrimental\n| resist = Cold (-10)\n\n| msg_cast_on_you = You are encased within a pillar of frost.\n| msg_cast_on_other = Someone  is encased within a pillar of frost.\n| msg_wears_off =  \n\n| where_to_obtain = \n\n* Drops from Level 50+ Kunark Mobs\n\n\n==Related Quests==\n\n* [[Wizard Spells (Good)]]\n* [[Wizard Spells (Evil)]]\n\n| TableLocations = [[Wizard Spells (Evil)]] or [[Wizard Spells (Good)]]\n| TableEra = {{{TableEra|Kunark}}}\n}}"
+  "content": "<noinclude>{{Kunark Era}}</noinclude>{{Spellpagesmart|\n\n| spellname = Pillar of Frost\n| spellicon = S\n| description = Creates a pillar of frost, causing between 755 and 800 damage on up to four creatures in the vicinity of your target. Single target mana efficiency is 2.32 to 2.46.\n<br>\n<br>\nThis is a '''recommended''' quad-kiting spell for Wizards, replacing [[Circle of Force]] and being replaced by [[Pillar of Lightning]].\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n| classes = \n\n* [[Wizard]] - Level 51\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Decrease Hitpoints by 755 (L51) to 800 (L60) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Evocation | Evocation]]\n\n| mana = 325\n| range = 200\n| casting_time = 4.50\n| fizzle_time = 2.50\n| recast_time = 6.00\n| duration = Instant\n| target_type = Targeted AE\n| spell_type = Detrimental\n| resist = Cold (-10)\n\n| msg_cast_on_you = You are encased within a pillar of frost.\n| msg_cast_on_other = Someone  is encased within a pillar of frost.\n| msg_wears_off =  \n\n| where_to_obtain = \n\n* Drops from Level 50+ Kunark Mobs\n\n[[Old Sebilis]]\n* [[Dar Ghoul Knight]]\n* [[Froglok Bok Knight]]\n* [[Froglok Jin Shaman]]\n\n\n==Related Quests==\n\n* [[Wizard Spells (Good)]]\n* [[Wizard Spells (Evil)]]\n\n| TableLocations = [[Wizard Spells (Evil)]] or [[Wizard Spells (Good)]]\n| TableEra = {{{TableEra|Kunark}}}\n}}"
  },
  {
   "title": "Pristine Bleeder Skin",
@@ -728,10 +732,6 @@
   "content": "<onlyinclude>{{Itempage\n|notes       = As this rune is used for crafting a useful spell that cannot be vendor-purchased, it is advised to save this rune to sell or give to other players.\n|itemname    = Rune of Ap`Sagor\n|lucy_img_ID = 967\n|statsblock  = \nWT: 0.1  Size: TINY<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Nagafen's Lair]]\n\n* [[fire giant warrior]]\n\n[[Ocean of Tears]]\n\n* [[Allizewsaur]]\n\n[[Permafrost]]\n\n* [[an ice giant]]\n\n[[Plane of Fear]]\n\n* [[a boogeyman]]\n* [[a shiverback]]\n* [[Amygdalan knight]]\n* [[phoboplasm]]\n\n[[Plane of Hate]]\n\n* [[a haunted chest]]\n* [[a loathling lich]]\n* [[a repulsive rat]]\n* [[an abhorrent]]\n\n[[Timorous Deep]]\n*[[a Vicious Raptor]]\n\n[[Old Sebilis]]\n\n* [[froglok zol knight]]\n\n[[Skyfire Mountains]]\n\n* [[an old wurm]]\n\n|recipes = \n\n* [[Spell Research]]\n** [[Wrath of Al'Kabor]] (Trivial: 184) (Research Only)\n\n}}</onlyinclude>"
  },
  {
-  "title": "Runebladed Sword of Night",
-  "content": ""
- },
- {
   "title": "Rusty Weapons",
   "content": "{{Classic Era}}\nRusty weapons are usually the first weapon upgrade for a new player. Commonly drops off of humanoids at early levels.\n\n*[[Cracked Staff]]\n*[[Rusty Axe]]\n*[[Rusty Bastard Sword]]\n*[[Rusty Battle Axe]]\n*[[Rusty Broad Sword]]\n*[[Rusty Dagger]]\n*[[Rusty Flail]]\n*[[Rusty Long Sword]]\n*[[Rusty Mace]]\n*[[Rusty Mining Pick]]\n*[[Rusty Morning Star]]\n*[[Rusty Rapier]]\n*[[Rusty Scimitar]]\n*[[Rusty Short Sword]]\n*[[Rusty Shortened Spear]]\n*[[Rusty Spear]]\n*[[Rusty Two Handed Battle Axe]]\n*[[Rusty Two Handed Hammer]]\n*[[Rusty Two Handed Sword]]\n*[[Rusty Warhammer]]\n*[[Worn Great Staff]]\n*[[Rusty Scythe]]\n*[[Rusty Halberd]]\n*[[Rusty Fer`Esh]]\n*[[Rusty Shan`Tok]]\n*[[Rusty Sheer Blade]]\n\nEach rusty weapon can be combined with a sharpening stone in a [[forge]] to create a [[Tarnished Weapons|tarnished weapon]] of the same type.\n\nNot all rusty weapons are created equal. The following table shows which have the best ratios. Since these weapons lack stats, use the highest ratio you can find.\n\n{| class=\"wikitable sortable\"\n|-\n! Name\n! Damage\n! Delay\n! Ratio\n! Type\n! Notes\n|-\n|Rusty Mining Pick\n|4\n|38\n|0.1052631579\n|Piercing\n|\n|-\n|Rusty Dagger\n|3\n|24\n|0.125\n|Piercing\n|\n|-\n|Rusty Shortened Spear\n|4\n|32\n|0.125\n|Piercing\n|\n|-\n|Rusty Rapier\n|4\n|31\n|0.1290322581\n|Piercing\n|\n|-\n|Rusty Mace\n|5\n|38\n|0.1315789474\n|1 Hand Blunt\n|\n|-\n|Rusty Spear\n|5\n|38\n|0.1315789474\n|Piercing\n|\n|-\n|Rusty Warhammer\n|4\n|30\n|0.1333333333\n|1 Hand Blunt\n|\n|-\n|Rusty Flail\n|5\n|37\n|0.1351351351\n|1 Hand Blunt\n|\n|-\n|Rusty Morning Star\n|6\n|44\n|0.1363636364\n|1 Hand Blunt\n|\n|-\n|Rusty Axe\n|5\n|36\n|0.1388888889\n|1 Hand Slashing\n|\n|-\n|Rusty Broad Sword\n|5\n|36\n|0.1388888889\n|1 Hand Slashing\n|\n|-\n|Rusty Bastard Sword\n|6\n|42\n|0.1428571429\n|1 Hand Slashing\n|\n|-\n|Rusty Battle Axe\n|6\n|42\n|0.1428571429\n|1 Hand Slashing\n|\n|-\n|Rusty Long Sword\n|5\n|35\n|0.1428571429\n|1 Hand Slashing\n|\n|-\n|Rusty Scimitar\n|5\n|35\n|0.1428571429\n|1 Hand Slashing\n|\n|-\n|Rusty Short Sword\n|4\n|28\n|0.1428571429\n|1 Hand Slashing\n|\n|-\n|Worn Great Staff\n|6\n|40\n|0.15\n|2 Hand Blunt\n|\n|-\n|Rusty Fer`Esh\n|5\n|33\n|0.1515151515\n|1 Hand Slashing\n|Kunark\n|-\n|Rusty Two Handed Hammer\n|7\n|45\n|0.1555555556\n|2 Hand Blunt\n|\n|-\n|Cracked Staff\n|5\n|32\n|0.15625\n|1 Hand Blunt\n|\n|-\n|Rusty Scythe\n|8\n|51\n|0.1568627451\n|2 Hand Slashing\n|\n|-\n|Rusty Sheer Blade\n|6\n|35\n|0.1714285714\n|1 Hand Slashing\n|Kunark\n|-\n|Rusty Halberd\n|10\n|56\n|0.1785714286\n|2 Hand Slashing\n|\n|-\n|Rusty Two Handed Sword\n|9\n|50\n|0.18\n|2 Hand Slashing\n|\n|-\n|Rusty Two Handed Battle Axe\n|9\n|49\n|0.1836734694\n|2 Hand Slashing\n|Rare\n|-\n|Rusty Shan`Tok\n|8\n|42\n|0.1904761905\n|1 Hand Slashing\n|Kunark\n|}\n\n\n[[Category: Armor Sets]]"
  },
@@ -742,10 +742,6 @@
  {
   "title": "Scarlet Stone",
   "content": "<onlyinclude>{{Itempage\n|notes       = \n|itemname    = A Scarlet Stone\n|lucy_img_ID = 964\n|statsblock  = \nLORE ITEM<br>\nWT: 0.1  Size: TINY<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Firiona Vie]]\n* [[a drolvarg scavenger]]\n** Dropped twice 2015/07/04: Called \"A Scarlet Stone\" which identifies as \"Sulfur Stone\"\n|relatedquests = \n\n* [[Monk Shackle Quests|Shackle of Bronze]]\n\n}}</onlyinclude>\n\n\n[[Category:Firiona Vie]]\n\n[[Category:Quest Items]]"
- },
- {
-  "title": "Scars of the Indominable",
-  "content": "{{Classic Era}}\n\n<onlyinclude>{{Itempage\n|itemname = Scars of the Indomitable\n|lucy_img_ID = 546\n|statsblock  = \nLore Equipped, No Trade<br>\nSlot: ARMS<br>\nAC: +22<br>\nSTA: +25  HP: +35  END: +45<br>\nSize: MEDIUM  WT: 4.0<br>\nClass: BER<br>\nRace: ALL<br>\n\n|notes = \n\n|dropsfrom = \n\n[[Nektropos Castle]]\n* [[The Juggernaught]]\n\n}}</onlyinclude>\n\n[[Category:Berserker Equipment]]\n\n[[Category:Arms]]\n\n[[Category:Nektropos Castle]]"
  },
  {
   "title": "Scent Gland",
@@ -802,6 +798,10 @@
  {
   "title": "Skeletal Toe",
   "content": "<onlyinclude>{{Itempage\n|notes       = {{Item Lore Missing}}\n|itemname    = A skeletal toe\n|lucy_img_ID = 804\n|statsblock  = \nMAGIC ITEM  LORE ITEM  NO DROP<br>\nWT: 0.1  Size: TINY<br>\nClass: ALL<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Rathe Mountains]]\n\n* [[a giant skeleton]]\n\n|relatedquests = \n\n* [[Shadowbound Armor Quests|ShadowBound Boots]]\n\n}}</onlyinclude>\n\n\n[[Category:Rathe Mountains]]\n\n[[Category:Quest Items]]"
+ },
+ {
+  "title": "Sleeves of Wrath",
+  "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes = Part of the [[Wrath Armor]] set.\n|itemname = Sleeves of Wrath\n|lucy_img_ID = 622\n|statsblock  = \nLore Equipped, Attunable<br>\nSlot: ARMS<br>\nAC: 18<br>\nSTR: +3  STA: +5  DEX: +5  END: +15<br>\nEffect: [[Endure Cold|<span class='itemeff'>Endure Cold</span>]] (Click, Must Equip, Casting Time: 9 seconds) at Level 45<br>\nSize: SMALL  WT: 6.5<br>\nClass: BER<br>\nRace: ALL<br>\n\n|dropsfrom = \n\n}}</onlyinclude>\n\n[[Category:Berserker Equipment]]\n[[Category:Arms]]"
  },
  {
   "title": "Slime Blood of Cazic Thule",
@@ -1096,10 +1096,6 @@
   "content": ""
  },
  {
-  "title": "Truesilver Mail",
-  "content": "{{Kunark Era}}\nTruesilver Mail is an armor set that drops in [[Kaesora]].\n\n{{Gear Set\n|Truesilver Mail Coif\n|Truesilver Mail Shirt\n|Truesilver Mail Sleeves\n|Truesilver Mail Bracelets\n|Truesilver Mail Gloves\n|Truesilver Mail Pants\n|Truesilver Mail Boots\n}}\n\n[[Category:Armor Sets]]"
- },
- {
   "title": "Ulia Yovar's Head",
   "content": ""
  },
@@ -1109,7 +1105,7 @@
  },
  {
   "title": "Upheaval",
-  "content": "{{Classic Era}}\n{{Spellpagesmart|\n\n| spellname = Upheaval\n| spellicon = 161\n| description = Causes the earth to tremble around you, causing between 648 and 728 (Level 59) damage to all nearby enemies.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n\n| classes = \n\n* [[Druid]] - Level 48\n* [[Cleric]] - Level 52\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Decrease Hitpoints by 618 (L48) to 688 (L55) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n{{SpellSlotRowSmart | 2 | Hits up to 8 targets | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Evocation | Evocation]]\n\n| mana = 625\n| range =  \n| casting_time = 5.00\n| fizzle_time = 2.50\n| recast_time = 24.00\n| duration = Instant\n| target_type = PB AE\n| spell_type = Detrimental\n| resist = Magic (0)\n\n| msg_cast_on_you = You feel the ground scream and heave.\n| msg_cast_on_other = Someone  is mauled by the moving ground.\n| msg_wears_off =  \n\n| where_to_obtain = \n<ul>\n<li>[[Kunark Spells Quests]]</li>\n</ul>\n}}"
+  "content": "{{Classic Era}}\n{{Spellpagesmart|\n\n| spellname = Upheaval\n| spellicon = 161\n| description = Causes the earth to tremble around you, causing between 648 and 728 (Level 59) damage to all nearby enemies.\n\n| Table = {{{Table|0}}}\n| TableLevel = {{{TableLevel|}}}\n\n| classes = \n\n* [[Druid]] - Level 48\n* [[Cleric]] - Level 52\n\n| slots = \n\n{{SpellSlotRowSmart | 1 | Decrease Hitpoints by 618 (L48) to 688 (L55) | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n{{SpellSlotRowSmart | 2 | Hits up to 8 targets | simple = {{#ifeq:{{{Table|0}}}|0|0|1}} }}\n\n| skill = [[Skill Evocation | Evocation]]\n\n| mana = 625\n| range =  \n| casting_time = 5.00\n| fizzle_time = 2.50\n| recast_time = 24.00\n| duration = Instant\n| target_type = PB AE\n| spell_type = Detrimental\n| resist = Magic (0)\n\n| msg_cast_on_you = You feel the ground scream and heave.\n| msg_cast_on_other = Someone  is mauled by the moving ground.\n| msg_wears_off =  \n\n| where_to_obtain =\n[[Old Sebilis]]\n* [[Dar Ghoul Knight]]\n* [[Froglok Dar Knight]]\n* [[Krup Ghoul Knight]] \n<ul>\n<li>[[Kunark Spells Quests]]</li>\n</ul>\n}}"
  },
  {
   "title": "Velishoul's Tome Pg.109",
@@ -1134,6 +1130,22 @@
  {
   "title": "Weighted Axe",
   "content": "{{Kunark Era}}\n<onlyinclude>{{Itempage\n|notes       = Makes for an amazing archery damage boosting tool for warriors due to the incredible delay. Pets cannot use.\n|merchant_value = ~2pp\n|itemname    = A Weighted Axe\n|lucy_img_ID = 1164\n|statsblock  = \nMAGIC ITEM  <br>\nSlot: PRIMARY<br>\nSkill: 2H Slashing  Atk Delay: 150<br>\nDMG: 45 <br>\nWT: 9.4  Size: LARGE<br>\nClass: WAR SHD<br>\nRace: ALL<br>\n|dropsfrom = \n\n[[Burning Woods]]\n\n* [[a forest giant ancient]]\n* [[a forest giant verdant]]\n* [[Carpenter Grundo]]\n\n[[Dreadlands]]\n\n* [[a mountain giant craig]]\n\n[[Firiona Vie]]\n\n* [[a forest giant arbor]]\n\n[[Frontier Mountains]]\n\n* [[a mountain giant craig]]\n* [[a mountain giant tump]]\n\n[[Warslik's Woods]]\n\n* [[a forest giant greenwood]]\n* [[A Forest Giant Evergreen]]\n\n}}</onlyinclude>\n\n[[Category:Shadow Knight Equipment]]\n[[Category:Warrior Equipment]]\n[[Category:Primary]]\n[[Category:2H Slashing]]\n[[Category:Burning Woods]]\n[[Category:Dreadlands]]\n[[Category:Firiona Vie]]\n[[Category:Frontier Mountains]]"
+ },
+ {
+  "title": "Wild Lord's Bracer",
+  "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes = Part of the [[Wild Lord's Armor]] set.\n|itemname = Wild Lord's Bracer\n|lucy_img_ID = 637\n|statsblock  = \nAttunable<br>\nSlot: WRIST<br>\nAC: 6<br>\nWIS: +8  AGI: +2<br>\nSV Disease: +5  SV Poison: +5<br>\nEffect: [[Furious Strength|<span class='itemeff'>Furious Strength</span>]] (Click, Must Equip, Casting Time: 8 seconds) at Level 45<br>\nSize: SMALL  WT: 0.2<br>\nClass: BST<br>\nRace: ALL<br>\n\n|dropsfrom = \n\n}}</onlyinclude>\n\n[[Category:Beastlord Equipment]]\n[[Category:Wrist]]"
+ },
+ {
+  "title": "Wild Lord's Crown",
+  "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes = Part of the [[Wild Lord's Armor]] set.\n|itemname = Wild Lord's Crown\n|lucy_img_ID = 640\n|statsblock  = \nAttunable<br>\nSlot: HEAD<br>\nAC: 8<br>\nSTA: +4  WIS: +4  HP: +20<br>\nSV Fire: +4  SV Magic: +4  SV Poison: +7<br>\nEffect: [[Endure Magic|<span class='itemeff'>Endure Magic</span>]] (Click, Must Equip, Casting Time: 8 seconds) at Level 45<br>\nSize: SMALL  WT: 0.6<br>\nClass: BST<br>\nRace: ALL<br>\n\n|dropsfrom = \n\n[[Old Sebilis]]\n\n\n\n}}</onlyinclude>\n\n[[Category:Beastlord Equipment]]\n[[Category:Head]]\n[[Category:Old Sebilis]]"
+ },
+ {
+  "title": "Wild Lord's Gauntlets",
+  "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes = Part of the [[Wild Lord's Armor]] set.\n|itemname = Wild Lord's Gauntlets\n|lucy_img_ID = 636\n|statsblock  = \nAttunable<br>\nSlot: HANDS<br>\nAC: 8<br>\nSTR: +5  DEX: +6  MANA: +20<br>\nSV Magic: +7<br>\nEffect: [[Summon Companion|<span class='itemeff'>Summon Companion</span>]] (Click, Must Equip, Casting Time: 10 seconds) at Level 45<br>\nSize: SMALL  WT: 0.5<br>\nClass: BST<br>\nRace: ALL<br>\n\n|dropsfrom = \n\n}}</onlyinclude>\n\n[[Category:Beastlord Equipment]]\n[[Category:Hands]]"
+ },
+ {
+  "title": "Wild Lord's Tunic",
+  "content": "{{Kunark Era}}\n\n<onlyinclude>{{Itempage\n|notes = Part of the [[Wild Lord's Armor]] set.\n|itemname = Wild Lord's Tunic\n|lucy_img_ID = 632\n|statsblock  = \nAttunable<br>\nSlot: CHEST<br>\nAC: 14<br>\nSTR: +5  STA: +8  WIS: +9  AGI: +5  DEX: +5<br>\nHP: +65  MANA: +25<br>\nEffect: [[Bramblecoat|<span class='itemeff'>Bramblecoat</span>]] (Click, Must Equip, Casting Time: 9 seconds) at Level 45<br>\nSize: LARGE  WT: 0.5<br>\nClass: BST<br>\nRace: ALL<br>\n\n|dropsfrom = \n\n}}</onlyinclude>\n\n[[Category:Beastlord Equipment]]\n[[Category:Chest]]"
  },
  {
   "title": "Wolf Scale",

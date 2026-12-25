@@ -33,7 +33,16 @@ Affects creatures up to level 60. This spell affects a maximum of 10 Targets per
 | msg_cast_on_other = Someone  looks less aggressive.
 | msg_wears_off =  
 
-| where_to_obtain = 
+| where_to_obtain =
+[[Chardok]]
+* [[A Sarnak Herb Collector]]
+* [[Overking Bathezid]]
+
+[[Howling Stones]]
+* [[A sepulcher skeleton]]
+
+[[Plane of Sky]]
+* [[A Soul Carrier]] 
 <ul>
 <li>[[Kunark Spells Quests]]</li>
 </ul>

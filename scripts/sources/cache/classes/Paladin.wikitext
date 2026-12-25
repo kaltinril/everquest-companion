@@ -70,6 +70,10 @@ Paladins are a tanking support class with great defensive skills and powerful sp
 * '''Dexterity''': Will increase the likelihood of procs (Ghoulbane, Fiery Avenger, and Fiery Defender come to mind).
 * '''Charisma''': Will decrease the critical resist rate of the [[Lull]] line of spells.
 
+
+== Resist Bonuses ==
+Paladins have a Disease Resist bonus of up to +9.
+
 == Religion ==
 
 Paladins must choose a religion, as their magic powers flow from their devotion to their chosen god. There is only one significant item for paladins that your deity will affect, and that is the [[Natures Defender]] (Tunare only).  Your religion will also impact where your human or half-elf character can start.  Selections include [[Karana]], [[Rodcet Nife]], [[Erollisi Marr]], [[Brell Serilis]], [[Mithaniel Marr]], [[Prexus]], [[Tunare]], and [[Quellious]].  Depending on your race you will be given a different number of these deities to choose from.
@@ -2072,6 +2076,19 @@ All AAs are available at [[Alternate Advancement]], the class AAs listed here ar
 
 *(Alt-C to access)
 {{#lsth:Disciplines|[[Paladin]]}}
+
+= Reincarnation =
+Paladin reincarnation has 3 ranks, gained through the [[Reincarnation System]]. Rank 3 grants both the passive and the activated ability. The activated ability has a 2 minute cooldown, shared with other reincarnation abilities.
+
+{| class="wikitable"
+! Rank !! Passive !! Activated ability
+|-
+| 1 || +3% effectiveness of incoming instant heals || None
+|-
+| 2 || +6% effectiveness of incoming instant heals || None
+|-
+| 3 || +9% effectiveness of incoming instant heals || '''Healing Touch''': Heals a friendly target, or an enemy's target, for 50% of maximum hit points (range 100).
+|}
 
 = Paladin-Specific Quests =
 

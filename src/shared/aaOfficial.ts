@@ -113,13 +113,16 @@ const ALT_LIST_1208: AaSource = { by: 'game', date: '2026-12-08', where: "the ow
 const UNBOUND_VALUES: readonly (readonly [name: string, cls: string, rank: number, value: number, source: AaSource, tip: string])[] = [
   ['Unbound Alacrity', 'Monk', 4, 12, ALT_LIST_1208, "The game's /alt list gives rank 4 as 12%."]
 ]
+/** Daybreak's 2026-12-15 notes: Unbound Destruction Rank 4 is granted automatically. */
+const NOTES_1215: AaSource = notes('2026-12-15', 'eql-update-notes-12-15-2026')
 /** The owner's AA window, General, Archetype and Class tabs on WAR/MNK/SHM (screenshots, owner, 2026-12-08). */
 const WINDOW_1208: AaSource = { by: 'game', date: '2026-12-08', where: "the owner's AA window (screenshots)" }
 const MALKIL_RWM_1201: AaSource = { by: 'game', date: '2026-12-01', where: "a Ranger/Wizard/Magician's AA window (Malkil, relayed by the owner)" }
 /**
  * Malkil's window, Class tab, on RNG/WIZ/MAG: Cur/Max of each class AA (plans/2026-11-25-aa-window/malkil-rng-wiz-mag-2026-12-01-class.png).
  * Dropped 2026-12-18, a pre-Kunark top the page (rev 215559) now raises: Improved Familiar 1 (now 2), Unbound
- * Companion 3 (now 4), Unbound Destruction 3 (now 4). His 12-01 window is no source for the new top.
+ * Companion 3 (now 4), Unbound Destruction 3 (now 4). His 12-01 window is no source for the new top. Dropped
+ * 2026-12-25 for the same reason (the page of 2026-12-24): Mana Burn 1 (now 2, at 9) and Strong Root 1 (now 4).
  */
 const MALKIL_CLASS_TAB: readonly (readonly [string, string, number])[] = [
   ["Companion's Fury", 'Magician', 1],
@@ -127,9 +130,7 @@ const MALKIL_CLASS_TAB: readonly (readonly [string, string, number])[] = [
   ['Elemental Form', 'Magician', 1],
   ["Hunter's Attack Power", 'Ranger', 26],
   ['Innate Called Shot', 'Ranger', 1],
-  ['Mana Burn', 'Wizard', 1],
   ['Quick Evacuation', 'Wizard', 3],
-  ['Strong Root', 'Wizard', 1],
   ['Turn Summoned', 'Magician', 1],
   ['Unbound Strikethrough', 'Ranger', 3],
   ['Weapon Mastery of the Scout', 'Ranger', 3]
@@ -362,12 +363,18 @@ const ENTRIES: readonly AaCorrection[] = [
   ...windowTimers(),
   ...kunarkRaises(),
   ...KUNARK_ROWS,
-  // Unbound Alacrity's rank 4: the page (rev 207093) still says 3 ranks; the game granted rank 4 at the level-55 ding for 0.
+  // The page of 2026-12-24 against the owner's window of 2026-12-08: Living Shield is 0/2 there (the page: 3 ranks),
+  // and the new Kunark AAs need level 51 in the Next Rank panel (the page moved Distant Strike to 55).
+  { name: 'Living Shield', class: 'Warrior', source: WINDOW_1208, tip: "The game's AA window shows Living Shield at 0/2, rank 1 costing 2.", maxRanks: 2, cost: '2/?' },
+  { name: 'Distant Strike', class: 'Monk', source: WINDOW_1208, tip: "The game's AA window gives the new Kunark AAs level 51.", ranks: 1, levelAt: { rank: 1, level: 51 } },
+  // Unbound Destruction's rank 4: back 2026-12-25, the page's cost went from 0 to 5 (the window's `Cost per Level: 5`,
+  // which the grants never charged); the notes say it is granted.
+  { name: 'Unbound Destruction', class: 'Wizard', source: NOTES_1215, tip: "Daybreak's 2026-12-15 notes: rank 4 is granted automatically, at no cost.", ranks: 4, costAt: { rank: 4, cost: 0 }, levelAt: { rank: 4, level: 55 } },
+  // Unbound Alacrity's rank 4: the page says 4 ranks since 2026-12-24, its cost `?` and no level; the game granted it at the level-55 ding for 0.
   { name: 'Unbound Alacrity', class: 'Monk', source: GRANT_55, tip: 'The game granted Unbound Alacrity rank 4 at level 55, at no cost.', ranks: 4, costAt: { rank: 4, cost: 0 }, levelAt: { rank: 4, level: 55 } },
   // Rank values the page leaves at `?` and the owner's lists print (after Alacrity's raise, which makes its `?`).
   ...UNBOUND_VALUES.map(([name, cls, rank, value, source, tip]): AaCorrection => ({ name, class: cls, source, tip, valueAt: { rank, value } }))
-  // Retired 2026-12-18, the wiki's rev 215559 stating them: Unbound Destruction rank 4 granted at 55 for 0
-  // (Daybreak's 12-15 notes; `0/0/0/0`, levels `12/30/50/55`); Reincarnation: Race Completionist (#26203, the
+  // Retired 2026-12-18, the wiki's rev 215559 stating them: Reincarnation: Race Completionist (#26203, the
   // owner's window, `1/?/?`); the Completionist rename to Reincarnation: Class Completionist (#26200).
 ]
 

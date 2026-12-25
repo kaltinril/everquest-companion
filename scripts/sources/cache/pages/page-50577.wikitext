@@ -250,6 +250,12 @@ Only one instance of these spells can be alive at any time, and all three spells
 | colspan="3" | &nbsp;&nbsp;&nbsp; ''NOTE: Conversions scale up with level, this chart only shows level 50.''
 |}
 
+= Multiclass HP and Mana =
+
+Each of your three classes has its own HP pool and mana pool. Your character gets the '''average of the two highest''' for each.
+
+* A class with no mana (such as [[Warrior]] or [[Monk]]) counts as zero for mana. A [[Necromancer]] / Warrior / Monk therefore gets half of the Necromancer mana pool.
+
 = Melee, Archery, and Throwing damage =
 
 == Weapon Proc Rates ==

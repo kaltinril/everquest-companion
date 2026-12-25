@@ -1,7 +1,7 @@
 {
   "source": "eqlwiki.com via the wiki's GitHub data pack (Maergoth/EQL-EOZ, branch dataset, `lootSets`; scripts/eoz-import.mts)",
-  "packVersion": "wiki-20261222T193353Z",
-  "packBuiltAt": "2026-12-22T19:33:53+00:00",
+  "packVersion": "wiki-20261224T213503Z",
+  "packBuiltAt": "2026-12-24T21:35:03+00:00",
   "sets": {
     "Anthemion Armor": {"items":["Anthemion Armbands","Anthemion Boots","Anthemion Gloves","Anthemion Jerkin","Anthemion Leggings","Anthemion Skullcap","Anthemion Wristguard"],"rev":201614},
     "Apothic Armor": {"items":["Apothic Boots","Apothic Crown","Apothic Gloves","Apothic Kilt","Apothic Robe","Apothic Sleeves","Apothic Warband"],"rev":174272},
@@ -110,6 +110,7 @@
     "Golden Efreeti Armor Set": {"items":["Golden Efreeti Boots","Golden Efreeti Bracers","Golden Efreeti Chestplate","Golden Efreeti Gauntlets","Golden Efreeti Greaves","Golden Efreeti Ring","Golden Efreeti Turban","Golden Efreeti Vambraces"],"rev":157161},
     "Gossamer Armor Set": {"items":["Gossamer Amice","Gossamer Cap","Gossamer Cape","Gossamer Collar","Gossamer Gloves","Gossamer Leggings","Gossamer Robe","Gossamer Sash","Gossamer Sleeves","Gossamer Veil","Gossamer Wristbands"],"rev":156840},
     "Grave Clothes Armor Set": {"items":["Grave Sandals","Tattered Arm Wrappings","Tattered Leg Wrappings","Tattered Tomb Shroud","Worm-eaten Gloves"],"rev":156858},
+    "Greenmist Armor": {"items":["Greenmist Boots","Greenmist Bracer","Greenmist Breastplate","Greenmist Greaves","Greenmist Helm","Greenmist Mask","Greenmist Vambraces"],"rev":222723},
     "Guardian Armor": {"items":["Guardian Arms","Guardian Boots","Guardian Bracer","Guardian Breastplate","Guardian Choker","Guardian Gauntlets","Guardian Girdle","Guardian Helmet","Guardian Leggings","Guardian Pauldrons","Guardian Robe","Guardian Shield","Guardian Sword"],"rev":156846},
     "Haze Panther Armor": {"items":["Haze Panther Belt","Haze Panther Boots","Haze Panther Cloak","Haze Panther Gloves","Haze Panther Gorget","Haze Panther Leggings","Haze Panther Mask","Haze Panther Shoulderpads","Haze Panther Skullcap","Haze Panther Sleeves","Haze Panther Tunic","Haze Panther Wristbands"],"rev":156853},
     "Head of Guard Nash": {"items":[],"incomplete":true,"possibleItems":["Head of Guard Nash"],"rev":203775},
@@ -221,7 +222,7 @@
     "Scaled Hierophant Armor": {"items":["Scaled Hierophant Boots","Scaled Hierophant Bracers","Scaled Hierophant Breastplate","Scaled Hierophant Cloak","Scaled Hierophant Gauntlets","Scaled Hierophant Greaves","Scaled Hierophant Helm","Scaled Hierophant Vambraces"],"rev":156947},
     "Scaled Mystic Armor Quests": {"items":["Scaled Mystic Boots","Scaled Mystic Bracers","Scaled Mystic Breastplate","Scaled Mystic Cloak","Scaled Mystic Gauntlets","Scaled Mystic Greaves","Scaled Mystic Helm","Scaled Mystic Vambraces"],"rev":156928},
     "Sebilite Scale Armor": {"items":["Sebilite Scale Belt","Sebilite Scale Boots","Sebilite Scale Bracelet","Sebilite Scale Cap","Sebilite Scale Cape","Sebilite Scale Coat","Sebilite Scale Gloves","Sebilite Scale Leggings","Sebilite Scale Mantle","Sebilite Scale Mask","Sebilite Scale Neckguard","Sebilite Scale Vambraces"],"rev":156961},
-    "Sentient Armor": {"items":["Sentient Boots","Sentient Bracers","Sentient Breastplate","Sentient Gauntlets","Sentient Greaves","Sentient Helm","Sentient Vambraces"],"rev":173477},
+    "Sentient Armor": {"items":["Sentient Bracer","Sentient Breastplate","Sentient Gauntlets","Sentient Greaves","Sentient Helm","Sentient Plate Boots","Sentient Vambraces"],"rev":173477},
     "Sentry Armor": {"items":["Sentry Boots","Sentry Bracer","Sentry Breastplate","Sentry Choker","Sentry Gauntlets","Sentry Girdle","Sentry Helmet","Sentry Leggings","Sentry Pauldrons","Sentry Robe","Sentry Shield"],"rev":156953},
     "Shadow Rage Armor": {"items":["Shadow Rage Boots","Shadow Rage Gloves","Shadow Rage Helm","Shadow Rage Leggings","Shadow Rage Sleeves","Shadow Rage Tunic","Shadow Rage Wristguard"],"rev":201621},
     "ShadowBound Armor Quests": {"items":["Robe of Enshroudment","ShadowBound Boots","ShadowBound Gloves"],"rev":178862},

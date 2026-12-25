@@ -17,8 +17,6 @@ To access rituals press "L" to open the 'Actions' window, then select the "Ritua
 * While it is possible to cast a ritual even when the original spell is available on a class in a players active loadout, it is not recommended as it will still result in draining 100% of your mana pool.
 
 == Rituals ==
-As of 2026 June 20:
-
 {| class="eoTable2 sortable"
 |+
 !Ritual
@@ -76,6 +74,11 @@ As of 2026 June 20:
 |DRU (25)
 |Group
 |-
+|[[Circle of Skyfire Mountains]]
+|Opens a mystical portal that transports your group to the Skyfire Mountains.
+|DRU (39)
+|Group
+|-
 |[[Circle of South Ro]]
 |Opens a mystical portal that transports your group to the Southern Desert of Ro.
 |DRU (32)
@@ -96,6 +99,16 @@ As of 2026 June 20:
 |DRU (26)
 |Group
 |-
+|[[Circle of the Combines]]
+|Opens a mystical portal that transports your group to the Dreadlands.
+|DRU (33)
+|Group
+|-
+|[[Circle of the Emerald Jungle]]
+|Opens a mystical portal that transports your group to the Emerald Jungle.
+|DRU (37)
+|Group
+|-
 |[[Circle of Toxxulia]]
 |Opens a mystical portal that transports your group to the Toxxulia Forest.
 |DRU (25)
@@ -104,6 +117,21 @@ As of 2026 June 20:
 |[[Circle of West Commons]]
 |Opens a mystical portal that transports your group to the Western Commonlands.
 |DRU (27)
+|Group
+|-
+|[[Combine Gate]]
+|Opens an arcane portal that teleports you to the Dreadlands.
+|WIZ (24)
+|Self
+|-
+|[[Combine Portal]]
+|Opens an arcane portal that teleports your entire group to the Dreadlands.
+|WIZ (34)
+|Group
+|-
+|[[Emerald Jungle Portal]]
+|Opens an arcane portal that teleports your entire group to the Emerald Jungle.
+|WIZ (37)
 |Group
 |-
 |[[Evacuate: Greater Faydark]]
@@ -221,6 +249,11 @@ As of 2026 June 20:
 |DRU (15)
 |Self
 |-
+|[[Ring of the Combines]]
+|Opens a mystical portal that transports you to the Dreadlands.
+|DRU (24)
+|Self
+|-
 |[[Ring of Toxxulia]]
 |Opens a mystical portal that transports you to the Toxxulia Forest.
 |DRU (17)
@@ -235,6 +268,11 @@ As of 2026 June 20:
 |Shrinks your target, allowing them greater mobility in tight quarters.
 |BST (23), SHM (15)
 |Self, Group Member
+|-
+|[[Skyfire Mountains Portal]]
+|Opens an arcane portal that teleports your entire group to the Skyfire Mountains.
+|WIZ (36)
+|Group
 |-
 |[[Stonebrunt Gate]]
 |Opens an arcane portal that teleports you to the Stonebrunt Mountains.

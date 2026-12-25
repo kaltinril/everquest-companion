@@ -34,6 +34,19 @@
 | msg_wears_off = Your spiritual strength fades.
 
 | where_to_obtain =
+[[Chardok]]
+* [[A Security Advisor]]
+
+[[Old Sebilis]]
+* [[Sebilite Juggernaut]]
+* [[Trakanon]]
+
+[[Veeshan's Peak]]
+* [[Guardian wurm]]
+* [[Hoshkar]]
+* [[Nexona]]
+* [[Phara Dar]]
+* [[Venril`s Left Hand]]
 
 | TableLocations =
 | TableEra = Kunark

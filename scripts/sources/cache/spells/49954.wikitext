@@ -28,7 +28,18 @@
 | msg_cast_on_other = Someone  has been struck by the judgement of the gods.
 | msg_wears_off =  
 
-| where_to_obtain = 
+| where_to_obtain =
+[[Chardok]]
+* [[Di`zok royal guard]]
+* [[Judicator of Di`zok]]
+
+[[City of Mist]]
+* [[A black reaver]]
+
+[[Old Sebilis]]
+* [[Froglok Krup Knight]]
+* [[Skeletal champion]]
+* [[Skeletal duke]] 
 <ul>
 <li>[[Kunark Spells Quests]]</li>
 </ul>

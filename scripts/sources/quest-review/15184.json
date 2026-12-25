@@ -1,7 +1,13 @@
 {
-  "by": "ai",
-  "note": "Written by an agent on 2026-12-17, not by the owner: the AI override read at 175519 kept (stored by: owner until 2026-12-18, now by: ai). The page's only change is the dancing skeleton's say line, taken in. The new reading lost the mobs the four sack items drop from and the Shackle of Clay the pack hand-in gives.",
+  "by": "owner",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with one change in Shackle Quest No. 7: the ten Tome solutions are asked steps, any one of them (they were optional, so a player with Optional steps off never saw where the tome goes), and the step that only said to give it to the listed NPC is gone. The page says the trial steps and tome solutions follow earlier player accounts and still need confirmation on Legends.",
   "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "need Amiable faction to trigger"
+      }
+    ],
     "handIns": [
       {
         "item": "Guild Summons"
@@ -55,6 +61,48 @@
       },
       {
         "item": "Coppernickel Key"
+      },
+      {
+        "item": "Shackle of Steel"
+      },
+      {
+        "item": "Mark of Patience"
+      },
+      {
+        "item": "Mark of Agility"
+      },
+      {
+        "item": "Mark of Clarity"
+      },
+      {
+        "item": "Skyfire Pumice"
+      },
+      {
+        "item": "Sarnak Hide"
+      },
+      {
+        "item": "Earthenware Bowl"
+      },
+      {
+        "item": "Mechanical Iksar Tail"
+      },
+      {
+        "item": "Ring of the Construct"
+      },
+      {
+        "item": "Chokidai Scale"
+      },
+      {
+        "item": "Kromdul Bracelet"
+      },
+      {
+        "item": "Vine Woven Basket"
+      },
+      {
+        "item": "Sealed Journal"
+      },
+      {
+        "item": "Frozen Soulstone"
       }
     ],
     "steps": [
@@ -64,22 +112,24 @@
             "item": "Guild Summons"
           }
         ],
-        "id": "c84092c5",
+        "id": "c4d1afc8",
         "kind": "give",
-        "note": "If you lose this newbie item, you can complete The Penance quest to replace it",
         "npc": "Grand Master Glox",
         "order": 0,
         "part": "Shackle Quest No. 0 (Dust)",
-        "text": "Give the Guild Summons to Grand Master Glox"
+        "receives": [
+          "Shackle of Dust"
+        ],
+        "text": "Give the summons to Grand Master Glox",
+        "zone": "Cabilis"
       },
       {
         "gate": {
           "standing": "Amiable",
           "text": "need Amiable faction or higher; can't be sneak-quested"
         },
-        "id": "f616720c",
+        "id": "265e023f",
         "kind": "talk",
-        "note": "Shackle of Dust IS NOT a prerequisite for this quest, but it is for Stone",
         "npc": "Master Raska",
         "order": 1,
         "part": "Shackle Quest No. 1 (Clay)",
@@ -87,7 +137,8 @@
           "First Rite Pack"
         ],
         "say": "I want to earn the second shackle",
-        "text": "Ask Master Raska for the second shackle"
+        "text": "Tell Master Raska you want the second shackle",
+        "zone": "East Cabilis"
       },
       {
         "id": "fecc17f3",
@@ -97,6 +148,7 @@
             "item": "Goblin Scout Beads"
           }
         ],
+        "note": "Also found in Warsliks Woods or Lavastorm",
         "order": 2,
         "part": "Shackle Quest No. 1 (Clay)",
         "text": "1 Goblin Scout Beads (Lake of Ill Omen, Warsliks Woods or Lavastorm)",
@@ -123,7 +175,7 @@
             "item": "Skipping Stone"
           }
         ],
-        "note": "Merchants on the second floor of the ruins might have these from players selling them",
+        "note": "Merchants on the second floor of the ruins might have these from players selling them.",
         "order": 4,
         "part": "Shackle Quest No. 1 (Clay)",
         "text": "1 Skipping Stone (Swamp of No Hope) Merchants on the second floor of the ruins might have these from players selling them.",
@@ -143,14 +195,31 @@
         "zone": "Lake of Ill Omen"
       },
       {
-        "id": "12eed415",
+        "id": "f935b03c",
         "kind": "craft",
+        "needs": [
+          {
+            "item": "First Rite Pack"
+          },
+          {
+            "item": "Goblin Scout Beads"
+          },
+          {
+            "item": "Large Scorpion Pincer"
+          },
+          {
+            "item": "Skipping Stone"
+          },
+          {
+            "item": "Sabertooth Cub Canine"
+          }
+        ],
         "order": 6,
         "part": "Shackle Quest No. 1 (Clay)",
         "receives": [
           "Full First Rite Pack"
         ],
-        "text": "Combine the filled pack to craft a Full First Rite Pack"
+        "text": "Combine the items in First Rite Pack to craft Full First Rite Pack"
       },
       {
         "factions": [
@@ -168,7 +237,7 @@
             "item": "Full First Rite Pack"
           }
         ],
-        "id": "948d969e",
+        "id": "f7aacb4a",
         "kind": "give",
         "npc": "Master Raska",
         "order": 7,
@@ -176,34 +245,35 @@
         "receives": [
           "Shackle of Clay"
         ],
-        "text": "Hand in the Full First Rite Pack to Master Raska"
+        "text": "Hand the Full First Rite Pack to Master Raska",
+        "zone": "East Cabilis"
       },
       {
         "id": "d0f0ecff",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Shackle of Dust"
-          }
-        ],
+        "kind": "other",
         "order": 8,
         "part": "Shackle Quest No. 2 (Stone)",
         "text": "Obtain Shackle of Dust"
       },
       {
         "id": "937f6ddd",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Shackle of Clay"
-          }
-        ],
+        "kind": "other",
         "order": 9,
         "part": "Shackle Quest No. 2 (Stone)",
         "text": "Obtain Shackle of Clay"
       },
       {
-        "id": "bafa7fa3",
+        "id": "589d5d69",
+        "kind": "talk",
+        "npc": "Master Raska",
+        "order": 10,
+        "part": "Shackle Quest No. 2 (Stone)",
+        "say": "I am ready to perform the task of cleansing",
+        "text": "Tell Master Raska you are ready for the task of cleansing",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "d8052ffe",
         "kind": "get",
         "needs": [
           {
@@ -211,10 +281,9 @@
             "item": "Iksar Bandit Mask"
           }
         ],
-        "note": "They spawn within and around the central pit in The Field of Bone and also near Kaesora city entrance",
-        "npc": "Iksar bandit",
-        "order": 10,
-        "part": "Checkbox",
+        "note": "The iksar bandits that drop the masks spawn within and around the central pit; also near Kaesora city entrance.",
+        "order": 11,
+        "part": "Shackle Quest No. 2 (Stone)",
         "text": "Obtain two Iksar Bandit Masks",
         "zone": "Field of Bone"
       },
@@ -241,28 +310,21 @@
             "item": "Iksar Bandit Mask"
           }
         ],
-        "id": "21902ca5",
+        "id": "a5560e18",
         "kind": "give",
-        "npc": "Master Raska",
-        "order": 11,
-        "part": "Checkbox",
-        "receives": [
-          "Shackle of Stone"
-        ],
-        "text": "Turn in shackles and masks to Master Raska (to receive Shackle of Stone)"
-      },
-      {
-        "id": "68cf775d",
-        "kind": "talk",
         "npc": "Master Raska",
         "order": 12,
         "part": "Shackle Quest No. 2 (Stone)",
-        "say": "I am ready to perform the task of cleansing",
-        "text": "Ask Master Raska about the task of cleansing"
+        "receives": [
+          "Shackle of Stone"
+        ],
+        "text": "Turn in shackles and masks to Master Raska (to receive Shackle of Stone)",
+        "zone": "East Cabilis"
       },
       {
         "id": "1484f4fc",
         "kind": "talk",
+        "note": "at -5055, +2790",
         "npc": "an Iksar master",
         "order": 13,
         "part": "Right Hand",
@@ -275,56 +337,80 @@
       },
       {
         "id": "9469cce5",
-        "kind": "loot",
-        "note": "dropped by various burynai in Kurn's Tower",
-        "npc": "burynai",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Excavator Claws"
+          }
+        ],
+        "note": "Identifies as Burynai Excavator Claws, dropped by various burynai",
         "order": 14,
         "part": "Right Hand",
-        "receives": [
-          "Excavator Claws"
-        ],
         "text": "Obtain Excavator Claws",
         "zone": "Kurn's Tower"
       },
       {
         "id": "9eca888b",
-        "kind": "loot",
-        "npc": "a skulking brutling",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Intact Brutling Choppers"
+          }
+        ],
+        "note": "dropped by a skulking brutling",
         "order": 15,
         "part": "Right Hand",
-        "receives": [
-          "Intact Brutling Choppers"
-        ],
         "text": "Obtain Intact Brutling Choppers",
         "zone": "Warsliks Woods"
       },
       {
         "id": "e2bdecb6",
-        "kind": "loot",
-        "note": "Details say Oasis, Summary says Oasis of Marr",
-        "npc": "a young ronin",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Torn Sash"
+          }
+        ],
+        "note": "Identifies as Exiled Monk Sash, dropped by a young ronin",
         "order": 16,
         "part": "Right Hand",
-        "receives": [
-          "Torn Sash"
-        ],
-        "text": "Obtain Torn Sash"
+        "text": "Obtain Torn Sash",
+        "zone": "Oasis of Marr"
       },
       {
         "id": "5198bddc",
-        "kind": "loot",
-        "npc": "a goblin pit fighter",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Goblin Sparring Gloves"
+          }
+        ],
+        "note": "dropped by a goblin pit fighter",
         "order": 17,
         "part": "Right Hand",
-        "receives": [
-          "Goblin Sparring Gloves"
-        ],
         "text": "Obtain Goblin Sparring Gloves",
         "zone": "Warsliks Woods"
       },
       {
         "id": "83e28343",
         "kind": "craft",
+        "needs": [
+          {
+            "item": "Tattered Sack from Rinmark"
+          },
+          {
+            "item": "Excavator Claws"
+          },
+          {
+            "item": "Intact Brutling Choppers"
+          },
+          {
+            "item": "Torn Sash"
+          },
+          {
+            "item": "Goblin Sparring Gloves"
+          }
+        ],
         "order": 18,
         "part": "Right Hand",
         "receives": [
@@ -357,35 +443,47 @@
           "Iksar Right Hand"
         ],
         "text": "Give Full Sack for Master to an Iksar master \"Rinmark\" and receive Iksar Right Hand ('=|-')",
+        "warn": "Do not forget to hand the Full Sack for Master back to the iksar master before you leave.",
         "zone": "Timorous Deep"
       },
       {
         "coin": "5 gold",
         "id": "c6cb5103",
         "kind": "give",
+        "note": "Or any equivalent money. He is at +5725, +3120.",
         "npc": "The Great Oowomp",
         "order": 20,
         "part": "Left Hand with",
+        "say": "I want to see the dancing skeleton",
         "text": "Give The Great Oowomp 5 gold to spawn a dancing skeleton",
         "zone": "Timorous Deep"
       },
       {
-        "id": "9b077f92",
+        "id": "acad3739",
         "kind": "talk",
         "npc": "a dancing skeleton",
         "order": 21,
         "part": "Left Hand with",
+        "say": "Who was Talon Southpaw?",
+        "text": "Talk to the dancing skeleton about Talon Southpaw"
+      },
+      {
+        "id": "42bffe5f",
+        "kind": "talk",
+        "npc": "a dancing skeleton",
+        "order": 22,
+        "part": "Left Hand with",
         "receives": [
           "Hand With Only a Thumb"
         ],
-        "say": "Who was Talon Southpaw?",
+        "say": "I will return the hand to Cabilis",
         "text": "Talk to dancing skeleton (/say Who was Talon Southpaw?) to receive Hand With Only a Thumb (container)"
       },
       {
         "id": "4fc4de13",
         "kind": "kill",
         "npc": "Fingered skeleton",
-        "order": 22,
+        "order": 23,
         "part": "Left Hand with",
         "receives": [
           "Withered 2.5 Inch Finger",
@@ -397,20 +495,37 @@
         "zone": "Kurn's Tower"
       },
       {
-        "id": "edbbb34b",
+        "id": "00e1ef4e",
         "kind": "craft",
-        "order": 23,
-        "part": "Left Hand with Left Hand of Talon Southpaw",
+        "needs": [
+          {
+            "item": "Withered 2.5 Inch Finger"
+          },
+          {
+            "item": "Withered 3 Inch Finger"
+          },
+          {
+            "item": "Withered 3.1 Inch Finger"
+          },
+          {
+            "item": "Withered 4 Inch Finger"
+          },
+          {
+            "item": "Hand With Only a Thumb"
+          }
+        ],
+        "order": 24,
+        "part": "Left Hand with",
         "receives": [
           "Iksar Left Hand"
         ],
-        "text": "Combine all the Withered Fingers in Hand With Only a Thumb to craft the Iksar Left Hand"
+        "text": "Combine all the Withered Fingers in Hand With Only a Thumb to craft the Iksar Left Hand ('=|-')"
       },
       {
         "id": "b3971450",
         "kind": "kill",
         "npc": "a Sarnak courier",
-        "order": 24,
+        "order": 25,
         "part": "Left Hand with",
         "receives": [
           "Iksar Left Hand"
@@ -429,49 +544,47 @@
         ],
         "id": "bf02d903",
         "kind": "give",
+        "note": "in East Cabilis, not an Iksar Master",
         "npc": "Master Niska",
-        "order": 25,
+        "order": 26,
         "part": "Shackle of Rock",
         "receives": [
           "Shackle of Rock"
         ],
-        "text": "Give all three hands to Master Niska to receive Shackle of Rock"
+        "text": "Give all three hands to Master Niska to receive Shackle of Rock",
+        "zone": "East Cabilis"
       },
       {
-        "id": "433f29ea",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Shackle of Stone"
-          }
-        ],
-        "order": 26,
-        "part": "Shackle Quest No. 4 (Copper)",
-        "text": "Obtain the Shackle of Stone"
-      },
-      {
-        "id": "8bbcf57b",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Shackle of Rock"
-          }
-        ],
+        "id": "73a6bf6e",
+        "kind": "talk",
+        "npc": "Master Niska",
         "order": 27,
         "part": "Shackle Quest No. 4 (Copper)",
-        "text": "Obtain the Shackle of Rock"
+        "say": "what troubles with an outlander",
+        "text": "Ask Master Niska about the troubles with an outlander",
+        "zone": "East Cabilis"
       },
       {
-        "id": "90ad3116",
-        "kind": "kill",
-        "note": "He is a rare spawn and is usually killed by Frogloks soon after he spawns",
-        "npc": "Kwinn the Outlander",
+        "id": "46f4bfba",
+        "kind": "talk",
+        "note": "Klok Ephmir can be found on the island of merchants",
+        "npc": "Klok Ephmir",
         "order": 28,
+        "part": "Shackle Quest No. 4 (Copper)",
+        "say": "what outlander",
+        "text": "Talk to Klok Ephmir about the outlander"
+      },
+      {
+        "id": "7f6445d4",
+        "kind": "kill",
+        "note": "A rare spawn, usually killed by Frogloks soon after he spawns",
+        "npc": "Kwinn the Outlander",
+        "order": 29,
         "part": "Shackle Quest No. 4 (Copper)",
         "receives": [
           "An Outlander's Head"
         ],
-        "text": "Obtain An Outlander's Head from Kwinn the Outlander",
+        "text": "Kill Kwinn the Outlander",
         "zone": "Firiona Vie"
       },
       {
@@ -496,46 +609,30 @@
             "item": "An Outlander's Head"
           }
         ],
-        "id": "8820d0f4",
+        "id": "7ae93394",
         "kind": "give",
         "npc": "Master Niska",
-        "order": 29,
+        "order": 30,
         "part": "Shackle Quest No. 4 (Copper)",
         "receives": [
           "Shackle of Copper"
         ],
-        "text": "Turn in both Shackles and the Head to Niska"
+        "text": "Turn in both Shackles and the Head to Master Niska",
+        "zone": "East Cabilis"
       },
       {
-        "id": "9e09df3a",
-        "kind": "talk",
-        "npc": "Master Niska",
-        "order": 30,
-        "part": "Shackle Quest No. 4 (Copper)",
-        "say": "what troubles with an outlander",
-        "text": "Ask Master Niska what troubles with an outlander"
-      },
-      {
-        "id": "57f09e10",
-        "kind": "talk",
-        "note": "Klok ephmir can be found on the island of merchants",
-        "npc": "Klok Ephmir",
-        "order": 31,
-        "part": "Shackle Quest No. 4 (Copper)",
-        "say": "what outlander",
-        "text": "Ask Klok Ephmir about the outlander"
-      },
-      {
-        "id": "9cbf91bf",
+        "id": "7f9099f2",
         "kind": "talk",
         "npc": "Master Niska",
         "optional": true,
-        "order": 32,
+        "order": 31,
+        "part": "Shackle Quest No. 5 (Bronze)",
         "receives": [
           "Tin Box"
         ],
         "say": "I will be your personal courier",
-        "text": "Talk to Master Niska (to receive Tin Box) (optional)"
+        "text": "Talk to Master Niska (to receive Tin Box) (optional)",
+        "zone": "East Cabilis"
       },
       {
         "factions": [
@@ -553,10 +650,11 @@
             "item": "Tin Box"
           }
         ],
-        "id": "52adb9f5",
+        "id": "75097d5b",
         "kind": "give",
         "npc": "An Iksar Master",
-        "order": 33,
+        "order": 32,
+        "part": "Shackle Quest No. 5 (Bronze)",
         "receives": [
           "Empty Tin Box (Bronze Shackle)"
         ],
@@ -564,17 +662,209 @@
         "zone": "Timorous Deep"
       },
       {
-        "id": "530b5710",
+        "id": "485d25c1",
         "kind": "other",
-        "order": 34,
-        "part": "Checkbox",
+        "order": 33,
+        "part": "Shackle Quest No. 5 (Bronze)",
         "role": "action",
-        "text": "Obtain Shackle of Dust"
+        "text": "Collect foraged and looted pebbles (see list below)"
+      },
+      {
+        "id": "1e59d7eb",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Radiant Meteorite"
+          }
+        ],
+        "order": 34,
+        "part": "Foraged pebbles",
+        "text": "Radiant Meteorite (foraged in Burning Woods)",
+        "zone": "Burning Woods"
+      },
+      {
+        "id": "ce2485d0",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Gold Nugget"
+          }
+        ],
+        "note": "The proper nugget is stackable, cannot be sold to a vendor.",
+        "order": 35,
+        "part": "Foraged pebbles",
+        "text": "Gold Nugget (foraged in Frontier Mountains). The proper nugget is stackable, cannot be sold to a vendor. The other nugget (\"Genuine Gold Nugget\") doesn't stack and can be sold.",
+        "zone": "Frontier Mountains"
+      },
+      {
+        "id": "ee4b0ba0",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Rile's Sand Coin"
+          }
+        ],
+        "order": 36,
+        "part": "Foraged pebbles",
+        "text": "Rile's Sand Coin (foraged in Timorous Deep)",
+        "zone": "Timorous Deep"
+      },
+      {
+        "id": "c1935947",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Plains Pebble"
+          }
+        ],
+        "order": 37,
+        "part": "Foraged pebbles",
+        "text": "Plains Pebble (foraged in the Karana plains)",
+        "zone": "the Karana plains"
+      },
+      {
+        "id": "3f5411f6",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Petrified Redwood"
+          }
+        ],
+        "note": "or foraged in Warsliks Woods",
+        "order": 38,
+        "part": "Looted pebbles",
+        "text": "Petrified Redwood dropped by succulents in The Overthere -or- foraged in Warsliks Woods",
+        "zone": "The Overthere"
+      },
+      {
+        "id": "18d6d0dd",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Scarlet Stone"
+          }
+        ],
+        "npc": "a drolvarg scavenger",
+        "order": 39,
+        "part": "Looted pebbles",
+        "text": "A Scarlet Stone dropped by a drolvarg scavenger in Firiona Vie.",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "cd9168e0",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Jade Magma"
+          }
+        ],
+        "npc": "a burynai miner",
+        "order": 40,
+        "part": "Looted pebbles",
+        "text": "Jade Magma dropped by a burynai miner in Frontier Mountains",
+        "zone": "Frontier Mountains"
+      },
+      {
+        "id": "a422418f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Heart of Ice"
+          }
+        ],
+        "note": "or Lake of Ill Omen",
+        "npc": "Icebone Skeleton",
+        "order": 41,
+        "part": "Looted pebbles",
+        "text": "Heart of Ice dropped by an Icebone Skeleton in Swamp of No Hope or Lake of Ill Omen",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "43728a34",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Unholy Coldstone"
+          }
+        ],
+        "npc": "a goblin priest",
+        "order": 42,
+        "part": "Looted pebbles",
+        "text": "Unholy Coldstone dropped by a goblin priest in Permafrost",
+        "zone": "Permafrost"
+      },
+      {
+        "id": "2460287a",
+        "kind": "buy",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Carnelian"
+          }
+        ],
+        "note": "These can be bought from a gem vendor (like Tin Merchant IV)",
+        "order": 43,
+        "part": "Quested pebbles",
+        "text": "Buy 2 Carnelian from a gem vendor"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Carnelian"
+          }
+        ],
+        "id": "0647d807",
+        "kind": "give",
+        "note": "If KOS, get an invis and sneak through the main tunnel.",
+        "npc": "Tektite",
+        "order": 44,
+        "part": "Quested pebbles",
+        "receives": [
+          "Tektite (Item)"
+        ],
+        "text": "Tektite Fragment: Tektite is a gargoyle guard inside the The Overthere Outpost. He wants new \"eyes\". What he wants are 2 Carnelians. These can be bought from a gem vendor (like Tin Merchant IV). If KOS, get an invis and sneak through the main tunnel.",
+        "zone": "The Overthere"
       },
       {
         "id": "ed6eda72",
         "kind": "craft",
-        "order": 35,
+        "needs": [
+          {
+            "item": "Empty Tin Box (Bronze Shackle)"
+          },
+          {
+            "item": "Radiant Meteorite"
+          },
+          {
+            "item": "Gold Nugget"
+          },
+          {
+            "item": "Rile's Sand Coin"
+          },
+          {
+            "item": "Plains Pebble"
+          },
+          {
+            "item": "Petrified Redwood"
+          },
+          {
+            "item": "A Scarlet Stone"
+          },
+          {
+            "item": "Jade Magma"
+          },
+          {
+            "item": "Heart of Ice"
+          },
+          {
+            "item": "Unholy Coldstone"
+          },
+          {
+            "item": "Tektite (Item)"
+          }
+        ],
+        "order": 45,
         "part": "Shackle Quest No. 5 (Bronze)",
         "receives": [
           "Pebble Filled Box"
@@ -597,247 +887,119 @@
             "item": "Pebble Filled Box"
           }
         ],
-        "id": "c773a8ed",
+        "id": "5452e2a1",
         "kind": "give",
         "npc": "An Iksar Master",
-        "order": 36,
+        "order": 46,
+        "part": "Shackle Quest No. 5 (Bronze)",
         "receives": [
           "Shackle of Bronze"
         ],
-        "text": "Give Filled Box to An Iksar Master (to receive Shackle of Bronze)"
-      },
-      {
-        "id": "1e59d7eb",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Radiant Meteorite"
-          }
-        ],
-        "order": 37,
-        "part": "Foraged pebbles",
-        "text": "Radiant Meteorite (foraged in Burning Woods)",
-        "zone": "Burning Woods"
-      },
-      {
-        "id": "ce2485d0",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Gold Nugget"
-          }
-        ],
-        "note": "The proper nugget is stackable, cannot be sold to a vendor",
-        "order": 38,
-        "part": "Foraged pebbles",
-        "text": "Gold Nugget (foraged in Frontier Mountains). The proper nugget is stackable, cannot be sold to a vendor. The other nugget (\"Genuine Gold Nugget\") doesn't stack and can be sold.",
-        "zone": "Frontier Mountains"
-      },
-      {
-        "id": "ee4b0ba0",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Rile's Sand Coin"
-          }
-        ],
-        "order": 39,
-        "part": "Foraged pebbles",
-        "text": "Rile's Sand Coin (foraged in Timorous Deep)",
+        "text": "Give Filled Box to An Iksar Master (to receive Shackle of Bronze)",
         "zone": "Timorous Deep"
       },
       {
-        "id": "c1935947",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Plains Pebble"
-          }
-        ],
-        "order": 40,
-        "part": "Foraged pebbles",
-        "text": "Plains Pebble (foraged in the Karana plains)"
-      },
-      {
-        "id": "3f5411f6",
-        "kind": "loot",
-        "needs": [
-          {
-            "item": "Petrified Redwood"
-          }
-        ],
-        "npc": "succulents",
-        "order": 41,
-        "part": "Looted pebbles",
-        "text": "Petrified Redwood dropped by succulents in The Overthere -or- foraged in Warsliks Woods",
-        "zone": "The Overthere"
-      },
-      {
-        "id": "18d6d0dd",
-        "kind": "loot",
-        "needs": [
-          {
-            "item": "A Scarlet Stone"
-          }
-        ],
-        "npc": "a drolvarg scavenger",
-        "order": 42,
-        "part": "Looted pebbles",
-        "text": "A Scarlet Stone dropped by a drolvarg scavenger in Firiona Vie.",
-        "zone": "Firiona Vie"
-      },
-      {
-        "id": "cd9168e0",
-        "kind": "loot",
-        "needs": [
-          {
-            "item": "Jade Magma"
-          }
-        ],
-        "npc": "a burynai miner",
-        "order": 43,
-        "part": "Looted pebbles",
-        "text": "Jade Magma dropped by a burynai miner in Frontier Mountains",
-        "zone": "Frontier Mountains"
-      },
-      {
-        "id": "a422418f",
-        "kind": "loot",
-        "needs": [
-          {
-            "item": "Heart of Ice"
-          }
-        ],
-        "npc": "Icebone Skeleton",
-        "order": 44,
-        "part": "Looted pebbles",
-        "text": "Heart of Ice dropped by an Icebone Skeleton in Swamp of No Hope or Lake of Ill Omen",
-        "zone": "Swamp of No Hope"
-      },
-      {
-        "id": "43728a34",
-        "kind": "loot",
-        "needs": [
-          {
-            "item": "Unholy Coldstone"
-          }
-        ],
-        "npc": "a goblin priest",
-        "order": 45,
-        "part": "Looted pebbles",
-        "text": "Unholy Coldstone dropped by a goblin priest in Permafrost",
-        "zone": "Permafrost"
-      },
-      {
-        "id": "330b7419",
-        "kind": "buy",
-        "needs": [
-          {
-            "count": 2,
-            "item": "Carnelian"
-          }
-        ],
-        "order": 46,
-        "part": "Quested pebbles",
-        "text": "Buy 2 Carnelians from a gem vendor (like Tin Merchant IV)"
-      },
-      {
-        "gives": [
-          {
-            "count": 2,
-            "item": "Carnelian"
-          }
-        ],
-        "id": "0647d807",
-        "kind": "give",
-        "note": "a gargoyle guard inside the The Overthere Outpost",
-        "npc": "Tektite",
-        "order": 47,
-        "part": "Quested pebbles",
-        "receives": [
-          "Tektite (Item)"
-        ],
-        "text": "Tektite Fragment: Tektite is a gargoyle guard inside the The Overthere Outpost. He wants new \"eyes\". What he wants are 2 Carnelians. These can be bought from a gem vendor (like Tin Merchant IV). If KOS, get an invis and sneak through the main tunnel.",
-        "zone": "The Overthere"
-      },
-      {
         "id": "3493cf18",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Shackle of Copper"
-          }
-        ],
-        "order": 48,
+        "kind": "other",
+        "order": 47,
         "part": "Shackle Quest No. 6 (Steel)",
         "text": "Obtain a Shackle of Copper"
       },
       {
         "id": "303b8fd8",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Shackle of Bronze"
-          }
-        ],
-        "order": 49,
+        "kind": "other",
+        "order": 48,
         "part": "Shackle Quest No. 6 (Steel)",
         "text": "Obtain a Shackle of Bronze"
       },
       {
-        "id": "7e925b35",
+        "id": "0f1fdb39",
         "kind": "talk",
+        "note": "A 2-slot container",
         "npc": "an Iksar master",
-        "order": 50,
+        "order": 49,
+        "part": "Shackle Quest No. 6 (Steel)",
         "receives": [
           "Part of a Large Key"
         ],
-        "say": "Where is your student?",
         "text": "Talk to an Iksar master \"Rinmark\" (to receive Part of a Large Key)"
       },
       {
-        "id": "68c47b39",
-        "kind": "loot",
-        "npc": "a coerced penkeeper",
-        "order": 51,
-        "receives": [
-          "Nickel Key"
+        "id": "dd96b044",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Nickel Key"
+          }
         ],
+        "note": "dropped on the third level",
+        "npc": "a coerced penkeeper",
+        "order": 50,
+        "part": "Shackle Quest No. 6 (Steel)",
         "text": "Obtain a Nickel Key from a coerced penkeeper in Dalnir",
         "zone": "Dalnir"
       },
       {
-        "id": "b79060b2",
-        "kind": "loot",
-        "npc": "a goblin interrogator",
-        "order": 52,
-        "receives": [
-          "Copper Key"
+        "id": "4470e350",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Copper Key"
+          }
         ],
+        "note": "in the jail area of Temple of Droga",
+        "npc": "a goblin interrogator",
+        "order": 51,
+        "part": "Shackle Quest No. 6 (Steel)",
         "text": "Obtain a Copper Key from a goblin interrogator in Droga Jail area",
-        "zone": "Droga Jail area"
+        "zone": "Temple of Droga"
       },
       {
         "id": "691f2c0f",
         "kind": "craft",
-        "order": 53,
+        "needs": [
+          {
+            "item": "Copper Key"
+          },
+          {
+            "item": "Nickel Key"
+          },
+          {
+            "item": "Part of a Large Key"
+          }
+        ],
+        "order": 52,
         "part": "Shackle Quest No. 6 (Steel)",
         "receives": [
           "Coppernickel Key"
         ],
-        "text": "Combine a Nickel and Copper key inside Large Key Part to craft Coppernickel Key"
+        "text": "Combine a Nickel and Copper key inside Large Key Part (to craft Coppernickel Key)"
       },
       {
-        "id": "64b9242e",
-        "kind": "loot",
-        "note": "if you walk into the cell doors near the hinge side of the door you can clip through even as an iksar",
+        "id": "5bfef4f8",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Bronze Key"
+          }
+        ],
+        "note": "to gain access to slave cell",
         "npc": "a goblin penkeeper",
         "optional": true,
-        "order": 54,
-        "receives": [
-          "A Bronze Key"
-        ],
+        "order": 53,
+        "part": "Shackle Quest No. 6 (Steel)",
         "text": "OPTIONAL Obtain A Bronze Key from a goblin penkeeper to gain access to slave cell, Note if you walk into the cell doors near the hinge side of the door you can clip through even as an iksar 5/28/2020"
+      },
+      {
+        "id": "f140c3cb",
+        "kind": "talk",
+        "note": "Goblin cave system -2196, 1664",
+        "npc": "an iksar slave",
+        "order": 54,
+        "part": "Shackle Quest No. 6 (Steel)",
+        "say": "Are you Veltar?",
+        "text": "Talk to an iksar slave Veltar in the goblin cave",
+        "zone": "Frontier Mountains"
       },
       {
         "gives": [
@@ -851,10 +1013,12 @@
             "item": "Shackle of Bronze"
           }
         ],
-        "id": "74d92c7c",
+        "id": "1b202823",
         "kind": "give",
+        "note": "De-pop and pop happens at 6am and 8pm game time",
         "npc": "an iksar slave",
         "order": 55,
+        "part": "Shackle Quest No. 6 (Steel)",
         "receives": [
           "Shackle of Steel"
         ],
@@ -863,34 +1027,378 @@
         "zone": "Frontier Mountains"
       },
       {
-        "id": "a2e8a48b",
+        "id": "ca05ae18",
         "kind": "talk",
-        "note": "Make sure you hail the NPC first and get a reaction from him",
-        "npc": "an Iksar slave",
+        "note": "On the roof of the ruins near (394, -4383, 43)",
+        "npc": "Veltar",
         "order": 56,
-        "part": "Shackle Quest No. 6 (Steel)",
-        "say": "Master Rinmark sent me",
-        "text": "Hail the iksar slave Veltar in Frontier Mountains and say that Master Rinmark sent you",
-        "zone": "Frontier Mountains"
+        "part": "Shackle Quest No. 7 (Tynnonium)",
+        "text": "Ask Veltar about the Tynnonium shackle and the three virtues",
+        "zone": "Dreadlands"
+      },
+      {
+        "id": "d9400f83",
+        "kind": "talk",
+        "note": "On the mountain just north of the chessboard (-5061, 2799, 290)",
+        "npc": "An Iksar Master",
+        "order": 57,
+        "part": "Trial of Patience",
+        "text": "Ask an Iksar Master about the trial of patience",
+        "zone": "Timorous Deep"
+      },
+      {
+        "id": "0db9bd73",
+        "kind": "kill",
+        "note": "Hold your attack during both name changes; if he despawns, start again",
+        "npc": "Rinmark",
+        "order": 58,
+        "part": "Trial of Patience",
+        "receives": [
+          "Mark of Patience"
+        ],
+        "text": "Defeat Rinmark and loot the Mark of Patience",
+        "zone": "Timorous Deep"
+      },
+      {
+        "id": "3f3dadcf",
+        "kind": "talk",
+        "note": "at 426, -10, 9",
+        "npc": "Grand Master Glox",
+        "order": 59,
+        "part": "Trial of Agility",
+        "text": "Ask Grand Master Glox about the trial of agility",
+        "zone": "Cabilis"
+      },
+      {
+        "id": "fe078bd3",
+        "kind": "talk",
+        "npc": "Grand Master Glox",
+        "order": 60,
+        "part": "Trial of Agility",
+        "say": "I am ready",
+        "text": "Tell Grand Master Glox you are ready to fight alone"
+      },
+      {
+        "id": "ddac3f4c",
+        "kind": "kill",
+        "note": "He teleports you to a locked room",
+        "npc": "Master Glox",
+        "order": 61,
+        "part": "Trial of Agility",
+        "receives": [
+          "Mark of Agility",
+          "Potion of Escape"
+        ],
+        "text": "Defeat Master Glox in the locked room"
+      },
+      {
+        "id": "ebad8c30",
+        "kind": "travel",
+        "order": 62,
+        "part": "Trial of Agility",
+        "text": "Use the Potion of Escape to reach the Field of Bone",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "c8600555",
+        "kind": "kill",
+        "note": "Upper floor of the library (map #5) at (136, -371, -72)",
+        "npc": "an iksar spectre",
+        "order": 63,
+        "part": "Trial of Peace of Mind",
+        "text": "Clear the iksar spectre until a tome keeper appears",
+        "zone": "Kaesora"
+      },
+      {
+        "id": "56c892ac",
+        "kind": "talk",
+        "note": "Wait for him to request the Shackle of Steel",
+        "npc": "a tome keeper",
+        "order": 64,
+        "part": "Trial of Peace of Mind",
+        "text": "Ask the tome keeper about the trial of peace of mind",
+        "zone": "Kaesora"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle of Steel"
+          }
+        ],
+        "id": "d943e2b0",
+        "kind": "give",
+        "note": "He gives one random tome",
+        "npc": "a tome keeper",
+        "order": 65,
+        "part": "Trial of Peace of Mind",
+        "text": "Give the Shackle of Steel to the tome keeper",
+        "warn": "This hand-in consumes the shackle."
+      },
+      {
+        "gives": [
+          {
+            "item": "Dark Black Tome"
+          },
+          {
+            "item": "Skyfire Pumice"
+          }
+        ],
+        "id": "e285e946",
+        "kind": "give",
+        "note": "Look on top of a pillar in the lava lake in Skyfire Mountains near (201, 659, -189)",
+        "npc": "Prime Hierophant Vek",
+        "order": 66,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Bring the Dark Black Tome and Skyfire Pumice to Prime Hierophant Vek to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dark Grey Tome"
+          },
+          {
+            "item": "Sarnak Hide"
+          }
+        ],
+        "id": "01afe761",
+        "kind": "give",
+        "note": "Search the bedroom near the Kly on the third floor of Dalnir (-218, -197, -177)",
+        "npc": "War Baron Eator",
+        "order": 67,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Dark Grey Tome and Sarnak Hide to War Baron Eator to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dim White Tome"
+          },
+          {
+            "item": "Earthenware Bowl"
+          }
+        ],
+        "id": "2ee7707d",
+        "kind": "give",
+        "note": "Look in the water barrel in the froglok village in the Swamp of No Hope (-1262, -1411, 28)",
+        "npc": "Master Bain",
+        "order": 68,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Dim White Tome and an Earthenware Bowl to Master Bain to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Faded White Tome"
+          },
+          {
+            "item": "Mechanical Iksar Tail"
+          }
+        ],
+        "id": "3c7eae14",
+        "kind": "give",
+        "note": "Complete Kwinn's Quest in Firiona Vie to obtain the tail",
+        "npc": "Master Raska",
+        "order": 69,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Faded White Tome and a Mechanical Iksar Tail to Master Raska to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Greyed Tome"
+          },
+          {
+            "item": "Ring of the Construct"
+          }
+        ],
+        "id": "08c61078",
+        "kind": "give",
+        "note": "Look on the ground at the cursed hand spawn in Karnor's Castle (-149, -302, 2)",
+        "npc": "Master Niska",
+        "order": 70,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Greyed Tome and the Ring of the Construct to Master Niska to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Light Black Tome"
+          },
+          {
+            "item": "Chokidai Scale"
+          }
+        ],
+        "id": "1cfb5e1b",
+        "kind": "give",
+        "note": "Check the left balcony of the fort between the entrance and exit in Chardok (166, 378, 74)",
+        "npc": "War Baron Eator",
+        "order": 71,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Light Black Tome and a Chokidai Scale to War Baron Eator to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Light Grey Tome"
+          },
+          {
+            "item": "Kromdul Bracelet"
+          }
+        ],
+        "id": "5886d92d",
+        "kind": "give",
+        "note": "Search the giant mines in the Frontier Mountains (363, 221, -302)",
+        "npc": "Master Niska",
+        "order": 72,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Light Grey Tome and the Kromdul Bracelet to Master Niska to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Pale White Tome"
+          },
+          {
+            "item": "Vine Woven Basket"
+          }
+        ],
+        "id": "08e2f074",
+        "kind": "give",
+        "note": "Check the City of Mist stables (map #6) near (-245, -620, 2)",
+        "npc": "Master Bain",
+        "order": 73,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Pale White Tome and a Vine Woven Basket to Master Bain to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Pure White Tome"
+          },
+          {
+            "item": "Sealed Journal"
+          }
+        ],
+        "id": "52059cbf",
+        "kind": "give",
+        "note": "In the Mines of Nurga, look in the opening right of the waterfall (-1972, -1636, -46)",
+        "npc": "Master Raska",
+        "order": 74,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Pure White Tome and the Sealed Journal to Master Raska to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Solid Black Tome"
+          },
+          {
+            "item": "Frozen Soulstone"
+          }
+        ],
+        "id": "1be3cec1",
+        "kind": "give",
+        "note": "Search the yeti caves in the Dreadlands",
+        "npc": "Prime Hierophant Vek",
+        "order": 75,
+        "part": "Tome solutions",
+        "receives": [
+          "Mark of Clarity"
+        ],
+        "text": "Or bring the Solid Black Tome and the Frozen Soulstone to Prime Hierophant Vek to receive the Mark of Clarity"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mark of Patience"
+          },
+          {
+            "item": "Mark of Agility"
+          },
+          {
+            "item": "Mark of Clarity"
+          }
+        ],
+        "id": "b6b2ee2e",
+        "kind": "give",
+        "note": "Keep the shackle for the Whistling Fists Quest.",
+        "npc": "Veltar",
+        "order": 76,
+        "part": "Return to Veltar",
+        "receives": [
+          "Shackle of Tynnonium"
+        ],
+        "text": "Give Mark of Patience, Mark of Agility and Mark of Clarity to Veltar",
+        "zone": "Dreadlands"
       }
     ]
   },
   "page": "Monk Shackle Quests",
-  "pageRev": 209563,
+  "pageRev": 224105,
   "pageid": 15184,
   "reason": "prose",
-  "reviewedAt": "2026-12-18",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "80669503c3c8",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
       "item \"Guild Summons\": not in our data",
-      "npc \"burynai\": not in our data",
-      "npc \"succulents\": not in our data",
-      "zone \"Droga Jail area\": not in our data"
+      "item \"Mark of Patience\": not in our data",
+      "item \"Mark of Agility\": not in our data",
+      "item \"Potion of Escape\": not in our data",
+      "item \"Dark Black Tome\": not in our data",
+      "item \"Skyfire Pumice\": not in our data",
+      "item \"Mark of Clarity\": not in our data",
+      "item \"Dark Grey Tome\": not in our data",
+      "item \"Sarnak Hide\": not in our data",
+      "item \"Dim White Tome\": not in our data",
+      "item \"Earthenware Bowl\": not in our data",
+      "item \"Faded White Tome\": not in our data",
+      "item \"Greyed Tome\": not in our data",
+      "item \"Light Black Tome\": not in our data",
+      "item \"Light Grey Tome\": not in our data",
+      "item \"Kromdul Bracelet\": not in our data",
+      "item \"Pale White Tome\": not in our data",
+      "item \"Vine Woven Basket\": not in our data",
+      "item \"Pure White Tome\": not in our data",
+      "item \"Sealed Journal\": not in our data",
+      "item \"Solid Black Tome\": not in our data",
+      "item \"Frozen Soulstone\": not in our data",
+      "npc \"Veltar\": not in our data",
+      "npc \"Rinmark\": not in our data",
+      "npc \"an iksar spectre\": not in our data",
+      "npc \"a tome keeper\": not in our data",
+      "zone \"the Karana plains\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Give Shackle Quest No. 2 (Stone) its own checklist; fill the blank reward lines ('You receive the .') with the shackle names; state Quest 6's say line and the Veltar hand-in in the checklist; use one spelling for Coppernickel Key (Coppernickle in checklist); state Torn Sash zone once (Oasis vs Oasis of Marr)."
+  "wikiFix": "Write each tome solution as a Checklist line: Give [[<tome>]] to [[<NPC>]] in [[<zone>]] (to receive the [[Mark of Clarity]])."
 }
