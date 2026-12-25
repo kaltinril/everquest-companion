@@ -43,20 +43,22 @@ export function conCardWithheld(miss: ConCardMiss | null): boolean {
 /** The newest con the app window holds, players' too. */
 export function newestCon(rows: readonly { mob: string; ts: number }[]): { name: string; ts: number } | null {
   let best: { mob: string; ts: number } | null = null
-  for (const r of rows) if (best === null || r.ts > best.ts) best = r
+  for (const r of rows) if (best === null || r.ts >= best.ts) best = r
   return best === null ? null : { name: best.mob, ts: best.ts }
 }
 
 /**
- * The answer for the newest con the app window knows (`name` at `ts`). Newer than main's last one means
- * no card was ever asked for it: a player's name, or a con out of the log's history.
+ * The answer for the newest con the app window knows (`name` at `ts`). When main's last one is
+ * not newer, a player's name is a con no card was ever asked for; anything else is main's own, or history.
  */
 export function conCardLastFor(
   last: ConCardLast | null,
   newest: { name: string; ts: number } | null,
   isPlayer: (name: string) => boolean
 ): ConCardLast | null {
-  if (newest === null || (last !== null && last.ts >= newest.ts)) return last
+  if (newest === null) return last
+  // The log stamps whole seconds: a player conned in the same second as the last mob is still the newer con.
+  if (last !== null && last.ts > newest.ts) return last
   return isPlayer(newest.name) ? { ...newest, miss: 'player' } : last
 }
 
