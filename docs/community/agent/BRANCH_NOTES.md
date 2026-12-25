@@ -10742,6 +10742,19 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
     the score means. On the corpus (+10) the Wu row is "Wu's Fist of Mastery + Blade of Tactics, for Celestial Fists"
     173.5 against the Bo Staff's 239.9 (a twin pair scores less than Blade of Tactics as its off hand); about 8 ms more
     for a two-hander's sheet, none otherwise. `petSheet.test.mts` "a two-hander's card counts a one-hander...".
+  - AN ARMOR CARD'S NEXT BEST IS OF ANY WEAR SLOT (2026-12-25, branch `pet-any-slot-next-1225`; feedback the owner passed on: "All pet
+    slots are considered 'Any' slots"). The set search always treated them so; `nextBest` read only the pick's wear slot, so
+    with Crown of Rile out it offered Executioners Hood (HEAD) where the search takes Straps of Savagery (ARMS).
+    `petSheet.anySlotNext` now ranks every wear slot's items that can join the rest of the set (`canPlace`, or `seatByMoving`:
+    another of the set moves to another of its own wear slots, as the search does), by the set's score. Each item carries its
+    own `PetSheetItem.slot` and, in another wear slot than the card's, `worn`: what the pet wears THERE. TRAP: never read
+    `card.slot` or `card.worn` for a next best; `PetsBis.wornBeside` picks. The first one is what excluding the pick brings
+    in whenever that is a one-item change (`petSheet.test.mts`, over the corpus). It differs where excluding moves two items:
+    MAG/SHM/WAR, 8 slots, Damage +0, Crown of Rile out also trades Belt of the Four Winds, for Unstoppable Girdle and Grey
+    Suede Boots, and the list's first is Bracer of the Witless.
+    A WEAPON'S CARD IS AS IT WAS (`isWeaponCard`: the hands, and a Hands weapon while it swings in an empty hand): its own
+    wear slot, two-hander pairs, the freed-slot floor. `PetSheetCard.anySlot` says which list a card has. Time: no
+    measurable change (before and after run in turn, medians of 20, 5 to 12 slots).
 - **Pet names** come from the combat snapshot's `ownPets` (engine `combat/ownpets.rs`: the world
   model's live claimed pets, summoned or charmed; absent when none). The Pets tab reads one snapshot
   when it opens, when a new check lands and on window focus; it never polls the meter. A pet is named

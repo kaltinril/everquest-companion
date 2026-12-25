@@ -83,7 +83,7 @@ export function rankSlots(cands: readonly PetCandidate[], ask: SetAsk, keep: num
 
 // ---- the wear slots beside the hands -------------------------------------------------------
 
-const isHand = (slot: EquipSlot): boolean => slot === 'PRIMARY' || slot === 'SECONDARY'
+export const isHand = (slot: EquipSlot): boolean => slot === 'PRIMARY' || slot === 'SECONDARY'
 const fitsBeside = (c: PetCandidate): boolean => c.row.slots.some((s) => !isHand(s))
 const hasteOf = (c: PetCandidate | null): number => c?.row.stats.HASTE ?? 0
 
@@ -110,6 +110,18 @@ function seat(seats: Seats, cand: PetCandidate, tried = new Set<EquipSlot>(), pi
     return true
   }
   return false
+}
+
+/**
+ * `picks` with `cand` seated beside the hands by moving others of them to another of their wear slots, as the search
+ * does; null when no such move makes room. The picks in the hands, and a Hands weapon, stay where they are.
+ */
+export function seatByMoving(picks: readonly PetPick[], cand: PetCandidate): PetPick[] | null {
+  const seats: Seats = new Map()
+  for (const p of picks) if (!isHand(p.slot)) seats.set(p.slot, [...(seats.get(p.slot) ?? []), p.cand])
+  const fists = picks.find((p) => p.slot === 'HANDS' && isHandsWeapon(p.cand.row))
+  if (!seat(seats, cand, undefined, fists?.cand ?? null)) return null
+  return [...picks.filter((p) => isHand(p.slot)), ...[...seats].flatMap(([slot, here]) => here.map((c) => ({ cand: c, slot })))]
 }
 
 /** The items beside the hands, best first, and what the first k of them add up to. */
