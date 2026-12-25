@@ -45,8 +45,7 @@ test('every trial page, and the quest a trial goes on in, is in the quest catalo
     for (const page of [t.page, ...(t.goesOnIn === undefined ? [] : [t.goesOnIn])]) {
       const q = data.quests.find((x) => x.page === page)
       assert.ok(q, `${page} is in quests.json`)
-      // a page may state no class (Whistling Fists Quest's table says "Reward class"); never another one
-      if (page === t.page || q.classes !== undefined) assert.deepEqual([...(questClassSet(q.classes) ?? [])], [t.cls], `${page} is for ${t.cls}`)
+      assert.deepEqual([...(questClassSet(q.classes) ?? [])], [t.cls], `${page} is for ${t.cls}`)
     }
   }
 })
@@ -143,12 +142,30 @@ test("another quest's steps give the reward: no Currently Unknown, and only what
   assert.deepEqual(end?.end, { reward: 'Warlord Mancatcher' })
 })
 
-test('on the shipped data no trial calls a reward unknown that some quest gives, and it leads to the quest that gives it', () => {
+/** The committed quest data as the app loads it, trial steps added. */
+function shipped() {
   const rd = (p: string): unknown => JSON.parse(readFileSync(`src/renderer/src/data/eqlegends/${p}`, 'utf8'))
   const quests = (rd('quests.json') as { quests: QuestEntry[] }).quests
   const pack = loadQuestPack({ details: rd('questDetails.json'), items: rd('questItems.json'), npcs: rd('questNpcs.json'), quests })
   const details = withCabilisTrialSteps(quests, pack.details)
   const byPage = new Map(quests.map((q) => [q.page, q]))
+  return { quests, pack, details, byPage }
+}
+
+test('on the shipped data Whistling Fists Quest names its class and reward, and the Shaman trial calls no cudgel unknown that its page gives', () => {
+  const { quests, details, byPage } = shipped()
+  // its page's `= Reward =` and "Reward class" are read: the row names the fists, and My classes finds it for a monk
+  assert.deepEqual(byPage.get('Whistling Fists Quest')?.rewards, [{ name: 'Whistling Fists' }])
+  assert.ok(byPage.get('Whistling Fists Quest')?.requiredItems?.includes('Whistling Fists') === false)
+  const mine = (cls: 'MNK' | 'WAR'): string[] => browseQuests(quests, { ...EMPTY_QUEST_FILTERS, mine: true, trials: true }, { details, pins: [], myClasses: [cls], outOfEra: () => false }).rows.map((r) => r.quest.page).sort()
+  assert.deepEqual(mine('MNK'), ['Monk Shackle Quests', 'Whistling Fists Quest'])
+  assert.deepEqual(mine('WAR'), ['Warrior Pike Quests'])
+  // Skull Quest No. 5 gives the Channeler: only what the page gives no steps for is called unknown
+  assert.deepEqual(details['Shaman Skull Quests']?.steps?.find((s) => s.end !== undefined)?.text, "Currently Unknown: the wiki doesn't list the steps to Iron Cudgel of the Hierophant, SkyIron Cudgel of the Arisen and Skyiron Cudgel of the Ancients yet. If you know them, add them to the wiki.")
+})
+
+test('on the shipped data no trial calls a reward unknown that some quest gives, and it leads to the quest that gives it', () => {
+  const { quests, pack, details, byPage } = shipped()
   const givers = (reward: string): string[] => quests.filter((q) => (pack.details[q.page]?.steps ?? []).some((s) => s.receives?.some((r) => r.toLowerCase() === reward.toLowerCase()))).map((q) => q.page)
   const graphOf = (page: string) => buildQuestGraph({ quests: [byPage.get(page) as QuestEntry], catalog: (p) => byPage.get(p), details, items: pack.items, npcs: pack.npcs, options: { countKey: questCountKey } })
   for (const t of CABILIS_TRIALS) {

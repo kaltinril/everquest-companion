@@ -32,6 +32,12 @@ const header = (page: Page): Promise<string> => page.evaluate(() => document.que
 
 /** Monk Shackle Quests: Whistling Fists has a quest of its own, so the trial's last box leads there. */
 async function stepTrialGoesOn(page: Page): Promise<void> {
+  if (await openQuest(page, 'Whistling Fists Quest')) {
+    await page.waitForSelector(NODE, { timeout: 15_000 })
+    const start = (await page.textContent('[data-testid="quests-start"]')) ?? ''
+    check('Whistling Fists Quest names its reward on its page', start.includes('Whistling Fists') && !start.includes('lists no reward item') && (await header(page)).includes('MNK'), start.slice(0, 300))
+    await shoot(page, 'fists-page')
+  } else check('Whistling Fists Quest opens from the trials list', false)
   if (!(await openQuest(page, 'Monk Shackle Quests'))) return check('Monk Shackle Quests opens from the trials list', false)
   const end = await settle(() => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', MNK_END), (t) => t !== '', { timeoutMs: 15_000 })
   const box = await settle(() => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', MNK_NEXT), (t) => t !== '', { timeoutMs: 5_000 })

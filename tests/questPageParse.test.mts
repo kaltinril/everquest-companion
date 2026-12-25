@@ -26,6 +26,26 @@ test('a heading followed by a template on the same line still starts a section',
   assert.deepEqual(q.requiredItems, ['Rusty Scythe'])
 })
 
+test('a top-level heading (`= Reward =`) is a section: its item is a reward, not a turn-in', () => {
+  const wt = `= Reward =
+<ul><li>{{:Harvester}}</li></ul>
+
+= Walkthrough =
+Hand in the [[Rusty Scythe]] for the [[Harvester]]. Say a = b.
+`
+  assert.deepEqual(splitSections(wt).sections.map((s) => s.heading), ['Reward', 'Walkthrough'])
+  const q = parseQuestPage('Harvester Quest', wt, isItem)
+  assert.deepEqual(q.rewards, ['Harvester'])
+  assert.deepEqual(q.requiredItems, ['Rusty Scythe'])
+})
+
+test("the header's Reward class is the quest's class when it states no Classes row", () => {
+  const table = (rows: string): string => `{| class="questTopTable"\n${rows}\n|}\n`
+  const only = "! Quest giver\n| Marthor\n|-\n! Reward class\n| [[Monk]]"
+  assert.deepEqual(parseQuestPage('Fists', table(only), isItem).classes, ['Monk'])
+  assert.deepEqual(parseQuestPage('Fists', table(`${only}\n|-\n! ''' Classes: '''\n| [[Bard]]`), isItem).classes, ['Bard'], 'Classes says who can do it')
+})
+
 test('Additional and Possible Rewards headings are reward sections; a mixed Rewards and Walkthrough is not', () => {
   const wt = `== Possible Rewards ==
 {{:Harvester}}

@@ -17582,8 +17582,12 @@
         "Lynuga",
         "a Splitpaw assassin"
       ],
+      "rewards": [
+        {
+          "name": "Jeweled Skull"
+        }
+      ],
       "requiredItems": [
-        "Jeweled Skull",
         "Torn Parchment (Letter to Hyrill Pon)",
         "Hollow Skull (Skull of Wun Toque)",
         "Torn Parchment",
@@ -22486,8 +22490,12 @@
       "relatedNpcs": [
         "Guard Jup"
       ],
+      "rewards": [
+        {
+          "name": "Twisted Silver Torque"
+        }
+      ],
       "requiredItems": [
-        "Twisted Silver Torque",
         "Militia Crate",
         "Pirate's Seal"
       ]
@@ -34790,8 +34798,12 @@
         "Alexa Everling",
         "Lord Rikantus Everling"
       ],
+      "rewards": [
+        {
+          "name": "Blood's Unity"
+        }
+      ],
       "requiredItems": [
-        "Blood's Unity",
         "Nektropos Great Room Key",
         "Nektropos Private Chamber Key",
         "Nektropos Basement Key",
@@ -36878,8 +36890,12 @@
       "name": "The Lost Snake",
       "page": "The Lost Snake",
       "eraTag": "Classic",
+      "rewards": [
+        {
+          "name": "Trainer's Bauble"
+        }
+      ],
       "requiredItems": [
-        "Trainer's Bauble",
         "Muddy Trinket"
       ]
     },
@@ -38643,8 +38659,12 @@
         "Alexa`s Handmaiden",
         "Lord Rikantus Everling"
       ],
+      "rewards": [
+        {
+          "name": "Blood's Unity"
+        }
+      ],
       "requiredItems": [
-        "Blood's Unity",
         "Nektropos Library Key",
         "Harpsichord Black Key",
         "Harpsichord White Key",
@@ -42063,8 +42083,15 @@
       "eraTag": "Kunark",
       "startZone": "West Cabilis, in the sewers",
       "giver": "Marthor",
+      "classes": [
+        "Monk"
+      ],
+      "rewards": [
+        {
+          "name": "Whistling Fists"
+        }
+      ],
       "requiredItems": [
-        "Whistling Fists",
         "Trog Brew",
         "Shackle of Tynnonium",
         "Human Blood",
