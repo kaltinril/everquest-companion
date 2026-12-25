@@ -872,6 +872,10 @@ Replies and questions:
 - **Never ask the owner to go and check an item in game** (owner, 2026-12-25: "i can't check items in game, you need to
   understand that aquiring an item may take days of real life time"). An unmeasured value stays as it is, listed in
   MEASURED.md, until a window turns up (the owner's, a player's, or the wiki); it is never put on the owner's to-do list.
+- **A remark is not a yes** (owner, 2026-12-25: "don't assume something that important from a response/statement"). Asked
+  whether to pause the agents, the owner said "yeah and it sounds like a plane taking off lol", about the fan noise, and
+  the session paused all the work. Act on a question only when the reply clearly answers it. If it could be about
+  something else, ask again in one line and change nothing meanwhile.
 - **Plain words, answer first** (owner, 2026-12-22: "you explained it overly complex"). The answer
   in one or two lines first, in the words a player would use: no internal jargon (branch names,
   function names, W/Q codes without their meaning, "lanes", "seams"). Detail only if asked.
