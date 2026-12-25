@@ -78,7 +78,7 @@ export const hasQuestTopTable = (wikitext: string): boolean => TOP_TABLE_RE.test
 export const EPIC_PAGE_RE = /^(.+) Epic Quest$/
 const NAMESPACED = /^(file|image|category|template|help|user|special|talk|media|mediawiki)\s*:/i
 /** `{{:UNKNOWN}}`-style boxes an editor left where the item is not yet known. */
-const PLACEHOLDER = /^(unknown|none|n\/?a|tbd)$/i
+const PLACEHOLDER = /^(unknown|none|n\/?a|tbd|does not exist)$/i
 
 /** [[Page|Label]] → Label, [[Page]] → Page, then drop templates/html/quotes. */
 export function stripMarkup(v: string): string {

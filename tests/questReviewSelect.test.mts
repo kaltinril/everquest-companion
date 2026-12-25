@@ -2,13 +2,14 @@
 // questReviewTrim.ts): era scope on both sides of KUNARK_LAUNCH (an injected date, never the
 // clock), what a stored review does to a page, the audit shuffle, batch caps, the trimmed input.
 
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import { erasFor, makeBatches, needRank, planPage, reviewEraOf, seededShuffle } from '../scripts/sources/questReviewSelect'
 import type { BatchItem } from '../scripts/sources/questReviewSelect'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
-import { trimForReader } from '../scripts/sources/questReviewTrim'
+import { cleanWikitext, trimForReader } from '../scripts/sources/questReviewTrim'
 import type { QuestEntry } from '../src/shared/types'
 import { LENKA_WIKI } from './questReviewFixtures.mts'
 
@@ -94,4 +95,20 @@ test('the reader gets the infobox, Walkthrough and Checklist, not the page furni
   assert.ok(trimForReader(page, true).text.includes('Amiable is enough'), 'Notes when a signal points there')
   assert.ok(t.bytes < t.fullBytes)
   assert.ok(trimForReader('Just a lead line with [[Lenka Stoutheart]].\n== Reward ==\n[[Snapped Pole]]\n', false).text.includes('Just a lead line'), 'a page with no Walkthrough keeps its lead')
+})
+
+test('an item box reaches the reader as the item (real lines of the cached pages)', () => {
+  const line = (page: number, holds: string): string => {
+    const text = readFileSync(new URL(`../scripts/sources/cache/quests/page-${String(page)}.wikitext`, import.meta.url), 'utf8')
+    const hit = text.split('\n').find((l) => l.includes(holds))
+    assert.ok(hit !== undefined, `page ${String(page)} still holds "${holds}"`)
+    return cleanWikitext(hit)
+  }
+  assert.ok(line(15147, 'Iron Cudgel of the Channeler}}').includes('[[Iron Cudgel of the Channeler]]'), 'Shaman Skull Quests')
+  assert.ok(line(15287, 'Take the {{:').startsWith('Take the [[Thunder Staff]] (from [[Drosco the Zombie (good)]])'), 'an underscore is a space')
+  assert.ok(line(15721, 'wants 5 gp').includes("three [[Loose Scale]]s.  In return, he gives you [[Shestar's Unfinished Coif]]."), 'a plural after the box')
+  assert.equal(line(15711, '{{:Ogre War Maul}}'), '</li><li>[[Ogre War Maul]]', 'a list item')
+  assert.equal(cleanWikitext('You receive {{: Velvet Choker|size=2}}.'), 'You receive [[Velvet Choker]].', 'a space and a parameter')
+  assert.equal(line(15802, '{{:Does Not Exist}}'), '', 'an editor placeholder is no item')
+  assert.equal(cleanWikitext('a{{:Class_Race_Quest_List/Monk}}b{{:File:x.png}}c{{:UNKNOWN}}d{{Classic Era}}e'), 'abcde', 'no subpage, file, placeholder or banner')
 })

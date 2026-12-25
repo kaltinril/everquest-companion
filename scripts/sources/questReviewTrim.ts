@@ -2,10 +2,10 @@
  * The part of a quest page a reader subagent needs (plan D18, small inputs): the infobox and the
  * instruction sections (Walkthrough, Checklist, and the part sections pages write under or beside
  * them), Notes only when a need signal points there; reward sections, link lists, navboxes,
- * category lines, file links, reward item boxes, era banners and comments dropped. PURE.
+ * category lines, file links, era banners and comments dropped; an item box is kept as the item's link. PURE.
  * Validation (questReviewValidate.ts) always reads the WHOLE page, never this.
  */
-import { splitSections } from './questPage'
+import { splitSections, transclusionTargets } from './questPage'
 import type { WikiSection } from './questPage'
 
 export interface Trimmed {
@@ -37,12 +37,22 @@ export function pageSections(wikitext: string): PageSections {
   return { lead: infobox ? lead.replace(infobox, '') : lead, infobox, body, notes, hasWalkthrough: sections.some((s) => WALKTHROUGH_RE.test(s.heading)) }
 }
 
+/**
+ * An item box as the item's link: `you will get {{:Iron Cudgel of the Channeler}}` must not reach the reader as
+ * "you will get" (2026-12-25: 86 reviewed pages lost a name this way). A subpage (`{{:Class_Race_Quest_List/Monk}}`),
+ * another namespace and a placeholder box are no item and are dropped.
+ */
+function itemBoxLink(box: string): string {
+  const [name] = transclusionTargets(box.replace(/^\{\{\s*:/, '{{:')) as (string | undefined)[]
+  return name === undefined || name.includes('/') ? '' : `[[${name}]]`
+}
+
 export function cleanWikitext(text: string): string {
   return text
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/\[\[\s*(?:file|image)\s*:[^[\]]*(?:\[\[[^\]]*\]\][^[\]]*)*\]\]/gi, '')
     .replace(/\[\[\s*category\s*:[^\]]*\]\]/gi, '')
-    .replace(/\{\{\s*:[^{}]*\}\}/g, '')
+    .replace(/\{\{\s*:[^{}]*\}\}/g, itemBoxLink)
     .replace(/\{\{[^{}|]*(?:navbox|nav\b|era\b)[^{}]*\}\}/gi, '')
     .replace(/\{\{\s*gear set\s*\|[^{}]*\}\}/gi, '')
     .replace(/[ \t]+\n/g, '\n')
