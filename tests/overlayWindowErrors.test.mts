@@ -12,8 +12,8 @@ const read = (p: string): string => readFileSync(p, 'utf8')
 test('every overlay window gets the capture, with its kind and a way to load its page again', () => {
   const windows = read('src/main/windows.ts')
   const create = windows.slice(windows.indexOf('export function createOverlayWindow'), windows.indexOf('export function setOverlayOpen'))
-  assert.match(create, /captureOverlayWindowErrors\(w\.webContents, \(\) => overlayWindows\[kind\], kind, \(win\) => loadOverlayPage\(win, kind\)\)/)
-  assert.match(create, /\n {2}loadOverlayPage\(w, kind\)/, 'the first load and the retry are one function')
+  assert.match(create, /captureOverlayWindowErrors\(w\.webContents, \(\) => overlayWindows\[kind\], kind, \(win\) => loadOverlayPage\(win, kind, selfMoved\)\)/)
+  assert.match(create, /\n {2}loadOverlayPage\(w, kind, selfMoved\)/, 'the first load and the retry are one function')
 })
 
 test('an overlay closed for dying is not switched off, and a death long after the last reload gets its own', () => {

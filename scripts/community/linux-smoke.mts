@@ -38,8 +38,9 @@ function check(name: string, ok: boolean, detail = ''): void {
 }
 
 async function until(ask: () => boolean | Promise<boolean>, ms: number): Promise<boolean> {
-  const end = Date.now() + ms
-  while (Date.now() < end) {
+  // Not the wall clock: WSL sets that forward by many seconds at a time, which ended a wait early.
+  const end = performance.now() + ms
+  while (performance.now() < end) {
     if (await ask()) return true
     await new Promise((r) => setTimeout(r, 200))
   }
@@ -159,15 +160,22 @@ async function dragMouse(x: number, y: number, dx: number, dy: number): Promise<
 const START: Rect = { x: 300, y: 440, width: 380, height: 240 }
 const BY = 60
 
-/** Issue #49: under KDE's window manager an overlay resizes by every pixel of its edge, and keeps what it was given. */
-async function kwinSteps(main: Page): Promise<void> {
-  helpers.push(startGame())
-  check('the overlay is drawn under it', await until(drawn, 20_000), overlayWidths().join(', '))
-  const meter = await meterId()
-  if (meter === null) { check('the damage meter is open', false); return; }
-  const type = run('xprop', ['-id', meter, '_NET_WM_WINDOW_TYPE'])
-  check('it is not a toolbar window, which KDE never resizes', type.includes('_NET_WM_WINDOW_TYPE_') && !type.includes('TOOLBAR'), type.trim())
+const toggleMeter = (main: Page): Promise<unknown> =>
+  main.evaluate(() => (window as unknown as { eq: { toggleOverlay: (k: string) => Promise<unknown> } }).eq.toggleOverlay('fight'))
 
+/** Close the meter and open it again; its new window, or null. */
+async function reopenMeter(main: Page): Promise<string | null> {
+  await toggleMeter(main)
+  check('it closes', await until(async () => (await meterId()) === null, 10_000))
+  await toggleMeter(main)
+  let again: string | null = null
+  await until(async () => (again = await meterId()) !== null, 10_000)
+  return again
+}
+
+/** Drag every kind of edge from each of these pixels in. The first 5 are the window manager's to resize, the next the
+ *  page's own (ResizeEdges.tsx); on an overlay opened locked all of them are the page's. */
+async function dragEdges(meter: string, pixels: number[]): Promise<void> {
   const place = async (): Promise<boolean> => {
     await app.evaluate(({ BrowserWindow }, to) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('kind=fight'))?.setBounds(to), START)
     return until(() => same(windowRect(meter), START), 5_000)
@@ -176,8 +184,7 @@ async function kwinSteps(main: Page): Promise<void> {
   const bottom = START.y + START.height - 1
   const midX = START.x + START.width / 2
   const midY = START.y + START.height / 2
-  // From the outermost pixel in: the first 5 are the window manager's to resize, the next the page's own (ResizeEdges.tsx).
-  const drags = [0, 2, 4, 5].flatMap((px) => [
+  const drags = pixels.flatMap((px) => [
     { what: `the right edge, ${String(px)} px in`, x: right - px, y: midY, dx: BY, dy: 0 },
     { what: `the bottom edge, ${String(px)} px in`, x: midX, y: bottom - px, dx: 0, dy: BY },
     { what: `the left edge, ${String(px)} px in`, x: START.x + px, y: midY, dx: -BY, dy: 0 },
@@ -185,14 +192,19 @@ async function kwinSteps(main: Page): Promise<void> {
     { what: `the top left corner, ${String(px)} px in`, x: START.x + px, y: START.y + px, dx: -BY, dy: -BY }
   ])
   for (const d of drags) {
-    if (!(await place())) check('the overlay can be put back between drags', false, show(windowRect(meter)))
-    await dragMouse(d.x, d.y, d.dx, d.dy)
-    const took = await until(() => resizedBy(START, windowRect(meter), d.dx, d.dy), 3_000)
+    let took = false
+    // Twice: on a loaded machine the mouse can be let go before the window manager takes over. A dead edge fails both.
+    for (let i = 0; i < 2 && !took; i++) {
+      if (!(await place())) check('the overlay can be put back between drags', false, show(windowRect(meter)))
+      await dragMouse(d.x, d.y, d.dx, d.dy)
+      took = await until(() => resizedBy(START, windowRect(meter), d.dx, d.dy), 3_000)
+    }
     check(`dragging ${d.what} resizes it`, took, `${show(START)} -> ${show(windowRect(meter))}`)
   }
-  shoot('4-resized-under-kwin')
+}
 
-  // What the player left is what comes back: the last drag, then a move by the header, then closed and opened.
+/** Move the meter by its header and let its place be saved; where it was left. */
+async function dragHeader(meter: string): Promise<Rect> {
   await pause(500)
   const sized = windowRect(meter)
   await dragMouse(sized.x + 14, sized.y + 16, 40, 30)
@@ -200,14 +212,101 @@ async function kwinSteps(main: Page): Promise<void> {
   const left = windowRect(meter)
   const moved = left.x - sized.x >= 15 && left.y - sized.y >= 10
   check('dragging its header moves it, at the size it was dragged to', moved && left.width === sized.width && left.height === sized.height, `${show(sized)} -> ${show(left)}`)
-  const toggle = (): Promise<unknown> => main.evaluate(() => (window as unknown as { eq: { toggleOverlay: (k: string) => Promise<unknown> } }).eq.toggleOverlay('fight'))
-  await toggle()
-  check('it closes', await until(async () => (await meterId()) === null, 10_000))
-  await toggle()
-  let again: string | null = null
-  await until(async () => (again = await meterId()) !== null, 10_000)
+  return left
+}
+
+/** Issue #49: under KDE's window manager an overlay resizes by every pixel of its edge, and keeps what it was given. */
+async function kwinSteps(main: Page): Promise<void> {
+  helpers.push(startGame())
+  check('the overlay is drawn under it', await until(drawn, 20_000), overlayWidths().join(', '))
+  const meter = await meterId()
+  if (meter === null) {
+    check('the damage meter is open', false)
+    return
+  }
+  const type = run('xprop', ['-id', meter, '_NET_WM_WINDOW_TYPE'])
+  check('it is not a toolbar window, which KDE never resizes', type.includes('_NET_WM_WINDOW_TYPE_') && !type.includes('TOOLBAR'), type.trim())
+  await dragEdges(meter, [0, 2, 4, 5])
+  shoot('4-resized-under-kwin')
+  const left = await dragHeader(meter)
+  const again = await reopenMeter(main)
   const at = (): Rect => windowRect(again ?? '0')
   check('opened again, it has the size and place it was left with', await until(() => same(at(), left), 10_000), `${show(left)} -> ${show(at())}`)
+  await lockedSteps(main)
+}
+
+async function setLocked(locked: boolean): Promise<void> {
+  const page = app.windows().find((w) => w.url().includes('kind=fight'))
+  await page?.evaluate((l) => (window as unknown as { eqOverlay: { setLocked: (v: boolean) => void } }).eqOverlay.setLocked(l), locked)
+  await pause(1_000)
+}
+
+/** In an unlocked overlay opened locked, a text box takes the keyboard when clicked, and the game when it is. The meter
+ *  has no text box, so it is given one. */
+async function typingSteps(at: Rect, game: number): Promise<void> {
+  const page = app.windows().find((w) => w.url().includes('kind=fight'))
+  await page?.evaluate(() => {
+    const box = document.body.appendChild(document.createElement('input'))
+    box.id = 'smoke-box'
+    box.style.cssText = 'position:fixed;left:40px;top:80px;width:150px;height:30px;z-index:9999'
+  })
+  const typeInto = async (x: number, y: number, text: string): Promise<string | undefined> => {
+    await dragMouse(x, y, 0, 0)
+    await pause(500)
+    run('xdotool', ['type', text])
+    await pause(500)
+    return page?.evaluate(() => (document.getElementById('smoke-box') as HTMLInputElement).value)
+  }
+  const first = await typeInto(at.x + 100, at.y + 95, 'abc')
+  check('unlocked, a text box in it can be typed in', first === 'abc', first)
+  const then = await typeInto(at.x + at.width + 60, at.y + 95, 'xyz')
+  const holder = Number(run('xdotool', ['getwindowfocus']))
+  check('a click on the game gives the game the keyboard back', then === first && holder === game, `${then ?? ''}, ${String(holder)} of ${String(game)}`)
+  await page?.evaluate(() => document.getElementById('smoke-box')?.remove())
+}
+
+/** An overlay opened LOCKED is a window no window manager manages. Unlocked, it must move and resize like any other, and
+ *  stay above a full-screen game that keeps the keyboard. */
+async function lockedSteps(main: Page): Promise<void> {
+  await setLocked(true)
+  const meter = await reopenMeter(main)
+  if (meter === null) {
+    check('the damage meter opens locked', false)
+    return
+  }
+  const game = await app.evaluate(({ BrowserWindow }) => {
+    const w = new BrowserWindow({ frame: false, fullscreen: true, backgroundColor: '#402020', title: 'A full-screen game' })
+    w.show()
+    return w.getNativeWindowHandle().readUInt32LE(0)
+  })
+  const inFront = (): boolean => Number(/0x[0-9a-f]+/.exec(run('xprop', ['-root', '_NET_ACTIVE_WINDOW']))?.[0]) === game
+  // Top window first.
+  const above = (): boolean => {
+    const tree = ask(['-root', '-tree'])
+    return tree.includes(`${meter} "`) && tree.indexOf(`${meter} "`) < tree.indexOf(`0x${game.toString(16)} "`)
+  }
+  const kept = async (when: string): Promise<void> => {
+    check(`${when}: above the full-screen game, which keeps the keyboard`, await until(() => above() && inFront(), 5_000), `above ${String(above())}, in front ${String(inFront())}`)
+  }
+  await kept('opened locked')
+  await pause(1_000)
+  const was = windowRect(meter)
+  await dragMouse(was.x + 14, was.y + 16, 40, 30)
+  await dragMouse(was.x + was.width - 3, was.y + was.height / 2, BY, 0)
+  check('locked, the mouse goes through it', same(windowRect(meter), was), `${show(was)} -> ${show(windowRect(meter))}`)
+  await setLocked(false)
+  await kept('unlocked')
+  await dragEdges(meter, [0, 5])
+  const left = await dragHeader(meter)
+  await kept('moved and resized')
+  shoot('5-unlocked-over-a-full-screen-game')
+  await typingSteps(left, game)
+  await setLocked(true)
+  await dragMouse(left.x + 14, left.y + 16, 40, 30)
+  check('locked again, it stays where it was left', same(windowRect(meter), left), `${show(left)} -> ${show(windowRect(meter))}`)
+  await kept('locked again')
+  const again = await reopenMeter(main)
+  check('opened again, it has the size and place it was given unlocked', await until(() => again !== null && same(windowRect(again), left), 10_000), `${show(left)} -> ${show(windowRect(again ?? '0'))}`)
 }
 
 async function mainPage(): Promise<Page | null> {
@@ -233,8 +332,8 @@ try {
   const errors = join(facts.data, 'errors.log')
   check('the tray icon loads', !existsSync(errors) || !readFileSync(errors, 'utf8').includes('[main:tray]'))
 
-  await main.evaluate(() => (window as unknown as { eq: { toggleOverlay: (k: string) => Promise<unknown> } }).eq.toggleOverlay('fight'))
-  check('an overlay is open but not drawn while the game is closed', await until(notDrawn, 20_000), overlayWidths().join(', '))
+  await toggleMeter(main)
+  check('an overlay is open but not drawn while the game is closed', await until(async () => (await meterId()) !== null && notDrawn(), 20_000), overlayWidths().join(', '))
   shoot('1-game-closed')
   game = startGame()
   check('it is drawn when the game starts', await until(drawn, 20_000), overlayWidths().join(', '))

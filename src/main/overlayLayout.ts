@@ -97,6 +97,23 @@ export function overlayMinHeight(kind: OverlayKind): number {
 }
 
 /**
+ * The smallest and largest sizes of a kind's window, [width, height]; 0 is no limit.
+ *
+ * THE CEILING IS THE SCREEN FOR A STRIP (JOS-406). 720x820 is a sane ceiling for a PANEL — a meter dragged past it is a
+ * window nobody wanted — but a strip's window is its card times the text scale, and the con card's 530 at 2.0 is 1060: the
+ * cap would silently refuse the second half of a text size the app itself offers. The work-area clamp in
+ * `scaledStripBounds` is the real ceiling for these three, and it is the honest one — it knows how wide the screen is. The
+ * map pin overlay is uncapped too: it is sized to the game's map window (map-waypoints).
+ */
+export function overlaySizeLimits(kind: OverlayKind): { min: [number, number]; max: [number, number] } {
+  const uncapped = isStripKind(kind) || kind === 'mapPins'
+  return { min: [OVERLAY_MIN_SIZE.width, overlayMinHeight(kind)], max: uncapped ? [0, 0] : [720, 820] }
+}
+
+/** The toast strip is a fixed-width lane (windows.ts, `resizable`); every other kind can be resized. */
+export const overlayResizes = (kind: OverlayKind): boolean => kind !== 'toast'
+
+/**
  * THE TOAST IS NOT A METER, and its geometry says so (docs/plans/celebration-toasts.md §3).
  * It is a transparent strip at the TOP CENTRE of the screen that normally renders nothing: it
  * has no selector, no drill and no bars, so the uniform meter size and the bottom-right stack

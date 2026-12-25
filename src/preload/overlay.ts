@@ -61,6 +61,9 @@ function readKind(): OverlayKind {
 }
 const KIND: OverlayKind = readKind()
 
+/** Main's word that this window moves itself (main/overlayWindowType.ts): Linux, opened locked. */
+const SELF_MOVED = new URLSearchParams(window.location.search).get('selfMoved') === '1'
+
 /** What this window reads, reported to main so it is sent only those cursors (moduleCursors.ts). */
 const watchModule = createModuleWatch()
 
@@ -423,8 +426,14 @@ const overlayApi = {
    */
   fitHeight: (height: number): void => ipcRenderer.send(IPC.overlayFitHeight, KIND, height),
 
-  /** A drag on this overlay's own edges, on Linux (overlay/ResizeEdges.tsx, issue #49). */
+  /** No desktop moves this window: a drag on its header is the page's to answer (overlay/dragRegion.ts). */
+  selfMoved: SELF_MOVED,
+
+  /** A drag on this overlay's own edges or, when it moves itself, its header; Linux (overlay/ResizeEdges.tsx, issue #49). */
   resizeStep: (step: OverlayResizeStep): void => ipcRenderer.send(IPC.overlayResize, KIND, step),
+
+  /** A text box was clicked in a window that moves itself: no desktop gives it the keyboard. */
+  takeKeyboard: (): void => ipcRenderer.send(IPC.overlayTakeKeyboard, KIND),
 
   /** Put text on the clipboard through main (the web Clipboard API is denied here); true once it is
    *  there. The map pin overlay's click copies a `/waypoint` line. */
