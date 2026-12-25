@@ -1,10 +1,13 @@
-// overlay/ResizeEdges.tsx - the edges and corners an overlay is resized by on Linux, where the desktop gives a frameless
-// see-through window none (issue #49). On Windows the window's own border does it and this draws nothing.
+// overlay/ResizeEdges.tsx - the fallback edges and corners an overlay is resized by on Linux (issue #49). Electron takes
+// the outer 5 px of the window itself and asks the window manager to resize; these catch what lies inside that, for a
+// window manager that refuses. On Windows the window's own border does it and this draws nothing.
 
 import { useEffect, useRef, useState, type CSSProperties, type JSX, type PointerEvent } from 'react'
 import { OVERLAY_EDGES, type OverlayEdge } from '@shared/overlayResize'
 
-/** px from the edge that take the pointer; a corner reaches further. */
+/** px from the edge that take the pointer; a corner reaches further. No wider: the footer's buttons start 6 px from the
+ *  bottom, the header's 8 from the top, and the list's 12 px scrollbar stands 1 px from the right (measured on every
+ *  kind, 2026-12-25). */
 const EDGE = 6
 const CORNER = 14
 

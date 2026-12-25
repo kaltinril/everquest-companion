@@ -251,8 +251,9 @@ jobs:
       - name: Start the packaged app
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q xvfb x11-utils
-          xvfb-run -a --server-args="-screen 0 1280x800x24" node --import tsx scripts/community/linux-smoke.mts "$SMOKE_APP"
+          # KDE's window manager and a mouse to drag with: an overlay must resize by its edges there (issue #49).
+          sudo apt-get install -y -q --no-install-recommends xvfb xauth x11-utils kwin-x11 xdotool dbus
+          xvfb-run -a --server-args="-screen 0 1280x800x24" node --import tsx scripts/community/linux-smoke.mts "$SMOKE_APP" --kwin
       - name: Keep the AppImage (workflow artifact, not a release)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7 (v7.0.2)
         with:
