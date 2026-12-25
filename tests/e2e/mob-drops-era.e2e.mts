@@ -238,12 +238,13 @@ async function stepMobPage(page: Page): Promise<void> {
 }
 
 /**
- * 3. SPELL SCROLLS FOLD INTO ONE ROW (plan W9, lib/SpellScrollsFold.tsx): a mob whose wiki table lists five scrolls
- * among its drops shows them as one closed "Spell scrolls (5)" row, and opening it lists the five, each led by a class
+ * 3. SPELL SCROLLS FOLD INTO ONE ROW (plan W9, lib/SpellScrollsFold.tsx): a mob whose wiki table lists scrolls
+ * among its drops shows them as one closed "Spell scrolls (N)" row, and opening it lists them, each led by a class
  * and level. Its own drop rows stay listed beside the fold.
  */
 async function stepScrollFold(page: Page): Promise<void> {
   const SCROLL_MOB = 'a mature chromadrac'
+  const SCROLLS = 20 // five until the wiki listed fifteen more (delta of 2026-12-24)
   // the Cazic Thule page is still open: its Back returns to the search
   if ((await countOf(page, '[data-testid="mobs-back"]')) > 0) await page.click('[data-testid="mobs-back"]', { timeout: 15_000 })
   else await page.click(NAV_MOBS, { timeout: 15_000 })
@@ -263,12 +264,12 @@ async function stepScrollFold(page: Page): Promise<void> {
     return
   }
   const head = await textOf(page, '[data-testid="mob-drops-scrolls-toggle"]')
-  check(`${SCROLL_MOB}: one closed "Spell scrolls (5)" row`, head.startsWith('Spell scrolls (5)') && (await countOf(page, '[data-testid="spell-scroll-row"]')) === 0, head)
+  check(`${SCROLL_MOB}: one closed "Spell scrolls (${String(SCROLLS)})" row`, head.startsWith(`Spell scrolls (${String(SCROLLS)})`) && (await countOf(page, '[data-testid="spell-scroll-row"]')) === 0, head)
   check('…its other drops stay listed', (await countOf(page, DROP_ROW)) > 0)
   await page.click('[data-testid="mob-drops-scrolls-toggle"]')
-  const rows = await settle(() => countOf(page, '[data-testid="spell-scroll-row"]'), (n) => n === 5, { timeoutMs: 5_000 })
-  const first = rows === 5 ? await textOf(page, '[data-testid="spell-scroll-row"]') : ''
-  check('…open, the five scrolls, each led by its class and level', rows === 5 && /^[A-Z]{3} \d+/.test(first), `${String(rows)}: ${first}`)
+  const rows = await settle(() => countOf(page, '[data-testid="spell-scroll-row"]'), (n) => n === SCROLLS, { timeoutMs: 5_000 })
+  const first = rows === SCROLLS ? await textOf(page, '[data-testid="spell-scroll-row"]') : ''
+  check('…open, every scroll, each led by its class and level', rows === SCROLLS && /^[A-Z]{3} \d+/.test(first), `${String(rows)}: ${first}`)
 }
 
 async function main(): Promise<void> {

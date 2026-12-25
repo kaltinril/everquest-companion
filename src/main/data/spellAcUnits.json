@@ -1,7 +1,7 @@
 {
  "about": "Wiki AC effect lines rewritten in the numbers the game spell window prints: the client value / 4, floored (MEASURED.md Spells). Read by src/main/data/spellCorrectionsAcUnits.ts. Do not edit: re-run the generator.",
  "generator": "scripts/community/gen-spell-ac-units.mts",
- "count": 110,
+ "count": 109,
  "rows": [
   {
    "spell": "Aegis",
@@ -278,12 +278,6 @@
    "from": "Decrease AC by 15",
    "to": "Decrease AC by 12",
    "client": "-50/100/0"
-  },
-  {
-   "spell": "Fury of the Chosen",
-   "from": "Increase AC by 20",
-   "to": "Increase AC by 5",
-   "client": "20/100/0"
   },
   {
    "spell": "Greater Shielding",

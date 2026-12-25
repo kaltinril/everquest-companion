@@ -320,13 +320,16 @@ test('an exaltation is credited BY NAME as an exaltation', () => {
 })
 
 test('an item the corpus has never heard of contributes nothing, and does not throw', () => {
-  // MEASURED, and it is the owner's own gear: `Djarn's Amethyst Ring` is his most-announced focus
-  // item (19,291 firings in his log) and is MISSING from items.json entirely. Law 1 - the app says
-  // nothing about it rather than guessing.
-  assert.equal(ITEMS.items["djarn's amethyst ring"], undefined, 'the corpus gap this pins')
-  const dump = parseInventoryDump(
-    ['Location\tName\tID\tCount\tSlots', "Fingers\tDjarn's Amethyst Ring +4\t10366\t1\t10"].join('\n')
-  )
+  // Law 1 - the app says nothing about an item it has no record of, rather than guessing.
+  assert.equal(ITEMS.items['ring nobody scraped'], undefined)
+  const dump = parseInventoryDump(['Location\tName\tID\tCount\tSlots', 'Fingers\tRing Nobody Scraped +4\t10366\t1\t10'].join('\n'))
+  assert.deepEqual(wornFocusFor(dump, ITEMS, LINES), [])
+})
+
+test("Djarn's Amethyst Ring is found by the game's spelling, and its Spell Haste is not a head this overlay applies", () => {
+  // It was this file's corpus gap until the wiki moved its page to the game's spelling (delta of 2026-12-24).
+  assert.match(JSON.stringify(ITEMS.items["djarn's amethyst ring"]), /Spell Haste II/)
+  const dump = parseInventoryDump(['Location\tName\tID\tCount\tSlots', "Fingers\tDjarn's Amethyst Ring +4\t10366\t1\t10"].join('\n'))
   assert.deepEqual(wornFocusFor(dump, ITEMS, LINES), [])
 })
 

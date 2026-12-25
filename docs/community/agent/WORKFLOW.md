@@ -197,6 +197,9 @@ disagree, RULES.md wins; fix this file.
   `node_modules`; the dev app and every other worktree broke until `npm ci` in the main clone). First
   PowerShell `(Get-Item <wt>\node_modules).Delete()` (deletes the link only), then
   `git worktree remove <wt>`. Never `--force` with the junction still in place.
+  **A delta worktree has five** (`node_modules`, and `items`, `mobs`, `rendered`, `eoz` under `scripts/sources/cache`):
+  delete each link the same way (`Get-ChildItem <wt> -Recurse -Attributes ReparsePoint` lists them). 2026-12-25: only
+  `node_modules` was unlinked, the removal emptied the main clone's four caches, and `wiki-cache.sh pull` put them back.
   Plain `git worktree remove` (no `--force`) empties it too (2026-12-22): it deletes ignored files,
   and it went through a junction that `cmd /c rmdir .claude/worktrees/x/node_modules` had NOT
   removed: cmd reads `/worktrees` as a switch ("Invalid switch") and the loop went on. Unlink with
