@@ -117,3 +117,16 @@ test('a Recommended Level is not read as the Minimum Level', () => {
   assert.equal(q.giver, 'Vrynn')
   assert.equal(q.minLevel, undefined)
 })
+
+test('a spell scroll in the Reward section is a reward, named by the link to its spell (55 quests)', () => {
+  const page = (reward: string): string[] => parseQuestPage('Q', `= Reward =\n\n<ul>${reward}</ul>\n\n== Walkthrough ==\n\nHe gives [[Gate|Spell: Gate]].`, (t) => t === 'Fine Steel Short Sword').rewards
+  // Bone Chips Felwithe, Basilisk Tongues, Necromancer Spells (Cabilis), Winds of Karana
+  assert.deepEqual(page('<li> [[Fine Steel Short Sword]]</li>\n<li>  [[Strike|Spell: Strike]]\n</li>'), ['Fine Steel Short Sword', 'Spell: Strike'])
+  assert.deepEqual(page('<li> [[Elementaling: Water|Spell: Elementaling Water]]</li><li>[[Sacrifice (spell)|Spell: Sacrifice]]</li>'), ['Spell: Elementaling: Water', 'Spell: Sacrifice'])
+  assert.deepEqual(page("<li> [[Selo's Accelerando|Song: Selo's Accelerando]]</li>"), ["Song: Selo's Accelerando"])
+  // Lizard Dolls, Behead the Freeport Militia
+  assert.deepEqual(page('<li>  Spell: [[Leering Corpse]]</li>'), ['Spell: Leering Corpse'])
+  assert.deepEqual(page('<li>Spell: Abundant Food</li><li>Spell: Atone</li>'), ['Spell: Abundant Food', 'Spell: Atone'])
+  // a scroll's own item box is counted once
+  assert.deepEqual(page('<li>  {{:Spell: Life Leech}}\n</li>'), ['Spell: Life Leech'])
+})
