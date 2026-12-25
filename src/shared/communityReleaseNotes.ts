@@ -28,6 +28,86 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.86",
+    "date": "2026-12-25",
+    "title": "The 16 epic quests rewritten, Linux overlays that resize and move, pet gear for any slot",
+    "groups": [
+      {
+        "heading": "Linux (beta)",
+        "items": [
+          {
+            "text": "Overlays resize from every edge and corner and move by their header, also when they were locked as they opened: unlock and drag (thanks to rookie6256)."
+          }
+        ]
+      },
+      {
+        "heading": "Quests",
+        "items": [
+          {
+            "text": "The 16 class epics follow their rewritten wiki pages. Where the wiki changed a step, a tick you set by hand may move to Old steps."
+          },
+          {
+            "text": "55 more quests show the spell scroll they reward. Hover it to see the spell."
+          },
+          {
+            "text": "Whistling Fists, Hollow Skull, Militia Seals, The Betrayer, The Lost Snake and The Tragic Tale of House Everling show their reward."
+          },
+          {
+            "text": "37 other quests were read again: missing item names filled in, vague steps made clear."
+          },
+          {
+            "text": "The Monk trial in Cabilis leads on to Whistling Fists."
+          },
+          {
+            "text": "An item is no longer asked for more often than you need it when one hand-in gives several, or when another quest in your plan gives it."
+          },
+          {
+            "text": "A place in a quest's notes shows its map spot. Some read \"at .\" before."
+          }
+        ]
+      },
+      {
+        "heading": "Pet Den",
+        "items": [
+          {
+            "text": "Next best, Best gear and the wishlist look at gear for any wear slot, as the game lets a pet wear it."
+          },
+          {
+            "text": "Item names keep to one line."
+          }
+        ]
+      },
+      {
+        "heading": "Items",
+        "items": [
+          {
+            "text": "Moving the upgrade slider keeps the donor you picked for Amplified."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "With only the Monk epic in your plan, items for the long way to the Robe of the Lost Circle (The Idol, Purple Headband and others) no longer warn before you sell them. Plan Monks of The Whistling Fist too and they do."
+          },
+          {
+            "text": "A Defense skill mod on gear is still scored from an estimate: it has not been measured in game yet."
+          },
+          {
+            "text": "A worn amplified item can score above its own Best in slot pick on the card."
+          },
+          {
+            "text": "Linux: overlay dragging is tested on KDE only. A click where an overlay's scroll bar would be can take you out of the game. Reading numbers from a screenshot can get digits wrong, and the natural voice is not available."
+          },
+          {
+            "text": "There is no Mac build yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.85",
     "date": "2026-12-25",
     "title": "Move the alert popup, pet buffs kept when you zone, chat Jump, quest warnings, Linux icons",
