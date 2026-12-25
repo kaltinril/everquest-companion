@@ -262,12 +262,12 @@ export function tripText(landing: Landing, speed: { ups: number; measured: boole
 /** The hover behind the estimate: each zone's leg, and what the number is. */
 export function tripWhy(landing: Landing, speed: { ups: number; measured: boolean }): string {
   const e = landing.estimate
-  const pace = speed.measured ? `your measured ${String(Math.round(speed.ups))} units a second` : `run speed (${String(speed.ups)} units a second; no measured speed yet)`
+  const pace = speed.measured ? `your measured ${String(Math.round(speed.ups))} units a second` : `run speed (${String(speed.ups)} units a second, none measured yet)`
   if (e == null) return 'No time estimate: a zone line on this route is not placed on its map, so it is ranked by the zones walked.'
   if (e.legs.length === 0) return 'The port lands in this zone: no walk.'
   const legs = e.legs.map((l) => `${resolveZone(l.zone)?.name ?? l.zone} ${clockOf(l.units, speed.ups)}${hopWhy(l.hop, speed.ups)}`).join(' + ')
-  const from = e.landingGuessed ? 'from the middle of the landing zone (the port states no landing spot)' : 'from where the port lands'
-  return `Estimate at ${pace}, in straight lines on the zone maps ${from} to each zone line on the way: ${legs}. Walls, hills and water make the real trip longer.`
+  const from = e.landingGuessed ? ' from the middle of the landing zone' : ''
+  return `Estimate at ${pace}, in straight lines${from}: ${legs}. Walls, hills and water make the real trip longer.`
 }
 
 /** A leg's succor trick in the estimate's hover: " (Pick Difficulty first: you land at the succor point (by the zone

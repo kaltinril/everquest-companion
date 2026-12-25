@@ -8,11 +8,10 @@
 /** The name of the setting that decides what a count is made from (QuestFilterBar's label). */
 export const COUNT_SOURCE_LABEL = 'Count items from'
 
-/** The chip's hover: what was stated and when, what still moves the count, and what removing it does. */
+/** The chip's hover: what was set and when, what still moves the count, and what removing it does. */
 export function handCountChipTitle(count: number, statedOn: string): string {
   return (
-    `You stated ${String(count)} of these on ${statedOn}. ` +
-    'Anything looted since then is counted on top, and any turn-in recorded since then is taken off. ' +
-    `Remove this to go back to the count your "${COUNT_SOURCE_LABEL}" setting gives.`
+    `You set ${String(count)} on ${statedOn}; loot and turn-ins since then still change it. ` +
+    `Remove it to use your "${COUNT_SOURCE_LABEL}" setting.`
   )
 }

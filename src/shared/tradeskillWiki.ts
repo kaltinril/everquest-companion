@@ -168,7 +168,7 @@ export function wikiGapSwitchLabel(count: number): string {
   return `Wiki is missing info (${String(count)})`
 }
 
-export const WIKI_GAP_TIP = 'Shows only the recipes the wiki has not finished: no materials listed, or no trivial. Each has a link to its wiki page so you can add what is missing.'
+export const WIKI_GAP_TIP = 'Only recipes the wiki lists without materials or a trivial, each with a link to its page.'
 
 /**
  * What a screen does about materials the wiki page does not list, said IN the gap line: the

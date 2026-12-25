@@ -51,7 +51,7 @@ import { RecipeWish } from './RecipeWish'
 import { SellerTravelProvider } from './sellerTravel'
 import { GuideDifferences, WikiGapLine, WikiPageLink } from './WikiGap'
 
-const HAVE_TIP = 'How many your inventory dump lists: bags, bank and tradeskill depot. A count marked log is the depot count your log stated after the dump.'
+const HAVE_TIP = 'Bags, bank and tradeskill depot, by your inventory dump; "log" marks a newer depot count from your log.'
 
 /** The mobs a material drops from, with their zones, cut to a few; the item's Loot page has them all. */
 function DropsLine({ ingredient }: { ingredient: BookIngredient }): JSX.Element | null {

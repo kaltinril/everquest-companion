@@ -130,7 +130,7 @@ test('under Both with an export loaded the badge says the log count moves and th
     const text = turnedInHover('both', count, true)
     assert.doesNotMatch(text, /were spent|spends/)
     assert.match(text, /come off your log count/)
-    assert.match(text, /higher of that and your export count, which a turn-in recorded by hand does not lower\.$/)
+    assert.match(text, /, not your export count; the higher of the two shows\.$/)
     assert.ok(!/[–—]/.test(text), text)
   }
   assert.match(turnedInHover('both', 1, true), /^Turned in once\. Its items /)

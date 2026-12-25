@@ -105,7 +105,14 @@ export function activeSum(rows: readonly ModeRated[]): { activeDps?: number } {
  */
 export const DPS_MODE_LABEL: Record<DpsMode, string> = { fight: 'Fight', active: 'Active', both: 'Both' }
 
-/** What each mode means, in a sentence: Preferences' caption and the Combat tab switch's hover. */
+/** The Combat tab switch's hover: what the picked mode does, short (owner, 2026-12-24: short hovers). */
+export const DPS_MODE_TIP: Record<DpsMode, string> = {
+  fight: 'DPS over the whole fight, on one clock for everyone.',
+  active: 'DPS over each row’s own time attacking.',
+  both: 'Fight DPS first, then active DPS; rows rank on fight DPS.'
+}
+
+/** What each mode means, in full: Preferences' caption. */
 export const DPS_MODE_HINT: Record<DpsMode, string> = {
   fight:
     'Each row’s damage over the whole fight, from anyone’s first attack on the mob to the last. Everyone shares one clock, so rows add up to the fight’s rate, and a pet that died keeps its damage while its DPS falls. This is how most meters count (EQLogParser’s raid time, by kauffman12).',

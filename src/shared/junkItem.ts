@@ -49,4 +49,4 @@ function isPlainGear(s: ItemStatBlock): boolean {
 
 /** The hover of the "Hide junk" switch and its count. */
 export const JUNK_TITLE =
-  'Junk: plain merchant-quality weapons and armor (Fine Steel, Rusty, Bronze, Cracked, Tattered, Patchwork, Rawhide, Cloth, Leather, Banded) with no stats, effect, Lore or Magic flag, and used in no recipe. Never hidden: anything on your wish list, quest plan or an upgrade.'
+  'Junk: plain gear such as Fine Steel or Cloth, used in no recipe; wish list, quest and upgrade items stay.'

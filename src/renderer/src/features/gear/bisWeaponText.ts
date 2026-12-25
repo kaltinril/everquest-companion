@@ -34,5 +34,5 @@ export function offHandText(o: OffHand): string {
 
 /** The untrained-weapon warning (`meleeModel.weaponSkillGap`): it changes no score. */
 export function weaponSkillText(gap: WeaponSkillGap): string {
-  return `Your ${gap.skill} is ${String(gap.value)} (your best weapon skill is ${String(gap.best)}): you would miss a lot until you train it. Not counted in the score.`
+  return `Your ${gap.skill} is ${String(gap.value)} (your best weapon skill is ${String(gap.best)}), so you would miss a lot; not counted in the score.`
 }

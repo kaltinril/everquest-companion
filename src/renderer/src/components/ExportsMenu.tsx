@@ -30,7 +30,6 @@ import { acquiredFromCrafting, INVENTORY_EXPORT_WINDOWS, lootedSinceExport } fro
 import { exportsDotKey, exportsDotShown, exportsSummary, readExportKinds } from '@shared/outputs/exportsSummary'
 import { friendsListingAt, LOG_COMMANDS, logCommandAge, newestSelfWhoAt, type LogCommandId, type LogSeen } from '@shared/outputs/logCommands'
 import { CRAFTING_MODULE, type CraftingSnap } from '@shared/crafting'
-import { BUILT_IN_MACROS } from '@shared/macros/builtIns'
 import { useModule } from '../lib/useModule'
 import { formatAge } from '../lib/formatDate'
 import { CopyButton } from '../features/combat/CopyButton'
@@ -87,7 +86,7 @@ function useInventorySummary(): ReturnType<typeof exportsSummary> {
 }
 
 const DOT_TIP =
-  'On: a dot on the Exports button when a quest item arrived after your inventory export, or the export is over 12 hours old. Off: no dot for this character until you switch it back on; this menu still says what arrived since.'
+  'Marks the Exports button when your inventory export misses a new quest item or is over 12 hours old.'
 const NO_CHARACTER_TIP = 'Waits for your log to name the character.'
 
 /** The player's per-character switch for the button's dot (shared/outputs/exportsSummary.ts `exportsDotKey`). */
@@ -136,8 +135,7 @@ function useLogSeen(): Record<LogCommandId, LogSeen> {
   }
 }
 
-const [EXPORT_MACRO, LOG_MACRO] = BUILT_IN_MACROS
-const BUTTONS_TIP = `Opens the Macros tab on this character's newest loadout with two macros to put on its buttons: ${EXPORT_MACRO.name} types the four exports above (open ${INVENTORY_EXPORT_WINDOWS} first), ${LOG_MACRO.name} the five log commands, a second apart. Review and send there writes them to the game file, keeping a copy of it first. The game must be closed to send; log in after and they are on your buttons.`
+const BUTTONS_TIP = 'Opens the Macros tab with two macros for your hotbar; the game must be closed to send them.'
 
 /**
  * "Add as in-game buttons" (owner, 2026-12-07: "it would be nice to have 2 macro's the users can add in ... Then they can

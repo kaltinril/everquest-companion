@@ -121,8 +121,7 @@ export function rateMeasurable(denominatorMs: number): boolean {
 
 /** The refusal, in one clause, wherever a rate is withheld for it (AGENTS.md tooltip diet). */
 export const RATE_TOO_SHORT_TITLE =
-  `This stretch is under ${String(RATE_MIN_MS / 60_000)} minutes long, which is too little to state ` +
-  'as a rate per hour - the number would be the clock since you arrived, extrapolated.'
+  `Under ${String(RATE_MIN_MS / 60_000)} minutes is too short for an hourly rate.`
 
 /** The three time columns every basis decision reads. `RangeStats` is assignable verbatim. */
 export interface BasisSpans {

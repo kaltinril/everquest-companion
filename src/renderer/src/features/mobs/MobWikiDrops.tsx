@@ -115,7 +115,7 @@ function packTotal(view: WikiView): string {
   return `Wiki drop database, its copy in the data pack of ${wikiPackDate(view.asOf ?? '')}: ${view.shares.total.toLocaleString('en-US')} reported drops`
 }
 
-const PACK_TIP = "Loot every player sent to the wiki, counted per drop, as the wiki's data pack carried it (it ships with the app; no request): a share of reported loot, not a chance per kill"
+const PACK_TIP = 'A share of the loot players reported to the wiki, not a chance per kill'
 
 /** The pack's line, when the pack has this mob. */
 function PackLine({ view }: { view: WikiView | null }): JSX.Element | null {

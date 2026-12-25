@@ -433,7 +433,7 @@ export function handHiddenLabel(h: CleanupHandHidden): string {
 /** How to change a hand-set count FROM THIS TAB, for the hover of its "counts set by hand" chip.
  *  The Quests tab's wording points at a quest row and a Have column, and this tab has neither. */
 export const CLEANUP_HAND_HINT =
-  'Use the pencil in the Held column to change one, or the x on its chip to remove it. An item a count took off this list is shown under this chip. Any other is on its quest, on the Quests tab.'
+  'Change one with the pencil in the Held column, or on its quest; the x on its chip removes it.'
 
 /**
  * What a row says about where its copies are, or that the dump has never seen them.
@@ -518,7 +518,7 @@ export function showKeepLabel(n: number): string {
 
 /** Its hover text (a native `title`: this tab draws no poppers but the item card). */
 export const CLEANUP_SHOW_KEEP_HINT =
-  'Items you hold a full set of for another turn-in of a quest you have already done. Turning it in again gives another copy of the reward, and two copies merge into a +1, so they are not safe to destroy. Off, the list shows only items that are.'
+  'Items you hold enough of to do a finished quest again; its second reward merges into a +1.'
 
 /** The heading of the worth-keeping section, under the safe rows. */
 export const CLEANUP_KEEP_HEADING = 'Worth keeping: you could turn these in again'

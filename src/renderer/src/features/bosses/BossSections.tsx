@@ -195,7 +195,7 @@ const GROUP_RULE = 'Grouped by the loadout you were running for these kills.'
  * you swapped away and came back, or a `/who` restated it — and the caption already says how
  * many; the tooltip is where they are spelled out, so the header stays one line.
  */
-const MERGED_RULE = 'You ran this loadout more than once; those stretches are one section:'
+const MERGED_RULE = 'Stretches in this section:'
 /**
  * The gated section's sentence (JOS-239). It states the two facts the model has — that the stretch
  * held more than one loadout, and which stretch — and refuses the third. No trio, no chips, no
@@ -203,7 +203,7 @@ const MERGED_RULE = 'You ran this loadout more than once; those stretches are on
  * still a guess. `MERGED_RULE`'s spelled-out stretches still apply, so a reader can go and look.
  */
 const MIXED_RULE =
-  'More classes showed up in these stretches than a loadout holds, or your level went backwards inside one - so a swap happened in there that nothing in the log dated. These kills are yours; which loadout took them is not something this app can honestly say.'
+  'Your classes changed in here and the log does not say when, so these kills name no loadout.'
 
 /** The loadout header: the slots as chips, its provenance, and the span(s) they cover. */
 function LoadoutHeader({ group }: { group: LoadoutGrouping }): JSX.Element {

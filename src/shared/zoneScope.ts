@@ -132,8 +132,7 @@ export const ZONE_SCOPE_TITLE: Record<ZoneScope, string> = {
     'The numbers count every visit to this camp, at any tier - the difficulty and instance spelled ' +
     'into the zone name are folded away.',
   exactTier:
-    'The numbers count only the tier you are standing in - visits to the same camp under any other ' +
-    'spelling of the zone name are left out.'
+    'The numbers count only the tier you are standing in; visits at any other tier are left out.'
 }
 
 /**

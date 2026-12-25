@@ -109,8 +109,8 @@ function pageExists(row: GapRow): boolean {
 
 /** A giver row's Copy words: the item page read and changed, or, with no usable key, the lines it lacks. */
 function giftCopyWords(row: GapRow, live: boolean): { label: string; tip: string } {
-  if (!live) return { label: 'Copy dropsfrom', tip: `The NPC that gave it to you, as the lines ${row.dropsFromUpdate?.page ?? row.name} lacks under dropsfrom. ${NO_KEY}` }
-  return { label: 'Copy dropsfrom', tip: `Reads ${row.dropsFromUpdate?.page ?? row.name} on the wiki and adds the NPC that gave it to you under dropsfrom: the whole page on your clipboard, the change shown first.` }
+  if (!live) return { label: 'Copy dropsfrom', tip: `The NPC that gave it to you, as lines for dropsfrom. ${NO_KEY}` }
+  return { label: 'Copy dropsfrom', tip: `Reads ${row.dropsFromUpdate?.page ?? row.name} on the wiki, adds the NPC that gave it to you under dropsfrom, shows the change, copies the page.` }
 }
 
 /** An item page row's Copy words: one field of a page that exists (forage, icon, recipe, dropsfrom); else undefined. `live`: the wiki may be read (a usable key). */
@@ -128,7 +128,7 @@ function itemFieldCopyWords(row: GapRow, live = true): { label: string; tip: str
 const readsItemPage = (row: GapRow): boolean => row.dropsFromUpdate !== undefined && npcGiftOf(row) !== undefined
 
 /** The Copy tip's end when the wiki is not read (owner, 2026-12-23). */
-const NO_KEY = "No usable wiki key, so the wiki is not read: the app's own copy of the page answers."
+const NO_KEY = "No usable wiki key: from the app's own copy of the page."
 
 /** The Copy button's words and tip for a row, true with and without a usable wiki key. */
 function copyWords(row: GapRow, live: boolean): { label: string; tip: string } {
@@ -141,12 +141,12 @@ function copyWords(row: GapRow, live: boolean): { label: string; tip: string } {
   if (row.domain === 'figure') return { label: 'Copy fixes', tip: "The page's link, the level, and each figure your game's spell file states otherwise, to work from in the page's editor." }
   if (row.domain === 'notice') return { label: 'Copy proof', tip: 'What your log proves (how often, when, where, the lines), for the talk page or the edit summary.' }
   // A quest reads its wiki page first and adds to it (owner, 2026-10-23: "implement the diff idea").
-  if (row.domain === 'quest') return { label: 'Copy wiki page', tip: live ? 'Reads the wiki page and adds what your log saw, removing nothing.' : `Only the lines the page lacks of what your log saw, or a whole new page. ${NO_KEY}` }
+  if (row.domain === 'quest') return { label: 'Copy wiki page', tip: live ? 'Reads the wiki page and adds what your log saw, removing nothing.' : `Only the lines the page lacks, or a whole new page. ${NO_KEY}` }
   const mob = mobCopyWords(row, live)
   if (mob !== undefined) return mob
   const tip = `Wiki markup from what your log saw. ${GAP_CAPTURE[row.domain]}`
   if (!pageExists(row)) return { label: 'Copy wiki page', tip }
-  return { label: 'Copy draft (page exists)', tip: `The wiki already has this page: copy only the fields it lacks from this draft. Pasting all of it replaces what people wrote there. ${tip}` }
+  return { label: 'Copy draft (page exists)', tip: 'Take only the fields the wiki page lacks: pasting all of it replaces what people wrote there.' }
 }
 
 /**
@@ -156,7 +156,7 @@ function copyWords(row: GapRow, live: boolean): { label: string; tip: string } {
  */
 function mobCopyWords(row: GapRow, live: boolean): { label: string; tip: string } | undefined {
   if (readsMobPage(row) && !live) return { label: 'Copy wiki page', tip: `Only the fields the page lacks, or a whole new page. ${NO_KEY}` }
-  if (readsMobPage(row)) return { label: 'Copy wiki page', tip: 'Reads the wiki page first (a read is kept for half an hour): fills only its empty fields, or copies a whole new page.' }
+  if (readsMobPage(row)) return { label: 'Copy wiki page', tip: 'Reads the wiki page (kept half an hour): fills only its empty fields, or copies a whole new page.' }
   if ((row.domain === 'mob' || row.domain === 'merchant') && row.viaRedirect !== undefined) return { label: 'Copy wiki page', tip: `The wiki sends this name to ${row.viaRedirect}. If that is another mob, Edit page opens the redirect: replace it with this whole page.` }
   return undefined
 }

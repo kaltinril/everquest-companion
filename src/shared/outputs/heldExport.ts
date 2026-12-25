@@ -176,6 +176,6 @@ export function heldExportSinceLine(lootedSince: readonly string[], age: string)
   if (n === 0) return null
   return {
     text: `${String(n)} ${n === 1 ? 'item' : 'items'} counted from your log since your export (${namesLine(lootedSince, 3)}) · ${INVENTORY_EXPORT_COMMAND} to confirm`,
-    hover: `Your inventory export${age === '' ? '' : ` is from ${age}`}. ${namesLine(lootedSince)} arrived after it, so ${n === 1 ? 'it is' : 'they are'} counted from your log until you type ${INVENTORY_EXPORT_COMMAND} again, with ${INVENTORY_EXPORT_WINDOWS} open.`
+    hover: `${namesLine(lootedSince)} arrived after your inventory export${age === '' ? '' : ` (${age})`}. Export again with ${INVENTORY_EXPORT_WINDOWS} open.`
   }
 }

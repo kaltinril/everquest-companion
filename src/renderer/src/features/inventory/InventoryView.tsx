@@ -231,8 +231,8 @@ const USE_TITLE: Partial<Record<UseFilter, string>> = {
   keep: 'Items you marked Keep',
   junk: 'Items you marked Junk. The app never sells or destroys anything',
   loadout: 'Items one of your loadouts had equipped in the last export you filed under it',
-  merge: 'The same item in more stacks than it needs in one place. Its biggest stack there shows how high it stacks at least; hover a row\'s Count for its stacks',
-  noplan: 'Not in your Quests plan (any step), epic list, wish list or a loadout, not marked Keep, and no Plane of Sky test takes it. A hint only: the app never sells or destroys anything'
+  merge: 'The same item in more stacks than it needs in one place; hover its Count for the stacks',
+  noplan: 'In no quest plan, epic, Sky test, wish list or loadout, and not marked Keep. A hint only: the app never sells or destroys anything'
 }
 
 /** `loadouts`: an export is filed under a loadout or its button is pressed, so the button shows (fork #43). */

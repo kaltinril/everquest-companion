@@ -375,7 +375,7 @@ function emptyText(ready: boolean, refused: boolean, table: TableState, deity: s
 function ownedHint(map: GearOwnershipMap | null, uncounted: string | null): string {
   if (map === null) return ''
   const base =
-    'Where your newest /outputfile inventory dump names a copy, and at what +N. Each +N is its own copy, never a total. Looted means the log saw it and the dump names none.'
+    'Copies your newest inventory export lists; Looted means only your log saw it.'
   return uncounted === null ? base : `${base} ${uncounted}`
 }
 

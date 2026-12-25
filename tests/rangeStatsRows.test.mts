@@ -469,17 +469,13 @@ test('the unstated footnote appears only when it is true', () => {
 
 test('the active-time definition answers the question a user actually asked (JOS-249)', () => {
   // A 0.22.0 reporter asked whether "active time" was AFK removal or out-of-combat removal. It is
-  // NEITHER, so the sentence has to (a) state what it IS and (b) close out both guesses by name —
-  // otherwise the reader supplies the wrong one and every rate in the app reads as a claim it is
-  // not making.
+  // NEITHER, so the sentence states what it IS: every silence it takes out, by name. (It also refused
+  // both guesses by name until 2026-12-24; the owner likes a hover of one short sentence.)
   assert.match(ACTIVE_TIME_TITLE, /^Active time = /)
-  // The three streams `idleSpans` walks, in the same words `idleRuleCaption` already uses.
-  assert.match(ACTIVE_TIME_TITLE, /experience, credited kill, or loot line/)
+  // The three streams `idleSpans` walks.
+  assert.match(ACTIVE_TIME_TITLE, /without XP, kills or loot/)
   // The logout half — `activeMs` subtracts offline as well as idle.
-  assert.match(ACTIVE_TIME_TITLE, /logged out/)
-  // Both wrong guesses, refused out loud.
-  assert.match(ACTIVE_TIME_TITLE, /not an AFK check/)
-  assert.match(ACTIVE_TIME_TITLE, /not out-of-combat time/)
+  assert.match(ACTIVE_TIME_TITLE, /but logouts/)
   // The threshold is READ from the classifier's own constant, never typed in beside it: a second
   // copy of 5 would go on saying 5 the day the measurement moved it.
   assert.ok(

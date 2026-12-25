@@ -315,7 +315,7 @@ test('a level nothing has restated for hours wears its age in the header', () =>
   })
   assert.equal(stale.level, 43)
   assert.equal(stale.levelCue, '40h 0m ago')
-  assert.match(stale.levelTitle, /loadout swap since then would have printed nothing/)
+  assert.match(stale.levelTitle, /If you swapped loadouts since, type \/who on yourself\.$/)
 })
 
 // ---------------------------------------------------------------------------------------

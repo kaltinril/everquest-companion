@@ -192,7 +192,7 @@ export function wikiShareTooltip(s: Pick<WikiShare, 'reports' | 'total' | 'asOf'
   const places = zonePlaceNames(zones)
   const where = places.length > 0 ? ` in ${places.join(', ')}` : ''
   const copy = s.asOf === undefined ? '' : `, data pack of ${wikiPackDate(s.asOf)}`
-  return `${formatShare(s.reports, s.total)} of ${s.total.toLocaleString('en-US')} loot reports off this mob to the wiki (${s.reports.toLocaleString('en-US')} of this item)${where}${copy}; a share of reported loot, not a chance per kill`
+  return `${formatShare(s.reports, s.total)} of ${s.total.toLocaleString('en-US')} loot reports off this mob to the wiki (${s.reports.toLocaleString('en-US')} of this item)${where}${copy}; not a chance per kill`
 }
 
 /** The wiki's items the mob page's other sections do not list (`listed`, counting keys), most reported first: the

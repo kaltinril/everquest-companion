@@ -324,7 +324,7 @@ export function LevelingCard({ state, onOpenLeveling }: LevelingCardProps): JSX.
           <Spark spark={state.spark} />
           {/* This line prints the hour's kills/hr AND its active/idle split, so its hover carries
               the definition of the denominator under both (JOS-249). */}
-          <Tooltip title={`${String(state.kills)} credited kills · ${state.idleCaption} · ${ACTIVE_TIME_TITLE}`}>
+          <Tooltip title={`${String(state.kills)} credited kills · ${ACTIVE_TIME_TITLE}`}>
             <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="overview-leveling-sub" noWrap>
               {state.killRate} · {state.activity}
             </Typography>

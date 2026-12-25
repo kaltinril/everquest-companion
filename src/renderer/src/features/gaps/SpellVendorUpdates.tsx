@@ -23,7 +23,7 @@ import { toggleSpellVendorDone, useSpellVendorDone } from './spellVendorDoneStor
 import { FilterChip } from '../../components/FilterChip'
 
 const SEEN_ONCE_TITLE =
-  "Your log saw this merchant offer it on one visit only, and it is no known spell vendor of the spell's classes: it may be a scroll a player sold to it. Check in game before adding."
+  'Offered on one visit only, so a player may have sold it the scroll: check in game before adding.'
 
 const PRE = { m: 0, p: 1, flexGrow: 1, fontSize: 12, whiteSpace: 'pre-wrap', bgcolor: 'background.default', borderRadius: 1 } as const
 

@@ -262,6 +262,6 @@ export function differenceText(money: RecipeMoney): string {
 }
 
 export const COST_TIP =
-  'What one combine takes, at the price your log shows you last paid for each material. An enchanted bar counts at the price of the bar it is enchanted from. Blank when a material has no price in your log.'
-export const SELLS_TIP = 'What a merchant last paid you for this item, from your log. The sale line states no quantity: for a stack it is the whole stack.'
+  'One combine at the prices your log shows you last paid; blank when a material has none.'
+export const SELLS_TIP = 'What a merchant last paid you for it, from your log; for a stack, the whole stack.'
 export const YOU_TIP = 'Your own combines of this recipe, from your log.'

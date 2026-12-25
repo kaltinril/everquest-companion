@@ -266,7 +266,7 @@ export type AimPreset = 'everything' | 'melee' | 'tank'
 
 /** The sets of targets one click fills in (the numbers are the owner's, 2026-12-12: "553 all stats and 500 all resists and 800 ac and 1000 extra hp"). */
 export const AIM_PRESETS: readonly { preset: AimPreset; label: string; title: string }[] = [
-  { preset: 'everything', label: 'Max everything', title: 'Every attribute to your stat cap, resists 500, AC 800, HP 1000. No gear reaches all of it: the sheet gets as close as it can.' },
+  { preset: 'everything', label: 'Max everything', title: 'Every attribute to your stat cap, resists 500, AC 800, HP 1000, or as close as gear gets.' },
   { preset: 'melee', label: 'Max melee', title: 'STR, STA, AGI and DEX to your stat cap, AC 800, HP 1000' },
   { preset: 'tank', label: 'Tank', title: 'Resists 200, AC 800, HP 1000, STA and AGI to your stat cap' }
 ]

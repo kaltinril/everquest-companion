@@ -100,7 +100,7 @@ export const questFetchWords = (place: QuestAwayPlace): string => PLACE_FETCH[pl
 
 /** "in bank: take it out of the bank" with the export's time when known ("as of your inventory export, Dec 8 20:12"). */
 export function questAwayWords(a: QuestAway, time?: (ms: number) => string): string {
-  const asOf = a.at === undefined || time === undefined || a.place === 'collection' ? '' : ` (as of your inventory export, ${time(a.at)}: bags change between exports)`
+  const asOf = a.at === undefined || time === undefined || a.place === 'collection' ? '' : ` (as of your inventory export, ${time(a.at)})`
   const at = a.of === undefined ? PLACE_IN[a.place] : questAwayTag(a)
   return `${at}: ${awayAct(a)}${asOf}`
 }

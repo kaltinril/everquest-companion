@@ -72,7 +72,7 @@ export const FISHING_HEADING = 'Fishing in your log'
 export const NO_FISHING_TEXT = 'Your log shows no fishing cast or catch yet.'
 
 export const FISHING_RATE_TIP =
-  'Caught over the casts that printed an outcome: a catch, or "You didn\'t catch anything." A cast that printed neither is not counted as a miss.'
+  'Catches out of the casts that printed a result; a cast that printed none is left out.'
 
 export const FISHING_REASONS_TIP =
   'Each of these printed beside a "You didn\'t catch anything." They are parts of Nothing, not extra misses.'

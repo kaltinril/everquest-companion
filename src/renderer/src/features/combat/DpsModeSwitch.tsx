@@ -13,7 +13,7 @@
 // event (useCombatPrefs.ts).
 
 import { Divider, ToggleButton, ToggleButtonGroup } from '@mui/material'
-import { DPS_MODES, DPS_MODE_HINT, DPS_MODE_LABEL, type DpsMode } from '@shared/meterDpsMode'
+import { DPS_MODES, DPS_MODE_LABEL, DPS_MODE_TIP, type DpsMode } from '@shared/meterDpsMode'
 import { segmented } from './segmented'
 import { useDpsMode } from './useCombatPrefs'
 
@@ -27,7 +27,7 @@ export function DpsModeSwitch(): React.JSX.Element {
         exclusive
         value={mode}
         data-testid="meter-dps-switch"
-        title={`How DPS is timed: ${DPS_MODE_HINT[mode]}`}
+        title={DPS_MODE_TIP[mode]}
         // `exclusive` hands back null when the lit button is pressed again; the mode has no "off".
         onChange={(_e: unknown, v: DpsMode | null) => v && setMode(v)}
         sx={segmented('text')}

@@ -40,7 +40,7 @@ g.localStorage = new MemoryStorage()
 
 const { useDpsMode } = await import('../src/renderer/src/features/combat/useCombatPrefs')
 const { DPS_MODE_KEY } = await import('../src/renderer/src/features/combat/combatPrefs')
-const { DPS_MODES, DPS_MODE_LABEL, DPS_MODE_HINT } = await import('../src/shared/meterDpsMode')
+const { DPS_MODES, DPS_MODE_LABEL, DPS_MODE_HINT, DPS_MODE_TIP } = await import('../src/shared/meterDpsMode')
 
 test('a press updates every reader in the window, and a write from another window reaches them all', () => {
   g.localStorage.removeItem(DPS_MODE_KEY)
@@ -67,7 +67,7 @@ test('a press updates every reader in the window, and a write from another windo
 
 test('the buttons say Fight, Active, Both, once for every surface', () => {
   assert.deepEqual(DPS_MODES.map((m) => DPS_MODE_LABEL[m]), ['Fight', 'Active', 'Both'])
-  for (const m of DPS_MODES) assert.ok(DPS_MODE_HINT[m].length > 20, m)
+  for (const m of DPS_MODES) assert.ok(DPS_MODE_HINT[m].length > DPS_MODE_TIP[m].length, `${m}: Preferences says it in full, the switch's hover short`)
 })
 
 const read = (rel: string): string => readFileSync(new URL(`../src/renderer/src/${rel}`, import.meta.url), 'utf8')

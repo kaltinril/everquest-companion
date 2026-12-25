@@ -89,7 +89,7 @@ export function SlotChips({ slots }: { slots: readonly ComboSlot[] }): JSX.Eleme
  */
 const PROVENANCE_TITLE: Record<ComboProvenance, string> = {
   inferred:
-    'Read from the classes that show up in the log. Not the ones you are playing? A /who on yourself restates them, or correct the range on the Profile tab.',
+    'Read from the classes in your log. Wrong? Type /who on yourself, or correct it on the Profile tab.',
   who: 'Your own /who row named this loadout outright.',
   user: 'You set this range yourself.'
 }

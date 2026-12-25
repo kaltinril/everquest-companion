@@ -75,7 +75,7 @@ test('kept speeds read back, malformed parts dropped (an old hand-marked walk is
 test('Mount L3 (Moderate) is about SoW, from the Bristly Boar store text, and marked approximate', () => {
   assert.equal(tier('mount3').ups, 46)
   assert.equal(tier('mount3').approx, true)
-  assert.match(tier('mount3').basis, /roughly equivalent to Spirit of the Wolf/)
+  assert.match(tier('mount3').basis, /about Spirit of Wolf .*by the Boar's store text, not read in game/)
   assert.equal(tier('mount1').ups, null)
   assert.equal(tier('mount2').ups, null)
 })

@@ -121,7 +121,7 @@ export const NOTICE_LABEL = 'trivial for you'
 export function noticeTip(count: number, when: string): string {
   const times = count === 1 ? 'once' : `${String(count)} times`
   const last = when === '' ? '' : `, last on ${when}`
-  return `The game said "You can no longer advance your skill from making this item" ${times}${last}. This is the game's own word, apart from the level mark.`
+  return `The game said "You can no longer advance your skill from making this item" ${times}${last}.`
 }
 
 export const NO_HISTORY_TEXT = 'Your log shows no combine of this recipe.'
@@ -254,7 +254,7 @@ export function paceLine(pace: CraftingPace): string {
 }
 
 export const PACE_TIP =
-  'A crafting hour is time spent combining: a run ends when five minutes pass with no combine. Only runs that raised this skill are counted, because the log names a combine\'s tradeskill no other way.'
+  'Counts only runs that raised this skill; a run ends after five minutes without a combine.'
 
 /** Some run raised the skill, but the runs are too short together to state a rate. */
 export function paceTooShort(pace: CraftingPace): boolean {
@@ -316,7 +316,7 @@ export function haveNow(dump: { count: number; depot: number; at: number | null 
 /** The hover of a count taken from the log; the dates come already formatted. */
 export function depotTip(when: string, dumped: string): string {
   const than = dumped === '' ? '' : `, newer than your inventory dump of ${dumped}`
-  const rest = dumped === '' ? 'It counts the tradeskill depot only, not bags or bank.' : 'The log counts the tradeskill depot only; bags and bank are from your dump.'
+  const rest = dumped === '' ? 'It counts the tradeskill depot only, not bags or bank.' : 'Bags and bank are from the dump.'
   return `Your log's depot count on ${when}${than}. ${rest}`
 }
 
