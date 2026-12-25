@@ -1,12 +1,18 @@
 // pets/petWish.ts: the pet wishlist (owner F4, 2026-12-04: "a pet wishlist so it shows items
 // they should go get that they don't have in their inventory"). Items the pets can use that the
-// character does not own, each scored like the plan scores and compared with the best copy the
-// character owns for the same wear slot; only real gains, biggest first, with where they drop.
+// character does not own, biggest gain first, with where they drop.
+//
+// THE GAIN IS THE SET'S (the owner, 2026-12-25: one generic rule for all pet gear): what the best set of your pets' slots
+// scores with the item, less what the best set of what you own scores. A pet slot is not tied to a wear slot, so an item
+// for a wear slot you own nothing for gains nothing when the pet's slots are full of better. An item that would not
+// enter the set is not listed.
 
 import type { GearRow } from '../planner/gear'
 import type { EquipSlot } from '../planner/types'
+import { isLoreRow } from '../planner/bisSheet'
 import { itemValue, type PetMode, type PetScoreContext } from './petScore'
-import { petSlots, petUse, type PetCandidate, type PetUse, type PetWearRule } from './petPlan'
+import { poolSets } from './petBestSet'
+import { petSlots, petUse, petWearRow, planValue, type PetCandidate, type PetUse, type PetWearRule } from './petPlan'
 
 /** A gear row with the drop witnesses the gear index view carries. */
 export type PetWishSource = GearRow & { dropMobs?: readonly string[]; dropZones?: readonly string[]; dropPages?: readonly string[] }
@@ -14,10 +20,11 @@ export type PetWishSource = GearRow & { dropMobs?: readonly string[]; dropZones?
 export interface PetWishRow {
   row: PetWishSource
   use: PetUse
-  /** the wear slot it gains most in */
+  /** the wear slot it goes in, in the best set with it */
   slot: EquipSlot
+  /** its share of that set, as Best gear's Score */
   score: number
-  /** over the best owned copy for that wear slot */
+  /** what that set scores over the best set of what you own */
   gain: number
   hay: string
 }
@@ -28,6 +35,8 @@ export interface PetWishInput {
   rule: PetWearRule
   ctx: PetScoreContext
   mode: PetMode
+  /** how many items the pets hold (`petSlotCount`) */
+  slots: number
   /** the era gate: true hides the row (gearData `eraHidden`) */
   hidden: (row: GearRow) => boolean
 }
@@ -35,51 +44,67 @@ export interface PetWishInput {
 /** The most rows listed: the wishlist is a short list of what to go get. */
 export const PET_WISH_LIMIT = 60
 
-function bestOwnedBySlot(input: PetWishInput): Map<EquipSlot, number> {
-  const best = new Map<EquipSlot, number>()
-  for (const c of input.owned) {
-    if (petUse(c.row, input.rule) === null) continue
-    const v = itemValue(c.row, input.mode, input.ctx)
-    for (const s of petSlots(c.row)) best.set(s, Math.max(best.get(s) ?? 0, v))
+/** What you own that the pets can use, one copy of a Lore item (the best): a set holds no two. */
+function ownedPool({ owned, rule, mode, ctx }: PetWishInput): PetCandidate[] {
+  const out: PetCandidate[] = []
+  const lore = new Map<string, number>()
+  for (const c of owned) {
+    if (petUse(c.row, rule) === null || petSlots(c.row).length === 0) continue
+    const cand = { ...c, row: petWearRow(c.row) }
+    const at = isLoreRow(c.row) ? lore.get(c.row.key) : undefined
+    if (at !== undefined) {
+      if (itemValue(c.row, mode, ctx) > itemValue(out[at].row, mode, ctx)) out[at] = cand
+      continue
+    }
+    if (isLoreRow(c.row)) lore.set(c.row.key, out.length)
+    out.push(cand)
   }
-  return best
+  return out
 }
 
 function hayOf(r: PetWishSource): string {
   return [r.name, r.slots.join(' '), r.skill ?? '', (r.dropMobs ?? []).join(' '), (r.dropZones ?? []).join(' '), r.effects.map((e) => e.name).join(' ')].join(' ').toLowerCase()
 }
 
-export function petWishRows(input: PetWishInput): PetWishRow[] {
+/** Every item that would make the pets' best set better, biggest gain first, uncut. */
+function gains(input: PetWishInput): PetWishRow[] {
+  const { rule, mode, ctx, slots } = input
   const ownedKeys = new Set(input.owned.map((c) => c.row.key))
-  const best = bestOwnedBySlot(input)
+  const { value, withItem } = poolSets(ownedPool(input), { slots, mode, ctx })
   const out: PetWishRow[] = []
   for (const row of input.index) {
-    const slots = petSlots(row)
-    if (ownedKeys.has(row.key) || slots.length === 0 || input.hidden(row)) continue
-    const use = petUse(row, input.rule)
+    if (ownedKeys.has(row.key) || petSlots(row).length === 0 || input.hidden(row)) continue
+    const use = petUse(row, rule)
     if (use === null) continue
-    const score = itemValue(row, input.mode, input.ctx)
-    let slot = slots[0]
-    let gain = -Infinity
-    for (const s of slots) {
-      const g = score - (best.get(s) ?? 0)
-      if (g > gain) [slot, gain] = [s, g]
-    }
-    if (gain > 1e-9) out.push({ row, use, slot, score, gain, hay: hayOf(row) })
+    const cand: PetCandidate = { id: `wish:${row.key}`, label: row.name, row: petWearRow(row), where: '', onPet: false, worn: false, proc: null }
+    const set = withItem(cand)
+    const pick = set?.find((p) => p.cand === cand)
+    if (set === null || pick === undefined) continue
+    const total = planValue(set, mode, ctx)
+    out.push({ row, use, slot: pick.slot, score: total - planValue(set.filter((p) => p !== pick), mode, ctx), gain: total - value, hay: hayOf(row) })
   }
-  return out.sort((a, b) => b.gain - a.gain || a.row.name.localeCompare(b.row.name)).slice(0, PET_WISH_LIMIT)
+  return out.sort((a, b) => b.gain - a.gain || a.row.name.localeCompare(b.row.name))
+}
+
+export interface PetWishView {
+  rows: PetWishRow[]
+  /** how many rows the list would show with the wider gate and does not now */
+  hidden: number
+}
+
+/**
+ * The list, `PET_WISH_LIMIT` rows at most. Nothing is hidden without a way back (owner, 2026-12-15): `wide` is the gate with
+ * the rule switched off, and `hidden` counts what the switch would bring onto the list ("N hidden: not out yet"). The sets are
+ * searched once for both.
+ */
+export function petWishView(input: PetWishInput, wide?: (row: GearRow) => boolean): PetWishView {
+  const all = gains({ ...input, hidden: wide ?? input.hidden })
+  if (wide === undefined) return { rows: all.slice(0, PET_WISH_LIMIT), hidden: 0 }
+  return { rows: all.filter((r) => !input.hidden(r.row)).slice(0, PET_WISH_LIMIT), hidden: all.slice(0, PET_WISH_LIMIT).filter((r) => input.hidden(r.row)).length }
 }
 
 /** The wishlist's filter: the same slot and words as the storage table. */
 export function filterPetWish(rows: readonly PetWishRow[], slot: EquipSlot | 'ALL', query: string): PetWishRow[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   return rows.filter((r) => (slot === 'ALL' || r.row.slots.includes(slot)) && words.every((w) => r.hay.includes(w)))
-}
-
-/**
- * How many rows a rule keeps off the list (owner, 2026-12-15: nothing is hidden without a way back): the rows with the
- * wider gate `wide` (the rule switched off) less the rows with the list's own. The Pet wishlist's "N hidden: not out yet".
- */
-export function petWishHidden(input: PetWishInput, wide: (row: GearRow) => boolean): number {
-  return petWishRows({ ...input, hidden: wide }).length - petWishRows(input).length
 }

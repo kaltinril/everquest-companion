@@ -47,7 +47,7 @@ import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { expectAlignedCards, expectNamesOnOneLine, expectNoSidewaysScroll } from './pageGuards.mjs'
 import { eraChip, setEraRow } from './eraFilterSteps.mjs'
 import { clearPicks, pickIn } from './gearFilterSteps.mjs'
-import { stepBisAnySlot } from './petsAnySlotSteps.mjs'
+import { stepBisAnySlot, stepWishGains } from './petsAnySlotSteps.mjs'
 
 const NAV = '[data-testid="nav-pets"]'
 const VIEW = '[data-testid="pets-view"]'
@@ -222,6 +222,7 @@ async function stepClassesMoved(p: Page, log: FixtureLog): Promise<void> {
 async function stepWishAndLinks(p: Page): Promise<void> {
   const wish = await settle(() => countOf(p, '[data-testid="pets-wish-row"]'), (c) => c > 0, { timeoutMs: 30_000 })
   check('the gear index reaches the pet wishlist', wish > 0, `rows ${String(wish)}`)
+  await stepWishGains(p, (name) => shoot(p, name))
   await p.click('[data-testid="pets-out-links"] >> text=Pet buffs')
   check('Pet buffs opens the Buffs tab', await appears(p, '[data-testid="buffs-allow-mode"]', 15_000))
   await p.click(NAV)
@@ -292,7 +293,7 @@ async function stepBestInSlot(p: Page): Promise<void> {
   await p.click('[data-testid="pets-bis-mode-damage"]')
   const damage = await settle(() => cellText(p, '[data-testid="pets-bis-summary"]'), (t) => t.startsWith('Damage'), { timeoutMs: 8_000 })
   check('Damage ranks the cards again', damage.startsWith('Damage'), damage)
-  await stepBisAnySlot(p, () => shoot(p, 'pets-bis-any-slot'))
+  await stepBisAnySlot(p, (name) => shoot(p, name))
   await shoot(p, 'pets-bis-damage')
   await p.click('[data-testid="pets-bis-mode-balanced"]')
   const balanced = await settle(() => cellText(p, '[data-testid="pets-bis-summary"]'), (t) => t.startsWith('Balanced'), { timeoutMs: 8_000 })

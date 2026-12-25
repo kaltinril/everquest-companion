@@ -17,7 +17,7 @@ import { setMet } from '../src/shared/metInLog'
 import type { GearRow } from '../src/shared/planner/gear'
 import { candidatePool, type PlanCorpora } from '../src/shared/planner/progressionPlan'
 import { petSheet, type PetSheetInput } from '../src/shared/pets/petSheet'
-import { petWishHidden, petWishRows } from '../src/shared/pets/petWish'
+import { petWishView } from '../src/shared/pets/petWish'
 import type { PetCandidate } from '../src/shared/pets/petPlan'
 
 afterEach(() => {
@@ -96,7 +96,7 @@ test('Pet Den sheet: a held, looted copy of an unticked release is no pick; tick
 test('Pet Den wish: a looted row of an unticked release is not wished', () => {
   looted()
   const row = mine(STAFF)
-  const ask = (view: typeof NO_KUNARK): number => petWishRows({ index: [row], owned: [] as PetCandidate[], rule, ctx, mode: 'damage', hidden: (r) => leftOutHere(r, view) }).length
+  const ask = (view: typeof NO_KUNARK): number => petWishView({ index: [row], owned: [] as PetCandidate[], rule, ctx, mode: 'damage', slots: 4, hidden: (r) => leftOutHere(r, view) }).rows.length
   assert.equal(ask(NO_KUNARK), 0)
   assert.ok(ask(KUNARK_TICKED) > 0, 'ticked, it is wished (else the test proves nothing)')
 })
@@ -105,7 +105,7 @@ test('Pet Den wish: a looted row of an unticked release is not wished', () => {
 test('Pet Den wish: the "N hidden: not out yet" count is the rows the Current era switch alone keeps off', () => {
   looted()
   const row = mine(STAFF)
-  const input = { index: [row], owned: [] as PetCandidate[], rule, ctx, mode: 'damage' as const }
-  assert.equal(petWishHidden({ ...input, hidden: () => true }, () => false), 1, 'switched off, the row is back')
-  assert.equal(petWishHidden({ ...input, hidden: () => false }, () => false), 0, 'nothing hidden, nothing counted')
+  const input = { index: [row], owned: [] as PetCandidate[], rule, ctx, mode: 'damage' as const, slots: 4 }
+  assert.equal(petWishView({ ...input, hidden: () => true }, () => false).hidden, 1, 'switched off, the row is back')
+  assert.equal(petWishView({ ...input, hidden: () => false }, () => false).hidden, 0, 'nothing hidden, nothing counted')
 })

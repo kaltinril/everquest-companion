@@ -6,14 +6,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { GearRow } from '../src/shared/planner/gear'
 import { damageValue, itemValue, PET_WEIGHTS, tankValue } from '../src/shared/pets/petScore'
-import { currentPicks, petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTable, petTableRows, petTableView, petTableWears, type PetCandidate, type PetWornRow } from '../src/shared/pets/petPlan'
+import { currentPicks, petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTable, petTableRows, petTableView, petTableWears, planValue, type PetCandidate, type PetPick, type PetWornRow } from '../src/shared/pets/petPlan'
 import { ownedProcExaltations, procOfCopy, procSwapsFor, socketedProcExaltations } from '../src/shared/pets/petProcs'
 import { procWorthOf } from '../src/shared/pets/petProcWorth'
 import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
 import { PET_BACKSTAB_PER_SWING, PET_CLEAVE_FROM, PET_CLEAVE_PER_SWING, measuredDualWield, petBackstab, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
 import { petCheckStale, PET_CHECK_STALE_MS, petSetup } from '../src/shared/pets/petSetup'
-import { exaltationsByPlace, procSwaps, takeOuts } from '../src/shared/pets/petPlanView'
-import { petWishRows } from '../src/shared/pets/petWish'
+import { exaltationsByPlace, planRows, procSwaps, takeOuts } from '../src/shared/pets/petPlanView'
+import { petWishView } from '../src/shared/pets/petWish'
 import type { CarryRow } from '../src/shared/carryAll'
 
 function row(name: string, slots: string[], classes: string[], stats: Record<string, number>): GearRow {
@@ -179,8 +179,27 @@ test("PETS DO NOT SHOOT (Malkil, 2026-12-08: Bow of the Underfoot +10 recommende
   const rows = petTableRows([cand(BOW), cand(ARROWS), cand(BELT)], rule, ctx)
   assert.deepEqual(filterPetTable(rows, 'ALL', '', true).map((r) => r.cand.row.name), ['Belt of the Four Winds'])
   assert.deepEqual(filterPetTable(rows, 'RANGE', '', true), [])
-  const wish = petWishRows({ index: [BOW, ARROWS, RED_DRAGONSCALE], owned: [], rule, ctx, mode: 'damage', hidden: () => false })
+  const wish = petWishView({ index: [BOW, ARROWS, RED_DRAGONSCALE], owned: [], rule, ctx, mode: 'damage', slots: 4, hidden: () => false }).rows
   assert.deepEqual(wish.map((w) => w.row.name), ['Red Dragonscale Armor'])
+})
+
+// The owner, 2026-12-25: one rule for all pet gear, so a new item takes the place of the one that leaves, whatever its wear slot.
+test('Swap in and vs now: against the item in the same wear slot, else the one that leaves; Add only when none does', () => {
+  const at = (r: GearRow, slot: string, onPet = false): PetPick => ({ cand: { ...cand(r), onPet }, slot }) as PetPick
+  const wornRow = (r: GearRow, slot: string): PetWornRow => ({ slot, slotWord: slot, label: r.name, candidate: { ...cand(r), onPet: true } }) as unknown as PetWornRow
+  const [CAP, SLEEVES, BELT_A, BELT_B] = [row('Cap', ['HEAD'], ['WAR'], { STR: 10 }), row('Sleeves', ['ARMS'], ['WAR'], { STR: 40 }), row('Belt A', ['WAIST'], ['WAR'], { STR: 20 }), row('Belt B', ['WAIST'], ['WAR'], { STR: 50 })]
+  const scoring = { mode: 'damage' as const, ctx, rule }
+  const picks = [at(SLEEVES, 'ARMS'), at(BELT_B, 'WAIST')]
+  const rows = planRows(picks, [wornRow(CAP, 'HEAD'), wornRow(BELT_A, 'WAIST')], scoring)
+  assert.deepEqual(rows.map((r) => [r.pick.cand.row.name, r.todo, r.was?.label]), [['Sleeves', 'Swap in', 'Cap'], ['Belt B', 'Swap in', 'Belt A']])
+  const value = (...set: PetPick[]): number => planValue(set, 'damage', ctx)
+  assert.ok(Math.abs((rows[0].vsNow ?? 0) - (value(...picks) - value(at(CAP, 'HEAD'), picks[1]))) < 1e-9, 'over keeping the Cap, not over an empty pet slot')
+  const added = planRows(picks, [wornRow(BELT_A, 'WAIST')], scoring)[0]
+  assert.deepEqual([added.todo, added.was, added.vsNow], ['Add', undefined, added.score])
+  // An off hand the new two-hander closes cannot stay in the set: nothing is measured against it.
+  const STAFF = withExtra(row('Staff', ['PRIMARY'], ['WAR'], { DMG: 40, DELAY: 20 }), { skill: '2H Blunt' })
+  const DIRK = withExtra(row('Dirk', ['SECONDARY'], ['WAR'], { DMG: 10, DELAY: 20 }), { skill: 'Piercing' })
+  assert.equal(planRows([at(STAFF, 'PRIMARY'), at(SLEEVES, 'ARMS')], [wornRow(DIRK, 'SECONDARY')], scoring)[1].todo, 'Add')
 })
 
 test('a Secondary-only weapon scores nothing alone but still joins a one-hand main hand', () => {

@@ -1,10 +1,10 @@
-// pets/petPlanView.ts: the Best gear card's rows: each pick against what the pet wears in that
-// slot now (Keep, Swap in, Add), the pet's items the plan leaves out (Take out), and the proc
+// pets/petPlanView.ts: the Best gear card's rows: each pick against the pet's item it takes the
+// place of (Keep, Swap in, Add), the pet's items the plan leaves out (Take out), and the proc
 // swaps a pet weapon needs when its proc is above the pet's level.
 
 import type { EquipSlot } from '../planner/types'
 import type { PetMode, PetScoreContext } from './petScore'
-import { petUse, planValue, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
+import { canPlace, petUse, planValue, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
 import { procSwapsFor, procTooHigh, type OwnedProcExaltation } from './petProcs'
 import type { ProcWorthOf } from './petProcWorth'
 
@@ -15,10 +15,10 @@ export interface PlanRow {
   pick: PetPick
   /** what the item adds to the planned set, in the card's mode (the set without it scores this much less) */
   score: number
-  /** what the set gains over keeping the pet's current item in that slot; null for a Keep */
+  /** what the set gains over keeping the pet's item it takes the place of; null for a Keep */
   vsNow: number | null
   todo: PetDo
-  /** the pet's item this one takes the place of in its wear slot (a Swap in) */
+  /** the pet's item this one takes the place of (a Swap in): the one in its wear slot, else any other that leaves */
   was?: PetWornRow
 }
 
@@ -29,22 +29,42 @@ export interface PlanScoring {
   rule: PetWearRule
 }
 
-/** The pet's current used item in this wear slot that the plan does not keep, if any. */
-function replacedIn(slot: EquipSlot, worn: readonly PetWornRow[], rule: PetWearRule, taken: Set<string>): PetWornRow | undefined {
-  const r = worn.find((w) => w.slot === slot && w.candidate !== null && !taken.has(w.candidate.id) && petUse(w.candidate.row, rule) !== null)
-  if (r?.candidate) taken.add(r.candidate.id)
-  return r
+/**
+ * Which of the pet's items each new pick takes the place of. A pet slot is not tied to a wear slot (the owner, 2026-12-25):
+ * the pet's item in the pick's own wear slot must leave for it, and a pick with none there takes the place of another
+ * item that leaves, the one worth most in its place. Only an item the set could still hold counts (an off hand closed by
+ * a new two-hander is no choice). A pick with nothing leaving for it is an Add.
+ */
+function replacedBy(picks: readonly PetPick[], worn: readonly PetWornRow[], { mode, ctx, rule }: PlanScoring): Map<PetPick, PetWornRow> {
+  const kept = new Set(picks.map((p) => p.cand.id))
+  let leaving = worn.filter((w) => w.slot !== null && w.candidate !== null && !kept.has(w.candidate.id) && petUse(w.candidate.row, rule) !== null)
+  const out = new Map<PetPick, PetWornRow>()
+  const take = (pick: PetPick, w: PetWornRow | undefined): void => {
+    if (w === undefined) return
+    out.set(pick, w)
+    leaving = leaving.filter((o) => o !== w)
+  }
+  const fresh = picks.filter((p) => !p.cand.onPet)
+  for (const p of fresh) take(p, leaving.find((w) => w.slot === p.slot))
+  for (const p of fresh) {
+    if (out.has(p)) continue
+    const without = picks.filter((q) => q !== p)
+    const back = leaving.flatMap((w) => (w.candidate !== null && w.slot !== null && canPlace(without, w.candidate, w.slot) ? [{ w, value: planValue([...without, { cand: w.candidate, slot: w.slot }], mode, ctx) }] : []))
+    take(p, back.sort((a, b) => b.value - a.value)[0]?.w)
+  }
+  return out
 }
 
 /** Each pick's row: Keep, Swap in or Add, with what it adds inside the whole set (haste does not stack, so an item alone says little). */
-export function planRows(picks: readonly PetPick[], worn: readonly PetWornRow[], { mode, ctx, rule }: PlanScoring): PlanRow[] {
+export function planRows(picks: readonly PetPick[], worn: readonly PetWornRow[], scoring: PlanScoring): PlanRow[] {
+  const { mode, ctx } = scoring
   const total = planValue(picks, mode, ctx)
-  const taken = new Set<string>(picks.filter((p) => p.cand.onPet).map((p) => p.cand.id))
+  const replaced = replacedBy(picks, worn, scoring)
   return picks.map((pick, i) => {
     const without = picks.filter((p) => p !== pick)
     const score = total - planValue(without, mode, ctx)
     if (pick.cand.onPet) return { order: i + 1, pick, score, vsNow: null, todo: 'Keep' as const }
-    const cur = replacedIn(pick.slot, worn, rule, taken)
+    const cur = replaced.get(pick)
     const back = cur?.candidate && cur.slot ? [...without, { cand: cur.candidate, slot: cur.slot }] : without
     return { order: i + 1, pick, score, vsNow: total - planValue(back, mode, ctx), todo: cur ? ('Swap in' as const) : ('Add' as const), ...(cur ? { was: cur } : {}) }
   })

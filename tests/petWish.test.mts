@@ -1,11 +1,11 @@
 // The pet wishlist (src/shared/pets/petWish.ts): what the pets could use that the character does
-// not own, by gain over the best owned copy for the same wear slot; era gate; search.
+// not own, by what each adds to the best set of what they own over all the pet's slots; era gate; search.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { GearRow } from '../src/shared/planner/gear'
 import type { PetCandidate } from '../src/shared/pets/petPlan'
-import { filterPetWish, petWishRows, type PetWishSource } from '../src/shared/pets/petWish'
+import { filterPetWish, petWishView, type PetWishInput, type PetWishRow, type PetWishSource } from '../src/shared/pets/petWish'
 import { togglePetType, sanitizePetTypes, defaultPetTypes, newerPetGear, petSetup } from '../src/shared/pets/petSetup'
 
 const row = (name: string, slots: string[], classes: string[], stats: Record<string, number>): PetWishSource =>
@@ -20,7 +20,9 @@ const SMALL_BELT = row('Weak Belt', ['WAIST'], ['WAR'], { STR: 5 })
 const ROGUE_MASK = row('Rogue Mask', ['FACE'], ['ROG'], { DEX: 20 })
 const KUNARK_BELT = row('Kunark Belt', ['WAIST'], ['WAR'], { STR: 50 })
 
-const input = (index: PetWishSource[]) => ({ index, owned: [owned(STR_BELT)], rule, ctx, mode: 'damage' as const, hidden: (r: GearRow) => r.name === 'Kunark Belt' })
+const input = (index: PetWishSource[]) => ({ index, owned: [owned(STR_BELT)], rule, ctx, mode: 'damage' as const, slots: 4, hidden: (r: GearRow) => r.name === 'Kunark Belt' })
+
+const petWishRows = (i: PetWishInput): PetWishRow[] => petWishView(i).rows
 
 test('the wishlist lists only gains over the best owned copy, biggest first, never what you own, never out of era', () => {
   const rows = petWishRows(input([STR_BELT, BIG_BELT, SMALL_BELT, ROGUE_MASK, KUNARK_BELT]))
@@ -33,6 +35,47 @@ test('the wishlist search reaches the drop mob and zone', () => {
   const rows = petWishRows(input([BIG_BELT]))
   assert.equal(filterPetWish(rows, 'ALL', 'rathe').length, 1)
   assert.equal(filterPetWish(rows, 'FACE', '').length, 0)
+})
+
+const lore = (r: PetWishSource): PetWishSource => ({ ...r, flags: ['Lore Equipped'] })
+
+test("THE GAIN IS THE WHOLE SET'S: an item for a wear slot you own nothing for gains only what it adds over what it pushes out", () => {
+  const have = [row('Belt', ['WAIST'], ['WAR'], { STR: 40 }), row('Cap', ['HEAD'], ['WAR'], { STR: 20 })]
+  const goGet = [row('Weak Cloak', ['BACK'], ['WAR'], { STR: 15 }), row('Good Cloak', ['BACK'], ['WAR'], { STR: 30 })]
+  const wish = (slots: number, own = have): PetWishRow[] => petWishRows({ ...input(goGet), owned: own.map(owned), slots, hidden: () => false })
+  // The pet's two slots are full: the Weak Cloak would push out the better Cap, the Good Cloak gains only 10 STR over it.
+  const full = wish(2)
+  assert.deepEqual(full.map((r) => r.row.name), ['Good Cloak'])
+  const alone = wish(1, []).find((r) => r.row.name === 'Good Cloak')!
+  assert.ok(Math.abs(full[0].gain - alone.gain / 3) < 1e-9, 'a third of its 30 STR')
+  assert.ok(Math.abs(full[0].score - alone.score) < 1e-9, 'its share of the set is all of it')
+  // A free pet slot: both gain what they add.
+  const free = wish(3)
+  assert.deepEqual(free.map((r) => r.row.name), ['Good Cloak', 'Weak Cloak'])
+  assert.ok(free.every((r) => Math.abs(r.gain - r.score) < 1e-9))
+})
+
+test("the wishlist's gain knows the set: haste beside better haste adds nothing, an off hand needs its main hand, a Lore copy counts once", () => {
+  const weapon = (name: string, slots: string[], dmg: number): PetWishSource => ({ ...row(name, slots, ['WAR'], { DMG: dmg, DELAY: 20 }), skill: '1H Slashing' }) as PetWishSource
+  const base = { ...input([]), hidden: () => false }
+  const slow = row('Slow Gloves', ['HANDS'], ['WAR'], { HASTE: 20 })
+  assert.deepEqual(petWishRows({ ...base, index: [slow], owned: [owned(row('Fast Belt', ['WAIST'], ['WAR'], { HASTE: 41 }))] }), [])
+  const side = weapon('Side Blade', ['SECONDARY'], 10)
+  assert.deepEqual(petWishRows({ ...base, index: [side], owned: [] }), [], 'nothing in the main hand')
+  assert.equal(petWishRows({ ...base, index: [side], owned: [owned(weapon('Blade', ['PRIMARY'], 10))] })[0].slot, 'SECONDARY')
+  const ring = lore(row('Ring', ['FINGER'], ['WAR'], { STR: 30 }))
+  const twice = [{ ...owned(ring), id: 'a' }, { ...owned(ring), id: 'b' }]
+  assert.deepEqual(petWishRows({ ...base, index: [row('Band', ['FINGER'], ['WAR'], { STR: 10 })], owned: twice, slots: 2 }).map((r) => r.row.name), ['Band'], 'two copies of a Lore ring fill one of the two places')
+})
+
+test('nothing is hidden without a count: what the wider gate would list, past the limit too', () => {
+  const many = Array.from({ length: 70 }, (_, i) => row(`Belt ${String(i)}`, ['WAIST'], ['WAR'], { STR: 20 + i }))
+  const late = (r: GearRow): boolean => Number(r.name.slice(5)) >= 65
+  const v = petWishView({ ...input(many), hidden: late }, () => false)
+  assert.equal(v.rows.length, 60)
+  assert.equal(v.hidden, 5, 'five of the wider list are not out yet, though both lists are full')
+  assert.ok(!v.rows.some((r) => late(r.row)))
+  assert.equal(petWishView(input(many)).hidden, 0)
 })
 
 test('pet picks: toggle keeps one and at most three, a stored list is read back clean, defaults follow the loadout', () => {

@@ -5400,7 +5400,7 @@ Law: STYLE_GUIDE.md, "Nothing is hidden without a way back". Audit of every list
 - One line for every count: `HiddenByFiltersNote` with `reason` ("not for your deity (Tunare)") and `onShow` (the
   switch off). The old "N items hidden by filters" form (no `reason`) stays for the Era menu's own-items counts.
 - A count is "what this rule ALONE keeps off": the rows every other filter would list (`gearFilter.hiddenByDeity`,
-  `planner/bisHidden.ts`, `planner/planDeityHidden.ts`, `petWish.petWishHidden`). A row two rules refuse counts under
+  `planner/bisHidden.ts`, `planner/planDeityHidden.ts`, `petWish.petWishView`). A row two rules refuse counts under
   neither: switching one off would not bring it back.
 - Deity: the chip/switch is drawn only while the log states a deity (`useDeity` non-null); unknown already gates
   nothing. Gear keeps the switch in the remembered form (`deityOn`, Clear filters resets it to on); BiS in its prefs;
@@ -10711,8 +10711,8 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   PET row's clickable bar; its click stops there). Published once in `lib/appLinks.tsx` with
   `AppRouting.openViewBack('pets')`, anchored, so Back returns. The Buffs group shows it when a buff in
   the group has `disposition: 'summoned'`.
-- **The pet wishlist** (`shared/pets/petWish.ts`) scores each gear-index row at +0 the same way as the
-  plan and lists only gains over the best owned copy for the same wear slot; era-gated with the Gear
+- **The pet wishlist** (`shared/pets/petWish.ts`) lists the gear-index rows, at +0, that make the pets'
+  best set better, by the whole set's gain (2026-12-25, below); era-gated with the Gear
   tab's `eraHidden`; Add goes to the app's own Wish list (`useWishlist`, `wishFromGear`).
 - **Best in slot section** (Malkil, 2026-12-12, branch `pets-bis-1212`; requirements/pets.md): one card per
   pet slot, the best set from every gear index row the pets can use. `shared/pets/petSheet.ts` gates
@@ -10747,19 +10747,29 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
     the score means. On the corpus (+10) the Wu row is "Wu's Fist of Mastery + Blade of Tactics, for Celestial Fists"
     173.5 against the Bo Staff's 239.9 (a twin pair scores less than Blade of Tactics as its off hand); about 8 ms more
     for a two-hander's sheet, none otherwise. `petSheet.test.mts` "a two-hander's card counts a one-hander...".
-  - AN ARMOR CARD'S NEXT BEST IS OF ANY WEAR SLOT (2026-12-25, branch `pet-any-slot-next-1225`; feedback the owner passed on: "All pet
-    slots are considered 'Any' slots"). The set search always treated them so; `nextBest` read only the pick's wear slot, so
-    with Crown of Rile out it offered Executioners Hood (HEAD) where the search takes Straps of Savagery (ARMS).
-    `petSheet.anySlotNext` now ranks every wear slot's items that can join the rest of the set (`canPlace`, or `seatByMoving`:
-    another of the set moves to another of its own wear slots, as the search does), by the set's score. Each item carries its
-    own `PetSheetItem.slot` and, in another wear slot than the card's, `worn`: what the pet wears THERE. TRAP: never read
-    `card.slot` or `card.worn` for a next best; `PetsBis.wornBeside` picks. The first one is what excluding the pick brings
-    in whenever that is a one-item change (`petSheet.test.mts`, over the corpus). It differs where excluding moves two items:
-    MAG/SHM/WAR, 8 slots, Damage +0, Crown of Rile out also trades Belt of the Four Winds, for Unstoppable Girdle and Grey
-    Suede Boots, and the list's first is Bracer of the Witless.
-    A WEAPON'S CARD IS AS IT WAS (`isWeaponCard`: the hands, and a Hands weapon while it swings in an empty hand): its own
-    wear slot, two-hander pairs, the freed-slot floor. `PetSheetCard.anySlot` says which list a card has. Time: no
-    measurable change (before and after run in turn, medians of 20, 5 to 12 slots).
+  - A PET SLOT IS NOT TIED TO A WEAR SLOT, ANYWHERE (2026-12-25, branches `pet-any-slot-next-1225` for the armor cards, then
+    `pet-any-slot-all-1225`; the owner: "It should have been a generic rule for all pet gear"). TRAP: never compare a pet item with
+    "the best of the same wear slot". The question is always what the whole set scores with it; the only limits are the
+    game's (`canPlace`: overlap, a two-hander's off hand, Lore). Three places had it wrong:
+    - NEXT BEST (`petNextBest.ts`, every card): `swapsFor` ranks every wear slot's items that can be worn with the rest of the set;
+      `petBestSet.seatingOf(rest).join(item)` finds the best legal way to wear them, where another of the set may move to another of
+      its own wear slots and the set's weapons may change hands (`PetSheetItem.moves`, said in the hover: without it the score
+      does not add up). As they stand wins a tie, so a tie moves nothing. The two weapon rules stay in `nextBest`: `bestPair` (a
+      two-hander's card, and a Hands weapon's while it swings in BOTH hands) and `freedFloor`. The first item is what
+      excluding the pick brings in whenever that is a one-item change (`petNextBest.test.mts`: every card, several trios,
+      modes and tiers). It differs where excluding re-builds more: MAG/SHM/WAR, 8 slots, Damage +0, Crown of Rile.
+      Found on Celestial Fists (MAG/WIZ/CLR, Damage +10): its card offered Gauntlets of Potence (2) where Whistling Fists
+      in the off hand scores 96.
+    - THE WISHLIST (`petWish.ts`): the gain was over the best owned item of the same wear slot, so an item for a wear slot you
+      own nothing for gained its whole score though the pet's slots were full of better. Now `petBestSet.poolSets` answers the
+      exact best set of what you own with one more item, once per gear-index row. SPEED is why it is written as it is:
+      `strongestHands` drops every pair of hands another one beats in all numbers, and only the hand sets that hold the new item are
+      built again. About 50 to 260 ms for the whole index (300 owned items, 12 slots, Balanced the slowest; to 410 ms with
+      the "not out yet" count), so `PetsWish` works on deferred data and keeps the last answer (`memoLast`).
+      `petWishView` returns the rows and the "not out yet" count from one search.
+    - "SWAP IN" / "VS NOW" (`petPlanView.replacedBy`): a pick takes the place of the pet's item in its own wear slot, else of
+      any other leaving item the set could still hold, the one worth most there; "Add" only when none leaves. Best gear names the
+      item when it is of another wear slot. `PetSheetWorn.slot` is where the pet wears it: do not assume the card's.
 - **Pet names** come from the combat snapshot's `ownPets` (engine `combat/ownpets.rs`: the world
   model's live claimed pets, summoned or charmed; absent when none). The Pets tab reads one snapshot
   when it opens, when a new check lands and on window focus; it never polls the meter. A pet is named

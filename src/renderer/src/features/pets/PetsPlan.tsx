@@ -1,5 +1,5 @@
 // pets/PetsPlan.tsx: "Best gear from your storage": your slot count filled by the pet's own
-// score (Damage or Tank, shared/pets/petScore.ts), each pick against what the pet wears now, what
+// score (Damage or Tank, shared/pets/petScore.ts), each pick against the pet's item it takes the place of, what
 // to take out, the give order, and the proc swaps a pet weapon needs (best for the pet first,
 // shared/pets/petProcWorth.ts, the same order as the Exaltations proc card).
 
@@ -49,6 +49,9 @@ const signed = (n: number): string => `${n >= 0 ? '+' : ''}${String(Math.round(n
 const LOSS = goodBadVar('bad', '#f2665c')
 const TODO_COLOR: Record<PlanRow['todo'], string> = { Keep: 'text.secondary', 'Swap in': 'success.main', Add: 'success.main' }
 
+/** A pet slot is not tied to a wear slot: the item that leaves is named when it is not the one worn there. */
+const leavesFor = (r: PlanRow): string | null => (r.was === undefined || r.was.slot === r.pick.slot ? null : `for ${r.was.label}`)
+
 /**
  * THE COLUMNS FIT THEIR CONTENT (owner, 2026-12-12: "just allow things to increase to maximums if they need
  * to (set some max)"; `lib/columnFit.ts`): the table sized itself in a half-width card, and its headers went
@@ -64,7 +67,7 @@ const PLAN_FIT: readonly FitColumn<PlanRow>[] = [
   { id: 'from', label: 'From', kind: 'place', sortable: true, cell: (r) => (r.pick.cand.onPet ? 'On pet' : r.pick.cand.where) },
   { id: 'score', label: 'Score', kind: 'number', sortable: true, cell: (r) => String(Math.round(r.score)) },
   { id: 'vs', label: 'vs now', kind: 'number', sortable: true, cell: (r) => (r.vsNow === null ? '' : signed(r.vsNow)) },
-  { id: 'todo', label: 'Do', kind: 'text', sortable: true, cell: (r) => (r.todo === 'Keep' ? 'Take out' : r.todo) }
+  { id: 'todo', label: 'Do', kind: 'text', sortable: true, cell: (r) => leavesFor(r) ?? (r.todo === 'Keep' ? 'Take out' : r.todo) }
 ]
 /** The plan card's padding (16 a side) and border: what it adds to its table. */
 const CARD_PX = 34
@@ -96,6 +99,7 @@ function PlanTable({ rows, outs, petLevel, fit, widths }: { rows: PlanRow[]; out
                 <TableCell align="right" sx={{ color: r.vsNow === null ? undefined : r.vsNow >= 0 ? 'success.main' : LOSS }}>{r.vsNow === null ? '' : signed(r.vsNow)}</TableCell>
                 <TableCell sx={{ color: TODO_COLOR[r.todo] }}>
                   {r.todo}
+                  {leavesFor(r) !== null && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }} data-testid="pets-plan-for">{leavesFor(r)}</Typography>}
                   {r.pick.cand.note && (
                     <Tooltip title={r.pick.cand.note.why}>
                       <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }} data-testid="pets-plan-take-out">{actionSentence(r.pick.cand.note)}</Typography>
