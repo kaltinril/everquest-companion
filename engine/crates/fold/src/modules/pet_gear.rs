@@ -3,8 +3,9 @@
 //! draws it (plans/2026-12-04-pets-tab.md). The pet's gear is in no `/outputfile`, so this block
 //! is the only source.
 //!
-//! The block is the header line, then rows stamped the SAME second, each `Slot: Item +N`. It ends
-//! at the first line that is not such a row (owner sample, 2026-12-04). The newest check wins; an
+//! The block is the header line, then rows stamped the same second or, when the clock ticked while
+//! the game wrote them, the next one (fork #51), each `Slot: Item +N`. It ends at the first line
+//! that is not such a row (owner sample, 2026-12-04). The newest check wins; an
 //! empty reply is a check too (the pet wears nothing), so it replaces an older list.
 //!
 //! It also keeps when the game first said `Your pet's will is not sufficient to command its weapon.`
@@ -19,6 +20,10 @@ use serde::Serialize;
 const HEADER: &str = "Your pet has the following items equipped:";
 const EMPTY: &str = "Your pet does not have any items equipped currently.";
 const REFUSED: &str = "Your pet's will is not sufficient to command its weapon.";
+
+/// How far after its header a row may be stamped. A log stamp is a whole second, so a block written
+/// across a tick has rows one second on; dropping them left a check of no items, or of half of them.
+const ROWS_WITHIN_MS: i64 = 1_000;
 
 /// One row of the block: the slot as the game names it, and the item name verbatim (keeps ` +N`).
 #[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
@@ -117,8 +122,11 @@ impl PetGearReader {
         if !self.open {
             return false;
         }
-        let same_second = self.gear.as_ref().is_some_and(|g| g.ts == ev.ts());
-        match (same_second, row_of(text)) {
+        let in_block = self
+            .gear
+            .as_ref()
+            .is_some_and(|g| (0..=ROWS_WITHIN_MS).contains(&(ev.ts() - g.ts)));
+        match (in_block, row_of(text)) {
             (true, Some(item)) => {
                 if let Some(g) = self.gear.as_mut() {
                     g.items.push(item);
@@ -185,7 +193,7 @@ mod tests {
     }
 
     #[test]
-    fn a_row_a_second_late_or_a_chat_line_ends_the_block() {
+    fn a_row_two_seconds_late_or_a_chat_line_ends_the_block() {
         let mut r = PetGearReader::default();
         r.observe(&line("Your pet has the following items equipped:", 5_000));
         r.observe(&line("Primary: Fangol +10", 5_000));
@@ -195,11 +203,21 @@ mod tests {
 
         let mut late = PetGearReader::default();
         late.observe(&line("Your pet has the following items equipped:", 5_000));
-        late.observe(&line("Primary: Fangol +10", 6_000));
+        late.observe(&line("Primary: Fangol +10", 7_000));
         assert!(
             late.gear().expect("a check").items.is_empty(),
-            "a later second is not the block"
+            "two seconds on is not the block"
         );
+    }
+
+    #[test]
+    fn a_block_written_across_a_clock_tick_keeps_every_row() {
+        let mut r = PetGearReader::default();
+        r.observe(&line("Your pet has the following items equipped:", 5_000));
+        r.observe(&line("Primary: Fangol +10", 6_000));
+        r.observe(&line("Back: Brewer's Mesh Cloak +7", 6_000));
+        let g = r.gear().expect("a check");
+        assert_eq!((g.ts, g.items.len()), (5_000, 2));
     }
 
     #[test]

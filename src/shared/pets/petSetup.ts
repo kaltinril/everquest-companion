@@ -149,15 +149,22 @@ export function petCheckStale(gear: PetGearRead | null, now: number): boolean {
   return gear !== null && now - gear.ts > PET_CHECK_STALE_MS
 }
 
+/** How far ahead of the PC a check's stamp may be and still be believed. */
+const CLOCK_SLACK_MS = 60_000
+
 /**
  * The newer of the stored check and the log's: the log can lose an old check to an archive. The same
  * check in both answers the stored one, which keeps its identity while the character module's every
  * zone or /loc hands over a fresh copy of the same check (the Pets tab would climb its plan again).
+ *
+ * A stored check from the FUTURE never hides the log's (fork #51). A log line carries the game's clock and no zone; under
+ * Wine that clock can be in another zone than the PC's for a while, and a check kept hours ahead would beat every new
+ * one until the clock passed it.
  */
-export function newerPetGear(stored: PetGearRead | null, live: PetGearRead | null | undefined): PetGearRead | null {
+export function newerPetGear(stored: PetGearRead | null, live: PetGearRead | null | undefined, now: number): PetGearRead | null {
   if (live == null) return stored
   if (stored === null || live.ts > stored.ts) return live
-  return stored
+  return stored.ts > now + CLOCK_SLACK_MS && live.ts < stored.ts ? live : stored
 }
 
 /** Where one character's check is kept (renderer localStorage): `eq.pets.gear.<server>.<name>`, the name the primary's (characterAliases `aliasKeys`). */

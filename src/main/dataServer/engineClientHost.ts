@@ -85,6 +85,7 @@ import { DEFINE_OPS, setAppKnowledgePusher, setLogDirPusher, type DefineOp } fro
 // file reads the app's own resolver and states it to the engine — the store stays persistence truth
 // and the engine never reads a settings file (boundary verdict 3).
 import { attachGroupOf, eqLogsDir } from '../log/config'
+import { recheckOutputFiles } from '../outputs/registry'
 import { connectToEngine } from './socketChannel'
 // THE DELTA ARM (JOS-493). It owns the serve flag's second half and the fan-out; this file supplies
 // the only thing it cannot get for itself — the engine's own `moduleChanged` frames, and the two
@@ -907,7 +908,11 @@ export function installEngineClient(): void {
       const r = await engineRequest('module.snapshot', { module })
       return { module: r.module, seq: r.seq, state: r.state }
     },
-    note: debug
+    note: debug,
+    // "Outputfile Complete" in the log: read the export even when no folder watch told of it (fork #51).
+    moved: (module) => {
+      if (module === 'outputFiles') recheckOutputFiles()
+    }
   })
   // THE WIKI-MISS ANSWERER'S CAPABILITIES (JOS-499 item 1), by the same one-slot rule. The two
   // lookups are handed over rather than imported by the leaf because both of them load `electron`

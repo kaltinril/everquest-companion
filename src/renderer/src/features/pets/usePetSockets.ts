@@ -2,11 +2,11 @@
 // (`eq.pets.sockets.<server>.<name>`): a bag readout replaces the record, a note by hand replaces
 // one socket. The derivations are shared/pets/petSockets.ts.
 
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CharacterSnap } from '@shared/types'
 import type { PetGearRead } from '@shared/characterTypes'
 import type { CarryRow } from '@shared/carryAll'
-import { autoReadoutDue, bagReadout, forgetSocket, noteSocket, petSocketsKey, recordOfReadout, sanitizePetSockets, type BagReadout, type PetSocketRecord, type SocketRef } from '@shared/pets/petSockets'
+import { autoReadoutDue, forgetSocket, keepExport, noteSocket, petSocketsKey, readoutFrom, recordOfReadout, sanitizePetSockets, type BagReadout, type ExportRead, type PetSocketRecord, type SocketRef } from '@shared/pets/petSockets'
 import { activeGroupKnown, aliasKeys } from '@shared/characterAliases'
 import { useActiveCharacter, useAliasAware } from '../../lib/activeAliases'
 import { useRawPref } from '../combat/useCombatPrefs'
@@ -57,15 +57,29 @@ export function usePetSockets(who: CharacterSnap | null): PetSocketsApi {
   return useMemo(() => ({ record, keepReadout, note, forget }), [record, keepReadout, note, forget])
 }
 
+const NO_EXPORTS: readonly ExportRead[] = []
+
 /**
- * The bag readout done by itself (owner, 2026-12-06): when the newest export is the guided trick
- * beyond doubt (petSockets `autoReadoutDue`), it is kept without a click on "Read the bag". `rows`
- * are the export's own rows, the pet's copies still in them.
+ * The exports of one file seen while the Pet Den is open, the newest first (petSockets `keepExport`). Another
+ * character writes another file, so its exports never mix in.
  */
-export function useAutoReadout(api: PetSocketsApi, check: PetGearRead | null, rows: readonly CarryRow[] | undefined, exportAt: number | null): void {
-  const r = useMemo(() => (check !== null && rows !== undefined && exportAt !== null ? bagReadout(check, rows, exportAt) : null), [check, rows, exportAt])
+export function useSeenExports(path: string | null, rows: readonly CarryRow[], exportAt: number | null): readonly ExportRead[] {
+  const [kept, setKept] = useState<{ path: string | null; seen: readonly ExportRead[] }>({ path: null, seen: NO_EXPORTS })
+  if (path === null || exportAt === null) return NO_EXPORTS
+  const seen = keepExport(kept.path === path ? kept.seen : NO_EXPORTS, { at: exportAt, rows })
+  if (kept.path !== path || seen !== kept.seen) setKept({ path, seen })
+  return seen
+}
+
+/**
+ * The bag readout done by itself (owner, 2026-12-06): when an export seen here is the guided trick
+ * beyond doubt (petSockets `autoReadoutDue`), it is kept without a click on "Read the bag". The rows
+ * are the exports' own, the pet's copies still in them.
+ */
+export function useAutoReadout(api: PetSocketsApi, check: PetGearRead | null, seen: readonly ExportRead[]): void {
+  const got = useMemo(() => readoutFrom(check, seen), [check, seen])
   const { record, keepReadout } = api
   useEffect(() => {
-    if (r !== null && exportAt !== null && autoReadoutDue(record, r, exportAt)) keepReadout(r, exportAt, true)
-  }, [r, exportAt, record, keepReadout])
+    if (got !== null && autoReadoutDue(record, got.r, got.at)) keepReadout(got.r, got.at, true)
+  }, [got, record, keepReadout])
 }

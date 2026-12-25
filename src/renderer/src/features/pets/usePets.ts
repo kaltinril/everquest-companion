@@ -14,7 +14,7 @@ import { defaultPetTypes, loadoutSince, petSetup, sanitizePetTypes, type PetSetu
 import { collectedNotOnPet, gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
 import { collectionCarryRows } from '@shared/owned'
 import { ownedProcExaltations, refusedProcIds, type OwnedProcExaltation } from '@shared/pets/petProcs'
-import { withoutPetCopies } from '@shared/pets/petSockets'
+import { withoutPetCopies, type ExportRead } from '@shared/pets/petSockets'
 import type { CarryRow } from '@shared/carryAll'
 import type { CharacterSheet } from '@shared/characterSheet'
 import { useModule } from '../../lib/useModule'
@@ -25,7 +25,7 @@ import { useCharacterSheet } from '../character/useCharacterSheet'
 import { useGearIndex, useGearOwnership } from '../gear/gearData'
 import { usePetClasses } from './usePetClasses'
 import { parseStored, useKeptPetGear } from './keptPetGear'
-import { useAutoReadout, usePetSockets, type PetSocketsApi } from './usePetSockets'
+import { useAutoReadout, usePetSockets, useSeenExports, type PetSocketsApi } from './usePetSockets'
 
 /** One live pet of yours, as the combat engine names it. */
 export interface OwnPet {
@@ -59,6 +59,8 @@ export interface PetsData {
   gear: PetGearRead | null
   /** what sits in the pet's item sockets: a bag readout or notes by hand, per character */
   sockets: PetSocketsApi
+  /** the inventory exports seen while the tab is open, the newest first: what the bag readout reads */
+  exports: readonly ExportRead[]
   worn: PetWornRow[]
   storage: PetCandidate[]
   /** owned Proc Exaltations, for a pet weapon whose proc the pet is too low for */
@@ -144,15 +146,13 @@ function exportTime(sheet: CharacterSheet | null): number | null {
 
 /**
  * The dump's rows, the pet's own items left out while the newest dump is a socket readout's (petSockets
- * `withoutPetCopies`). The guided bag readout is kept here by itself when the export is one
- * (usePetSockets `useAutoReadout`), read from the export's own rows. Then the collection book's pieces
+ * `withoutPetCopies`). Then the collection book's pieces
  * (owner, 2026-12-08: collected items "can be take out and put back in at will"), from the one ownership
  * read every screen shares (shared/owned.ts), as an `In collection` lane, less any the pet wears.
  */
 function usePetCarry(sheet: CharacterSheet | null, sockets: PetSocketsApi, gear: PetGearRead | null): readonly CarryRow[] {
   const exportAt = exportTime(sheet)
   const rows = sheet?.carry.rows ?? NO_ROWS
-  useAutoReadout(sockets, gear, rows, exportAt)
   const rec = sockets.record
   const entries = useGearOwnership().payload.entries
   return useMemo(() => [...withoutPetCopies(rows, rec, exportAt, gear), ...collectedNotOnPet(collectionCarryRows(entries), gear)], [rows, rec, exportAt, gear, entries])
@@ -170,6 +170,13 @@ function useWorn(rows: PetWornRow[], petLevel: number | null, who: CharacterSnap
   const refusedAt = who?.petProcRefusedAt
   const checkAt = gear?.ts ?? null
   return useMemo(() => markRefused(rows, petLevel, refusedAt, checkAt), [rows, petLevel, refusedAt, checkAt])
+}
+
+/** The guided bag readout is kept by itself when an export is one, read from the export's own rows. */
+function useBagReadout(sheet: CharacterSheet | null, sockets: PetSocketsApi, gear: PetGearRead | null): readonly ExportRead[] {
+  const exports = useSeenExports(sheet?.path ?? null, sheet?.carry.rows ?? NO_ROWS, exportTime(sheet))
+  useAutoReadout(sockets, gear, exports)
+  return exports
 }
 
 export function usePets(): PetsData {
@@ -190,6 +197,7 @@ export function usePets(): PetsData {
   const { mine, detected, byHand: classesByHand, set: setClasses, follow: followDetected, keep: keepClasses, moved: classesMoved } = classPick
   const byKey = useMemo(() => gearByKey(index.rows), [index.rows])
   const rows = useMemo(() => petWornRows(gear, byKey, sockets.record), [gear, byKey, sockets.record])
+  const exports = useBagReadout(sheet, sockets, gear)
   const carry = usePetCarry(sheet, sockets, gear)
   const storage = useMemo(() => storageCandidates(carry, byKey), [carry, byKey])
   const exaltations = useMemo(() => ownedProcExaltations(carry, byKey), [carry, byKey])
@@ -213,7 +221,7 @@ export function usePets(): PetsData {
   // One object while nothing in it changed: the Pet Den's sections are memoized on it, so a section
   // switch re-renders only the section coming into view (PetsView `Kept`).
   return useMemo(
-    () => ({ character, pets, level, mine, detected, classesByHand, setClasses, followDetected, keepClasses, classesMoved, mineSince, rankOf, gear, sockets, worn, storage, exaltations, carry, dumpAt, ready, types, setTypes, setup, mode, setMode, includeWorn, setIncludeWorn, measuredDw, setMeasuredDw }),
-    [character, pets, level, mine, detected, classesByHand, setClasses, followDetected, keepClasses, classesMoved, mineSince, rankOf, gear, sockets, worn, storage, exaltations, carry, dumpAt, ready, types, setTypes, setup, mode, setMode, includeWorn, setIncludeWorn, measuredDw, setMeasuredDw]
+    () => ({ character, pets, level, mine, detected, classesByHand, setClasses, followDetected, keepClasses, classesMoved, mineSince, rankOf, gear, sockets, exports, worn, storage, exaltations, carry, dumpAt, ready, types, setTypes, setup, mode, setMode, includeWorn, setIncludeWorn, measuredDw, setMeasuredDw }),
+    [character, pets, level, mine, detected, classesByHand, setClasses, followDetected, keepClasses, classesMoved, mineSince, rankOf, gear, sockets, exports, worn, storage, exaltations, carry, dumpAt, ready, types, setTypes, setup, mode, setMode, includeWorn, setIncludeWorn, measuredDw, setMeasuredDw]
   )
 }
