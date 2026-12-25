@@ -175,6 +175,8 @@ with `--publish`, then steps 6 and 7. Same checks, same assets.
 A release with a mistake is corrected by publishing the next 0.1.N, not by replacing an asset
 someone may already have downloaded. A staged release nobody was offered can simply be left
 unpromoted. Deleting a release is the owner's call.
+A release the owner took back (0.1.86, 2026-12-25) keeps its tag and is named in `WITHDRAWN` in
+`community-release-notes.mjs`: What's new leaves it out, and the next version's notes carry what it had.
 
 ## Cross-platform tests (beta)
 
