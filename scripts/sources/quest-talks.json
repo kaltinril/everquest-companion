@@ -181,6 +181,7 @@
     "Orc Picks": {"514b8e5c":{"verdict":"story","quote":"Would you like to [assist the Freeport Militia]","why":"only offers the task"}},
     "Orc Runner (Felwithe)": {"6f580314":{"verdict":"story","quote":"spawns every 23 minutes","why":"runner spawns on its own"}},
     "Order of Thunder (from Drosco)": {"27422422":{"verdict":"story","quote":"Should you find one, please return it","why":"loot and hand-in"}},
+    "Ortallius' Cutthroat Rings": {"49605f80":{"verdict":"story","quote":"Welcome to the lands of Ro","why":"lead-in greeting"},"b8157d13":{"verdict":"story","quote":"I will reward you for every three insignia rings you bring","why":"kill and hand-in"}},
     "Paladin Epic Quest": {"4e6eadfc":{"verdict":"needed","quote":"[[Nella Stonebraids]] will spawn","why":"spawns Nella"},"b5d2231e":{"verdict":"needed","quote":"Say \"I am a Paladin\" to get him to agro","why":"makes him attack"}},
     "Parrying Pick Quest": {"d3c5d0b2":{"verdict":"story","quote":"Return their tongues and be rewarded!","why":"kill and hand-in"}},
     "Patriarch Armor Quest": {"ce201aeb":{"verdict":"story","quote":"are here to [help aid in our cause]?","why":"greeting"},"c4df1bd0":{"verdict":"story","quote":"return to me with four Leech Husks","why":"gather and hand-in"}},

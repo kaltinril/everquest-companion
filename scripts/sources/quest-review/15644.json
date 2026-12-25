@@ -396,8 +396,8 @@
         "order": 17,
         "part": "Dialogue",
         "receives": [
-          "True North",
-          "Summon Drink"
+          "Spell: True North",
+          "Spell: Summon Drink"
         ],
         "text": "Hand the Empty Potion of Marr to Serna Tasknon",
         "zone": "Freeport"
@@ -774,8 +774,8 @@
         "npc": "Serna Tasknon",
         "part": "Dialogue",
         "receives": [
-          "True North",
-          "Summon Drink"
+          "Spell: True North",
+          "Spell: Summon Drink"
         ],
         "text": "Hand the Empty Potion of Marr to Serna Tasknon",
         "zone": "Freeport"
@@ -794,8 +794,8 @@
     "unmatched": [],
     "unresolved": [
       "item \"Potion of Marr\": not in our data",
-      "item \"True North\": not in our data",
-      "item \"Summon Drink\": not in our data"
+      "item \"Spell: True North\": not in our data",
+      "item \"Spell: Summon Drink\": not in our data"
     ]
   },
   "verdict": "override",

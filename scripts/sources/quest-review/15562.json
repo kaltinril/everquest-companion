@@ -3,6 +3,105 @@
   "models": [
     "haiku"
   ],
+  "note": "The four item lists under the words do not say whether every listed item is needed for its word or whether each item is one of several ways to get it; the steps read them as needs. The page does not say what is handed in to Tompi for the words, if anything; no hand-in is written. The page says 12 words come from the three Sisters, but lists four words under Tompi alone. The sources in brackets (Unrest, Guk, Plane of Fear, bought, dropped) are not written into the steps. '(-10, -45)' is not labelled as a /loc position, so no giverLoc is written. The disambiguation lines point to other pages (X`Ta Tempi, X`Ta Timpi, Necromancer Spells). The last line is an editor's to-do ('Need all dialogues, current faction hits, /loc of quest mobs'), not content.",
+  "override": {
+    "steps": [
+      {
+        "id": "789d3692",
+        "kind": "talk",
+        "note": "(-10, -45)",
+        "npc": "X`Ta Tompi",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Allure",
+          "Words of Dark Paths",
+          "Words of Obligation",
+          "Words of Acquisition (Beza)"
+        ],
+        "text": "Get the words from X`Ta Tompi",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "id": "30b162c6",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Charred Pearl"
+          },
+          {
+            "item": "Ruby"
+          },
+          {
+            "item": "Wand"
+          },
+          {
+            "item": "Bloodstone"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Get the items for Words of Allure"
+      },
+      {
+        "id": "bbc18ec7",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sphere of Unrest"
+          },
+          {
+            "item": "Eye of Urd"
+          },
+          {
+            "item": "Star Rose Quartz"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Get the items for Words of Dark Paths"
+      },
+      {
+        "id": "ef5cbe0c",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Globe of Fear"
+          },
+          {
+            "item": "Eye of Jin"
+          },
+          {
+            "item": "Jade"
+          }
+        ],
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Get the items for Words of Obligation"
+      },
+      {
+        "id": "f0bac81e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fetid Skin"
+          },
+          {
+            "item": "Scare Straw"
+          },
+          {
+            "item": "Turmoil Warts"
+          },
+          {
+            "item": "Pearl"
+          }
+        ],
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Get the items for Words of Acquisition (Beza)"
+      }
+    ]
+  },
   "page": "Necromancer Words - X`Ta Tompi",
   "pageRev": 124907,
   "pageid": 15562,
@@ -13,19 +112,114 @@
     "pageRev": 124907,
     "prereqQuests": [],
     "problems": [
-      "Every item name is missing from the Tompi walkthrough: its 14 list lines give only a source in parentheses, such as '(Unrest)', so no step or hand-in can be read.",
-      "The walkthrough says 12 words, but its four lists hold 14 source lines.",
-      "No turn-in, hand-in or dialogue is given on the page, so no steps can be read.",
-      "The related NPCs line runs 'zombie of an Unrest noble' and 'Garanel Rucksif' together with no comma."
+      "The four item lists under the words do not say whether every listed item is needed for its word or whether each item is one of several ways to get it; the steps read them as needs.",
+      "The page does not say what is handed in to Tompi for the words, if anything; no hand-in is written.",
+      "The page says 12 words come from the three Sisters, but lists four words under Tompi alone.",
+      "The sources in brackets (Unrest, Guk, Plane of Fear, bought, dropped) are not written into the steps.",
+      "'(-10, -45)' is not labelled as a /loc position, so no giverLoc is written.",
+      "The disambiguation lines point to other pages (X`Ta Tempi, X`Ta Timpi, Necromancer Spells).",
+      "The last line is an editor's to-do ('Need all dialogues, current faction hits, /loc of quest mobs'), not content."
     ],
-    "steps": [],
-    "wikiFix": "Restore the item name on each list line, e.g. '* 1 x [[Item]] (Unrest)', and add the turn-in items for each word as the Timpi page does."
+    "steps": [
+      {
+        "kind": "talk",
+        "note": "(-10, -45)",
+        "npc": "X`Ta Tompi",
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Allure",
+          "Words of Dark Paths",
+          "Words of Obligation",
+          "Words of Acquisition (Beza)"
+        ],
+        "text": "Get the words from X`Ta Tompi",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Charred Pearl"
+          },
+          {
+            "item": "Ruby"
+          },
+          {
+            "item": "Wand"
+          },
+          {
+            "item": "Bloodstone"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get the items for Words of Allure"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sphere of Unrest"
+          },
+          {
+            "item": "Eye of Urd"
+          },
+          {
+            "item": "Star Rose Quartz"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get the items for Words of Dark Paths"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Globe of Fear"
+          },
+          {
+            "item": "Eye of Jin"
+          },
+          {
+            "item": "Jade"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get the items for Words of Obligation"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fetid Skin"
+          },
+          {
+            "item": "Scare Straw"
+          },
+          {
+            "item": "Turmoil Warts"
+          },
+          {
+            "item": "Pearl"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get the items for Words of Acquisition (Beza)"
+      }
+    ],
+    "wikiFix": "Say for each word list whether all four items are required or one is a choice, and what X`Ta Tompi takes in return."
   },
-  "reviewedAt": "2026-12-03",
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "bf21a9e8fbc5",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"
   ],
-  "verdict": "agrees"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Say for each word list whether all four items are required or one is a choice, and what X`Ta Tompi takes in return."
 }
