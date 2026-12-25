@@ -11,7 +11,7 @@ because about 70 tests pinned the old graphs. The new pages, their reviews and t
   appear, the Frayed Braided Grass Amulet), Magician (a step that gave the shovel and the broom for nothing is gone), Enchanter
   (the four creatures that must be charmed or friendly), Cleric (which seeker works, what Natasha refuses until when),
   Berserker, Beastlord and Necromancer (notes), Ranger (no Bat Wing hand-in), Shaman (one text made shorter).
-- Ten of the overrides say which step spawns an NPC ("to spawn X"), so the graph puts the hand-in before the fight. The page
+- Most of the overrides say which step spawns an NPC ("to spawn X"), so the graph puts the hand-in before the fight. The page
   writes "X appears" in a sentence of its own, "turns into" or "takes its place".
 - The new pages write "X appears" where the old ones wrote "to spawn X"; `src/shared/quests/questSpawn.ts` reads both.
 
