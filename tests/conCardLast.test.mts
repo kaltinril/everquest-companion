@@ -38,6 +38,9 @@ test('a con refused as a player is known by being newer than the last one main d
   assert.deepEqual(conCardLastFor(last, { name: 'A bat', ts: 5_000 }, isPlayer), last)
   assert.deepEqual(conCardLastFor(last, { name: 'Zzyrkhal', ts: 6_000 }, isPlayer), { name: 'Zzyrkhal', ts: 6_000, miss: 'player' })
   assert.deepEqual(conCardLastFor(null, { name: 'Zzyrkhal', ts: 6_000 }, isPlayer), { name: 'Zzyrkhal', ts: 6_000, miss: 'player' })
+  // The same second: the log's stamps cannot order the two, the list can.
+  assert.deepEqual(conCardLastFor(last, { name: 'Zzyrkhal', ts: 5_000 }, isPlayer), { name: 'Zzyrkhal', ts: 5_000, miss: 'player' })
+  assert.deepEqual(conCardLastFor(last, { name: 'A rat', ts: 5_000 }, isPlayer), last)
   // A con out of the history: no card was owed, and none is claimed missing.
   assert.equal(conCardLastFor(null, { name: 'A bat', ts: 6_000 }, isPlayer), null)
   assert.equal(conCardLastFor(null, { name: 'Blugurg', ts: 6_000 }, isPlayer), null)
@@ -47,6 +50,8 @@ test('a con refused as a player is known by being newer than the last one main d
 test('the newest con is the latest one, wherever it stands in the list', () => {
   assert.equal(newestCon([]), null)
   assert.deepEqual(newestCon([{ mob: 'A bat', ts: 2 }, { mob: 'Zzyrkhal', ts: 9 }, { mob: 'A rat', ts: 5 }]), { name: 'Zzyrkhal', ts: 9 })
+  // Two in one second: the list is in the order they came.
+  assert.equal(newestCon([{ mob: 'A bat', ts: 9 }, { mob: 'Zzyrkhal', ts: 9 }])?.name, 'Zzyrkhal')
 })
 
 test('the line says which con, and why it drew no card', () => {
