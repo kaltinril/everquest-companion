@@ -1,6 +1,6 @@
 // The review of 2026-12-16 of "one piece of work, one place" (questsPrereqPlace.test.mts): what the new sum told a player
-// too little of, two quests' steps under one item name, ticks shown on another step, and the last box's name. Every case
-// is a wiki page as the shipped pack has it.
+// too little of, two quests' steps under one item name, ticks shown on another step, and the last box's name. Most
+// cases are wiki pages as the shipped pack has them.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -18,6 +18,7 @@ import { questItemsNeeded } from '../src/shared/quests/questPlan'
 import { nodeTickKeys, nodeTickOf } from '../src/shared/quests/questProgressStore'
 import { questStepZones } from '../src/shared/quests/questZone'
 import type { QuestEntry } from '../src/shared/types'
+import { detailWith, entry, step } from './questsGraphFixtures.mts'
 
 const REAL: QuestPackFiles = { details: questDetailsJson as never, items: questItemsJson as never, npcs: questNpcsJson as never, quests: questsJson.quests }
 const PACK = hydrateQuestPack(REAL)
@@ -174,8 +175,11 @@ test('an armour set\'s box opens on the piece it is asked for', () => {
 })
 
 test('a quest\'s box is here where a mob drops its reward', () => {
-  const sash = must(graph(['Monk Epic Quest']).byKey, 'q:Monk Sash Quests')
-  assert.ok(questStepZones(sash, PACK.npcs).includes('West Freeport'))
+  const [main, sub] = [entry('Fist Quest', { giver: 'Kai', rewards: [{ name: 'Fists' }] }), entry('Sash Quest', { giver: 'Reyia', rewards: [{ name: 'Red Sash' }] })]
+  const details = { [main.page]: detailWith([step({ kind: 'give', text: 'Give the Red Sash to Kai', npc: 'Kai', gives: [{ item: 'Red Sash' }], receives: ['Fists'] })], { prereqQuests: [sub.page] }) }
+  const items = { 'Red Sash': { sources: [{ kind: 'questReward' as const, from: sub.page }, { kind: 'dropped' as const, from: 'Brother Quinn', zone: 'West Freeport' }] } }
+  const g = buildQuestGraph({ quests: [main], catalog: (p) => (p === sub.page ? sub : undefined), details, items, npcs: {} })
+  assert.ok(questStepZones(must(g.byKey, `q:${sub.page}`), {}).includes('West Freeport'))
 })
 
 test('no tick is read by two steps, on any page', () => {

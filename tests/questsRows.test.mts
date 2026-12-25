@@ -3,19 +3,19 @@
 // Owner 2026-12-16, on the Monk Epic Quest with Group by zone and Hide complete on: "why stack this step way up at the top
 // instead of directly to the left?" The Charred Scale hand-in stood four rows above Kill Gwan, the only step it feeds, in a
 // bubble of its own. Pins: a chain is one straight row, a step stands in the middle of what feeds it, a line that skips
-// columns runs between the boxes, what is beside the click stays; his own view; and the same over every quest of the pack.
+// columns runs between the boxes, what is beside the click stays; and the same over every quest of the pack.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { questWithEarlier } from '../src/shared/quests/questEarlier'
-import { questHideGraph } from '../src/shared/quests/questHide'
 import { questKeepPlace } from '../src/shared/quests/questGraphView'
 import { layoutQuestGraph, type LayoutGraph, type QuestLayout, type QuestLayoutEdge } from '../src/shared/quests/questLayout'
 import { solveRows, type RowGap, type RowPull } from '../src/shared/quests/questRowsSolve'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
 import type { QuestEntry } from '../src/shared/types'
+import { ZIMEL, details, detailWith, entry, input, step } from './questsGraphFixtures.mts'
 import { questEdgePath } from '../src/renderer/src/features/quests/questEdgePath'
 import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
 import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
@@ -172,32 +172,22 @@ const BY = new Map((questsJson as { quests: QuestEntry[] }).quests.map((q) => [q
 const build = (page: string) => (open: Record<string, boolean>): QuestGraph =>
   buildQuestGraph({ quests: [must(BY.get(page), page)], catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, open, options: { everyWay: true } })
 const opened = (page: string): QuestGraph => questWithEarlier(build(page), { open: {}, shut: {}, expand: true }).graph
-/** The graph less some boxes and everything under them, as Hide complete takes them. */
-function less(g: QuestGraph, keys: readonly string[]): QuestGraph {
-  const gone = new Set<string>()
-  const walk = (k: string): void => {
-    if (gone.has(k)) return
-    gone.add(k)
-    g.byKey.get(k)?.kids.forEach(walk)
+test('a zone\'s chain into the next step stands level and in one bubble, whichever other steps are hidden', () => {
+  // the owner's view: the scale handed in at the Plane of Sky feeds only Gwan, killed there too, who feeds the ogre's hand-in
+  const spec: Spec = {
+    r: { col: 5, kids: ['book', 'ogre'] },
+    book: { col: 4, kids: ['robe', 'band'], zone: 'Lake' },
+    robe: { col: 3, kids: ['a', 'b', 'c'] }, a: { col: 2 }, b: { col: 2 }, c: { col: 2 },
+    band: { col: 3, kids: ['d', 'e'], zone: 'Lake' }, d: { col: 2 }, e: { col: 2 },
+    ogre: { col: 4, kids: ['gwan'], zone: 'Nurga' }, gwan: { col: 3, kids: ['scale'], zone: 'Sky' }, scale: { col: 2, kids: ['loot'], zone: 'Sky' }, loot: { col: 1 }
   }
-  keys.forEach(walk)
-  return questHideGraph(g, gone)
-}
-
-test("the owner's view: the Charred Scale hand-in stands directly left of Kill Gwan, in one Plane of Sky bubble", () => {
-  const full = opened('Monk Epic Quest')
-  const keyOf = (verb: string): string => must(full.nodes.find((n) => n.lines[0] === verb), verb).key
-  const [scale, gwan, ogre] = ['Give to a presence', 'Kill Gwan', 'Give to a sleeping ogre'].map(keyOf)
-  // what he had done: the scale looted, the sash quest, the first headbands' items, the robe's parts
-  const done = ['i:charred scale', 'q:Monk Sash Quests', 'i:the idol', 'i:code of zan fi', 'i:shadow wolf pelt', 'i:silk swatch', 'i:immortals', 'i:gnoll pup scalp', "i:dareb's skull", 'i:head of shen', 'i:head of ghanex drah']
-  for (const g of [less(full, done), less(full, ['i:charred scale']), full]) {
+  for (const hidden of [[], ['loot'], ['loot', 'a', 'b', 'd'], ['robe', 'a', 'b', 'c']]) {
+    const shown = Object.fromEntries(Object.entries(spec).filter(([k]) => !hidden.includes(k)).map(([k, n]) => [k, { ...n, kids: n.kids?.filter((c) => !hidden.includes(c)) }]))
     for (const grouped of [true, false]) {
-      const l = layoutQuestGraph(g, { grouped, availWidth: 1876 })
-      const [a, b, c] = [scale, gwan, ogre].map((k) => must(l.byKey.get(k), k))
-      assert.equal(a.y, b.y, 'level')
-      assert.equal(b.y, c.y, 'and on into the Mines of Nurga')
-      assert.equal(b.col - a.col, 1)
-      if (grouped) assert.ok(l.bubbles.some((z) => z.zone === 'The Plane of Sky' && z.keys.includes(scale) && z.keys.includes(gwan)), 'one bubble')
+      const l = layoutQuestGraph(graph(shown, ['r']), { grouped, availWidth: 1876 })
+      const [a, b, c] = ['scale', 'gwan', 'ogre'].map(rowOf(l))
+      assert.deepEqual([a, c], [b, b], `level, hidden: ${hidden.join(', ')}`)
+      if (grouped) assert.ok(l.bubbles.some((z) => z.zone === 'Sky' && z.keys.includes('scale') && z.keys.includes('gwan')), 'one bubble')
       assert.deepEqual(through(l), [])
     }
   }
@@ -225,10 +215,21 @@ test('every quest, folded and with its earlier quests open: chains level, no lin
 })
 
 test('the same graph gives the same picture, and opening a quest box leaves the steps after it where they were', () => {
-  const was = layoutQuestGraph(build('Monk Epic Quest')({}), { grouped: true })
-  assert.deepEqual(layoutQuestGraph(build('Monk Epic Quest')({}), { grouped: true }), was)
-  const held = 'q:Monk Headband Quests'
-  const now = layoutQuestGraph(build('Monk Epic Quest')({ [held]: true }), { grouped: true })
+  // a quest box (Zimel's, of the fixtures) feeding the middle of a chain with steps of its own beside it
+  const Q = 'Long Quest'
+  const steps = [
+    step({ kind: 'kill', text: 'Kill a wolf for a Pelt', npc: 'a wolf', receives: ['Pelt'] }),
+    step({ kind: 'give', text: 'Give SoulFire to Ann', npc: 'Ann', gives: [{ item: 'SoulFire' }], receives: ['First Seal'] }),
+    step({ kind: 'give', text: 'Give the Rune, the Pelt and First Seal to Bob', npc: 'Bob', gives: [{ item: 'Rune' }, { item: 'Pelt' }, { item: 'First Seal' }], receives: ['Second Seal'] }),
+    step({ kind: 'give', text: 'Give Second Seal and the Horn to Cyd', npc: 'Cyd', gives: [{ item: 'Second Seal' }, { item: 'Horn' }], receives: ['Crown'] })
+  ]
+  const long = (open: Record<string, boolean>): QuestLayout =>
+    layoutQuestGraph(buildQuestGraph(input([entry(Q, { giver: 'Cyd', rewards: [{ name: 'Crown' }] })], { details: { ...details, [Q]: detailWith(steps, { prereqQuests: [ZIMEL] }) }, open })), { grouped: true })
+  const was = long({})
+  assert.deepEqual(long({}), was)
+  const held = `q:${ZIMEL}`
+  const now = long({ [held]: true })
+  assert.ok(now.nodes.length > was.nodes.length, 'the box opened')
   const { dy } = questKeepPlace(was, now, { held, middle: 0 })
   // the boxes in the same order, down every column
   const order = (l: QuestLayout, col: number): string[] => l.nodes.filter((n) => n.col === col && was.byKey.has(n.key)).sort((a, b) => a.y - b.y).map((n) => n.key)

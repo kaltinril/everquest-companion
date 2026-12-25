@@ -149,8 +149,33 @@ test("Princess Lenya: the room key opens the door and is handed over at the end,
   assert.equal(need('Highkeep Royal Suite', 'Princess Lenya (Quest)'), 1)
 })
 
-test('a thing the page says to collect and then lists for the combine is one thing: the Beastlord Epic\'s two gems', () => {
-  assert.equal(need('Gem of the Void', 'Beastlord Epic Quest'), 2)
+/** What a small quest's plan keeps of an item. */
+const smallNeed = (steps: QuestStep[], item: string): number => {
+  const q = entry('Small', { giver: 'Dumu', rewards: [{ name: 'Prize' }] })
+  const g = buildQuestGraph(input([q], { details: { Small: detailWith(steps) }, items: {}, options: { countKey: questCountKey } }))
+  return questPlanItemNeeds(g, ['Small'], {}, questCountKey).get(questCountKey(item))?.need ?? 0
+}
+
+test('a thing the page says to collect and then lists for the combine is one thing', () => {
+  const steps = [
+    step({ kind: 'get', text: 'Collect 2 Void Gems', needs: [{ item: 'Void Gem', count: 2 }] }),
+    step({ kind: 'craft', text: 'Combine 2 Void Gems and a Shard to make the Prize', needs: [{ item: 'Void Gem', count: 2 }, { item: 'Shard' }], receives: ['Prize'] })
+  ]
+  assert.deepEqual([smallNeed(steps, 'Void Gem'), smallNeed(steps, 'Shard')], [2, 1])
+})
+
+test('a hand-in that gives two at once, or hands both back, is done once for the two: what leads to it is not asked twice', () => {
+  // the Beastlord Epic asked for every totem, shard and gem four times over for its one pair of claws (2026-12-25)
+  const steps = (gives: string) => [
+    step({ kind: 'craft', text: 'Combine 2 Void Gems to make the Sealed Box', needs: [{ item: 'Void Gem', count: 2 }], receives: ['Sealed Box'] }),
+    step({ kind: 'give', text: `Give the Sealed Box to Paqas and receive ${gives}`, npc: 'Paqas', gives: [{ item: 'Sealed Box' }], receives: ['Claw of Rending'] }),
+    step({ kind: 'give', text: 'Give both claws to Dumu and receive them back with the Seal', npc: 'Dumu', gives: [{ item: 'Claw of Rending', count: 2 }], receives: ['Claw of Rending', 'Seal'] }),
+    step({ kind: 'craft', text: 'Combine the Seal and both claws to make the Prize', needs: [{ item: 'Seal' }, { item: 'Claw of Rending', count: 2 }], receives: ['Prize'] })
+  ]
+  assert.deepEqual([smallNeed(steps('two Claws of Rending'), 'Sealed Box'), smallNeed(steps('two Claws of Rending'), 'Void Gem')], [1, 2])
+  assert.ok(smallNeed(steps('two Claws of Rending'), 'Claw of Rending') >= 2, 'both claws are kept')
+  // one claw a time: two boxes
+  assert.deepEqual([smallNeed(steps('a Claw of Rending'), 'Sealed Box'), smallNeed(steps('a Claw of Rending'), 'Void Gem')], [2, 4])
 })
 
 // ---- two quests planned -----------------------------------------------------------------------------------------------

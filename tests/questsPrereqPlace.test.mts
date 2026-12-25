@@ -4,7 +4,7 @@
 // makes NO sense here??", then "all the number are duplicated lol"). questPrereqPlace.ts (where a quest to do first
 // stands), questFinalReward.ts (what the last step gives), questShortcut.ts (the page's quicker way), the plan's
 // stand-ins (questGraphStandIn.ts `giverOf`, questGraph.ts `lendCopy`) and the Next boxes (questNextChain.ts).
-// Synthetic fixtures for the rules; the shipped pack as properties and on the Monk Epic.
+// Small quests for the rules; the shipped pack for what must hold on every page.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -22,7 +22,7 @@ import { questItemsNeeded } from '../src/shared/quests/questPlan'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questMakeWords, questNodeTally } from '../src/shared/quests/questTakes'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from '../src/shared/quests/types'
-import type { QuestDetail, QuestDetailIndex, QuestItemIndex } from '../src/shared/quests/types'
+import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestStep } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
 import { detailWith, entry, step } from './questsGraphFixtures.mts'
 
@@ -69,6 +69,9 @@ const DETAILS: QuestDetailIndex = {
   [ROBE]: detailWith(robeSteps, { prereqQuests: [BAND] }),
   [DRAPE]: detailWith(drapeSteps)
 }
+
+/** Steps of several lists in the order given. */
+const inOrder = (steps: readonly QuestStep[]): QuestStep[] => steps.map((s, order) => ({ ...s, order }))
 
 interface Ask {
   ticks?: Record<string, boolean>
@@ -206,6 +209,55 @@ test('"Kill A or B and loot X OR perform the following": the kill stands beside 
   assert.ok(graph([EPIC, ROBE], { details }).byKey.has(or.key))
 })
 
+test('COUNTS, a page that sends the player to a planned quest OR to a kill for its reward: one reward, never one from each', () => {
+  // the Monk Epic since 2026-12-24: "Kill Zeph and loot the robe OR do the Robe Quest", then a hand-in the Drape Quest writes too
+  const part = 'Kill Zeph or Qwin and loot Lost Robe OR do the Robe Quest'
+  const steps = inOrder([
+    step({ id: 'z-kill', part, kind: 'kill', text: 'Kill Zeph and loot the Lost Robe', npc: 'Zeph', receives: ['Lost Robe'] }),
+    step({ id: 'z-quest', part, kind: 'get', text: 'Or earn the Lost Robe through the Robe Quest', receives: ['Lost Robe'] }),
+    ...epicSteps.slice(3)
+  ])
+  const details = { ...DETAILS, [EPIC]: detailWith(steps, { prereqQuests: [ROBE, DRAPE] }) }
+  for (const pages of [[EPIC], [EPIC, ROBE], [EPIC, BAND, ROBE, DRAPE], [DRAPE, ROBE, BAND, EPIC]]) {
+    const needs = questPlanItemNeeds(graph(pages, { details }), pages, ITEMS, questCountKey)
+    assert.equal(needs.get('lost robe')?.need, 1, pages.join(' + '))
+  }
+})
+
+test('THE KEEP LINE: 4 scalps for one band with the whole chain planned, 4 of 4 when they are all there, a fifth says nothing', () => {
+  // owner, 2026-12-16, in game with the epic's quests planned: "Keep: Gnoll Pup Scalp, 4 of 8 (since export)"
+  const plan = [EPIC, BAND, ROBE, DRAPE]
+  const needs = (scalps: number) => questPlanItemNeeds(graph(plan, { held: { scalp: scalps } }), plan, ITEMS, questCountKey)
+  const loot = (scalps: number): string | undefined => questItemWarning({ kind: 'looted', item: 'Scalp', count: 1 }, needs(scalps).get('scalp'), { sinceExport: true })?.short
+  assert.match(loot(3) ?? '', /Scalp, 3 of 4/)
+  assert.match(loot(4) ?? '', /Scalp, 4 of 4/)
+  assert.equal(loot(5), undefined)
+  assert.equal(questItemsNeeded(graph(plan), plan, ITEMS).find((r) => r.item === 'Scalp')?.need, 4, 'the table reads the same sum')
+})
+
+test('SAFETY: a quest planned alone keeps what the quests before it give, from those quests', () => {
+  const g = graph([EPIC])
+  const needs = questPlanItemNeeds(g, [EPIC], ITEMS, questCountKey)
+  for (const item of ['purple band', 'needle', 'lost robe', 'pipe', 'fist drape']) assert.equal(needs.get(item)?.need, 1, item)
+  assert.equal(questItemsNeeded(g, [EPIC], ITEMS).find((r) => r.item === 'Purple Band')?.where, `Quest: ${BAND}`)
+})
+
+test('TICKS, two pipes of nearly one name: a tick on the first mob\'s stays on his where the planned quest names it otherwise', () => {
+  // the Monk Epic calls both "A Metal Pipe"; The Lost Circle, planned beside it, "Metal Pipe" (his) and "A Metal Pipe"
+  const pipes = (id: string, first: string) => [
+    step({ id: `${id}1`, kind: 'kill', text: `Kill a betrayer and loot ${first}`, npc: 'a betrayer', receives: [first] }),
+    step({ id: `${id}2`, kind: 'kill', text: 'Kill a pawbuster and loot A Metal Pipe', npc: 'a pawbuster', receives: ['A Metal Pipe'] })
+  ]
+  const give = (id: string, gives: string[]) => step({ id, kind: 'give', text: 'Turn in the two pipes to Balt', npc: 'Balt', gives: gives.map((item) => ({ item })), receives: ['Fist Drape'] })
+  const details = {
+    [EPIC]: detailWith(inOrder([...pipes('e', 'A Metal Pipe'), give('e3', ['A Metal Pipe']), ...epicSteps.slice(4)]), { prereqQuests: [DRAPE] }),
+    [DRAPE]: detailWith([...pipes('d', 'Metal Pipe'), give('d3', ['Metal Pipe', 'A Metal Pipe'])])
+  }
+  const g = graph([EPIC, DRAPE], { details, ticks: { [`${EPIC}|i:a metal pipe`]: true } })
+  const state = (npc: string): string[] => g.nodes.filter((n) => n.npc === npc).map((n) => n.state)
+  assert.deepEqual([state('a betrayer'), state('a pawbuster')], [['done'], ['todo']])
+})
+
 test('NEXT: only a quest that takes in what this one ends in; never one that comes before it, nor one that only names it', () => {
   const later = entry('Later Quest', { requiredItems: ['Great Fists'] })
   const mentions = entry('Mentions', { requiredItems: ['Great Fists'] })
@@ -235,66 +287,8 @@ const FILES = { details: questDetailsJson, items: questItemsJson, npcs: questNpc
 const REAL = hydrateQuestPack(FILES)
 const ENTRIES = (questsJson as { quests: QuestEntry[] }).quests
 const BY = new Map(ENTRIES.map((q) => [q.page, q]))
-const real = (pages: string[], open: Record<string, boolean> = {}, held: Record<string, number> = {}): QuestGraph =>
-  buildQuestGraph({ quests: pages.map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, open, inPlan: new Set(pages.length > 1 ? pages : []), evidence: { ...EMPTY_QUEST_EVIDENCE, held }, options: { everyWay: true } })
-const MONK = 'Monk Epic Quest'
-const CHAIN = ['Monk Headband Quests', 'Monk Sash Quests', 'Monks of The Whistling Fist', 'The Lost Circle']
-
-test('the Monk Epic Quest: each of its four quests once, where it is used, and the last box is the Celestial Fists', () => {
-  const g = real([MONK])
-  assert.deepEqual(must(g.byKey, 'q:Monk Headband Quests').parents, ['i:needle of the void'])
-  assert.deepEqual(must(g.byKey, 'q:Monk Sash Quests').parents, ['i:rare robe pattern'])
-  assert.deepEqual(must(g.byKey, 'i:robe of the lost circle').folds, ['Monks of The Whistling Fist'])
-  assert.deepEqual(must(g.byKey, 'i:robe of the whistling fists').folds, ['The Lost Circle'])
-  assert.equal(must(g.byKey, `r:${MONK}`).lines[1], 'Celestial Fists')
-  assert.equal(must(g.byKey, 'q:Monk Headband Quests').lines[0], 'Quest for Purple Headband')
-  for (const n of g.nodes) assert.equal(n.need, 1, n.key)
-})
-
-test('the Monk Epic Quest with its boxes open, and the plan of the whole chain: one set of everything', () => {
-  for (const g of [real([MONK], Object.fromEntries(CHAIN.map((p) => [`q:${p}`, true]))), real([MONK, ...CHAIN])]) {
-    assert.deepEqual(
-      ['i:gnoll pup scalp', 'i:putrid rib bone', 'i:head of shen', 'i:shadow silk', 'i:spell: gather shadows'].map((k) => must(g.byKey, k).need),
-      [4, 3, 1, 1, 1]
-    )
-    assert.equal(must(g.byKey, 'r:Monk Headband Quests').lines[1], 'Purple Headband')
-    assert.equal(g.nodes.filter((n) => n.item === 'Robe of the Lost Circle' && n.shortcut !== true).length, 1)
-  }
-})
-
-test('the Monk Epic Quest: the robe in the bags (looted from Brother Zephyl) leaves nothing of its sub-quest to do', () => {
-  const g = real([MONK], {}, { 'robe of the lost circle': 1 })
-  const under = (k: string): string[] => [k, ...must(g.byKey, k).kids.flatMap(under)]
-  for (const k of under('i:robe of the lost circle')) assert.ok(!['todo', 'ready'].includes(must(g.byKey, k).state), k)
-})
-
-test('TICKS, the two Metal Pipes: the epic\'s tick on the iksar betrayer\'s pipe stays on his, in the plan too', () => {
-  const ticks = { [`${MONK}|i:a metal pipe`]: true }
-  const g = buildQuestGraph({ quests: [MONK, ...CHAIN].map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, inPlan: new Set([MONK, ...CHAIN]), progress: { ...EMPTY_QUEST_PROGRESS, ticks }, options: { everyWay: true } })
-  assert.deepEqual([must(g.byKey, 'i:metal pipe'), must(g.byKey, 'i:a metal pipe')].map((n) => [n.npc, n.state]), [['an iksar betrayer', 'done'], ['a drolvarg pawbuster', 'todo']])
-})
-
-test('THE KEEP LINE and every reader of a plan\'s needs: 4 scalps for one headband, 4 of 4 when they are all there, a fifth says nothing', () => {
-  // owner, 2026-12-16, in game with the epic's quests planned: "Keep: Gnoll Pup Scalp, 4 of 8 (since export)"
-  const plan = [MONK, ...CHAIN]
-  const needs = (scalps: number) => questPlanItemNeeds(real(plan, {}, { 'gnoll pup scalp': scalps }), plan, REAL.items, questCountKey)
-  const loot = (scalps: number): string | undefined =>
-    questItemWarning({ kind: 'looted', item: 'Gnoll Pup Scalp', count: 1 }, needs(scalps).get('gnoll pup scalp'), { sinceExport: true })?.short
-  assert.equal(loot(3), 'Keep: Gnoll Pup Scalp, 3 of 4 (since export)')
-  assert.equal(loot(4), 'Keep: Gnoll Pup Scalp, 4 of 4 (since export)')
-  assert.equal(loot(5), undefined)
-  const all = needs(0)
-  for (const item of ['putrid rib bone', 'head of shen', 'robe of the lost circle', 'shadow silk', 'the idol']) assert.equal(all.get(item)?.need, item === 'putrid rib bone' ? 3 : 1, item)
-  assert.equal(questItemsNeeded(real(plan), plan, REAL.items).find((r) => r.item === 'Gnoll Pup Scalp')?.need, 4, 'the table reads the same sum')
-})
-
-test('the epic alone in the plan still keeps the headband and the sash, from their quests', () => {
-  const g = real([MONK])
-  const needs = questPlanItemNeeds(g, [MONK], REAL.items, questCountKey)
-  assert.deepEqual(['purple headband', 'red sash of order'].map((k) => needs.get(k)?.need), [1, 1])
-  assert.equal(questItemsNeeded(g, [MONK], REAL.items).find((r) => r.item === 'Purple Headband')?.where, 'Quest: Monk Headband Quests')
-  assert.equal(needs.get('robe of the lost circle')?.need, 1, 'the kill beside the combine is no second robe')
-})
+const real = (pages: string[], open: Record<string, boolean> = {}): QuestGraph =>
+  buildQuestGraph({ quests: pages.map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, open, options: { everyWay: true } })
 
 test('the whole pack: no quest has two places in one graph, and a box opened brings no count up', () => {
   for (const q of ENTRIES) {

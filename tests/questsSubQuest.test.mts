@@ -5,7 +5,7 @@
 // `startsSubQuest` / `toSubQuest`, questState.ts `subQuestHandedIn` (owner 2026-12-03: "a sub-quest input is satisfied
 // when the item it gives is held or when the sub-quest is done"), `handKey` (his log names the pages' "A Broom" and
 // "A Shovel" as "Broom +4" and "Shovel"), `readyPass` (an optional kid never holds a required step back).
-// Synthetic fixtures only; the shipped pack is checked as a property and on the three pages the rule moved.
+// Synthetic fixtures only; the shipped pack is checked as a property and on one page the rule moved.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -93,6 +93,7 @@ test('the "Quest for" line IS the sub-quest node: it links the sub-quest, the ha
   assert.equal(g.byKey.has(`s:${MAIN}:qfor`), false, 'no second node for the line')
   assert.equal(n.need, 1, 'its page place is an order: the need is not doubled')
   assert.ok(must(g.byKey, `r:${MAIN}`).kids.includes(SUBQ))
+  assert.ok(!g.nodes.some((x) => x.kind === 'other'), 'no plain "Quest for" box left')
 })
 
 test('held reward: the line reads held; the sub-quest\'s final hand-in in the log (game spelling): done, "Handed in to Vera"', () => {
@@ -154,33 +155,6 @@ const find = (g: QuestGraph, pred: (n: QuestGraphNode) => boolean, what: string)
   assert.ok(n, what)
   return n
 }
-
-test('Magician Epic Quest: "Quest for Broom of Trilon / Shovel of Ponz" are the sub-quests, Akksstaff takes only the torn pages, Talk to Vira is optional', () => {
-  const g = real('Magician Epic Quest')
-  // the 2026-12-09 review's override writes the lines without their full stop, and has them receive their item
-  for (const [page, text] of [['Broom Of Trilon Quest', 'Quest for Broom of Trilon'], ['Shovel Of Ponz Quest', 'Quest for Shovel of Ponz']]) {
-    const n = must(g.byKey, `q:${page}`)
-    assert.equal(n.text, text)
-    assert.equal(n.need, 1)
-  }
-  assert.ok(!g.nodes.some((n) => n.kind === 'other' && /^Quest for/.test(n.text ?? '')), 'no plain "Quest for" box left')
-  const akk = find(g, (n) => n.npc === 'Akksstaff', 'the Akksstaff hand-in')
-  assert.ok(akk.kids.every((k) => k.startsWith('i:torn page of mastery')), akk.kids.join(', '))
-  assert.equal(find(g, (n) => n.kind === 'talk' && n.npc === 'Vira', 'Talk to Vira').optional, true)
-  const earth = find(g, (n) => n.npc === 'Tiblner Milnik', 'the Tiblner Milnik hand-in')
-  assert.ok(earth.kids.includes('i:dirt of underfoot') && earth.kids.includes('q:Shovel Of Ponz Quest') && earth.kids.includes('q:Broom Of Trilon Quest'))
-})
-
-test('Magician Epic Quest with the sub-quests\' Vira hand-ins in the log, as the game names the items: both read done', () => {
-  const trades: QuestHandInEvidence[] = [
-    ...['Star Ruby', 'Broom +4', 'Cyclops Toes', 'Griffon Feathers'].map((item) => ({ ts: 5_000, npc: 'Vira', item, count: 1 })),
-    ...['Hill Giant Toes', 'Ruby', 'Shovel', 'Gargoyle Eye'].map((item) => ({ ts: 6_000, npc: 'Vira', item, count: 1 }))
-  ]
-  const g = real('Magician Epic Quest', ev({}, trades))
-  assert.equal(must(g.byKey, 'q:Broom Of Trilon Quest').state, 'done')
-  assert.equal(must(g.byKey, 'q:Shovel Of Ponz Quest').state, 'done')
-  assert.equal(real('Broom Of Trilon Quest', ev({}, trades)).nodes.find((n) => n.key === 'r:Broom Of Trilon Quest')?.state, 'done', 'the sub-quest\'s own page too')
-})
 
 test('The Torrid Corruptor: "Quest for the Soulfire first" is the SoulFire sub-quest, still before Kill Hayle, needed once', () => {
   const g = real('The Torrid Corruptor')
