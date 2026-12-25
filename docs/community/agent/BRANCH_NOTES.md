@@ -910,6 +910,18 @@ where one exists.
   Companion 2 = 4. Every rank he was granted cost 0 in the log; the list's `Cost per Level: 5` for rank 4 is never
   charged. NOT in the table: Unbound Drain has a rank 4 (the 12-08 10:33:29 SHD list: 8%, Cost 5) the page lacks, with no
   purchase or grant line yet.
+- THE PAGE OF 2026-12-24 (adopted 2026-12-25, branch `delta-2026-12-24`: 21 new class rows, ranks past the old tops).
+  Parser (`generalAas.ts`): `16 (Rank 8)` after the noted prices is that rank's (`2/4/6/8/10/12/?/16`); a list with no
+  note and too few prices is the first ranks'; a cell `1/2/3/?` pads a text list of 3 values to `5/10/15/?%` (a cell
+  that prices every rank does not: Critical Affliction); a text opening `Rank 5` states rank 5's level only
+  (`?/?/?/?/55`). `padRankLists` counts a list with its `?`. `aaGranted` reads a bare AA name (`Level 52, Permanent
+  Illusion`) as its rank 1. The game beats the page, each a Wiki Gaps row: Unbound Destruction rank 4 free (notes; the
+  page went 0 to 5), Unbound Alacrity rank 4 free at 55, 12% (log, list; the page now has the rank), Living Shield 2
+  ranks (window 12-08; the page 3), Distant Strike level 51 (window 12-08, the owner's word for all the new AAs, no
+  panel of that AA itself saved; the page 55). The page stands, no evidence against it: rank 4 at 5 points on Unbound
+  Drain, Nature, Clarity and Life (the same number the grants never charged elsewhere: a level-55 ding of those
+  classes settles it). Steadfast Will is 8 for WAR/PAL/SHD, 7 for all others (the 6 was the page's own). Mana Burn and
+  Strong Root left Malkil's pre-Kunark tops.
 - TIMER = A REUSE GROUP ID, NOT A TIME (2026-12-01). The Description's `Ability Timer(s): <n>` is the
   shared cooldown group (AAs with one number share a cooldown); `Refresh Time` is the duration. A
   `timer` entry (`WINDOW_TIMERS`, field `timer`) rewrites the number in `text`, so the row detail's

@@ -163,6 +163,26 @@ test('rev 207093 forms: one price naming its ranks, a later rank granted at a le
   assert.equal(cellText('Rank 2 at 40. [https://www.everquestlegends.com/patch-notes/eql-update-notes-10-22-2026 October 22, 2026 patch notes]'), 'Rank 2 at 40. October 22, 2026 patch notes')
 })
 
+test('2026-12-24 forms: a later rank priced after the noted ones, a short list with no note, a list the Cost cell alone counts, a text of one later rank', () => {
+  const dash = String.fromCharCode(0x2013)
+  // Combat Agility and Burst of Power: `16 <small>(Rank 8)</small>` after the noted ranks.
+  assert.equal(rankCost(cellText(`2/4/6/8/10/12<br><small>Ranks 1${dash}6</small><br>16 <small>(Rank 8)</small>`), 8), '2/4/6/8/10/12/?/16')
+  assert.equal(rankCost(cellText(`3/6/9/11/13<br><small>Ranks 1${dash}5</small><br>19 <small>(Rank 8)</small>`), 12), '3/6/9/11/13/?/?/19/?/?/?/?')
+  assert.equal(rankCost('2/4 Ranks 1 - 2 8 (Rank 4) 10 (Rank 5)', 6), '2/4/?/8/10/?', 'two later ranks')
+  // A rank already priced, past the count, or after a list this cannot read: as written.
+  for (const asWritten of ['2/4 Ranks 1 - 2 8 (Rank 2)', '2/4 Ranks 1 - 2 8 (Rank 5)', '2/4 Ranks 1 - 3 8 (Rank 4)', '1 for all ranks 8 (Rank 4)', '16 (Rank 4)']) assert.equal(rankCost(asWritten, 4), asWritten, asWritten)
+  // Reaching Notes: four prices, no note, on 6 ranks. One price alone is every rank's, as before.
+  assert.equal(rankCost('2/4/6/8', 6), '2/4/6/8/?/?')
+  assert.deepEqual([rankCost('0', 4), rankCost('2/4/6/8/10', 4)], ['0', '2/4/6/8/10'])
+  // Blood Rune: the Cost cell's `?` says which ranks the text's lists state.
+  assert.equal(rankText('5/10/15% of the damage, up to 5/8/10% of your hitpoints. Requirements: Level 1.', 4, '1/2/3/?'), '5/10/15/?% of the damage, up to 5/8/10/?% of your hitpoints. Requirements: Level 1.')
+  // Never a list of another length, one that has its `?`, one under a cell that prices every rank, or the level list.
+  for (const [text, ranks, cost] of [['By 5/10%. Requirements: Level 12/30/50.', 4, '0/0/0/?'], ['By 10/15/?%.', 3, '2/3/?'], ['By 10/20/30/68/?/?%.', 6, '3/6/9/9/?/?'], ['By 3/6/9%.', 6, '3/6/9/12/15/18'], ['By 3/6/9%.', 6, '3/6/?/9/?/?'], ['By 5%.', 3, '3/?/?']] as const) assert.equal(rankText(text, ranks, cost), text, text)
+  // Poison Injection: the text is rank 5's alone, so its level is too.
+  assert.equal(rankText("Rank 5 A 100% chance. Requirements: Level 55.", 5, '?/?/?/?/?'), 'Rank 5 A 100% chance. Requirements: Level ?/?/?/?/55.')
+  for (const text of ['Rank 5 x. Requirements: Level 55.', 'Rank 2 x. Rank 3 y. Requirements: Level 30.', 'Rank 1: x. Requirements: Level 30.']) assert.equal(rankText(text, 4), text, text)
+})
+
 test('a page with no General AAs heading gives no row and says why', () => {
   const scan = parseGeneralAas('== Archetype AAs ==\n{|\n|-\n| A || 1 || 1 || Text.\n|}')
   assert.deepEqual(scan.rows, [])

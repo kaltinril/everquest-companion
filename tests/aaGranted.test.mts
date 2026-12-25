@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { aaGrantedRank, aaRequirements, withGranted, type AaCharacter } from '../src/shared/aaGranted'
-import { rankAas, type AaRanked } from '../src/shared/aaRanks'
+import { aaRankCosts, rankAas, type AaRanked } from '../src/shared/aaRanks'
 import { AA_ROWS } from '../src/shared/aaOfficial'
 import { aaRequirementText } from '../src/shared/aaEffects'
 import type { AaTableRow } from '../src/shared/aaTable.generated'
@@ -65,6 +65,15 @@ test('a requirement it cannot read grants nothing', () => {
   assert.deepEqual(aaRequirements(TABLE[1]), { levels: [10], aas: [{ name: 'First Aid', ranks: [3] }] })
 })
 
+test('a requirement that names an AA with no rank is that AA at rank 1 (Project Illusion, 2026-12-24)', () => {
+  const illusion = AA_ROWS.find((r) => r.name === 'Project Illusion')
+  assert.ok(illusion !== undefined)
+  assert.deepEqual(aaRequirements(illusion), { levels: [52], aas: [{ name: 'Permanent Illusion', ranks: [1] }] })
+  const free: AaTableRow = { ...illusion, section: 'general', cost: '0' }
+  assert.deepEqual([0, 1].map((held) => aaGrantedRank(free, { level: 55, classes: [] }, () => held)), [0, 1])
+  assert.deepEqual(aaRequirements(AA_ROWS.find((r) => r.name === 'Poison Injection')!)?.levels, [NaN, NaN, NaN, NaN, 55], "rank 5's level only")
+})
+
 test("a rank's own level sentence is that rank's, never the row's (Combat Agility, 2026-12-23)", () => {
   const row = (text: string, ranks = 8): AaTableRow => ({ section: 'general', name: 'X', ranks, cost: '1', text })
   const agility = row('Increases avoidance by 2/5/10%. Requirements: Level 1. Rank 8 Increases your melee avoidance by 25%. Requirements: Level 55.')
@@ -80,7 +89,8 @@ test("a rank's own level sentence is that rank's, never the row's (Combat Agilit
 })
 
 test('every free row of the table reads its requirements', () => {
-  const free = AA_ROWS.filter((r) => r.section !== 'special' && r.cost.trim() === '0')
+  // A free first rank: the page writes a row's free ranks `0`, or a price a rank (`0/0/0/5`) since 2026-12-24.
+  const free = AA_ROWS.filter((r) => r.section !== 'special' && aaRankCosts(r)[0] === 0)
   assert.ok(free.length > 20)
   assert.deepEqual(free.filter((r) => aaRequirements(r) === null).map((r) => r.name), [])
 })
