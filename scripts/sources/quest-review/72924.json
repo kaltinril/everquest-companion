@@ -44,7 +44,7 @@
         "npc": "Plimptos",
         "order": 3,
         "say": "crimes",
-        "text": "Say 'end' to Plimptos.",
+        "text": "Say 'crimes' to Plimptos.",
         "zone": "Nektropos Castle"
       },
       {
