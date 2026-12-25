@@ -3190,3 +3190,4 @@ Wizard_Epic_Quest
 A_crystal_shard_golem
 Lord_Ghiosk
 Faelin_Bloodbriar
+Giz_X`Tin
