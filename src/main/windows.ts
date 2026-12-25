@@ -62,7 +62,7 @@ import { allowedExternalUrl, isInternalPageUrl } from './security'
 // below: it answers whether this close is really a hide to the tray, and does the hiding itself.
 // The policy behind it is pure (shared/closeToTray.ts); the icon and the popover are tray.ts.
 import { hideMainWindowToTray } from './tray'
-import { captureMainWindowErrors, captureOverlayWindowErrors, forwardConsoleMessages } from './windowErrors'
+import { captureMainWindowErrors, captureOverlayWindowErrors, closedForDying, forwardConsoleMessages } from './windowErrors'
 import { resolvedGraphics } from './graphics'
 // The z-order guard and its ONE exception (JOS-368). Every re-assert in this file goes through
 // `assertTopmost`; the cursor ring's four raises go through `raiseTopmost` and stay unconditional,
@@ -739,6 +739,16 @@ export function applyOverlayLocked(kind: OverlayKind, locked: boolean): void {
   setOverlayFocusable(w, !locked)
 }
 
+/**
+ * Put a window in the mouse mode its own page last asked for, through the park gate; the persisted lock
+ * for a kind that has never asked. For a strip the ask is also what shows its opaque window, so a card
+ * drawn before the window's first paint keeps both (fork issue #52: the lock alone hid it again).
+ */
+function replayMouseMode(kind: OverlayKind): void {
+  const ignore = overlayDesiredIgnore[kind] ?? getOverlayConfig(kind).locked
+  setOverlayIgnoreMouse(kind, ignore, overlayDesiredIdle[kind] ?? ignore)
+}
+
 // ---- WHAT IS SHOWN vs WHAT IS STORED — overlayBounds.ts ---------------------------------------
 //
 // The JOS-187 policy (the store keeps the rectangle the user CHOSE, the screen gets the one that
@@ -871,6 +881,9 @@ export function createOverlayWindow(kind: OverlayKind): void {
     webPreferences: WEB_PREFERENCES(join(__dirname, '../preload/overlay.js'))
   })
   overlayWindows[kind] = w
+  // A new window has asked for nothing: what the last one asked for is not its answer.
+  overlayDesiredIgnore[kind] = undefined
+  overlayDesiredIdle[kind] = undefined
 
   // Always-on-top at the screen-saver level so it floats above ordinary windows (and the
   // borderless game). Re-asserted after show for reliability on Windows — but ONLY when the
@@ -899,7 +912,7 @@ export function createOverlayWindow(kind: OverlayKind): void {
     // the moment between first paint and the renderer's first capture signal — the very thing
     // this mode exists to avoid.
     if (isStripKind(kind) && opaque) {
-      applyOverlayLocked(kind, getOverlayConfig(kind).locked)
+      replayMouseMode(kind)
       return
     }
     // showInactive so opening the overlay never steals focus from the game.
@@ -909,7 +922,7 @@ export function createOverlayWindow(kind: OverlayKind): void {
     // back in the game, exactly as the already-open ones will.
     setWindowSeen(w, !overlaysInvisible())
     assertTopmost(w)
-    applyOverlayLocked(kind, getOverlayConfig(kind).locked)
+    replayMouseMode(kind)
     raiseCursorRing()
   })
 
@@ -933,7 +946,8 @@ export function createOverlayWindow(kind: OverlayKind): void {
     // …and it is nobody's HOT ZONE either (JOS-370): a closed window's rectangle has to be retracted
     // from the watcher, or the hit test keeps asking about pixels that belong to the desktop now.
     overlayHoverStale?.()
-    setOverlayConfig(kind, { open: false })
+    // Closed because its page kept dying: nobody switched it off, so the next start opens it again.
+    if (!closedForDying(w)) setOverlayConfig(kind, { open: false })
     // Tell the main app so the TitleBar overlay menu reflects the closed state.
     sendToMain(IPC.onOverlayState, { kind, open: false })
   })
@@ -1043,7 +1057,7 @@ export function setOverlaysUserHidden(hidden: boolean): void {
     const w = overlayWindows[kind]
     if (!w || w.isDestroyed()) continue
     setWindowSeen(w, !overlaysInvisible())
-    setOverlayIgnoreMouse(kind, overlayDesiredIgnore[kind] ?? getOverlayConfig(kind).locked)
+    replayMouseMode(kind)
   }
   if (!hidden) raiseCursorRing()
 }
@@ -1090,8 +1104,7 @@ export function parkOverlays(parked: boolean): void {
     // kind that has never asked. No topmost re-assert after a quick alt-tab, on purpose: the window
     // never hid, and a raise on every refocus is what made alt-tabbing hitch. Only a long absence
     // raises (above), and then the ring is raised after the overlays, as every raise path ends.
-    const ignore = overlayDesiredIgnore[kind] ?? getOverlayConfig(kind).locked
-    setOverlayIgnoreMouse(kind, ignore, overlayDesiredIdle[kind] ?? ignore)
+    replayMouseMode(kind)
   }
   if (raise) {
     raiseCursorRing()

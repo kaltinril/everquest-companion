@@ -26,6 +26,9 @@ export const OVERLAY_LOCAL_KEY_PREFIXES: Partial<Record<OverlayKind, readonly st
   mapPins: ['eq.maps.overlay']
 }
 
+/** What the popup says of one overlay that is off: a reset alone would show nothing, and look broken. */
+export const OVERLAY_RESET_OFF_NOTE = 'It is off now, and stays off unless you turn it on.'
+
 /** The kinds a reset names, keeping only real ones; none named means every kind. */
 export function resetKinds(kinds: unknown): OverlayKind[] {
   if (!Array.isArray(kinds)) return [...OVERLAY_KINDS]

@@ -11538,3 +11538,17 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   stay only because a faction need hangs on them (Armor of Ro).
 - `npm run lint` over the whole tree ran out of memory with a cold cache; the same files in four parts
   (`src/renderer`, `src/main src/shared src/preload`, `tests`, `scripts` and the root files) pass.
+
+## A con with no card (branch `issue-52-1224`, 2026-12-24; fork issue #52; requirements/con-card-standing.md)
+
+- `conCardMiss` (`shared/conCardLast.ts`) is the one order of the gates; `openCard` records its answer and the setting's
+  "Last con" line reads it. A con refused as a player never reaches main (the engine refuses it), so it is known only by
+  being newer than the last con main decided.
+- Parked or hidden overlays still get the card (`conCardWithheld`), and its hold runs while nobody sees it.
+- `closedForDying` (`windowErrors.ts`): a window the app closed because its page kept dying keeps `open: true` in the
+  store. Any new way of closing an overlay that is not the player's choice needs the same answer.
+- `replayMouseMode` (`windows.ts`) is the one replay of a strip's last ask: first paint, unpark, hide key. At e2e
+  `ready-to-show` returns at once, so the first-paint half is a source pin only.
+- Playwright loses a page whose process died, even after its reload: ask it through main (`executeJavaScript`).
+- Known and left: a card sent in the instant between `did-finish-load` and `did-stop-loading` waits for a load that
+  never comes (`isLoading()` is still true then); toast and banner share the pattern. Never seen.

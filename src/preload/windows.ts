@@ -11,13 +11,14 @@
 // Showing a toast is FIRE-AND-FORGET: a producer never waits on a notification.
 
 import { ipcRenderer } from 'electron'
-import { push } from './subscribe'
+import { push, signal } from './subscribe'
 import { IPC } from '../shared/ipc'
 import type { ToastRequest } from '../shared/toast'
 import type { AlertBannerPayload } from '../shared/alertBanner'
 import type { ScopeSelection } from '../shared/scopeSelection'
 import type { BuffAllowPatch, BuffAllowPrefs } from '../shared/buffAllow'
 import type { CloseToTrayPrefs } from '../shared/closeToTray'
+import type { ConCardLast } from '../shared/conCardLast'
 import type { OverlayConfig, OverlayKind } from '../shared/types'
 import type { OverlayTextSizePrefs } from '../shared/overlayTextScale'
 import type { OverlayBgAlphaPrefs } from '../shared/overlayBgAlpha'
@@ -196,6 +197,11 @@ export const windowsApi = {
     ipcRenderer.invoke(IPC.overlaySetConfig, 'conCard', patch),
   /** Lock (click-through) / unlock (position it). APPLIED to the live window as well as stored. */
   setConCardLocked: (locked: boolean): void => ipcRenderer.send(IPC.overlaySetLocked, 'conCard', locked),
+  /** What became of the last con, told the newest con this window knows (shared/conCardLast.ts). */
+  getConCardLast: (newest: { name: string; ts: number } | null): Promise<ConCardLast | null> =>
+    ipcRenderer.invoke(IPC.conCardLast, newest),
+  /** A con was just decided: ask again. */
+  onConCardLast: signal(IPC.onConCardLast),
 
   // ---- the overlays' TEXT SIZE (JOS-405; shared/overlayTextScale.ts) ------------------------
   //

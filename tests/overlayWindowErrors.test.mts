@@ -16,6 +16,14 @@ test('every overlay window gets the capture, with its kind and a way to load its
   assert.match(create, /\n {2}loadOverlayPage\(w, kind\)/, 'the first load and the retry are one function')
 })
 
+test('an overlay closed for dying is not switched off, and a death long after the last reload gets its own', () => {
+  // Fork issue #52: two deaths in one evening stored the con card as off, and nothing ever turned it back on.
+  const src = read('src/main/windowErrors.ts')
+  assert.match(src, /closedDead\.add\(win\)\s+win\.close\(\)/)
+  assert.match(src, /if \(reloadedAt === null \|\| \(longAgo && how\.closeOnSecondGone === true\)\)/)
+  assert.match(read('src/main/windows.ts'), /if \(!closedForDying\(w\)\) setOverlayConfig\(kind, \{ open: false \}\)/)
+})
+
 test('the overlay capture logs a death, reloads once, then closes; a failed load is retried once', () => {
   const src = read('src/main/windowErrors.ts')
   const overlay = src.slice(src.indexOf('export function captureOverlayWindowErrors'), src.indexOf('interface CaptureHow'))
