@@ -4,9 +4,12 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The checklists are 'get' lists; the walkthrough shows who gets each item, what is paid and the three Sultin hand-ins. The gloves and mask reward lines read 'You receive the .' so no reward is stated there. The page says the wand NPCs need no tip while dialogue says 50 gold; no coin is given for them.",
+  "note": "The parser read only the checklists; the Sultin hand-ins and the wand chain are in prose. Tips: lines 140 and 144 (changed 2026-10-11, no tip needed) win over the older dialogue asking 50 gold.",
   "override": {
     "handIns": [
+      {
+        "item": "bloodstone"
+      },
       {
         "item": "Glowing Gloves"
       },
@@ -18,9 +21,6 @@
       },
       {
         "item": "Gleaming Gloves"
-      },
-      {
-        "item": "bloodstone"
       },
       {
         "item": "Glowing Mask"
@@ -44,10 +44,41 @@
     ],
     "steps": [
       {
+        "id": "2a086c7d",
+        "kind": "talk",
+        "npc": "Sultin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Sultin",
+        "text": "Hail Sultin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "id": "d40871e0",
+        "kind": "talk",
+        "npc": "Sultin",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "incandescent",
+        "text": "Ask Sultin about the incandescent items",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "id": "c73a7c47",
+        "kind": "talk",
+        "npc": "Sultin",
+        "order": 2,
+        "part": "Incandescent Gloves",
+        "say": "I am interested in the gloves",
+        "text": "Ask Sultin about the gloves",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
         "id": "959c69c7",
         "kind": "kill",
+        "note": "Shadowed men can be found in many zones",
         "npc": "a shadowed man",
-        "order": 0,
+        "order": 3,
         "part": "Incandescent Gloves",
         "receives": [
           "Glowing Gloves"
@@ -58,7 +89,7 @@
         "id": "f5bf2557",
         "kind": "kill",
         "npc": "Radiant",
-        "order": 1,
+        "order": 4,
         "part": "Incandescent Gloves",
         "receives": [
           "Radiant Gloves"
@@ -69,9 +100,9 @@
       {
         "coin": "5 platinum",
         "id": "0a01ea7b",
-        "kind": "buy",
+        "kind": "give",
         "npc": "Tizina",
-        "order": 2,
+        "order": 5,
         "part": "Incandescent Gloves",
         "receives": [
           "Enchanted Gloves"
@@ -88,7 +119,7 @@
         "id": "86698541",
         "kind": "give",
         "npc": "Tarn Visilin",
-        "order": 3,
+        "order": 6,
         "part": "Incandescent Gloves",
         "receives": [
           "Gleaming Gloves"
@@ -123,19 +154,33 @@
             "item": "Gleaming Gloves"
           }
         ],
-        "id": "f0b3e0dc",
+        "id": "d71b42a4",
         "kind": "give",
         "npc": "Sultin",
-        "order": 4,
+        "order": 7,
         "part": "Incandescent Gloves",
-        "text": "Hand all four gloves to Sultin in The Temple of Solusek Ro",
+        "receives": [
+          "Incandescent Gloves"
+        ],
+        "text": "Give the four gloves to Sultin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "id": "20ad6fb9",
+        "kind": "talk",
+        "npc": "Sultin",
+        "order": 8,
+        "part": "Incandescent Mask",
+        "say": "I am interested in the mask",
+        "text": "Ask Sultin about the mask",
         "zone": "The Temple of Solusek Ro"
       },
       {
         "id": "1deb0f0e",
         "kind": "kill",
+        "note": "found on a froglok scryer or a skeleton monk",
         "npc": "a froglok scryer",
-        "order": 5,
+        "order": 9,
         "part": "Incandescent Mask",
         "receives": [
           "Glowing Mask"
@@ -146,8 +191,9 @@
       {
         "id": "7e54ce50",
         "kind": "kill",
+        "note": "in the Chasm below Mistmoore",
         "npc": "Enynti",
-        "order": 6,
+        "order": 10,
         "part": "Incandescent Mask",
         "receives": [
           "Rune of Fortune"
@@ -158,9 +204,10 @@
       {
         "coin": "5 platinum",
         "id": "5508d390",
-        "kind": "buy",
+        "kind": "give",
+        "note": "in the Neriak City Library",
         "npc": "Mizr N`Mar",
-        "order": 7,
+        "order": 11,
         "part": "Incandescent Mask",
         "receives": [
           "Rune of Fortune"
@@ -171,9 +218,10 @@
       {
         "coin": "5 platinum",
         "id": "e56fc06c",
-        "kind": "buy",
+        "kind": "give",
+        "note": "In South Qeynos, behind the Mermaid's Lure near the dock",
         "npc": "Madame Serena",
-        "order": 8,
+        "order": 12,
         "part": "Incandescent Mask",
         "receives": [
           "Rune of Fortune"
@@ -203,19 +251,33 @@
             "item": "Rune of Fortune"
           }
         ],
-        "id": "1cc12087",
+        "id": "c2079acd",
         "kind": "give",
         "npc": "Sultin",
-        "order": 9,
+        "order": 13,
         "part": "Incandescent Mask",
-        "text": "Give the Glowing Mask and the three different Runes of Fortune to Sultin",
+        "receives": [
+          "Incandescent Mask"
+        ],
+        "text": "Give the Glowing Mask and the three Runes of Fortune to Sultin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "id": "9060261e",
+        "kind": "talk",
+        "npc": "Sultin",
+        "order": 14,
+        "part": "Incandescent Wand",
+        "say": "I am interested in the wand",
+        "text": "Ask Sultin about the wand",
         "zone": "The Temple of Solusek Ro"
       },
       {
         "id": "1e1cd97f",
         "kind": "kill",
+        "note": "get the keys and go to the basement",
         "npc": "a dusty werebat",
-        "order": 10,
+        "order": 15,
         "part": "Incandescent Wand",
         "receives": [
           "Pouch of Silver Dust"
@@ -226,8 +288,9 @@
       {
         "id": "2bb7f9b2",
         "kind": "kill",
+        "note": "at the northwest pyramids",
         "npc": "a silvered guard",
-        "order": 11,
+        "order": 16,
         "part": "Incandescent Wand",
         "receives": [
           "Silver Wand"
@@ -243,8 +306,9 @@
         ],
         "id": "5dc0c9d2",
         "kind": "give",
+        "note": "In the gypsy camp. You do not need to tip her",
         "npc": "Ezmirella",
-        "order": 12,
+        "order": 17,
         "part": "Incandescent Wand",
         "receives": [
           "Blessed Silver Wand"
@@ -260,8 +324,9 @@
         ],
         "id": "f3357569",
         "kind": "give",
+        "note": "In the Erudin library. You do not need to tip her",
         "npc": "Raine Beteria",
-        "order": 13,
+        "order": 18,
         "part": "Incandescent Wand",
         "receives": [
           "Glowing Silver Wand"
@@ -290,15 +355,15 @@
             "item": "Pouch of Silver Dust"
           }
         ],
-        "id": "0cae27ac",
+        "id": "0ef3f924",
         "kind": "give",
         "npc": "Sultin",
-        "order": 14,
+        "order": 19,
         "part": "Incandescent Wand",
         "receives": [
           "Incandescent Wand"
         ],
-        "text": "Hand Sultin the Glowing Silver Wand and the Pouch of Silver Dust",
+        "text": "Hand the Glowing Silver Wand and Pouch of Silver Dust to Sultin",
         "zone": "The Temple of Solusek Ro"
       }
     ]
@@ -348,13 +413,38 @@
     "pageRev": 175766,
     "prereqQuests": [],
     "problems": [
-      "The gloves and mask reward lines read 'You receive the .' with no item name, so no receives is given for those two hand-ins.",
-      "Sultin's dialogue spells the gypsy NPC 'Esmirella'; the walkthrough spells 'Ezmirella'. The steps use the walkthrough spelling.",
-      "Sultin's dialogue says the wand must be paid to Esmirella (50 gold) to enchant it; the walkthrough says 'You do not need to tip her'. No coin is given for her step.",
-      "Ezmirella's reply says to tip Raine 50 golden coins; the walkthrough says 'You do not need to tip her' for Raine. No coin is given for her step.",
-      "Sultin's dialogue places Mizr N'Mar in the 'Neriak City Library'; the step lines say 'Neriak Third Gate'."
+      "No step or page line says where to get a bloodstone; the Gleaming Gloves step needs one and nothing gives it.",
+      "Ezmirella's enchant cost conflicts: Sultin says to pay Esmirella 50 gold to enchant the silver wand, and the walkthrough says 'You do not need to tip her'.",
+      "Raine Beteria: Ezmirella says to tip her 50 golden coins, while the walkthrough says 'You do not need to tip her'.",
+      "The Glowing Mask comes from a froglok scryer or a skeleton monk; the step names neither as its npc.",
+      "Erudin is the page's words for Raine Beteria's library; no zone link is given.",
+      "The page writes Tarn Visilin and Tarn Vislin, and Esmirella for Ezmirella; the steps use the link spellings."
     ],
     "steps": [
+      {
+        "kind": "talk",
+        "npc": "Sultin",
+        "part": "Walkthrough",
+        "say": "Hail, Sultin",
+        "text": "Hail Sultin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sultin",
+        "part": "Walkthrough",
+        "say": "incandescent",
+        "text": "Ask Sultin about the incandescent items",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sultin",
+        "part": "Incandescent Gloves",
+        "say": "I am interested in the gloves",
+        "text": "Ask Sultin about the gloves",
+        "zone": "The Temple of Solusek Ro"
+      },
       {
         "kind": "kill",
         "npc": "a shadowed man",
@@ -362,7 +452,7 @@
         "receives": [
           "Glowing Gloves"
         ],
-        "text": "Get Glowing Gloves from a shadowed man"
+        "text": "Kill a shadowed man for Glowing Gloves"
       },
       {
         "kind": "kill",
@@ -371,18 +461,18 @@
         "receives": [
           "Radiant Gloves"
         ],
-        "text": "Get Radiant Gloves from Radiant in the Temple of Cazic-Thule",
+        "text": "Kill Radiant and loot the Radiant Gloves",
         "zone": "Cazic Thule"
       },
       {
         "coin": "5 platinum",
-        "kind": "buy",
+        "kind": "give",
         "npc": "Tizina",
         "part": "Incandescent Gloves",
         "receives": [
           "Enchanted Gloves"
         ],
-        "text": "Give 5 platinum to Tizina for Enchanted Gloves",
+        "text": "Give 5 platinum to Tizina for the Enchanted Gloves",
         "zone": "Lavastorm Mountains"
       },
       {
@@ -397,7 +487,7 @@
         "receives": [
           "Gleaming Gloves"
         ],
-        "text": "Give a bloodstone to Tarn Visilin for Gleaming Gloves",
+        "text": "Give a bloodstone to Tarn Visilin for the Gleaming Gloves",
         "zone": "Highpass Keep"
       },
       {
@@ -430,49 +520,62 @@
         "kind": "give",
         "npc": "Sultin",
         "part": "Incandescent Gloves",
-        "text": "Hand the four gloves to Sultin for the Incandescent Gloves",
+        "receives": [
+          "Incandescent Gloves"
+        ],
+        "text": "Give the four gloves to Sultin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sultin",
+        "part": "Incandescent Mask",
+        "say": "I am interested in the mask",
+        "text": "Ask Sultin about the mask",
         "zone": "The Temple of Solusek Ro"
       },
       {
         "kind": "kill",
-        "npc": "a froglok scryer",
         "part": "Incandescent Mask",
         "receives": [
           "Glowing Mask"
         ],
-        "text": "Get Glowing Mask from a froglok scryer or a skeleton monk in Upper Guk",
+        "text": "Kill a froglok scryer or a skeleton monk for the Glowing Mask",
         "zone": "Upper Guk"
       },
       {
         "kind": "kill",
+        "note": "In the chasm below Castle Mistmoore",
         "npc": "Enynti",
         "part": "Incandescent Mask",
         "receives": [
           "Rune of Fortune"
         ],
-        "text": "Get Rune of Fortune (top) from Enynti in the Chasm below Mistmoore",
+        "text": "Kill Enynti for the Rune of Fortune (top)",
         "zone": "Mistmoore"
       },
       {
         "coin": "5 platinum",
-        "kind": "buy",
+        "kind": "give",
+        "note": "In the Neriak City Library",
         "npc": "Mizr N`Mar",
         "part": "Incandescent Mask",
         "receives": [
           "Rune of Fortune"
         ],
-        "text": "Give 5 platinum to Mizr N`Mar in the Neriak library for Rune of Fortune (bottom)",
+        "text": "Give 5 platinum to Mizr N`Mar for the Rune of Fortune (bottom)",
         "zone": "Neriak"
       },
       {
         "coin": "5 platinum",
-        "kind": "buy",
+        "kind": "give",
+        "note": "Behind the Mermaid's Lure near the dock in South Qeynos",
         "npc": "Madame Serena",
         "part": "Incandescent Mask",
         "receives": [
           "Rune of Fortune"
         ],
-        "text": "Give 5 platinum to Madame Serena in South Qeynos for Rune of Fortune (middle)",
+        "text": "Give 5 platinum to Madame Serena for the Rune of Fortune (middle)",
         "zone": "Qeynos"
       },
       {
@@ -500,27 +603,40 @@
         "kind": "give",
         "npc": "Sultin",
         "part": "Incandescent Mask",
-        "text": "Hand the Glowing Mask and the three Runes of Fortune to Sultin",
+        "receives": [
+          "Incandescent Mask"
+        ],
+        "text": "Give the Glowing Mask and three Runes of Fortune to Sultin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sultin",
+        "part": "Incandescent Wand",
+        "say": "I am interested in the wand",
+        "text": "Ask Sultin about the wand",
         "zone": "The Temple of Solusek Ro"
       },
       {
         "kind": "kill",
+        "note": "Get the keys and go to the basement",
         "npc": "a dusty werebat",
         "part": "Incandescent Wand",
         "receives": [
           "Pouch of Silver Dust"
         ],
-        "text": "Get Pouch of Silver Dust from a dusty werebat in the Estate of Unrest",
+        "text": "Kill a dusty werebat for the Pouch of Silver Dust",
         "zone": "The Estate of Unrest"
       },
       {
         "kind": "kill",
+        "note": "At the northwest pyramids",
         "npc": "a silvered guard",
         "part": "Incandescent Wand",
         "receives": [
           "Silver Wand"
         ],
-        "text": "Get Silver Wand from a silvered guard at the northwest pyramids in the Temple of Cazic-Thule",
+        "text": "Kill a silvered guard for the Silver Wand",
         "zone": "Cazic Thule"
       },
       {
@@ -530,12 +646,13 @@
           }
         ],
         "kind": "give",
+        "note": "You do not need to tip her",
         "npc": "Ezmirella",
         "part": "Incandescent Wand",
         "receives": [
           "Blessed Silver Wand"
         ],
-        "text": "Hand the Silver Wand to Ezmirella in the gypsy camp for a Blessed Silver Wand",
+        "text": "Hand the Silver Wand to Ezmirella",
         "zone": "Northern Plains of Karana"
       },
       {
@@ -545,12 +662,13 @@
           }
         ],
         "kind": "give",
+        "note": "You do not need to tip her",
         "npc": "Raine Beteria",
         "part": "Incandescent Wand",
         "receives": [
           "Glowing Silver Wand"
         ],
-        "text": "Hand the Blessed Silver Wand to Raine Beteria in the Erudin library for the Glowing Silver Wand",
+        "text": "Hand the Blessed Silver Wand to Raine Beteria",
         "zone": "Erudin"
       },
       {
@@ -580,14 +698,14 @@
         "receives": [
           "Incandescent Wand"
         ],
-        "text": "Hand the Glowing Silver Wand and the Pouch of Silver Dust to Sultin",
+        "text": "Hand the Glowing Silver Wand and Pouch of Silver Dust to Sultin",
         "zone": "The Temple of Solusek Ro"
       }
     ],
-    "wikiFix": "Fill in the two 'You receive the .' lines with Incandescent Gloves and Incandescent Mask, and state one tip rule each for Ezmirella and Raine."
+    "wikiFix": "Add a Checklist line saying where to get the bloodstone, and state whether Ezmirella and Raine Beteria need a tip."
   },
-  "reason": "format",
-  "reviewedAt": "2026-12-05",
+  "reason": "prose",
+  "reviewedAt": "2026-12-25",
   "ruled": [
     "steps: step \"Rune of Fortune (bottom) by giving 5 pp to Mizr N`\": zone Qeynos against the rules' Neriak",
     "steps: step \"Rune of Fortune (middle) by giving 5 pp to Madame \": zone Neriak against the rules' Qeynos",
@@ -601,11 +719,8 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "zone \"Highpass Keep\": not in our data",
-      "zone \"Mistmoore\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Fill the two blank 'You receive the .' lines (Incandescent Gloves, Incandescent Mask); state one tip rule each for [[Ezmirella]] and [[Raine Beteria]]; write the checklists as Give ... to ... (to receive ...) lines."
+  "wikiFix": "Add the three Sultin hand-ins to the checklists, say where to get the bloodstone, and note that Ezmirella and Raine Beteria need no tip despite the dialogue."
 }

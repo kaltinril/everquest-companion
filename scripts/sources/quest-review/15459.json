@@ -1,36 +1,48 @@
 {
   "by": "ai",
   "models": [
-    "haiku",
-    "sonnet"
+    "haiku"
   ],
-  "note": "The page names no item: both sentences have a blank where the item goes ('purchase the  from Mizr N`Mar', 'give Tarn Visilin a , which can be purchased'). The parser's Bloodstone is not on the page. The page is also tagged delete (not present in game).",
+  "note": "The page is tagged {{delete|not present in game}}; the walkthrough is read as written. Two ways to raise the faction are given (the Rune of Fortune for 50 gold, or a Bloodstone to Tarn Visilin for 5-7 gold); both are read as optional. What to do with the Rune of Fortune after purchase is not stated; the faction boost has no amount or standing. The Bloodstone's seller is not named; the page says only 'a few steps away from Merchant Edina', so no npc is read for the buy. 'This is a step of the Incandescent Mask quest' is not read as a prerequisite.",
   "override": {
-    "handIns": [],
     "steps": [
       {
         "coin": "50 gold",
-        "id": "b5b469fe",
+        "id": "00dbb461",
         "kind": "buy",
+        "note": "and you will get a faction boost",
         "npc": "Mizr N`Mar",
         "optional": true,
         "order": 0,
         "part": "Walkthrough",
-        "text": "Purchase the item (name missing on the page) from Mizr N`Mar for 50 gp for a Beta Neutral faction boost"
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Buy a Rune of Fortune from Mizr N`Mar",
+        "zone": "Neriak"
       },
       {
         "coin": "5-7 gold",
-        "id": "c8c00d8b",
+        "id": "b4868249",
         "kind": "buy",
-        "npc": "Merchant Edina",
+        "optional": true,
         "order": 1,
         "part": "Walkthrough",
-        "text": "Buy the item (name missing on the page) a few steps away from Merchant Edina for 5-7 gold, the cheaper way"
+        "receives": [
+          "Bloodstone"
+        ],
+        "text": "Buy a Bloodstone a few steps away from Merchant Edina"
       },
       {
+        "gives": [
+          {
+            "item": "Bloodstone"
+          }
+        ],
         "id": "3a6c3b62",
         "kind": "give",
         "npc": "Tarn Visilin",
+        "optional": true,
         "order": 2,
         "text": "Give Bloodstone to Tarn Visilin"
       }
@@ -41,46 +53,62 @@
   "pageid": 15459,
   "reading": {
     "factionGates": [],
-    "handIns": [],
+    "handIns": [
+      {
+        "item": "Bloodstone"
+      }
+    ],
     "page": "Beta Neutral",
     "pageRev": 155520,
     "prereqQuests": [],
     "problems": [
-      "Item name missing: 'Simply purchase the  from Mizr N`Mar for 50 gp' (blank between 'the' and 'from')",
-      "Item name missing: 'give Tarn Visilin a , which can be purchased' (blank between 'a' and ',')",
-      "Page is marked {{delete|not present in game}} and {{expand}}; the walkthrough is a stub",
-      "'A few steps away' from Merchant Edina does not say where Merchant Edina is"
+      "The page is tagged {{delete|not present in game}}; the walkthrough is read as written.",
+      "Two ways to raise the faction are given (the Rune of Fortune for 50 gold, or a Bloodstone to Tarn Visilin for 5-7 gold); both are read as optional.",
+      "What to do with the Rune of Fortune after purchase is not stated; the faction boost has no amount or standing.",
+      "The Bloodstone's seller is not named; the page says only 'a few steps away from Merchant Edina', so no npc is read for the buy.",
+      "'This is a step of the Incandescent Mask quest' is not read as a prerequisite."
     ],
     "steps": [
       {
         "coin": "50 gold",
         "kind": "buy",
+        "note": "and you will get a faction boost",
         "npc": "Mizr N`Mar",
+        "optional": true,
         "part": "Walkthrough",
-        "text": "Purchase the item (name missing on the page) from Mizr N`Mar for 50 gp for a Beta Neutral faction boost"
-      },
-      {
-        "kind": "give",
-        "npc": "Tarn Visilin",
-        "part": "Walkthrough",
-        "text": "Give the item (name missing on the page) to Tarn Visilin for a cheaper Beta Neutral faction boost"
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Buy a Rune of Fortune from Mizr N`Mar",
+        "zone": "Neriak"
       },
       {
         "coin": "5-7 gold",
         "kind": "buy",
-        "npc": "Merchant Edina",
+        "optional": true,
         "part": "Walkthrough",
-        "text": "Buy the item (name missing on the page) a few steps away from Merchant Edina"
+        "receives": [
+          "Bloodstone"
+        ],
+        "text": "Buy a Bloodstone a few steps away from Merchant Edina"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bloodstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tarn Visilin",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Give a Bloodstone to Tarn Visilin"
       }
     ],
-    "wikiFix": "Name the item in both sentences (purchase from Mizr N`Mar, give to Tarn Visilin), or delete the page if the quest is not in game"
+    "wikiFix": "Name who sells the Bloodstone, say what the Rune of Fortune does after purchase, and remove the 'not present in game' tag if the quest is in the game."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-05",
-  "ruled": [
-    "handIns: hand-in drops Bloodstone",
-    "steps: step \"Give Bloodstone to Tarn Visilin\": gives drops Bloodstone"
-  ],
+  "reviewedAt": "2026-12-25",
   "rulesHash": "4a72be454b40",
   "signals": [
     "unaccountedItems"
@@ -91,5 +119,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the item in both sentences (purchase from [[Mizr N`Mar]] for 50 gp; give [[Tarn Visilin]] a ___ bought near [[Merchant Edina]] for 5-7 gold), or delete the page if the quest is not in game."
+  "wikiFix": "Name who sells the Bloodstone, say what the Rune of Fortune does after purchase, and remove the 'not present in game' tag if the quest is in the game."
 }

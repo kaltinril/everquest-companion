@@ -3,18 +3,56 @@
   "models": [
     "haiku"
   ],
-  "note": "The page says the quest can start with Guard Elron, Zamel or Endric but does not say which turn-in ends it. Endric's reward line reads 'Hematite or rarely .', so the rare reward is not named. The page does not say where the Small Tattered Dress is found.",
+  "note": "Page does not say where the Small Tattered Dress is found; the aqueducts are where Cuburt lives, not where the dress lies. Page says the quest can start with, and be turned in to, any of Guard Elron, Zamel or Endric; the three hand-ins are alternatives and any one completes it. Page does not say whether the Golden Locket reward is the Locket of Courage; the step writes 'Golden Locket' as the page does.",
   "override": {
+    "handIns": [
+      {
+        "count": 1,
+        "item": "Small Tattered Dress"
+      }
+    ],
     "steps": [
+      {
+        "id": "a42222b6",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Small Tattered Dress"
+          }
+        ],
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Find the Small Tattered Dress"
+      },
       {
         "id": "d773ff25",
         "kind": "talk",
         "npc": "Guard Elron",
-        "order": 0,
+        "order": 1,
         "part": "Guard Elron (Qeynos North)",
         "say": "Who is Lucie?",
         "text": "Ask Guard Elron who Lucie is",
         "zone": "Qeynos North"
+      },
+      {
+        "id": "c88c9efe",
+        "kind": "talk",
+        "npc": "Zamel",
+        "order": 2,
+        "part": "Zamel (Qeynos South)",
+        "say": "What aqueducts?",
+        "text": "Ask Zamel about the aqueducts",
+        "zone": "Qeynos South"
+      },
+      {
+        "id": "9689deee",
+        "kind": "talk",
+        "npc": "Endric",
+        "order": 3,
+        "part": "Endric  (Qeynos South)",
+        "say": "What aqueducts?",
+        "text": "Ask Endric about the aqueducts",
+        "zone": "Qeynos South"
       },
       {
         "factions": [
@@ -47,7 +85,7 @@
         "id": "d84557f0",
         "kind": "give",
         "npc": "Guard Elron",
-        "order": 1,
+        "order": 4,
         "part": "Guard Elron (Qeynos North)",
         "receives": [
           "Golden Locket"
@@ -56,16 +94,6 @@
         "zone": "Qeynos North"
       },
       {
-        "id": "c88c9efe",
-        "kind": "talk",
-        "npc": "Zamel",
-        "order": 2,
-        "part": "Zamel (Qeynos South)",
-        "say": "What aqueducts?",
-        "text": "Ask Zamel about the aqueducts",
-        "zone": "Qeynos South"
-      },
-      {
         "factions": [
           {
             "faction": "Guards of Qeynos",
@@ -93,64 +121,56 @@
             "item": "Small Tattered Dress"
           }
         ],
-        "id": "4342cb9b",
+        "id": "7fffab05",
         "kind": "give",
+        "note": "Hematite or rarely Golden Ear Stud",
         "npc": "Zamel",
-        "order": 3,
-        "part": "Zamel (Qeynos South)",
-        "receives": [
-          "Hematite"
-        ],
-        "text": "Hand the Small Tattered Dress to Zamel (reward usually Hematite, rarely Golden Ear Stud)",
-        "zone": "Qeynos South"
-      },
-      {
-        "id": "9689deee",
-        "kind": "talk",
-        "npc": "Endric",
-        "order": 4,
-        "part": "Endric (Qeynos South)",
-        "say": "What aqueducts?",
-        "text": "Ask Endric about the aqueducts",
-        "zone": "Qeynos South"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Antonius Bayle",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": false
-          },
-          {
-            "faction": "Circle Of Unseen Hands",
-            "up": false
-          },
-          {
-            "faction": "Merchants of Qeynos",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Small Tattered Dress"
-          }
-        ],
-        "id": "3028712b",
-        "kind": "give",
-        "npc": "Endric",
         "order": 5,
-        "part": "Endric (Qeynos South)",
+        "part": "Zamel (Qeynos South)",
         "receives": [
           "Hematite"
         ],
-        "text": "Hand the Small Tattered Dress to Endric (reward Hematite, rare item name missing)",
+        "text": "Hand the Small Tattered Dress to Zamel",
+        "zone": "Qeynos South"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Small Tattered Dress"
+          }
+        ],
+        "id": "43fc1baf",
+        "kind": "give",
+        "note": "Hematite or rarely Golden Ear Stud",
+        "npc": "Endric",
+        "order": 6,
+        "part": "Endric  (Qeynos South)",
+        "receives": [
+          "Hematite"
+        ],
+        "text": "Hand the Small Tattered Dress to Endric",
         "zone": "Qeynos South"
       }
     ]
@@ -162,6 +182,7 @@
     "factionGates": [],
     "handIns": [
       {
+        "count": 1,
         "item": "Small Tattered Dress"
       }
     ],
@@ -169,11 +190,21 @@
     "pageRev": 30775,
     "prereqQuests": [],
     "problems": [
-      "The page says the quest can start with Guard Elron, Zamel or Endric but does not say which turn-in ends it.",
-      "Endric's reward line reads 'Hematite or rarely .', so the rare reward is not named.",
-      "The page does not say where the Small Tattered Dress is found."
+      "Page does not say where the Small Tattered Dress is found; the aqueducts are where Cuburt lives, not where the dress lies.",
+      "Page says the quest can start with, and be turned in to, any of Guard Elron, Zamel or Endric; the three hand-ins are alternatives and any one completes it.",
+      "Page does not say whether the Golden Locket reward is the Locket of Courage; the step writes 'Golden Locket' as the page does."
     ],
     "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Small Tattered Dress"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Find the Small Tattered Dress"
+      },
       {
         "kind": "talk",
         "npc": "Guard Elron",
@@ -181,6 +212,22 @@
         "say": "Who is Lucie?",
         "text": "Ask Guard Elron who Lucie is",
         "zone": "Qeynos North"
+      },
+      {
+        "kind": "talk",
+        "npc": "Zamel",
+        "part": "Zamel (Qeynos South)",
+        "say": "What aqueducts?",
+        "text": "Ask Zamel about the aqueducts",
+        "zone": "Qeynos South"
+      },
+      {
+        "kind": "talk",
+        "npc": "Endric",
+        "part": "Endric  (Qeynos South)",
+        "say": "What aqueducts?",
+        "text": "Ask Endric about the aqueducts",
+        "zone": "Qeynos South"
       },
       {
         "factions": [
@@ -220,11 +267,41 @@
         "zone": "Qeynos North"
       },
       {
-        "kind": "talk",
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Small Tattered Dress"
+          }
+        ],
+        "kind": "give",
+        "note": "Hematite or rarely Golden Ear Stud",
         "npc": "Zamel",
         "part": "Zamel (Qeynos South)",
-        "say": "What aqueducts?",
-        "text": "Ask Zamel about the aqueducts",
+        "receives": [
+          "Hematite"
+        ],
+        "text": "Hand the Small Tattered Dress to Zamel",
         "zone": "Qeynos South"
       },
       {
@@ -256,64 +333,20 @@
           }
         ],
         "kind": "give",
-        "npc": "Zamel",
-        "part": "Zamel (Qeynos South)",
+        "note": "Hematite or rarely Golden Ear Stud",
+        "npc": "Endric",
+        "part": "Endric  (Qeynos South)",
         "receives": [
           "Hematite"
         ],
-        "text": "Hand the Small Tattered Dress to Zamel (reward usually Hematite, rarely Golden Ear Stud)",
-        "zone": "Qeynos South"
-      },
-      {
-        "kind": "talk",
-        "npc": "Endric",
-        "part": "Endric (Qeynos South)",
-        "say": "What aqueducts?",
-        "text": "Ask Endric about the aqueducts",
-        "zone": "Qeynos South"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Antonius Bayle",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": false
-          },
-          {
-            "faction": "Circle Of Unseen Hands",
-            "up": false
-          },
-          {
-            "faction": "Merchants of Qeynos",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Small Tattered Dress"
-          }
-        ],
-        "kind": "give",
-        "npc": "Endric",
-        "part": "Endric (Qeynos South)",
-        "receives": [
-          "Hematite"
-        ],
-        "text": "Hand the Small Tattered Dress to Endric (reward Hematite, rare item name missing)",
+        "text": "Hand the Small Tattered Dress to Endric",
         "zone": "Qeynos South"
       }
     ],
-    "wikiFix": "Fill the blank in Endric's reward line with the rare item name, and say where the Small Tattered Dress is found."
+    "wikiFix": "Add a Checklist section: Get the Small Tattered Dress; hand it to Guard Elron (Qeynos North), Zamel or Endric (Qeynos South), whichever you choose."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-05",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "3e634b4b9b4f",
   "validation": {
     "ok": true,
@@ -321,5 +354,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Fill the blank in Endric's reward line with the rare item name, and say where the Small Tattered Dress is found."
+  "wikiFix": "Add a Checklist section: Get the Small Tattered Dress; hand it to Guard Elron (Qeynos North), Zamel or Endric (Qeynos South), whichever you choose."
 }

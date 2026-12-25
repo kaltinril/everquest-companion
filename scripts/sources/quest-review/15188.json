@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page is prose with no Checklist; the parser attached the 2nd-rank say line to the 1st-rank step, read the Forge Hammer and the child of Charasis as get/loot, dropped most steps, and kept only the Kindly gate. The reader's reading matches the page.",
+  "note": "Nine ranks told mostly in prose; the parser kept a fraction. Amiable (6th) and Kindly (7th) are separate step gates, not a contradiction. The 4th rank's combined result has no item name, so it is not listed as an item.",
   "override": {
     "handIns": [
       {
@@ -15,16 +15,16 @@
         "item": "Mended Tapestry"
       },
       {
+        "item": "Apprentice Skullcap - 1st Rank"
+      },
+      {
+        "item": "combined canopic"
+      },
+      {
         "item": "Apprentice Skullcap - 2nd Rank"
       },
       {
         "item": "Apprentice Skullcap - 3rd Rank"
-      },
-      {
-        "item": "Dark Binder Skullcap"
-      },
-      {
-        "item": "Journal"
       },
       {
         "item": "Spectacle"
@@ -39,22 +39,31 @@
         "item": "Evergreen Ivy Ringband"
       },
       {
+        "item": "Journal"
+      },
+      {
+        "item": "Dark Binder Skullcap"
+      },
+      {
         "item": "Stem of Candlestick"
       },
       {
         "item": "Foot of Candlestick"
       },
       {
-        "item": "Revenant Skullcap"
+        "item": "Occultist Skullcap"
       },
       {
         "item": "Sceptre of Emperor Vekin"
       },
       {
-        "item": "Sorcerer Skullcap"
+        "item": "Revenant Skullcap"
       },
       {
         "item": "Barbed Scale Whip"
+      },
+      {
+        "item": "Sorcerer Skullcap"
       },
       {
         "item": "Necromancer Skullcap"
@@ -76,10 +85,10 @@
       {
         "id": "350cf767",
         "kind": "talk",
+        "note": "in the Tower of Death",
         "npc": "Master Xydoz",
         "order": 0,
-        "text": "Say \"What second rank skullcap\" to Master Xydoz",
-        "zone": "Tower of Death"
+        "text": "Say \"What second rank skullcap\" to Master Xydoz"
       },
       {
         "id": "6061cc4a",
@@ -102,7 +111,7 @@
             "item": "Sarnak Hatchling Brain"
           }
         ],
-        "id": "6bb58165",
+        "id": "829a187d",
         "kind": "give",
         "npc": "Master Xydoz",
         "order": 2,
@@ -110,7 +119,7 @@
         "receives": [
           "Apprentice Skullcap - 1st Rank"
         ],
-        "text": "Hand 4 Sarnak Hatchling Brain to Master Xydoz"
+        "text": "Hand four Sarnak Hatchling Brain to Master Xydoz"
       },
       {
         "id": "50e63ce6",
@@ -141,7 +150,26 @@
         "text": "Tailor Torn Tapestry and Ripped Tapestry into a Mended Tapestry"
       },
       {
-        "id": "0f0e1816",
+        "gives": [
+          {
+            "item": "Mended Tapestry"
+          },
+          {
+            "item": "Apprentice Skullcap - 1st Rank"
+          }
+        ],
+        "id": "18f2a690",
+        "kind": "give",
+        "npc": "Master Xydoz",
+        "order": 5,
+        "part": "Necromancer 2nd Rank",
+        "receives": [
+          "Apprentice Skullcap - 2nd Rank"
+        ],
+        "text": "Hand Mended Tapestry and Apprentice Skullcap - 1st Rank to Master Xydoz"
+      },
+      {
+        "id": "66e1c651",
         "kind": "buy",
         "needs": [
           {
@@ -151,26 +179,13 @@
             "item": "Ripped Tapestry"
           }
         ],
-        "note": "Hint: usually has both components for sale",
+        "note": "usually has both components for sale",
         "npc": "Klok Sargin",
         "optional": true,
-        "order": 5,
-        "part": "Necromancer 2nd Rank",
-        "text": "Buy Torn Tapestry and Ripped Tapestry from Klok Sargin",
-        "zone": "Lake of Ill Omen"
-      },
-      {
-        "gives": [
-          {
-            "item": "Mended Tapestry"
-          }
-        ],
-        "id": "653bbf46",
-        "kind": "give",
-        "npc": "Master Xydoz",
         "order": 6,
         "part": "Necromancer 2nd Rank",
-        "text": "Hand Mended Tapestry to Master Xydoz"
+        "text": "Buy the two tapestry pieces from Klok Sargin",
+        "zone": "Lake of Ill Omen"
       },
       {
         "id": "4e244eae",
@@ -178,26 +193,13 @@
         "npc": "Master Rixiz",
         "order": 7,
         "receives": [
-          "a glass canopic"
+          "glass canopic"
         ],
         "say": "I will do the bidding of the tower",
         "text": "Say \"I will do the bidding of the tower\" to Master Rixiz"
       },
       {
-        "id": "41200931",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Embalming Fluid (Item)"
-          }
-        ],
-        "optional": true,
-        "order": 8,
-        "part": "Necromancer 3rd Rank",
-        "text": "Search for Embalming Fluid in a Brew Barrel"
-      },
-      {
-        "id": "e6f6b109",
+        "id": "8a859760",
         "kind": "craft",
         "needs": [
           {
@@ -211,15 +213,16 @@
             "item": "Pile of Granite Pebbles"
           }
         ],
-        "order": 9,
+        "note": "Blacksmithing (Trivial: 21) in Forge",
+        "order": 8,
         "part": "Necromancer 3rd Rank",
         "receives": [
           "Bone Granite Powder"
         ],
-        "text": "Combine Bone Chips, Forging Hammer and Pile of Granite Pebbles into Bone Granite Powder at a Forge"
+        "text": "Make Bone Granite Powder with Blacksmithing in a Forge"
       },
       {
-        "id": "433a2542",
+        "id": "152d4d0d",
         "kind": "craft",
         "needs": [
           {
@@ -233,64 +236,71 @@
             "item": "Rubbing Alcohol"
           }
         ],
-        "order": 10,
+        "note": "Brewing (Trivial: <=21)",
+        "order": 9,
         "part": "Necromancer 3rd Rank",
         "receives": [
           "Embalming Fluid (Item)"
         ],
-        "text": "Combine Bog Juice, Bone Granite Powder and Rubbing Alcohol into Embalming Fluid (Item) in a Brewing Barrel"
+        "text": "Brew Embalming Fluid in a Brewing Barrel"
       },
       {
         "id": "3f16aaf1",
         "kind": "kill",
+        "note": "Near \"Explorer Tower\" (#7 on the map). Kill everything around the tower and it will eventually spawn.",
         "npc": "Sarnak Crypt Raider",
-        "order": 11,
+        "order": 10,
         "receives": [
           "Sarnak Raider Brain"
         ],
         "text": "Kill Sarnak Crypt Raider",
-        "warn": "you will likely get lots of wandering enemies as you fight things here",
         "zone": "Lake of Ill Omen"
       },
       {
-        "id": "f58e0762",
+        "id": "1ee9b208",
         "kind": "craft",
         "needs": [
+          {
+            "item": "glass canopic"
+          },
           {
             "item": "Sarnak Raider Brain"
           },
           {
             "item": "Embalming Fluid (Item)"
-          },
-          {
-            "item": "a glass canopic"
           }
         ],
-        "order": 12,
+        "order": 11,
         "part": "Necromancer 3rd Rank",
-        "text": "Combine Sarnak Raider Brain and Embalming Fluid (Item) in the glass canopic"
+        "receives": [
+          "combined canopic"
+        ],
+        "text": "Combine Sarnak Raider Brain and Embalming Fluid in the glass canopic"
       },
       {
         "gives": [
           {
+            "item": "combined canopic"
+          },
+          {
             "item": "Apprentice Skullcap - 2nd Rank"
           }
         ],
-        "id": "ee4c6ec9",
+        "id": "0cef4c97",
         "kind": "give",
         "npc": "Master Rixiz",
-        "order": 13,
+        "order": 12,
         "part": "Necromancer 3rd Rank",
         "receives": [
           "Apprentice Skullcap - 3rd Rank"
         ],
-        "text": "Turn in the combined canopic and Apprentice Skullcap - 2nd Rank to Master Rixiz"
+        "text": "Hand the combined canopic and Apprentice Skullcap - 2nd Rank to Master Rixiz"
       },
       {
         "id": "ae41c19f",
         "kind": "talk",
         "npc": "Master Kyvix",
-        "order": 14,
+        "order": 13,
         "part": "Necromancer 4th Rank",
         "receives": [
           "Brood Sack"
@@ -300,15 +310,15 @@
       {
         "id": "c23ff103",
         "kind": "kill",
-        "note": "best near the \"Outcast Iksar Camp\" (#3 on the map)",
+        "note": "near the \"Outcast Iksar Camp\" (#3 on the map)",
         "npc": "Man eating creeper",
-        "order": 15,
+        "order": 14,
         "part": "Necromancer 4th Rank",
         "receives": [
           "Creeper Cabbage"
         ],
         "text": "Kill Man eating creeper",
-        "warn": "This is a food item so make sure you have plenty of food so you don't accidentally eat it.",
+        "warn": "make sure you have plenty of food so you don't accidentally eat it",
         "zone": "Swamp of No Hope"
       },
       {
@@ -316,7 +326,7 @@
         "kind": "kill",
         "note": "The one you want has the charge of Poison Bolt.",
         "npc": "A Heartsting Scorpion",
-        "order": 16,
+        "order": 15,
         "part": "Necromancer 4th Rank",
         "receives": [
           "Scorpion Telson"
@@ -328,7 +338,7 @@
         "id": "19c7c35d",
         "kind": "kill",
         "npc": "A Skulking Brutling",
-        "order": 17,
+        "order": 16,
         "part": "Necromancer 4th Rank",
         "receives": [
           "Intact Brutling Choppers"
@@ -339,9 +349,9 @@
       {
         "id": "41c8c0d8",
         "kind": "kill",
-        "note": "also dropped in Lake of Ill Omen and Field of Bone; Kurn's is best bet",
+        "note": "Also in Lake of Ill Omen and Field of Bone. Kurn's is best bet",
         "npc": "Greater Scalebone",
-        "order": 18,
+        "order": 17,
         "part": "Necromancer 4th Rank",
         "receives": [
           "A Cracked Femur"
@@ -350,9 +360,12 @@
         "zone": "Kurn's Tower"
       },
       {
-        "id": "79503551",
+        "id": "318b1e90",
         "kind": "craft",
         "needs": [
+          {
+            "item": "Brood Sack"
+          },
           {
             "item": "Creeper Cabbage"
           },
@@ -364,14 +377,11 @@
           },
           {
             "item": "A Cracked Femur"
-          },
-          {
-            "item": "Brood Sack"
           }
         ],
-        "order": 19,
+        "order": 18,
         "part": "Necromancer 4th Rank",
-        "text": "Combine Creeper Cabbage, Scorpion Telson, Intact Brutling Choppers and A Cracked Femur in Brood Sack"
+        "text": "Combine all four components in the Brood Sack"
       },
       {
         "gives": [
@@ -379,22 +389,21 @@
             "item": "Apprentice Skullcap - 3rd Rank"
           }
         ],
-        "id": "964dc54e",
+        "id": "c962ca32",
         "kind": "give",
-        "note": "the xp reward was about 2 blues at level 20",
         "npc": "Master Kyvix",
-        "order": 20,
+        "order": 19,
         "part": "Necromancer 4th Rank",
         "receives": [
           "Dark Binder Skullcap"
         ],
-        "text": "Hand combined result and Apprentice Skullcap - 3rd Rank to Master Kyvix"
+        "text": "Hand the combined result and Apprentice Skullcap - 3rd Rank to Master Kyvix"
       },
       {
         "id": "c26e12ff",
         "kind": "talk",
         "npc": "Master Kyvix",
-        "order": 21,
+        "order": 20,
         "part": "Necromancer 5th Rank",
         "receives": [
           "Spectacle"
@@ -403,13 +412,13 @@
         "text": "Ask Master Kyvix about the true mission"
       },
       {
-        "id": "691ec2ee",
-        "kind": "talk",
-        "note": "Ryx, disguised as a skeleton worker, on the eastern island at the north end of the zone",
-        "npc": "a skeleton worker",
-        "order": 22,
+        "id": "0702cb44",
+        "kind": "travel",
+        "note": "on the eastern island at the north end of the zone",
+        "npc": "Ryx",
+        "order": 21,
         "part": "Necromancer 5th Rank",
-        "text": "Find Ryx",
+        "text": "Find Ryx, disguised as a skeleton worker",
         "zone": "Field of Bone"
       },
       {
@@ -420,7 +429,7 @@
             "item": "Green Death Rum"
           }
         ],
-        "order": 23,
+        "order": 22,
         "part": "Necromancer 5th Rank",
         "text": "Buy Green Death Rum in East Cabilis",
         "zone": "Cabilis"
@@ -428,21 +437,20 @@
       {
         "id": "5ed59c85",
         "kind": "kill",
-        "note": "also in Warsliks Woods and Swamp of No Hope",
+        "note": "Lake of Ill Omen, Warsliks Woods, Swamp of No Hope",
         "npc": "an Iksar Pariah",
-        "order": 24,
+        "order": 23,
         "part": "Necromancer 5th Rank",
         "receives": [
           "Forsaken Pariah Mask"
         ],
-        "text": "Kill an Iksar Pariah",
-        "zone": "Lake of Ill Omen"
+        "text": "Kill an Iksar Pariah"
       },
       {
         "id": "af9e7b09",
         "kind": "kill",
-        "npc": "the Forest Giant Evergreens",
-        "order": 25,
+        "npc": "Forest Giant Evergreens",
+        "order": 24,
         "part": "Necromancer 5th Rank",
         "receives": [
           "Evergreen Ivy Ringband"
@@ -465,15 +473,16 @@
             "item": "Evergreen Ivy Ringband"
           }
         ],
-        "id": "bec76d89",
+        "id": "c35783df",
         "kind": "give",
+        "note": "there is currently no indication of which items to give him, but this worked in pre-EQL versions of EQ",
         "npc": "a skeleton worker",
-        "order": 26,
+        "order": 25,
         "part": "Necromancer 5th Rank",
         "receives": [
           "Journal"
         ],
-        "text": "Give Spectacle, Green Death Rum, Forsaken Pariah Mask and Evergreen Ivy Ringband to Ryx",
+        "text": "Give the four items to a skeleton worker",
         "zone": "Field of Bone"
       },
       {
@@ -487,9 +496,8 @@
         ],
         "id": "d157e80d",
         "kind": "give",
-        "note": "The Journal identifies as Tagrazz's Journal; reward 5 gold pieces and 3 blues of experience @ level 20",
         "npc": "Master Kyvix",
-        "order": 27,
+        "order": 26,
         "part": "Necromancer 5th Rank",
         "receives": [
           "Occultist Skullcap"
@@ -497,25 +505,19 @@
         "text": "Give Journal and Dark Binder Skullcap to Master Kyvix"
       },
       {
-        "gate": {
-          "faction": "Brood of Kotiz",
-          "standing": "Amiable",
-          "text": "High amiable faction with Brood of Kotiz is required to complete this portion of the quest."
-        },
-        "id": "721edbe3",
+        "id": "0ba3cf40",
         "kind": "talk",
         "npc": "Keeper Rott",
-        "order": 28,
+        "order": 27,
         "part": "Necromancer 6th Rank",
         "say": "I am the chosen occultist",
-        "text": "Tell Keeper Rott the magic words"
+        "text": "Tell Keeper Rott you are the chosen occultist"
       },
       {
         "id": "2bf7a177",
         "kind": "kill",
-        "note": "Stem identifies as Stem of a Kor Sha Candlestick; Foot identifies as Foot of a Kor Sha Candlestick",
         "npc": "A sarnak revenant",
-        "order": 29,
+        "order": 28,
         "part": "Necromancer 6th Rank",
         "receives": [
           "Stem of Candlestick",
@@ -536,26 +538,29 @@
           },
           {
             "item": "Foot of Candlestick"
+          },
+          {
+            "item": "Occultist Skullcap"
           }
         ],
-        "id": "313f57f9",
+        "id": "b579e78c",
         "kind": "give",
         "npc": "Master Kyvix",
-        "order": 30,
+        "order": 29,
         "part": "Necromancer 6th Rank",
         "receives": [
           "Revenant Skullcap"
         ],
-        "text": "Hand Stem of Candlestick and Foot of Candlestick to Master Kyvix"
+        "text": "Hand both candlestick pieces and Occultist Skullcap to Master Kyvix"
       },
       {
-        "id": "4cb08320",
+        "id": "5ab029f1",
         "kind": "talk",
         "npc": "Harbinger Glosk",
-        "order": 31,
+        "order": 30,
         "part": "Necromancer 6th Rank",
         "say": "new revenant",
-        "text": "Tell Harbinger Glosk \"new revenant\""
+        "text": "Seek out Harbinger Glosk"
       },
       {
         "gate": {
@@ -563,24 +568,24 @@
           "standing": "Kindly",
           "text": "Kindly faction with Brood of Kotiz is required to be able to receive the Unfinished Scepter from Harbringer Glosk."
         },
-        "id": "55502db6",
+        "id": "0c89d10c",
         "kind": "talk",
-        "note": "Being in Skeletal form boosts this faction",
+        "note": "Being in Skeletal form boosts this faction.",
         "npc": "Harbinger Glosk",
-        "order": 32,
+        "order": 31,
         "part": "Necromancer 7th Rank",
         "receives": [
           "Unfinished Sceptre"
         ],
         "say": "I am the new revenant",
-        "text": "Say I am the new revenant to Harbinger Glosk"
+        "text": "Tell Harbinger Glosk you are the new revenant"
       },
       {
         "id": "6624dad2",
         "kind": "kill",
         "note": "southwest corner",
         "npc": "Chief RokGus",
-        "order": 33,
+        "order": 32,
         "part": "Necromancer 7th Rank",
         "receives": [
           "Eye of RokGus"
@@ -592,13 +597,13 @@
         "id": "0361e9ab",
         "kind": "kill",
         "note": "southwest fort, or The Overthere (south ruins)",
-        "npc": "A sarnak gem oracle",
-        "order": 34,
+        "npc": "A Sarnak gem oracle",
+        "order": 33,
         "part": "Necromancer 7th Rank",
         "receives": [
           "Gem of Yet to Come"
         ],
-        "text": "Kill A sarnak gem oracle",
+        "text": "Kill A Sarnak gem oracle",
         "zone": "Lake of Ill Omen"
       },
       {
@@ -606,7 +611,7 @@
         "kind": "kill",
         "note": "roams the middle of the zone",
         "npc": "Red Eye Jack",
-        "order": 35,
+        "order": 34,
         "part": "Necromancer 7th Rank",
         "receives": [
           "Jewel of Ganak"
@@ -619,7 +624,7 @@
         "kind": "kill",
         "note": "northwest corner",
         "npc": "greater charbone",
-        "order": 36,
+        "order": 35,
         "part": "Necromancer 7th Rank",
         "receives": [
           "Shiny Emerald"
@@ -630,9 +635,9 @@
       {
         "id": "35e931f5",
         "kind": "kill",
-        "note": "third level of Dalnir (#9 on the map)",
+        "note": "on the third level of Dalnir (#9 on the map)",
         "npc": "An Undead Blacksmith",
-        "order": 37,
+        "order": 36,
         "receives": [
           "Forge Hammer of Dalnir"
         ],
@@ -640,17 +645,7 @@
         "zone": "Dalnir"
       },
       {
-        "id": "462d143b",
-        "kind": "travel",
-        "note": "aka the \"Always Works\" forge; third level of Dalnir (#10 on the map)",
-        "order": 38,
-        "part": "Necromancer 7th Rank",
-        "role": "action",
-        "text": "Find the Forge of Dalnir",
-        "zone": "Dalnir"
-      },
-      {
-        "id": "1e81cc5b",
+        "id": "1910f947",
         "kind": "craft",
         "needs": [
           {
@@ -672,12 +667,14 @@
             "item": "Forge Hammer of Dalnir"
           }
         ],
-        "order": 39,
+        "note": "aka the \"Always Works\" forge, third level of Dalnir (#10 on the map)",
+        "order": 37,
         "part": "Necromancer 7th Rank",
         "receives": [
           "Sceptre of Emperor Vekin"
         ],
-        "text": "Combine the scepter, gems and hammer in the forge"
+        "text": "Combine the sceptre, gems and hammer in the Forge of Dalnir",
+        "zone": "Dalnir"
       },
       {
         "gives": [
@@ -691,20 +688,19 @@
         "id": "f55a5648",
         "kind": "give",
         "npc": "Harbinger Glosk",
-        "order": 40,
+        "order": 38,
         "receives": [
           "Sorcerer Skullcap"
         ],
         "text": "Give Revenant Skullcap to Harbinger Glosk"
       },
       {
-        "id": "a67a9959",
+        "id": "2f81f7ab",
         "kind": "talk",
         "npc": "An Iksar hermit",
-        "order": 41,
+        "order": 39,
         "part": "Necromancer 8th Rank",
-        "say": "Hail, an Iksar hermit",
-        "text": "Hail An Iksar hermit in Cabilis",
+        "text": "Hail An Iksar hermit",
         "zone": "Cabilis"
       },
       {
@@ -718,20 +714,21 @@
         "id": "652cd8e1",
         "kind": "talk",
         "npc": "An Iksar hermit",
-        "order": 42,
+        "order": 40,
         "part": "Necromancer 8th Rank",
         "receives": [
           "Flaxen Hilt"
         ],
         "say": "great sorcerer",
-        "text": "Say great sorcerer to An Iksar hermit"
+        "text": "Say great sorcerer to An Iksar hermit",
+        "zone": "Cabilis"
       },
       {
         "id": "f65bad2f",
         "kind": "kill",
         "note": "rare drop",
         "npc": "Chief RokGus",
-        "order": 43,
+        "order": 41,
         "part": "Necromancer 8th Rank",
         "receives": [
           "Flaxen Lock of Hair"
@@ -744,7 +741,7 @@
         "kind": "kill",
         "note": "wanders the east end",
         "npc": "A wulfware lonewolf",
-        "order": 44,
+        "order": 42,
         "part": "Necromancer 8th Rank",
         "receives": [
           "Yellow Whip"
@@ -753,21 +750,18 @@
         "zone": "Dreadlands"
       },
       {
-        "id": "09d7cc6c",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Large Tassel Bookmark"
-          }
-        ],
-        "note": "from The Tome Raider quest, which starts in Kaesora",
-        "order": 45,
+        "id": "1838dd71",
+        "kind": "other",
+        "order": 43,
         "part": "Necromancer 8th Rank",
-        "text": "Obtain Large Tassel Bookmark from The Tome Raider quest",
+        "receives": [
+          "Large Tassel Bookmark"
+        ],
+        "text": "Get Large Tassel Bookmark from The Tome Raider quest",
         "zone": "Kaesora"
       },
       {
-        "id": "21e0fdb2",
+        "id": "15f48f7d",
         "kind": "craft",
         "needs": [
           {
@@ -783,13 +777,12 @@
             "item": "Large Tassel Bookmark"
           }
         ],
-        "note": "lore of \"The Lash of Kozzdavada\"",
-        "order": 46,
+        "order": 44,
         "part": "Necromancer 8th Rank",
         "receives": [
           "Barbed Scale Whip"
         ],
-        "text": "Combine Flaxen Lock of Hair, Yellow Whip and Large Tassel Bookmark in the Flaxen Hilt"
+        "text": "Combine the three items in the Flaxen Hilt"
       },
       {
         "gives": [
@@ -802,8 +795,8 @@
         ],
         "id": "06ae6b36",
         "kind": "give",
-        "npc": "An Iksar hermit",
-        "order": 47,
+        "npc": "an Iksar hermit",
+        "order": 45,
         "receives": [
           "Necromancer Skullcap"
         ],
@@ -811,33 +804,24 @@
         "zone": "Cabilis"
       },
       {
-        "id": "1928eed8",
-        "kind": "travel",
-        "order": 48,
-        "part": "Necromancer 8th Rank",
-        "role": "action",
-        "text": "Head to The Overthere",
-        "zone": "The Overthere"
-      },
-      {
-        "id": "9910561e",
+        "id": "ac19e6cc",
         "kind": "talk",
         "note": "at (51, -1066, -564), deep in the southeastern crevasse",
         "npc": "Ixpacan",
-        "order": 49,
+        "order": 46,
         "part": "Necromancer 9th rank",
-        "say": "Hail, Ixpacan",
-        "text": "Find Ixpacan and say Hail, Ixpacan",
+        "text": "Find and hail Ixpacan",
         "zone": "The Overthere"
       },
       {
         "id": "8b4d4607",
         "kind": "talk",
         "npc": "Ixpacan",
-        "order": 50,
+        "order": 47,
         "part": "Necromancer 9th rank",
         "say": "busy",
-        "text": "Say busy to Ixpacan"
+        "text": "Say busy to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "gives": [
@@ -849,50 +833,56 @@
         "kind": "give",
         "note": "he gives it back",
         "npc": "Ixpacan",
-        "order": 51,
+        "order": 48,
         "part": "Necromancer 9th rank",
-        "text": "Give Necromancer Skullcap to Ixpacan"
+        "receives": [
+          "Necromancer Skullcap"
+        ],
+        "text": "Give Necromancer Skullcap to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "id": "6e9a6109",
         "kind": "talk",
         "npc": "Ixpacan",
-        "order": 52,
+        "order": 49,
         "part": "Necromancer 9th rank",
         "say": "wish to hear",
-        "text": "Say wish to hear to Ixpacan"
+        "text": "Say wish to hear to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "id": "2674bb2d",
         "kind": "talk",
         "npc": "Ixpacan",
-        "order": 53,
+        "order": 50,
         "part": "Necromancer 9th rank",
         "say": "sages of Cabilis",
-        "text": "Say sages of Cabilis to Ixpacan"
+        "text": "Say sages of Cabilis to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "id": "505eef93",
         "kind": "talk",
         "npc": "Ixpacan",
-        "order": 54,
+        "order": 51,
         "receives": [
           "Ixpacan's Tome"
         ],
         "say": "collect these items",
-        "text": "Say \"collect these items\" to Ixpacan"
+        "text": "Say \"collect these items\" to Ixpacan",
+        "zone": "The Overthere"
       },
       {
-        "id": "fe723cb9",
+        "id": "c63ddfaa",
         "kind": "kill",
-        "note": "also dropped by a sepulcher skeleton",
         "npc": "a helot skeleton",
-        "order": 55,
+        "order": 52,
         "part": "Necromancer 9th rank",
         "receives": [
           "Brittle Bone"
         ],
-        "text": "Kill a helot skeleton",
+        "text": "Kill a helot skeleton or a sepulcher skeleton",
         "zone": "Howling Stones"
       },
       {
@@ -900,7 +890,7 @@
         "kind": "kill",
         "note": "in northern Emerald Jungle",
         "npc": "an angered spirit",
-        "order": 56,
+        "order": 53,
         "part": "Necromancer 9th rank",
         "receives": [
           "Poisoned Soul"
@@ -913,7 +903,7 @@
         "kind": "kill",
         "note": "in the lake of lava just northeast of the Druid portal spot",
         "npc": "a lava walker",
-        "order": 57,
+        "order": 54,
         "part": "Necromancer 9th rank",
         "receives": [
           "Fiery Orb"
@@ -922,31 +912,32 @@
         "zone": "Skyfire Mountains"
       },
       {
-        "id": "c02588c8",
+        "id": "4fc0fce4",
         "kind": "talk",
-        "note": "you'll need to get the tome from Ixpacan before Glosk will respond to your question about the gem",
+        "note": "you'll need to get the tome from Ixpacan before Glosk will respond",
         "npc": "Harbinger Glosk",
-        "order": 58,
+        "order": 55,
         "part": "Necromancer 9th rank",
         "say": "Gem of Reflection",
-        "text": "Say Gem of Reflection to Harbinger Glosk",
+        "text": "Ask Harbinger Glosk about the Gem of Reflection",
         "zone": "Cabilis"
       },
       {
         "id": "c9a26452",
         "kind": "talk",
         "npc": "Harbinger Glosk",
-        "order": 59,
+        "order": 56,
         "part": "Necromancer 9th rank",
         "say": "menace",
-        "text": "Say menace to Harbinger Glosk"
+        "text": "Say menace to Harbinger Glosk",
+        "zone": "Cabilis"
       },
       {
         "id": "0533cd52",
         "kind": "kill",
-        "note": "a static spawn in the south of the zone (His spawn time is over 20 minutes.)",
+        "note": "a static spawn in the south of the zone; spawn time is over 20 minutes",
         "npc": "a rogue marauder",
-        "order": 60,
+        "order": 57,
         "part": "Necromancer 9th rank",
         "receives": [
           "Rogue Marauder's Head"
@@ -960,90 +951,84 @@
             "item": "Rogue Marauder's Head"
           }
         ],
-        "id": "f830a1aa",
+        "id": "2cf53240",
         "kind": "give",
         "npc": "Harbinger Glosk",
-        "order": 61,
+        "order": 58,
         "part": "Necromancer 9th rank",
         "receives": [
           "Glosk's Sack"
         ],
-        "text": "Give Rogue Marauder's Head to Harbinger Glosk"
+        "text": "Hand Rogue Marauder's Head to Harbinger Glosk",
+        "zone": "Cabilis"
       },
       {
-        "id": "ffdf7752",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Mt. Death Mineral Salts"
-          }
-        ],
-        "note": "also dropped by goblins in Temple of Droga and Mines of Nurga",
-        "order": 62,
+        "id": "96186d48",
+        "kind": "kill",
+        "note": "also Temple of Droga and Mines of Nurga",
+        "npc": "goblins",
+        "order": 59,
         "part": "Necromancer 9th rank",
-        "text": "Obtain Mt. Death Mineral Salts from goblins",
+        "receives": [
+          "Mt. Death Mineral Salts"
+        ],
+        "text": "Kill goblins for Mt. Death Mineral Salts",
         "zone": "Frontier Mountains"
       },
       {
-        "id": "962fbc89",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Green Goblin Skin"
-          }
-        ],
-        "note": "also dropped by goblins in Temple of Droga and Mines of Nurga",
-        "order": 63,
+        "id": "38ef193b",
+        "kind": "kill",
+        "note": "also Temple of Droga and Mines of Nurga",
+        "npc": "goblins",
+        "order": 60,
         "part": "Necromancer 9th rank",
-        "text": "Obtain Green Goblin Skin from goblins",
+        "receives": [
+          "Green Goblin Skin"
+        ],
+        "text": "Kill goblins for Green Goblin Skin",
         "zone": "Frontier Mountains"
       },
       {
-        "id": "485a5bba",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Spiroc Bone Dust"
-          }
-        ],
-        "order": 64,
+        "id": "000961ab",
+        "kind": "kill",
+        "npc": "Spirocs",
+        "order": 61,
         "part": "Necromancer 9th rank",
-        "text": "Obtain Spiroc Bone Dust from Spirocs",
+        "receives": [
+          "Spiroc Bone Dust"
+        ],
+        "text": "Kill Spirocs",
         "zone": "Timorous Deep"
       },
       {
-        "id": "121518d8",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Essence of Rathe"
-          }
-        ],
-        "note": "drops from level 40-50 mobs throughout Norrath; was previously a spell research item",
-        "order": 65,
+        "id": "874e59aa",
+        "kind": "kill",
+        "note": "drops from level 40-50 mobs throughout Norrath",
+        "order": 62,
         "part": "Necromancer 9th rank",
-        "text": "Obtain Essence of Rathe"
+        "receives": [
+          "Essence of Rathe"
+        ],
+        "text": "Kill level 40-50 mobs for Essence of Rathe"
       },
       {
-        "id": "a331f749",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Blue Slumber Fungus"
-          }
-        ],
+        "id": "b2604c53",
+        "kind": "loot",
         "note": "ground spawn at the pixie camp (#2 on the map); also dropped by myconids in Sebilis",
-        "order": 66,
+        "order": 63,
         "part": "Necromancer 9th rank",
-        "text": "Obtain Blue Slumber Fungus",
+        "receives": [
+          "Blue Slumber Fungus"
+        ],
+        "text": "Get Blue Slumber Fungus",
         "zone": "Lesser Faydark"
       },
       {
         "id": "b731706f",
         "kind": "kill",
-        "note": "a named drixie that roams the zone",
+        "note": "a named drixie that roams Tomar's Terrorfields",
         "npc": "Marinda Flockwings",
-        "order": 67,
+        "order": 64,
         "part": "Necromancer 9th rank",
         "receives": [
           "Pure Essence"
@@ -1052,7 +1037,7 @@
         "zone": "Tomar's Terrorfields"
       },
       {
-        "id": "846e5740",
+        "id": "b2b429d5",
         "kind": "craft",
         "needs": [
           {
@@ -1077,15 +1062,15 @@
             "item": "Pure Essence"
           }
         ],
-        "order": 68,
+        "order": 65,
         "part": "Necromancer 9th rank",
         "receives": [
           "Gem of Reflection"
         ],
-        "text": "Combine the six ingredients in Glosk's Sack into a Gem of Reflection"
+        "text": "Combine the six ingredients in Glosk's Sack"
       },
       {
-        "id": "ddc431c6",
+        "id": "eab34c95",
         "kind": "craft",
         "needs": [
           {
@@ -1104,13 +1089,12 @@
             "item": "Gem of Reflection"
           }
         ],
-        "note": "the lore is different",
-        "order": 69,
+        "order": 66,
         "part": "Necromancer 9th rank",
         "receives": [
           "Ixpacan's Tome-Full"
         ],
-        "text": "Combine Brittle Bone, Poisoned Soul, Fiery Orb and Gem of Reflection in Ixpacan's Tome"
+        "text": "Combine the four items in Ixpacan's Tome"
       },
       {
         "gives": [
@@ -1121,7 +1105,7 @@
         "id": "f6e40339",
         "kind": "give",
         "npc": "Ixpacan",
-        "order": 70,
+        "order": 67,
         "text": "Give Ixpacan's Tome-Full to Ixpacan",
         "zone": "The Overthere"
       },
@@ -1129,11 +1113,13 @@
         "id": "811d11ba",
         "kind": "kill",
         "npc": "child of Charasis",
-        "order": 71,
+        "order": 68,
         "receives": [
           "Child of Charasis Remains"
         ],
-        "text": "Loot Child of Charasis Remains"
+        "text": "Loot Child of Charasis Remains",
+        "warn": "A hostile child of Charasis spawns and attacks",
+        "zone": "The Overthere"
       },
       {
         "gives": [
@@ -1144,12 +1130,13 @@
         "id": "60867f11",
         "kind": "give",
         "npc": "Ixpacan",
-        "order": 72,
+        "order": 69,
         "part": "Necromancer 9th rank",
         "receives": [
           "Demi Lich Skullcap"
         ],
-        "text": "Give Child of Charasis Remains to Ixpacan"
+        "text": "Give Child of Charasis Remains to Ixpacan",
+        "zone": "The Overthere"
       }
     ]
   },
@@ -1157,7 +1144,13 @@
   "pageRev": 210635,
   "pageid": 15188,
   "reading": {
-    "factionGates": [],
+    "factionGates": [
+      {
+        "faction": "Brood of Kotiz",
+        "standing": "Amiable",
+        "text": "High amiable faction with Brood of Kotiz is required to complete this portion of the quest."
+      }
+    ],
     "handIns": [
       {
         "count": 4,
@@ -1167,16 +1160,19 @@
         "item": "Mended Tapestry"
       },
       {
+        "item": "Apprentice Skullcap - 1st Rank"
+      },
+      {
+        "item": "combined canopic"
+      },
+      {
         "item": "Apprentice Skullcap - 2nd Rank"
       },
       {
+        "item": "combined result"
+      },
+      {
         "item": "Apprentice Skullcap - 3rd Rank"
-      },
-      {
-        "item": "Dark Binder Skullcap"
-      },
-      {
-        "item": "Journal"
       },
       {
         "item": "Spectacle"
@@ -1189,6 +1185,15 @@
       },
       {
         "item": "Evergreen Ivy Ringband"
+      },
+      {
+        "item": "Journal"
+      },
+      {
+        "item": "Dark Binder Skullcap"
+      },
+      {
+        "item": "Occultist Skullcap"
       },
       {
         "item": "Stem of Candlestick"
@@ -1227,27 +1232,29 @@
       "The Tome Raider"
     ],
     "problems": [
-      "2nd Rank: the hand-in sentence is missing words ('along with your  for your .'), so the skullcap handed in and the item received are not named.",
-      "3rd and 4th Rank: the combined canopic and the combined result that are handed in are not named.",
-      "1st Rank: the page does not say the Sarnak Hatchling drops the Sarnak Hatchling Brain; the step relies on the hand-in sentence.",
-      "3rd Rank: Rixiz asks for 'the brain of a Sarnak Crypt Raider' while the drop is named Sarnak Raider Brain; the Bone Granite Powder and Embalming Fluid steps are marked TEMPORARY; 'Pile of Granite Pebbles - Quested---> Granite Pebbles' does not say what the arrow means.",
-      "5th Rank: the page says there is no indication which items to give Ryx, then lists four; unclear whether all four are handed in. Ryx is named but the NPC is 'a skeleton worker'.",
-      "5th Rank: Forsaken Pariah Mask lists three zones and Evergreen Ivy Ringband lists Warsliks Woods; the steps name the first zone only.",
-      "6th Rank: 'High amiable' is not a standing on the list; written as Amiable. The 'current Skullcap' handed in with the candlestick pieces is not named.",
-      "Kill steps with two sources: Brittle Bone (helot and sepulcher skeletons) and Greater Scalebone (three zones); the steps name the first only.",
-      "9th Rank: the child of Charasis spawn has no zone on the page."
+      "The page does not say what drops the Sarnak Hatchling Brain; the hatchling kill carries only the tapestries the page names as drops.",
+      "Bone Chips are 'Bought, Dropped' and the Forging Hammer is 'Bought' on the page; their sources are not given as steps.",
+      "Pile of Granite Pebbles is 'Quested ---> Granite Pebbles'; the quest is not named and Granite Pebbles is not used in any later step.",
+      "The page does not name the combined canopic or the combined result; the page's own words are used as item names.",
+      "Bog Juice is 'Crafted' with no recipe step; the page says Jondin's Alchemy recipe does not work.",
+      "Ryx's give: the page says there is no indication which items to give him; the four named items are read as the hand-in.",
+      "Klok Sargin's 'both components' is read as the two tapestries.",
+      "The 6th rank says 'your current Skullcap'; read as the Occultist Skullcap.",
+      "The page writes 'Unfinished Scepter' in the 7th rank gate and the item is 'Unfinished Sceptre'; both kept as written.",
+      "The Large Tassel Bookmark comes from The Tome Raider quest, so that quest is read as needed first.",
+      "The 4th rank list has a stray ')' after Intact Brutling Choppers; the item is read as written."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "In the Tower of Death.",
         "npc": "Master Xydoz",
         "part": "Necromancer 1st Rank",
-        "text": "Ask Master Xydoz about the Apprentice Skullcap",
-        "zone": "Tower of Death"
+        "text": "Ask Master Xydoz about the Apprentice Skullcap"
       },
       {
         "kind": "kill",
-        "note": "near the entrance to West Cabilis",
+        "note": "Found near the entrance to West Cabilis.",
         "npc": "A Sarnak Hatchling",
         "part": "Necromancer 1st Rank",
         "receives": [
@@ -1270,14 +1277,14 @@
         "receives": [
           "Apprentice Skullcap - 1st Rank"
         ],
-        "text": "Hand 4 Sarnak Hatchling Brain to Master Xydoz"
+        "text": "Hand four Sarnak Hatchling Brain to Master Xydoz"
       },
       {
         "kind": "talk",
         "npc": "Master Xydoz",
         "part": "Necromancer 2nd Rank",
         "say": "What second rank skullcap",
-        "text": "Ask Master Xydoz about the Second Rank Skullcap"
+        "text": "Say 'What second rank skullcap' to Master Xydoz"
       },
       {
         "kind": "craft",
@@ -1289,12 +1296,29 @@
             "item": "Ripped Tapestry"
           }
         ],
-        "note": "the result is a Mended Tapestry, not a faded one",
+        "note": "Not a faded one. EQTraders lists the trivial at 23.",
         "part": "Necromancer 2nd Rank",
         "receives": [
           "Mended Tapestry"
         ],
         "text": "Tailor Torn Tapestry and Ripped Tapestry into a Mended Tapestry"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mended Tapestry"
+          },
+          {
+            "item": "Apprentice Skullcap - 1st Rank"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Xydoz",
+        "part": "Necromancer 2nd Rank",
+        "receives": [
+          "Apprentice Skullcap - 2nd Rank"
+        ],
+        "text": "Hand Mended Tapestry and Apprentice Skullcap - 1st Rank to Master Xydoz"
       },
       {
         "kind": "buy",
@@ -1306,44 +1330,22 @@
             "item": "Ripped Tapestry"
           }
         ],
-        "note": "Hint: usually has both components for sale",
+        "note": "Hint: usually has both components for sale.",
         "npc": "Klok Sargin",
         "optional": true,
         "part": "Necromancer 2nd Rank",
-        "text": "Buy Torn Tapestry and Ripped Tapestry from Klok Sargin",
+        "text": "Buy the components from Klok Sargin",
         "zone": "Lake of Ill Omen"
-      },
-      {
-        "gives": [
-          {
-            "item": "Mended Tapestry"
-          }
-        ],
-        "kind": "give",
-        "npc": "Master Xydoz",
-        "part": "Necromancer 2nd Rank",
-        "text": "Hand Mended Tapestry to Master Xydoz"
       },
       {
         "kind": "talk",
         "npc": "Master Rixiz",
         "part": "Necromancer 3rd Rank",
         "receives": [
-          "a glass canopic"
+          "glass canopic"
         ],
         "say": "I will do the bidding of the tower",
-        "text": "Ask Master Rixiz about the Third Rank Skullcap"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Embalming Fluid (Item)"
-          }
-        ],
-        "optional": true,
-        "part": "Necromancer 3rd Rank",
-        "text": "Search for Embalming Fluid in a Brew Barrel"
+        "text": "Say 'I will do the bidding of the tower' to Master Rixiz"
       },
       {
         "kind": "craft",
@@ -1359,11 +1361,12 @@
             "item": "Pile of Granite Pebbles"
           }
         ],
+        "note": "TEMPORARY: Blacksmithing (Trivial: 21) in Forge.",
         "part": "Necromancer 3rd Rank",
         "receives": [
           "Bone Granite Powder"
         ],
-        "text": "Combine Bone Chips, Forging Hammer and Pile of Granite Pebbles into Bone Granite Powder at a Forge"
+        "text": "Combine Bone Chips, Forging Hammer and Pile of Granite Pebbles into Bone Granite Powder"
       },
       {
         "kind": "craft",
@@ -1379,41 +1382,48 @@
             "item": "Rubbing Alcohol"
           }
         ],
+        "note": "Brewing (Trivial: <=21) in Brewing Barrel.",
         "part": "Necromancer 3rd Rank",
         "receives": [
           "Embalming Fluid (Item)"
         ],
-        "text": "Combine Bog Juice, Bone Granite Powder and Rubbing Alcohol into Embalming Fluid (Item) in a Brewing Barrel"
+        "text": "Combine Bog Juice, Bone Granite Powder and Rubbing Alcohol into Embalming Fluid (Item)"
       },
       {
         "kind": "kill",
+        "note": "Near 'Explorer Tower' (#7 on the map). Kill everything around the tower area and it eventually spawns.",
         "npc": "Sarnak Crypt Raider",
         "part": "Necromancer 3rd Rank",
         "receives": [
           "Sarnak Raider Brain"
         ],
         "text": "Kill Sarnak Crypt Raider",
-        "warn": "you will likely get lots of wandering enemies as you fight things here",
         "zone": "Lake of Ill Omen"
       },
       {
         "kind": "craft",
         "needs": [
           {
+            "item": "glass canopic"
+          },
+          {
             "item": "Sarnak Raider Brain"
           },
           {
             "item": "Embalming Fluid (Item)"
-          },
-          {
-            "item": "a glass canopic"
           }
         ],
         "part": "Necromancer 3rd Rank",
+        "receives": [
+          "combined canopic"
+        ],
         "text": "Combine Sarnak Raider Brain and Embalming Fluid (Item) in the glass canopic"
       },
       {
         "gives": [
+          {
+            "item": "combined canopic"
+          },
           {
             "item": "Apprentice Skullcap - 2nd Rank"
           }
@@ -1424,7 +1434,7 @@
         "receives": [
           "Apprentice Skullcap - 3rd Rank"
         ],
-        "text": "Turn in the combined canopic and Apprentice Skullcap - 2nd Rank to Master Rixiz"
+        "text": "Hand the combined canopic and Apprentice Skullcap - 2nd Rank to Master Rixiz"
       },
       {
         "kind": "talk",
@@ -1437,14 +1447,14 @@
       },
       {
         "kind": "kill",
-        "note": "best near the \"Outcast Iksar Camp\" (#3 on the map)",
+        "note": "Best near the 'Outcast Iksar Camp' (#3 on the map).",
         "npc": "Man eating creeper",
         "part": "Necromancer 4th Rank",
         "receives": [
           "Creeper Cabbage"
         ],
         "text": "Kill Man eating creeper",
-        "warn": "This is a food item so make sure you have plenty of food so you don't accidentally eat it.",
+        "warn": "make sure you have plenty of food so you don't accidentally eat it",
         "zone": "Swamp of No Hope"
       },
       {
@@ -1470,7 +1480,7 @@
       },
       {
         "kind": "kill",
-        "note": "also dropped in Lake of Ill Omen and Field of Bone; Kurn's is best bet",
+        "note": "Also in Lake of Ill Omen and Field of Bone. Kurn's is best bet.",
         "npc": "Greater Scalebone",
         "part": "Necromancer 4th Rank",
         "receives": [
@@ -1483,6 +1493,9 @@
         "kind": "craft",
         "needs": [
           {
+            "item": "Brood Sack"
+          },
+          {
             "item": "Creeper Cabbage"
           },
           {
@@ -1493,9 +1506,6 @@
           },
           {
             "item": "A Cracked Femur"
-          },
-          {
-            "item": "Brood Sack"
           }
         ],
         "part": "Necromancer 4th Rank",
@@ -1504,17 +1514,20 @@
       {
         "gives": [
           {
+            "item": "combined result"
+          },
+          {
             "item": "Apprentice Skullcap - 3rd Rank"
           }
         ],
         "kind": "give",
-        "note": "the xp reward was about 2 blues at level 20",
+        "note": "The xp reward was about 2 blues at level 20.",
         "npc": "Master Kyvix",
         "part": "Necromancer 4th Rank",
         "receives": [
           "Dark Binder Skullcap"
         ],
-        "text": "Hand combined result and Apprentice Skullcap - 3rd Rank to Master Kyvix"
+        "text": "Hand the combined result and Apprentice Skullcap - 3rd Rank to Master Kyvix"
       },
       {
         "kind": "talk",
@@ -1524,14 +1537,14 @@
           "Spectacle"
         ],
         "say": "true mission",
-        "text": "Ask Master Kyvix about the true mission"
+        "text": "Ask Master Kyvix about the 'true mission'"
       },
       {
-        "kind": "talk",
-        "note": "Ryx, disguised as a skeleton worker, on the eastern island at the north end of the zone",
-        "npc": "a skeleton worker",
+        "kind": "travel",
+        "note": "On the eastern island at the north end of the zone, disguised as a skeleton worker.",
+        "npc": "Ryx",
         "part": "Necromancer 5th Rank",
-        "text": "Find Ryx",
+        "text": "Find Ryx in the Field of Bone",
         "zone": "Field of Bone"
       },
       {
@@ -1547,23 +1560,22 @@
       },
       {
         "kind": "kill",
-        "note": "also in Warsliks Woods and Swamp of No Hope",
+        "note": "Found in Lake of Ill Omen, Warsliks Woods and Swamp of No Hope.",
         "npc": "an Iksar Pariah",
         "part": "Necromancer 5th Rank",
         "receives": [
           "Forsaken Pariah Mask"
         ],
-        "text": "Kill an Iksar Pariah",
-        "zone": "Lake of Ill Omen"
+        "text": "Kill an Iksar Pariah for a Forsaken Pariah Mask"
       },
       {
         "kind": "kill",
-        "npc": "the Forest Giant Evergreens",
+        "npc": "Forest Giant Evergreens",
         "part": "Necromancer 5th Rank",
         "receives": [
           "Evergreen Ivy Ringband"
         ],
-        "text": "Kill the Forest Giant Evergreens",
+        "text": "Kill Forest Giant Evergreens",
         "zone": "Warsliks Woods"
       },
       {
@@ -1587,7 +1599,7 @@
         "receives": [
           "Journal"
         ],
-        "text": "Give Spectacle, Green Death Rum, Forsaken Pariah Mask and Evergreen Ivy Ringband to Ryx",
+        "text": "Give Spectacle, Green Death Rum, Forsaken Pariah Mask and Evergreen Ivy Ringband to a skeleton worker",
         "zone": "Field of Bone"
       },
       {
@@ -1600,7 +1612,7 @@
           }
         ],
         "kind": "give",
-        "note": "The Journal identifies as Tagrazz's Journal; reward 5 gold pieces and 3 blues of experience @ level 20",
+        "note": "5 gold pieces and 3 blues of experience at level 20.",
         "npc": "Master Kyvix",
         "part": "Necromancer 5th Rank",
         "receives": [
@@ -1609,20 +1621,14 @@
         "text": "Give Journal and Dark Binder Skullcap to Master Kyvix"
       },
       {
-        "gate": {
-          "faction": "Brood of Kotiz",
-          "standing": "Amiable",
-          "text": "High amiable faction with Brood of Kotiz is required to complete this portion of the quest."
-        },
         "kind": "talk",
         "npc": "Keeper Rott",
         "part": "Necromancer 6th Rank",
         "say": "I am the chosen occultist",
-        "text": "Tell Keeper Rott the magic words"
+        "text": "Say 'I am the chosen occultist' to Keeper Rott"
       },
       {
         "kind": "kill",
-        "note": "Stem identifies as Stem of a Kor Sha Candlestick; Foot identifies as Foot of a Kor Sha Candlestick",
         "npc": "A sarnak revenant",
         "part": "Necromancer 6th Rank",
         "receives": [
@@ -1633,17 +1639,15 @@
         "zone": "Lake of Ill Omen"
       },
       {
-        "gate": {
-          "faction": "Brood of Kotiz",
-          "standing": "Amiable",
-          "text": "High amiable faction with Brood of Kotiz is required to complete this portion of the quest."
-        },
         "gives": [
           {
             "item": "Stem of Candlestick"
           },
           {
             "item": "Foot of Candlestick"
+          },
+          {
+            "item": "Occultist Skullcap"
           }
         ],
         "kind": "give",
@@ -1652,14 +1656,14 @@
         "receives": [
           "Revenant Skullcap"
         ],
-        "text": "Hand Stem of Candlestick and Foot of Candlestick to Master Kyvix"
+        "text": "Hand Stem of Candlestick, Foot of Candlestick and Occultist Skullcap to Master Kyvix"
       },
       {
         "kind": "talk",
         "npc": "Harbinger Glosk",
         "part": "Necromancer 6th Rank",
         "say": "new revenant",
-        "text": "Tell Harbinger Glosk \"new revenant\""
+        "text": "Seek out Harbinger Glosk and say 'new revenant'"
       },
       {
         "gate": {
@@ -1668,76 +1672,75 @@
           "text": "Kindly faction with Brood of Kotiz is required to be able to receive the Unfinished Scepter from Harbringer Glosk."
         },
         "kind": "talk",
-        "note": "Being in Skeletal form boosts this faction",
+        "note": "Being in Skeletal form boosts this faction.",
         "npc": "Harbinger Glosk",
         "part": "Necromancer 7th Rank",
         "receives": [
           "Unfinished Sceptre"
         ],
         "say": "I am the new revenant",
-        "text": "Say I am the new revenant to Harbinger Glosk"
+        "text": "Say 'I am the new revenant' to Harbinger Glosk"
       },
       {
         "kind": "kill",
-        "note": "southwest corner",
+        "note": "Southwest corner.",
         "npc": "Chief RokGus",
         "part": "Necromancer 7th Rank",
         "receives": [
           "Eye of RokGus"
         ],
-        "text": "Kill Chief RokGus",
+        "text": "Kill Chief RokGus for Eye of RokGus",
         "zone": "Temple of Droga"
       },
       {
         "kind": "kill",
-        "note": "southwest fort, or The Overthere (south ruins)",
-        "npc": "A sarnak gem oracle",
+        "note": "Southwest fort. Or The Overthere (south ruins).",
+        "npc": "A Sarnak gem oracle",
         "part": "Necromancer 7th Rank",
         "receives": [
           "Gem of Yet to Come"
         ],
-        "text": "Kill A sarnak gem oracle",
+        "text": "Kill A Sarnak gem oracle for Gem of Yet to Come",
         "zone": "Lake of Ill Omen"
       },
       {
         "kind": "kill",
-        "note": "roams the middle of the zone",
+        "note": "Roams the middle of the zone.",
         "npc": "Red Eye Jack",
         "part": "Necromancer 7th Rank",
         "receives": [
           "Jewel of Ganak"
         ],
-        "text": "Kill Red Eye Jack",
+        "text": "Kill Red Eye Jack for Jewel of Ganak",
         "zone": "Tomar's Terrorfields"
       },
       {
         "kind": "kill",
-        "note": "northwest corner",
+        "note": "Northwest corner.",
         "npc": "greater charbone",
         "part": "Necromancer 7th Rank",
         "receives": [
           "Shiny Emerald"
         ],
-        "text": "Kill greater charbone",
+        "text": "Kill greater charbone for Shiny Emerald",
         "zone": "Emerald Jungle"
       },
       {
         "kind": "kill",
-        "note": "third level of Dalnir (#9 on the map)",
+        "note": "On the third level of Dalnir (#9 on the map).",
         "npc": "An Undead Blacksmith",
         "part": "Necromancer 7th Rank",
         "receives": [
           "Forge Hammer of Dalnir"
         ],
-        "text": "Kill An Undead Blacksmith",
+        "text": "Kill An Undead Blacksmith for Forge Hammer of Dalnir",
         "zone": "Dalnir"
       },
       {
         "kind": "travel",
-        "note": "aka the \"Always Works\" forge; third level of Dalnir (#10 on the map)",
+        "note": "Aka the \"Always Works\" forge, third level of Dalnir (#10 on the map).",
         "part": "Necromancer 7th Rank",
-        "role": "action",
-        "text": "Find the Forge of Dalnir",
+        "text": "Go to the Forge of Dalnir",
         "zone": "Dalnir"
       },
       {
@@ -1766,7 +1769,7 @@
         "receives": [
           "Sceptre of Emperor Vekin"
         ],
-        "text": "Combine the scepter, gems and hammer in the forge"
+        "text": "Combine Unfinished Sceptre, Eye of RokGus, Gem of Yet to Come, Jewel of Ganak, Shiny Emerald and Forge Hammer of Dalnir in the forge"
       },
       {
         "gives": [
@@ -1790,7 +1793,7 @@
         "npc": "An Iksar hermit",
         "part": "Necromancer 8th Rank",
         "say": "Hail, an Iksar hermit",
-        "text": "Hail An Iksar hermit in Cabilis",
+        "text": "Hail An Iksar hermit",
         "zone": "Cabilis"
       },
       {
@@ -1808,40 +1811,39 @@
           "Flaxen Hilt"
         ],
         "say": "great sorcerer",
-        "text": "Say great sorcerer to An Iksar hermit"
+        "text": "Say 'great sorcerer' to An Iksar hermit",
+        "zone": "Cabilis"
       },
       {
         "kind": "kill",
-        "note": "rare drop",
+        "note": "Rare drop.",
         "npc": "Chief RokGus",
         "part": "Necromancer 8th Rank",
         "receives": [
           "Flaxen Lock of Hair"
         ],
-        "text": "Kill Chief RokGus",
+        "text": "Kill Chief RokGus for Flaxen Lock of Hair",
         "zone": "Temple of Droga"
       },
       {
         "kind": "kill",
-        "note": "wanders the east end",
+        "note": "Wanders the east end.",
         "npc": "A wulfware lonewolf",
         "part": "Necromancer 8th Rank",
         "receives": [
           "Yellow Whip"
         ],
-        "text": "Kill A wulfware lonewolf",
+        "text": "Kill A wulfware lonewolf for Yellow Whip",
         "zone": "Dreadlands"
       },
       {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Large Tassel Bookmark"
-          }
-        ],
-        "note": "from The Tome Raider quest, which starts in Kaesora",
+        "kind": "other",
+        "note": "The Tome Raider quest starts in Kaesora.",
         "part": "Necromancer 8th Rank",
-        "text": "Obtain Large Tassel Bookmark from The Tome Raider quest",
+        "receives": [
+          "Large Tassel Bookmark"
+        ],
+        "text": "Do The Tome Raider quest for Large Tassel Bookmark",
         "zone": "Kaesora"
       },
       {
@@ -1860,12 +1862,12 @@
             "item": "Large Tassel Bookmark"
           }
         ],
-        "note": "lore of \"The Lash of Kozzdavada\"",
+        "note": "Lore of 'The Lash of Kozzdavada'.",
         "part": "Necromancer 8th Rank",
         "receives": [
           "Barbed Scale Whip"
         ],
-        "text": "Combine Flaxen Lock of Hair, Yellow Whip and Large Tassel Bookmark in the Flaxen Hilt"
+        "text": "Combine Flaxen Lock of Hair, Yellow Whip and Large Tassel Bookmark in Flaxen Hilt"
       },
       {
         "gives": [
@@ -1877,28 +1879,28 @@
           }
         ],
         "kind": "give",
-        "npc": "An Iksar hermit",
+        "npc": "an Iksar hermit",
         "part": "Necromancer 8th Rank",
         "receives": [
           "Necromancer Skullcap"
         ],
-        "text": "Give Barbed Scale Whip and Sorcerer Skullcap to An Iksar hermit",
+        "text": "Hand Barbed Scale Whip and Sorcerer Skullcap to an Iksar hermit",
         "zone": "Cabilis"
       },
       {
         "kind": "travel",
-        "part": "Necromancer 8th Rank",
-        "role": "action",
-        "text": "Head to The Overthere",
+        "note": "At (51, -1066, -564), deep in the southeastern crevasse.",
+        "npc": "Ixpacan",
+        "part": "Necromancer 9th rank",
+        "text": "Find Ixpacan in The Overthere",
         "zone": "The Overthere"
       },
       {
         "kind": "talk",
-        "note": "at (51, -1066, -564), deep in the southeastern crevasse",
         "npc": "Ixpacan",
         "part": "Necromancer 9th rank",
         "say": "Hail, Ixpacan",
-        "text": "Find Ixpacan and say Hail, Ixpacan",
+        "text": "Say 'Hail, Ixpacan' to Ixpacan",
         "zone": "The Overthere"
       },
       {
@@ -1906,7 +1908,8 @@
         "npc": "Ixpacan",
         "part": "Necromancer 9th rank",
         "say": "busy",
-        "text": "Say busy to Ixpacan"
+        "text": "Say 'busy' to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "gives": [
@@ -1915,24 +1918,30 @@
           }
         ],
         "kind": "give",
-        "note": "he gives it back",
+        "note": "He gives it back.",
         "npc": "Ixpacan",
         "part": "Necromancer 9th rank",
-        "text": "Give Necromancer Skullcap to Ixpacan"
+        "receives": [
+          "Necromancer Skullcap"
+        ],
+        "text": "Give Necromancer Skullcap to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "kind": "talk",
         "npc": "Ixpacan",
         "part": "Necromancer 9th rank",
         "say": "wish to hear",
-        "text": "Say wish to hear to Ixpacan"
+        "text": "Say 'wish to hear' to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "kind": "talk",
         "npc": "Ixpacan",
         "part": "Necromancer 9th rank",
         "say": "sages of Cabilis",
-        "text": "Say sages of Cabilis to Ixpacan"
+        "text": "Say 'sages of Cabilis' to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "kind": "talk",
@@ -1942,48 +1951,49 @@
           "Ixpacan's Tome"
         ],
         "say": "collect these items",
-        "text": "Say collect these items to Ixpacan"
+        "text": "Say 'collect these items' to Ixpacan",
+        "zone": "The Overthere"
       },
       {
         "kind": "kill",
-        "note": "also dropped by a sepulcher skeleton",
+        "note": "Also dropped by a sepulcher skeleton.",
         "npc": "a helot skeleton",
         "part": "Necromancer 9th rank",
         "receives": [
           "Brittle Bone"
         ],
-        "text": "Kill a helot skeleton",
+        "text": "Kill a helot skeleton for Brittle Bone",
         "zone": "Howling Stones"
       },
       {
         "kind": "kill",
-        "note": "in northern Emerald Jungle",
+        "note": "In northern Emerald Jungle.",
         "npc": "an angered spirit",
         "part": "Necromancer 9th rank",
         "receives": [
           "Poisoned Soul"
         ],
-        "text": "Kill an angered spirit",
+        "text": "Kill an angered spirit for Poisoned Soul",
         "zone": "Emerald Jungle"
       },
       {
         "kind": "kill",
-        "note": "in the lake of lava just northeast of the Druid portal spot",
+        "note": "In the lake of lava just northeast of the Druid portal spot.",
         "npc": "a lava walker",
         "part": "Necromancer 9th rank",
         "receives": [
           "Fiery Orb"
         ],
-        "text": "Kill a lava walker",
+        "text": "Kill a lava walker for Fiery Orb",
         "zone": "Skyfire Mountains"
       },
       {
         "kind": "talk",
-        "note": "you'll need to get the tome from Ixpacan before Glosk will respond to your question about the gem",
+        "note": "In the Cabilis Necromancer guild. Needs the tome from Ixpacan first.",
         "npc": "Harbinger Glosk",
         "part": "Necromancer 9th rank",
         "say": "Gem of Reflection",
-        "text": "Say Gem of Reflection to Harbinger Glosk",
+        "text": "Say 'Gem of Reflection' to Harbinger Glosk",
         "zone": "Cabilis"
       },
       {
@@ -1991,17 +2001,18 @@
         "npc": "Harbinger Glosk",
         "part": "Necromancer 9th rank",
         "say": "menace",
-        "text": "Say menace to Harbinger Glosk"
+        "text": "Say 'menace' to Harbinger Glosk",
+        "zone": "Cabilis"
       },
       {
         "kind": "kill",
-        "note": "a static spawn in the south of the zone (His spawn time is over 20 minutes.)",
+        "note": "Static spawn in the south of the zone; spawn time is over 20 minutes.",
         "npc": "a rogue marauder",
         "part": "Necromancer 9th rank",
         "receives": [
           "Rogue Marauder's Head"
         ],
-        "text": "Kill a rogue marauder",
+        "text": "Kill a rogue marauder for Rogue Marauder's Head",
         "zone": "Trakanon's Teeth"
       },
       {
@@ -2016,75 +2027,68 @@
         "receives": [
           "Glosk's Sack"
         ],
-        "text": "Give Rogue Marauder's Head to Harbinger Glosk"
+        "text": "Hand Rogue Marauder's Head to Harbinger Glosk"
       },
       {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Mt. Death Mineral Salts"
-          }
-        ],
-        "note": "also dropped by goblins in Temple of Droga and Mines of Nurga",
+        "kind": "kill",
+        "note": "Also in Temple of Droga and Mines of Nurga.",
+        "npc": "goblins",
         "part": "Necromancer 9th rank",
-        "text": "Obtain Mt. Death Mineral Salts from goblins",
+        "receives": [
+          "Mt. Death Mineral Salts"
+        ],
+        "text": "Kill goblins for Mt. Death Mineral Salts",
         "zone": "Frontier Mountains"
       },
       {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Green Goblin Skin"
-          }
-        ],
-        "note": "also dropped by goblins in Temple of Droga and Mines of Nurga",
+        "kind": "kill",
+        "note": "Also in Temple of Droga and Mines of Nurga.",
+        "npc": "goblins",
         "part": "Necromancer 9th rank",
-        "text": "Obtain Green Goblin Skin from goblins",
+        "receives": [
+          "Green Goblin Skin"
+        ],
+        "text": "Kill goblins for Green Goblin Skin",
         "zone": "Frontier Mountains"
       },
       {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Spiroc Bone Dust"
-          }
-        ],
+        "kind": "kill",
+        "npc": "Spirocs",
         "part": "Necromancer 9th rank",
-        "text": "Obtain Spiroc Bone Dust from Spirocs",
+        "receives": [
+          "Spiroc Bone Dust"
+        ],
+        "text": "Kill Spirocs for Spiroc Bone Dust",
         "zone": "Timorous Deep"
       },
       {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Essence of Rathe"
-          }
-        ],
-        "note": "drops from level 40-50 mobs throughout Norrath; was previously a spell research item",
+        "kind": "kill",
+        "note": "Throughout Norrath; was previously a spell research item.",
         "part": "Necromancer 9th rank",
-        "text": "Obtain Essence of Rathe"
+        "receives": [
+          "Essence of Rathe"
+        ],
+        "text": "Kill level 40-50 mobs for Essence of Rathe"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Blue Slumber Fungus"
-          }
-        ],
-        "note": "ground spawn at the pixie camp (#2 on the map); also dropped by myconids in Sebilis",
+        "note": "Ground spawn at the pixie camp (#2 on the map); also dropped by myconids in Sebilis.",
         "part": "Necromancer 9th rank",
-        "text": "Obtain Blue Slumber Fungus",
+        "receives": [
+          "Blue Slumber Fungus"
+        ],
+        "text": "Get Blue Slumber Fungus",
         "zone": "Lesser Faydark"
       },
       {
         "kind": "kill",
-        "note": "a named drixie that roams the zone",
+        "note": "A named drixie that roams the zone.",
         "npc": "Marinda Flockwings",
         "part": "Necromancer 9th rank",
         "receives": [
           "Pure Essence"
         ],
-        "text": "Kill Marinda Flockwings",
+        "text": "Kill Marinda Flockwings for Pure Essence",
         "zone": "Tomar's Terrorfields"
       },
       {
@@ -2116,7 +2120,7 @@
         "receives": [
           "Gem of Reflection"
         ],
-        "text": "Combine the six ingredients in Glosk's Sack into a Gem of Reflection"
+        "text": "Combine Mt. Death Mineral Salts, Green Goblin Skin, Spiroc Bone Dust, Essence of Rathe, Blue Slumber Fungus and Pure Essence in Glosk's Sack"
       },
       {
         "kind": "craft",
@@ -2137,7 +2141,7 @@
             "item": "Gem of Reflection"
           }
         ],
-        "note": "the lore is different",
+        "note": "The lore is different.",
         "part": "Necromancer 9th rank",
         "receives": [
           "Ixpacan's Tome-Full"
@@ -2158,12 +2162,13 @@
       },
       {
         "kind": "kill",
+        "note": "A hostile child of Charasis spawns and attacks.",
         "npc": "child of Charasis",
         "part": "Necromancer 9th rank",
         "receives": [
           "Child of Charasis Remains"
         ],
-        "text": "Kill the child of Charasis"
+        "text": "Kill child of Charasis"
       },
       {
         "gives": [
@@ -2177,13 +2182,14 @@
         "receives": [
           "Demi Lich Skullcap"
         ],
-        "text": "Give Child of Charasis Remains to Ixpacan"
+        "text": "Give Child of Charasis Remains to Ixpacan",
+        "zone": "The Overthere"
       }
     ],
-    "wikiFix": "In the 2nd Rank paragraph, fill the blanks: name the skullcap handed in with the Mended Tapestry and the item Master Xydoz returns."
+    "wikiFix": "Name the combined canopic and combined result items, and give the source of the Sarnak Hatchling Brain and the Bone Chips."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-17",
+  "reviewedAt": "2026-12-25",
   "ruled": [
     "steps: step \"Loot Child of Charasis Remains\": kind kill against the rules' loot",
     "steps: step \"Say \"What second rank skullcap\" to Master Xydoz\": say (none) against the rules' What second rank skullcap"
@@ -2194,17 +2200,19 @@
     "unaccountedItems",
     "stepsPartial",
     "getNeverHandedIn",
-    "factionHitNoStep",
-    "pageChanged"
+    "factionHitNoStep"
   ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"a glass canopic\": not in our data",
-      "zone \"Tower of Death\": not in our data"
+      "item \"glass canopic\": not in our data",
+      "item \"combined canopic\": not in our data",
+      "npc \"Ryx\": not in our data",
+      "npc \"goblins\": not in our data",
+      "npc \"Spirocs\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "In the 2nd Rank paragraph fill the blanks ('along with your  for your .'): name the skullcap handed in and the item Master Xydoz returns. Name what is handed in with the combined canopic (3rd Rank) and the combined Brood Sack (4th Rank), and the 'current Skullcap' (6th Rank). Say that A Sarnak Hatchling drops the Sarnak Hatchling Brain. Write 'High amiable' as a standing from the list. Give the child of Charasis a zone."
+  "wikiFix": "Add a Checklist section per rank; name the combined canopic and the combined Brood Sack result, say what drops Sarnak Hatchling Brain, and confirm what Ryx takes."
 }

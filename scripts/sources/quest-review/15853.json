@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "Ranjor's zone is not named; the page gives only coordinates (308.29, -169.40, 27.00). The reward line is blank: 'You also receive the .' The quest giver is 'A tattered note', an item in the inventory, not an NPC; the note goes to Ranjor.",
+  "note": "Ranjor's coordinates are three numbers with no axis order, and the page names no zone for them. The page names no zone for Ranjor; Grobb is only the start zone.",
   "override": {
     "handIns": [
       {
@@ -11,6 +11,23 @@
       }
     ],
     "steps": [
+      {
+        "id": "5458a4bc",
+        "kind": "other",
+        "note": "Upon creating a Troll Warrior, you will have a tattered note in your inventory",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Start with the tattered note in your inventory"
+      },
+      {
+        "id": "11712dd9",
+        "kind": "travel",
+        "note": "Ranjor's location is 308.29, -169.40, 27.00",
+        "npc": "Ranjor",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Find Ranjor"
+      },
       {
         "factions": [
           {
@@ -30,8 +47,11 @@
         "id": "1d24f1ab",
         "kind": "give",
         "npc": "Ranjor",
-        "order": 0,
+        "order": 2,
         "part": "Walkthrough",
+        "receives": [
+          "Mud Covered Tunic"
+        ],
         "text": "Hand the tattered note to Ranjor"
       }
     ]
@@ -50,11 +70,23 @@
     "pageRev": 31755,
     "prereqQuests": [],
     "problems": [
-      "Ranjor's zone is not named; the page gives only coordinates (308.29, -169.40, 27.00).",
-      "The reward line is blank: 'You also receive the .'",
-      "The quest giver is 'A tattered note', an item in the inventory, not an NPC; the note goes to Ranjor."
+      "Ranjor's coordinates are three numbers with no axis order, and the page names no zone for them.",
+      "The page names no zone for Ranjor; Grobb is only the start zone."
     ],
     "steps": [
+      {
+        "kind": "other",
+        "note": "Upon creating a Troll Warrior, you will have a tattered note in your inventory",
+        "part": "Walkthrough",
+        "text": "Start with the tattered note in your inventory"
+      },
+      {
+        "kind": "travel",
+        "note": "Ranjor's location is 308.29, -169.40, 27.00",
+        "npc": "Ranjor",
+        "part": "Walkthrough",
+        "text": "Find Ranjor"
+      },
       {
         "factions": [
           {
@@ -74,19 +106,25 @@
         "kind": "give",
         "npc": "Ranjor",
         "part": "Walkthrough",
+        "receives": [
+          "Mud Covered Tunic"
+        ],
         "text": "Hand the tattered note to Ranjor"
       }
     ],
-    "wikiFix": "Name the item after 'You also receive the' and give Ranjor's zone next to his coordinates."
+    "wikiFix": "Name Ranjor's zone and the axis order of the three coordinates in the walkthrough line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the item after 'You also receive the' and give Ranjor's zone next to his coordinates."
+  "wikiFix": "Name Ranjor's zone and the axis order of the three coordinates in the walkthrough line."
 }

@@ -3,31 +3,53 @@
   "models": [
     "haiku"
   ],
-  "note": "The 'You receive a .' lines after the two mold hand-ins are blank; the molds are not named on the page. The smith's reward line and the priest's token line are blank; Dwarven Mace is named only as 'the mace the dwarf gave you as payment'. The enchanted mace is returned with 'here is your mace' and no item name; Screaming Mace appears only as the page title.",
+  "note": "The page names Emperor Crush, orc warlord, orc trainer and orc taskmaster only as who drops an item; no line says to kill them, so their kill steps are read from 'dropped by'. The slave dialogue calls the earring a 'bronze earring' while the page names it the Brass Earring; the steps use Brass Earring. The page says the Brass Earring can go to various slaves for a quest, but gives no steps or locations for that; only the smith route is read. The page does not say whether the Pre-Quest part is needed before the smith's Quest Start dialogue; it only says prayer cloth does not need it.",
   "override": {
     "steps": [
       {
-        "id": "e77369aa",
+        "id": "82ecd83d",
         "kind": "talk",
+        "note": "found in various locations around Crushbone",
         "npc": "a dwarven slave",
         "optional": true,
         "order": 0,
         "part": "Pre-Quest Mini-Quest/Dialogue",
-        "say": "taskmaster",
-        "text": "Hail a dwarven slave in Crushbone and ask about the taskmaster",
+        "text": "Hail a dwarven slave (male)",
         "zone": "Crushbone"
       },
       {
-        "id": "a3256c64",
+        "id": "dbd2be94",
+        "kind": "talk",
+        "npc": "a dwarven slave",
+        "optional": true,
+        "order": 1,
+        "part": "Pre-Quest Mini-Quest/Dialogue",
+        "say": "taskmaster?",
+        "text": "Say taskmaster? to the dwarven slave",
+        "zone": "Crushbone"
+      },
+      {
+        "id": "1dd9832c",
+        "kind": "talk",
+        "npc": "a dwarven slave",
+        "optional": true,
+        "order": 2,
+        "part": "Pre-Quest Mini-Quest/Dialogue",
+        "say": "what bronze earring?",
+        "text": "Say what bronze earring? to the dwarven slave",
+        "zone": "Crushbone"
+      },
+      {
+        "id": "cdd460f9",
         "kind": "kill",
         "npc": "orc taskmaster",
         "optional": true,
-        "order": 1,
+        "order": 3,
         "part": "Pre-Quest Mini-Quest/Dialogue",
         "receives": [
           "Brass Earring"
         ],
-        "text": "Kill an orc taskmaster for the Brass Earring",
+        "text": "Kill orc taskmaster",
         "zone": "Crushbone"
       },
       {
@@ -36,26 +58,41 @@
             "item": "Brass Earring"
           }
         ],
-        "id": "4a70627a",
+        "id": "95a26c12",
         "kind": "give",
+        "note": "This does not give any faction, and the mold is not needed for the quest or any other purpose. Just sell it.",
         "npc": "a dwarven smith",
         "optional": true,
-        "order": 2,
+        "order": 4,
         "part": "Pre-Quest Mini-Quest/Dialogue",
-        "text": "Hand a dwarven smith the Brass Earring",
+        "receives": [
+          "Unfinished Blade Mold"
+        ],
+        "text": "Hand Brass Earring to a dwarven smith",
         "zone": "Crushbone"
       },
       {
-        "id": "9a06f046",
+        "id": "6a6f2377",
+        "kind": "talk",
+        "npc": "a dwarven smith",
+        "optional": true,
+        "order": 5,
+        "part": "Pre-Quest Mini-Quest/Dialogue",
+        "say": "I am interested",
+        "text": "Say I am interested to a dwarven smith",
+        "zone": "Crushbone"
+      },
+      {
+        "id": "78b0a0c9",
         "kind": "kill",
         "npc": "orc trainer",
         "optional": true,
-        "order": 3,
+        "order": 6,
         "part": "Pre-Quest Mini-Quest/Dialogue",
         "receives": [
           "Shiny Brass Shield"
         ],
-        "text": "Kill an orc trainer for the Shiny Brass Shield",
+        "text": "Kill orc trainer",
         "zone": "Crushbone"
       },
       {
@@ -64,25 +101,39 @@
             "item": "Shiny Brass Shield"
           }
         ],
-        "id": "98d47204",
+        "id": "a0a260af",
         "kind": "give",
+        "note": "This does not give any faction, and the mold is not needed for the quest or any other purpose. Just sell it.",
         "npc": "a dwarven smith",
         "optional": true,
-        "order": 4,
+        "order": 7,
         "part": "Pre-Quest Mini-Quest/Dialogue",
-        "text": "Hand a dwarven smith the Shiny Brass Shield",
+        "receives": [
+          "Unfinished Sledge Mold"
+        ],
+        "text": "Hand Shiny Brass Shield to a dwarven smith",
         "zone": "Crushbone"
       },
       {
-        "id": "c526e022",
+        "id": "9b6e14c6",
+        "kind": "talk",
+        "npc": "a dwarven smith",
+        "order": 8,
+        "part": "Quest Start",
+        "say": "What about ringmail?",
+        "text": "Say What about ringmail? to a dwarven smith",
+        "zone": "Crushbone"
+      },
+      {
+        "id": "335d825a",
         "kind": "kill",
         "npc": "Emperor Crush",
-        "order": 5,
+        "order": 9,
         "part": "Quest Start",
         "receives": [
           "Dwarven Ringmail Tunic"
         ],
-        "text": "Kill Emperor Crush for the Dwarven Ringmail Tunic",
+        "text": "Kill Emperor Crush",
         "zone": "Crushbone"
       },
       {
@@ -93,8 +144,9 @@
         ],
         "id": "6a406240",
         "kind": "give",
+        "note": "this does not give any faction.",
         "npc": "a dwarven smith",
-        "order": 6,
+        "order": 10,
         "receives": [
           "Dwarven Mace"
         ],
@@ -102,25 +154,26 @@
         "zone": "Crushbone"
       },
       {
-        "id": "bfac45b5",
+        "id": "f8178a4c",
         "kind": "talk",
+        "note": "inside the slaver cabin, last stall on the left",
         "npc": "an elven priest",
-        "order": 7,
+        "order": 11,
         "part": "Quest Start",
         "say": "The king is dead",
-        "text": "Tell an elven priest that the king is dead",
+        "text": "Say The king is dead to an elven priest",
         "zone": "Crushbone"
       },
       {
-        "id": "3ecfe39e",
+        "id": "44fa4c3a",
         "kind": "kill",
         "npc": "orc warlord",
-        "order": 8,
+        "order": 12,
         "part": "Quest Start",
         "receives": [
           "Bracers of Battle"
         ],
-        "text": "Kill the orc warlord for the Bracers of Battle",
+        "text": "Kill orc warlord",
         "zone": "Crushbone"
       },
       {
@@ -132,7 +185,7 @@
         "id": "feccfe62",
         "kind": "give",
         "npc": "an elven priest",
-        "order": 9,
+        "order": 13,
         "receives": [
           "Prayer Cloth of Tunare"
         ],
@@ -151,7 +204,10 @@
         "id": "0ea4d6d2",
         "kind": "give",
         "npc": "an elven priest",
-        "order": 10,
+        "order": 14,
+        "receives": [
+          "Screaming Mace"
+        ],
         "text": "Give Dwarven Mace, Prayer Cloth of Tunare to an elven priest",
         "zone": "Crushbone"
       }
@@ -190,18 +246,37 @@
     "pageRev": 178136,
     "prereqQuests": [],
     "problems": [
-      "The 'You receive a .' lines after the two mold hand-ins are blank; the molds are not named on the page.",
-      "The smith's reward line and the priest's token line are blank; Dwarven Mace is named only as 'the mace the dwarf gave you as payment'.",
-      "The enchanted mace is returned with 'here is your mace' and no item name; Screaming Mace appears only as the page title."
+      "The page names Emperor Crush, orc warlord, orc trainer and orc taskmaster only as who drops an item; no line says to kill them, so their kill steps are read from 'dropped by'.",
+      "The slave dialogue calls the earring a 'bronze earring' while the page names it the Brass Earring; the steps use Brass Earring.",
+      "The page says the Brass Earring can go to various slaves for a quest, but gives no steps or locations for that; only the smith route is read.",
+      "The page does not say whether the Pre-Quest part is needed before the smith's Quest Start dialogue; it only says prayer cloth does not need it."
     ],
     "steps": [
+      {
+        "kind": "talk",
+        "note": "found in various locations around Crushbone",
+        "npc": "a dwarven slave",
+        "optional": true,
+        "part": "Pre-Quest Mini-Quest/Dialogue",
+        "text": "Hail a dwarven slave (male)",
+        "zone": "Crushbone"
+      },
       {
         "kind": "talk",
         "npc": "a dwarven slave",
         "optional": true,
         "part": "Pre-Quest Mini-Quest/Dialogue",
-        "say": "taskmaster",
-        "text": "Hail a dwarven slave in Crushbone and ask about the taskmaster",
+        "say": "taskmaster?",
+        "text": "Say taskmaster? to the dwarven slave",
+        "zone": "Crushbone"
+      },
+      {
+        "kind": "talk",
+        "npc": "a dwarven slave",
+        "optional": true,
+        "part": "Pre-Quest Mini-Quest/Dialogue",
+        "say": "what bronze earring?",
+        "text": "Say what bronze earring? to the dwarven slave",
         "zone": "Crushbone"
       },
       {
@@ -212,7 +287,7 @@
         "receives": [
           "Brass Earring"
         ],
-        "text": "Kill an orc taskmaster for the Brass Earring",
+        "text": "Kill orc taskmaster",
         "zone": "Crushbone"
       },
       {
@@ -222,10 +297,23 @@
           }
         ],
         "kind": "give",
+        "note": "This does not give any faction, and the mold is not needed for the quest or any other purpose. Just sell it.",
         "npc": "a dwarven smith",
         "optional": true,
         "part": "Pre-Quest Mini-Quest/Dialogue",
-        "text": "Hand a dwarven smith the Brass Earring",
+        "receives": [
+          "Unfinished Blade Mold"
+        ],
+        "text": "Hand Brass Earring to a dwarven smith",
+        "zone": "Crushbone"
+      },
+      {
+        "kind": "talk",
+        "npc": "a dwarven smith",
+        "optional": true,
+        "part": "Pre-Quest Mini-Quest/Dialogue",
+        "say": "I am interested",
+        "text": "Say I am interested to a dwarven smith",
         "zone": "Crushbone"
       },
       {
@@ -236,7 +324,7 @@
         "receives": [
           "Shiny Brass Shield"
         ],
-        "text": "Kill an orc trainer for the Shiny Brass Shield",
+        "text": "Kill orc trainer",
         "zone": "Crushbone"
       },
       {
@@ -246,10 +334,22 @@
           }
         ],
         "kind": "give",
+        "note": "This does not give any faction, and the mold is not needed for the quest or any other purpose. Just sell it.",
         "npc": "a dwarven smith",
         "optional": true,
         "part": "Pre-Quest Mini-Quest/Dialogue",
-        "text": "Hand a dwarven smith the Shiny Brass Shield",
+        "receives": [
+          "Unfinished Sledge Mold"
+        ],
+        "text": "Hand Shiny Brass Shield to a dwarven smith",
+        "zone": "Crushbone"
+      },
+      {
+        "kind": "talk",
+        "npc": "a dwarven smith",
+        "part": "Quest Start",
+        "say": "What about ringmail?",
+        "text": "Say What about ringmail? to a dwarven smith",
         "zone": "Crushbone"
       },
       {
@@ -259,7 +359,7 @@
         "receives": [
           "Dwarven Ringmail Tunic"
         ],
-        "text": "Kill Emperor Crush for the Dwarven Ringmail Tunic",
+        "text": "Kill Emperor Crush",
         "zone": "Crushbone"
       },
       {
@@ -269,20 +369,22 @@
           }
         ],
         "kind": "give",
+        "note": "this does not give any faction.",
         "npc": "a dwarven smith",
         "part": "Quest Start",
         "receives": [
           "Dwarven Mace"
         ],
-        "text": "Hand a dwarven smith the Dwarven Ringmail Tunic",
+        "text": "Hand Dwarven Ringmail Tunic to a dwarven smith",
         "zone": "Crushbone"
       },
       {
         "kind": "talk",
+        "note": "inside the slaver cabin, last stall on the left",
         "npc": "an elven priest",
         "part": "Quest Start",
         "say": "The king is dead",
-        "text": "Tell an elven priest that the king is dead",
+        "text": "Say The king is dead to an elven priest",
         "zone": "Crushbone"
       },
       {
@@ -292,7 +394,7 @@
         "receives": [
           "Bracers of Battle"
         ],
-        "text": "Kill the orc warlord for the Bracers of Battle",
+        "text": "Kill orc warlord",
         "zone": "Crushbone"
       },
       {
@@ -307,7 +409,7 @@
         "receives": [
           "Prayer Cloth of Tunare"
         ],
-        "text": "Hand an elven priest the Bracers of Battle",
+        "text": "Hand Bracers of Battle to an elven priest",
         "zone": "Crushbone"
       },
       {
@@ -322,16 +424,20 @@
         "kind": "give",
         "npc": "an elven priest",
         "part": "Quest Start",
-        "text": "Give the Dwarven Mace and the Prayer Cloth of Tunare to an elven priest",
+        "receives": [
+          "Screaming Mace"
+        ],
+        "text": "Give Dwarven Mace and Prayer Cloth of Tunare to an elven priest",
         "zone": "Crushbone"
       }
     ],
-    "wikiFix": "Name the item in each blank 'You receive a .' line (the two molds, the smith's weapon, the priest's token) and name the enchanted mace in its final line."
+    "wikiFix": "Add a Checklist section with one line per kill and hand-in (for example 'Kill Emperor Crush (to loot Dwarven Ringmail Tunic)') and mark the Pre-Quest Mini-Quest as optional."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reason": "missing",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "1ab2c3ccf8ab",
   "signals": [
+    "uncoveredHandIn",
     "unaccountedItems",
     "stepsPartial"
   ],
@@ -341,5 +447,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the item in each blank 'You receive a .' line (the two molds, the smith's weapon, the priest's token) and name the enchanted mace in its final line."
+  "wikiFix": "Add a Checklist section with one line per kill and hand-in (for example 'Kill Emperor Crush (to loot Dwarven Ringmail Tunic)') and mark the Pre-Quest Mini-Quest as optional."
 }

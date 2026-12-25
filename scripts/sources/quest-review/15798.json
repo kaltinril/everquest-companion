@@ -1,74 +1,20 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Sejako Mujan (\"Find Sejako Mujan inside the inn in Paineel\")",
+    "the no-step fallback draws it: a step the rules lack: talk Sejako Mujan (\"Hail Sejako Mujan\")",
+    "the no-step fallback draws it: a step the rules lack: talk Sejako Mujan (\"Tell Sejako Mujan to speak elsewhere\")",
+    "the no-step fallback draws it: a step the rules lack: talk Sejako Mujan (\"Ask Sejako Mujan about his current research\")",
+    "the no-step fallback draws it: a step the rules lack: talk Sejako Mujan (\"Ask Sejako Mujan what samples he needs\")",
+    "the no-step fallback draws it: a step the rules lack: give Sejako Mujan [Gigantic Gorilla Fang, Giant Leopard Fang, Giant Sabertooth Fang, Ancient Snake Rattle, Staff of the Moribund Spirits] (\"Turn in Gigantic Gorilla Fang, Giant Leopard Fang, Giant Sab\")",
+    "the hand-ins the fallback draws: hand-in Gigantic Gorilla Fang the rules lack",
+    "the hand-ins the fallback draws: hand-in Giant Leopard Fang the rules lack",
+    "the hand-ins the fallback draws: hand-in Giant Sabertooth Fang the rules lack",
+    "the hand-ins the fallback draws: hand-in Ancient Snake Rattle the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say which titan, or which related NPC (Old Ghostback, Prowler of the Jungle, Slyder the Ancient, Snowbeast), drops each sample. The receipt line 'You receive .' is blank; the page names no reward item.",
-  "override": {
-    "handIns": [
-      {
-        "item": "Gigantic Gorilla Fang"
-      },
-      {
-        "item": "Giant Leopard Fang"
-      },
-      {
-        "item": "Giant Sabertooth Fang"
-      },
-      {
-        "item": "Ancient Snake Rattle"
-      }
-    ],
-    "steps": [
-      {
-        "id": "9d91f37e",
-        "kind": "talk",
-        "npc": "Sejako Mujan",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What is your current research?",
-        "text": "Ask Sejako Mujan upstairs in the Paineel inn about his research",
-        "zone": "Paineel"
-      },
-      {
-        "id": "be481e12",
-        "kind": "other",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Gigantic Gorilla Fang",
-          "Giant Leopard Fang",
-          "Giant Sabertooth Fang",
-          "Ancient Snake Rattle"
-        ],
-        "text": "Obtain the leopard, sabretooth and gorilla titan fangs and the snake titan rattle",
-        "zone": "Stonebrunt Mountains"
-      },
-      {
-        "gives": [
-          {
-            "item": "Gigantic Gorilla Fang"
-          },
-          {
-            "item": "Giant Leopard Fang"
-          },
-          {
-            "item": "Giant Sabertooth Fang"
-          },
-          {
-            "item": "Ancient Snake Rattle"
-          }
-        ],
-        "id": "bb00bf4d",
-        "kind": "give",
-        "npc": "Sejako Mujan",
-        "order": 2,
-        "part": "Walkthrough",
-        "text": "Turn in the four titan samples to Sejako Mujan",
-        "zone": "Paineel"
-      }
-    ]
-  },
   "page": "Titan Samples (evil)",
   "pageRev": 131235,
   "pageid": 15798,
@@ -92,29 +38,51 @@
     "pageRev": 131235,
     "prereqQuests": [],
     "problems": [
-      "The page does not say which titan, or which related NPC (Old Ghostback, Prowler of the Jungle, Slyder the Ancient, Snowbeast), drops each sample.",
-      "The receipt line 'You receive .' is blank; the page names no reward item."
+      "The page does not say where the four samples come from; the related NPCs Old Ghostback, Prowler of the Jungle, Slyder the Ancient and Snowbeast are not tied to any item.",
+      "The page gives no zone for the sample hunt; Stonebrunt Mountains is the related zone only.",
+      "Classes is written as a question mark; the page names no classes."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "Go through the door on the left and up the stairs to the second floor",
         "npc": "Sejako Mujan",
         "part": "Walkthrough",
-        "say": "What is your current research?",
-        "text": "Ask Sejako Mujan upstairs in the Paineel inn about his research",
+        "text": "Find Sejako Mujan inside the inn in Paineel",
         "zone": "Paineel"
       },
       {
-        "kind": "other",
+        "kind": "talk",
+        "npc": "Sejako Mujan",
         "part": "Walkthrough",
-        "receives": [
-          "Gigantic Gorilla Fang",
-          "Giant Leopard Fang",
-          "Giant Sabertooth Fang",
-          "Ancient Snake Rattle"
-        ],
-        "text": "Obtain the leopard, sabretooth and gorilla titan fangs and the snake titan rattle",
-        "zone": "Stonebrunt Mountains"
+        "say": "Hail, Sejako Mujan",
+        "text": "Hail Sejako Mujan",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sejako Mujan",
+        "part": "Walkthrough",
+        "say": "Let us speak elsewhere",
+        "text": "Tell Sejako Mujan to speak elsewhere",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "talk",
+        "note": "Sejako walks downstairs to where the skeletal musicians are playing.",
+        "npc": "Sejako Mujan",
+        "part": "Walkthrough",
+        "say": "What is your current research?",
+        "text": "Ask Sejako Mujan about his current research",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sejako Mujan",
+        "part": "Walkthrough",
+        "say": "What samples?",
+        "text": "Ask Sejako Mujan what samples he needs",
+        "zone": "Paineel"
       },
       {
         "gives": [
@@ -132,26 +100,22 @@
           }
         ],
         "kind": "give",
+        "note": "No faction hits, No Coin.",
         "npc": "Sejako Mujan",
         "part": "Walkthrough",
-        "text": "Turn in the four titan samples to Sejako Mujan",
-        "zone": "Paineel"
+        "receives": [
+          "Staff of the Moribund Spirits"
+        ],
+        "text": "Turn in Gigantic Gorilla Fang, Giant Leopard Fang, Giant Sabertooth Fang and Ancient Snake Rattle to Sejako Mujan"
       }
     ],
-    "wikiFix": "Name the reward in the 'You receive' line and say which NPC each titan sample drops from."
+    "wikiFix": "Add a Checklist section that names where each of the four samples drops, and give Classes a value."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "f6b9226b6e01",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the reward in the 'You receive' line and say which NPC each titan sample drops from."
+  "verdict": "agrees"
 }

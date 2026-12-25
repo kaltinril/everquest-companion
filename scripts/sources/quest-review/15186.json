@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "Umvera says to take the scrolls to Jheron Felkis, but the page hands the Tesch Val Compilation to Jheron and never says the scrolls go to him; the scroll hand-in is read as going to Umvera. The note Umvera writes has no item name on the page (only 'recieve a note'); it is written here as note. The reward line at Durkis Battlemore is blank ('You receive .'); the page names the reward only as 'a pair o' me gauntlets', so gauntlets is written as it reads. The Tanned Split Paw Skin (lore) item is called scrolls and Volume 1 to 4 in the text; the page does not give the single item name the scrolls carry.",
+  "note": "The note Umvera hands over is unnamed on the page ('recieve a note'); written here as 'note'. The page names the four scrolls only as Volume 1, 2, 3 and 4; read as four Tanned Split Paw Skin (lore).",
   "override": {
     "handIns": [
       {
@@ -22,12 +22,44 @@
     ],
     "steps": [
       {
-        "id": "e7da1af2",
+        "id": "6fe8d134",
         "kind": "talk",
+        "note": "He can be found in Crow's Tavern.",
         "npc": "Umvera Dekash",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Hail Umvera Dekash and agree to gather information",
+        "say": "Hail, Umvera Dekash",
+        "text": "Hail Umvera Dekash",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "87957613",
+        "kind": "talk",
+        "npc": "Umvera Dekash",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I am interested in something other than spell scrolls",
+        "text": "Say 'I am interested in something other than spell scrolls' to Umvera Dekash",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "14f56786",
+        "kind": "talk",
+        "npc": "Umvera Dekash",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "I have something to offer",
+        "text": "Say 'I have something to offer' to Umvera Dekash",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "68e23fa3",
+        "kind": "talk",
+        "npc": "Umvera Dekash",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "I have the time to gather information for you",
+        "text": "Say 'I have the time to gather information for you' to Umvera Dekash",
         "zone": "North Qeynos"
       },
       {
@@ -39,7 +71,8 @@
             "item": "Tanned Split Paw Skin (lore)"
           }
         ],
-        "order": 1,
+        "note": "Volumes 1, 2, 3 and 4. They are LORE items that look like rolled up scrolls.",
+        "order": 4,
         "part": "Walkthrough",
         "text": "Collect four Tanned Split Paw Skin (lore) scrolls",
         "zone": "Southern Karana"
@@ -54,13 +87,13 @@
         "id": "c6b120e0",
         "kind": "give",
         "npc": "Umvera Dekash",
-        "order": 2,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
           "Tesch Val Compilation"
         ],
         "text": "Return the four scrolls to Umvera Dekash",
-        "zone": "North Qeynos"
+        "zone": "Qeynos"
       },
       {
         "gives": [
@@ -68,15 +101,26 @@
             "item": "Tesch Val Compilation"
           }
         ],
-        "id": "dc8a4af4",
+        "id": "0465933b",
         "kind": "give",
+        "note": "In the building \"Velith and Bardo's\" (third floor), East Freeport.",
         "npc": "Jheron Felkis",
-        "order": 3,
+        "order": 6,
         "part": "Walkthrough",
         "receives": [
           "Pawbook"
         ],
-        "text": "Hand the Tesch Val Compilation to Jheron Felkis",
+        "text": "Hand Tesch Val Compilation to Jheron Felkis",
+        "zone": "Freeport"
+      },
+      {
+        "id": "0d6fa519",
+        "kind": "talk",
+        "npc": "Jheron Felkis",
+        "order": 7,
+        "part": "Walkthrough",
+        "say": "Hail, Jheron Felkis",
+        "text": "Say 'Hail, Jheron Felkis' to Jheron Felkis",
         "zone": "Freeport"
       },
       {
@@ -88,12 +132,12 @@
         "id": "94a0447f",
         "kind": "give",
         "npc": "Umvera Dekash",
-        "order": 4,
+        "order": 8,
         "receives": [
           "note"
         ],
         "text": "Give Pawbook to Umvera Dekash",
-        "zone": "North Qeynos"
+        "zone": "Qeynos"
       },
       {
         "gives": [
@@ -103,13 +147,24 @@
         ],
         "id": "de0b70ff",
         "kind": "give",
+        "note": "Inside one of the guard buildings: location 2072, 400 (on the path leading from the dock, just before Kaladim).",
         "npc": "Durkis Battlemore",
-        "order": 5,
+        "order": 9,
+        "part": "Walkthrough",
+        "text": "Give the note to Durkis Battlemore",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "id": "279b7e3a",
+        "kind": "talk",
+        "npc": "Durkis Battlemore",
+        "order": 10,
         "part": "Walkthrough",
         "receives": [
-          "gauntlets"
+          "Gem Inlaid Gauntlets"
         ],
-        "text": "Give the note to Durkis Battlemore",
+        "say": "Hail, Durkis Battlemore",
+        "text": "Say 'Hail, Durkis Battlemore' to Durkis Battlemore",
         "zone": "Butcherblock Mountains"
       }
     ]
@@ -138,17 +193,41 @@
     "pageRev": 30421,
     "prereqQuests": [],
     "problems": [
-      "Umvera says to take the scrolls to Jheron Felkis, but the page hands the Tesch Val Compilation to Jheron and never says the scrolls go to him; the scroll hand-in is read as going to Umvera.",
-      "The note Umvera writes has no item name on the page (only 'recieve a note'); it is written here as note.",
-      "The reward line at Durkis Battlemore is blank ('You receive .'); the page names the reward only as 'a pair o' me gauntlets', so gauntlets is written as it reads.",
-      "The Tanned Split Paw Skin (lore) item is called scrolls and Volume 1 to 4 in the text; the page does not give the single item name the scrolls carry."
+      "The note Umvera hands over is unnamed on the page ('recieve a note'); written here as 'note'.",
+      "The page names the four scrolls only as Volume 1, 2, 3 and 4; read as four Tanned Split Paw Skin (lore)."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "He can be found in Crow's Tavern.",
         "npc": "Umvera Dekash",
         "part": "Walkthrough",
-        "text": "Hail Umvera Dekash and agree to gather information",
+        "say": "Hail, Umvera Dekash",
+        "text": "Hail Umvera Dekash",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Umvera Dekash",
+        "part": "Walkthrough",
+        "say": "I am interested in something other than spell scrolls",
+        "text": "Say 'I am interested in something other than spell scrolls' to Umvera Dekash",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Umvera Dekash",
+        "part": "Walkthrough",
+        "say": "I have something to offer",
+        "text": "Say 'I have something to offer' to Umvera Dekash",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Umvera Dekash",
+        "part": "Walkthrough",
+        "say": "I have the time to gather information for you",
+        "text": "Say 'I have the time to gather information for you' to Umvera Dekash",
         "zone": "North Qeynos"
       },
       {
@@ -159,6 +238,7 @@
             "item": "Tanned Split Paw Skin (lore)"
           }
         ],
+        "note": "Volumes 1, 2, 3 and 4. They are LORE items that look like rolled up scrolls.",
         "part": "Walkthrough",
         "text": "Collect four Tanned Split Paw Skin (lore) scrolls",
         "zone": "Southern Karana"
@@ -177,7 +257,7 @@
           "Tesch Val Compilation"
         ],
         "text": "Return the four scrolls to Umvera Dekash",
-        "zone": "North Qeynos"
+        "zone": "Qeynos"
       },
       {
         "gives": [
@@ -186,12 +266,21 @@
           }
         ],
         "kind": "give",
+        "note": "In the building \"Velith and Bardo's\" (third floor), East Freeport.",
         "npc": "Jheron Felkis",
         "part": "Walkthrough",
         "receives": [
           "Pawbook"
         ],
-        "text": "Hand the Tesch Val Compilation to Jheron Felkis",
+        "text": "Hand Tesch Val Compilation to Jheron Felkis",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jheron Felkis",
+        "part": "Walkthrough",
+        "say": "Hail, Jheron Felkis",
+        "text": "Say 'Hail, Jheron Felkis' to Jheron Felkis",
         "zone": "Freeport"
       },
       {
@@ -206,8 +295,8 @@
         "receives": [
           "note"
         ],
-        "text": "Return the Pawbook to Umvera Dekash",
-        "zone": "North Qeynos"
+        "text": "Take the Pawbook back to Umvera Dekash",
+        "zone": "Qeynos"
       },
       {
         "gives": [
@@ -216,19 +305,28 @@
           }
         ],
         "kind": "give",
+        "note": "Inside one of the guard buildings: location 2072, 400 (on the path leading from the dock, just before Kaladim).",
+        "npc": "Durkis Battlemore",
+        "part": "Walkthrough",
+        "text": "Give the note to Durkis Battlemore",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "kind": "talk",
         "npc": "Durkis Battlemore",
         "part": "Walkthrough",
         "receives": [
-          "gauntlets"
+          "Gem Inlaid Gauntlets"
         ],
-        "text": "Give the note to Durkis Battlemore",
+        "say": "Hail, Durkis Battlemore",
+        "text": "Say 'Hail, Durkis Battlemore' to Durkis Battlemore",
         "zone": "Butcherblock Mountains"
       }
     ],
-    "wikiFix": "Add a Checklist with one line per hand-in (scrolls to Umvera, compilation to Jheron, Pawbook to Umvera, note to Durkis) and name the note and the reward in the lines that give them."
+    "wikiFix": "Name the note Umvera gives (for example 'Note to Durkis Battlemore') and name the four scroll volumes as items."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "44fc58a4b5a6",
   "signals": [
     "unaccountedItems",
@@ -237,10 +335,8 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"gauntlets\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist with one line per hand-in (scrolls to Umvera, compilation to Jheron, Pawbook to Umvera, note to Durkis) and name the note and the reward in the lines that give them."
+  "wikiFix": "Name the note Umvera gives (for example 'Note to Durkis Battlemore') and name the four scroll volumes as items."
 }

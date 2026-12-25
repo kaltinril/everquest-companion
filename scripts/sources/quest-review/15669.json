@@ -1,10 +1,9 @@
 {
   "by": "ai",
   "models": [
-    "haiku",
-    "sonnet"
+    "haiku"
   ],
-  "note": "The page lists the revenant drops, the Kly Imprecator as Rod Segment 'II' source in a parenthesis, the blacksmith hammer drop, and a combine whose result is blank ('you will get the .').",
+  "note": "The page does not say that A Kly Imprecator drops Rod Segment 'II'; its name sits in brackets after the part, which reads as the source, not a stated drop. The page does not say where the Always Works forge is. The page is marked Unsolved: the use of the Long Iron Rod is unknown, and the dialogues, faction hits, mob locations and extra rewards are missing.",
   "override": {
     "steps": [
       {
@@ -20,30 +19,31 @@
         "zone": "Crypt of Dalnir"
       },
       {
-        "id": "ab768c06",
-        "kind": "loot",
+        "id": "aa31f3e3",
+        "kind": "kill",
         "npc": "A Kly Imprecator",
         "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Rod Segment 'II'"
         ],
-        "text": "Get Rod Segment 'II' from A Kly Imprecator"
+        "text": "Kill A Kly Imprecator for Rod Segment 'II'"
       },
       {
-        "id": "33b496bb",
+        "id": "b3a88b26",
         "kind": "kill",
-        "note": "Room with 3 decapitated Iksar statues, same floor as the chapel",
+        "note": "can be found in the room w/ 3 decapitated Iksar statues on the same floor as the chapel",
         "npc": "an undead blacksmith",
         "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Forge Hammer of Dalnir"
         ],
-        "text": "Kill an undead blacksmith for the Forge Hammer of Dalnir"
+        "text": "Kill an undead blacksmith to loot Forge Hammer of Dalnir",
+        "zone": "Crypt of Dalnir"
       },
       {
-        "id": "5ed7d0ef",
+        "id": "1f92fb43",
         "kind": "craft",
         "needs": [
           {
@@ -58,7 +58,10 @@
         ],
         "order": 3,
         "part": "Walkthrough",
-        "text": "Combine Rod Segment 'I' and Rod Segment 'II' with the Forge Hammer of Dalnir in the Always Works forge"
+        "receives": [
+          "Long Iron Rod"
+        ],
+        "text": "Combine Rod Segment 'I', Rod Segment 'II' and Forge Hammer of Dalnir in the Always Works forge"
       }
     ]
   },
@@ -72,53 +75,66 @@
     "pageRev": 31387,
     "prereqQuests": [],
     "problems": [
-      "The forge sentence ends 'you will get the .' with no item named, so the result of the combine is unknown.",
-      "Rod Segment 'II' is given only as '(A Kly Imprecator)' inside the combine sentence; the page does not say how it is obtained.",
-      "The blacksmith's zone is not named; the room is described only as on the same floor as the chapel.",
-      "The page gives no quest giver; Crypt of Dalnir as the start zone comes from the infobox only.",
-      "The Long Iron Rod's use is unknown, and the page lists missing dialogues, faction hits, /loc, and rewards.",
-      "The page carries {{Unsolved}}."
+      "The page does not say that A Kly Imprecator drops Rod Segment 'II'; its name sits in brackets after the part, which reads as the source, not a stated drop.",
+      "The page does not say where the Always Works forge is.",
+      "The page is marked Unsolved: the use of the Long Iron Rod is unknown, and the dialogues, faction hits, mob locations and extra rewards are missing."
     ],
     "steps": [
       {
-        "kind": "loot",
+        "kind": "kill",
         "npc": "A coerced revenant",
         "part": "Walkthrough",
         "receives": [
           "Tattered Memo",
           "Rod Segment 'I'"
         ],
-        "text": "Kill A coerced revenant and loot the Tattered Memo and Rod Segment 'I'",
+        "text": "Kill A coerced revenant to loot Tattered Memo and Rod Segment 'I'",
         "zone": "Crypt of Dalnir"
       },
       {
-        "kind": "loot",
+        "kind": "kill",
         "npc": "A Kly Imprecator",
         "part": "Walkthrough",
         "receives": [
           "Rod Segment 'II'"
         ],
-        "text": "Get Rod Segment 'II' from A Kly Imprecator"
+        "text": "Kill A Kly Imprecator for Rod Segment 'II'"
       },
       {
         "kind": "kill",
+        "note": "can be found in the room w/ 3 decapitated Iksar statues on the same floor as the chapel",
         "npc": "an undead blacksmith",
         "part": "Walkthrough",
         "receives": [
           "Forge Hammer of Dalnir"
         ],
-        "text": "Kill an undead blacksmith (room with 3 decapitated Iksar statues, same floor as the chapel) for the Forge Hammer of Dalnir"
+        "text": "Kill an undead blacksmith to loot Forge Hammer of Dalnir",
+        "zone": "Crypt of Dalnir"
       },
       {
         "kind": "craft",
+        "needs": [
+          {
+            "item": "Rod Segment 'I'"
+          },
+          {
+            "item": "Rod Segment 'II'"
+          },
+          {
+            "item": "Forge Hammer of Dalnir"
+          }
+        ],
         "part": "Walkthrough",
-        "text": "Combine Rod Segment 'I' and Rod Segment 'II' with the Forge Hammer of Dalnir in the Always Works forge"
+        "receives": [
+          "Long Iron Rod"
+        ],
+        "text": "Combine Rod Segment 'I', Rod Segment 'II' and Forge Hammer of Dalnir in the Always Works forge"
       }
     ],
-    "wikiFix": "Name the forge's result item and split the rods, memo and hammer into Checklist lines."
+    "wikiFix": "State the source of Rod Segment 'II' as its own line (A Kly Imprecator drops it) and give the zone of the Always Works forge."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-12",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "df84a3ec531b",
   "signals": [
     "unaccountedItems",
@@ -130,5 +146,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the combine's result after 'you will get the' (presumably [[Long Iron Rod]]), and state how Rod Segment 'II' is obtained from [[A Kly Imprecator]] as its own Checklist line."
+  "wikiFix": "State the source of Rod Segment 'II' as its own line (A Kly Imprecator drops it) and give the zone of the Always Works forge."
 }

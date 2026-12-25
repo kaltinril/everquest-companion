@@ -3,12 +3,12 @@
   "models": [
     "haiku"
   ],
-  "note": "The faction gate names no faction and spells the standing 'debiously'. Dwarf, Male: 'You receive either a  or a .' has both item names blank; no receives are written. Dwarf, Female, High Elf, Female and High Elf, Male: 'You receive a .' has the item name blank; no receives are written for those steps. Wood Elf, Female: 'You receive: Leather Leggings, Leather Shoulderpads, Leather Boots or Leather Cloak' gives one of four; the page does not say which, so all four are listed. The orc taskmaster's zone is not named on the page.",
+  "note": "The faction for the slaves is not named; the faction note says only Must be debiously or better. The page names no zone for the orc taskmaster kill. The page says you receive either a Bronze Two Handed Battle Axe or a Dwarven Axe, and Leather Leggings, Shoulderpads, Boots or Cloak as one of the four; receives lists all of them, and only one is given. Several sections name only the slave's race and gender (an elven slave, a dwarven slave); the NPC is written as the page names it.",
   "override": {
     "factionGates": [
       {
         "standing": "Dubious",
-        "text": "Faction Note: Must be debiously or better."
+        "text": "Must be debiously or better."
       }
     ],
     "handIns": [
@@ -36,15 +36,16 @@
     ],
     "steps": [
       {
-        "id": "d2168b8a",
+        "id": "c641f2e1",
         "kind": "kill",
+        "note": "he sometimes drops a Brass Earring",
         "npc": "orc taskmaster",
         "order": 0,
         "part": "Walkthrough",
         "receives": [
           "Brass Earring"
         ],
-        "text": "Kill the orc taskmaster, who sometimes drops a Brass Earring"
+        "text": "Kill orc taskmaster"
       },
       {
         "gives": [
@@ -52,15 +53,16 @@
             "item": "Brass Earring"
           }
         ],
-        "id": "bdd002fc",
+        "id": "380a6f1a",
         "kind": "give",
+        "note": "Male Wood Elf",
         "npc": "an elven slave",
         "order": 1,
         "part": "Wood Elf, Male",
         "receives": [
           "A Tattered Cloth Note"
         ],
-        "text": "Hand a Brass Earring to an elven slave (male Wood Elf)"
+        "text": "Hand a Brass Earring to an elven slave"
       },
       {
         "gives": [
@@ -68,15 +70,16 @@
             "item": "A Tattered Cloth Note"
           }
         ],
-        "id": "fc19a74f",
+        "id": "82162a37",
         "kind": "give",
+        "note": "located at 882, 202",
         "npc": "Merchant Nildar",
         "order": 2,
         "part": "Wood Elf, Male",
         "receives": [
           "A piece of Leather Armor"
         ],
-        "text": "Give the Tattered Cloth Note to Merchant Nildar",
+        "text": "Hand A Tattered Cloth Note to Merchant Nildar",
         "zone": "Kelethin"
       },
       {
@@ -93,7 +96,7 @@
         "receives": [
           "A Faded Wedding Cloth"
         ],
-        "text": "Hand a Brass Earring to the female Wood Elf version of 'an elven slave'"
+        "text": "Hand a Brass Earring to the female wood elf version of an elven slave"
       },
       {
         "gives": [
@@ -101,8 +104,9 @@
             "item": "A Faded Wedding Cloth"
           }
         ],
-        "id": "73ef62af",
+        "id": "9194cfdd",
         "kind": "give",
+        "note": "located at -36, -151",
         "npc": "Merchant Iludarae",
         "order": 4,
         "part": "Wood Elf, Female",
@@ -112,7 +116,7 @@
           "Leather Boots",
           "Leather Cloak"
         ],
-        "text": "Hand the Faded Wedding Cloth to Merchant Iludarae",
+        "text": "Hand A Faded Wedding Cloth to Merchant Iludarae",
         "zone": "Kelethin"
       },
       {
@@ -121,15 +125,16 @@
             "item": "Brass Earring"
           }
         ],
-        "id": "831d23b3",
+        "id": "76d56fba",
         "kind": "give",
+        "note": "male",
         "npc": "a dwarven slave",
         "order": 5,
         "part": "Dwarf, Male",
         "receives": [
           "A Worn Rune"
         ],
-        "text": "Give a Brass Earring to a male dwarf slave"
+        "text": "Hand a Brass Earring to any male dwarf slave"
       },
       {
         "gives": [
@@ -137,12 +142,17 @@
             "item": "A Worn Rune"
           }
         ],
-        "id": "4a90c15b",
+        "id": "a1037fac",
         "kind": "give",
+        "note": "located at -145, 50",
         "npc": "Guard Haldin",
         "order": 6,
         "part": "Dwarf, Male",
-        "text": "Give A Worn Rune to Guard Haldin",
+        "receives": [
+          "Bronze Two Handed Battle Axe",
+          "Dwarven Axe"
+        ],
+        "text": "Hand A Worn Rune to Guard Haldin",
         "zone": "Butcherblock Mountains"
       },
       {
@@ -151,15 +161,16 @@
             "item": "Brass Earring"
           }
         ],
-        "id": "fed579e7",
+        "id": "73a4b282",
         "kind": "give",
+        "note": "female",
         "npc": "a dwarven slave",
         "order": 7,
         "part": "Dwarf, Female",
         "receives": [
           "Small Wood Carving"
         ],
-        "text": "Hand a Brass Earring to a female dwarven slave"
+        "text": "Hand a Brass Earring to a dwarven slave"
       },
       {
         "gives": [
@@ -167,12 +178,16 @@
             "item": "Small Wood Carving"
           }
         ],
-        "id": "cb7f98ed",
+        "id": "8041d318",
         "kind": "give",
+        "note": "located at 168, 389 inside Tanned Assets",
         "npc": "Kalameky Darkfoam",
         "order": 8,
         "part": "Dwarf, Female",
-        "text": "Hand the Small Wood Carving to Kalameky Darkfoam",
+        "receives": [
+          "Targ Shield"
+        ],
+        "text": "Hand Small Wood Carving to Kalameky Darkfoam",
         "zone": "South Kaladim"
       },
       {
@@ -181,15 +196,16 @@
             "item": "Brass Earring"
           }
         ],
-        "id": "68ce5043",
+        "id": "8fa4eee1",
         "kind": "give",
-        "npc": "female High Elf Slave",
+        "note": "female",
+        "npc": "High Elf Slave",
         "order": 9,
         "part": "High Elf, Female",
         "receives": [
           "A Torn Drawing"
         ],
-        "text": "Give a Brass Earring to a female High Elf Slave"
+        "text": "Hand a Brass Earring to any female High Elf Slave"
       },
       {
         "gives": [
@@ -197,12 +213,16 @@
             "item": "A Torn Drawing"
           }
         ],
-        "id": "d63f5728",
+        "id": "634dbdac",
         "kind": "give",
+        "note": "located at 795, -599 in the northmost room of the Magicians Guild",
         "npc": "Niola Impholder",
         "order": 10,
         "part": "High Elf, Female",
-        "text": "Take A Torn Drawing to Niola Impholder",
+        "receives": [
+          "Gossamer Robe"
+        ],
+        "text": "Hand A Torn Drawing to Niola Impholder",
         "zone": "Felwithe"
       },
       {
@@ -211,15 +231,16 @@
             "item": "Brass Earring"
           }
         ],
-        "id": "97985077",
+        "id": "d645983f",
         "kind": "give",
-        "npc": "male high elf slave",
+        "note": "male",
+        "npc": "an elven slave",
         "order": 11,
         "part": "High Elf, Male",
         "receives": [
           "A Ragged Cloth Note"
         ],
-        "text": "Give a Brass Earring to a male high elf slave"
+        "text": "Hand a Brass Earring to any male high elf slave"
       },
       {
         "gives": [
@@ -227,12 +248,16 @@
             "item": "A Ragged Cloth Note"
           }
         ],
-        "id": "0917705d",
+        "id": "4ac6d4c9",
         "kind": "give",
+        "note": "located at -10, -171 (near zone in bridge on ground level)",
         "npc": "Guard Settine",
         "order": 12,
         "part": "High Elf, Male",
-        "text": "Hand the Ragged Cloth Note to Guard Settine",
+        "receives": [
+          "Silver Amber Ring"
+        ],
+        "text": "Hand A Ragged Cloth Note to Guard Settine",
         "zone": "North Felwithe"
       }
     ]
@@ -244,7 +269,7 @@
     "factionGates": [
       {
         "standing": "Dubious",
-        "text": "Faction Note: Must be debiously or better."
+        "text": "Must be debiously or better."
       }
     ],
     "handIns": [
@@ -274,21 +299,21 @@
     "pageRev": 31475,
     "prereqQuests": [],
     "problems": [
-      "The faction gate names no faction and spells the standing 'debiously'.",
-      "Dwarf, Male: 'You receive either a  or a .' has both item names blank; no receives are written.",
-      "Dwarf, Female, High Elf, Female and High Elf, Male: 'You receive a .' has the item name blank; no receives are written for those steps.",
-      "Wood Elf, Female: 'You receive: Leather Leggings, Leather Shoulderpads, Leather Boots or Leather Cloak' gives one of four; the page does not say which, so all four are listed.",
-      "The orc taskmaster's zone is not named on the page."
+      "The faction for the slaves is not named; the faction note says only Must be debiously or better.",
+      "The page names no zone for the orc taskmaster kill.",
+      "The page says you receive either a Bronze Two Handed Battle Axe or a Dwarven Axe, and Leather Leggings, Shoulderpads, Boots or Cloak as one of the four; receives lists all of them, and only one is given.",
+      "Several sections name only the slave's race and gender (an elven slave, a dwarven slave); the NPC is written as the page names it."
     ],
     "steps": [
       {
         "kind": "kill",
+        "note": "he sometimes drops a Brass Earring",
         "npc": "orc taskmaster",
         "part": "Walkthrough",
         "receives": [
           "Brass Earring"
         ],
-        "text": "Kill the orc taskmaster, who sometimes drops a Brass Earring"
+        "text": "Kill orc taskmaster"
       },
       {
         "gives": [
@@ -297,12 +322,13 @@
           }
         ],
         "kind": "give",
+        "note": "Male Wood Elf",
         "npc": "an elven slave",
         "part": "Wood Elf, Male",
         "receives": [
           "A Tattered Cloth Note"
         ],
-        "text": "Hand a Brass Earring to an elven slave (male Wood Elf)"
+        "text": "Hand a Brass Earring to an elven slave"
       },
       {
         "gives": [
@@ -311,12 +337,13 @@
           }
         ],
         "kind": "give",
+        "note": "located at 882, 202",
         "npc": "Merchant Nildar",
         "part": "Wood Elf, Male",
         "receives": [
           "A piece of Leather Armor"
         ],
-        "text": "Give the Tattered Cloth Note to Merchant Nildar",
+        "text": "Hand A Tattered Cloth Note to Merchant Nildar",
         "zone": "Kelethin"
       },
       {
@@ -331,7 +358,7 @@
         "receives": [
           "A Faded Wedding Cloth"
         ],
-        "text": "Hand a Brass Earring to the female Wood Elf version of 'an elven slave'"
+        "text": "Hand a Brass Earring to the female wood elf version of an elven slave"
       },
       {
         "gives": [
@@ -340,6 +367,7 @@
           }
         ],
         "kind": "give",
+        "note": "located at -36, -151",
         "npc": "Merchant Iludarae",
         "part": "Wood Elf, Female",
         "receives": [
@@ -348,7 +376,7 @@
           "Leather Boots",
           "Leather Cloak"
         ],
-        "text": "Hand the Faded Wedding Cloth to Merchant Iludarae",
+        "text": "Hand A Faded Wedding Cloth to Merchant Iludarae",
         "zone": "Kelethin"
       },
       {
@@ -358,12 +386,13 @@
           }
         ],
         "kind": "give",
+        "note": "male",
         "npc": "a dwarven slave",
         "part": "Dwarf, Male",
         "receives": [
           "A Worn Rune"
         ],
-        "text": "Give a Brass Earring to a male dwarf slave"
+        "text": "Hand a Brass Earring to any male dwarf slave"
       },
       {
         "gives": [
@@ -372,9 +401,14 @@
           }
         ],
         "kind": "give",
+        "note": "located at -145, 50",
         "npc": "Guard Haldin",
         "part": "Dwarf, Male",
-        "text": "Give A Worn Rune to Guard Haldin",
+        "receives": [
+          "Bronze Two Handed Battle Axe",
+          "Dwarven Axe"
+        ],
+        "text": "Hand A Worn Rune to Guard Haldin",
         "zone": "Butcherblock Mountains"
       },
       {
@@ -384,12 +418,13 @@
           }
         ],
         "kind": "give",
+        "note": "female",
         "npc": "a dwarven slave",
         "part": "Dwarf, Female",
         "receives": [
           "Small Wood Carving"
         ],
-        "text": "Hand a Brass Earring to a female dwarven slave"
+        "text": "Hand a Brass Earring to a dwarven slave"
       },
       {
         "gives": [
@@ -398,9 +433,13 @@
           }
         ],
         "kind": "give",
+        "note": "located at 168, 389 inside Tanned Assets",
         "npc": "Kalameky Darkfoam",
         "part": "Dwarf, Female",
-        "text": "Hand the Small Wood Carving to Kalameky Darkfoam",
+        "receives": [
+          "Targ Shield"
+        ],
+        "text": "Hand Small Wood Carving to Kalameky Darkfoam",
         "zone": "South Kaladim"
       },
       {
@@ -410,12 +449,13 @@
           }
         ],
         "kind": "give",
-        "npc": "female High Elf Slave",
+        "note": "female",
+        "npc": "High Elf Slave",
         "part": "High Elf, Female",
         "receives": [
           "A Torn Drawing"
         ],
-        "text": "Give a Brass Earring to a female High Elf Slave"
+        "text": "Hand a Brass Earring to any female High Elf Slave"
       },
       {
         "gives": [
@@ -424,9 +464,13 @@
           }
         ],
         "kind": "give",
+        "note": "located at 795, -599 in the northmost room of the Magicians Guild",
         "npc": "Niola Impholder",
         "part": "High Elf, Female",
-        "text": "Take A Torn Drawing to Niola Impholder",
+        "receives": [
+          "Gossamer Robe"
+        ],
+        "text": "Hand A Torn Drawing to Niola Impholder",
         "zone": "Felwithe"
       },
       {
@@ -436,12 +480,13 @@
           }
         ],
         "kind": "give",
-        "npc": "male high elf slave",
+        "note": "male",
+        "npc": "an elven slave",
         "part": "High Elf, Male",
         "receives": [
           "A Ragged Cloth Note"
         ],
-        "text": "Give a Brass Earring to a male high elf slave"
+        "text": "Hand a Brass Earring to any male high elf slave"
       },
       {
         "gives": [
@@ -450,16 +495,20 @@
           }
         ],
         "kind": "give",
+        "note": "located at -10, -171 (near zone in bridge on ground level)",
         "npc": "Guard Settine",
         "part": "High Elf, Male",
-        "text": "Hand the Ragged Cloth Note to Guard Settine",
+        "receives": [
+          "Silver Amber Ring"
+        ],
+        "text": "Hand A Ragged Cloth Note to Guard Settine",
         "zone": "North Felwithe"
       }
     ],
-    "wikiFix": "Fill the blank item names in the 'You receive either a or a' and 'You receive a' lines, and name the item each slave route yields."
+    "wikiFix": "Add a Checklist section with one line per hand-in (NPC, zone, item given, item received) and a zone for the orc taskmaster kill."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "bf21a9e8fbc5",
   "signals": [
     "uncoveredHandIn",
@@ -475,11 +524,10 @@
       "item \"Small Wood Carving\": not in our data",
       "item \"A Torn Drawing\": not in our data",
       "item \"A Ragged Cloth Note\": not in our data",
-      "npc \"female High Elf Slave\": not in our data",
-      "npc \"male high elf slave\": not in our data",
+      "npc \"High Elf Slave\": not in our data",
       "zone \"Kelethin\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Fill the blank item names in the 'You receive either a or a' and 'You receive a' lines, and name the item each slave route yields."
+  "wikiFix": "Add a Checklist section with one line per hand-in (NPC, zone, item given, item received) and a zone for the orc taskmaster kill."
 }

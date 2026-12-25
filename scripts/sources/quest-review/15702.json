@@ -1,14 +1,13 @@
 {
   "by": "ai",
   "models": [
-    "haiku",
-    "sonnet"
+    "haiku"
   ],
-  "note": "The Checklist only lists the four components; the talk to Luminare Pasinia and the hand-in (with its faction lines and the Illusion: Iksar scroll) are only in the Walkthrough dialogue, so the parser kept just the four gets. The checklist calls the powder Shaman Powder (identifies as Powder of Nok).",
+  "note": "The checklist links 'Shaman Powder' but the page says it identifies as 'Powder of Nok'; the steps use the identified name. The Ton Warrior Totem can also be had in Firiona Vie (the checklist says so); no step gives that zone. The froglok nok shaman is named as the source of the Powder but no kill or loot verb is given.",
   "override": {
     "handIns": [
       {
-        "item": "Shaman Powder"
+        "item": "Powder of Nok"
       },
       {
         "item": "Heart of Ice"
@@ -22,27 +21,16 @@
     ],
     "steps": [
       {
-        "id": "d4c50bee",
-        "kind": "talk",
-        "npc": "Luminare Pasinia",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I will collect components for you.",
-        "text": "Hail Luminare Pasinia, say you will assist the great Luminare, then say you will collect components for her",
-        "zone": "Firiona Vie"
-      },
-      {
-        "id": "6ef97324",
+        "id": "fca44e57",
         "kind": "get",
         "needs": [
           {
-            "item": "Shaman Powder"
+            "item": "Powder of Nok"
           }
         ],
-        "npc": "froglok nok shaman",
-        "order": 1,
-        "part": "Shaman Powder",
-        "text": "Shaman Powder from a froglok nok shaman in the north area of Firiona Vie (identifies as Powder of Nok; the icon looks like black pixie dust)",
+        "note": "From a froglok nok shaman in the north area; should identify as \"Powder of Nok\"",
+        "order": 0,
+        "text": "Shaman Powder - This should identify as \"Powder of Nok\". This comes from a \"froglok nok shaman\" in the north area of Firiona Vie. The icon looks like black pixie dust.",
         "zone": "Firiona Vie"
       },
       {
@@ -53,7 +41,8 @@
             "item": "Heart of Ice"
           }
         ],
-        "order": 2,
+        "note": "Dropped by icebone skeletons; the skeleton tower in the SE corner is an easy farm",
+        "order": 1,
         "text": "Heart of Ice - This is dropped by icebone skeletons and greater icebone skeletons. The skeleton tower located in the SE corner of Lake of Ill Omen is an easy place to farm this item quickly.",
         "zone": "Lake of Ill Omen"
       },
@@ -65,7 +54,8 @@
             "item": "Ton Warrior Totem"
           }
         ],
-        "order": 3,
+        "note": "Dropped by frogloks in the froglok city; identifies as \"Key of Dai -I.\"",
+        "order": 2,
         "text": "Ton Warrior Totem - This is dropped by various frogloks found in the froglok city in the Swamp of No Hope, and identifies as \"Key of Dai -I.\". Look for Ton and Krup frogloks holding a doll. They spawn apparently in several places but aren't very common. You c…",
         "zone": "Swamp of No Hope"
       },
@@ -77,9 +67,40 @@
             "item": "Sabertooth Tiger Mane"
           }
         ],
-        "order": 4,
+        "note": "Also dropped by sabertooth Tigers in The Overthere and Trakanon's Teeth",
+        "order": 3,
         "text": "Sabertooth Tiger Mane - These drop off the sabertooth Tigers found in Lake of Ill Omen, the Overthere, and Trakanon's Teeth.",
         "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "cc45aba2",
+        "kind": "talk",
+        "npc": "Luminare Pasinia",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "Hail, Luminare Pasinia",
+        "text": "Hail Luminare Pasinia",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "bd8c2496",
+        "kind": "talk",
+        "npc": "Luminare Pasinia",
+        "order": 5,
+        "part": "Walkthrough",
+        "say": "I will assist the great Luminare.",
+        "text": "Offer to assist the great Luminare",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "86e767d4",
+        "kind": "talk",
+        "npc": "Luminare Pasinia",
+        "order": 6,
+        "part": "Walkthrough",
+        "say": "I will collect components for you.",
+        "text": "Agree to collect components for Luminare Pasinia",
+        "zone": "Firiona Vie"
       },
       {
         "factions": [
@@ -106,7 +127,7 @@
         ],
         "gives": [
           {
-            "item": "Shaman Powder"
+            "item": "Powder of Nok"
           },
           {
             "item": "Heart of Ice"
@@ -118,15 +139,17 @@
             "item": "Sabertooth Tiger Mane"
           }
         ],
-        "id": "e45adaf5",
+        "id": "b9b20389",
         "kind": "give",
+        "note": "Scribes as the spell \"Illusion: Iksar.\"",
         "npc": "Luminare Pasinia",
-        "order": 5,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
-          "Illusion: Iksar"
+          "Visions of Sebilite"
         ],
-        "text": "Give Luminare Pasinia the Shaman Powder, Heart of Ice, Ton Warrior Totem and Sabertooth Tiger Mane to receive the scroll that scribes the spell Illusion: Iksar",
+        "text": "Hand the four items to Luminare Pasinia",
+        "warn": "Incomplete deeds shall fetch no enchanter reward.",
         "zone": "Firiona Vie"
       }
     ]
@@ -138,7 +161,7 @@
     "factionGates": [],
     "handIns": [
       {
-        "item": "Shaman Powder"
+        "item": "Powder of Nok"
       },
       {
         "item": "Heart of Ice"
@@ -154,33 +177,21 @@
     "pageRev": 124597,
     "prereqQuests": [],
     "problems": [
-      "The checklist names the item Shaman Powder, which identifies as Powder of Nok; the walkthrough hand-in says powder of Nok. The page does not say which name the NPC accepts.",
-      "The Ton Warrior Totem checklist line says the frogloks hold a doll ('Ton and Krup frogloks holding a doll') while the same line says Ton Warriors hold a totem.",
-      "The Sabertooth Tiger Mane is found in three zones (Lake of Ill Omen, the Overthere, Trakanon's Teeth); the step is tied to Lake of Ill Omen only by the checklist's first zone.",
-      "The Ton Warrior Totem is also found in Firiona Vie; the step names the Swamp of No Hope only.",
-      "The hand-in scroll's name is blank ('a scroll called , which scribes as the spell'); the spell is Illusion: Iksar.",
-      "The walkthrough shows the Luminare's unfinished-deed line three times with no stated outcome for a short hand-in beyond 'Incomplete deeds shall fetch no enchanter reward'.",
-      "The Heart of Ice drop names no NPC; the only source given is icebone skeletons."
+      "The checklist links 'Shaman Powder' but the page says it identifies as 'Powder of Nok'; the steps use the identified name.",
+      "The Ton Warrior Totem can also be had in Firiona Vie (the checklist says so); no step gives that zone.",
+      "The froglok nok shaman is named as the source of the Powder but no kill or loot verb is given."
     ],
     "steps": [
-      {
-        "kind": "talk",
-        "npc": "Luminare Pasinia",
-        "part": "Walkthrough",
-        "say": "I will collect components for you.",
-        "text": "Hail Luminare Pasinia, say you will assist the great Luminare, then say you will collect components for her",
-        "zone": "Firiona Vie"
-      },
       {
         "kind": "get",
         "needs": [
           {
-            "item": "Shaman Powder"
+            "item": "Powder of Nok"
           }
         ],
-        "npc": "froglok nok shaman",
-        "part": "Shaman Powder",
-        "text": "Shaman Powder from a froglok nok shaman in the north area of Firiona Vie (identifies as Powder of Nok; the icon looks like black pixie dust)",
+        "note": "From a froglok nok shaman in the north area; should identify as \"Powder of Nok\"",
+        "part": "Checklist",
+        "text": "Get Powder of Nok",
         "zone": "Firiona Vie"
       },
       {
@@ -190,8 +201,9 @@
             "item": "Heart of Ice"
           }
         ],
-        "part": "Heart of Ice",
-        "text": "Heart of Ice dropped by icebone skeletons and greater icebone skeletons; the skeleton tower in the SE corner of Lake of Ill Omen is an easy place to farm it",
+        "note": "Dropped by icebone skeletons; the skeleton tower in the SE corner is an easy farm",
+        "part": "Checklist",
+        "text": "Get Heart of Ice",
         "zone": "Lake of Ill Omen"
       },
       {
@@ -201,8 +213,9 @@
             "item": "Ton Warrior Totem"
           }
         ],
-        "part": "Ton Warrior Totem",
-        "text": "Ton Warrior Totem dropped by frogloks in the froglok city in the Swamp of No Hope (identifies as Key of Dai -I.); Ton Warriors holding a totem can also be found in Firiona Vie",
+        "note": "Dropped by frogloks in the froglok city; identifies as \"Key of Dai -I.\"",
+        "part": "Checklist",
+        "text": "Get Ton Warrior Totem",
         "zone": "Swamp of No Hope"
       },
       {
@@ -212,9 +225,34 @@
             "item": "Sabertooth Tiger Mane"
           }
         ],
-        "part": "Sabertooth Tiger Mane",
-        "text": "Sabertooth Tiger Mane dropped by the sabertooth tigers in Lake of Ill Omen, the Overthere and Trakanon's Teeth",
+        "note": "Also dropped by sabertooth Tigers in The Overthere and Trakanon's Teeth",
+        "part": "Checklist",
+        "text": "Get Sabertooth Tiger Mane",
         "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "talk",
+        "npc": "Luminare Pasinia",
+        "part": "Walkthrough",
+        "say": "Hail, Luminare Pasinia",
+        "text": "Hail Luminare Pasinia",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "talk",
+        "npc": "Luminare Pasinia",
+        "part": "Walkthrough",
+        "say": "I will assist the great Luminare.",
+        "text": "Offer to assist the great Luminare",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "talk",
+        "npc": "Luminare Pasinia",
+        "part": "Walkthrough",
+        "say": "I will collect components for you.",
+        "text": "Agree to collect components for Luminare Pasinia",
+        "zone": "Firiona Vie"
       },
       {
         "factions": [
@@ -241,7 +279,7 @@
         ],
         "gives": [
           {
-            "item": "Shaman Powder"
+            "item": "Powder of Nok"
           },
           {
             "item": "Heart of Ice"
@@ -254,22 +292,20 @@
           }
         ],
         "kind": "give",
+        "note": "Scribes as the spell \"Illusion: Iksar.\"",
         "npc": "Luminare Pasinia",
         "part": "Walkthrough",
         "receives": [
-          "Illusion: Iksar"
+          "Visions of Sebilite"
         ],
-        "text": "Give Luminare Pasinia the Shaman Powder, Heart of Ice, Ton Warrior Totem and Sabertooth Tiger Mane to receive the scroll that scribes the spell Illusion: Iksar",
+        "text": "Hand the four items to Luminare Pasinia",
+        "warn": "Incomplete deeds shall fetch no enchanter reward.",
         "zone": "Firiona Vie"
       }
-    ],
-    "wikiFix": "Add a Checklist line for the hand-in to Luminare Pasinia (the four items listed in the walkthrough), and name the scroll the hand-in gives, which the page leaves blank."
+    ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-05",
-  "ruled": [
-    "steps: drops the rule step get [Powder of Nok] (\"Shaman Powder - This should identify as \"Powder of Nok\". Thi\")"
-  ],
+  "reason": "prose",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "7f1f7d28f02e",
   "signals": [
     "getNeverHandedIn"
@@ -277,10 +313,8 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Illusion: Iksar\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add Checklist lines: Hail [[Luminare Pasinia]] and say you will collect components; Give [[Shaman Powder]], [[Heart of Ice]], [[Ton Warrior Totem]] and [[Sabertooth Tiger Mane]] to [[Luminare Pasinia]] (to receive [[Illusion: Iksar]]). Fill the blank scroll name in 'You receive a scroll called , which scribes...' and state whether the NPC wants Shaman Powder or powder of Nok."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }
