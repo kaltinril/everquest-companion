@@ -4893,8 +4893,13 @@ Traps
   ends in its own last reward by the ordinary rules, so HOLDING the Shackle of Tynnonium closes it, and the next-quest box
   and "Next in chain" lead on. `goesOnIn` in the curated list gives that quest the tag. `tests/questsTrials.test.mts`
   checks every trial on the shipped data: when it goes red after a delta, add `goesOnIn` or see why no link is drawn.
-  OPEN: Shaman Skull Quests still calls Iron Cudgel of the Channeler unknown, though its page gives it (Skull Quest No. 5):
-  the stored AI reading's last step has no `receives`. A quest-review fix, not this code.
+  Shaman Skull Quests' last hand-in gives Iron Cudgel of the Channeler by an owner override (2026-12-25).
+- A PAGE'S TOP-LEVEL HEADINGS AND "REWARD CLASS" ARE READ (2026-12-25; `questPage.ts`): `= Reward =` was no section, so six
+  quests had no reward and listed it as a turn-in (Hollow Skull, Militia Seals, The Betrayer, The Lost Snake, The Tragic
+  Tale of House Everling, Whistling Fists Quest). A header row "Reward class" gives the class when there is no Classes row.
+  OPEN: `questReviewTrim.ts cleanWikitext` strips every `{{:Item}}` box from what a reader is given, so "you will get
+  {{:X}}" reads as blank and readings say "the reward is blank" (33 of the 86 stored readings whose page lost a box that way) where the page names it. Only
+  Shaman is corrected; keeping the name in the reader's text, and which pages to read again, is the owner's call.
 - CURRENTLY UNKNOWN IS A STEP (owner 2026-12-18: "sure, for now, ultimately we need wiki updates from users"; was a note
   after the steps): `withCabilisTrialSteps` in the loader (`questData.ts`) appends "Currently Unknown: the wiki doesn't
   list the steps to <reward> yet. If you know them, add them to the wiki." (kind `other`, `role: 'action'` or the prose

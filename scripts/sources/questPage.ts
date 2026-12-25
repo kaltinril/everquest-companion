@@ -256,7 +256,8 @@ export function parseTopTable(wikitext: string): QuestTopTable | null {
     giver: cellText(pick('quest giver', 'giver')),
     minLevel: Number.isFinite(minNum) ? minNum : undefined,
     minLevelText: minText && !/^\d+$/.test(minText) ? minText : undefined,
-    classes: cellList(pick('classes')),
+    // 'Reward class' last: who can use the reward, on a page that states no other (Whistling Fists Quest)
+    classes: cellList(pick('classes', 'reward class')),
     relatedZones: cellList(pick('related zones')),
     relatedNpcs: cellList(pick('related npcs', 'related npc'))
   }
@@ -267,7 +268,8 @@ export interface WikiSection {
   text: string
 }
 
-/** Split wikitext into its lead and `== Heading ==` sections (any depth). */
+/** Split wikitext into its lead and `== Heading ==` sections, any depth: a page may use the top level (`= Reward =`, 17
+ *  quests on 2026-12-25), whose rewards were read as items the quest takes in. */
 export function splitSections(wikitext: string): { lead: string; sections: WikiSection[] } {
   const lines = wikitext.split('\n')
   const sections: WikiSection[] = []
@@ -275,7 +277,7 @@ export function splitSections(wikitext: string): { lead: string; sections: WikiS
   let cur: WikiSection | null = null
   for (const line of lines) {
     // A template may follow the closing == on the same line (`== Checklist =={{CheckboxList}}`).
-    const h = /^\s*={2,6}\s*(.+?)\s*={2,6}\s*((?:\{\{[^{}]*\}\}\s*)*)$/.exec(line)
+    const h = /^\s*={1,6}\s*(.+?)\s*={1,6}\s*((?:\{\{[^{}]*\}\}\s*)*)$/.exec(line)
     if (h) {
       cur = { heading: h[1].trim(), text: h[2] ? h[2] + '\n' : '' }
       sections.push(cur)
