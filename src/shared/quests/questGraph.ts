@@ -24,6 +24,7 @@ import { QuestNeeds } from './questGraphNeeds'
 import { optionQuests } from './questGraphOptions'
 import { must, settleGraph, wordNodes } from './questGraphSettle'
 import { questTrimmed } from './questGraphTrim'
+import { questWithWayQuests } from './questWayQuests'
 import { assignZones } from './questZone'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
 import type { QuestItemNeed } from './types'
@@ -472,7 +473,8 @@ function recipeTickKeys(nodes: readonly QuestGraphNode[], w: Walker): Set<string
   return out
 }
 
-/** Build the graph for the quests in view, less the ways not shown and the page's optional steps (questGraphTrim.ts). */
+/** Build the graph for the quests in view, less the ways not shown and the page's optional steps (questGraphTrim.ts), a
+ *  quest that is another way built beside it (questWayQuests.ts). */
 export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const w = new Walker(input)
   const questRoots: Record<string, string> = {}
@@ -488,7 +490,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     }
   }
   questTicksApart(w.map)
-  return questTrimmed(() => drawGraph(w, questRoots, questRootKeys), w.map, input)
+  return questWithWayQuests(questTrimmed(() => drawGraph(w, questRoots, questRootKeys), w.map, input), input, buildQuestGraph)
 }
 
 /** The steps the walk holds now, settled: needs, states, places and words. */

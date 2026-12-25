@@ -13,6 +13,7 @@
 // their sources do not move (quests/questEvidenceStore.ts; the reads are the `questReads` module's snapshot). PURE.
 
 import type { QuestGraph } from './questGraphTypes'
+import { questGraphsRead } from './questWayQuests'
 import { mobKey } from '../mobKey'
 import type { QuestCorpseEvidence, QuestEvidence, QuestKillEvidence, QuestLootEvidence } from './types'
 
@@ -46,7 +47,7 @@ export interface GraphEvidenceRead {
 }
 
 /** The counting keys of every node's item and yields: all the graph reads of the per-item maps. */
-export function graphItemKeys(g: QuestGraph, countKey: (name: string) => string): string[] {
+export function graphItemKeys(g: Pick<QuestGraph, 'nodes'>, countKey: (name: string) => string): string[] {
   const keys = new Set<string>()
   for (const n of g.nodes) {
     if (n.item) keys.add(countKey(n.item))
@@ -58,16 +59,18 @@ export function graphItemKeys(g: QuestGraph, countKey: (name: string) => string)
 }
 
 /** The NPC keys of every kill node: all the graph reads of the corpse and kill maps (questState.ts `killVerdict`). */
-export function graphKillNpcs(g: QuestGraph): string[] {
+export function graphKillNpcs(g: Pick<QuestGraph, 'nodes'>): string[] {
   const keys = new Set<string>()
   for (const n of g.nodes) if (n.kind === 'kill' && n.npc) keys.add(mobKey(n.npc))
   return [...keys]
 }
 
 export function graphEvidenceRead(g: QuestGraph, ev: QuestEvidence, countKey: (name: string) => string): GraphEvidenceRead {
-  // the ways not shown are read too: how far each is, and which is shown (questOtherWays.ts)
-  const keys = graphItemKeys(g.full ?? g, countKey)
-  const npcs = graphKillNpcs(g.full ?? g)
+  // the ways not shown are read too: how far each is, and which is shown (questOtherWays.ts); so is a quest that is
+  // another way, whose held items the sale words count (questWayQuests.ts)
+  const whole = { nodes: questGraphsRead(g).flatMap((x) => x.nodes) }
+  const keys = graphItemKeys(whole, countKey)
+  const npcs = graphKillNpcs(whole)
   return {
     handIns: ev.handIns,
     reads: ev.reads,

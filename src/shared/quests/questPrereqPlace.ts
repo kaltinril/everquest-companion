@@ -7,7 +7,8 @@
 // It stands ONCE, where what it gives is used:
 //   1. The quest is already a box in the tree (its reward's only way in, `leafNode`): that box, no second edge.
 //   2. The tree takes an item the quest gives and does not say how to make it (a plain "get X"): that item IS the quest's
-//      box. A mob that drops it too is the other way (`questOtherWayLine`), never lost.
+//      box. A mob that drops it too is the other way (`questOtherWayLine`), never lost. With several steps giving it, the
+//      one whose line names the quest ("Or earn the robe through X quest", beside a kill that drops the robe).
 //   3. The tree writes the quest's steps out (the step yielding the item has its own line): the steps stay, and that step
 //      carries the quest's name and link (`folds`). With several such steps, the one whose line names the quest; none or
 //      several do, and nothing is guessed.
@@ -38,11 +39,14 @@ function becomeQuest(t: TNode, page: string): void {
   delete t.zone
 }
 
+/** The step's own line names quest `page`. */
+const names = (t: TNode, page: string): boolean => lower(t.text ?? '').includes(lower(page))
+
 /** The written step that is the whole of quest `page`: the only step giving what it gives, else the one naming it. */
 function writtenOut(hits: readonly TNode[], page: string): TNode | undefined {
   const written = hits.filter((t) => !bareItem(t))
   if (hits.length === 1) return written[0]
-  const named = written.filter((t) => lower(t.text ?? '').includes(lower(page)))
+  const named = written.filter((t) => names(t, page))
   return named.length === 1 ? named[0] : undefined
 }
 
@@ -68,8 +72,9 @@ export function placePrereqs(root: TNode, q: QuestEntry, detail: QuestDetail | u
     if (page === q.page || nodes.some((t) => t.kind === 'quest' && t.quest === page)) continue
     const hits = standsFor(page, nodes, roots, ctx)
     const written = writtenOut(hits, page)
+    const named = hits.filter((t) => bareItem(t) && names(t, page))
     if (written !== undefined) foldInto(written, page)
-    else if (hits.length === 1) becomeQuest(hits[0], page)
+    else if (hits.length === 1 || named.length === 1) becomeQuest(named[0] ?? hits[0], page)
     else {
       const box: TNode = { kind: 'quest', key: questKey(page), page: q.page, quest: page, prereq: true, kids: [] }
       for (const r of roots) addEdge(r, box, 0, false)

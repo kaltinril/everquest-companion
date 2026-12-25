@@ -25,7 +25,10 @@
 import type { LootEvent } from '../types'
 import type { ItemKey } from './questEvidence'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
+import { questNodeFinished } from './questLegend'
+import { questNodeYields } from './questGraphView'
 import { questItemsNeeded } from './questPlan'
+import { questGraphsRead } from './questWayQuests'
 import type { QuestSale } from './questLootLines'
 import { questItemGameSpelling } from './questItemSpelling'
 import type { QuestItemIndex } from './types'
@@ -40,6 +43,8 @@ export interface QuestItemNeed {
   quests: string[]
   /** absent: the plan's need; 'epic': the epic keep list's (questEpicKeep.ts); 'otherWay': only a step not drawn takes it */
   from?: 'epic' | 'otherWay'
+  /** 'otherWay' through a quest of its own: its page (questWayQuests.ts) */
+  via?: string
 }
 
 /**
@@ -77,16 +82,38 @@ export function questPlanItemNeeds(g: QuestGraph, plan: readonly string[], items
  * What must never be sold: the plan's needs, and what the steps it does not draw take, a way not shown or a step the page
  * calls optional (questGraphTrim.ts). The Keep line, the tables and Grab from bank ask only for the first; the words
  * about a sale read both, so an item held for a way not shown is never an item to sell (owner 2026-12-16's job, safety).
+ * A quest that is another way to an item is one of those ways: what its steps take is kept for it (owner 2026-12-25, the
+ * Monk epic's robe), beside what the plan asks itself.
  */
 export function questPlanSellNeeds(g: QuestGraph, plan: readonly string[], items: QuestItemIndex, itemKey: ItemKey): Map<string, QuestItemNeed> {
   const out = questPlanItemNeeds(g, plan, items, itemKey)
-  if (g.full === undefined) return out
-  for (const [k, n] of questPlanItemNeeds(g.full, plan, items, itemKey)) {
+  if (g.full !== undefined) {
+    for (const [k, n] of questPlanItemNeeds(g.full, plan, items, itemKey)) {
+      const own = out.get(k)
+      if (own === undefined) out.set(k, { ...n, from: 'otherWay' })
+      else if (n.need > own.need) out.set(k, { ...own, need: n.need })
+    }
+  }
+  for (const [k, n] of wayQuestNeeds(g, plan, items, itemKey)) {
     const own = out.get(k)
-    if (own === undefined) out.set(k, { ...n, from: 'otherWay' })
-    else if (n.need > own.need) out.set(k, { ...own, need: n.need })
+    out.set(k, own === undefined ? n : { ...own, need: own.need + n.need, have: Math.max(own.have, n.have) })
   }
   return out
+}
+
+/** What the quests that are another way take while the item each earns is still to get: needed for the planned quest that
+ *  names it. A box opened on screen has its steps in the graph already. */
+function wayQuestNeeds(g: QuestGraph, plan: readonly string[], items: QuestItemIndex, itemKey: ItemKey): [string, QuestItemNeed][] {
+  return Object.entries(g.wayQuests ?? {}).flatMap(([page, w]) => {
+    const box = (g.full ?? g).byKey.get(w.box)
+    if (box === undefined || box.kids.length > 0 || questNodeFinished(box.state)) return []
+    const quests = plan.filter((q) => box.qs.includes(q))
+    // the item it earns is the plan's own need already, never a second copy
+    const earned = new Set(questNodeYields(box).map(itemKey))
+    return [...questPlanSellNeeds(w.graph, [page], items, itemKey)].flatMap(([k, n]): [string, QuestItemNeed][] =>
+      earned.has(k) ? [] : [[k, { item: n.item, need: n.need, have: n.have, quests, from: 'otherWay', via: page }]]
+    )
+  })
 }
 
 /**
@@ -141,8 +168,8 @@ export function questNeedOf(
  */
 export function questPlanItemKeys(g: QuestGraph, plan: readonly string[], items: QuestItemIndex, itemKey: ItemKey): Set<string> {
   const out = new Set<string>()
-  // the ways not shown too (`questPlanSellNeeds`): a pick changes what is drawn, never the whole graph
-  for (const r of questItemsNeeded(g.full ?? g, plan, items)) if (r.item !== '') out.add(itemKey(r.item))
+  // the ways not shown too (`questPlanSellNeeds`), a quest of its own among them: a pick changes what is drawn, never these
+  for (const x of questGraphsRead(g)) for (const r of questItemsNeeded(x, plan, items)) if (r.item !== '') out.add(itemKey(r.item))
   return out
 }
 
@@ -226,7 +253,7 @@ function lostWarning(
 export function questItemWarning(ev: QuestItemEvent, need: QuestItemNeed | undefined, opts: { sinceExport?: boolean } = {}): QuestItemWarning | null {
   if (need === undefined || need.need <= 0) return null
   const w = WORDS[need.from ?? 'plan']
-  const quest = `${questNames(need.quests)}${w.tail}`
+  const quest = `${questNames(need.quests)}${need.via === undefined ? w.tail : ` (another way, ${need.via})`}`
   const page = need.from === 'epic' && need.quests[0] !== undefined ? { page: need.quests[0] } : {}
   const base = { item: need.item, quest, have: String(need.have), need: String(need.need) }
   if (ev.kind === 'looted') {

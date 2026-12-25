@@ -12,7 +12,9 @@
 // reason is left out, as the Quests list leaves it out. A quest an epic names as a
 // prerequisite (The Fiery Avenger, the Monk sash and headband quests) is not an epic by this rule:
 // its own items are not on the list, though the item it gives the epic (Fiery Avenger, Robe of the
-// Lost Circle) is, because the epic's page names it.
+// Lost Circle) is, because the epic's page names it. The one exception (owner, 2026-12-25): a quest the epic names as
+// another way to an item (the Monk epic's robe, by the Monks of The Whistling Fist quest) is a way of the epic itself, so
+// its items are on the epic's list, as they were while the epic's page wrote its steps out (questWayQuests.ts).
 //
 // WHAT AN EPIC ITEM IS: every item the epic's page names as something a step hands over, tells the
 // player to obtain, or yields (the epic's own reward included: selling the finished weapon is the
@@ -33,7 +35,8 @@ import { isEpicQuest, questClassSet } from './questBrowse'
 import { questCountKey } from './questEvidence'
 import { questNeedOf, type QuestItemNeed } from './questLootWarn'
 import { questItemGameSpelling } from './questItemSpelling'
-import type { QuestDetailIndex, QuestItemIndex, QuestStep } from './types'
+import { buildQuestGraph } from './questGraph'
+import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex, QuestStep } from './types'
 import { questHiddenByDefault } from './questWikiDeleted'
 import { epicItemId, type EpicKeepPrefs } from './questEpicKeepPrefs'
 
@@ -64,6 +67,7 @@ export interface EpicKeepData {
   quests: readonly QuestEntry[]
   details: QuestDetailIndex
   items: QuestItemIndex
+  npcs?: QuestNpcIndex
 }
 
 interface Named {
@@ -91,10 +95,18 @@ function namesOf(q: QuestEntry, details: QuestDetailIndex): Named[] {
   return all.filter((n) => n.item.trim() !== '')
 }
 
+/** The quests an epic names as another way to an item. Only a page that names quests of its own is asked: a graph each is
+ *  too much for the rest. */
+function waysOf(q: QuestEntry, data: EpicKeepData, catalog: ReadonlyMap<string, QuestEntry>): QuestEntry[] {
+  if ((data.details[q.page]?.prereqQuests ?? []).length === 0) return []
+  const g = buildQuestGraph({ quests: [q], catalog: (p) => catalog.get(p), details: data.details, items: data.items, npcs: data.npcs ?? {}, options: { countKey: questCountKey } })
+  return Object.keys(g.wayQuests ?? {}).flatMap((p) => catalog.get(p) ?? [])
+}
+
 /** One epic's items: one per counting key, the first spelling, the largest count. */
-function itemsOf(q: QuestEntry, data: EpicKeepData): EpicKeepItem[] {
+function itemsOf(q: QuestEntry, data: EpicKeepData, ways: readonly QuestEntry[]): EpicKeepItem[] {
   const byKey = new Map<string, EpicKeepItem>()
-  for (const n of namesOf(q, data.details)) {
+  for (const n of [q, ...ways].flatMap((x) => namesOf(x, data.details))) {
     const key = questCountKey(n.item)
     const prev = byKey.get(key)
     if (prev !== undefined) {
@@ -112,10 +124,11 @@ function itemsOf(q: QuestEntry, data: EpicKeepData): EpicKeepItem[] {
 /** Every epic, in catalog order, with its items; a page the wiki marks deleted with a reason left out. */
 export function questEpicList(data: EpicKeepData): EpicKeepEpic[] {
   const out: EpicKeepEpic[] = []
+  const catalog = new Map(data.quests.map((q) => [q.page, q]))
   for (const q of data.quests) {
     const detail = data.details[q.page]
     if (!isEpicQuest(q, detail) || questHiddenByDefault(detail)) continue
-    out.push({ page: q.page, name: q.name, classes: q.classes ?? [], items: itemsOf(q, data) })
+    out.push({ page: q.page, name: q.name, classes: q.classes ?? [], items: itemsOf(q, data, waysOf(q, data, catalog)) })
   }
   return out
 }
