@@ -36,6 +36,9 @@ export interface PetsFilter {
 
 export const GOLD = '#d9b25f'
 
+/** What `ItemName` draws beside the name, for a fitted column's `extra`: the 16 px icon and its 4 px gap. */
+export const ITEM_NAME_EXTRA = 20
+
 export function ItemName({ label }: { label: string }): JSX.Element {
   const open = useContext(PetsNavContext).openLoot ?? null
   return (
