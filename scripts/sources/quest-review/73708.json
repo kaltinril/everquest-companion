@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the warning not to hand the parts to Paqas loose; and Paqas's Collection Box, the box the four parts are combined in (Stage 4), so Paqas's hand-in leads to that combine. Six Scout steps carry their own act only (\"Give the seal to Scout Vyrak\", \"Trade the Totem of the Wolf to Scout Rauntiq\"): the AI reading showed the page's three-act line on one of them. The ids are those of the old override's same steps, so players' ticks stay. The owner note of 2026-12-22, whose rulings stand (player report from Malkil: \"The flowchart is not in step-by-step order as outlined in the walkthrough\"): the steps in the walkthrough's stage order, each stage tied to the next by the items the page names; the Warlord's drop is the Ancient War Commendation Dumu takes; each scout takes the quest seal and hands it back with the wrapped totem, so the six encounters run in page order; the six wrapped totems and the Carved Wooden Chest go into the six-seal combine, and the combined chest is what Dumu takes (Malkil confirmed both links, relayed by the owner 2026-12-22: \"Every scout gives back the quest seal. The wrapped totems are combined in the Carved Wooden Chest container. The resulting item is then handed in.\"). The page now names that result: the Sealed Box of Totems.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and what does hurt Draz Nurakk. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the warning not to hand the parts to Paqas loose; and Paqas's Collection Box, the box the four parts are combined in (Stage 4), so Paqas's hand-in leads to that combine. Six Scout steps carry their own act only (\"Give the seal to Scout Vyrak\", \"Trade the Totem of the Wolf to Scout Rauntiq\"): the AI reading showed the page's three-act line on one of them. The ids are those of the old override's same steps, so players' ticks stay. The owner note of 2026-12-22, whose rulings stand (player report from Malkil: \"The flowchart is not in step-by-step order as outlined in the walkthrough\"): the steps in the walkthrough's stage order, each stage tied to the next by the items the page names; the Warlord's drop is the Ancient War Commendation Dumu takes; each scout takes the quest seal and hands it back with the wrapped totem, so the six encounters run in page order; the six wrapped totems and the Carved Wooden Chest go into the six-seal combine, and the combined chest is what Dumu takes (Malkil confirmed both links, relayed by the owner 2026-12-22: \"Every scout gives back the quest seal. The wrapped totems are combined in the Carved Wooden Chest container. The resulting item is then handed in.\"). The page now names that result: the Sealed Box of Totems.",
   "override": {
     "giverLoc": {
       "x": 2065,
@@ -146,7 +146,7 @@
         "npc": "Scout Vyrak",
         "order": 6,
         "part": "Stage 2: The Six Spirit Totems",
-        "text": "Give the seal to Scout Vyrak",
+        "text": "Give the seal to Scout Vyrak to spawn The Spirit of Rage",
         "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Emerald Jungle"
       },
@@ -191,7 +191,7 @@
         "npc": "Scout Saoirse",
         "order": 9,
         "part": "Stage 2: The Six Spirit Totems",
-        "text": "Give the seal to Scout Saoirse",
+        "text": "Give the seal to Scout Saoirse to spawn The Icebound Spirit",
         "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Permafrost"
       },
@@ -237,7 +237,7 @@
         "npc": "Scout Noglak",
         "order": 12,
         "part": "Stage 2: The Six Spirit Totems",
-        "text": "Give the seal to Scout Noglak",
+        "text": "Give the seal to Scout Noglak to spawn The Spirit of Decay",
         "warn": "The spirit attacks whoever turned in the seal",
         "zone": "The Feerrott"
       },
@@ -282,7 +282,7 @@
         "npc": "Scout Rauntiq",
         "order": 15,
         "part": "Stage 2: The Six Spirit Totems",
-        "text": "Give the seal to Scout Rauntiq",
+        "text": "Give the seal to Scout Rauntiq to spawn The Spirit of Malevolence",
         "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Lesser Faydark"
       },
@@ -329,7 +329,7 @@
         "npc": "Scout Skogsra",
         "order": 18,
         "part": "Stage 2: The Six Spirit Totems",
-        "text": "Give the seal to Scout Skogsra",
+        "text": "Give the seal to Scout Skogsra to spawn The Spirit of Torment",
         "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Stonebrunt Mountains"
       },
@@ -375,7 +375,7 @@
         "npc": "Scout ODyer",
         "order": 21,
         "part": "Stage 2: The Six Spirit Totems",
-        "text": "Give the seal to Scout ODyer",
+        "text": "Give the seal to Scout ODyer to spawn The Spirit of Sorrow",
         "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Swamp of No Hope"
       },
@@ -657,6 +657,7 @@
       {
         "id": "9d9631a1",
         "kind": "kill",
+        "note": "Fight him with the Jagged Claws of Rending, or with spells.",
         "npc": "Draz Nurakk",
         "order": 37,
         "part": "Stage 5: Claws of the Savage Spirit",

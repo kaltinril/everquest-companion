@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: \"Say return to leave the room\" in Stage 3, which the AI reading showed as \"Target the Raving Goblinmaster and say I am a berserker and I am ready\"; that line at its own step in Stage 7, which showed the final kill's line; and the Gate Potion bought from a player as well as made. Three steps that shared a two-act line carry their own act only. The ids are those of the old override's same steps, so players' ticks stay.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and: the axes break the Bloodbeast's shield and Lingering Axefall gives three more; heal up before the note to Mardic. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: \"Say return to leave the room\" in Stage 3, which the AI reading showed as \"Target the Raving Goblinmaster and say I am a berserker and I am ready\"; that line at its own step in Stage 7, which showed the final kill's line; and the Gate Potion bought from a player as well as made. Three steps that shared a two-act line carry their own act only. The ids are those of the old override's same steps, so players' ticks stay.",
   "override": {
     "giverLoc": {
       "x": -3400,
@@ -29,6 +29,7 @@
         ],
         "id": "fbfd1883",
         "kind": "give",
+        "note": "Three throws of the axes remove the Bloodbeast's shield. If you run out, hail Lingering Axefall for three more.",
         "npc": "Lingering Axefall",
         "order": 1,
         "part": "Stage 2: Trial of Blood",
@@ -46,7 +47,7 @@
         "order": 2,
         "part": "Stage 2: Trial of Blood",
         "say": "What were you sent to defeat?",
-        "text": "Ask Lingering Axefall What were you sent to defeat?"
+        "text": "Ask Lingering Axefall What were you sent to defeat? to spawn the Impervious Bloodbeast"
       },
       {
         "id": "ef5edabc",
@@ -101,7 +102,7 @@
         ],
         "id": "b70651fc",
         "kind": "give",
-        "note": "He sends you to a sealed room",
+        "note": "Heal up before you give him the note. He sends you to a sealed room",
         "npc": "Mardic Crimsonsteel",
         "order": 6,
         "part": "Stage 3: Trial of Mirages",
@@ -257,7 +258,7 @@
         "npc": "Enraged Imp",
         "order": 18,
         "part": "Stage 5: Trial of Fervid Rage",
-        "text": "Kill the Enraged Imp",
+        "text": "Kill the Enraged Imp to spawn the Ireblind Imp",
         "zone": "Plane of Fear"
       },
       {

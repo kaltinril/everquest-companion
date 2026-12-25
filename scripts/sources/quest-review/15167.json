@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: Jeb's Seal as the hand-in to each of the four masters, who gives it back with a sack; each combine gives back the filled Enchanters Sack that the master then takes (the new page names no Sack for Modani, Mizzle, Nadia or Polzin); buying Veeshan's Key from the Key Master, for the table with Charm and Sacrifice. Steps that mean the same as before keep their old ids.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. As before, and the four creatures that take the gems have to be charmed or friendly before the hand-in. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: Jeb's Seal as the hand-in to each of the four masters, who gives it back with a sack; each combine gives back the filled Enchanters Sack that the master then takes (the new page names no Sack for Modani, Mizzle, Nadia or Polzin); buying Veeshan's Key from the Key Master, for the table with Charm and Sacrifice. Steps that mean the same as before keep their old ids.",
   "override": {
     "giverLoc": {
       "x": -70,
@@ -475,7 +475,7 @@
         ],
         "id": "d75e4aa5",
         "kind": "give",
-        "note": "a rare spawn in the small library",
+        "note": "Has to be charmed or friendly before you hand it something. A rare spawn in the small library",
         "npc": "spectral librarian",
         "order": 23,
         "part": "Stage 4: Test of Charm",
@@ -494,7 +494,7 @@
         ],
         "id": "f1e998f8",
         "kind": "give",
-        "note": "She is rare, near the Burning Woods side",
+        "note": "Has to be charmed or friendly before you hand it something. She is rare, near the Burning Woods side",
         "npc": "Felia Goldenwing",
         "order": 24,
         "part": "Stage 4: Test of Charm",
@@ -513,7 +513,7 @@
         ],
         "id": "77a1e037",
         "kind": "give",
-        "note": "a rare spawn at the back of City of Mist",
+        "note": "Has to be charmed or friendly before you hand it something. A rare spawn at the back of City of Mist",
         "npc": "Wraith of Jaxion",
         "order": 25,
         "part": "Stage 4: Test of Charm",
@@ -531,7 +531,7 @@
         ],
         "id": "6ecae78c",
         "kind": "give",
-        "note": "in the temple that leads to Howling Stones",
+        "note": "Has to be charmed or friendly before you hand it something. In the temple that leads to Howling Stones",
         "npc": "Impaler Tzilug",
         "order": 26,
         "part": "Stage 4: Test of Charm",
@@ -712,7 +712,7 @@
   "pageid": 15167,
   "reason": "missing",
   "reviewedAt": "2026-12-25",
-  "rulesHash": "2911a3b06863",
+  "rulesHash": "12caf9293198",
   "validation": {
     "ok": true,
     "unmatched": [],

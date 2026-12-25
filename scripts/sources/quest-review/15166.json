@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the walkthrough's warning on Overking Bathezid (do not pull the Queen, be ready for him to gate and summon players, Gravity Flux tosses people into the creatures upstairs). The Shmendrik and Zordak kills carry their own act only: the next step is the second kill of the page's line. The ids are those of the old override's same steps, so players' ticks stay.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and: which seeker works; the robe is lost if the keepers kill the priest; what Natasha refuses until Omat has his items; wait for the Avatar to stop. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the walkthrough's warning on Overking Bathezid (do not pull the Queen, be ready for him to gate and summon players, Gravity Flux tosses people into the creatures upstairs). The Shmendrik and Zordak kills carry their own act only: the next step is the second kill of the page's line. The ids are those of the old override's same steps, so players' ticks stay.",
   "override": {
     "giverLoc": {
       "x": 0,
@@ -71,7 +71,7 @@
         "receives": [
           "Oil of Fennin Ro"
         ],
-        "text": "Give Lord Bergurgle's Crown to Shmendrik Lavawalker in Lake Rathetear. Natasha Whitewater appears nearby",
+        "text": "Give Lord Bergurgle's Crown to Shmendrik Lavawalker in Lake Rathetear to spawn Natasha Whitewater nearby",
         "zone": "Lake Rathetear"
       },
       {
@@ -80,7 +80,7 @@
         "npc": "Shmendrik Lavawalker",
         "order": 5,
         "part": "Stage 1: Orb of Frozen Water",
-        "text": "Kill Shmendrik Lavawalker",
+        "text": "Kill Shmendrik Lavawalker to spawn A Spirit of Flame",
         "zone": "Lake Rathetear"
       },
       {
@@ -140,11 +140,11 @@
         ],
         "id": "706fae92",
         "kind": "give",
-        "note": "He is there from 9 AM to 9 PM game time.",
+        "note": "Only one works: the human male on the second floor, in a small throne room. He is there from 9 AM to 9 PM game time.",
         "npc": "a seeker",
         "order": 9,
         "part": "Stage 1: Orb of Frozen Water",
-        "text": "Give the Coral Statue of Tarew to a seeker in the Temple of Solusek Ro",
+        "text": "Give the Coral Statue of Tarew to a seeker in the Temple of Solusek Ro to spawn A Plasmatic Priest",
         "zone": "Temple of Solusek Ro"
       },
       {
@@ -157,7 +157,7 @@
           "Blood Soaked Plasmatic Priest Robe"
         ],
         "text": "Kill A Plasmatic Priest and loot the Blood Soaked Plasmatic Priest Robe",
-        "warn": "His area spells can pull in the keepers around him",
+        "warn": "His area spells can pull in the keepers around him, and if they kill him you lose the robe",
         "zone": "Temple of Solusek Ro"
       },
       {
@@ -185,6 +185,7 @@
         ],
         "id": "1c09c63d",
         "kind": "give",
+        "note": "She takes it only after Omat Vastsea has the Blood Soaked Plasmatic Priest Robe.",
         "npc": "Natasha Whitewater",
         "order": 12,
         "part": "Stage 2: Orb of Clear Water",
@@ -209,7 +210,7 @@
         "receives": [
           "Message to Natasha"
         ],
-        "text": "Give Ornate Sea Shell (II) to Naxot Deepwater in Burning Woods and receive the Message to Natasha",
+        "text": "Give Ornate Sea Shell (II) to Naxot Deepwater in Burning Woods to receive the Message to Natasha and spawn Ixiblat Fer",
         "zone": "Burning Woods"
       },
       {
@@ -252,6 +253,7 @@
         ],
         "id": "acee1eff",
         "kind": "give",
+        "note": "She takes it only after Omat has the Sceptre of Ixiblat Fer and the Singed Scroll.",
         "npc": "Natasha Whitewater",
         "order": 16,
         "part": "Stage 3: Orb of Vapor",
@@ -314,7 +316,7 @@
         "receives": [
           "Pearlescent Seal"
         ],
-        "text": "Give the Assembled Pearlescent Shard to Warder Cecilia in Skyfire Mountains and receive the Pearlescent Seal",
+        "text": "Give the Assembled Pearlescent Shard to Warder Cecilia in Skyfire Mountains to receive the Pearlescent Seal and spawn Zordak Ragefire",
         "zone": "Skyfire Mountains"
       },
       {
@@ -324,7 +326,7 @@
         "npc": "Zordak Ragefire",
         "order": 20,
         "part": "Stage 3: Orb of Vapor",
-        "text": "Kill Zordak Ragefire",
+        "text": "Kill Zordak Ragefire to spawn Zordakalicus Ragefire",
         "zone": "Skyfire Mountains"
       },
       {
@@ -375,7 +377,7 @@
         "receives": [
           "Orb of Vapor"
         ],
-        "text": "Give the Heart of Zordak Ragefire to Omat Vastsea and receive the Orb of Vapor",
+        "text": "Give the Heart of Zordak Ragefire to Omat Vastsea to receive the Orb of Vapor and spawn Jhassad Oceanson",
         "zone": "Timorous Deep"
       },
       {
@@ -398,7 +400,7 @@
         "receives": [
           "Orb of the Triumvirate"
         ],
-        "text": "Give all three orbs to Jhassad Oceanson in Timorous Deep and receive the Orb of the Triumvirate",
+        "text": "Give all three orbs to Jhassad Oceanson in Timorous Deep to receive the Orb of the Triumvirate and spawn the Avatar of Water",
         "zone": "Timorous Deep"
       },
       {
@@ -409,6 +411,7 @@
         ],
         "id": "cb1344b6",
         "kind": "give",
+        "note": "Wait for him to stop next to Jhassad before you hand him the orb.",
         "npc": "Avatar of Water",
         "order": 25,
         "part": "Stage 4: Water Sprinkler of Nem Ankh",

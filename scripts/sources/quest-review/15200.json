@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the Frayed Braided Grass Amulet: Sionae hands it to the player, Nuien takes it and gives it back, Teloa takes it (Stage 1 Dialogue names it; the Checklist says only \"the amulet\", which the AI reading wrote as the Braided Grass Amulet). Steps that mean the same as before keep their old ids. The steps that bring an NPC say so with the word spawn, which the app reads to put them first.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, without the Bat Wing among the hand-ins (it is only advice for raising a faction). Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the Frayed Braided Grass Amulet: Sionae hands it to the player, Nuien takes it and gives it back, Teloa takes it (Stage 1 Dialogue names it; the Checklist says only \"the amulet\", which the AI reading wrote as the Braided Grass Amulet). Steps that mean the same as before keep their old ids. The steps that bring an NPC say so with the word spawn, which the app reads to put them first.",
   "override": {
     "factionGates": [
       {
@@ -105,9 +105,6 @@
       },
       {
         "item": "Shattered Emerald of Corruption"
-      },
-      {
-        "item": "Bat Wing"
       }
     ],
     "steps": [
@@ -306,7 +303,6 @@
         "zone": "Misty Thicket"
       },
       {
-        "container": "Shiny Tin Bowl",
         "id": "b174abb2",
         "kind": "craft",
         "needs": [
@@ -734,7 +730,7 @@
         "receives": [
           "Small bit of Mithril Ore"
         ],
-        "text": "Give the Hammer of the Ancients to Kinlo Strongarm",
+        "text": "Give the Hammer of the Ancients to Kinlo Strongarm to spawn Usbak the Old",
         "zone": "Kaladim"
       },
       {
@@ -782,7 +778,7 @@
         "npc": "Telin Darkforest",
         "order": 37,
         "part": "Stage 6: Swiftwind",
-        "text": "Give the Refined Ancient Sword to Telin Darkforest in Burning Woods. He gives it back and Faelin Bloodbriar appears",
+        "text": "Give the Refined Ancient Sword to Telin Darkforest in Burning Woods to spawn Faelin Bloodbriar",
         "zone": "Burning Woods"
       },
       {
@@ -828,7 +824,7 @@
   "pageid": 15200,
   "reason": "contradiction",
   "reviewedAt": "2026-12-25",
-  "rulesHash": "7f04c9ecbba9",
+  "rulesHash": "30ed44da951a",
   "validation": {
     "ok": true,
     "unmatched": [],

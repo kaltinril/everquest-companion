@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: (1) the four first kills, each its own step with its zone, one of them asked (owner, 2026-12-16), and the five lines to a lesser spirit as words to say; (2) the Test of Patience talk by talk: the wait, the talks while waiting optional (owner, 2026-12-20; the page: \"You don't have to talk to anyone\"), Abe the Abandoned gives the Broken Arrow, a greater spirit gives the Small Gem; (3) the killer shark warning; (4) \"I will find how it all began.\" gives the booklet (owner, 2026-12-20; the page's dialogue still says so); (5) the golems see through undead invisibility, as a warning; (6) an advisor is no optional step, his death brings Black Dire; (7) the last words to a greater spirit, I will walk the path of the Heyokah, on the Opaque Gem step, so its card shows the whole talk in order. The page now writes Small Gem and Broken Arrow, not A Small Gem and A Broken Arrow. Old step ids kept where the step is the same. The old owner note: Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release). 2026-12-16: the first four kills are no optional steps, one of them is asked (questOneOf.ts). 2026-12-20 (player report via the owner): Bondl's greater spirit talk follows his hand-in; the Test of Patience talks while waiting are optional; \"I will find how it all began.\" gives the booklet (Ancient Journal); Lord Ghiosk drops the three books, handed to the Spirit Sentinel in the lake (the override had \"Take gem\" there).",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, with the lesser spirit step's text made shorter; its words to say are the same. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: (1) the four first kills, each its own step with its zone, one of them asked (owner, 2026-12-16), and the five lines to a lesser spirit as words to say; (2) the Test of Patience talk by talk: the wait, the talks while waiting optional (owner, 2026-12-20; the page: \"You don't have to talk to anyone\"), Abe the Abandoned gives the Broken Arrow, a greater spirit gives the Small Gem; (3) the killer shark warning; (4) \"I will find how it all began.\" gives the booklet (owner, 2026-12-20; the page's dialogue still says so); (5) the golems see through undead invisibility, as a warning; (6) an advisor is no optional step, his death brings Black Dire; (7) the last words to a greater spirit, I will walk the path of the Heyokah, on the Opaque Gem step, so its card shows the whole talk in order. The page now writes Small Gem and Broken Arrow, not A Small Gem and A Broken Arrow. Old step ids kept where the step is the same. The old owner note: Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release). 2026-12-16: the first four kills are no optional steps, one of them is asked (questOneOf.ts). 2026-12-20 (player report via the owner): Bondl's greater spirit talk follows his hand-in; the Test of Patience talks while waiting are optional; \"I will find how it all began.\" gives the booklet (Ancient Journal); Lord Ghiosk drops the three books, handed to the Spirit Sentinel in the lake (the override had \"Take gem\" there).",
   "override": {
     "handIns": [
       {
@@ -117,7 +117,7 @@
           "Tiny Gem"
         ],
         "say": "Hail, a lesser spirit; Yes; He threatened my life; Who are you?; I wish to know more",
-        "text": "Talk to a lesser spirit after killing one of these: Capt Surestout, Blinde the Cutpurse, Peg Leg or an iksar manslayer. It appears at the corpse. Say, in order: Hail, a lesser spirit, Yes, He threatened my life, Who are you?, I wish to know more. Receive the Tiny Gem",
+        "text": "Talk to a lesser spirit, which appears at the corpse of Capt Surestout, Blinde the Cutpurse, Peg Leg or an iksar manslayer. Say, in order: Hail, a lesser spirit, Yes, He threatened my life, Who are you?, I wish to know more. Receive the Tiny Gem",
         "warn": "A wrong answer ends the talk, and you need a new spirit."
       },
       {
@@ -641,7 +641,7 @@
         "npc": "a black reaver",
         "order": 37,
         "part": "Stage 7: The Queen's Diary",
-        "text": "Kill the black reavers at the end of the floating path",
+        "text": "Kill the black reavers at the end of the floating path to spawn Neh`Ashiir",
         "zone": "City of Mist"
       },
       {

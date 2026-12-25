@@ -1,9 +1,6 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku"
-  ],
-  "note": "Burning Embers: the item table names Phurzikon, Nezekezena or Gylton; the Stage 2 text describes a spot in a personal instance of Burning Woods, and does not say which of them spawns there. Neh`Ashiir: the Stage 2 text says it appears when you kill the black reavers at the end of the floating path; the zone of those black reavers is not stated. Shovel of Ponz and Broom of Trilon: the item table lists Vira as the source, yet Stage 3 has Vira receive the Ruby, Gargoyle Eye, A Shovel and Hill Giant Toes, and the Star Ruby, Griffon Feathers, A Broom and Cyclops Toes, and hand back these two; how the player gets them is unclear. Pegasus Feather Cloak: the item table names Quillmane or the Keeper of Souls in two zones (Southern Karana or Plane of Sky); the Stage 5 text places the Keeper of Souls on island 4 in Plane of Sky. Which one the player must use is not stated. Crown of Elemental Mastery: the item table gives only Island 7 as its source, with no NPC named. Token of Mastery: Rykas's story and the Stage 1 dialogue have the player give it to Jahsohn, but the checklist does not mention it; it is unclear whether it is required. Master of Elements: the Stage 6 dialogue says he can be found in the Plane of Air, while the checklist and walkthrough place him in Plane of Sky. Names are spelled inconsistently: Jahsohn Ak`sot / Jahsohn Aksot, Magi`kot / Magi'kot, Erollisi / Erolisi, Plane of Sky / Plane of Air.",
+  "by": "owner",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The AI reading without its step \"Get Shovel of Ponz and Broom of Trilon from Vira\", which asked for nothing and stood beside the two Vira hand-ins that make them; and with the words that make Rykas give the token. Before, the AI reading: Burning Embers: the item table names Phurzikon, Nezekezena or Gylton; the Stage 2 text describes a spot in a personal instance of Burning Woods, and does not say which of them spawns there. Neh`Ashiir: the Stage 2 text says it appears when you kill the black reavers at the end of the floating path; the zone of those black reavers is not stated. Shovel of Ponz and Broom of Trilon: the item table lists Vira as the source, yet Stage 3 has Vira receive the Ruby, Gargoyle Eye, A Shovel and Hill Giant Toes, and the Star Ruby, Griffon Feathers, A Broom and Cyclops Toes, and hand back these two; how the player gets them is unclear. Pegasus Feather Cloak: the item table names Quillmane or the Keeper of Souls in two zones (Southern Karana or Plane of Sky); the Stage 5 text places the Keeper of Souls on island 4 in Plane of Sky. Which one the player must use is not stated. Crown of Elemental Mastery: the item table gives only Island 7 as its source, with no NPC named. Token of Mastery: Rykas's story and the Stage 1 dialogue have the player give it to Jahsohn, but the checklist does not mention it; it is unclear whether it is required. Master of Elements: the Stage 6 dialogue says he can be found in the Plane of Air, while the checklist and walkthrough place him in Plane of Sky. Names are spelled inconsistently: Jahsohn Ak`sot / Jahsohn Aksot, Magi`kot / Magi'kot, Erollisi / Erolisi, Plane of Sky / Plane of Air.",
   "override": {
     "giverLoc": {
       "x": -652,
@@ -301,24 +298,11 @@
         "zone": "Burning Woods"
       },
       {
-        "id": "cefef13e",
-        "kind": "other",
-        "npc": "Vira",
-        "order": 13,
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Shovel of Ponz",
-          "Broom of Trilon"
-        ],
-        "text": "Get Shovel of Ponz and Broom of Trilon from Vira",
-        "zone": "The Temple of Solusek Ro"
-      },
-      {
         "id": "46e48c62",
         "kind": "kill",
         "note": "raid",
         "npc": "Phinigel Autropos",
-        "order": 14,
+        "order": 13,
         "part": "Items You Can Get Any Time",
         "receives": [
           "Staff of Elemental Mastery: Water"
@@ -332,7 +316,7 @@
         "kind": "kill",
         "note": "Summons. Can be snared",
         "npc": "Captain Rottgrime",
-        "order": 15,
+        "order": 14,
         "part": "Items You Can Get Any Time",
         "receives": [
           "Tears of Erollisi"
@@ -345,7 +329,7 @@
         "kind": "kill",
         "note": "Rare spawn; shares his spawn with a rogue lion",
         "npc": "Tarbul Earthstrider",
-        "order": 16,
+        "order": 15,
         "part": "Items You Can Get Any Time",
         "receives": [
           "Rain of Karana"
@@ -357,7 +341,7 @@
         "id": "c35efbe0",
         "kind": "kill",
         "note": "the drakes and sphinxes on island 7",
-        "order": 17,
+        "order": 16,
         "part": "Items You Can Get Any Time",
         "receives": [
           "Crown of Elemental Mastery"
@@ -370,7 +354,7 @@
         "kind": "kill",
         "note": "near the entrance to The Hole",
         "npc": "The elementals",
-        "order": 18,
+        "order": 17,
         "part": "Items You Can Get Any Time",
         "receives": [
           "Elemental Binder"
@@ -383,7 +367,7 @@
         "kind": "kill",
         "note": "The Keeper of Souls on island 4 in Plane of Sky also drops it.",
         "npc": "Quillmane",
-        "order": 19,
+        "order": 18,
         "part": "Items You Can Get Any Time",
         "receives": [
           "Pegasus Feather Cloak"
@@ -406,7 +390,7 @@
         "id": "38d2d430",
         "kind": "give",
         "npc": "Jahsohn Ak`sot",
-        "order": 20,
+        "order": 19,
         "part": "Stage 1: Power of the Orb",
         "receives": [
           "Words of Magi`kot"
@@ -433,7 +417,7 @@
         "kind": "give",
         "note": "She leaves after each hand-in, so if you can't find her, try another instance.",
         "npc": "Walnan",
-        "order": 21,
+        "order": 20,
         "part": "Stage 1: Power of the Orb",
         "receives": [
           "Power of the Elements"
@@ -459,7 +443,7 @@
         "id": "07494f65",
         "kind": "give",
         "npc": "Akksstaff",
-        "order": 22,
+        "order": 21,
         "part": "Stage 1: Power of the Orb",
         "receives": [
           "Words of Mastery"
@@ -482,7 +466,7 @@
         "id": "e8b886c4",
         "kind": "give",
         "npc": "Rykas",
-        "order": 23,
+        "order": 22,
         "part": "Stage 1: Power of the Orb",
         "receives": [
           "Power of the Orb"
@@ -509,7 +493,7 @@
         "kind": "give",
         "note": "roams Skyfire Mountains. Tracking helps a lot here.",
         "npc": "Jennus Lyklobar",
-        "order": 24,
+        "order": 23,
         "part": "Stage 2: Element of Fire",
         "receives": [
           "Element of Fire"
@@ -535,7 +519,7 @@
         "id": "3c551232",
         "kind": "give",
         "npc": "Vira",
-        "order": 25,
+        "order": 24,
         "part": "Stage 3: Element of Earth",
         "receives": [
           "Shovel of Ponz"
@@ -561,7 +545,7 @@
         "id": "b1d88b94",
         "kind": "give",
         "npc": "Vira",
-        "order": 26,
+        "order": 25,
         "part": "Stage 3: Element of Earth",
         "receives": [
           "Broom of Trilon"
@@ -588,7 +572,7 @@
         "kind": "give",
         "note": "down in the big chasm; Levitate helps you get down.",
         "npc": "Tiblner Milnik",
-        "order": 27,
+        "order": 26,
         "part": "Stage 3: Element of Earth",
         "receives": [
           "Element of Earth"
@@ -612,7 +596,7 @@
         "kind": "give",
         "note": "Share Wolf Form can raise your faction enough to hand in.",
         "npc": "Jinalis Andir",
-        "order": 28,
+        "order": 27,
         "part": "Stage 4: Element of Water",
         "receives": [
           "Element of Water"
@@ -636,7 +620,7 @@
         "id": "1f61db18",
         "kind": "give",
         "npc": "Kihun Solstin",
-        "order": 29,
+        "order": 28,
         "part": "Stage 5: Element of Wind",
         "receives": [
           "Element of Wind"
@@ -664,7 +648,7 @@
         "kind": "give",
         "note": "appears above the fire in the middle of the quest room",
         "npc": "Master of Elements",
-        "order": 30,
+        "order": 29,
         "part": "Stage 6: Orb of Mastery",
         "receives": [
           "Orb of Mastery"
@@ -677,11 +661,12 @@
         "kind": "talk",
         "npc": "Rykas",
         "optional": true,
-        "order": 31,
+        "order": 30,
         "part": "Stage 1: Power of the Orb",
         "receives": [
           "Token of Mastery"
         ],
+        "say": "I wish to learn the tale of Magi'kot",
         "text": "Ask Rykas for the tale of Magi`kot",
         "zone": "Lake Rathetear"
       },
@@ -695,7 +680,7 @@
         "kind": "give",
         "npc": "Jahsohn Ak`sot",
         "optional": true,
-        "order": 32,
+        "order": 31,
         "part": "Stage 1: Power of the Orb",
         "text": "Give the Token of Mastery to Jahsohn Ak`sot",
         "zone": "West Commonlands"
@@ -705,7 +690,7 @@
         "kind": "talk",
         "npc": "Kihun Solstin",
         "optional": true,
-        "order": 33,
+        "order": 32,
         "part": "Stage 6: Orb of Mastery",
         "say": "I want to see the master",
         "text": "Tell Kihun Solstin you want to see the Master",
@@ -716,670 +701,9 @@
   "page": "Magician Epic Quest",
   "pageRev": 224092,
   "pageid": 15194,
-  "reading": {
-    "factionGates": [],
-    "giverLoc": {
-      "x": -652,
-      "y": 958
-    },
-    "handIns": [
-      {
-        "item": "Token of Mastery"
-      },
-      {
-        "item": "Torn Page of Magi`kot pg. 1"
-      },
-      {
-        "item": "Torn Page of Magi`kot pg. 2"
-      },
-      {
-        "item": "Torn Page of Magi`kot pg. 3"
-      },
-      {
-        "item": "Power of Wind"
-      },
-      {
-        "item": "Power of Fire"
-      },
-      {
-        "item": "Power of Water"
-      },
-      {
-        "item": "Power of Earth"
-      },
-      {
-        "item": "Torn Page of Mastery Earth"
-      },
-      {
-        "item": "Torn Page of Mastery Fire"
-      },
-      {
-        "item": "Torn Page of Mastery Water"
-      },
-      {
-        "item": "Torn Page of Mastery Wind"
-      },
-      {
-        "item": "Words of Magi`kot"
-      },
-      {
-        "item": "Power of the Elements"
-      },
-      {
-        "item": "Words of Mastery"
-      },
-      {
-        "item": "Power of the Orb"
-      },
-      {
-        "item": "Torch of the Elements"
-      },
-      {
-        "item": "Burning Embers"
-      },
-      {
-        "item": "Blazing Wand"
-      },
-      {
-        "item": "Ruby"
-      },
-      {
-        "item": "Gargoyle Eye"
-      },
-      {
-        "item": "A Shovel"
-      },
-      {
-        "item": "Hill Giant Toes"
-      },
-      {
-        "item": "Star Ruby"
-      },
-      {
-        "item": "Griffon Feathers"
-      },
-      {
-        "item": "A Broom"
-      },
-      {
-        "item": "Cyclops Toes"
-      },
-      {
-        "item": "Staff of Elemental Mastery: Earth"
-      },
-      {
-        "item": "Dirt of Underfoot"
-      },
-      {
-        "item": "Shovel of Ponz"
-      },
-      {
-        "item": "Broom of Trilon"
-      },
-      {
-        "item": "Staff of Elemental Mastery: Water"
-      },
-      {
-        "item": "Tears of Erollisi"
-      },
-      {
-        "item": "Rain of Karana"
-      },
-      {
-        "item": "Crown of Elemental Mastery"
-      },
-      {
-        "item": "Elemental Binder"
-      },
-      {
-        "item": "Pegasus Feather Cloak"
-      },
-      {
-        "item": "Element of Fire"
-      },
-      {
-        "item": "Element of Earth"
-      },
-      {
-        "item": "Element of Water"
-      },
-      {
-        "item": "Element of Wind"
-      }
-    ],
-    "page": "Magician Epic Quest",
-    "pageRev": 224092,
-    "prereqQuests": [],
-    "problems": [
-      "Burning Embers: the item table names Phurzikon, Nezekezena or Gylton; the Stage 2 text describes a spot in a personal instance of Burning Woods, and does not say which of them spawns there.",
-      "Neh`Ashiir: the Stage 2 text says it appears when you kill the black reavers at the end of the floating path; the zone of those black reavers is not stated.",
-      "Shovel of Ponz and Broom of Trilon: the item table lists Vira as the source, yet Stage 3 has Vira receive the Ruby, Gargoyle Eye, A Shovel and Hill Giant Toes, and the Star Ruby, Griffon Feathers, A Broom and Cyclops Toes, and hand back these two; how the player gets them is unclear.",
-      "Pegasus Feather Cloak: the item table names Quillmane or the Keeper of Souls in two zones (Southern Karana or Plane of Sky); the Stage 5 text places the Keeper of Souls on island 4 in Plane of Sky. Which one the player must use is not stated.",
-      "Crown of Elemental Mastery: the item table gives only Island 7 as its source, with no NPC named.",
-      "Token of Mastery: Rykas's story and the Stage 1 dialogue have the player give it to Jahsohn, but the checklist does not mention it; it is unclear whether it is required.",
-      "Master of Elements: the Stage 6 dialogue says he can be found in the Plane of Air, while the checklist and walkthrough place him in Plane of Sky.",
-      "Names are spelled inconsistently: Jahsohn Ak`sot / Jahsohn Aksot, Magi`kot / Magi'kot, Erollisi / Erolisi, Plane of Sky / Plane of Air."
-    ],
-    "steps": [
-      {
-        "kind": "kill",
-        "npc": "enraged dread wolf",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Torn Page of Magi`kot pg. 1"
-        ],
-        "text": "Kill enraged dread wolf to loot Torn Page of Magi`kot pg. 1",
-        "zone": "Kithicor Forest"
-      },
-      {
-        "kind": "kill",
-        "npc": "A tentacle terror (Unrest)",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Torn Page of Magi`kot pg. 2"
-        ],
-        "text": "Kill A tentacle terror (Unrest) to loot Torn Page of Magi`kot pg. 2",
-        "zone": "The Estate of Unrest"
-      },
-      {
-        "kind": "kill",
-        "npc": "a bloodthirsty ghoul",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Torn Page of Magi`kot pg. 3"
-        ],
-        "text": "Kill a bloodthirsty ghoul to loot Torn Page of Magi`kot pg. 3",
-        "zone": "Lower Guk"
-      },
-      {
-        "kind": "kill",
-        "npc": "a gypsy dancer",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Power of Wind"
-        ],
-        "text": "Kill a gypsy dancer to loot Power of Wind",
-        "zone": "Mistmoore Castle"
-      },
-      {
-        "kind": "kill",
-        "npc": "lava elemental",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Power of Fire"
-        ],
-        "text": "Kill lava elemental to loot Power of Fire",
-        "zone": "Solusek's Eye"
-      },
-      {
-        "kind": "kill",
-        "npc": "A ravener",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Power of Water"
-        ],
-        "text": "Kill A ravener to loot Power of Water",
-        "zone": "Kaesora"
-      },
-      {
-        "kind": "kill",
-        "npc": "a fairy guard",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Power of Earth"
-        ],
-        "text": "Kill a fairy guard to loot Power of Earth",
-        "zone": "Lesser Faydark"
-      },
-      {
-        "kind": "kill",
-        "npc": "The magicians",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Torn Page of Mastery Earth",
-          "Torn Page of Mastery Fire",
-          "Torn Page of Mastery Water",
-          "Torn Page of Mastery Wind",
-          "A Shovel",
-          "A Broom"
-        ],
-        "text": "Kill the magicians to loot the four Torn Pages of Mastery, A Shovel and A Broom",
-        "zone": "Najena"
-      },
-      {
-        "kind": "kill",
-        "note": "appears when you kill the black reavers at the end of the floating path",
-        "npc": "Neh`Ashiir",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Torch of the Elements"
-        ],
-        "text": "Kill Neh`Ashiir to loot Torch of the Elements",
-        "zone": "City of Mist"
-      },
-      {
-        "kind": "kill",
-        "note": "open a personal instance of Burning Woods; by the Dreadlands zone line",
-        "npc": "Phurzikon",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Burning Embers"
-        ],
-        "text": "Kill Phurzikon, Nezekezena or Gylton to loot Burning Embers",
-        "zone": "Burning Woods"
-      },
-      {
-        "kind": "kill",
-        "note": "Underwater",
-        "npc": "Undertow",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Blazing Wand"
-        ],
-        "text": "Kill Undertow to loot Blazing Wand",
-        "zone": "Kedge Keep"
-      },
-      {
-        "kind": "kill",
-        "note": "Upstairs",
-        "npc": "Magi P`Tasa",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Staff of Elemental Mastery: Earth"
-        ],
-        "text": "Kill Magi P`Tasa to loot Staff of Elemental Mastery: Earth",
-        "zone": "Plane of Hate"
-      },
-      {
-        "kind": "kill",
-        "npc": "Slixin Klex",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Dirt of Underfoot"
-        ],
-        "text": "Kill Slixin Klex to loot Dirt of Underfoot",
-        "zone": "Burning Woods"
-      },
-      {
-        "kind": "other",
-        "npc": "Vira",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Shovel of Ponz",
-          "Broom of Trilon"
-        ],
-        "text": "Get Shovel of Ponz and Broom of Trilon from Vira",
-        "zone": "The Temple of Solusek Ro"
-      },
-      {
-        "kind": "kill",
-        "note": "raid",
-        "npc": "Phinigel Autropos",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Staff of Elemental Mastery: Water"
-        ],
-        "text": "Kill Phinigel Autropos in a raid to loot Staff of Elemental Mastery: Water",
-        "warn": "Removes your buffs",
-        "zone": "Kedge Keep"
-      },
-      {
-        "kind": "kill",
-        "note": "Summons. Can be snared",
-        "npc": "Captain Rottgrime",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Tears of Erollisi"
-        ],
-        "text": "Kill Captain Rottgrime to loot Tears of Erollisi",
-        "zone": "Karnor's Castle"
-      },
-      {
-        "kind": "kill",
-        "note": "Rare spawn; shares his spawn with a rogue lion",
-        "npc": "Tarbul Earthstrider",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Rain of Karana"
-        ],
-        "text": "Kill Tarbul Earthstrider to loot Rain of Karana",
-        "zone": "Eastern Plains of Karana"
-      },
-      {
-        "kind": "kill",
-        "note": "the drakes and sphinxes on island 7",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Crown of Elemental Mastery"
-        ],
-        "text": "Get Crown of Elemental Mastery from Island 7",
-        "zone": "Plane of Sky"
-      },
-      {
-        "kind": "kill",
-        "note": "near the entrance to The Hole",
-        "npc": "The elementals",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Elemental Binder"
-        ],
-        "text": "Kill the elementals to loot Elemental Binder",
-        "zone": "The Hole"
-      },
-      {
-        "kind": "kill",
-        "note": "The Keeper of Souls on island 4 in Plane of Sky also drops it.",
-        "npc": "Quillmane",
-        "part": "Items You Can Get Any Time",
-        "receives": [
-          "Pegasus Feather Cloak"
-        ],
-        "text": "Kill Quillmane or the Keeper of Souls to loot Pegasus Feather Cloak",
-        "zone": "Southern Karana"
-      },
-      {
-        "gives": [
-          {
-            "item": "Torn Page of Magi`kot pg. 1"
-          },
-          {
-            "item": "Torn Page of Magi`kot pg. 2"
-          },
-          {
-            "item": "Torn Page of Magi`kot pg. 3"
-          }
-        ],
-        "kind": "give",
-        "npc": "Jahsohn Ak`sot",
-        "part": "Stage 1: Power of the Orb",
-        "receives": [
-          "Words of Magi`kot"
-        ],
-        "text": "Give the three Torn Pages of Magi`kot to Jahsohn Ak`sot",
-        "zone": "West Commonlands"
-      },
-      {
-        "gives": [
-          {
-            "item": "Power of Wind"
-          },
-          {
-            "item": "Power of Fire"
-          },
-          {
-            "item": "Power of Water"
-          },
-          {
-            "item": "Power of Earth"
-          }
-        ],
-        "kind": "give",
-        "note": "She leaves after each hand-in, so if you can't find her, try another instance.",
-        "npc": "Walnan",
-        "part": "Stage 1: Power of the Orb",
-        "receives": [
-          "Power of the Elements"
-        ],
-        "text": "Give the Power of Wind, Power of Fire, Power of Water and Power of Earth to Walnan",
-        "zone": "Butcherblock Mountains"
-      },
-      {
-        "gives": [
-          {
-            "item": "Torn Page of Mastery Earth"
-          },
-          {
-            "item": "Torn Page of Mastery Fire"
-          },
-          {
-            "item": "Torn Page of Mastery Water"
-          },
-          {
-            "item": "Torn Page of Mastery Wind"
-          }
-        ],
-        "kind": "give",
-        "npc": "Akksstaff",
-        "part": "Stage 1: Power of the Orb",
-        "receives": [
-          "Words of Mastery"
-        ],
-        "text": "Give the four Torn Pages of Mastery to Akksstaff",
-        "zone": "Najena"
-      },
-      {
-        "gives": [
-          {
-            "item": "Words of Magi`kot"
-          },
-          {
-            "item": "Power of the Elements"
-          },
-          {
-            "item": "Words of Mastery"
-          }
-        ],
-        "kind": "give",
-        "npc": "Rykas",
-        "part": "Stage 1: Power of the Orb",
-        "receives": [
-          "Power of the Orb"
-        ],
-        "text": "Give the Words of Magi`kot, Power of the Elements and Words of Mastery to Rykas",
-        "zone": "Lake Rathetear"
-      },
-      {
-        "gives": [
-          {
-            "item": "Power of the Orb"
-          },
-          {
-            "item": "Torch of the Elements"
-          },
-          {
-            "item": "Burning Embers"
-          },
-          {
-            "item": "Blazing Wand"
-          }
-        ],
-        "kind": "give",
-        "note": "roams Skyfire Mountains. Tracking helps a lot here.",
-        "npc": "Jennus Lyklobar",
-        "part": "Stage 2: Element of Fire",
-        "receives": [
-          "Element of Fire"
-        ],
-        "text": "Give the Power of the Orb, Torch of the Elements, Burning Embers and Blazing Wand to Jennus Lyklobar",
-        "zone": "Skyfire Mountains"
-      },
-      {
-        "gives": [
-          {
-            "item": "Ruby"
-          },
-          {
-            "item": "Gargoyle Eye"
-          },
-          {
-            "item": "A Shovel"
-          },
-          {
-            "item": "Hill Giant Toes"
-          }
-        ],
-        "kind": "give",
-        "npc": "Vira",
-        "part": "Stage 3: Element of Earth",
-        "receives": [
-          "Shovel of Ponz"
-        ],
-        "text": "Give Vira a Ruby, Gargoyle Eye, A Shovel and Hill Giant Toes",
-        "zone": "The Temple of Solusek Ro"
-      },
-      {
-        "gives": [
-          {
-            "item": "Star Ruby"
-          },
-          {
-            "item": "Griffon Feathers"
-          },
-          {
-            "item": "A Broom"
-          },
-          {
-            "item": "Cyclops Toes"
-          }
-        ],
-        "kind": "give",
-        "npc": "Vira",
-        "part": "Stage 3: Element of Earth",
-        "receives": [
-          "Broom of Trilon"
-        ],
-        "text": "Give Vira a Star Ruby, Griffon Feathers, A Broom and Cyclops Toes",
-        "zone": "The Temple of Solusek Ro"
-      },
-      {
-        "gives": [
-          {
-            "item": "Staff of Elemental Mastery: Earth"
-          },
-          {
-            "item": "Dirt of Underfoot"
-          },
-          {
-            "item": "Shovel of Ponz"
-          },
-          {
-            "item": "Broom of Trilon"
-          }
-        ],
-        "kind": "give",
-        "note": "down in the big chasm; Levitate helps you get down.",
-        "npc": "Tiblner Milnik",
-        "part": "Stage 3: Element of Earth",
-        "receives": [
-          "Element of Earth"
-        ],
-        "text": "Give the Staff of Elemental Mastery: Earth, Dirt of Underfoot, Shovel of Ponz and Broom of Trilon to Tiblner Milnik",
-        "zone": "The Overthere"
-      },
-      {
-        "gives": [
-          {
-            "item": "Staff of Elemental Mastery: Water"
-          },
-          {
-            "item": "Tears of Erollisi"
-          },
-          {
-            "item": "Rain of Karana"
-          }
-        ],
-        "kind": "give",
-        "note": "Share Wolf Form can raise your faction enough to hand in.",
-        "npc": "Jinalis Andir",
-        "part": "Stage 4: Element of Water",
-        "receives": [
-          "Element of Water"
-        ],
-        "text": "Give the Staff of Elemental Mastery: Water, Tears of Erollisi and Rain of Karana to Jinalis Andir",
-        "warn": "Jinalis Andir may attack evil characters.",
-        "zone": "Dagnor's Cauldron"
-      },
-      {
-        "gives": [
-          {
-            "item": "Crown of Elemental Mastery"
-          },
-          {
-            "item": "Elemental Binder"
-          },
-          {
-            "item": "Pegasus Feather Cloak"
-          }
-        ],
-        "kind": "give",
-        "npc": "Kihun Solstin",
-        "part": "Stage 5: Element of Wind",
-        "receives": [
-          "Element of Wind"
-        ],
-        "text": "Give the Crown of Elemental Mastery, Elemental Binder and Pegasus Feather Cloak to Kihun Solstin",
-        "warn": "If you added an Exaltation to the cloak, take it out before you hand it in.",
-        "zone": "Plane of Sky"
-      },
-      {
-        "gives": [
-          {
-            "item": "Element of Fire"
-          },
-          {
-            "item": "Element of Earth"
-          },
-          {
-            "item": "Element of Water"
-          },
-          {
-            "item": "Element of Wind"
-          }
-        ],
-        "kind": "give",
-        "note": "appears above the fire in the middle of the quest room",
-        "npc": "Master of Elements",
-        "part": "Stage 6: Orb of Mastery",
-        "receives": [
-          "Orb of Mastery"
-        ],
-        "text": "Give all four Elements to the Master of Elements",
-        "zone": "Plane of Sky"
-      },
-      {
-        "kind": "talk",
-        "npc": "Rykas",
-        "optional": true,
-        "part": "Stage 1: Power of the Orb",
-        "receives": [
-          "Token of Mastery"
-        ],
-        "text": "Ask Rykas for the tale of Magi`kot",
-        "zone": "Lake Rathetear"
-      },
-      {
-        "gives": [
-          {
-            "item": "Token of Mastery"
-          }
-        ],
-        "kind": "give",
-        "npc": "Jahsohn Ak`sot",
-        "optional": true,
-        "part": "Stage 1: Power of the Orb",
-        "text": "Give the Token of Mastery to Jahsohn Ak`sot",
-        "zone": "West Commonlands"
-      },
-      {
-        "kind": "talk",
-        "npc": "Kihun Solstin",
-        "optional": true,
-        "part": "Stage 6: Orb of Mastery",
-        "say": "I want to see the master",
-        "text": "Tell Kihun Solstin you want to see the Master",
-        "zone": "Plane of Sky"
-      }
-    ],
-    "wikiFix": "Add the optional Token of Mastery hand-in (Rykas to Jahsohn Ak`sot) to the Stage 1 checklist, and name one NPC and zone as the source of Burning Embers and Pegasus Feather Cloak."
-  },
   "reason": "ambiguous",
-  "reviewedAt": "2026-12-24",
+  "reviewedAt": "2026-12-25",
   "rulesHash": "191ec0f39a52",
-  "signals": [
-    "uncoveredHandIn",
-    "unaccountedItems",
-    "pageChanged"
-  ],
   "validation": {
     "ok": true,
     "unmatched": [],

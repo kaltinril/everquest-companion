@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the kill of Sir Edwin Motte for his head (any-time table, Stage 1 walkthrough). Steps that mean the same as before keep their old ids.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and the word to others in Plane of Sky before calling Gkzzallk. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the kill of Sir Edwin Motte for his head (any-time table, Stage 1 walkthrough). Steps that mean the same as before keep their old ids.",
   "override": {
     "giverLoc": {
       "x": -1589,
@@ -226,7 +226,7 @@
         "npc": "a bone golem",
         "order": 9,
         "part": "Stage 4: Symbol of Insanity",
-        "text": "Kill a bone golem, then a failed apprentice, then a tortured soul",
+        "text": "Kill a bone golem to spawn a failed apprentice",
         "zone": "Lake Rathetear"
       },
       {
@@ -236,7 +236,7 @@
         "npc": "a failed apprentice",
         "order": 10,
         "part": "Stage 4: Symbol of Insanity",
-        "text": "Kill a failed apprentice",
+        "text": "Kill a failed apprentice to spawn a tortured soul",
         "zone": "Lake Rathetear"
       },
       {
@@ -334,7 +334,7 @@
         "coin": "10 gold",
         "id": "c8b00ae2",
         "kind": "give",
-        "note": "Gkzzallk appears on island 3. She comes back after about 6 hours.",
+        "note": "Tell others in Plane of Sky first: while she is gone, a raid has to buy the next island keys. She comes back in 6 hours.",
         "npc": "a thunder spirit princess",
         "order": 16,
         "part": "Stage 5: Gkzzallk in a Box",
