@@ -29,7 +29,7 @@ import { FitColGroup, fitTableSx } from '../../lib/FitColGroup'
 import { useResettable } from '../../lib/useViewHistory'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { useBoolPref } from '../combat/useCombatPrefs'
-import { CopyPlace, ItemCell, NoteChips, num, type PetsFilter } from './petsBits'
+import { ITEM_NAME_EXTRA, CopyPlace, ItemCell, NoteChips, num, type PetsFilter } from './petsBits'
 import type { PetsData } from './usePets'
 
 type Col = 'item' | 'slots' | 'ac' | 'hp' | 'str' | 'sta' | 'agi' | 'dex' | 'haste' | 'ratio' | 'tank' | 'damage' | 'where'
@@ -94,6 +94,7 @@ const STORAGE_FIT: readonly FitColumn<PetTableRow>[] = COLS.map((c) => ({
   label: LABEL[c],
   kind: c === 'item' ? 'name' : c === 'slots' ? 'place' : c === 'where' ? 'text' : 'number',
   sortable: true,
+  extra: c === 'item' ? ITEM_NAME_EXTRA : 0,
   cell: (r: PetTableRow) => cell(r, c)
 }))
 

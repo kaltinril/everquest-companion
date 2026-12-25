@@ -22,7 +22,7 @@ import { useWishlist } from '../wishlist/useWishlist'
 import WishToggle from '../wishlist/WishToggle'
 import { wishFromGear } from '../wishlist/wishSearch'
 import { CopyButton } from '../combat/CopyButton'
-import { ItemName, MODE_WORD, PetsNavContext, type PetsFilter } from './petsBits'
+import { ITEM_NAME_EXTRA, ItemName, MODE_WORD, PetsNavContext, type PetsFilter } from './petsBits'
 import type { PetsData } from './usePets'
 import { MUI_TABLE_METRICS, type FitColumn } from '../../lib/columnFit'
 import { TABLE_WIDTH_KEYS } from '../../lib/columnResize'
@@ -42,7 +42,7 @@ const WISH_IDS: readonly Col[] = ['item', 'wears', 'score', 'gain', 'mob', 'zone
 /** The copy button after a zone (24) and the compact wish button (66, "Remove"). */
 const COPY_PX = 28
 const WISH_FIT: readonly FitColumn<PetWishRow>[] = [
-  { id: 'item', label: 'Item', kind: 'name', sortable: true, cell: (r) => r.row.name },
+  { id: 'item', label: 'Item', kind: 'name', sortable: true, extra: ITEM_NAME_EXTRA, cell: (r) => r.row.name },
   { id: 'wears', label: 'Wears', kind: 'place', sortable: true, cell: (r) => r.slot },
   { id: 'score', label: 'Score', kind: 'number', sortable: true, cell: (r) => points(r.score) },
   { id: 'gain', label: 'Gain', kind: 'number', sortable: true, cell: (r) => gainText(r.gain) },

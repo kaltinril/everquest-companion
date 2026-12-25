@@ -16,7 +16,7 @@ import { FilterChip } from '../../components/FilterChip'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
-import { CopyPlace, ItemCell, PetCheck, PetModeToggle, SCORE_TIP } from './petsBits'
+import { CopyPlace, ITEM_NAME_EXTRA, ItemCell, PetCheck, PetModeToggle, SCORE_TIP } from './petsBits'
 import { ExaltLink } from './PetExaltationsProcs'
 import { usePetProcScale, useProcWorth } from './PetExaltationsData'
 import { usePetPlan } from './usePetPlan'
@@ -63,7 +63,7 @@ const PLAN_IDS: readonly PlanCol[] = ['order', 'slot', 'item', 'from', 'score', 
 const PLAN_FIT: readonly FitColumn<PlanRow>[] = [
   { id: 'order', label: 'Pet slot', kind: 'number', sortable: true, cell: (r) => String(r.order) },
   { id: 'slot', label: 'Wears', kind: 'place', sortable: true, cell: (r) => r.pick.slot },
-  { id: 'item', label: 'Give the pet', kind: 'name', sortable: true, cell: (r) => r.pick.cand.label },
+  { id: 'item', label: 'Give the pet', kind: 'name', sortable: true, extra: ITEM_NAME_EXTRA, cell: (r) => r.pick.cand.label },
   { id: 'from', label: 'From', kind: 'place', sortable: true, cell: (r) => (r.pick.cand.onPet ? 'On pet' : r.pick.cand.where) },
   { id: 'score', label: 'Score', kind: 'number', sortable: true, cell: (r) => String(Math.round(r.score)) },
   { id: 'vs', label: 'vs now', kind: 'number', sortable: true, cell: (r) => (r.vsNow === null ? '' : signed(r.vsNow)) },
