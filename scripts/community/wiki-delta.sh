@@ -179,6 +179,10 @@ say "wiki page titles (src/main/data/wikiTitles.json, offline: the pack's and th
 stamped scripts/gen-wiki-titles.mts || die "the wiki page titles failed"
 # The pack built from the files as they now stand: after the second import put the pack's fields (an NPC's class)
 # back on mobs.json.
+# A new item page makes its name an item on quest pages the delta did not read (2026-12-25: Scent Gland on the Berserker
+# Epic), so the quest list is read again from the cached pages before the pack is built from it.
+say "quest list (quests.json, offline: the cached pages against the items as they now stand)"
+run npx tsx scripts/scrape-quests.ts --offline >/dev/null || die "the quest list's offline read failed"
 say "quest pack (questDetails / questItems / questNpcs .json, offline)"
 stamped scripts/build-quest-pack.mts || die "the quest pack build failed"
 say "spell numeral names (spellNumeralNames.json, offline)"
