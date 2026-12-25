@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: (1) the owner's ruling of 2026-12-22, which the page still supports (\"Only if the Cazic Quill didn't drop\", \"Only if the Jagged Diamond Dagger didn't drop\", \"if it drops\"): the kills of Renux Herkanor and General V`ghera give only the Translated Parchment and the General's Pouch, the four robes and the four swords to Vilnius the Small come before the final hand-in, and each rare drop is an \"Or loot ...\" step after them; (2) \"don't hide or go invisible\" as the warning on the Sealed Box, and its giver (any dark elf); (3) the words to Anson, I need to see Stanos; (4) the hand-ins to Anson, Yendar and the dark elf say what they spawn (owner, 2026-12-14). Not put back, the page no longer says them: \"book\" to Yendar, run to the zone from Founy. Old step ids kept where the step is the same. The old owner note: Owner (2026-12-22, player report from Malkil): Jagged Diamond Dagger (Renux Herkanor) and Cazic Quill (General V`ghera) are not guaranteed drops, so the four blades and the four robes to Vilnius the Small are the main way to each and the rare drop is the alternative (an \"Or loot ...\" step each; the kills keep only Translated Parchment and General's Pouch). Owner (2026-12-14), a game fact: the Vilnius rapier chain (Burning Rapier, Martune Rapier, Eyerazzia, Well-Balanced Rapier) is \"not required to spawn Stanos\": no rapier steps, and the three linked rapiers are notNeeded. Re-stamped at 207094 (2026-12-15 delta): the owner's own wiki edit marks the chain OPTIONAL, makes level 50 optional in the walkthrough, writes Stanos' Pouch, links [[Stanos Herkanor|Stanos]] and gives the Book of Souls one loc, so the guideCuts passage is dropped (the page no longer holds it). The AI re-read at 207094 was not taken: its optional rapier hand-in noted \"not required to spawn Stanos\", which the spawn matcher read as a spawn and made the final Stanos turn-in wait on it; it listed the rapiers as hand-ins (the epic keep list); and it put back the Indifferent standing on Eldreth. Also a parse failure: the rules join the Anson hand-in and the parchment turn-in to Stanos in one step. Self-contradictions settled by the newest edit, the Checklist where no revision we hold touched either side: no Eldreth gate (dubious worked), Renux and the General drop their item only \"if it drops\". Yendar's hand-in spawns Renux (\"to spawn Renux\").",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The AI reading with these put back: (1) the owner's ruling of 2026-12-22, which the page still supports (\"Only if the Cazic Quill didn't drop\", \"Only if the Jagged Diamond Dagger didn't drop\", \"if it drops\"): the kills of Renux Herkanor and General V`ghera give only the Translated Parchment and the General's Pouch, the four robes and the four swords to Vilnius the Small come before the final hand-in, and each rare drop is an \"Or loot ...\" step after them; (2) \"don't hide or go invisible\" as the warning on the Sealed Box, and its giver (any dark elf); (3) the words to Anson, I need to see Stanos; (4) the hand-ins to Anson, Yendar and the dark elf say what they spawn (owner, 2026-12-14). Not put back, the page no longer says them: \"book\" to Yendar, run to the zone from Founy. Old step ids kept where the step is the same. The old owner note: Owner (2026-12-22, player report from Malkil): Jagged Diamond Dagger (Renux Herkanor) and Cazic Quill (General V`ghera) are not guaranteed drops, so the four blades and the four robes to Vilnius the Small are the main way to each and the rare drop is the alternative (an \"Or loot ...\" step each; the kills keep only Translated Parchment and General's Pouch). Owner (2026-12-14), a game fact: the Vilnius rapier chain (Burning Rapier, Martune Rapier, Eyerazzia, Well-Balanced Rapier) is \"not required to spawn Stanos\": no rapier steps, and the three linked rapiers are notNeeded. Re-stamped at 207094 (2026-12-15 delta): the owner's own wiki edit marks the chain OPTIONAL, makes level 50 optional in the walkthrough, writes Stanos' Pouch, links [[Stanos Herkanor|Stanos]] and gives the Book of Souls one loc, so the guideCuts passage is dropped (the page no longer holds it). The AI re-read at 207094 was not taken: its optional rapier hand-in noted \"not required to spawn Stanos\", which the spawn matcher read as a spawn and made the final Stanos turn-in wait on it; it listed the rapiers as hand-ins (the epic keep list); and it put back the Indifferent standing on Eldreth. Also a parse failure: the rules join the Anson hand-in and the parchment turn-in to Stanos in one step. Self-contradictions settled by the newest edit, the Checklist where no revision we hold touched either side: no Eldreth gate (dubious worked), Renux and the General drop their item only \"if it drops\". Yendar's hand-in spawns Renux (\"to spawn Renux\").",
   "override": {
     "giverLoc": {
       "x": -204,
@@ -238,6 +238,16 @@
         "zone": "Steamfont Mountains"
       },
       {
+        "id": "0ffbde85",
+        "kind": "talk",
+        "npc": "Yendar Starpyre",
+        "optional": true,
+        "order": 7,
+        "part": "Stage 2: The Coded Letter",
+        "say": "What is the key?; What book of souls?",
+        "text": "Ask Yendar Starpyre What is the key? (optional)"
+      },
+      {
         "id": "4563cc46",
         "kind": "get",
         "needs": [
@@ -246,7 +256,7 @@
           }
         ],
         "note": "It looks like an open book on a nightstand. It takes about 10 hours to come back",
-        "order": 7,
+        "order": 8,
         "part": "Stage 3: Renux",
         "text": "Get the Book of Souls from the top floor of the Maestro of Rancor's house",
         "warn": "The undead here can see you when you sneak and hide",
@@ -265,7 +275,7 @@
         "kind": "give",
         "note": "Renux Herkanor appears. Gather your group before this hand-in",
         "npc": "Yendar Starpyre",
-        "order": 8,
+        "order": 9,
         "part": "Stage 3: Renux",
         "text": "Give the Tattered Parchment and Book of Souls to Yendar Starpyre to spawn Renux Herkanor",
         "zone": "Steamfont Mountains"
@@ -275,7 +285,7 @@
         "kind": "kill",
         "note": "She doesn't attack until you do",
         "npc": "Renux Herkanor",
-        "order": 9,
+        "order": 10,
         "part": "Stage 3: Renux",
         "receives": [
           "Translated Parchment"
@@ -315,7 +325,7 @@
         "id": "29ed9991",
         "kind": "give",
         "npc": "Stanos Herkanor",
-        "order": 10,
+        "order": 11,
         "part": "Stage 4: The General",
         "receives": [
           "Sealed Box"
@@ -342,7 +352,7 @@
         "kind": "give",
         "note": "Only at night, in a burned-out cabin. Turn Sneak on, and make sure you aren't targeting a pet",
         "npc": "any dark elf",
-        "order": 11,
+        "order": 12,
         "part": "Stage 4: The General",
         "text": "Give the Sealed Box to any dark elf in the cabin in Kithicor Forest at night to spawn General V`ghera",
         "warn": "Use Sneak, but don't hide or go invisible. He must con indifferent, or you can lose the box",
@@ -353,7 +363,7 @@
         "kind": "kill",
         "note": "Appears at 700, 2250. He sometimes drops the Cazic Quill too",
         "npc": "General V`ghera",
-        "order": 12,
+        "order": 13,
         "part": "Stage 4: The General",
         "receives": [
           "General's Pouch"
@@ -372,7 +382,7 @@
         ],
         "note": "Start at the Voidling by the star room. Coercer Q`ioul can also drop it",
         "npc": "Phinigel Autropos",
-        "order": 13,
+        "order": 14,
         "part": "If Something Doesn't Drop",
         "text": "Robe of the Kedge from Phinigel Autropos in the Kedge Keep raid",
         "zone": "Kedge Keep"
@@ -387,7 +397,7 @@
         ],
         "note": "Coercer Q`ioul can also drop it",
         "npc": "The Ishva Mal",
-        "order": 14,
+        "order": 15,
         "part": "If Something Doesn't Drop",
         "text": "Robe of the Ishva from The Ishva Mal in Splitpaw Lair",
         "zone": "Splitpaw Lair"
@@ -402,7 +412,7 @@
         ],
         "note": "The drop rate is very low in EQL. At 1184, -832",
         "npc": "the ghoul arch magi",
-        "order": 15,
+        "order": 16,
         "part": "If Something Doesn't Drop",
         "text": "Shining Metallic Robes from the ghoul arch magi in Lower Guk",
         "zone": "Lower Guk"
@@ -417,7 +427,7 @@
         ],
         "note": "At -529, -8843",
         "npc": "Oracle of K`Arnon",
-        "order": 16,
+        "order": 17,
         "part": "If Something Doesn't Drop",
         "text": "Robe of the Oracle from the Oracle of K`Arnon in Ocean of Tears",
         "zone": "Ocean of Tears"
@@ -441,7 +451,7 @@
         "kind": "give",
         "note": "Appears at night, after a brigand leaves his spot. You can buy all robes but the Kedge from players",
         "npc": "Vilnius the Small",
-        "order": 17,
+        "order": 18,
         "part": "If Something Doesn't Drop",
         "receives": [
           "Cazic Quill"
@@ -455,7 +465,7 @@
         "kind": "kill",
         "note": "He sometimes drops the Cazic Quill too",
         "npc": "General V`ghera",
-        "order": 18,
+        "order": 19,
         "part": "If Something Doesn't Drop",
         "receives": [
           "Cazic Quill"
@@ -473,7 +483,7 @@
         ],
         "note": "At -549, -362",
         "npc": "Solusek kobold king",
-        "order": 19,
+        "order": 20,
         "part": "If Something Doesn't Drop",
         "text": "Fleshripper from the Solusek kobold king in Nagafen's Lair",
         "zone": "Nagafen's Lair"
@@ -488,7 +498,7 @@
         ],
         "note": "At -652, -345",
         "npc": "kobold champion",
-        "order": 20,
+        "order": 21,
         "part": "If Something Doesn't Drop",
         "text": "Painbringer from the kobold champion in Nagafen's Lair",
         "zone": "Nagafen's Lair"
@@ -503,7 +513,7 @@
         ],
         "note": "At -105, 22",
         "npc": "the froglok king",
-        "order": 21,
+        "order": 22,
         "part": "If Something Doesn't Drop",
         "text": "Mithril Two-Handed Sword from the froglok king in Lower Guk",
         "zone": "Lower Guk"
@@ -517,7 +527,7 @@
           }
         ],
         "npc": "Karg IceBear",
-        "order": 22,
+        "order": 23,
         "part": "If Something Doesn't Drop",
         "text": "Gigantic Zweihander from Karg IceBear in Everfrost Peaks",
         "zone": "Everfrost Peaks"
@@ -540,7 +550,7 @@
         "id": "1912befa",
         "kind": "give",
         "npc": "Vilnius the Small",
-        "order": 23,
+        "order": 24,
         "part": "If Something Doesn't Drop",
         "receives": [
           "Jagged Diamond Dagger"
@@ -553,7 +563,7 @@
         "id": "b7ec367c",
         "kind": "kill",
         "npc": "Renux Herkanor",
-        "order": 24,
+        "order": 25,
         "part": "If Something Doesn't Drop",
         "receives": [
           "Jagged Diamond Dagger"
@@ -598,7 +608,7 @@
         "id": "cfaae233",
         "kind": "give",
         "npc": "Stanos Herkanor",
-        "order": 25,
+        "order": 26,
         "part": "Stage 5: Ragebringer",
         "receives": [
           "Ragebringer"

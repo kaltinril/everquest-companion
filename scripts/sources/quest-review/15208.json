@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, with the lesser spirit step's text made shorter; its words to say are the same. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: (1) the four first kills, each its own step with its zone, one of them asked (owner, 2026-12-16), and the five lines to a lesser spirit as words to say; (2) the Test of Patience talk by talk: the wait, the talks while waiting optional (owner, 2026-12-20; the page: \"You don't have to talk to anyone\"), Abe the Abandoned gives the Broken Arrow, a greater spirit gives the Small Gem; (3) the killer shark warning; (4) \"I will find how it all began.\" gives the booklet (owner, 2026-12-20; the page's dialogue still says so); (5) the golems see through undead invisibility, as a warning; (6) an advisor is no optional step, his death brings Black Dire; (7) the last words to a greater spirit, I will walk the path of the Heyokah, on the Opaque Gem step, so its card shows the whole talk in order. The page now writes Small Gem and Broken Arrow, not A Small Gem and A Broken Arrow. Old step ids kept where the step is the same. The old owner note: Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release). 2026-12-16: the first four kills are no optional steps, one of them is asked (questOneOf.ts). 2026-12-20 (player report via the owner): Bondl's greater spirit talk follows his hand-in; the Test of Patience talks while waiting are optional; \"I will find how it all began.\" gives the booklet (Ancient Journal); Lord Ghiosk drops the three books, handed to the Spirit Sentinel in the lake (the override had \"Take gem\" there).",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, with the lesser spirit step's text made shorter; its words to say are the same. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: (1) the four first kills, each its own step with its zone, one of them asked (owner, 2026-12-16), and the five lines to a lesser spirit as words to say; (2) the Test of Patience talk by talk: the wait, the talks while waiting optional (owner, 2026-12-20; the page: \"You don't have to talk to anyone\"), Abe the Abandoned gives the Broken Arrow, a greater spirit gives the Small Gem; (3) the killer shark warning; (4) \"I will find how it all began.\" gives the booklet (owner, 2026-12-20; the page's dialogue still says so); (5) the golems see through undead invisibility, as a warning; (6) an advisor is no optional step, his death brings Black Dire; (7) the last words to a greater spirit, I will walk the path of the Heyokah, on the Opaque Gem step, so its card shows the whole talk in order. The page now writes Small Gem and Broken Arrow, not A Small Gem and A Broken Arrow. Old step ids kept where the step is the same. The old owner note: Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release). 2026-12-16: the first four kills are no optional steps, one of them is asked (questOneOf.ts). 2026-12-20 (player report via the owner): Bondl's greater spirit talk follows his hand-in; the Test of Patience talks while waiting are optional; \"I will find how it all began.\" gives the booklet (Ancient Journal); Lord Ghiosk drops the three books, handed to the Spirit Sentinel in the lake (the override had \"Take gem\" there).",
   "override": {
     "handIns": [
       {
@@ -117,7 +117,7 @@
           "Tiny Gem"
         ],
         "say": "Hail, a lesser spirit; Yes; He threatened my life; Who are you?; I wish to know more",
-        "text": "Talk to a lesser spirit, which appears at the corpse of Capt Surestout, Blinde the Cutpurse, Peg Leg or an iksar manslayer. Say, in order: Hail, a lesser spirit, Yes, He threatened my life, Who are you?, I wish to know more. Receive the Tiny Gem",
+        "text": "Talk to a lesser spirit after killing one of: Capt Surestout, Blinde the Cutpurse, Peg Leg or an iksar manslayer. It appears at the corpse. Say in order: Hail, a lesser spirit, Yes, He threatened my life, Who are you?, I wish to know more. Receive the Tiny Gem",
         "warn": "A wrong answer ends the talk, and you need a new spirit."
       },
       {
@@ -191,7 +191,7 @@
         "npc": "Srafen the Soaked",
         "order": 9,
         "part": "Stage 3: Test of Patience",
-        "say": "Who else?",
+        "say": "Hail, Srafen the Soaked; Where is here?; What do we wait for?; What about us?; Who else?",
         "text": "Follow Ooglyn to the bottom of the ocean, wait on the sea floor to spawn Abe the Abandoned, and don't follow anyone; talking to Srafen the Soaked is optional",
         "warn": "It is a trick. If you leave, you have to start over.",
         "zone": "Erud's Crossing"
@@ -225,7 +225,7 @@
         "optional": true,
         "order": 12,
         "part": "Stage 3: Test of Patience",
-        "say": "What was disastrous?",
+        "say": "You won't bore me.; What were the magical enhancements?; What was disastrous?",
         "text": "Talk to Dillon the Drowned (again) (optional)",
         "zone": "Erud's Crossing"
       },
@@ -236,7 +236,7 @@
         "optional": true,
         "order": 13,
         "part": "Stage 3: Test of Patience",
-        "say": "Who is Abe?",
+        "say": "Hail, Froham the Forgotten; Who are you?; What are you waiting for?; What will be here soon?; How long is a long time?; Who is Abe?",
         "text": "Talk to Froham the Forgotten (optional)",
         "zone": "Erud's Crossing"
       },
@@ -247,7 +247,7 @@
         "optional": true,
         "order": 14,
         "part": "Stage 3: Test of Patience",
-        "say": "What about a broken arrow?",
+        "say": "Hail Abe the Abandoned; Who are you Abe?; What eyes?; What is the Combine?; What about a broken arrow?",
         "text": "Talk to Abe the Abandoned (optional)",
         "zone": "Erud's Crossing"
       },
@@ -279,6 +279,7 @@
         "receives": [
           "Small Gem"
         ],
+        "say": "Hail a greater spirit; What is the next path?",
         "text": "Hail the greater spirit after the wait",
         "zone": "Erud's Crossing"
       },
@@ -359,6 +360,16 @@
         "zone": "Western Plains of Karana"
       },
       {
+        "id": "55d05f0f",
+        "kind": "talk",
+        "npc": "a wandering spirit",
+        "optional": true,
+        "order": 21,
+        "part": "Stage 4: Test of Wisdom",
+        "say": "What shield of falsehood?; What last path?",
+        "text": "Talk to the wandering spirit about the Shield of Falsehood (optional)"
+      },
+      {
         "factions": [
           {
             "faction": "True Spirit",
@@ -374,7 +385,7 @@
         "kind": "give",
         "note": "In a round building northwest of City of Mist",
         "npc": "Spirit Sentinel",
-        "order": 21,
+        "order": 22,
         "part": "Stage 5: Test of Might",
         "text": "Give the Sparkling Gem to the hut Spirit Sentinel in Emerald Jungle",
         "zone": "Emerald Jungle"
@@ -384,7 +395,7 @@
         "kind": "kill",
         "note": "He comes back every 4 hours. When he dies, Black Dire appears at the end of the canyon",
         "npc": "an advisor",
-        "order": 22,
+        "order": 23,
         "part": "Stage 5: Test of Might",
         "text": "Kill an advisor near the library if Black Dire isn't up",
         "zone": "Mistmoore Castle"
@@ -394,7 +405,7 @@
         "kind": "kill",
         "note": "Clear the four blood hounds in the canyon before you fight him",
         "npc": "Black Dire",
-        "order": 23,
+        "order": 24,
         "part": "Stage 5: Test of Might",
         "receives": [
           "Black Dire Pelt"
@@ -418,7 +429,7 @@
         "id": "4329e14f",
         "kind": "give",
         "npc": "Spirit Sentinel",
-        "order": 24,
+        "order": 25,
         "part": "Stage 5: Test of Might",
         "receives": [
           "Black Fur Boots",
@@ -431,7 +442,7 @@
       {
         "id": "a6265fc0",
         "kind": "loot",
-        "order": 25,
+        "order": 26,
         "part": "Stage 6: The Fall of Torsis",
         "receives": [
           "Personal Diary Page",
@@ -449,7 +460,7 @@
         "kind": "kill",
         "note": "A rare spawn in the western half of the stables",
         "npc": "spectral courier",
-        "order": 26,
+        "order": 27,
         "part": "Stage 6: The Fall of Torsis",
         "receives": [
           "Student's Log"
@@ -483,7 +494,7 @@
             "item": "Student's Log"
           }
         ],
-        "order": 27,
+        "order": 28,
         "part": "Stage 6: The Fall of Torsis",
         "receives": [
           "finished booklet"
@@ -511,7 +522,7 @@
         "kind": "give",
         "note": "At Amiable, he says you have failed",
         "npc": "Spirit Sentinel",
-        "order": 28,
+        "order": 29,
         "part": "Stage 6: The Fall of Torsis",
         "text": "Give the finished booklet to the hut Spirit Sentinel",
         "zone": "Emerald Jungle"
@@ -521,7 +532,7 @@
         "kind": "get",
         "note": "You need a rogue to open the locked door",
         "npc": "Lord Ghiosk",
-        "order": 29,
+        "order": 30,
         "part": "Stage 6: The Fall of Torsis",
         "receives": [
           "Historic Article",
@@ -552,7 +563,7 @@
         "id": "a93cea41",
         "kind": "give",
         "npc": "Spirit Sentinel",
-        "order": 30,
+        "order": 31,
         "part": "Stage 6: The Fall of Torsis",
         "text": "Give the Historic Article, Head Housekeeper's Log and Crusades of the High Scale to the pond Sentinel",
         "warn": "If you give an item to the wrong one, you can lose it.",
@@ -561,7 +572,7 @@
       {
         "id": "18c7d053",
         "kind": "travel",
-        "order": 31,
+        "order": 32,
         "part": "Stage 7: The Queen's Diary",
         "role": "action",
         "text": "Cross the bridge, open the gate, turn right, and go through two arches to the waterfall temple",
@@ -570,7 +581,7 @@
       {
         "id": "f72c2c13",
         "kind": "travel",
-        "order": 32,
+        "order": 33,
         "part": "Stage 7: The Queen's Diary",
         "role": "action",
         "text": "Go in the lowest door and turn right",
@@ -581,7 +592,7 @@
         "id": "df8c6698",
         "kind": "travel",
         "note": "Undead invisibility gets you past the skeletons and phantoms, but golems can see through it",
-        "order": 33,
+        "order": 34,
         "part": "Stage 7: The Queen's Diary",
         "role": "action",
         "text": "Past the skeletons, take the left door of the sunken room",
@@ -592,7 +603,7 @@
         "id": "dfde1459",
         "kind": "get",
         "note": "The bag is in the left corner",
-        "order": 34,
+        "order": 35,
         "part": "Stage 7: The Queen's Diary",
         "receives": [
           "Icon of the High Scale"
@@ -616,7 +627,7 @@
         "id": "5ba5f4fe",
         "kind": "give",
         "npc": "High Scale Kirn",
-        "order": 35,
+        "order": 36,
         "part": "Stage 7: The Queen's Diary",
         "text": "Give the Icon of the High Scale to High Scale Kirn in The Hole",
         "warn": "He attacks as soon as you give him the icon",
@@ -626,7 +637,7 @@
         "id": "fffdca3c",
         "kind": "kill",
         "npc": "High Scale Kirn",
-        "order": 36,
+        "order": 37,
         "part": "Stage 7: The Queen's Diary",
         "receives": [
           "Engraved Ring"
@@ -639,7 +650,7 @@
         "kind": "kill",
         "note": "When one dies, another may take its place, and Neh`Ashiir appears after the last one",
         "npc": "a black reaver",
-        "order": 37,
+        "order": 38,
         "part": "Stage 7: The Queen's Diary",
         "text": "Kill the black reavers at the end of the floating path to spawn Neh`Ashiir",
         "zone": "City of Mist"
@@ -659,7 +670,7 @@
         "id": "45a81c35",
         "kind": "give",
         "npc": "Neh`Ashiir",
-        "order": 38,
+        "order": 39,
         "part": "Stage 7: The Queen's Diary",
         "text": "Give the Engraved Ring to Neh`Ashiir in City of Mist",
         "warn": "Give her the ring and she attacks",
@@ -670,7 +681,7 @@
         "kind": "kill",
         "note": "Only this version drops the diary",
         "npc": "Neh`Ashiir",
-        "order": 39,
+        "order": 40,
         "part": "Stage 7: The Queen's Diary",
         "receives": [
           "Neh`Ashiir's Diary"
@@ -693,7 +704,7 @@
         "id": "6a8975b1",
         "kind": "give",
         "npc": "Spirit Sentinel",
-        "order": 40,
+        "order": 41,
         "part": "Stage 7: The Queen's Diary",
         "text": "Give Neh`Ashiir's Diary to the pond Sentinel",
         "zone": "Emerald Jungle"
@@ -702,7 +713,7 @@
         "id": "5edeb2ec",
         "kind": "kill",
         "note": "When one dies, an Iksar Broodling sometimes appears by the corpse",
-        "order": 41,
+        "order": 42,
         "part": "Stage 8: Spear of Fate",
         "role": "action",
         "text": "Kill Fright, Dread or Terror",
@@ -713,7 +724,7 @@
         "kind": "kill",
         "note": "She is level 1 and won't attack",
         "npc": "Iksar Broodling",
-        "order": 42,
+        "order": 43,
         "part": "Stage 8: Spear of Fate",
         "receives": [
           "Child's Tear"
@@ -735,7 +746,7 @@
         "id": "4cf284f6",
         "kind": "give",
         "npc": "Lord Rak`Ashiir",
-        "order": 43,
+        "order": 44,
         "part": "Stage 8: Spear of Fate",
         "text": "Give the Child's Tear to Lord Rak`Ashiir in City of Mist (you need Ally)",
         "warn": "He attacks",
@@ -746,7 +757,7 @@
         "kind": "kill",
         "note": "Appears after the last black reaver in a chain, anywhere they spawn in City of Mist",
         "npc": "Lord Rak`Ashiir",
-        "order": 44,
+        "order": 45,
         "part": "Stage 8: Spear of Fate",
         "receives": [
           "Iksar Scale"
@@ -762,7 +773,7 @@
         },
         "id": "14992d76",
         "kind": "faction",
-        "order": 45,
+        "order": 46,
         "part": "Stage 8: Spear of Fate",
         "text": "Check that your True Spirit faction is at maximum Ally"
       },
@@ -775,7 +786,7 @@
         "id": "6f7b1afd",
         "kind": "give",
         "npc": "Spirit Sentinel",
-        "order": 46,
+        "order": 47,
         "part": "Stage 8: Spear of Fate",
         "receives": [
           "Spear of Fate"

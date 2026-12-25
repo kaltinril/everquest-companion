@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and: the axes break the Bloodbeast's shield and Lingering Axefall gives three more; heal up before the note to Mardic. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: \"Say return to leave the room\" in Stage 3, which the AI reading showed as \"Target the Raving Goblinmaster and say I am a berserker and I am ready\"; that line at its own step in Stage 7, which showed the final kill's line; and the Gate Potion bought from a player as well as made. Three steps that shared a two-act line carry their own act only. The ids are those of the old override's same steps, so players' ticks stay.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and: the axes break the Bloodbeast's shield and Lingering Axefall gives three more; heal up before the note to Mardic. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: \"Say return to leave the room\" in Stage 3, which the AI reading showed as \"Target the Raving Goblinmaster and say I am a berserker and I am ready\"; that line at its own step in Stage 7, which showed the final kill's line; and the Gate Potion bought from a player as well as made. Three steps that shared a two-act line carry their own act only. The ids are those of the old override's same steps, so players' ticks stay.",
   "override": {
     "giverLoc": {
       "x": -3400,
@@ -138,6 +138,7 @@
         "receives": [
           "Image Essence"
         ],
+        "say": "Hail, Mardic Crimsonsteel",
         "text": "Hail Mardic Crimsonsteel and receive the Image Essence"
       },
       {
@@ -243,10 +244,20 @@
         "text": "Give the Bone Trinket and Medal of Strategy to Keras McArik and receive the Medal of Fervid Rage"
       },
       {
+        "id": "04d1fdb6",
+        "kind": "talk",
+        "npc": "Keras McArik",
+        "optional": true,
+        "order": 17,
+        "part": "Stage 4: Trial of Strategy",
+        "say": "I am ready.; Never control the rage?; Face one?; Enraged essence?",
+        "text": "Talk through the Trial of Fervid Rage with Keras McArik (optional)"
+      },
+      {
         "id": "a05887dd",
         "kind": "kill",
         "npc": "a scareling",
-        "order": 17,
+        "order": 18,
         "part": "Stage 5: Trial of Fervid Rage",
         "text": "Kill scarelings until the Enraged Imp appears",
         "zone": "Plane of Fear"
@@ -256,7 +267,7 @@
         "kind": "kill",
         "note": "It ignores you until you attack",
         "npc": "Enraged Imp",
-        "order": 18,
+        "order": 19,
         "part": "Stage 5: Trial of Fervid Rage",
         "text": "Kill the Enraged Imp to spawn the Ireblind Imp",
         "zone": "Plane of Fear"
@@ -266,7 +277,7 @@
         "kind": "kill",
         "note": "It calls in 2 to 8 Essence of Rage creatures at about 75%, 50% and 20% health",
         "npc": "Ireblind Imp",
-        "order": 19,
+        "order": 20,
         "part": "Stage 5: Trial of Fervid Rage",
         "receives": [
           "Burning Essence of Rage"
@@ -287,7 +298,7 @@
         "id": "ea59a154",
         "kind": "give",
         "npc": "Keras McArik",
-        "order": 20,
+        "order": 21,
         "part": "Stage 5: Trial of Fervid Rage",
         "receives": [
           "Medal of Hunting"
@@ -298,7 +309,7 @@
         "id": "eada8780",
         "kind": "talk",
         "npc": "Keras McArik",
-        "order": 21,
+        "order": 22,
         "part": "Stage 6: Trial of Hunting",
         "receives": [
           "McArik Reagent Bag"
@@ -311,7 +322,7 @@
         "kind": "kill",
         "note": "Can't be snared, rooted or slowed; comes back in about 5 minutes",
         "npc": "Disease-Ridden Gorilla",
-        "order": 22,
+        "order": 23,
         "part": "Stage 6: Trial of Hunting",
         "receives": [
           "Decaying Liver"
@@ -324,7 +335,7 @@
         "kind": "kill",
         "note": "Can't be snared, rooted or slowed; comes back in about 5 minutes",
         "npc": "Gnashing Kobold",
-        "order": 23,
+        "order": 24,
         "part": "Stage 6: Trial of Hunting",
         "receives": [
           "Gnashing Kobold Paw"
@@ -337,7 +348,7 @@
         "kind": "kill",
         "note": "Keras asks for a spider's poison sac, but this is the item he means",
         "npc": "Reeking Skunk",
-        "order": 24,
+        "order": 25,
         "part": "Stage 6: Trial of Hunting",
         "receives": [
           "Scent Gland"
@@ -353,7 +364,7 @@
             "item": "Gate Potion"
           }
         ],
-        "order": 25,
+        "order": 26,
         "part": "Stage 6: Trial of Hunting",
         "text": "Make a Gate Potion with Alchemy, or buy one from a player"
       },
@@ -377,7 +388,7 @@
             "item": "McArik Reagent Bag"
           }
         ],
-        "order": 26,
+        "order": 27,
         "part": "Stage 6: Trial of Hunting",
         "receives": [
           "Bag of Image Essence Dust"
@@ -396,7 +407,7 @@
         "id": "4c82f779",
         "kind": "give",
         "npc": "Keras McArik",
-        "order": 27,
+        "order": 28,
         "part": "Stage 6: Trial of Hunting",
         "receives": [
           "Medal of Mastery"
@@ -407,7 +418,7 @@
         "id": "7766cb50",
         "kind": "talk",
         "npc": "Keras McArik",
-        "order": 28,
+        "order": 29,
         "part": "Stage 7: Trial of Mastery",
         "say": "What next challenge?",
         "text": "Ask Keras McArik What next challenge?"
@@ -416,7 +427,7 @@
         "id": "df8e754b",
         "kind": "talk",
         "npc": "Keras McArik",
-        "order": 29,
+        "order": 30,
         "part": "Stage 7: Trial of Mastery",
         "say": "What next test?",
         "text": "Ask Keras McArik What next test?"
@@ -427,7 +438,7 @@
         "kind": "give",
         "note": "She is only up from about 11 PM to 7 AM game time",
         "npc": "Lurking Hopeful",
-        "order": 30,
+        "order": 31,
         "part": "Stage 7: Trial of Mastery",
         "text": "Give 1,000 platinum to the Lurking Hopeful in Warsliks Woods. The Raving Goblinmaster appears to the north",
         "zone": "Warsliks Woods"
@@ -436,7 +447,7 @@
         "id": "3dc80bb3",
         "kind": "talk",
         "npc": "Raving Goblinmaster",
-        "order": 31,
+        "order": 32,
         "part": "Stage 7: Trial of Mastery",
         "say": "I am a berserker and I am ready",
         "text": "Target the Raving Goblinmaster and say I am a berserker and I am ready"
@@ -445,7 +456,7 @@
         "id": "c4642c58",
         "kind": "other",
         "note": "Waves 1 to 3 are five frantic goblins each; wave 4 is three Ferocious Goblins",
-        "order": 32,
+        "order": 33,
         "part": "Stage 7: Trial of Mastery",
         "role": "action",
         "text": "Follow him north and kill four waves of goblins, with one minute for each wave",
@@ -455,7 +466,7 @@
         "id": "e713023a",
         "kind": "talk",
         "npc": "Raving Goblinmaster",
-        "order": 33,
+        "order": 34,
         "part": "Stage 7: Trial of Mastery",
         "text": "Hail the Raving Goblinmaster to start the fight"
       },
@@ -464,7 +475,7 @@
         "kind": "kill",
         "note": "Follow the left-hand wall until you reach him; he waits there, so rest first",
         "npc": "Raving Goblinmaster",
-        "order": 34,
+        "order": 35,
         "part": "Stage 7: Trial of Mastery",
         "receives": [
           "Maniac's Garbled Tome"
@@ -484,7 +495,7 @@
         "id": "ba1f8383",
         "kind": "give",
         "npc": "Keras McArik",
-        "order": 35,
+        "order": 36,
         "part": "Stage 7: Trial of Mastery",
         "receives": [
           "Kerasian Axe of Ire"

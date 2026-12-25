@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and the word to others in Plane of Sky before calling Gkzzallk. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the kill of Sir Edwin Motte for his head (any-time table, Stage 1 walkthrough). Steps that mean the same as before keep their old ids.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, and the word to others in Plane of Sky before calling Gkzzallk. Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the kill of Sir Edwin Motte for his head (any-time table, Stage 1 walkthrough). Steps that mean the same as before keep their old ids.",
   "override": {
     "giverLoc": {
       "x": -1589,
@@ -70,11 +70,21 @@
     ],
     "steps": [
       {
+        "id": "25d31c38",
+        "kind": "talk",
+        "npc": "Kazen Fecae",
+        "optional": true,
+        "order": 0,
+        "part": "Stage 1: Symbol of the Apprentice",
+        "say": "Hail, Kazen Fecae; I wish to study the dark arts.; How can I prove myself?",
+        "text": "Tell Kazen Fecae I wish to study the dark arts (optional)"
+      },
+      {
         "id": "c52b9a37",
         "kind": "kill",
         "note": "A level 33 paladin; the easiest place is the inn by the docks in East Freeport",
         "npc": "Sir Edwin Motte",
-        "order": 0,
+        "order": 1,
         "part": "Stage 1: Symbol of the Apprentice",
         "receives": [
           "The head of Sir Edwin Motte"
@@ -91,7 +101,7 @@
         "id": "bda74071",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 1,
+        "order": 2,
         "part": "Stage 1: Symbol of the Apprentice",
         "receives": [
           "Symbol of the Apprentice"
@@ -108,7 +118,7 @@
         "id": "9a4b245d",
         "kind": "give",
         "npc": "Venenzi Oberzendi",
-        "order": 2,
+        "order": 3,
         "part": "Stage 2: Symbol of the Serpent",
         "receives": [
           "Twisted Symbol of the Apprentice"
@@ -125,7 +135,7 @@
         "id": "ec5a0679",
         "kind": "give",
         "npc": "Venenzi Oberzendi",
-        "order": 3,
+        "order": 4,
         "part": "Stage 2: Symbol of the Serpent",
         "receives": [
           "Rolling Stone Moss"
@@ -144,7 +154,7 @@
         "id": "48545d5a",
         "kind": "give",
         "npc": "Emkel Kabae",
-        "order": 4,
+        "order": 5,
         "part": "Stage 2: Symbol of the Serpent",
         "receives": [
           "Symbol of the Serpent"
@@ -161,7 +171,7 @@
         "id": "1034ac12",
         "kind": "give",
         "npc": "Ssessthrass",
-        "order": 5,
+        "order": 6,
         "part": "Stage 3: Symbol of Testing",
         "receives": [
           "Scaled Symbol of the Serpent"
@@ -181,7 +191,7 @@
         "id": "82582abd",
         "kind": "give",
         "npc": "Ssessthrass",
-        "order": 6,
+        "order": 7,
         "part": "Stage 3: Symbol of Testing",
         "receives": [
           "Refined Manisi Herb"
@@ -197,7 +207,7 @@
         "id": "3e28e622",
         "kind": "give",
         "npc": "Emkel Kabae",
-        "order": 7,
+        "order": 8,
         "part": "Stage 3: Symbol of Testing",
         "receives": [
           "Symbol of Testing"
@@ -214,7 +224,7 @@
         "kind": "give",
         "note": "A bone golem appears east of Emkel",
         "npc": "Kazen Fecae",
-        "order": 8,
+        "order": 9,
         "part": "Stage 4: Symbol of Insanity",
         "text": "Give the Symbol of Testing to Kazen Fecae. A bone golem appears east of Emkel",
         "warn": "Three creatures attack one after another."
@@ -224,7 +234,7 @@
         "kind": "kill",
         "note": "Magic doesn't work on it.",
         "npc": "a bone golem",
-        "order": 9,
+        "order": 10,
         "part": "Stage 4: Symbol of Insanity",
         "text": "Kill a bone golem to spawn a failed apprentice",
         "zone": "Lake Rathetear"
@@ -234,7 +244,7 @@
         "kind": "kill",
         "note": "Appears when the golem dies",
         "npc": "a failed apprentice",
-        "order": 10,
+        "order": 11,
         "part": "Stage 4: Symbol of Insanity",
         "text": "Kill a failed apprentice to spawn a tortured soul",
         "zone": "Lake Rathetear"
@@ -244,7 +254,7 @@
         "kind": "kill",
         "note": "Appears when the apprentice dies",
         "npc": "a tortured soul",
-        "order": 11,
+        "order": 12,
         "part": "Stage 4: Symbol of Insanity",
         "receives": [
           "Symbol of Insanity"
@@ -261,7 +271,7 @@
         "id": "0f2bcb76",
         "kind": "give",
         "npc": "Drendico Metalbones",
-        "order": 12,
+        "order": 13,
         "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Journal"
@@ -281,7 +291,7 @@
         "id": "51ee7f53",
         "kind": "give",
         "npc": "Drakis Bloodcaster",
-        "order": 13,
+        "order": 14,
         "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Cloak of Spiroc Feathers"
@@ -307,7 +317,7 @@
         "id": "89a1aec8",
         "kind": "give",
         "npc": "Drendico Metalbones",
-        "order": 14,
+        "order": 15,
         "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Prepared Reagents Box"
@@ -323,7 +333,7 @@
         "id": "ec85da9a",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 15,
+        "order": 16,
         "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Tome of Instruction"
@@ -336,7 +346,7 @@
         "kind": "give",
         "note": "Tell others in Plane of Sky first: while she is gone, a raid has to buy the next island keys. She comes back in 6 hours.",
         "npc": "a thunder spirit princess",
-        "order": 16,
+        "order": 17,
         "part": "Stage 5: Gkzzallk in a Box",
         "text": "Give 10 gold to a thunder spirit princess on island 1 in Plane of Sky. Gkzzallk appears on island 3",
         "zone": "Plane of Sky"
@@ -350,7 +360,7 @@
         "id": "17c17929",
         "kind": "give",
         "npc": "Gkzzallk",
-        "order": 17,
+        "order": 18,
         "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Gkzzallk in a Box"
@@ -366,7 +376,7 @@
         "id": "ae963d32",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 18,
+        "order": 19,
         "part": "Stage 6: Scythe of the Shadowed Soul",
         "receives": [
           "Scythe of the Shadowed Soul"

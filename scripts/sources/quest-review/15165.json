@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The AI reading. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. Before, the AI reading: Red Wurm Gut: the page says Nezekezena or Phurzikon, and that you need only one; the step names Nezekezena, Phurzikon is not named in the step. Stage 2: Baenar's invoice comes only after a letter of introduction from Belious Naliedin (50 platinum) in the dialogue, but the checklist does not name that letter; the Belious steps are marked optional here because the page heads them 'Optional'. Vedico Windwhisper: the page writes Vedico Windwhisper and says the game spells it Vedico Windwisper; the steps use the page's spelling. Stage 5: the page gives Red Dragon Scales and White Dragon Scales from one chest and also from optional kills; the chest step names no NPC.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The AI reading. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. Before, the AI reading: Red Wurm Gut: the page says Nezekezena or Phurzikon, and that you need only one; the step names Nezekezena, Phurzikon is not named in the step. Stage 2: Baenar's invoice comes only after a letter of introduction from Belious Naliedin (50 platinum) in the dialogue, but the checklist does not name that letter; the Belious steps are marked optional here because the page heads them 'Optional'. Vedico Windwhisper: the page writes Vedico Windwhisper and says the game spells it Vedico Windwisper; the steps use the page's spelling. Stage 5: the page gives Red Dragon Scales and White Dragon Scales from one chest and also from optional kills; the chest step names no NPC.",
   "override": {
     "giverLoc": {
       "x": 9657,
@@ -266,7 +266,7 @@
         "receives": [
           "Torch of Misty"
         ],
-        "say": "I would like to participate, then I am ready",
+        "say": "Hail, Konia Swiftfoot; I would like to participate; I am ready",
         "text": "Tell Konia Swiftfoot in Western Plains of Karana I would like to participate, then I am ready, and receive the Torch of Misty",
         "zone": "Western Plains of Karana"
       },
@@ -344,6 +344,7 @@
         "coin": "50 platinum",
         "id": "932492c5",
         "kind": "talk",
+        "note": "Hand him 50pp and he gives you the letter",
         "npc": "Belious Naliedin",
         "optional": true,
         "order": 18,
@@ -351,7 +352,7 @@
         "receives": [
           "A Letter of Introduction"
         ],
-        "say": "Give me a letter of introduction",
+        "say": "hail Belious Naliedin; I was given a ripped Qeynos Bards Guild Flyer.; I seek an audience with him.; Give me a letter of introduction.",
         "text": "Ask Belious Naliedin for a letter of introduction"
       },
       {

@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. The AI reading with these put right: how the eight corrupted creatures are made to appear; Sionae hands over the Frayed Braided Grass Amulet, which Nuien gives back and Teloa takes; no Bat Wing among the hand-ins (it is only advice for raising a faction). Before, the AI reading: The Bat Wing hand-in to Niola Impholder in Southern Felwithe appears only in the Faction Requirements table; no checklist step asks for it and Niola is not in Related NPCs. The checklist has no step for Drusella Sathir, the only source of the Pulsing Green Stone; it is stated only in the Stage 4 dialogue and walkthrough. Telin Darkforest and Althele each need Amiable with two factions (Faydarks Champions and Soldiers of Tunare); the page does not say whether both or either is needed. The four faction receipts sit in the dialogue after the Teloa hand-in; attached to that step as the nearest cause, which the page does not state. Kinlo Strongarm's dialogue asks for a good strong axe before he gives the Enchanted Clay; the checklist does not mention an axe. Corrupted-creature kills (Stage 5 to 7) are only in the stage bullets and the anytime items table, not the checklist.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. The AI reading with these put right: how the eight corrupted creatures are made to appear; Sionae hands over the Frayed Braided Grass Amulet, which Nuien gives back and Teloa takes; no Bat Wing among the hand-ins (it is only advice for raising a faction). Before, the AI reading: The Bat Wing hand-in to Niola Impholder in Southern Felwithe appears only in the Faction Requirements table; no checklist step asks for it and Niola is not in Related NPCs. The checklist has no step for Drusella Sathir, the only source of the Pulsing Green Stone; it is stated only in the Stage 4 dialogue and walkthrough. Telin Darkforest and Althele each need Amiable with two factions (Faydarks Champions and Soldiers of Tunare); the page does not say whether both or either is needed. The four faction receipts sit in the dialogue after the Teloa hand-in; attached to that step as the nearest cause, which the page does not state. Kinlo Strongarm's dialogue asks for a good strong axe before he gives the Enchanted Clay; the checklist does not mention an axe. Corrupted-creature kills (Stage 5 to 7) are only in the stage bullets and the anytime items table, not the checklist.",
   "override": {
     "factionGates": [
       {
@@ -368,6 +368,16 @@
         "text": "Give the Receipt to Alrik Farsight and receive the Ancient Pattern"
       },
       {
+        "id": "661b7960",
+        "kind": "talk",
+        "npc": "Merdan Fleetfoot",
+        "optional": true,
+        "order": 19,
+        "part": "Stage 3: Runecrested Bowl",
+        "say": "Hail, Merdan Fleetfoot; Who is Niera?",
+        "text": "Ask Merdan Fleetfoot Who is Niera? (optional)"
+      },
+      {
         "gives": [
           {
             "item": "Rose of Firiona"
@@ -377,7 +387,7 @@
         "kind": "give",
         "note": "by the water at the back of Surefall Glade",
         "npc": "Merdan Fleetfoot",
-        "order": 19,
+        "order": 20,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Wood Painting"
@@ -395,7 +405,7 @@
         "kind": "give",
         "note": "outside the south wall of the giant fort; it crumbles when you give it the painting",
         "npc": "a human skeleton",
-        "order": 20,
+        "order": 21,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Silver Chained Locket"
@@ -412,7 +422,7 @@
         "id": "9891f6d6",
         "kind": "give",
         "npc": "Niera Farbreeze",
-        "order": 21,
+        "order": 22,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Platinum Speckled Powder"
@@ -425,7 +435,7 @@
         "kind": "kill",
         "note": "Sometimes drop the Jade Reaver; when one dies, another may appear in its place",
         "npc": "a black reaver",
-        "order": 22,
+        "order": 23,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Jade Reaver"
@@ -449,7 +459,7 @@
         "kind": "give",
         "note": "in the Everhot Forge",
         "npc": "Kinlo Strongarm",
-        "order": 23,
+        "order": 24,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Enchanted Clay"
@@ -472,7 +482,7 @@
           }
         ],
         "note": "You don't need any pottery skill",
-        "order": 24,
+        "order": 25,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Runecrested Bowl"
@@ -491,7 +501,7 @@
         "id": "9e3a5c87",
         "kind": "give",
         "npc": "Ella Foodcrafter",
-        "order": 25,
+        "order": 26,
         "part": "Stage 4: The Stones",
         "receives": [
           "Softly Glowing Stone"
@@ -504,7 +514,7 @@
         "kind": "kill",
         "note": "a raid; she is level 55, drains health, and can gate",
         "npc": "Drusella Sathir",
-        "order": 26,
+        "order": 27,
         "part": "Stage 4: The Stones",
         "receives": [
           "Pulsing Green Stone"
@@ -525,7 +535,7 @@
         "kind": "give",
         "note": "in the tunnel that leads to Dreadlands",
         "npc": "Foloal Stormforest",
-        "order": 27,
+        "order": 28,
         "part": "Stage 4: The Stones",
         "receives": [
           "Warmly Glowing Stone"
@@ -538,7 +548,7 @@
         "kind": "kill",
         "note": "Kill the normal ones until a tainted one appears, then kill it. A corrupted one may appear from its corpse.",
         "npc": "corrupted wooly mammoth",
-        "order": 28,
+        "order": 29,
         "part": "Stage 5: Cleansed Spirit of Antonica",
         "receives": [
           "Chunk of Tundra"
@@ -551,7 +561,7 @@
         "kind": "kill",
         "note": "Kill the normal ones until a tainted one appears, then kill it. A corrupted one may appear from its corpse.",
         "npc": "corrupted shaman",
-        "order": 29,
+        "order": 30,
         "part": "Stage 5: Cleansed Spirit of Antonica",
         "receives": [
           "Clean Lakewater"
@@ -564,7 +574,7 @@
         "kind": "kill",
         "note": "Kill the normal ones until a tainted one appears, then kill it. A corrupted one may appear from its corpse.",
         "npc": "corrupted hill giant",
-        "order": 30,
+        "order": 31,
         "part": "Stage 5: Cleansed Spirit of Antonica",
         "receives": [
           "Ancient Rock"
@@ -588,7 +598,7 @@
         "kind": "give",
         "note": "in the far north of Northern Karana",
         "npc": "Withered treant",
-        "order": 31,
+        "order": 32,
         "part": "Stage 5: Cleansed Spirit of Antonica",
         "receives": [
           "Warm Pulsing Treant Heart"
@@ -606,7 +616,7 @@
         "kind": "give",
         "note": "east of the bridge along the water",
         "npc": "Yeka Ias",
-        "order": 32,
+        "order": 33,
         "part": "Stage 5: Cleansed Spirit of Antonica",
         "receives": [
           "Cleansed Spirit of Antonica"
@@ -619,7 +629,7 @@
         "kind": "kill",
         "note": "Kill the normal ones until a tainted one appears, then kill it. A corrupted one may appear from its corpse.",
         "npc": "corrupted seahorse",
-        "order": 33,
+        "order": 34,
         "part": "Stage 6: Cleansed Spirit of Faydwer",
         "receives": [
           "Kedge Cave Crystals"
@@ -633,7 +643,7 @@
         "kind": "kill",
         "note": "Kill the normal ones until a tainted one appears, then kill it. A corrupted one may appear from its corpse.",
         "npc": "corrupted seafury cyclops",
-        "order": 34,
+        "order": 35,
         "part": "Stage 6: Cleansed Spirit of Faydwer",
         "receives": [
           "Ocean of Tears Seavines"
@@ -647,7 +657,7 @@
         "kind": "kill",
         "note": "Kill the normal ones until a tainted one appears, then kill it. A corrupted one may appear from its corpse.",
         "npc": "corrupted brownie",
-        "order": 35,
+        "order": 36,
         "part": "Stage 6: Cleansed Spirit of Faydwer",
         "receives": [
           "Green Heartwood Branch"
@@ -672,7 +682,7 @@
         "kind": "give",
         "note": "on the hill between the Greater Faydark and Steamfont Mountains zone lines",
         "npc": "Pained Unicorn",
-        "order": 36,
+        "order": 37,
         "part": "Stage 6: Cleansed Spirit of Faydwer",
         "receives": [
           "Gleaming Unicorn Horn"
@@ -690,7 +700,7 @@
         "kind": "give",
         "note": "near the mines; he doesn't mind your faction",
         "npc": "Silox Azrix",
-        "order": 37,
+        "order": 38,
         "part": "Stage 6: Cleansed Spirit of Faydwer",
         "receives": [
           "Cleansed Spirit of Faydwer"
@@ -703,7 +713,7 @@
         "kind": "kill",
         "note": "Spells hardly work",
         "npc": "Ulump Pujluk",
-        "order": 38,
+        "order": 39,
         "part": "Stage 7: Cleansed Spirit of Kunark",
         "receives": [
           "Froglok Essence"
@@ -716,7 +726,7 @@
         "kind": "kill",
         "note": "Kill the normal ones until a tainted one appears, then kill it. A corrupted one may appear from its corpse.",
         "npc": "corrupted gorilla",
-        "order": 39,
+        "order": 40,
         "part": "Stage 7: Cleansed Spirit of Kunark",
         "receives": [
           "Green Tree Bark"
@@ -729,7 +739,7 @@
         "kind": "kill",
         "note": "Kill the normal ones until a tainted one appears, then kill it. A corrupted one may appear from its corpse.",
         "npc": "corrupted barracuda",
-        "order": 40,
+        "order": 41,
         "part": "Stage 7: Cleansed Spirit of Kunark",
         "receives": [
           "Pure Lakewater"
@@ -742,7 +752,7 @@
         "kind": "kill",
         "note": "now a raid; a dragon that summons",
         "npc": "Faydedar",
-        "order": 41,
+        "order": 42,
         "part": "Stage 7: Cleansed Spirit of Kunark",
         "receives": [
           "Pod of Seawater"
@@ -769,7 +779,7 @@
         "kind": "give",
         "note": "He leaves after each hand-in",
         "npc": "Nekexin Virulence",
-        "order": 42,
+        "order": 43,
         "part": "Stage 7: Cleansed Spirit of Kunark",
         "receives": [
           "Cleansed Spirit of Kunark"
@@ -786,7 +796,7 @@
         "id": "c21d6002",
         "kind": "give",
         "npc": "Ella Foodcrafter",
-        "order": 43,
+        "order": 44,
         "part": "Stage 8: Nature Walkers Scimitar",
         "receives": [
           "Elaborate Scimitar"
@@ -813,7 +823,7 @@
         "kind": "give",
         "note": "a treant",
         "npc": "Xanuusus",
-        "order": 44,
+        "order": 45,
         "part": "Stage 8: Nature Walkers Scimitar",
         "receives": [
           "Nature Walkers Scimitar"

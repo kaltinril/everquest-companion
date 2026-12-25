@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, without the Bat Wing among the hand-ins (it is only advice for raising a faction). Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the Frayed Braided Grass Amulet: Sionae hands it to the player, Nuien takes it and gives it back, Teloa takes it (Stage 1 Dialogue names it; the Checklist says only \"the amulet\", which the AI reading wrote as the Braided Grass Amulet). Steps that mean the same as before keep their old ids. The steps that bring an NPC say so with the word spawn, which the app reads to put them first.",
+  "note": "Written by an agent from the page, 2026-12-25; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The steps that bring an NPC say so with the word spawn, which the app reads to put them first. As before, without the Bat Wing among the hand-ins (it is only advice for raising a faction). Before (2026-12-24, by an agent, not read by the owner): The AI reading with these put back: the Frayed Braided Grass Amulet: Sionae hands it to the player, Nuien takes it and gives it back, Teloa takes it (Stage 1 Dialogue names it; the Checklist says only \"the amulet\", which the AI reading wrote as the Braided Grass Amulet). Steps that mean the same as before keep their old ids. The steps that bring an NPC say so with the word spawn, which the app reads to put them first.",
   "override": {
     "factionGates": [
       {
@@ -458,6 +458,16 @@
         "zone": "Timorous Deep"
       },
       {
+        "id": "661b7960",
+        "kind": "talk",
+        "npc": "Merdan Fleetfoot",
+        "optional": true,
+        "order": 19,
+        "part": "Stage 3: Runecrested Bowl",
+        "say": "Hail, Merdan Fleetfoot; Who is Niera?",
+        "text": "Ask Merdan Fleetfoot Who is Niera? (optional)"
+      },
+      {
         "gives": [
           {
             "item": "Rose of Firiona"
@@ -467,7 +477,7 @@
         "kind": "give",
         "note": "By the water at the back of Surefall Glade",
         "npc": "Merdan Fleetfoot",
-        "order": 19,
+        "order": 20,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Wood Painting"
@@ -485,7 +495,7 @@
         "kind": "give",
         "note": "Outside the south wall of the giant fort; it crumbles when you give it the painting",
         "npc": "a human skeleton",
-        "order": 20,
+        "order": 21,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Silver Chained Locket"
@@ -502,13 +512,23 @@
         "id": "3ab6f29b",
         "kind": "give",
         "npc": "Niera Farbreeze",
-        "order": 21,
+        "order": 22,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Platinum Speckled Powder"
         ],
         "text": "Give the Silver Chained Locket to Niera Farbreeze in Surefall Glade and receive the Platinum Speckled Powder",
         "zone": "Surefall Glade"
+      },
+      {
+        "id": "ab38fd85",
+        "kind": "talk",
+        "npc": "Kinlo Strongarm",
+        "optional": true,
+        "order": 23,
+        "part": "Stage 3: Runecrested Bowl",
+        "say": "What mud?; Do it for me.",
+        "text": "Ask Kinlo Strongarm What mud? (optional)"
       },
       {
         "gate": {
@@ -524,7 +544,7 @@
         "id": "dce78cd7",
         "kind": "give",
         "npc": "Kinlo Strongarm",
-        "order": 22,
+        "order": 24,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Enchanted Clay"
@@ -546,7 +566,7 @@
             "item": "Enchanted Clay"
           }
         ],
-        "order": 23,
+        "order": 25,
         "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Runecrested Bowl"
@@ -565,7 +585,7 @@
         "id": "1d084fdd",
         "kind": "give",
         "npc": "Ella Foodcrafter",
-        "order": 24,
+        "order": 26,
         "part": "Stage 4: The Stones",
         "receives": [
           "Softly Glowing Stone"
@@ -585,7 +605,7 @@
         "id": "7ed8cea9",
         "kind": "give",
         "npc": "Foloal Stormforest",
-        "order": 25,
+        "order": 27,
         "part": "Stage 4: The Stones",
         "receives": [
           "Warmly Glowing Stone"
@@ -602,13 +622,23 @@
         "id": "fc738991",
         "kind": "give",
         "npc": "Telin Darkforest",
-        "order": 26,
+        "order": 28,
         "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Ancient Longsword"
         ],
         "text": "Give the Warmly Glowing Stone to Telin Darkforest in Burning Woods and receive the Ancient Longsword",
         "zone": "Burning Woods"
+      },
+      {
+        "id": "9df5bc7b",
+        "kind": "talk",
+        "npc": "Kinlo Strongarm",
+        "optional": true,
+        "order": 29,
+        "part": "Stage 5: Hammer of the Ancients",
+        "say": "What ancient?; What few tales?; What hammers?; What Erudite necromancer?; What Erudite Enchanter?",
+        "text": "Ask Kinlo Strongarm about the ancient smiths (optional)"
       },
       {
         "gate": {
@@ -624,7 +654,7 @@
         "kind": "give",
         "note": "Since the revamp of Old Paineel, he will poof once he receives the bowl",
         "npc": "Jaeil the Wretched",
-        "order": 27,
+        "order": 30,
         "part": "Stage 5: Hammer of the Ancients",
         "text": "Give the Shiny Tin Bowl to Jaeil the Wretched in The Hole to spawn Jaeil the Insane",
         "zone": "The Hole"
@@ -633,7 +663,7 @@
         "id": "58c3d5e0",
         "kind": "kill",
         "npc": "Jaeil the Insane",
-        "order": 28,
+        "order": 31,
         "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Soulbound Hammer"
@@ -646,10 +676,20 @@
         "kind": "talk",
         "npc": "Kinlo Strongarm",
         "optional": true,
-        "order": 29,
+        "order": 32,
         "part": "Stage 5: Hammer of the Ancients",
         "text": "Show the Soulbound Hammer to Kinlo Strongarm",
         "zone": "Kaladim"
+      },
+      {
+        "id": "55e48c71",
+        "kind": "talk",
+        "npc": "Mairee Silentone",
+        "optional": true,
+        "order": 33,
+        "part": "Stage 5: Hammer of the Ancients",
+        "say": "What ancient hammer?",
+        "text": "Ask Mairee Silentone What ancient hammer? (optional)"
       },
       {
         "gives": [
@@ -660,7 +700,7 @@
         "id": "317a10b2",
         "kind": "give",
         "npc": "Mairee Silentone",
-        "order": 30,
+        "order": 34,
         "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Dwarven Smiths Hammer"
@@ -672,7 +712,7 @@
         "id": "7d7b5db2",
         "kind": "kill",
         "npc": "an essence carrier",
-        "order": 31,
+        "order": 35,
         "part": "Stage 5: Hammer of the Ancients",
         "text": "Kill an essence carrier to spawn an essence tamer",
         "zone": "Plane of Sky"
@@ -682,7 +722,7 @@
         "kind": "kill",
         "note": "On island 4",
         "npc": "an essence tamer",
-        "order": 32,
+        "order": 36,
         "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Swirling Sphere of Color"
@@ -702,7 +742,7 @@
         "id": "184f7ada",
         "kind": "give",
         "npc": "Mairee Silentone",
-        "order": 33,
+        "order": 37,
         "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Hammer of the Ancients"
@@ -725,7 +765,7 @@
         "kind": "give",
         "note": "Have the Ancient Longsword with you; that hand-in makes Usbak the Old appear, and he leaves",
         "npc": "Kinlo Strongarm",
-        "order": 34,
+        "order": 38,
         "part": "Stage 6: Swiftwind",
         "receives": [
           "Small bit of Mithril Ore"
@@ -742,7 +782,7 @@
         "id": "e08767a7",
         "kind": "give",
         "npc": "Usbak the Old",
-        "order": 35,
+        "order": 39,
         "part": "Stage 6: Swiftwind",
         "receives": [
           "Refined Ancient Sword"
@@ -758,7 +798,7 @@
         "id": "23fb7418",
         "kind": "give",
         "npc": "Kinlo Strongarm",
-        "order": 36,
+        "order": 40,
         "part": "Stage 6: Swiftwind",
         "receives": [
           "Refined Mithril Blade"
@@ -776,7 +816,7 @@
         "kind": "give",
         "note": "He gives it back, and Faelin Bloodbriar appears next to him",
         "npc": "Telin Darkforest",
-        "order": 37,
+        "order": 41,
         "part": "Stage 6: Swiftwind",
         "text": "Give the Refined Ancient Sword to Telin Darkforest in Burning Woods to spawn Faelin Bloodbriar",
         "zone": "Burning Woods"
@@ -790,7 +830,7 @@
         "id": "b81c5eff",
         "kind": "give",
         "npc": "Faelin Bloodbriar",
-        "order": 38,
+        "order": 42,
         "part": "Stage 6: Swiftwind",
         "receives": [
           "Swiftwind"
@@ -809,7 +849,7 @@
         "id": "d163cecc",
         "kind": "give",
         "npc": "Xanuusus",
-        "order": 39,
+        "order": 43,
         "part": "Stage 7: Earthcaller",
         "receives": [
           "Earthcaller"

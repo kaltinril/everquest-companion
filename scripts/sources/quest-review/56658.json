@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: (1) Feign Death does not work for a hand-in, and a hand-in to an NPC who is not indifferent is lost, as warnings; (2) how to be indifferent: Hide or invisibility, undead invisibility for the Ghost of Glohnor and Lhranc; (3) Marl's Seal of Kastane errand is optional again (the page: \"You can raise your True Spirit faction\"; the Checklist has none of it) and keeps its first line, I have the will of Innoruuk. Left out: a second final hand-in of Lhranc's Coin, which the AI reading took from the old dialogue; the Checklist and the walkthrough say Lhranc's Token, and our data has only the token. Old step ids kept where the step is the same. The AI reading's note before: Checklist lines 84-85 (changed 2026-12-09 and 2026-12-10) say the Lhranc hand-in gives Lhranc's Token, which goes to the special Marl Kastane; the parser dropped that receipt, the Teydar hide step, the Lhranc fight (read from the respawn warning and 'when Lhranc dies'), and the second Marl say line. Smaka's coin hand-in is kept as a give. Line 1201 says the Letter to Duriek and Dusty Tome parts are not required, yet the Ghoulbane hand-in follows from the tome: left unmarked.",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. A talk with several lines to say lists them all, in the page's order. The AI reading with these put back: (1) Feign Death does not work for a hand-in, and a hand-in to an NPC who is not indifferent is lost, as warnings; (2) how to be indifferent: Hide or invisibility, undead invisibility for the Ghost of Glohnor and Lhranc; (3) Marl's Seal of Kastane errand is optional again (the page: \"You can raise your True Spirit faction\"; the Checklist has none of it) and keeps its first line, I have the will of Innoruuk. Left out: a second final hand-in of Lhranc's Coin, which the AI reading took from the old dialogue; the Checklist and the walkthrough say Lhranc's Token, and our data has only the token. Old step ids kept where the step is the same. The AI reading's note before: Checklist lines 84-85 (changed 2026-12-09 and 2026-12-10) say the Lhranc hand-in gives Lhranc's Token, which goes to the special Marl Kastane; the parser dropped that receipt, the Teydar hide step, the Lhranc fight (read from the respawn warning and 'when Lhranc dies'), and the second Marl say line. Smaka's coin hand-in is kept as a give. Line 1201 says the Letter to Duriek and Dusty Tome parts are not required, yet the Ghoulbane hand-in follows from the tome: left unmarked.",
   "override": {
     "factionGates": [
       {
@@ -651,11 +651,21 @@
         "zone": "Paineel"
       },
       {
+        "id": "a7a44e77",
+        "kind": "talk",
+        "npc": "Duriek Bloodpool",
+        "optional": true,
+        "order": 28,
+        "part": "Optional: The Letter to Duriek",
+        "say": "What apprentice?; I will replace him",
+        "text": "Tell Duriek Bloodpool I will replace him (optional)"
+      },
+      {
         "id": "ccf727c7",
         "kind": "talk",
         "npc": "Smaka",
         "optional": true,
-        "order": 28,
+        "order": 29,
         "part": "Optional: The Letter to Duriek",
         "say": "I need a bottle of cough elixir",
         "text": "Ask Smaka for a cough elixir",
@@ -681,7 +691,7 @@
         "kind": "buy",
         "npc": "Smaka",
         "optional": true,
-        "order": 29,
+        "order": 30,
         "part": "Optional: The Letter to Duriek",
         "receives": [
           "Cough Elixir"
@@ -705,10 +715,20 @@
         "kind": "give",
         "npc": "Duriek Bloodpool",
         "optional": true,
-        "order": 30,
+        "order": 31,
         "part": "Optional: The Letter to Duriek",
         "text": "Give the Cough Elixir to Duriek Bloodpool",
         "zone": "Paineel"
+      },
+      {
+        "id": "358fb179",
+        "kind": "talk",
+        "npc": "Duriek Bloodpool",
+        "optional": true,
+        "order": 32,
+        "part": "Optional: The Letter to Duriek",
+        "say": "where was he searching?",
+        "text": "Ask Duriek Bloodpool where was he searching? (optional)"
       },
       {
         "id": "9fd3fc03",
@@ -716,7 +736,7 @@
         "note": "wanders near 372, -88, -213",
         "npc": "a ratman guard",
         "optional": true,
-        "order": 31,
+        "order": 33,
         "part": "Optional: The Letter to Duriek",
         "receives": [
           "Dusty Tome"
@@ -740,10 +760,20 @@
         "kind": "give",
         "npc": "Duriek Bloodpool",
         "optional": true,
-        "order": 32,
+        "order": 34,
         "part": "Optional: The Letter to Duriek",
         "text": "Give the Dusty Tome to Duriek Bloodpool",
         "zone": "Paineel"
+      },
+      {
+        "id": "7b8d7189",
+        "kind": "talk",
+        "npc": "Duriek Bloodpool",
+        "optional": true,
+        "order": 35,
+        "part": "Optional: The Letter to Duriek",
+        "say": "what items?",
+        "text": "Ask Duriek Bloodpool what items? (optional)"
       }
     ]
   },
