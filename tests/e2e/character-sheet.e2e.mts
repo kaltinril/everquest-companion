@@ -370,6 +370,19 @@ function contentHeight(page: Page): Promise<number> {
   )
 }
 
+/** The page's height once it has stood still for a second (at most ten). */
+async function stillHeight(page: Page): Promise<number> {
+  let last = await contentHeight(page)
+  let same = 0
+  for (let i = 0; i < 40 && same < 4; i++) {
+    await page.waitForTimeout(250)
+    const now = await contentHeight(page)
+    same = now === last ? same + 1 : 0
+    last = now
+  }
+  return last
+}
+
 /**
  * THE GROWING-LIST LAW, measured — in the form that actually protects anything.
  *
@@ -399,9 +412,12 @@ async function stepLayout(page: Page): Promise<void> {
   check('the ledger clips inside a scroller of its own, and is using it', scrolls)
 
   // THE IDENTITY. Same tab, same window, a thirtieth of the rows — same page height.
-  const full = await contentHeight(page)
+  // The Exaltation cleanup loads after the ledger and makes the page taller: on a slow machine it landed
+  // between the two measurements. Its picker is the last thing to draw, so wait for it, then for a still page.
+  await page.waitForSelector('[data-testid="exalt-wanted-picker"] input', { timeout: 15_000 }).catch(() => undefined)
+  const full = await stillHeight(page)
   await search(page, SEARCH_TERM)
-  const narrowed = await contentHeight(page)
+  const narrowed = await stillHeight(page)
   check(
     `the page height does NOT depend on how many rows the dump holds (${String(CARRIED)} vs ${String(SEARCH_HITS)})`,
     full > 0 && full === narrowed,
