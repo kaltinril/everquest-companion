@@ -236,7 +236,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade }: { p
         <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
         {prefs.preset === 'classes' && prefs.list === null && <GuideCredit />}
         {/* an action is a button, like Save as… beside it; an on/off filter is a chip (AGENTS.md, WHICH CONTROL) */}
-        <Button size="small" variant="outlined" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
+        <Button size="small" variant="outlined" color="warning" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
           Reset board
         </Button>
       </Group>

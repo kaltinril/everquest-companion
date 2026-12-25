@@ -99,7 +99,7 @@ function LoadoutRow({ l, gear, now }: { l: Loadout; gear: LoadoutGearView; now: 
           <Button size="small" onClick={() => setRenaming(true)} data-testid="inventory-loadouts-rename">
             Rename
           </Button>
-          <Button size="small" onClick={() => gear.forget({ loadout: l.id })} data-testid="inventory-loadouts-forget">
+          <Button size="small" color="error" onClick={() => gear.forget({ loadout: l.id })} data-testid="inventory-loadouts-forget">
             Forget
           </Button>
         </Stack>

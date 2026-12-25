@@ -69,7 +69,7 @@ function SavedLine({ path, file, name, check, onDelete, onKeep }: { path: string
           <Button size="small" onClick={onKeep}>
             Keep it
           </Button>
-          <Button size="small" onClick={onDelete}>
+          <Button size="small" color="error" onClick={onDelete}>
             Delete it
           </Button>
         </Stack>

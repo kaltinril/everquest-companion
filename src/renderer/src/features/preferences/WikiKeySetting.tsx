@@ -97,7 +97,7 @@ export function WikiKeySetting(): JSX.Element {
         </Button>
         <Button
           size="small"
-          color="inherit"
+          color="error"
           disabled={busy || (!hasKey && status.unreadable !== true)}
           onClick={() => run(window.eq.wikiKeyDelete())}
           data-testid="wiki-key-delete"

@@ -223,7 +223,7 @@ export default function TierBoard(props: TierBoardProps): JSX.Element {
         <ToggleButton size="small" value="split" selected={setup.split} onChange={props.onSplit} data-testid="bis-split" sx={TOGGLE_SX}>
           Split resists
         </ToggleButton>
-        <Button size="small" variant="outlined" color="error" onClick={props.onClear} data-testid="bis-clear" sx={{ py: 0.25 }}>
+        <Button size="small" variant="outlined" color="warning" onClick={props.onClear} data-testid="bis-clear" sx={{ py: 0.25 }}>
           Clear tiers
         </Button>
       </Stack>

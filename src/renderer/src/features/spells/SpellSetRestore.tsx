@@ -44,6 +44,7 @@ export default function SpellSetRestore({ file, copy, label, stamp, onRestored }
         open={open}
         title="Put this copy's spell sets back?"
         action="Restore"
+        color="warning"
         testid="spell-sets-restore"
         onClose={() => setOpen(false)}
         onConfirm={restore}

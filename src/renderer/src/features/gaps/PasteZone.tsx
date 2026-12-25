@@ -165,7 +165,7 @@ export function WrongItem({ note, png, onUse, onDiscard }: { note: string; png?:
         <Button size="small" onClick={onUse}>
           Use it anyway
         </Button>
-        <Button size="small" onClick={onDiscard}>
+        <Button size="small" color="error" onClick={onDiscard}>
           Discard
         </Button>
       </Stack>

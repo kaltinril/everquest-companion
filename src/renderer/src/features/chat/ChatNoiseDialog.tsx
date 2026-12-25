@@ -42,7 +42,7 @@ function RuleRow({ rule, onChange, onDelete }: { rule: NoiseRule; onChange: (r: 
         <span style={{ width: 34 }} />
       ) : (
         <Tooltip title="Delete this rule">
-          <IconButton size="small" aria-label={`Delete ${rule.label}`} onClick={onDelete}>
+          <IconButton size="small" color="error" aria-label={`Delete ${rule.label}`} onClick={onDelete}>
             <DeleteIcon fontSize="small" />
           </IconButton>
         </Tooltip>

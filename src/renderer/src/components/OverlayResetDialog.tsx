@@ -68,7 +68,7 @@ export function OverlayResetDialog({ reset }: { reset: OverlayReset }): JSX.Elem
       </DialogContent>
       <DialogActions>
         <Button onClick={reset.cancel}>Cancel</Button>
-        <Button color="error" variant="contained" data-testid="overlay-reset-confirm" onClick={reset.confirm}>
+        <Button color="warning" variant="contained" data-testid="overlay-reset-confirm" onClick={reset.confirm}>
           Reset
         </Button>
       </DialogActions>

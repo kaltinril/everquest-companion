@@ -111,7 +111,7 @@ function Toolbar({ prefs, setPrefs, setup, statCap: inForce }: Omit<BisTargetsPr
           <Button size="small" variant="outlined" onClick={() => setPrefs({ ...withCaps(prefs, setup, Object.fromEntries(CAPPED_ATTRIBUTES.map((c) => [c, statCap]))), statCap: kept })} data-testid="bis-targets-attrs">
             Attributes to the cap
           </Button>
-          <Button size="small" color="error" onClick={() => set(Object.fromEntries(Object.keys(prefs.caps).map((c) => [c, undefined])))} data-testid="bis-targets-clear">
+          <Button size="small" color="warning" onClick={() => set(Object.fromEntries(Object.keys(prefs.caps).map((c) => [c, undefined])))} data-testid="bis-targets-clear">
             Clear targets
           </Button>
           <Typography variant="caption" sx={{ color: 'text.secondary', flexBasis: '100%' }}>
