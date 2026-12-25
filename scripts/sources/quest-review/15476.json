@@ -1,9 +1,6 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku"
-  ],
-  "note": "The combine line does not name the item the box becomes, so the craft step has no receives. The facblock writes the faction names without spaces and unlinked (FirionaVie, EmeraldWarriors, StormGuard, LegionofCabilis, PiratesofGunthak); the factions use them as written. The page writes the coins as 'Ancient Coin' in the walkthrough and gives their identified names in quotes; the steps use the identified names without quotes. The Star of Odus price is 'about 115pp', so the coin is approximate.",
+  "by": "owner",
+  "note": "Written by an agent on 2026-12-25; the owner has not read it. The game names all six coins \"Ancient Coin\" (the page: \"all called Ancient Coin, although they can be identified\"; the item page lists the same six sources), so the steps take Ancient Coin and keep each coin's identified name in their words. The AI reading it replaces used the identified names as items, which no log line carries, so no coin was counted or kept from sale. Step ids are those of the reading before it, for the ticks. The page does not say what the combined box is called.",
   "override": {
     "handIns": [
       {
@@ -15,36 +12,25 @@
     ],
     "steps": [
       {
-        "id": "91a2cca7",
+        "id": "7aaa1304",
         "kind": "talk",
-        "note": "Assistant Buford can be found inside the Firiona Vie bank",
         "npc": "Assistant Buford",
         "order": 0,
         "part": "Walkthrough",
-        "say": "Hail, Assistant Buford",
-        "text": "Hail Assistant Buford",
-        "zone": "Firiona Vie"
-      },
-      {
-        "id": "a0fc985d",
-        "kind": "talk",
-        "npc": "Assistant Buford",
-        "order": 1,
-        "part": "Walkthrough",
         "say": "I will collect rare coins",
-        "text": "Agree to collect rare coins for Assistant Buford",
+        "text": "Agree to collect rare coins for Assistant Buford, inside the Firiona Vie bank",
         "zone": "Firiona Vie"
       },
       {
         "coin": "about 115 platinum",
-        "id": "63a0ad65",
+        "id": "e686e2b4",
         "kind": "buy",
         "needs": [
           {
             "item": "Star of Odus"
           }
         ],
-        "order": 2,
+        "order": 1,
         "part": "Walkthrough",
         "text": "Buy a Star of Odus in the jewel shop under the Erudin palace",
         "zone": "Erudin"
@@ -55,11 +41,10 @@
             "item": "Star of Odus"
           }
         ],
-        "id": "2801535f",
+        "id": "e8b1eae4",
         "kind": "give",
-        "note": "Coin Collection Box with 6 slots",
         "npc": "Assistant Buford",
-        "order": 3,
+        "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Tin Box"
@@ -68,108 +53,90 @@
         "zone": "Firiona Vie"
       },
       {
-        "id": "968d8e52",
+        "id": "26aa8264",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Torsis Ton"
-          }
-        ],
-        "order": 4,
+        "order": 3,
         "part": "Walkthrough",
-        "text": "Forage Torsis Ton",
+        "receives": [
+          "Ancient Coin"
+        ],
+        "text": "Forage the Ancient Coin \"Torsis Ton\"",
         "zone": "Emerald Jungle"
       },
       {
-        "id": "85fad668",
+        "id": "ab117b91",
         "kind": "kill",
         "npc": "A Kly Imprecator",
-        "order": 5,
+        "order": 4,
         "part": "Walkthrough",
         "receives": [
-          "Royal Crown of Dalnir"
+          "Ancient Coin"
         ],
-        "text": "Kill A Kly Imprecator for the Royal Crown of Dalnir",
+        "text": "Kill A Kly Imprecator for the Ancient Coin \"Royal Crown of Dalnir\"",
         "zone": "Dalnir"
       },
       {
-        "id": "b4b32318",
+        "id": "f910dde5",
         "kind": "kill",
         "npc": "Failed crypt raider",
-        "order": 6,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
-          "Terraz Ton"
+          "Ancient Coin"
         ],
-        "text": "Kill Failed crypt raider for Terraz Ton",
+        "text": "Kill Failed crypt raider for the Ancient Coin \"Terraz Ton\"",
         "zone": "Kaesora"
       },
       {
-        "id": "f737c7a1",
+        "id": "b406b078",
         "kind": "kill",
         "npc": "A Bloodgill Goblin",
-        "order": 7,
+        "order": 6,
         "part": "Walkthrough",
         "receives": [
-          "Veksar Gran"
+          "Ancient Coin"
         ],
-        "text": "Kill A Bloodgill Goblin for Veksar Gran",
+        "text": "Kill A Bloodgill Goblin for the Ancient Coin \"Veksar Gran\"",
         "zone": "Lake of Ill Omen"
       },
       {
-        "id": "70c4b4db",
+        "id": "5a215a3e",
         "kind": "kill",
         "npc": "a scorpikis scrounger",
-        "order": 8,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
-          "Danak Gran"
+          "Ancient Coin"
         ],
-        "text": "Kill a scorpikis scrounger for Danak Gran",
+        "text": "Kill a scorpikis scrounger for the Ancient Coin \"Danak Gran\"",
         "zone": "The Overthere"
       },
       {
-        "id": "ecc822a3",
+        "id": "b1fb9f62",
         "kind": "kill",
         "npc": "Captain of the Guard",
-        "order": 9,
+        "order": 8,
         "part": "Walkthrough",
         "receives": [
-          "Ik Gran"
+          "Ancient Coin"
         ],
-        "text": "Kill Captain of the Guard for Ik Gran",
+        "text": "Kill Captain of the Guard for the Ancient Coin \"Ik Gran\"",
         "zone": "City of Mist"
       },
       {
-        "id": "9a25d1d2",
+        "id": "f99f545a",
         "kind": "craft",
         "needs": [
           {
             "item": "Tin Box"
           },
           {
-            "item": "Torsis Ton"
-          },
-          {
-            "item": "Royal Crown of Dalnir"
-          },
-          {
-            "item": "Terraz Ton"
-          },
-          {
-            "item": "Veksar Gran"
-          },
-          {
-            "item": "Danak Gran"
-          },
-          {
-            "item": "Ik Gran"
+            "item": "Ancient Coin"
           }
         ],
-        "order": 10,
+        "order": 9,
         "part": "Walkthrough",
-        "text": "Put the six coins in the Tin Box and combine it",
-        "zone": "Firiona Vie"
+        "text": "Put the six Ancient Coins in the Tin Box and combine it"
       },
       {
         "factions": [
@@ -199,10 +166,10 @@
             "item": "Tin Box"
           }
         ],
-        "id": "f2f5a272",
+        "id": "de737f8f",
         "kind": "give",
         "npc": "Assistant Buford",
-        "order": 11,
+        "order": 10,
         "part": "Walkthrough",
         "receives": [
           "Nostrolo Tambourine"
@@ -215,221 +182,13 @@
   "page": "Rare Coins",
   "pageRev": 31001,
   "pageid": 15476,
-  "reading": {
-    "factionGates": [],
-    "handIns": [
-      {
-        "item": "Star of Odus"
-      },
-      {
-        "item": "Tin Box"
-      }
-    ],
-    "page": "Rare Coins",
-    "pageRev": 31001,
-    "prereqQuests": [],
-    "problems": [
-      "The combine line does not name the item the box becomes, so the craft step has no receives.",
-      "The facblock writes the faction names without spaces and unlinked (FirionaVie, EmeraldWarriors, StormGuard, LegionofCabilis, PiratesofGunthak); the factions use them as written.",
-      "The page writes the coins as 'Ancient Coin' in the walkthrough and gives their identified names in quotes; the steps use the identified names without quotes.",
-      "The Star of Odus price is 'about 115pp', so the coin is approximate."
-    ],
-    "steps": [
-      {
-        "kind": "talk",
-        "note": "Assistant Buford can be found inside the Firiona Vie bank",
-        "npc": "Assistant Buford",
-        "part": "Walkthrough",
-        "say": "Hail, Assistant Buford",
-        "text": "Hail Assistant Buford",
-        "zone": "Firiona Vie"
-      },
-      {
-        "kind": "talk",
-        "npc": "Assistant Buford",
-        "part": "Walkthrough",
-        "say": "I will collect rare coins",
-        "text": "Agree to collect rare coins for Assistant Buford",
-        "zone": "Firiona Vie"
-      },
-      {
-        "coin": "about 115 platinum",
-        "kind": "buy",
-        "needs": [
-          {
-            "item": "Star of Odus"
-          }
-        ],
-        "part": "Walkthrough",
-        "text": "Buy a Star of Odus in the jewel shop under the Erudin palace",
-        "zone": "Erudin"
-      },
-      {
-        "gives": [
-          {
-            "item": "Star of Odus"
-          }
-        ],
-        "kind": "give",
-        "note": "Coin Collection Box with 6 slots",
-        "npc": "Assistant Buford",
-        "part": "Walkthrough",
-        "receives": [
-          "Tin Box"
-        ],
-        "text": "Give Star of Odus to Assistant Buford",
-        "zone": "Firiona Vie"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Torsis Ton"
-          }
-        ],
-        "part": "Walkthrough",
-        "text": "Forage Torsis Ton",
-        "zone": "Emerald Jungle"
-      },
-      {
-        "kind": "kill",
-        "npc": "A Kly Imprecator",
-        "part": "Walkthrough",
-        "receives": [
-          "Royal Crown of Dalnir"
-        ],
-        "text": "Kill A Kly Imprecator for the Royal Crown of Dalnir",
-        "zone": "Dalnir"
-      },
-      {
-        "kind": "kill",
-        "npc": "Failed crypt raider",
-        "part": "Walkthrough",
-        "receives": [
-          "Terraz Ton"
-        ],
-        "text": "Kill Failed crypt raider for Terraz Ton",
-        "zone": "Kaesora"
-      },
-      {
-        "kind": "kill",
-        "npc": "A Bloodgill Goblin",
-        "part": "Walkthrough",
-        "receives": [
-          "Veksar Gran"
-        ],
-        "text": "Kill A Bloodgill Goblin for Veksar Gran",
-        "zone": "Lake of Ill Omen"
-      },
-      {
-        "kind": "kill",
-        "npc": "a scorpikis scrounger",
-        "part": "Walkthrough",
-        "receives": [
-          "Danak Gran"
-        ],
-        "text": "Kill a scorpikis scrounger for Danak Gran",
-        "zone": "The Overthere"
-      },
-      {
-        "kind": "kill",
-        "npc": "Captain of the Guard",
-        "part": "Walkthrough",
-        "receives": [
-          "Ik Gran"
-        ],
-        "text": "Kill Captain of the Guard for Ik Gran",
-        "zone": "City of Mist"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "Tin Box"
-          },
-          {
-            "item": "Torsis Ton"
-          },
-          {
-            "item": "Royal Crown of Dalnir"
-          },
-          {
-            "item": "Terraz Ton"
-          },
-          {
-            "item": "Veksar Gran"
-          },
-          {
-            "item": "Danak Gran"
-          },
-          {
-            "item": "Ik Gran"
-          }
-        ],
-        "part": "Walkthrough",
-        "text": "Put the six coins in the Tin Box and combine it",
-        "zone": "Firiona Vie"
-      },
-      {
-        "factions": [
-          {
-            "faction": "FirionaVie",
-            "up": true
-          },
-          {
-            "faction": "EmeraldWarriors",
-            "up": true
-          },
-          {
-            "faction": "StormGuard",
-            "up": true
-          },
-          {
-            "faction": "LegionofCabilis",
-            "up": false
-          },
-          {
-            "faction": "PiratesofGunthak",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Tin Box"
-          }
-        ],
-        "kind": "give",
-        "npc": "Assistant Buford",
-        "part": "Walkthrough",
-        "receives": [
-          "Nostrolo Tambourine"
-        ],
-        "text": "Give the combined Tin Box to Assistant Buford",
-        "zone": "Firiona Vie"
-      }
-    ],
-    "wikiFix": "Name the combined item in the combine line, and link the facblock factions with their spaced names (for example [[Inhabitants of Firiona Vie]])."
-  },
-  "reason": "prose",
+  "reason": "contradiction",
   "reviewedAt": "2026-12-25",
   "rulesHash": "fb9de9065914",
-  "signals": [
-    "proseSteps",
-    "uncoveredHandIn",
-    "unaccountedItems"
-  ],
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Torsis Ton\": not in our data",
-      "item \"Royal Crown of Dalnir\": not in our data",
-      "item \"Terraz Ton\": not in our data",
-      "item \"Veksar Gran\": not in our data",
-      "item \"Danak Gran\": not in our data",
-      "item \"Ik Gran\": not in our data",
-      "note \"All six coins are called Ancient Coin; they can be identifie\": not the page's words (tell), dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the combined item in the combine line, and link the facblock factions with their spaced names (for example [[Inhabitants of Firiona Vie]])."
