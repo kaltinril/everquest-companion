@@ -1,17 +1,20 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku",
-    "sonnet"
-  ],
-  "note": "Walkthrough prose adds the dark arts say and the 10 gold princess step before Gkzzallk; Checklist (newer lines) wins for the Cloak turn-in and spellings.",
+  "by": "owner",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the kill of Sir Edwin Motte for his head (any-time table, Stage 1 walkthrough). Steps that mean the same as before keep their old ids.",
   "override": {
+    "giverLoc": {
+      "x": -1589,
+      "y": 342
+    },
     "handIns": [
       {
-        "item": "Head"
+        "item": "The head of Sir Edwin Motte"
       },
       {
         "item": "Symbol of the Apprentice"
+      },
+      {
+        "item": "Twisted Symbol of the Apprentice"
       },
       {
         "item": "Flowing Black Robe"
@@ -20,19 +23,16 @@
         "item": "Rolling Stone Moss"
       },
       {
-        "item": "Twisted Symbol of the Apprentice"
-      },
-      {
         "item": "Symbol of the Serpent"
-      },
-      {
-        "item": "Manisi Herb"
       },
       {
         "item": "Scaled Symbol of the Serpent"
       },
       {
-        "item": "Refined Mainsi Herb"
+        "item": "Manisi Herb"
+      },
+      {
+        "item": "Refined Manisi Herb"
       },
       {
         "item": "Symbol of Testing"
@@ -47,19 +47,19 @@
         "item": "Wind Rune Neza"
       },
       {
+        "item": "Journal"
+      },
+      {
         "item": "Cloak of Spiroc Feathers"
       },
       {
         "item": "Eye of Innoruuk"
       },
       {
-        "item": "Slime Blood of Cazic Thule"
+        "item": "Slime Blood of Cazic-Thule"
       },
       {
-        "item": "Journal"
-      },
-      {
-        "item": "Prepared Regents Box"
+        "item": "Prepared Reagents Box"
       },
       {
         "item": "Tome of Instruction"
@@ -70,62 +70,33 @@
     ],
     "steps": [
       {
-        "id": "e5338aaa",
-        "kind": "talk",
-        "npc": "Venenzi Oberzendi",
-        "optional": true,
-        "order": 0,
-        "part": "Symbol of the Apprentice",
-        "text": "(optional) Hail Venenzi Oberzendi in Nektulos Forest",
-        "zone": "Nektulos Forest"
-      },
-      {
-        "id": "2e54d9fc",
-        "kind": "talk",
-        "npc": "Kazen Fecae",
-        "optional": true,
-        "order": 1,
-        "part": "Symbol of the Apprentice",
-        "text": "(optional) Hail Kazen Fecae in Lake Rathetear",
-        "zone": "Lake Rathetear"
-      },
-      {
-        "id": "a40f0af3",
-        "kind": "talk",
-        "npc": "Kazen Fecae",
-        "order": 2,
-        "part": "Symbol of the Apprentice",
-        "say": "I wish to study the dark arts",
-        "text": "Say 'I wish to study the dark arts' to Kazen Fecae",
-        "zone": "Lake Rathetear"
-      },
-      {
         "id": "c52b9a37",
         "kind": "kill",
-        "note": "The easiest place to find him is at the Docks in East Freeport.",
+        "note": "A level 33 paladin; the easiest place is the inn by the docks in East Freeport",
         "npc": "Sir Edwin Motte",
-        "order": 3,
-        "part": "Symbol of the Apprentice",
+        "order": 0,
+        "part": "Stage 1: Symbol of the Apprentice",
         "receives": [
-          "Head"
+          "The head of Sir Edwin Motte"
         ],
-        "text": "Kill Sir Edwin Motte and loot his Head"
+        "text": "Kill Sir Edwin Motte and loot his head",
+        "zone": "East Freeport"
       },
       {
         "gives": [
           {
-            "item": "Head"
+            "item": "The head of Sir Edwin Motte"
           }
         ],
         "id": "bda74071",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 4,
-        "part": "Symbol of the Apprentice",
+        "order": 1,
+        "part": "Stage 1: Symbol of the Apprentice",
         "receives": [
           "Symbol of the Apprentice"
         ],
-        "text": "Give the Head to Kazen Fecae in Lake Rathetear for the Symbol of the Apprentice",
+        "text": "Give Sir Edwin Motte's head to Kazen Fecae in Lake Rathetear and receive the Symbol of the Apprentice",
         "zone": "Lake Rathetear"
       },
       {
@@ -137,24 +108,13 @@
         "id": "9a4b245d",
         "kind": "give",
         "npc": "Venenzi Oberzendi",
-        "order": 5,
-        "part": "Symbol of the Serpent",
+        "order": 2,
+        "part": "Stage 2: Symbol of the Serpent",
         "receives": [
           "Twisted Symbol of the Apprentice"
         ],
-        "text": "Give the Symbol to Venenzi Oberzendi in Nektulos Forest for the Twisted Symbol of the Apprentice",
+        "text": "Give the Symbol of the Apprentice to Venenzi Oberzendi in Nektulos Forest and receive the Twisted Symbol of the Apprentice",
         "zone": "Nektulos Forest"
-      },
-      {
-        "id": "7e1b1d0f",
-        "kind": "kill",
-        "npc": "Najena (NPC)",
-        "order": 6,
-        "part": "Symbol of the Serpent",
-        "receives": [
-          "Flowing Black Robe"
-        ],
-        "text": "Kill Najena and loot the Flowing Black Robe"
       },
       {
         "gives": [
@@ -165,31 +125,31 @@
         "id": "ec5a0679",
         "kind": "give",
         "npc": "Venenzi Oberzendi",
-        "order": 7,
-        "part": "Symbol of the Serpent",
+        "order": 3,
+        "part": "Stage 2: Symbol of the Serpent",
         "receives": [
           "Rolling Stone Moss"
         ],
-        "text": "Give the Flowing Black Robe to Venenzi Oberzendi for Rolling Stone Moss"
+        "text": "Give the Flowing Black Robe to Venenzi Oberzendi and receive the Rolling Stone Moss"
       },
       {
         "gives": [
           {
-            "item": "Rolling Stone Moss"
+            "item": "Twisted Symbol of the Apprentice"
           },
           {
-            "item": "Twisted Symbol of the Apprentice"
+            "item": "Rolling Stone Moss"
           }
         ],
         "id": "48545d5a",
         "kind": "give",
         "npc": "Emkel Kabae",
-        "order": 8,
-        "part": "Symbol of the Serpent",
+        "order": 4,
+        "part": "Stage 2: Symbol of the Serpent",
         "receives": [
           "Symbol of the Serpent"
         ],
-        "text": "Head to Lake Rathetear, Give the Rolling Stone Moss and the Twisted Symbol of the Apprentice to Emkel Kabae.",
+        "text": "Give the Twisted Symbol of the Apprentice and Rolling Stone Moss to Emkel Kabae in Lake Rathetear and receive the Symbol of the Serpent",
         "zone": "Lake Rathetear"
       },
       {
@@ -200,64 +160,49 @@
         ],
         "id": "1034ac12",
         "kind": "give",
-        "note": "He is at location 3800, 1600, in a house in the pass to go to Field of Bone.",
         "npc": "Ssessthrass",
-        "order": 9,
-        "part": "Symbol of Testing",
+        "order": 5,
+        "part": "Stage 3: Symbol of Testing",
         "receives": [
           "Scaled Symbol of the Serpent"
         ],
-        "text": "Hail Ssessthrass in Swamp of No Hope and give him the Symbol of the Serpent for the Scaled Symbol of the Serpent",
-        "warn": "Be careful not to insult his speech, or you may end up dead",
+        "text": "Give the Symbol of the Serpent to Ssessthrass in Swamp of No Hope and receive the Scaled Symbol of the Serpent",
         "zone": "Swamp of No Hope"
-      },
-      {
-        "id": "5284f3e6",
-        "kind": "kill",
-        "note": "The Grand Herbalist does not drop the Mansi Herb every time.",
-        "npc": "Grand Herbalist Mak`ha",
-        "order": 10,
-        "part": "Symbol of Testing",
-        "receives": [
-          "Manisi Herb"
-        ],
-        "text": "Kill Grand Herbalist Mak`ha/Royal Sarnak Herbalist in Chardok and loot the Manisi Herb",
-        "zone": "Chardok"
       },
       {
         "gives": [
           {
-            "item": "Manisi Herb"
+            "item": "Scaled Symbol of the Serpent"
           },
           {
-            "item": "Scaled Symbol of the Serpent"
+            "item": "Manisi Herb"
           }
         ],
         "id": "82582abd",
         "kind": "give",
         "npc": "Ssessthrass",
-        "order": 11,
-        "part": "Symbol of Testing",
+        "order": 6,
+        "part": "Stage 3: Symbol of Testing",
         "receives": [
-          "Refined Mainsi Herb"
+          "Refined Manisi Herb"
         ],
-        "text": "Give the Manisi Herb and the Scaled Symbol of the Serpent to Ssessthrass for a Refined Mainsi Herb"
+        "text": "Give the Scaled Symbol of the Serpent and Manisi Herb to Ssessthrass and receive the Refined Manisi Herb"
       },
       {
         "gives": [
           {
-            "item": "Refined Mainsi Herb"
+            "item": "Refined Manisi Herb"
           }
         ],
         "id": "3e28e622",
         "kind": "give",
         "npc": "Emkel Kabae",
-        "order": 12,
-        "part": "Symbol of Testing",
+        "order": 7,
+        "part": "Stage 3: Symbol of Testing",
         "receives": [
           "Symbol of Testing"
         ],
-        "text": "Give the Refined Mainsi Herb to Emkel Kabae for the Symbol of Testing"
+        "text": "Give the Refined Manisi Herb to Emkel Kabae and receive the Symbol of Testing"
       },
       {
         "gives": [
@@ -267,37 +212,45 @@
         ],
         "id": "4362bd86",
         "kind": "give",
+        "note": "A bone golem appears east of Emkel",
         "npc": "Kazen Fecae",
-        "order": 13,
-        "part": "Symbol of Insanity",
-        "text": "Give the Symbol of Testing to Kazen Fecae"
+        "order": 8,
+        "part": "Stage 4: Symbol of Insanity",
+        "text": "Give the Symbol of Testing to Kazen Fecae. A bone golem appears east of Emkel",
+        "warn": "Three creatures attack one after another."
       },
       {
         "id": "2e829031",
         "kind": "kill",
+        "note": "Magic doesn't work on it.",
         "npc": "a bone golem",
-        "order": 14,
-        "part": "Symbol of Insanity",
-        "text": "Go to the small inlet east of Emkel Kabae and kill a bone golem"
+        "order": 9,
+        "part": "Stage 4: Symbol of Insanity",
+        "text": "Kill a bone golem, then a failed apprentice, then a tortured soul",
+        "zone": "Lake Rathetear"
       },
       {
         "id": "07b4459e",
         "kind": "kill",
+        "note": "Appears when the golem dies",
         "npc": "a failed apprentice",
-        "order": 15,
-        "part": "Symbol of Insanity",
-        "text": "Kill a failed apprentice"
+        "order": 10,
+        "part": "Stage 4: Symbol of Insanity",
+        "text": "Kill a failed apprentice",
+        "zone": "Lake Rathetear"
       },
       {
         "id": "60a9483e",
         "kind": "kill",
-        "npc": "A tortured soul",
-        "order": 16,
-        "part": "Symbol of Insanity",
+        "note": "Appears when the apprentice dies",
+        "npc": "a tortured soul",
+        "order": 11,
+        "part": "Stage 4: Symbol of Insanity",
         "receives": [
           "Symbol of Insanity"
         ],
-        "text": "Kill A tortured soul and loot the Symbol of Insanity"
+        "text": "Loot the Symbol of Insanity from a tortured soul",
+        "zone": "Lake Rathetear"
       },
       {
         "gives": [
@@ -307,40 +260,14 @@
         ],
         "id": "0f2bcb76",
         "kind": "give",
-        "note": "He is at the docks that take you to the Overthere.",
         "npc": "Drendico Metalbones",
-        "order": 17,
-        "part": "Gzallk in a Box",
+        "order": 12,
+        "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Journal"
         ],
-        "text": "Give the Symbol of Insanity to Drendico Metalbones in Timorous Deep and receive the Journal.",
+        "text": "Give the Symbol of Insanity to Drendico Metalbones in Timorous Deep and receive his journal",
         "zone": "Timorous Deep"
-      },
-      {
-        "id": "450c0a12",
-        "kind": "kill",
-        "note": "The cape does not drop every time.",
-        "npc": "Keeper of Souls",
-        "order": 18,
-        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
-        "receives": [
-          "Black Silk Cape"
-        ],
-        "text": "Kill Keeper of Souls for the Black Silk Cape",
-        "warn": "a 60th level mob that death touches every 30 seconds; hits for a max 400",
-        "zone": "Plane of Sky"
-      },
-      {
-        "id": "9eede334",
-        "kind": "get",
-        "order": 19,
-        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
-        "receives": [
-          "Wind Rune Neza"
-        ],
-        "text": "Collect Wind Rune Neza from Plane of Sky kills.",
-        "zone": "Plane of Sky"
       },
       {
         "gives": [
@@ -354,39 +281,19 @@
         "id": "51ee7f53",
         "kind": "give",
         "npc": "Drakis Bloodcaster",
-        "order": 20,
-        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
+        "order": 13,
+        "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Cloak of Spiroc Feathers"
         ],
-        "text": "Turn Black Silk Cape and 1 Wind Rune Neza in to Drakis Bloodcaster."
-      },
-      {
-        "id": "e06a729a",
-        "kind": "kill",
-        "npc": "Innoruuk (God)",
-        "order": 21,
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Eye of Innoruuk"
-        ],
-        "text": "Kill Mini-Bosses or Innoruuk from Plane of Hate for the Eye of Innoruuk",
-        "zone": "Plane of Hate"
-      },
-      {
-        "id": "00ff7bc9",
-        "kind": "kill",
-        "npc": "Cazic Thule (God)",
-        "order": 22,
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Slime Blood of Cazic Thule"
-        ],
-        "text": "Kill Cazic Thule or the golems from Plane of Fear for the Slime Blood of Cazic Thule",
-        "zone": "Plane of Fear"
+        "text": "Give the Black Silk Cape and 1 Wind Rune Neza to Drakis Bloodcaster in Plane of Sky and receive the Cloak of Spiroc Feathers",
+        "zone": "Plane of Sky"
       },
       {
         "gives": [
+          {
+            "item": "Journal"
+          },
           {
             "item": "Cloak of Spiroc Feathers"
           },
@@ -394,49 +301,44 @@
             "item": "Eye of Innoruuk"
           },
           {
-            "item": "Slime Blood of Cazic Thule"
-          },
-          {
-            "item": "Journal"
+            "item": "Slime Blood of Cazic-Thule"
           }
         ],
         "id": "89a1aec8",
         "kind": "give",
         "npc": "Drendico Metalbones",
-        "order": 23,
-        "part": "Gzallk in a Box",
+        "order": 14,
+        "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
-          "Prepared Regents Box"
+          "Prepared Reagents Box"
         ],
-        "text": "Give the Cloak of Spiroc Feathers, Eye of Innoruuk, Slime Blood of Cazic Thule, and Journal to Drendico Metalbones and receive the Prepared Regents Box",
-        "zone": "Timorous Deep"
+        "text": "Give the journal, Cloak of Spiroc Feathers, Eye of Innoruuk and Slime Blood of Cazic-Thule to Drendico Metalbones and receive the Prepared Reagents Box"
       },
       {
         "gives": [
           {
-            "item": "Prepared Regents Box"
+            "item": "Prepared Reagents Box"
           }
         ],
         "id": "ec85da9a",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 24,
-        "part": "Gzallk in a Box",
+        "order": 15,
+        "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Tome of Instruction"
         ],
-        "text": "Give the Prepared Regents Box to Kazen Fecae for the Tome of Instruction"
+        "text": "Give the Prepared Reagents Box to Kazen Fecae and receive the Tome of Instruction"
       },
       {
-        "coin": "10 gold pieces",
+        "coin": "10 gold",
         "id": "c8b00ae2",
         "kind": "give",
-        "note": "The princess respawns at 6 hours after killed/despawned.",
+        "note": "Gkzzallk appears on island 3. She comes back after about 6 hours.",
         "npc": "a thunder spirit princess",
-        "order": 25,
-        "part": "Gzallk in a Box",
-        "text": "Give a thunder spirit princess 10 gold pieces",
-        "warn": "THIS WILL DESPAWN THE THUNDER SPIRIT PRINCESS AND PREVENT A RAID ON ISLAND 1",
+        "order": 16,
+        "part": "Stage 5: Gkzzallk in a Box",
+        "text": "Give 10 gold to a thunder spirit princess on island 1 in Plane of Sky. Gkzzallk appears on island 3",
         "zone": "Plane of Sky"
       },
       {
@@ -447,15 +349,13 @@
         ],
         "id": "17c17929",
         "kind": "give",
-        "note": "in the windmill on Island 3",
         "npc": "Gkzzallk",
-        "order": 26,
-        "part": "Gzallk in a Box",
+        "order": 17,
+        "part": "Stage 5: Gkzzallk in a Box",
         "receives": [
           "Gkzzallk in a Box"
         ],
-        "text": "Give the Tome of Instruction to Gkzzallk for Gkzzallk in a Box",
-        "zone": "Plane of Sky"
+        "text": "Give the Tome of Instruction to Gkzzallk and receive Gkzzallk in a Box"
       },
       {
         "gives": [
@@ -466,479 +366,26 @@
         "id": "ae963d32",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 27,
-        "part": "Scythe of the Shadowed Soul",
+        "order": 18,
+        "part": "Stage 6: Scythe of the Shadowed Soul",
         "receives": [
           "Scythe of the Shadowed Soul"
         ],
-        "text": "Give Gkzzallk in a Box to Kazen Fecae for Scythe of the Shadowed Soul"
+        "text": "Give Gkzzallk in a Box to Kazen Fecae and receive the Scythe of the Shadowed Soul"
       }
     ]
   },
   "page": "Necromancer Epic Quest",
-  "pageRev": 222629,
+  "pageRev": 224091,
   "pageid": 15171,
-  "reading": {
-    "factionGates": [],
-    "giverLoc": {
-      "x": -700,
-      "y": -1000
-    },
-    "handIns": [
-      {
-        "item": "Head"
-      },
-      {
-        "item": "Symbol of the Apprentice"
-      },
-      {
-        "item": "Flowing Black Robe"
-      },
-      {
-        "item": "Rolling Stone Moss"
-      },
-      {
-        "item": "Twisted Symbol of the Apprentice"
-      },
-      {
-        "item": "Symbol of the Serpent"
-      },
-      {
-        "item": "Manisi Herb"
-      },
-      {
-        "item": "Scaled Symbol of the Serpent"
-      },
-      {
-        "item": "Refined Mainsi Herb"
-      },
-      {
-        "item": "Symbol of Testing"
-      },
-      {
-        "item": "Symbol of Insanity"
-      },
-      {
-        "item": "Journal"
-      },
-      {
-        "item": "Black Silk Cape"
-      },
-      {
-        "item": "Wind Rune Neza"
-      },
-      {
-        "item": "Cloak of Spiroc Feathers"
-      },
-      {
-        "item": "Eye of Innoruuk"
-      },
-      {
-        "item": "Slime Blood of Cazic Thule"
-      },
-      {
-        "item": "Prepared Regents Box"
-      },
-      {
-        "item": "Tome of Instruction"
-      },
-      {
-        "item": "Gkzzallk in a Box"
-      }
-    ],
-    "page": "Necromancer Epic Quest",
-    "pageRev": 222629,
-    "prereqQuests": [],
-    "problems": [
-      "Walkthrough places Venenzi Oberzendi at -1140, -260 (post-post-revamp); the checklist and the Symbol of the Apprentice line say -1000, -700. giverLoc uses -1000, -700.",
-      "Emkel says not to hand the Symbol of Testing to Kazen ('Do not hand the symbol to him'), but the walkthrough then says 'Hand him the Symbol of Testing'. The checklist give is kept.",
-      "The herb is 'Refined Mainsi Herb' in the checklist and 'Refined Manisi Herb' in the walkthrough. The checklist spelling is kept.",
-      "The Symbol of Insanity mob is 'A tortured soul' in the checklist and 'Tormented Spirit' in the walkthrough; they may be the same mob. The checklist name is kept.",
-      "The walkthrough calls the reward 'Gkzzallk in a Bottle'; the item everywhere else is 'Gkzzallk in a Box'. The Box name is kept.",
-      "The walkthrough's Jzil GSix test asks for a silver disc, spiroc feathers and a black silk cape for the Cloak; the checklist has the cape and Wind Rune Neza turned in to Drakis Bloodcaster and no silver disc. The checklist is kept and no Jzil step is added.",
-      "Sir Edwin Motte is found in four places; the walkthrough names only the Docks in East Freeport as the easiest, and that is used as the zone.",
-      "Two lines have words missing: 'Take the back to Kazen.' names no item, and 'Congratulations on your !' names nothing.",
-      "Names vary across the page: Kazen Fecae / Kazen Facae / Fe'cae, Venenzi Oberzendi / Oberendi, 'Gzallk in a Box' heading against Gkzzallk. Each is written as the checklist or link writes it.",
-      "The walkthrough's 'Say' and 'Ask' lines are dialogue; only the opening 'Say' line is taken as a step, since the page gives it as an instruction."
-    ],
-    "steps": [
-      {
-        "kind": "talk",
-        "npc": "Kazen Fecae",
-        "part": "Short Walkthrough",
-        "say": "I wish to study the dark arts",
-        "text": "Say 'I wish to study the dark arts' to Kazen Fecae",
-        "zone": "Lake Rathetear"
-      },
-      {
-        "kind": "talk",
-        "npc": "Venenzi Oberzendi",
-        "optional": true,
-        "part": "Symbol of the Apprentice",
-        "text": "Hail Venenzi Oberzendi",
-        "zone": "Nektulos Forest"
-      },
-      {
-        "kind": "talk",
-        "npc": "Kazen Fecae",
-        "optional": true,
-        "part": "Symbol of the Apprentice",
-        "text": "Hail Kazen Fecae",
-        "zone": "Lake Rathetear"
-      },
-      {
-        "kind": "kill",
-        "note": "The easiest place to find him is at the Docks in East Freeport.",
-        "npc": "Sir Edwin Motte",
-        "part": "Symbol of the Apprentice",
-        "receives": [
-          "Head"
-        ],
-        "text": "Kill Sir Edwin Motte and loot his Head",
-        "zone": "East Freeport"
-      },
-      {
-        "gives": [
-          {
-            "item": "Head"
-          }
-        ],
-        "kind": "give",
-        "npc": "Kazen Fecae",
-        "part": "Symbol of the Apprentice",
-        "receives": [
-          "Symbol of the Apprentice"
-        ],
-        "text": "Give the Head to Kazen Fecae",
-        "zone": "Lake Rathetear"
-      },
-      {
-        "gives": [
-          {
-            "item": "Symbol of the Apprentice"
-          }
-        ],
-        "kind": "give",
-        "npc": "Venenzi Oberzendi",
-        "part": "Symbol of the Serpent",
-        "receives": [
-          "Twisted Symbol of the Apprentice"
-        ],
-        "text": "Give the Symbol to Venenzi Oberzendi",
-        "zone": "Nektulos Forest"
-      },
-      {
-        "kind": "kill",
-        "note": "You need to kill Najena in her dungeon to acquire the FBR. It is a fairly common drop.",
-        "npc": "Najena (NPC)",
-        "part": "Symbol of the Serpent",
-        "receives": [
-          "Flowing Black Robe"
-        ],
-        "text": "Kill Najena and loot the Flowing Black Robe"
-      },
-      {
-        "gives": [
-          {
-            "item": "Flowing Black Robe"
-          }
-        ],
-        "kind": "give",
-        "npc": "Venenzi Oberzendi",
-        "part": "Symbol of the Serpent",
-        "receives": [
-          "Rolling Stone Moss"
-        ],
-        "text": "Give the Flowing Black Robe to Venenzi Oberzendi"
-      },
-      {
-        "gives": [
-          {
-            "item": "Rolling Stone Moss"
-          },
-          {
-            "item": "Twisted Symbol of the Apprentice"
-          }
-        ],
-        "kind": "give",
-        "npc": "Emkel Kabae",
-        "part": "Symbol of the Serpent",
-        "receives": [
-          "Symbol of the Serpent"
-        ],
-        "text": "Give the Rolling Stone Moss and the Twisted Symbol of the Apprentice to Emkel Kabae",
-        "zone": "Lake Rathetear"
-      },
-      {
-        "gives": [
-          {
-            "item": "Symbol of the Serpent"
-          }
-        ],
-        "kind": "give",
-        "note": "in a house in the pass to go to Field of Bone",
-        "npc": "Ssessthrass",
-        "part": "Symbol of Testing",
-        "receives": [
-          "Scaled Symbol of the Serpent"
-        ],
-        "text": "Hail Ssessthrass and give him the Symbol of the Serpent",
-        "warn": "Be careful not to insult his speech, or you may end up dead",
-        "zone": "Swamp of No Hope"
-      },
-      {
-        "kind": "kill",
-        "note": "The Grand Herbalist does not drop the Mansi Herb every time.",
-        "npc": "Grand Herbalist Mak`ha",
-        "part": "Symbol of Testing",
-        "receives": [
-          "Manisi Herb"
-        ],
-        "text": "Kill Grand Herbalist Mak`ha/Royal Sarnak Herbalist and loot the Manisi Herb",
-        "zone": "Chardok"
-      },
-      {
-        "gives": [
-          {
-            "item": "Manisi Herb"
-          },
-          {
-            "item": "Scaled Symbol of the Serpent"
-          }
-        ],
-        "kind": "give",
-        "npc": "Ssessthrass",
-        "part": "Symbol of Testing",
-        "receives": [
-          "Refined Mainsi Herb"
-        ],
-        "text": "Give the Manisi Herb and the Scaled Symbol of the Serpent to Ssessthrass"
-      },
-      {
-        "gives": [
-          {
-            "item": "Refined Mainsi Herb"
-          }
-        ],
-        "kind": "give",
-        "npc": "Emkel Kabae",
-        "part": "Symbol of Testing",
-        "receives": [
-          "Symbol of Testing"
-        ],
-        "text": "Give the Refined Mainsi Herb to Emkel Kabae"
-      },
-      {
-        "gives": [
-          {
-            "item": "Symbol of Testing"
-          }
-        ],
-        "kind": "give",
-        "note": "Immediately after, three mobs will spawn close by to the east of Emkel on a little inlet.",
-        "npc": "Kazen Fecae",
-        "part": "Symbol of Insanity",
-        "text": "Give the Symbol of Testing to Kazen Fecae"
-      },
-      {
-        "kind": "kill",
-        "npc": "a bone golem",
-        "part": "Symbol of Insanity",
-        "text": "Go to the small inlet east of Emkel Kabae and kill a bone golem"
-      },
-      {
-        "kind": "kill",
-        "npc": "a failed apprentice",
-        "part": "Symbol of Insanity",
-        "text": "Kill a failed apprentice"
-      },
-      {
-        "kind": "kill",
-        "npc": "A tortured soul",
-        "part": "Symbol of Insanity",
-        "receives": [
-          "Symbol of Insanity"
-        ],
-        "text": "Kill A tortured soul and loot the Symbol of Insanity"
-      },
-      {
-        "gives": [
-          {
-            "item": "Symbol of Insanity"
-          }
-        ],
-        "kind": "give",
-        "note": "He is at the docks that take you to the Overthere.",
-        "npc": "Drendico Metalbones",
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Journal"
-        ],
-        "text": "Give the Symbol of Insanity to Drendico Metalbones",
-        "zone": "Timorous Deep"
-      },
-      {
-        "kind": "kill",
-        "note": "The cape does not drop every time.",
-        "npc": "Keeper of Souls",
-        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
-        "receives": [
-          "Black Silk Cape"
-        ],
-        "text": "Kill Keeper of Souls",
-        "warn": "a 60th level mob that death touches every 30 seconds; hits for a max 400",
-        "zone": "Plane of Sky"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Wind Rune Neza"
-          }
-        ],
-        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
-        "text": "Collect Wind Rune Neza from Plane of Sky kills",
-        "zone": "Plane of Sky"
-      },
-      {
-        "gives": [
-          {
-            "item": "Black Silk Cape"
-          },
-          {
-            "item": "Wind Rune Neza"
-          }
-        ],
-        "kind": "give",
-        "npc": "Drakis Bloodcaster",
-        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
-        "receives": [
-          "Cloak of Spiroc Feathers"
-        ],
-        "text": "Turn Black Silk Cape and 1 Wind Rune Neza in to Drakis Bloodcaster"
-      },
-      {
-        "kind": "kill",
-        "note": "also mini-bosses in the Plane of Hate, post-revamp only",
-        "npc": "Innoruuk (God)",
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Eye of Innoruuk"
-        ],
-        "text": "Kill Mini-Bosses or Innoruuk from Plane of Hate",
-        "zone": "The Plane of Hate"
-      },
-      {
-        "kind": "kill",
-        "note": "or Terror, post-revamp only",
-        "npc": "Cazic Thule (God)",
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Slime Blood of Cazic Thule"
-        ],
-        "text": "Kill Cazic Thule or the golems from Plane of Fear",
-        "zone": "Plane of Fear"
-      },
-      {
-        "gives": [
-          {
-            "item": "Cloak of Spiroc Feathers"
-          },
-          {
-            "item": "Eye of Innoruuk"
-          },
-          {
-            "item": "Slime Blood of Cazic Thule"
-          },
-          {
-            "item": "Journal"
-          }
-        ],
-        "kind": "give",
-        "npc": "Drendico Metalbones",
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Prepared Regents Box"
-        ],
-        "text": "Give the Cloak of Spiroc Feathers, Eye of Innoruuk, Slime Blood of Cazic Thule, and Journal to Drendico Metalbones"
-      },
-      {
-        "gives": [
-          {
-            "item": "Prepared Regents Box"
-          }
-        ],
-        "kind": "give",
-        "npc": "Kazen Fecae",
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Tome of Instruction"
-        ],
-        "text": "Give the Prepared Regents Box to Kazen Fecae"
-      },
-      {
-        "coin": "10 gold pieces",
-        "kind": "give",
-        "note": "The princess respawns at 6 hours after killed/despawned.",
-        "npc": "a thunder spirit princess",
-        "part": "Gzallk in a Box",
-        "text": "Give a thunder spirit princess 10 gold pieces",
-        "warn": "THIS WILL DESPAWN THE THUNDER SPIRIT PRINCESS AND PREVENT A RAID ON ISLAND 1",
-        "zone": "Plane of Sky"
-      },
-      {
-        "gives": [
-          {
-            "item": "Tome of Instruction"
-          }
-        ],
-        "kind": "give",
-        "note": "in the windmill on Island 3",
-        "npc": "Gkzzallk",
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Gkzzallk in a Box"
-        ],
-        "text": "Give the Tome of Instruction to Gkzzallk",
-        "zone": "Plane of Sky"
-      },
-      {
-        "gives": [
-          {
-            "item": "Gkzzallk in a Box"
-          }
-        ],
-        "kind": "give",
-        "npc": "Kazen Fecae",
-        "part": "Scythe of the Shadowed Soul",
-        "receives": [
-          "Scythe of the Shadowed Soul"
-        ],
-        "text": "Give Gkzzallk in a Box to Kazen Fecae"
-      }
-    ],
-    "wikiFix": "Add the Thunder Spirit Princess 10 gold pieces step and the Say 'I wish to study the dark arts' step to the Checklist; fill the blank 'Take the back to Kazen' and 'Congratulations on your !' lines; spell Mainsi/Manisi, Gkzzallk/Gzallk and tortured soul/Tormented Spirit one way."
-  },
-  "reason": "prose",
-  "reviewedAt": "2026-12-23",
-  "rulesHash": "c0c1673d05a4",
-  "signals": [
-    "proseSteps",
-    "pageChanged"
-  ],
+  "reason": "missing",
+  "reviewedAt": "2026-12-25",
+  "rulesHash": "e45f560ef941",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Head\": not in our data",
-      "item \"Symbol of the Apprentice\": not in our data",
-      "item \"Twisted Symbol of the Apprentice\": not in our data",
-      "item \"Symbol of the Serpent\": not in our data",
-      "item \"Refined Mainsi Herb\": not in our data",
-      "item \"Symbol of Testing\": not in our data",
-      "item \"Prepared Regents Box\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add to the Checklist: Say 'I wish to study the dark arts' to [[Kazen Fecae]]; Give [[a thunder spirit princess]] 10 gold pieces before the Gkzzallk step. Remove or update the walkthrough's Jzil GSix silver disc turn-in, use one spelling for Mainsi/Manisi, Regents/Reagents, Box/Bottle and tortured soul/Tormented Spirit, and fill the blank 'Take the  back to Kazen'."
+  "wikiFix": "Add to the Checklist, Stage 1: Kill [[Sir Edwin Motte]] and loot his head. Name the journal from Drendico Metalbones as an item in its checklist line."
 }

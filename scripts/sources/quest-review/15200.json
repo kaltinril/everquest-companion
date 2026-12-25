@@ -1,11 +1,17 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku",
-    "sonnet"
-  ],
-  "note": "The {{CheckboxList}} chain sits under later headings, so the parser read only the Highlights. Read the sectioned checklist. Newer/Checklist lines win: Drusella Sathir (line 98, 2026-12-10) over the Venril Sathir Remains/Firefly/Resurrection chain; Rose of Firiona and Foloal in Tomar's Terrorfields over Firiona Vie; Soulbound Hammer goes straight to Mairee (Long Walkthrough shows it to Kinlo first). Alrik's say words left out: 'How do you make an ancient bowl?' / 'I can take the artifact.' vs 'I seek an ancient type of bowl made by the elves of old.' / 'I will take the artifact.'",
+  "by": "owner",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the Frayed Braided Grass Amulet: Sionae hands it to the player, Nuien takes it and gives it back, Teloa takes it (Stage 1 Dialogue names it; the Checklist says only \"the amulet\", which the AI reading wrote as the Braided Grass Amulet). Steps that mean the same as before keep their old ids. The steps that bring an NPC say so with the word spawn, which the app reads to put them first.",
   "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You need at least Amiable with several NPCs. If you are too low, some of them keep your item and give you nothing."
+      }
+    ],
+    "giverLoc": {
+      "x": 2861,
+      "y": 3239
+    },
     "handIns": [
       {
         "item": "Worn note"
@@ -62,19 +68,13 @@
         "item": "Runecrested Bowl"
       },
       {
+        "item": "Softly Glowing Stone"
+      },
+      {
         "item": "Pulsing Green Stone"
       },
       {
-        "item": "Softly glowing stone"
-      },
-      {
         "item": "Warmly Glowing Stone"
-      },
-      {
-        "item": "Ancient Longsword"
-      },
-      {
-        "item": "Refined Ancient Sword"
       },
       {
         "item": "Shiny Tin Bowl"
@@ -92,28 +92,41 @@
         "item": "Hammer of the Ancients"
       },
       {
+        "item": "Ancient Longsword"
+      },
+      {
         "item": "Small bit of Mithril Ore"
+      },
+      {
+        "item": "Refined Ancient Sword"
+      },
+      {
+        "item": "Refined Mithril Blade"
       },
       {
         "item": "Shattered Emerald of Corruption"
       },
       {
-        "item": "Refined Mithril Blade"
+        "item": "Bat Wing"
       }
     ],
     "steps": [
       {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Amiable"
+        },
         "id": "f6ab797c",
         "kind": "talk",
-        "note": "He roams near the Skyfire zone and has been sighted at +3234, +2871.",
         "npc": "Telin Darkforest",
         "order": 0,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Worn note"
         ],
-        "say": "what action",
-        "text": "Ask Telin Darkforest \"what action\"",
+        "say": "I will take action",
+        "text": "Say I will take action to Telin Darkforest in Burning Woods and receive the Worn Note",
+        "warn": "Killing druids, treants, the millers or Holly Windstalker lowers your faction with Telin and Althele",
         "zone": "Burning Woods"
       },
       {
@@ -124,14 +137,14 @@
         ],
         "id": "95209ced",
         "kind": "give",
-        "note": "She spawns at +1500, +500; a roaming orc pawn is her placeholder.",
+        "note": "She runs and won't stop, so chase her and hand her the note",
         "npc": "Faelin Bloodbriar",
         "order": 1,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Faelin`s Ring"
         ],
-        "text": "Spawn Faelin Bloodbriar and give her the Worn Note",
+        "text": "Give the Worn Note to Faelin Bloodbriar in Greater Faydark and receive Faelin`s Ring",
         "zone": "Greater Faydark"
       },
       {
@@ -144,15 +157,19 @@
         "kind": "give",
         "npc": "Giz X`Tin",
         "order": 2,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Dark Metal Coin"
         ],
-        "text": "Give Giz X`Tin Faelin`s Ring",
-        "warn": "a level 50 Teir`Dal Reaver spawns and attacks you",
+        "text": "Give Faelin`s Ring to Giz X`Tin in Kithicor Forest and receive the Dark Metal Coin",
+        "warn": "When you give him the ring, a Teir`Dal Reaver appears and attacks",
         "zone": "Kithicor Forest"
       },
       {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Amiable"
+        },
         "gives": [
           {
             "item": "Dark Metal Coin"
@@ -162,17 +179,17 @@
         "kind": "give",
         "npc": "Telin Darkforest",
         "order": 3,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Worn Dark Metal Coin"
         ],
-        "text": "Give the Dark Metal Coin to Telin Darkforest",
+        "text": "Give the Dark Metal Coin to Telin Darkforest and receive the Worn Dark Metal Coin",
         "zone": "Burning Woods"
       },
       {
         "gate": {
           "standing": "Amiable",
-          "text": "Make sure you are Amiable Faction or better"
+          "text": "Same as Telin"
         },
         "gives": [
           {
@@ -181,15 +198,15 @@
         ],
         "id": "843e6206",
         "kind": "give",
-        "note": "She can be found just north of the barbarian fishing village.",
+        "note": "Each one appears a minute or so after the hand-in before",
         "npc": "Althele",
         "order": 4,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Braided Grass Amulet"
         ],
-        "text": "Give Althele the Worn Dark Metal Coin",
-        "zone": "East Karana"
+        "text": "Give the Worn Dark Metal Coin to Althele in Eastern Plains of Karana and receive the Braided Grass Amulet",
+        "zone": "Eastern Plains of Karana"
       },
       {
         "gives": [
@@ -199,15 +216,15 @@
         ],
         "id": "0ae1b992",
         "kind": "give",
-        "note": "Spawns at -2300, -930, on the east or west side of the farm.",
+        "note": "Sionae gives you a \"Frayed Braided Grass Amulet\" to take to Nuien",
         "npc": "Sionae",
         "order": 5,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Frayed Braided Grass Amulet"
         ],
-        "text": "Give Sionae the Braided Grass Amulet",
-        "zone": "East Karana"
+        "text": "Give the Braided Grass Amulet to Sionae, who gives it back",
+        "zone": "Eastern Plains of Karana"
       },
       {
         "gives": [
@@ -217,15 +234,15 @@
         ],
         "id": "fa8c0fb1",
         "kind": "give",
-        "note": "Spawns at -3650, -300.",
+        "note": "Nuien gives the \"Frayed Braided Grass Amulet\" back to you, and Teloa spawns near the waterfall",
         "npc": "Nuien",
         "order": 6,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Frayed Braided Grass Amulet"
         ],
-        "text": "Give Nuien the Frayed Braided Grass Amulet",
-        "zone": "East Karana"
+        "text": "Give the amulet to Nuien, who gives it back",
+        "zone": "Eastern Plains of Karana"
       },
       {
         "gives": [
@@ -235,25 +252,24 @@
         ],
         "id": "ceb8ea10",
         "kind": "give",
-        "note": "Spawns at -3800, -2860.",
         "npc": "Teloa",
         "order": 7,
-        "part": "Making the Hardened Mixture",
-        "text": "Give Teloa the Frayed Braided Grass Amulet, spawning a Dark Elf Corruptor and two Dark Elf Reavers",
-        "warn": "they run really fast when spawned, almost SOW fast",
-        "zone": "East Karana"
+        "part": "Stage 1: Shiny Tin Bowl",
+        "text": "Give the amulet to Teloa to spawn the Dark Elf Corruptor and two Dark Elf Reavers",
+        "zone": "Eastern Plains of Karana"
       },
       {
         "id": "67fa5593",
         "kind": "kill",
         "npc": "Dark Elf Corruptor",
         "order": 8,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Fleshbound Tome"
         ],
-        "text": "Kill the Dark Elf Corruptor and loot the Fleshbound Tome",
-        "zone": "East Karana"
+        "text": "Kill the Dark Elf Corruptor before he reaches the druids and loot the Fleshbound Tome",
+        "warn": "If the Dark Elf Corruptor reaches the druids, you have to start again from the beginning",
+        "zone": "Eastern Plains of Karana"
       },
       {
         "gives": [
@@ -265,12 +281,12 @@
         "kind": "give",
         "npc": "Althele",
         "order": 9,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Earth Stained Note"
         ],
-        "text": "Give the Fleshbound Tome to Althele",
-        "zone": "East Karana"
+        "text": "Give the Fleshbound Tome to Althele and receive the Earth Stained Note",
+        "zone": "Eastern Plains of Karana"
       },
       {
         "gives": [
@@ -282,116 +298,89 @@
         "kind": "give",
         "npc": "Ella Foodcrafter",
         "order": 10,
-        "part": "Making the Hardened Mixture",
+        "part": "Stage 1: Shiny Tin Bowl",
         "receives": [
           "Shiny Tin Bowl"
         ],
-        "text": "Give the Earth Stained Note to Ella Foodcrafter",
+        "text": "Give the Earth Stained Note to Ella Foodcrafter in Misty Thicket and receive the Shiny Tin Bowl",
         "zone": "Misty Thicket"
       },
       {
-        "id": "e5469dc2",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Chilled Tundra Root"
-          }
-        ],
-        "order": 11,
-        "part": "Forage",
-        "text": "Chilled Tundra Root from Everfrost",
-        "zone": "Everfrost"
-      },
-      {
-        "id": "4c7ed1be",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Ripened Heartfruit"
-          }
-        ],
-        "order": 12,
-        "part": "Forage",
-        "text": "Ripened Heartfruit from Greater Faydark",
-        "zone": "Greater Faydark"
-      },
-      {
-        "id": "d0af3721",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Speckled Molded Mushroom"
-          }
-        ],
-        "order": 13,
-        "part": "Forage",
-        "text": "Speckled Molded Mushroom from Innothule Swamp",
-        "zone": "Innothule Swamp"
-      },
-      {
-        "id": "31df1512",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Sweetened Mudroot"
-          }
-        ],
-        "order": 14,
-        "part": "Forage",
-        "text": "Sweetened Mudroot from Misty Thicket",
-        "zone": "Misty Thicket"
-      },
-      {
-        "id": "e094b271",
+        "container": "Shiny Tin Bowl",
+        "id": "b174abb2",
         "kind": "craft",
         "needs": [
           {
-            "item": "Shiny Tin Bowl"
-          },
-          {
             "item": "Chilled Tundra Root"
           },
           {
-            "item": "Ripened Heartfruit"
+            "item": "Sweetened Mudroot"
           },
           {
             "item": "Speckled Molded Mushroom"
           },
           {
-            "item": "Sweetened Mudroot"
+            "item": "Ripened Heartfruit"
+          },
+          {
+            "item": "Shiny Tin Bowl"
           }
         ],
-        "order": 15,
-        "part": "Making the Hardened Mixture",
+        "order": 11,
+        "part": "Stage 2: Hardened Mixture",
         "receives": [
           "Hardened Mixture"
         ],
-        "text": "Combine the four foraged items in the Shiny Tin Bowl"
+        "text": "Combine the Chilled Tundra Root, Ripened Heartfruit, Speckled Molded Mushroom and Sweetened Mudroot in the Shiny Tin Bowl to make the Hardened Mixture"
       },
       {
         "gate": {
           "faction": "Keepers of the Art",
           "standing": "Amiable",
-          "text": "You will need to be at least amiable to him in order for him to speak to you."
+          "text": "He won't talk to you below Amiable"
         },
-        "id": "71c609c9",
+        "id": "fc0b9ece",
         "kind": "talk",
-        "note": "He is at about -6500, 2000.",
         "npc": "Alrik Farsight",
-        "order": 16,
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Crushed Pot"
-        ],
-        "text": "Talk to Alrik Farsight",
-        "warn": "there's a deadly Iksar on Chess Island",
+        "order": 12,
+        "part": "Stage 3: Runecrested Bowl",
+        "say": "How do you make an ancient bowl?",
+        "text": "Ask Alrik Farsight how to make an ancient bowl",
         "zone": "Timorous Deep"
       },
       {
         "gate": {
           "faction": "Keepers of the Art",
           "standing": "Amiable",
-          "text": "Indifferent is not enough, you need amiable."
+          "text": "He won't talk to you below Amiable"
+        },
+        "id": "71c609c9",
+        "kind": "talk",
+        "npc": "Alrik Farsight",
+        "order": 13,
+        "part": "Stage 3: Runecrested Bowl",
+        "receives": [
+          "Crushed Pot"
+        ],
+        "say": "I will take the artifact",
+        "text": "Ask Alrik Farsight in Timorous Deep How do you make an ancient bowl?, say I will take the artifact and receive the Crushed Pot",
+        "zone": "Timorous Deep"
+      },
+      {
+        "id": "734ac71a",
+        "kind": "travel",
+        "note": "Get off just before it arrives there; you can run to the island from there",
+        "order": 14,
+        "part": "Stage 3: Runecrested Bowl",
+        "role": "action",
+        "text": "Take the barge from Oasis of Marr to Timorous Deep, then board the boat to The Overthere",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gate": {
+          "faction": "Keepers of the Art",
+          "standing": "Amiable",
+          "text": "Same as Alrik"
         },
         "gives": [
           {
@@ -400,15 +389,15 @@
         ],
         "id": "9703444e",
         "kind": "give",
-        "note": "Hail him first; do not hand him the pot if he does not respond.",
+        "note": "In the merchant building",
         "npc": "Farios Elianos",
-        "order": 17,
-        "part": "Making the Runecrested Bowl",
+        "order": 15,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Grocery List"
         ],
-        "text": "Give the Crushed Pot to Farios Elianos",
-        "zone": "South Felwithe"
+        "text": "Give the Crushed Pot to Farios Elianos in Southern Felwithe and receive the Grocery List",
+        "zone": "Felwithe"
       },
       {
         "gives": [
@@ -418,16 +407,22 @@
         ],
         "id": "ca0e2a73",
         "kind": "give",
+        "note": "In the Shop of All Halos",
         "npc": "Merchant Nora",
-        "order": 18,
-        "part": "Making the Runecrested Bowl",
+        "order": 16,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Bag of Provisions"
         ],
-        "text": "Give the Grocery List to Merchant Nora",
-        "zone": "Northern Felwithe"
+        "text": "Give the Grocery List to Merchant Nora in Northern Felwithe and receive the Bag of Provisions",
+        "zone": "Felwithe"
       },
       {
+        "gate": {
+          "faction": "Keepers of the Art",
+          "standing": "Amiable",
+          "text": "Same as Alrik"
+        },
         "gives": [
           {
             "item": "Bag of Provisions"
@@ -436,15 +431,20 @@
         "id": "fd95054c",
         "kind": "give",
         "npc": "Farios Elianos",
-        "order": 19,
-        "part": "Making the Runecrested Bowl",
+        "order": 17,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Receipt"
         ],
-        "text": "Give the Bag of Provisions to Farios Elianos",
-        "zone": "South Felwithe"
+        "text": "Give the Bag of Provisions to Farios Elianos and receive the Receipt",
+        "zone": "Felwithe"
       },
       {
+        "gate": {
+          "faction": "Keepers of the Art",
+          "standing": "Amiable",
+          "text": "He won't talk to you below Amiable"
+        },
         "gives": [
           {
             "item": "Receipt"
@@ -453,26 +453,13 @@
         "id": "1b485e77",
         "kind": "give",
         "npc": "Alrik Farsight",
-        "order": 20,
-        "part": "Making the Runecrested Bowl",
+        "order": 18,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Ancient Pattern"
         ],
-        "text": "Give the Receipt to Alrik Farsight",
+        "text": "Give the Receipt to Alrik Farsight and receive the Ancient Pattern",
         "zone": "Timorous Deep"
-      },
-      {
-        "id": "77444d9f",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Rose of Firiona"
-          }
-        ],
-        "order": 21,
-        "part": "Forage",
-        "text": "Rose of Firiona from Tomar's Terrorfields",
-        "zone": "Tomar's Terrorfields"
       },
       {
         "gives": [
@@ -482,14 +469,14 @@
         ],
         "id": "0ba382fb",
         "kind": "give",
+        "note": "By the water at the back of Surefall Glade",
         "npc": "Merdan Fleetfoot",
-        "order": 22,
-        "part": "Making the Runecrested Bowl",
+        "order": 19,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Wood Painting"
         ],
-        "say": "Who is Niera?",
-        "text": "Ask Merdan Fleetfoot \"Who is Niera?\", then hand him the Rose of Firiona",
+        "text": "Give the Rose of Firiona to Merdan Fleetfoot in Surefall Glade and receive the Wood Painting",
         "zone": "Surefall Glade"
       },
       {
@@ -500,14 +487,14 @@
         ],
         "id": "848cb1e2",
         "kind": "give",
-        "note": "At -814, -899, next to the giant fort, against the wall.",
+        "note": "Outside the south wall of the giant fort; it crumbles when you give it the painting",
         "npc": "a human skeleton",
-        "order": 23,
-        "part": "Making the Runecrested Bowl",
+        "order": 20,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Silver Chained Locket"
         ],
-        "text": "Give the Wood Painting to a human skeleton",
+        "text": "Give the Wood Painting to a human skeleton in Frontier Mountains and receive the Silver Chained Locket",
         "zone": "Frontier Mountains"
       },
       {
@@ -519,47 +506,20 @@
         "id": "3ab6f29b",
         "kind": "give",
         "npc": "Niera Farbreeze",
-        "order": 24,
-        "part": "Making the Runecrested Bowl",
+        "order": 21,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Platinum Speckled Powder"
         ],
-        "text": "Give the Silver Chained Locket to Niera Farbreeze",
+        "text": "Give the Silver Chained Locket to Niera Farbreeze in Surefall Glade and receive the Platinum Speckled Powder",
         "zone": "Surefall Glade"
       },
       {
-        "id": "fbd6657f",
-        "kind": "kill",
-        "npc": "a black reaver",
-        "order": 25,
-        "part": "Acquire a Jade Reaver",
-        "receives": [
-          "Jade Reaver"
-        ],
-        "text": "Slay black reavers in City of Mist and loot one",
-        "zone": "City of Mist"
-      },
-      {
-        "id": "569e65c4",
-        "kind": "talk",
-        "npc": "Kinlo Strongarm",
-        "order": 26,
-        "part": "Making the Runecrested Bowl",
-        "say": "What mud?",
-        "text": "Ask Kinlo Strongarm \"What mud?\"",
-        "zone": "North Kaladim"
-      },
-      {
-        "id": "3d7e6fec",
-        "kind": "talk",
-        "npc": "Kinlo Strongarm",
-        "order": 27,
-        "part": "Making the Runecrested Bowl",
-        "say": "Do it for me.",
-        "text": "Ask Kinlo Strongarm to do it",
-        "zone": "North Kaladim"
-      },
-      {
+        "gate": {
+          "faction": "Storm Guard",
+          "standing": "Apprehensive",
+          "text": "This is enough for the Jade Reaver, even if he refuses to talk to you"
+        },
         "gives": [
           {
             "item": "Jade Reaver"
@@ -568,13 +528,13 @@
         "id": "dce78cd7",
         "kind": "give",
         "npc": "Kinlo Strongarm",
-        "order": 28,
-        "part": "Making the Runecrested Bowl",
+        "order": 22,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Enchanted Clay"
         ],
-        "text": "Give the Jade Reaver to Kinlo Strongarm",
-        "zone": "North Kaladim"
+        "text": "Give the Jade Reaver to Kinlo Strongarm in North Kaladim and receive the Enchanted Clay",
+        "zone": "Kaladim"
       },
       {
         "id": "fe72dbd7",
@@ -590,13 +550,12 @@
             "item": "Enchanted Clay"
           }
         ],
-        "note": "No skill in pottery is required.",
-        "order": 29,
-        "part": "Making the Runecrested Bowl",
+        "order": 23,
+        "part": "Stage 3: Runecrested Bowl",
         "receives": [
           "Runecrested Bowl"
         ],
-        "text": "Combine the Ancient Pattern, Platinum Speckled Powder and Enchanted Clay in a pottery wheel"
+        "text": "Combine the Ancient Pattern, Platinum Speckled Powder and Enchanted Clay in a pottery wheel to make the Runecrested Bowl"
       },
       {
         "gives": [
@@ -610,45 +569,32 @@
         "id": "1d084fdd",
         "kind": "give",
         "npc": "Ella Foodcrafter",
-        "order": 30,
-        "part": "Making Swiftwind",
+        "order": 24,
+        "part": "Stage 4: The Stones",
         "receives": [
-          "Softly glowing stone"
+          "Softly Glowing Stone"
         ],
-        "text": "Give the Hardened Mixture and Runecrested Bowl to Ella Foodcrafter",
+        "text": "Give the Hardened Mixture and Runecrested Bowl to Ella Foodcrafter and receive the Softly Glowing Stone",
         "zone": "Misty Thicket"
-      },
-      {
-        "id": "27e18ab5",
-        "kind": "kill",
-        "npc": "Drusella Sathir",
-        "order": 31,
-        "part": "Acquire a Pulsing Green Stone",
-        "receives": [
-          "Pulsing Green Stone"
-        ],
-        "text": "Slay Drusella Sathir in Karnor's Castle raid and loot one",
-        "zone": "Karnor's Castle"
       },
       {
         "gives": [
           {
-            "item": "Pulsing Green Stone"
+            "item": "Softly Glowing Stone"
           },
           {
-            "item": "Softly glowing stone"
+            "item": "Pulsing Green Stone"
           }
         ],
         "id": "7ed8cea9",
         "kind": "give",
-        "note": "In the Dreadlands zone tunnel.",
         "npc": "Foloal Stormforest",
-        "order": 32,
-        "part": "Making Swiftwind",
+        "order": 25,
+        "part": "Stage 4: The Stones",
         "receives": [
           "Warmly Glowing Stone"
         ],
-        "text": "Give Foloal Stormforest the Pulsing Green Stone and Softly Glowing Stone",
+        "text": "Give the Softly Glowing Stone and Pulsing Green Stone to Foloal Stormforest in Tomar's Terrorfields and receive the Warmly Glowing Stone",
         "zone": "Tomar's Terrorfields"
       },
       {
@@ -660,79 +606,19 @@
         "id": "fc738991",
         "kind": "give",
         "npc": "Telin Darkforest",
-        "order": 33,
-        "part": "Making Swiftwind",
+        "order": 26,
+        "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Ancient Longsword"
         ],
-        "text": "Give the Warmly Glowing Stone to Telin Darkforest",
+        "text": "Give the Warmly Glowing Stone to Telin Darkforest in Burning Woods and receive the Ancient Longsword",
         "zone": "Burning Woods"
       },
       {
-        "gives": [
-          {
-            "item": "Ancient Longsword"
-          }
-        ],
-        "id": "e08767a7",
-        "kind": "give",
-        "note": "Usbak spawns when Kinlo is given the Hammer of the Ancients (see Making Refined Mithril Blade).",
-        "npc": "Usbak the Old",
-        "order": 34,
-        "part": "Making Swiftwind",
-        "receives": [
-          "Refined Ancient Sword"
-        ],
-        "text": "Hail Usbak the Old and give him the Ancient Longsword",
-        "zone": "North Kaladim"
-      },
-      {
-        "gives": [
-          {
-            "item": "Refined Ancient Sword"
-          }
-        ],
-        "id": "bd383962",
-        "kind": "give",
-        "npc": "Telin Darkforest",
-        "order": 35,
-        "part": "Making Swiftwind",
-        "receives": [
-          "Refined Ancient Sword"
-        ],
-        "text": "Give Telin Darkforest the Refined Ancient Sword, spawning Faelin",
-        "zone": "Burning Woods"
-      },
-      {
-        "gives": [
-          {
-            "item": "Refined Ancient Sword"
-          }
-        ],
-        "id": "b81c5eff",
-        "kind": "give",
-        "npc": "Faelin Bloodbriar",
-        "order": 36,
-        "part": "Making Swiftwind",
-        "receives": [
-          "Swiftwind"
-        ],
-        "text": "Give Faelin Bloodbriar the Refined Ancient Sword",
-        "zone": "Burning Woods"
-      },
-      {
-        "id": "d2246b20",
-        "kind": "kill",
-        "note": "On the fourth island.",
-        "npc": "an essence tamer",
-        "order": 37,
-        "receives": [
-          "Swirling Sphere of Color"
-        ],
-        "text": "Acquire a Swirling Sphere of Color by slaying essence tamers in Plane of Sky",
-        "zone": "Plane of Sky"
-      },
-      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "He starts out Dubious to everyone, so Sneak up from behind"
+        },
         "gives": [
           {
             "item": "Shiny Tin Bowl"
@@ -740,23 +626,34 @@
         ],
         "id": "72b807a2",
         "kind": "give",
-        "note": "Stand behind him to make him indifferent. Have a raid ready.",
+        "note": "Since the revamp of Old Paineel, he will poof once he receives the bowl",
         "npc": "Jaeil the Wretched",
-        "order": 38,
-        "part": "Making Refined Mithril Blade",
-        "text": "Give Jaeil the Wretched Ella's Shiny Tin Bowl to spawn Jaeil the Insane",
+        "order": 27,
+        "part": "Stage 5: Hammer of the Ancients",
+        "text": "Give the Shiny Tin Bowl to Jaeil the Wretched in The Hole to spawn Jaeil the Insane",
         "zone": "The Hole"
       },
       {
         "id": "58c3d5e0",
         "kind": "kill",
         "npc": "Jaeil the Insane",
-        "order": 39,
+        "order": 28,
+        "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Soulbound Hammer"
         ],
-        "text": "Acquire a Soulbound Hammer by spawning and killing Jaeil the Insane in The Hole",
+        "text": "Kill Jaeil the Insane and loot the Soulbound Hammer",
         "zone": "The Hole"
+      },
+      {
+        "id": "7f573a91",
+        "kind": "talk",
+        "npc": "Kinlo Strongarm",
+        "optional": true,
+        "order": 29,
+        "part": "Stage 5: Hammer of the Ancients",
+        "text": "Show the Soulbound Hammer to Kinlo Strongarm",
+        "zone": "Kaladim"
       },
       {
         "gives": [
@@ -767,13 +664,35 @@
         "id": "317a10b2",
         "kind": "give",
         "npc": "Mairee Silentone",
-        "order": 40,
-        "part": "Making Refined Mithril Blade",
+        "order": 30,
+        "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Dwarven Smiths Hammer"
         ],
-        "text": "Give Mairee Silentone the Soulbound Hammer",
-        "zone": "Erudin Palace"
+        "text": "Give the Soulbound Hammer to Mairee Silentone in Erudin Palace and receive the Dwarven Smiths Hammer",
+        "zone": "Erudin"
+      },
+      {
+        "id": "7d7b5db2",
+        "kind": "kill",
+        "npc": "an essence carrier",
+        "order": 31,
+        "part": "Stage 5: Hammer of the Ancients",
+        "text": "Kill an essence carrier to spawn an essence tamer",
+        "zone": "Plane of Sky"
+      },
+      {
+        "id": "d2246b20",
+        "kind": "kill",
+        "note": "On island 4",
+        "npc": "an essence tamer",
+        "order": 32,
+        "part": "Stage 5: Hammer of the Ancients",
+        "receives": [
+          "Swirling Sphere of Color"
+        ],
+        "text": "Kill an essence tamer",
+        "zone": "Plane of Sky"
       },
       {
         "gives": [
@@ -787,15 +706,20 @@
         "id": "184f7ada",
         "kind": "give",
         "npc": "Mairee Silentone",
-        "order": 41,
-        "part": "Making Refined Mithril Blade",
+        "order": 33,
+        "part": "Stage 5: Hammer of the Ancients",
         "receives": [
           "Hammer of the Ancients"
         ],
-        "text": "Give Mairee Silentone the Dwarven Smiths Hammer and Swirling Sphere of Color",
-        "zone": "Erudin Palace"
+        "text": "Give the Dwarven Smiths Hammer and Swirling Sphere of Color to Mairee Silentone and receive the Hammer of the Ancients",
+        "zone": "Erudin"
       },
       {
+        "gate": {
+          "faction": "Storm Guard",
+          "standing": "Indifferent",
+          "text": "Below Indifferent, he can keep the Hammer of the Ancients"
+        },
         "gives": [
           {
             "item": "Hammer of the Ancients"
@@ -803,16 +727,31 @@
         ],
         "id": "3d38ddc7",
         "kind": "give",
-        "note": "Get the Ancient Longsword from Telin before this hand-in.",
+        "note": "Have the Ancient Longsword with you; that hand-in makes Usbak the Old appear, and he leaves",
         "npc": "Kinlo Strongarm",
-        "order": 42,
-        "part": "Making Refined Mithril Blade",
+        "order": 34,
+        "part": "Stage 6: Swiftwind",
         "receives": [
           "Small bit of Mithril Ore"
         ],
-        "text": "Give Kinlo Strongarm the Hammer of the Ancients, spawning Usbak the Old, who gives the ore",
-        "warn": "YOU NEED TO HAND THAT IN TO USBAK, WHO WILL DESPAWN!",
-        "zone": "North Kaladim"
+        "text": "Give the Hammer of the Ancients to Kinlo Strongarm",
+        "zone": "Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Longsword"
+          }
+        ],
+        "id": "e08767a7",
+        "kind": "give",
+        "npc": "Usbak the Old",
+        "order": 35,
+        "part": "Stage 6: Swiftwind",
+        "receives": [
+          "Refined Ancient Sword"
+        ],
+        "text": "Give the Ancient Longsword to Usbak the Old and receive the Refined Ancient Sword"
       },
       {
         "gives": [
@@ -823,995 +762,80 @@
         "id": "23fb7418",
         "kind": "give",
         "npc": "Kinlo Strongarm",
-        "order": 43,
-        "part": "Making Refined Mithril Blade",
+        "order": 36,
+        "part": "Stage 6: Swiftwind",
         "receives": [
           "Refined Mithril Blade"
         ],
-        "text": "Give Kinlo Strongarm the Small bit of Mithril Ore",
-        "zone": "North Kaladim"
-      },
-      {
-        "id": "baadc5da",
-        "kind": "kill",
-        "note": "The \"mini bosses\" (72 hour respawn) also drop it.",
-        "npc": "Innoruuk",
-        "order": 44,
-        "receives": [
-          "Shattered Emerald of Corruption"
-        ],
-        "text": "Acquire a Shattered Emerald of Corruption from the Plane of Hate \"mini bosses\" or Innoruuk",
-        "zone": "Plane of Hate"
+        "text": "Give the Small bit of Mithril Ore to Kinlo Strongarm and receive the Refined Mithril Blade",
+        "zone": "Kaladim"
       },
       {
         "gives": [
           {
-            "item": "Shattered Emerald of Corruption"
-          },
+            "item": "Refined Ancient Sword"
+          }
+        ],
+        "id": "bd383962",
+        "kind": "give",
+        "note": "He gives it back, and Faelin Bloodbriar appears next to him",
+        "npc": "Telin Darkforest",
+        "order": 37,
+        "part": "Stage 6: Swiftwind",
+        "text": "Give the Refined Ancient Sword to Telin Darkforest in Burning Woods. He gives it back and Faelin Bloodbriar appears",
+        "zone": "Burning Woods"
+      },
+      {
+        "gives": [
+          {
+            "item": "Refined Ancient Sword"
+          }
+        ],
+        "id": "b81c5eff",
+        "kind": "give",
+        "npc": "Faelin Bloodbriar",
+        "order": 38,
+        "part": "Stage 6: Swiftwind",
+        "receives": [
+          "Swiftwind"
+        ],
+        "text": "Give the Refined Ancient Sword to Faelin Bloodbriar and receive Swiftwind"
+      },
+      {
+        "gives": [
           {
             "item": "Refined Mithril Blade"
+          },
+          {
+            "item": "Shattered Emerald of Corruption"
           }
         ],
         "id": "d163cecc",
         "kind": "give",
         "npc": "Xanuusus",
-        "order": 45,
-        "part": "Making Earthcaller",
+        "order": 39,
+        "part": "Stage 7: Earthcaller",
         "receives": [
           "Earthcaller"
         ],
-        "text": "Give Xanuusus the Shattered Emerald of Corruption and Refined Mithril Blade",
-        "zone": "North Karana"
+        "text": "Give the Refined Mithril Blade and Shattered Emerald of Corruption to Xanuusus in Northern Karana and receive Earthcaller",
+        "zone": "Northern Karana"
       }
     ]
   },
   "page": "Ranger Epic Quest",
-  "pageRev": 222633,
+  "pageRev": 224094,
   "pageid": 15200,
-  "reading": {
-    "factionGates": [],
-    "handIns": [
-      {
-        "item": "Worn note"
-      },
-      {
-        "item": "Faelin`s Ring"
-      },
-      {
-        "item": "Dark Metal Coin"
-      },
-      {
-        "item": "Worn Dark Metal Coin"
-      },
-      {
-        "item": "Braided Grass Amulet"
-      },
-      {
-        "item": "Frayed Braided Grass Amulet"
-      },
-      {
-        "item": "Frayed Braided Grass Amulet"
-      },
-      {
-        "item": "Fleshbound Tome"
-      },
-      {
-        "item": "Earth Stained Note"
-      },
-      {
-        "item": "Hardened Mixture"
-      },
-      {
-        "item": "Runecrested Bowl"
-      },
-      {
-        "item": "Crushed Pot"
-      },
-      {
-        "item": "Grocery List"
-      },
-      {
-        "item": "Bag of Provisions"
-      },
-      {
-        "item": "Receipt"
-      },
-      {
-        "item": "Rose of Firiona"
-      },
-      {
-        "item": "Wood Painting"
-      },
-      {
-        "item": "Silver Chained Locket"
-      },
-      {
-        "item": "Jade Reaver"
-      },
-      {
-        "item": "Pulsing Green Stone"
-      },
-      {
-        "item": "Softly Glowing Stone"
-      },
-      {
-        "item": "Warmly Glowing Stone"
-      },
-      {
-        "item": "Ancient Longsword"
-      },
-      {
-        "item": "Refined Ancient Sword"
-      },
-      {
-        "item": "Refined Ancient Sword"
-      },
-      {
-        "item": "Firefly Globe"
-      },
-      {
-        "item": "Resurrection"
-      },
-      {
-        "item": "Shiny Tin Bowl"
-      },
-      {
-        "item": "Soulbound Hammer"
-      },
-      {
-        "item": "Soulbound Hammer"
-      },
-      {
-        "item": "Dwarven Smiths Hammer"
-      },
-      {
-        "item": "Swirling Sphere of Color"
-      },
-      {
-        "item": "Hammer of the Ancients"
-      },
-      {
-        "item": "Small bit of Mithril Ore"
-      },
-      {
-        "item": "Refined Mithril Blade"
-      },
-      {
-        "item": "Shattered Emerald of Corruption"
-      }
-    ],
-    "page": "Ranger Epic Quest",
-    "pageRev": 222633,
-    "prereqQuests": [],
-    "problems": [
-      "Braided Grass Amulet: the checklist says Sionae gives it; the Beginning and the walkthrough say Althele gives it. Read as Althele.",
-      "Rose of Firiona forage: the checklist says Tomar's Terrorfields; the Platinum Speckled Powder section and the walkthrough say Firiona Vie.",
-      "Foloal Stormforest: the checklist says Tomar's Terrorfields (Dreadlands tunnel); the Stones section and walkthrough say Firiona Vie. Read as the checklist.",
-      "Telin is written 'Burning Wood' in the Hardened Mixture checklist and 'Burning Woods' elsewhere. Telin's required standing is not stated (only 'faction too low' and wolf form cons apprehensive).",
-      "Earthcaller: the walkthrough names Xanthuus the Treant; the checklist names Xanuusus. Read as Xanuusus.",
-      "Shattered Emerald: the source is Plane of Hate mini bosses (named only in the walkthrough: Grandmaster R'Tal, Coercer T'Vala, Mistress of Scorn, Master of Spite) or Innoruuk. The kill step names Innoruuk.",
-      "Highlights 'Purchase one' for the Jade Reaver names no seller; no step written.",
-      "The bat wing faction quest (Niola Impholder, Felwithe mage guild) is prose only; no step written.",
-      "Venril Sathir: the page never says where the first Venril Sathir is killed; the Remains' zone is Karnor's Castle only by the Foloal text. The 'conduit of power' on his corpse is not a named item.",
-      "The Resurrection scroll is written as a link to Resurrection (label Spell: Resurrection); the item name is read as Resurrection.",
-      "Kinlo's zone is North Kaladim in the checklist and Kaladim in prose; Mairee's is Erudin Palace in the checklist and Erudin in prose.",
-      "The Farios hail is in South Felwithe; the crushed pot give is in Felwithe. Read as written.",
-      "Telin's sighting '+3234, +2871' has no /loc order, so no giverLoc.",
-      "The two Dark Elf Reavers are optional by the page; no step written for them."
-    ],
-    "steps": [
-      {
-        "kind": "other",
-        "part": "Highlights",
-        "role": "story",
-        "text": "Run around giving people stuff"
-      },
-      {
-        "kind": "talk",
-        "note": "He roams near to the Skyfire zone and has been sighted at +3234, +2871.",
-        "npc": "Telin Darkforest",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Worn note"
-        ],
-        "say": "what action",
-        "text": "Ask Telin Darkforest what action",
-        "zone": "Burning Wood"
-      },
-      {
-        "gives": [
-          {
-            "item": "Worn note"
-          }
-        ],
-        "kind": "give",
-        "note": "Faelin roams around Greater Faydark and has an Orc Pawn as her PH.",
-        "npc": "Faelin Bloodbriar",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Faelin`s Ring"
-        ],
-        "text": "Spawn Faelin Bloodbriar and give her the Worn Note",
-        "zone": "Greater Faydark"
-      },
-      {
-        "gives": [
-          {
-            "item": "Faelin`s Ring"
-          }
-        ],
-        "kind": "give",
-        "note": "A Teir`Dal Reaver will spawn when you get the Dark Metal Coin however you do not need to kill it.",
-        "npc": "Giz X`Tin",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Dark Metal Coin"
-        ],
-        "text": "Find Giz X`Tin and give him Faelin`s Ring",
-        "zone": "Kithicor Forest"
-      },
-      {
-        "gives": [
-          {
-            "item": "Dark Metal Coin"
-          }
-        ],
-        "kind": "give",
-        "npc": "Telin Darkforest",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Worn Dark Metal Coin"
-        ],
-        "text": "Give the Dark Metal Coin to Telin Darkforest"
-      },
-      {
-        "gate": {
-          "standing": "Amiable",
-          "text": "Make sure you are Amiable Faction or better"
-        },
-        "gives": [
-          {
-            "item": "Worn Dark Metal Coin"
-          }
-        ],
-        "kind": "give",
-        "note": "She can be found just north of the barbarian fishing village.",
-        "npc": "Althele",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Braided Grass Amulet"
-        ],
-        "text": "Find Althele and give her the Worn Dark Metal Coin",
-        "zone": "East Karana"
-      },
-      {
-        "gives": [
-          {
-            "item": "Braided Grass Amulet"
-          }
-        ],
-        "kind": "give",
-        "note": "spawns -2300, -930",
-        "npc": "Sionae",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Frayed Braided Grass Amulet"
-        ],
-        "text": "Give the Braided Grass Amulet to Sionae"
-      },
-      {
-        "gives": [
-          {
-            "item": "Frayed Braided Grass Amulet"
-          }
-        ],
-        "kind": "give",
-        "note": "spawns -3650, -300",
-        "npc": "Nuien",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Frayed Braided Grass Amulet"
-        ],
-        "text": "Give the Frayed Braided Grass Amulet to Nuien"
-      },
-      {
-        "gives": [
-          {
-            "item": "Frayed Braided Grass Amulet"
-          }
-        ],
-        "kind": "give",
-        "note": "spawns -3800, -2860",
-        "npc": "Teloa",
-        "part": "Making the Hardened Mixture",
-        "text": "Give the Frayed Braided Grass Amulet to Teloa",
-        "warn": "they run really fast when spawned, almost SOW fast"
-      },
-      {
-        "kind": "kill",
-        "note": "You only need to kill the Corruptor and loot the tome",
-        "npc": "Dark Elf Corruptor",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Fleshbound Tome"
-        ],
-        "text": "Kill the Dark Elf Corruptor and loot the Fleshbound Tome"
-      },
-      {
-        "gives": [
-          {
-            "item": "Fleshbound Tome"
-          }
-        ],
-        "kind": "give",
-        "npc": "Althele",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Earth Stained Note"
-        ],
-        "text": "Give the Fleshbound Tome to Althele"
-      },
-      {
-        "gives": [
-          {
-            "item": "Earth Stained Note"
-          }
-        ],
-        "kind": "give",
-        "note": "It is a Container so you need a free slot in the Inventory",
-        "npc": "Ella Foodcrafter",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Shiny Tin Bowl"
-        ],
-        "text": "Give the Earth Stained Note to Ella Foodcrafter",
-        "zone": "Misty Thicket"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Chilled Tundra Root"
-          }
-        ],
-        "note": "If you forage a Rose of Firiona before coming here, you can stop by Surefall Glade",
-        "part": "Making the Hardened Mixture",
-        "text": "Forage Chilled Tundra Root in Everfrost",
-        "zone": "Everfrost"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Ripened Heartfruit"
-          }
-        ],
-        "part": "Making the Hardened Mixture",
-        "text": "Forage Ripened Heartfruit in Greater Faydark",
-        "zone": "Greater Faydark"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Speckled Molded Mushroom"
-          }
-        ],
-        "part": "Making the Hardened Mixture",
-        "text": "Forage Speckled Molded Mushroom in Innothule Swamp",
-        "zone": "Innothule Swamp"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Sweetened Mudroot"
-          }
-        ],
-        "part": "Making the Hardened Mixture",
-        "text": "Forage Sweetened Mudroot in Misty Thicket",
-        "zone": "Misty Thicket"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "Shiny Tin Bowl"
-          },
-          {
-            "item": "Chilled Tundra Root"
-          },
-          {
-            "item": "Ripened Heartfruit"
-          },
-          {
-            "item": "Speckled Molded Mushroom"
-          },
-          {
-            "item": "Sweetened Mudroot"
-          }
-        ],
-        "note": "Don't destroy the Shiny Tin Bowl you'll need it later in the quest.",
-        "part": "Making the Hardened Mixture",
-        "receives": [
-          "Hardened Mixture"
-        ],
-        "text": "Combine all four items in the Shiny Tin Bowl"
-      },
-      {
-        "gate": {
-          "faction": "Keepers of the Art",
-          "standing": "Amiable",
-          "text": "You will need to be at least amiable to him in order for him to speak to you."
-        },
-        "kind": "talk",
-        "note": "He's at about -6500, 2000",
-        "npc": "Alrik Farsight",
-        "part": "Making the Runecrested Bowl",
-        "say": "How do you make an ancient bowl?",
-        "text": "Talk to Alrik Farsight in Timorous Deep",
-        "warn": "there's a deadly Iksar on Chess Island, you'll want to avoid",
-        "zone": "Timorous Deep"
-      },
-      {
-        "kind": "talk",
-        "npc": "Alrik Farsight",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Crushed Pot"
-        ],
-        "say": "I can take the artifact.",
-        "text": "Say that you can take the artifact to Alrik Farsight",
-        "zone": "Timorous Deep"
-      },
-      {
-        "kind": "talk",
-        "npc": "Farios Elianos",
-        "part": "Making the Runecrested Bowl",
-        "text": "Hail Farios Elianos before giving him the Crushed Pot",
-        "zone": "South Felwithe"
-      },
-      {
-        "gate": {
-          "faction": "Keepers of the Art",
-          "standing": "Amiable",
-          "text": "Indifferent is not enough, you need amiable."
-        },
-        "gives": [
-          {
-            "item": "Crushed Pot"
-          }
-        ],
-        "kind": "give",
-        "note": "Farios is in the merchant building near the caster's guild",
-        "npc": "Farios Elianos",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Grocery List"
-        ],
-        "text": "Give the Crushed Pot to Farios Elianos",
-        "zone": "Felwithe"
-      },
-      {
-        "gives": [
-          {
-            "item": "Grocery List"
-          }
-        ],
-        "kind": "give",
-        "npc": "Merchant Nora",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Bag of Provisions"
-        ],
-        "text": "Give the Grocery List to Merchant Nora",
-        "zone": "Northern Felwithe"
-      },
-      {
-        "gives": [
-          {
-            "item": "Bag of Provisions"
-          }
-        ],
-        "kind": "give",
-        "npc": "Farios Elianos",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Receipt"
-        ],
-        "text": "Give the Bag of Provisions to Farios Elianos",
-        "zone": "Felwithe"
-      },
-      {
-        "gives": [
-          {
-            "item": "Receipt"
-          }
-        ],
-        "kind": "give",
-        "npc": "Alrik Farsight",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Ancient Pattern"
-        ],
-        "text": "Give the Receipt to Alrik Farsight",
-        "zone": "Timorous Deep"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Rose of Firiona"
-          }
-        ],
-        "part": "Making the Runecrested Bowl",
-        "text": "Forage a Rose of Firiona",
-        "zone": "Tomar's Terrorfields"
-      },
-      {
-        "kind": "talk",
-        "npc": "Merdan Fleetfoot",
-        "part": "Making the Runecrested Bowl",
-        "say": "Who is Niera?",
-        "text": "Hail Merdan Fleetfoot and ask him who Niera is",
-        "zone": "Surefall Glade"
-      },
-      {
-        "gives": [
-          {
-            "item": "Rose of Firiona"
-          }
-        ],
-        "kind": "give",
-        "npc": "Merdan Fleetfoot",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Wood Painting"
-        ],
-        "text": "Give the Rose of Firiona to Merdan Fleetfoot",
-        "zone": "Surefall Glade"
-      },
-      {
-        "gives": [
-          {
-            "item": "Wood Painting"
-          }
-        ],
-        "kind": "give",
-        "note": "at -814, -899, next to the giant fort, against the wall",
-        "npc": "a human skeleton",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Silver Chained Locket"
-        ],
-        "text": "Give the Wood Painting to a human skeleton",
-        "zone": "Frontier Mountains"
-      },
-      {
-        "gives": [
-          {
-            "item": "Silver Chained Locket"
-          }
-        ],
-        "kind": "give",
-        "note": "a human female in banded armor, also near the water but close to the druid guild building",
-        "npc": "Niera Farbreeze",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Platinum Speckled Powder"
-        ],
-        "text": "Give the Silver Chained Locket to Niera Farbreeze",
-        "zone": "Surefall Glade"
-      },
-      {
-        "kind": "kill",
-        "note": "The Reaver is a rare drop and the Black Reavers are a real pain to take down.",
-        "npc": "a black reaver",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Jade Reaver"
-        ],
-        "text": "Slay black reavers in City of Mist and loot a Jade Reaver",
-        "zone": "City of Mist"
-      },
-      {
-        "kind": "talk",
-        "npc": "Kinlo Strongarm",
-        "part": "Making the Runecrested Bowl",
-        "say": "What mud?",
-        "text": "Speak to Kinlo Strongarm",
-        "zone": "North Kaladim"
-      },
-      {
-        "kind": "talk",
-        "npc": "Kinlo Strongarm",
-        "part": "Making the Runecrested Bowl",
-        "say": "Do it for me.",
-        "text": "Ask Kinlo Strongarm to do it",
-        "zone": "North Kaladim"
-      },
-      {
-        "gives": [
-          {
-            "item": "Jade Reaver"
-          }
-        ],
-        "kind": "give",
-        "npc": "Kinlo Strongarm",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Enchanted Clay"
-        ],
-        "text": "Give the Jade Reaver to Kinlo Strongarm",
-        "zone": "North Kaladim"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "Ancient Pattern"
-          },
-          {
-            "item": "Platinum Speckled Powder"
-          },
-          {
-            "item": "Enchanted Clay"
-          }
-        ],
-        "note": "This requires no skill in pottery to do and any pottery wheel should work.",
-        "part": "Making the Runecrested Bowl",
-        "receives": [
-          "Runecrested Bowl"
-        ],
-        "text": "Combine the Ancient Pattern, Platinum Speckled Powder and Enchanted Clay in a pottery wheel"
-      },
-      {
-        "gives": [
-          {
-            "item": "Hardened Mixture"
-          },
-          {
-            "item": "Runecrested Bowl"
-          }
-        ],
-        "kind": "give",
-        "npc": "Ella Foodcrafter",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Softly glowing stone"
-        ],
-        "text": "Give the Hardened Mixture and Runecrested Bowl to Ella Foodcrafter",
-        "zone": "Misty Thicket"
-      },
-      {
-        "kind": "kill",
-        "npc": "Drusella Sathir",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Pulsing Green Stone"
-        ],
-        "text": "Slay Drusella Sathir and loot a Pulsing Green Stone",
-        "zone": "Karnor's Castle"
-      },
-      {
-        "kind": "kill",
-        "npc": "Venril Sathir",
-        "part": "Making Swiftwind",
-        "text": "Kill Venril Sathir"
-      },
-      {
-        "kind": "talk",
-        "note": "spawns about 20 hours after Venril Sathir (real or fake) is killed",
-        "npc": "Venril Sathir's Remains",
-        "part": "Making Swiftwind",
-        "text": "Locate Venril Sathir's Remains",
-        "zone": "Karnor's Castle"
-      },
-      {
-        "kind": "get",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Firefly Globe"
-        ],
-        "text": "Use the spell Dance of the Fireflies to summon a Firefly Globe"
-      },
-      {
-        "gives": [
-          {
-            "item": "Firefly Globe"
-          }
-        ],
-        "kind": "give",
-        "note": "which causes the Spirit of Venril Sathir to spawn",
-        "npc": "Venril Sathir's Remains",
-        "part": "Making Swiftwind",
-        "text": "Give the Firefly Globe to Venril Sathir's Remains",
-        "zone": "Karnor's Castle"
-      },
-      {
-        "gives": [
-          {
-            "item": "Resurrection"
-          }
-        ],
-        "kind": "give",
-        "note": "A \"fake\" version of Venril Sathir respawns.",
-        "npc": "Spirit of Venril Sathir",
-        "part": "Making Swiftwind",
-        "text": "Give the Resurrection scroll to the Spirit of Venril Sathir"
-      },
-      {
-        "kind": "kill",
-        "note": "He will drop two Pulsing Green Stones and nothing else.",
-        "npc": "Venril Sathir",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Pulsing Green Stone"
-        ],
-        "text": "Kill Venril Sathir for the Pulsing Green Stone"
-      },
-      {
-        "gives": [
-          {
-            "item": "Pulsing Green Stone"
-          },
-          {
-            "item": "Softly Glowing Stone"
-          }
-        ],
-        "kind": "give",
-        "note": "in Dreadlands zone tunnel",
-        "npc": "Foloal Stormforest",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Warmly Glowing Stone"
-        ],
-        "text": "Give the Pulsing Green Stone and Softly Glowing Stone to Foloal Stormforest",
-        "zone": "Tomar's Terrorfields"
-      },
-      {
-        "gives": [
-          {
-            "item": "Warmly Glowing Stone"
-          }
-        ],
-        "kind": "give",
-        "npc": "Telin Darkforest",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Ancient Longsword"
-        ],
-        "text": "Give the Warmly Glowing Stone to Telin Darkforest",
-        "zone": "Burning Woods"
-      },
-      {
-        "kind": "other",
-        "part": "Making Swiftwind",
-        "role": "advice",
-        "text": "Check below for how to spawn Usbak the Old"
-      },
-      {
-        "kind": "talk",
-        "npc": "Usbak the Old",
-        "part": "Making Swiftwind",
-        "text": "Hail Usbak the Old"
-      },
-      {
-        "gives": [
-          {
-            "item": "Ancient Longsword"
-          }
-        ],
-        "kind": "give",
-        "npc": "Usbak the Old",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Refined Ancient Sword"
-        ],
-        "text": "Give the Ancient Longsword to Usbak the Old"
-      },
-      {
-        "gives": [
-          {
-            "item": "Refined Ancient Sword"
-          }
-        ],
-        "kind": "give",
-        "note": "This causes Faelin Bloodbriar to spawn",
-        "npc": "Telin Darkforest",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Refined Ancient Sword"
-        ],
-        "text": "Give the Refined Ancient Sword to Telin Darkforest",
-        "zone": "Burning Woods"
-      },
-      {
-        "gives": [
-          {
-            "item": "Refined Ancient Sword"
-          }
-        ],
-        "kind": "give",
-        "npc": "Faelin Bloodbriar",
-        "part": "Making Swiftwind",
-        "receives": [
-          "Swiftwind"
-        ],
-        "text": "Give the Refined Ancient Sword to Faelin Bloodbriar"
-      },
-      {
-        "kind": "kill",
-        "note": "He spawns on the fourth island",
-        "npc": "an essence tamer",
-        "part": "Making Refined Mithril Blade",
-        "receives": [
-          "Swirling Sphere of Color"
-        ],
-        "text": "Slay an essence tamer and loot a Swirling Sphere of Color",
-        "zone": "Plane of Sky"
-      },
-      {
-        "gives": [
-          {
-            "item": "Shiny Tin Bowl"
-          }
-        ],
-        "kind": "give",
-        "note": "Since the revamp of Old Paineel, he will poof once he receives the bowl.",
-        "npc": "Jaeil the Wretched",
-        "part": "Making Refined Mithril Blade",
-        "text": "Give the Shiny Tin Bowl to Jaeil the Wretched to spawn Jaeil the Insane",
-        "zone": "The Hole"
-      },
-      {
-        "kind": "kill",
-        "npc": "Jaeil the Insane",
-        "part": "Making Refined Mithril Blade",
-        "receives": [
-          "Soulbound Hammer"
-        ],
-        "text": "Kill Jaeil the Insane",
-        "zone": "The Hole"
-      },
-      {
-        "gives": [
-          {
-            "item": "Soulbound Hammer"
-          }
-        ],
-        "kind": "give",
-        "npc": "Kinlo Strongarm",
-        "part": "Making Refined Mithril Blade",
-        "receives": [
-          "Soulbound Hammer"
-        ],
-        "text": "Give the Soulbound Hammer to Kinlo Strongarm",
-        "zone": "North Kaladim"
-      },
-      {
-        "gives": [
-          {
-            "item": "Soulbound Hammer"
-          }
-        ],
-        "kind": "give",
-        "note": "She is in the jewelry shop, by the bank.",
-        "npc": "Mairee Silentone",
-        "part": "Making Refined Mithril Blade",
-        "receives": [
-          "Dwarven Smiths Hammer"
-        ],
-        "text": "Give the Soulbound Hammer to Mairee Silentone",
-        "zone": "Erudin Palace"
-      },
-      {
-        "gives": [
-          {
-            "item": "Dwarven Smiths Hammer"
-          },
-          {
-            "item": "Swirling Sphere of Color"
-          }
-        ],
-        "kind": "give",
-        "npc": "Mairee Silentone",
-        "part": "Making Refined Mithril Blade",
-        "receives": [
-          "Hammer of the Ancients"
-        ],
-        "text": "Give the Dwarven Smiths Hammer and Swirling Sphere of Color to Mairee Silentone",
-        "zone": "Erudin Palace"
-      },
-      {
-        "gives": [
-          {
-            "item": "Hammer of the Ancients"
-          }
-        ],
-        "kind": "give",
-        "npc": "Kinlo Strongarm",
-        "part": "Making Refined Mithril Blade",
-        "receives": [
-          "Small bit of Mithril Ore"
-        ],
-        "text": "Give the Hammer of the Ancients to Kinlo Strongarm",
-        "warn": "YOU NEED TO HAND THAT IN TO USBAK, WHO WILL DESPAWN!",
-        "zone": "North Kaladim"
-      },
-      {
-        "gives": [
-          {
-            "item": "Small bit of Mithril Ore"
-          }
-        ],
-        "kind": "give",
-        "npc": "Kinlo Strongarm",
-        "part": "Making Refined Mithril Blade",
-        "receives": [
-          "Refined Mithril Blade"
-        ],
-        "text": "Give the Small bit of Mithril Ore to Kinlo Strongarm",
-        "zone": "North Kaladim"
-      },
-      {
-        "kind": "kill",
-        "note": "all \"minis\" have a 72 hour respawn",
-        "npc": "Innoruuk",
-        "part": "Making Earthcaller",
-        "receives": [
-          "Shattered Emerald of Corruption"
-        ],
-        "text": "Loot a Shattered Emerald of Corruption from a Plane of Hate mini boss or Innoruuk",
-        "zone": "Plane of Hate"
-      },
-      {
-        "gives": [
-          {
-            "item": "Shattered Emerald of Corruption"
-          },
-          {
-            "item": "Refined Mithril Blade"
-          }
-        ],
-        "kind": "give",
-        "npc": "Xanuusus",
-        "part": "Making Earthcaller",
-        "receives": [
-          "Earthcaller"
-        ],
-        "text": "Give the Shattered Emerald of Corruption and Refined Mithril Blade to Xanuusus",
-        "zone": "North Karana"
-      }
-    ],
-    "wikiFix": "Give each checklist line one zone and one giver that match the prose (Althele's amulet, Rose of Firiona and Foloal zones, Xanuusus name), and add a checklist line for the Soulbound Hammer taken to Kinlo and back."
-  },
-  "reason": "format",
-  "reviewedAt": "2026-12-23",
-  "ruled": [
-    "handIns: hand-in drops Earthcaller",
-    "handIns: hand-in drops Enchanted Clay",
-    "handIns: hand-in drops Platinum Speckled Powder",
-    "steps: the steps both sides have stand in a different order"
-  ],
-  "rulesHash": "4217089f13d8",
-  "signals": [
-    "proseSteps",
-    "uncoveredHandIn",
-    "unaccountedItems",
-    "factionWordNoGate",
-    "getNeverHandedIn",
-    "pageChanged"
-  ],
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-25",
+  "rulesHash": "7f04c9ecbba9",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Frayed Braided Grass Amulet\": not in our data",
-      "note \"Don't destroy the Shiny Tin Bowl; it is needed later in the \": not the page's words (needed), dropped",
-      "note \"The page also lists purchasing a Jade Reaver as an option.\": not the page's words (page, purchasing, option), dropped"
+      "item \"Frayed Braided Grass Amulet\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Move the {{CheckboxList}}/{{End}} chain under == Checklist == in a shape the parser reads; remove or update the Long Walkthrough's Venril Sathir chain and Firiona Vie mentions; state Alrik's exact say phrases; add or remove the Kinlo hammer showing; say Althele gives the Braided Grass Amulet (checklist line reads two ways); fix Xanthuus to Xanuusus."
+  "wikiFix": "In the Checklist, name the amulet: Sionae gives the [[Frayed Braided Grass Amulet]], and Nuien and Teloa take that one. Add a Checklist line in Stage 3, 'Give Bat Wings to [[Niola Impholder]] in [[Felwithe|Southern Felwithe]]', so the Bat Wing hand-in is a step."
 }

@@ -1,7 +1,308 @@
 {
-  "by": "owner",
-  "note": "Written by an agent, 2026-12-17, not by the owner: the AI reading of 210683, with the page's Ornate Velium Pendant warning put back on the first step and that step's one word left to the walkthrough's whole talk. The Checklist (changed 2026-12-17) is the newest side and wins: it keeps the 1000pp Camin step the short walkthrough calls optional, and the ring hand-in to Dargon gives the Note from Arantir (Golem Sprocket comes from Kandin, line 54-57). The parser dropped the 1000pp step, the item receipts and th",
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Parser is right that Kandin's What oil? gives the Golem Sprocket; but the dialogue's Truespirit lines follow Kandin and Arantir, not the golem hand-in, the three staves go to Arantir, and both raid staves must be looted.",
   "override": {
+    "giverLoc": {
+      "x": 80,
+      "y": 426
+    },
+    "steps": [
+      {
+        "id": "c35dbaec",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Ro's Breath"
+          }
+        ],
+        "npc": "Dargon",
+        "order": 0,
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Buy Ro's Breath from Dargon in Halas",
+        "zone": "Halas"
+      },
+      {
+        "id": "5310370a",
+        "kind": "talk",
+        "npc": "Solomen",
+        "order": 1,
+        "part": "Stage 1: Arantir Karondor",
+        "receives": [
+          "Note to Camin"
+        ],
+        "say": "I agree",
+        "text": "Talk to Solomen in The Temple of Solusek Ro, say I agree and receive the Note to Camin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "coin": "1,000 platinum",
+        "gives": [
+          {
+            "item": "Note to Camin"
+          }
+        ],
+        "id": "48131e44",
+        "kind": "give",
+        "npc": "Camin",
+        "order": 2,
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give the Note to Camin to Camin in Erudin, hail him, then give him 1,000 platinum",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ro's Breath"
+          }
+        ],
+        "id": "41c3b52f",
+        "kind": "give",
+        "npc": "Camin",
+        "order": 3,
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give Ro's Breath to Camin. He hands it back with its charge used up"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ro's Breath"
+          }
+        ],
+        "id": "36ff15fa",
+        "kind": "give",
+        "npc": "Dargon",
+        "order": 4,
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give the used Ro's Breath to Dargon in Halas. She turns into Arantir Karondor",
+        "zone": "Halas"
+      },
+      {
+        "id": "351416a1",
+        "kind": "talk",
+        "npc": "Arantir Karondor",
+        "order": 5,
+        "part": "Stage 1: Arantir Karondor",
+        "receives": [
+          "Arantir's Ring"
+        ],
+        "text": "Hail Arantir Karondor and receive Arantir's Ring"
+      },
+      {
+        "gives": [
+          {
+            "item": "Arantir's Ring"
+          }
+        ],
+        "id": "ab42eb61",
+        "kind": "give",
+        "npc": "Challice",
+        "order": 6,
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give Arantir's Ring to Challice in Northern Felwithe and receive a different ring",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "id": "32b209dd",
+        "kind": "give",
+        "npc": "Dargon",
+        "order": 7,
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give that ring to Dargon or Arantir Karondor in Halas",
+        "zone": "Halas"
+      },
+      {
+        "id": "6a922be0",
+        "kind": "talk",
+        "npc": "Arantir Karondor",
+        "order": 8,
+        "part": "Stage 1: Arantir Karondor",
+        "receives": [
+          "Note from Arantir"
+        ],
+        "say": "Who is the gnome?",
+        "text": "Ask Arantir Who is the gnome? and receive the Note from Arantir"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Truespirit",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note from Arantir"
+          }
+        ],
+        "id": "715e2ffa",
+        "kind": "give",
+        "npc": "Kandin Firepot",
+        "order": 9,
+        "part": "Stage 2: Staff of Gabstik",
+        "receives": [
+          "Golem Sprocket"
+        ],
+        "say": "What oil?",
+        "text": "Give the Note from Arantir to Kandin Firepot in Butcherblock Mountains, ask What oil? and receive the Golem Sprocket",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Golem Sprocket"
+          }
+        ],
+        "id": "85df7773",
+        "kind": "give",
+        "npc": "a broken golem",
+        "order": 10,
+        "part": "Stage 2: Staff of Gabstik",
+        "text": "Give the Golem Sprocket to a broken golem in Plane of Fear",
+        "warn": "Don't kill it.",
+        "zone": "Plane of Fear"
+      },
+      {
+        "id": "733cfaaa",
+        "kind": "kill",
+        "npc": "an enraged golem",
+        "order": 11,
+        "part": "Stage 2: Staff of Gabstik",
+        "receives": [
+          "Green Oil"
+        ],
+        "text": "Kill an enraged golem and loot the Green Oil",
+        "zone": "Plane of Fear"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Truespirit",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Green Oil"
+          }
+        ],
+        "id": "6c7affe4",
+        "kind": "give",
+        "npc": "Kandin Firepot",
+        "order": 12,
+        "part": "Stage 2: Staff of Gabstik",
+        "receives": [
+          "Staff of Gabstik",
+          "Note to Arantir"
+        ],
+        "text": "Give the Green Oil to Kandin Firepot and receive the Staff of Gabstik and the Note to Arantir"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Arantir"
+          }
+        ],
+        "id": "877cdea2",
+        "kind": "give",
+        "npc": "Dargon",
+        "order": 13,
+        "part": "Stage 3: Staff of the Four",
+        "text": "Give the Note to Arantir to Dargon in Halas, then hail Arantir Karondor",
+        "zone": "Halas"
+      },
+      {
+        "id": "522ec4e7",
+        "kind": "get",
+        "npc": "Phinigel Autropos",
+        "order": 14,
+        "part": "Stage 3: Staff of the Four",
+        "receives": [
+          "Blue Crystal Staff"
+        ],
+        "text": "Get the Blue Crystal Staff from Phinigel Autropos",
+        "warn": "He removes buffs, so watch your underwater breathing.",
+        "zone": "Kedge Keep"
+      },
+      {
+        "id": "6d4dbed8",
+        "kind": "get",
+        "note": "It also drops from Venril Sathir in Veeshan's Peak.",
+        "npc": "Drusella Sathir",
+        "order": 15,
+        "part": "Stage 3: Staff of the Four",
+        "receives": [
+          "Gnarled Staff"
+        ],
+        "text": "Get the Gnarled Staff from Drusella Sathir",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Truespirit",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blue Crystal Staff"
+          },
+          {
+            "item": "Gnarled Staff"
+          },
+          {
+            "item": "Staff of Gabstik"
+          }
+        ],
+        "id": "b437c4b5",
+        "kind": "give",
+        "npc": "Arantir Karondor",
+        "order": 16,
+        "part": "Stage 3: Staff of the Four",
+        "receives": [
+          "Magically Sealed Bag"
+        ],
+        "text": "Give him the Blue Crystal Staff, Gnarled Staff and Staff of Gabstik and receive the Magically Sealed Bag",
+        "zone": "Halas"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Truespirit",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Magically Sealed Bag"
+          }
+        ],
+        "id": "8b351cb2",
+        "kind": "give",
+        "npc": "Solomen",
+        "order": 17,
+        "part": "Stage 3: Staff of the Four",
+        "receives": [
+          "Staff of the Four"
+        ],
+        "text": "Give the Magically Sealed Bag to Solomen and receive the Staff of the Four",
+        "zone": "The Temple of Solusek Ro"
+      }
+    ]
+  },
+  "page": "Wizard Epic Quest",
+  "pageRev": 224201,
+  "pageid": 15214,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 80,
+      "y": 426
+    },
     "handIns": [
       {
         "item": "Note to Camin"
@@ -25,81 +326,94 @@
         "item": "Note to Arantir"
       },
       {
+        "item": "Staff of Gabstik"
+      },
+      {
         "item": "Blue Crystal Staff"
       },
       {
         "item": "Gnarled Staff"
       },
       {
-        "item": "Staff of Gabstik"
-      },
-      {
         "item": "Magically Sealed Bag"
-      },
-      {
-        "item": "Cazic's Skin"
-      },
-      {
-        "item": "Kandin's Bag"
-      },
-      {
-        "item": "Mistletoe Powder"
       }
+    ],
+    "page": "Wizard Epic Quest",
+    "pageRev": 224201,
+    "prereqQuests": [],
+    "problems": [
+      "Challice hands back 'a different ring' that the page never names, so that step and the hand-in that follows name no item.",
+      "The three 'Your faction standing with Truespirit got better' lines in the Stage 2 dialogue cannot be tied to one step, so no faction is written on those steps.",
+      "The True Spirit level a player needs is not stated ('The exact level isn't known'), so no faction gate is written."
     ],
     "steps": [
       {
-        "id": "52b5eedc",
-        "kind": "talk",
-        "npc": "Solomen",
-        "order": 0,
-        "receives": [
-          "Note to Camin"
-        ],
-        "text": "Talk to Solomen in the Temple of Solusek Ro, say \"agree\" to receive a note.",
-        "warn": "you MUST use the OVP on ALL turn in mobs thereafter, lest your turn ins be eaten",
-        "zone": "Temple of Solusek Ro"
-      },
-      {
-        "coin": "900-1100 platinum",
-        "id": "303b8f3d",
         "kind": "buy",
-        "note": "outside the shaman guild",
-        "npc": "Dargon",
-        "order": 1,
-        "part": "Obtain Golem Sprocket",
-        "receives": [
-          "Ro's Breath"
+        "needs": [
+          {
+            "item": "Ro's Breath"
+          }
         ],
-        "text": "Buy the potion called Ro's Breath from Dargon in Halas, outside the shaman guild (900-1100pp).",
+        "note": "You have to show it to Camin first.",
+        "npc": "Dargon",
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Buy Ro's Breath from Dargon",
         "zone": "Halas"
       },
       {
+        "kind": "talk",
+        "note": "on the third floor between the two undead knights",
+        "npc": "Solomen",
+        "part": "Stage 1: Arantir Karondor",
+        "say": "What history?",
+        "text": "Ask Solomen What history?",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "talk",
+        "npc": "Solomen",
+        "part": "Stage 1: Arantir Karondor",
+        "say": "What wizards?",
+        "text": "Ask Solomen What wizards?",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "talk",
+        "npc": "Solomen",
+        "part": "Stage 1: Arantir Karondor",
+        "receives": [
+          "Note to Camin"
+        ],
+        "say": "I agree",
+        "text": "Talk to Solomen, say I agree",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "coin": "1,000 platinum",
         "gives": [
           {
             "item": "Note to Camin"
           }
         ],
-        "id": "9edfd077",
         "kind": "give",
-        "note": "at the Vasty Deep Inn",
+        "note": "upstairs in the Vasty Deep Inn, in the first room on the left",
         "npc": "Camin",
-        "order": 2,
-        "part": "Obtain Golem Sprocket",
-        "text": "Hand the note to Camin",
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give the Note to Camin to Camin",
         "zone": "Erudin"
       },
       {
-        "coin": "1000 platinum",
-        "gate": {
-          "standing": "Indifferent",
-          "text": "[NOTE: Doing this part twice is NOT enough faction to get you to indifferent.]"
-        },
-        "id": "a5747698",
+        "gives": [
+          {
+            "item": "Ro's Breath"
+          }
+        ],
         "kind": "give",
+        "note": "He hands it back with its charge used up",
         "npc": "Camin",
-        "order": 3,
-        "part": "Obtain Golem Sprocket",
-        "text": "Hand the note to Camin at the Vasty Deep Inn in Erudin."
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give Ro's Breath to Camin",
+        "zone": "Erudin"
       },
       {
         "gives": [
@@ -107,41 +421,23 @@
             "item": "Ro's Breath"
           }
         ],
-        "id": "a1b0a561",
         "kind": "give",
-        "note": "it has now been stripped of it's Shield of Lava charge",
-        "npc": "Camin",
-        "order": 4,
-        "part": "Obtain Golem Sprocket",
-        "text": "Take the potion to Camin, receive potion back with the charge missing."
-      },
-      {
-        "gives": [
-          {
-            "item": "Ro's Breath"
-          }
-        ],
-        "id": "98cba5e5",
-        "kind": "give",
-        "note": "you cannot skip the previous trip to Camin",
+        "note": "She turns into Arantir Karondor",
         "npc": "Dargon",
-        "order": 5,
-        "part": "Obtain Golem Sprocket",
-        "text": "Hand the used potion to Dargon in Halas, who turns into Arantir Karondor.",
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give the used Ro's Breath to Dargon",
         "zone": "Halas"
       },
       {
-        "id": "39052b93",
         "kind": "talk",
-        "note": "more than one wizard can hail Arantir after he has been triggered and each receive a ring",
+        "note": "Arantir only stays for about 3 minutes",
         "npc": "Arantir Karondor",
-        "order": 6,
-        "part": "Obtain Golem Sprocket",
+        "part": "Stage 1: Arantir Karondor",
         "receives": [
           "Arantir's Ring"
         ],
-        "text": "Hail Arantir and receive the ring",
-        "warn": "Arantir will despawn in three minutes"
+        "text": "Hail Arantir Karondor and receive Arantir's Ring",
+        "zone": "Halas"
       },
       {
         "gives": [
@@ -149,74 +445,55 @@
             "item": "Arantir's Ring"
           }
         ],
-        "id": "0cfdb007",
         "kind": "give",
-        "note": "in the basement of the Paladin Guild",
+        "note": "she hands you a different one. Take that back to Halas",
         "npc": "Challice",
-        "order": 7,
-        "part": "Obtain Golem Sprocket",
-        "text": "Hand Challice the ring in the basement of the Paladin Guild in Felwithe, receive another ring back.",
-        "zone": "Felwithe"
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give Arantir's Ring to Challice",
+        "zone": "Northern Felwithe"
       },
       {
-        "id": "f1fc6d6d",
         "kind": "give",
-        "note": "Say 'Who is the gnome?' to skip to the end of the conversation",
+        "note": "If Arantir has left, give it to Dargon and he returns.",
         "npc": "Dargon",
-        "order": 8,
-        "part": "Obtain Golem Sprocket",
+        "part": "Stage 1: Arantir Karondor",
+        "text": "Give that ring to Dargon or Arantir Karondor",
+        "zone": "Halas"
+      },
+      {
+        "kind": "talk",
+        "note": "If he leaves before you get the note, repeat the trip with the ring.",
+        "npc": "Arantir Karondor",
+        "part": "Stage 1: Arantir Karondor",
         "receives": [
           "Note from Arantir"
         ],
-        "text": "Hand the ring to Dargon/Arantir Karondor. Talk to him of the other wizards and receive Note from Arantir. (Say 'Who is the gnome?' to skip to the end of the conversation)"
+        "say": "Who is the gnome?",
+        "text": "Ask Arantir Who is the gnome?",
+        "zone": "Halas"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Note from Arantir"
           }
         ],
-        "id": "5c04913d",
         "kind": "give",
         "npc": "Kandin Firepot",
-        "order": 9,
-        "part": "Obtain Golem Sprocket",
+        "part": "Stage 2: Staff of Gabstik",
+        "text": "Give the Note from Arantir to Kandin Firepot",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "kind": "talk",
+        "npc": "Kandin Firepot",
+        "part": "Stage 2: Staff of Gabstik",
         "receives": [
           "Golem Sprocket"
         ],
-        "say": "what oil?",
-        "text": "Talk to Kandin Firepot in Butcherblock. Hand him Note from Arantir, say \"what oil?\" to receive Golem Sprocket.",
-        "zone": "Butcherblock"
-      },
-      {
-        "id": "4302bb43",
-        "kind": "kill",
-        "note": "He has a number of magic immune guardians surrounding him",
-        "npc": "Phinigel Autropos",
-        "order": 10,
-        "receives": [
-          "Blue Crystal Staff"
-        ],
-        "text": "Kill Phinigel Autropos in Kedge Keep. Loot the Blue Crystal Staff.",
-        "zone": "Kedge Keep"
-      },
-      {
-        "id": "d8d7f5a8",
-        "kind": "kill",
-        "note": "Venril is on a 68-72 hour spawn.",
-        "npc": "Venril Sathir",
-        "order": 11,
-        "receives": [
-          "Gnarled Staff"
-        ],
-        "text": "Kill Venril Sathir in Karnors's Castle, loot Gnarled Staff.",
-        "zone": "Karnors's Castle"
+        "say": "What oil?",
+        "text": "Ask Kandin Firepot What oil?",
+        "zone": "Butcherblock Mountains"
       },
       {
         "gives": [
@@ -224,47 +501,40 @@
             "item": "Golem Sprocket"
           }
         ],
-        "id": "cac9b06b",
         "kind": "give",
+        "note": "an enraged golem takes its place",
         "npc": "a broken golem",
-        "order": 12,
-        "text": "Give the Golem Sprocket to a broken golem in Fear.",
-        "zone": "Fear"
+        "part": "Stage 2: Staff of Gabstik",
+        "text": "Give the Golem Sprocket to a broken golem",
+        "warn": "Don't kill it.",
+        "zone": "Plane of Fear"
       },
       {
-        "id": "2e2d4069",
         "kind": "kill",
+        "note": "Most spells don't land on it, though Lure of Flame does.",
         "npc": "an enraged golem",
-        "order": 13,
+        "part": "Stage 2: Staff of Gabstik",
         "receives": [
           "Green Oil"
         ],
-        "text": "Kill the enraged golem and loot Green Oil",
-        "warn": "He double hits for 400 and has around 150k hit points",
-        "zone": "Fear"
+        "text": "Kill an enraged golem",
+        "zone": "Plane of Fear"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Green Oil"
           }
         ],
-        "id": "7db0bedc",
         "kind": "give",
         "npc": "Kandin Firepot",
-        "order": 14,
+        "part": "Stage 2: Staff of Gabstik",
         "receives": [
           "Staff of Gabstik",
           "Note to Arantir"
         ],
-        "text": "Give the oil to Kandin Firepot. Receive the Staff of Gabstik and Note to Arantir.",
-        "zone": "Butcherblock"
+        "text": "Give the Green Oil to Kandin Firepot",
+        "zone": "Butcherblock Mountains"
       },
       {
         "gives": [
@@ -272,19 +542,41 @@
             "item": "Note to Arantir"
           }
         ],
-        "id": "ce58b2cf",
         "kind": "give",
         "npc": "Dargon",
-        "order": 15,
-        "text": "Give Note to Arantir to Dargon to spawn Arantir Karondor, then hail him."
+        "part": "Stage 3: Staff of the Four",
+        "text": "Give the Note to Arantir to Dargon",
+        "zone": "Halas"
       },
       {
-        "id": "75c953b6",
         "kind": "talk",
         "npc": "Arantir Karondor",
-        "order": 16,
-        "part": "Obtain Golem Sprocket",
-        "text": "Hail Arantir and receive the ring (note more than one wizard can hail Arantir after he has been triggered and each receive a ring)."
+        "part": "Stage 3: Staff of the Four",
+        "text": "Hail Arantir Karondor",
+        "zone": "Halas"
+      },
+      {
+        "kind": "get",
+        "note": "Start the raid at the Voidling by the entrance to the star room",
+        "npc": "Phinigel Autropos",
+        "part": "The other two staves",
+        "receives": [
+          "Blue Crystal Staff"
+        ],
+        "text": "Get the Blue Crystal Staff from Phinigel Autropos",
+        "warn": "He removes buffs, so watch your underwater breathing.",
+        "zone": "Kedge Keep"
+      },
+      {
+        "kind": "get",
+        "note": "It also drops from Venril Sathir in Veeshan's Peak.",
+        "npc": "Drusella Sathir",
+        "part": "The other two staves",
+        "receives": [
+          "Gnarled Staff"
+        ],
+        "text": "Get the Gnarled Staff from Drusella Sathir",
+        "zone": "Karnor's Castle"
       },
       {
         "factions": [
@@ -304,15 +596,15 @@
             "item": "Staff of Gabstik"
           }
         ],
-        "id": "ab253a22",
         "kind": "give",
+        "note": "Check that you have the right three staves, because others share the same icons.",
         "npc": "Arantir Karondor",
-        "order": 17,
+        "part": "The last hand-ins",
         "receives": [
           "Magically Sealed Bag"
         ],
-        "text": "Give him the Blue Crystal Staff, Gnarled Staff, and Staff of Gabstik. Receive a bag.",
-        "warn": "If you give him the wrong ones then you will have to start over"
+        "text": "Give the Blue Crystal Staff, Gnarled Staff and Staff of Gabstik to Arantir Karondor",
+        "zone": "Halas"
       },
       {
         "factions": [
@@ -326,123 +618,31 @@
             "item": "Magically Sealed Bag"
           }
         ],
-        "id": "2199c16a",
         "kind": "give",
         "npc": "Solomen",
-        "order": 18,
+        "part": "The last hand-ins",
         "receives": [
           "Staff of the Four"
         ],
-        "text": "Give the bag to Solomen, receive the Staff of the Four"
-      },
-      {
-        "id": "ba572f6c",
-        "kind": "kill",
-        "note": "some may have the skin from before the patch",
-        "npc": "Cazic Thule",
-        "optional": true,
-        "order": 19,
-        "part": "Pre-Revamp",
-        "receives": [
-          "Cazic's Skin"
-        ],
-        "text": "Kill Cazic Thule in Fear",
-        "zone": "Fear"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Cazic's Skin"
-          }
-        ],
-        "id": "e258ced4",
-        "kind": "give",
-        "npc": "Kandin Firepot",
-        "optional": true,
-        "order": 20,
-        "part": "Pre-Revamp",
-        "receives": [
-          "Kandin's Bag"
-        ],
-        "text": "Hand Cazic's Skin to Kandin Firepot"
-      },
-      {
-        "id": "a24e1a3b",
-        "kind": "kill",
-        "npc": "Tolapumj",
-        "optional": true,
-        "order": 21,
-        "part": "Pre-Revamp",
-        "receives": [
-          "Mistletoe Powder"
-        ],
-        "text": "Get Mistletoe Powder from Tolapumj",
-        "zone": "Old Sebilis"
-      },
-      {
-        "gives": [
-          {
-            "item": "Mistletoe Powder"
-          }
-        ],
-        "id": "4f8ef514",
-        "kind": "give",
-        "npc": "Kandin Firepot",
-        "optional": true,
-        "order": 22,
-        "part": "Pre-Revamp",
-        "receives": [
-          "Staff of Gabstik"
-        ],
-        "text": "Hand only the Mistletoe Powder to Kandin Firepot"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Kandin's Bag"
-          }
-        ],
-        "id": "3a8d05c9",
-        "kind": "give",
-        "npc": "Kandin Firepot",
-        "optional": true,
-        "order": 23,
-        "part": "Pre-Revamp",
-        "receives": [
-          "Note to Arantir"
-        ],
-        "text": "Hand Kandin's Bag to Kandin Firepot"
+        "text": "Give the Magically Sealed Bag to Solomen",
+        "zone": "The Temple of Solusek Ro"
       }
-    ]
+    ],
+    "wikiFix": "Name the ring Challice hands back, in the Challice step and in the hand-in after it."
   },
-  "page": "Wizard Epic Quest",
-  "pageRev": 210683,
-  "pageid": 15214,
   "reason": "prose",
-  "reviewedAt": "2026-12-17",
-  "rulesHash": "404389a1c4e1",
+  "reviewedAt": "2026-12-25",
+  "rulesHash": "45b6c1795da4",
+  "signals": [
+    "pageChanged"
+  ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Note to Camin\": not in our data",
-      "item \"Magically Sealed Bag\": not in our data",
-      "item \"Kandin's Bag\": not in our data",
-      "zone \"Fear\": not in our data"
+      "note \"Ask him What history?, then What wizards?, before saying I a\": not the page's words (saying), dropped"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name the ring Challice returns; fix 'Note from  Arantir' double space; remove the short walkthrough's 'not required' 1000pp remark or say it in the Checklist; add the Pre-Revamp route and the Ornate Velium Pendant shortcut as Checklist lines; fill 'You receive .' at the page end with Staff of the Four; unify Karnors's/Karnor's Castle."
+  "wikiFix": "In the Checklist, write 'Give [[Arantir Karondor]] the three staves' instead of 'Give him', and add loot lines for [[Blue Crystal Staff]] ([[Phinigel Autropos]]) and [[Gnarled Staff]] ([[Drusella Sathir]])."
 }

@@ -1,22 +1,79 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku"
-  ],
-  "note": "Ghoulbane: 'camping (or questing) Ghoulbane' does not say whether it is a mob or an item; no step carries it. SoulFire: the first checklist line names the SoulFire quest only; no step says how to get it. Peasant woman location: -190, -725 in the checklist, -200, -730 in the story. Joshua location: -245, -710 in the back of the bakery in the checklist, -250, -700 near the sewers entrance in the story. Kirak Vil level: 56th in the checklist, level 55 in the story. Item name: the story says Tainted Dark Steel Breastplate; the checklist and headings say Tainted Darksteel Breastplate. Steps use the checklist spelling. Elia step does not name the item given; Tainted Darksteel Shield is taken from the story ('hand it to Elia the Pure').",
+  "by": "owner",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the words \"I am a Paladin\" that make Kirak Vil attack, with his kill for the Tainted Darksteel Shield so the words lead to the shield; The Fiery Avenger as a quest to do first (Stage 1 is its short version; the page calls that quest the full guide), beside the SoulFire quest the rules already read. Steps that mean the same as before keep their old ids. The steps that bring an NPC say so with the word spawn, which the app reads to put them first.",
   "override": {
+    "factionGates": [
+      {
+        "faction": "Priests of Marr",
+        "standing": "Amiable",
+        "text": "Altunic Jartin (SoulFire quest): Amiable"
+      },
+      {
+        "faction": "Knights of Truth",
+        "standing": "Warmly",
+        "text": "Valeron Dushire (SoulFire quest): Warmly"
+      },
+      {
+        "faction": "Priests of Life",
+        "standing": "Warmly",
+        "text": "Brother Hayle (SoulFire quest): Warmly"
+      },
+      {
+        "faction": "Deepwater Knights",
+        "standing": "Warmly",
+        "text": "Inte Akera (Fiery Avenger): Warmly; Amiable is enough for the two blessings"
+      },
+      {
+        "faction": "Peace Keepers",
+        "standing": "Indifferent",
+        "text": "Reklon Gnallen (Stage 2): Indifferent"
+      }
+    ],
     "handIns": [
+      {
+        "item": "Torn, burnt book"
+      },
+      {
+        "item": "Torn, Frost covered book"
+      },
+      {
+        "item": "Book of Scale"
+      },
+      {
+        "item": "Miragul's Phylactery"
+      },
+      {
+        "item": "SoulFire"
+      },
+      {
+        "item": "Ghoulbane"
+      },
+      {
+        "item": "Miragul's Head"
+      },
+      {
+        "item": "Miragul's Robe"
+      },
+      {
+        "item": "Blessing of Nobility"
+      },
+      {
+        "item": "Blessing of Sacrifice"
+      },
       {
         "item": "Cold Plate of Beef and Bread"
       },
       {
-        "item": "Pure Crystal"
+        "item": "Bucket of Water"
+      },
+      {
+        "item": "Tainted Darksteel Shield"
       },
       {
         "item": "Tainted Darksteel Breastplate"
       },
       {
-        "item": "Bucket of Water"
+        "item": "Pure Crystal"
       },
       {
         "item": "Tainted Darksteel Sword"
@@ -25,16 +82,13 @@
         "item": "Bucket of Pure Water"
       },
       {
-        "item": "Tainted Darksteel Shield"
-      },
-      {
-        "item": "Gleaming Crested Shield"
-      },
-      {
         "item": "Gleaming Crested Breastplate"
       },
       {
         "item": "Gleaming Crested Sword"
+      },
+      {
+        "item": "Gleaming Crested Shield"
       },
       {
         "item": "Mark of Atonement"
@@ -43,57 +97,199 @@
         "item": "Fiery Avenger"
       }
     ],
-    "spellings": [
-      {
-        "kind": "zone",
-        "means": "Nektulos Forest",
-        "page": "Nektulous Forest"
-      }
+    "prereqQuests": [
+      "Zimel's Blades (SoulFire)",
+      "The Fiery Avenger"
     ],
     "steps": [
       {
-        "id": "b457d1ec",
+        "id": "489f5741",
         "kind": "other",
         "order": 0,
-        "part": "Fiery Avenger",
-        "text": "Complete quest for The Fiery Avenger, which includes the quest for SoulFire and camping (or questing) Ghoulbane"
+        "part": "Stage 1: Fiery Avenger",
+        "receives": [
+          "SoulFire"
+        ],
+        "role": "action",
+        "text": "Finish the SoulFire quest and receive SoulFire"
       },
       {
-        "id": "2e465bc0",
-        "kind": "kill",
-        "note": "randomly spawns out of the corpse of A scorn banshee",
-        "npc": "thought destroyer",
-        "order": 1,
-        "part": "Gleaming Crested Breastplate",
-        "receives": [
-          "Tainted Darksteel Breastplate"
+        "coin": "1,000 platinum",
+        "gives": [
+          {
+            "item": "Torn, burnt book"
+          },
+          {
+            "item": "Torn, Frost covered book"
+          }
         ],
-        "text": "Tainted Darksteel Breastplate - thought destroyer in Plane of Hate.",
-        "zone": "Plane of Hate"
+        "id": "51dc684d",
+        "kind": "give",
+        "npc": "Rysva To`Biath",
+        "order": 1,
+        "part": "Stage 1: Fiery Avenger",
+        "receives": [
+          "Book of Scale"
+        ],
+        "text": "Give the Torn, burnt book, Torn, Frost covered book and 1,000 platinum to Rysva To`Biath in Neriak or Rineval Talyas in North Qeynos and receive the Book of Scale",
+        "zone": "Neriak"
+      },
+      {
+        "gives": [
+          {
+            "item": "Book of Scale"
+          }
+        ],
+        "id": "52dec54a",
+        "kind": "give",
+        "npc": "Oracle of K`Arnon",
+        "order": 2,
+        "part": "Stage 1: Fiery Avenger",
+        "receives": [
+          "Miragul's Phylactery"
+        ],
+        "text": "Give the Book of Scale to the Oracle of K`Arnon in Ocean of Tears and receive Miragul's Phylactery",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "gives": [
+          {
+            "item": "Miragul's Phylactery"
+          }
+        ],
+        "id": "d9e15108",
+        "kind": "give",
+        "note": "If he isn't there, create a new instance of the zone.",
+        "npc": "Lich of Miragul",
+        "order": 3,
+        "part": "Stage 1: Fiery Avenger",
+        "text": "Give Miragul's Phylactery to the Lich of Miragul in Everfrost Peaks to spawn Miragul",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "aedc0454",
+        "kind": "kill",
+        "note": "Only the person who hands in Miragul's Phylactery can loot Miragul.",
+        "npc": "Miragul",
+        "order": 4,
+        "part": "Stage 1: Fiery Avenger",
+        "receives": [
+          "Miragul's Head",
+          "Miragul's Robe"
+        ],
+        "text": "Kill Miragul and loot Miragul's Head and Miragul's Robe",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "coin": "500 platinum",
+        "id": "2a96a969",
+        "kind": "give",
+        "note": "Inte Akera appears for 5 minutes",
+        "npc": "Dason Goldblade",
+        "order": 5,
+        "part": "Stage 1: Fiery Avenger",
+        "text": "Have a friend give 500 platinum to Dason Goldblade to spawn Inte Akera while you wait in the windmill on island 4",
+        "zone": "Plane of Sky"
+      },
+      {
+        "gate": {
+          "faction": "Deepwater Knights",
+          "standing": "Amiable",
+          "text": "Amiable is enough for the two blessings"
+        },
+        "gives": [
+          {
+            "item": "SoulFire"
+          }
+        ],
+        "id": "a09a7c74",
+        "kind": "give",
+        "npc": "Inte Akera",
+        "order": 6,
+        "part": "Stage 1: Fiery Avenger",
+        "receives": [
+          "Blessing of Nobility"
+        ],
+        "text": "Give SoulFire by itself to Inte Akera and receive the Blessing of Nobility",
+        "warn": "Inte Akera attacks anyone nearby that Deepwater Knights hate.",
+        "zone": "Plane of Sky"
+      },
+      {
+        "gate": {
+          "faction": "Deepwater Knights",
+          "standing": "Amiable",
+          "text": "Amiable is enough for the two blessings"
+        },
+        "gives": [
+          {
+            "item": "Ghoulbane"
+          }
+        ],
+        "id": "ec4fda29",
+        "kind": "give",
+        "npc": "Inte Akera",
+        "order": 7,
+        "part": "Stage 1: Fiery Avenger",
+        "receives": [
+          "Blessing of Sacrifice"
+        ],
+        "text": "Give Ghoulbane by itself to Inte Akera and receive the Blessing of Sacrifice",
+        "zone": "Plane of Sky"
+      },
+      {
+        "gate": {
+          "faction": "Deepwater Knights",
+          "standing": "Warmly",
+          "text": "You need Warmly"
+        },
+        "gives": [
+          {
+            "item": "Miragul's Head"
+          },
+          {
+            "item": "Miragul's Robe"
+          },
+          {
+            "item": "Blessing of Nobility"
+          },
+          {
+            "item": "Blessing of Sacrifice"
+          }
+        ],
+        "id": "f801b1aa",
+        "kind": "give",
+        "npc": "Inte Akera",
+        "order": 8,
+        "part": "Stage 1: Fiery Avenger",
+        "receives": [
+          "Fiery Avenger"
+        ],
+        "text": "Give Miragul's Head, Miragul's Robe and both blessings together to Inte Akera and receive the Fiery Avenger",
+        "zone": "Plane of Sky"
       },
       {
         "id": "4e6eadfc",
         "kind": "talk",
+        "note": "Nella Stonebraids appears",
         "npc": "Jark",
-        "order": 2,
-        "part": "Gleaming Crested Breastplate",
+        "order": 9,
+        "part": "Stage 2: Mark of Atonement",
         "say": "I will get your dinner",
-        "text": "Tell Jark I will get your dinner",
-        "zone": "North Kaladim"
+        "text": "Tell Jark in North Kaladim I will get your dinner. Nella Stonebraids appears",
+        "zone": "Kaladim"
       },
       {
         "id": "5ab125af",
         "kind": "talk",
-        "note": "will spawn in the temple area",
         "npc": "Nella Stonebraids",
-        "order": 3,
-        "part": "Gleaming Crested Breastplate",
+        "order": 10,
+        "part": "Stage 2: Mark of Atonement",
         "receives": [
           "Cold Plate of Beef and Bread"
         ],
-        "say": "Do you have Jark's Dinner?",
-        "text": "Tell Nella Stonebraids Do you have Jark's Dinner?",
-        "zone": "North Kaladim"
+        "say": "Do you have Jark's dinner?",
+        "text": "Ask Nella Do you have Jark's dinner? and receive the Cold Plate of Beef and Bread",
+        "zone": "Kaladim"
       },
       {
         "gives": [
@@ -104,14 +300,91 @@
         "id": "b5f928a4",
         "kind": "give",
         "npc": "Jark",
-        "order": 4,
-        "part": "Gleaming Crested Breastplate",
+        "order": 11,
+        "part": "Stage 2: Mark of Atonement",
         "receives": [
           "Pure Crystal"
         ],
-        "text": "Give Cold Plate of Beef and Bread to Jark Receive: Pure Crystal."
+        "text": "Give the Cold Plate of Beef and Bread to Jark and receive the Pure Crystal",
+        "zone": "Kaladim"
       },
       {
+        "id": "336ddf33",
+        "kind": "talk",
+        "npc": "peasant woman",
+        "order": 12,
+        "part": "Stage 2: Mark of Atonement",
+        "receives": [
+          "Bucket of Water"
+        ],
+        "say": "I will take this water to him",
+        "text": "Tell the peasant woman in West Freeport I will take this water to him and receive the Bucket of Water",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bucket of Water"
+          }
+        ],
+        "id": "43b3b194",
+        "kind": "give",
+        "npc": "Joshua",
+        "order": 13,
+        "part": "Stage 2: Mark of Atonement",
+        "receives": [
+          "Bucket of Pure Water"
+        ],
+        "text": "Give the Bucket of Water to Joshua and receive the Bucket of Pure Water",
+        "zone": "Freeport"
+      },
+      {
+        "id": "b5d2231e",
+        "kind": "talk",
+        "note": "Near the entrance to Neriak",
+        "npc": "Kirak Vil",
+        "order": 14,
+        "part": "Stage 2: Mark of Atonement",
+        "say": "I am a Paladin",
+        "text": "Say I am a Paladin to Kirak Vil to make him attack",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "id": "c00c5318",
+        "kind": "kill",
+        "note": "Summons. Almost no spells land on him",
+        "npc": "Kirak Vil",
+        "order": 15,
+        "part": "Stage 2: Mark of Atonement",
+        "receives": [
+          "Tainted Darksteel Shield"
+        ],
+        "text": "Kill Kirak Vil and loot the Tainted Darksteel Shield",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tainted Darksteel Shield"
+          }
+        ],
+        "id": "799f5c53",
+        "kind": "give",
+        "npc": "Elia the Pure",
+        "order": 16,
+        "part": "Stage 2: Mark of Atonement",
+        "receives": [
+          "Gleaming Crested Shield"
+        ],
+        "text": "Give the Tainted Darksteel Shield to Elia the Pure in Northern Felwithe and receive the Gleaming Crested Shield",
+        "zone": "Felwithe"
+      },
+      {
+        "gate": {
+          "faction": "Peace Keepers",
+          "standing": "Indifferent",
+          "text": "Con him before you hand anything over"
+        },
         "gives": [
           {
             "item": "Tainted Darksteel Breastplate"
@@ -123,58 +396,13 @@
         "id": "b756eced",
         "kind": "give",
         "npc": "Reklon Gnallen",
-        "order": 5,
-        "part": "Gleaming Crested Breastplate",
+        "order": 17,
+        "part": "Stage 2: Mark of Atonement",
         "receives": [
           "Gleaming Crested Breastplate"
         ],
-        "text": "Give Tainted Darksteel Breastplate and Pure Crystal to Reklon Gnallen in Quellious Temple in Erudin for Gleaming Crested Breastplate.",
+        "text": "Give the Tainted Darksteel Breastplate and Pure Crystal to Reklon Gnallen in Erudin and receive the Gleaming Crested Breastplate",
         "zone": "Erudin"
-      },
-      {
-        "id": "6bad5f80",
-        "kind": "kill",
-        "note": "The spawn time can be 7-10 days long",
-        "npc": "Keeper of the Tombs",
-        "order": 6,
-        "part": "Gleaming Crested Sword",
-        "receives": [
-          "Tainted Darksteel Sword"
-        ],
-        "text": "Tainted Darksteel Sword - Keeper of the Tombs, the Hole.",
-        "zone": "The Hole"
-      },
-      {
-        "id": "336ddf33",
-        "kind": "talk",
-        "note": "at -190, -725",
-        "npc": "peasant woman",
-        "order": 7,
-        "part": "Gleaming Crested Sword",
-        "receives": [
-          "Bucket of Water"
-        ],
-        "say": "I will take it to him",
-        "text": "Tell peasant woman in West Freeport at -190, -725 \"I will take it to him.\" Receive: Bucket of Water",
-        "zone": "West Freeport"
-      },
-      {
-        "gives": [
-          {
-            "item": "Bucket of Water"
-          }
-        ],
-        "id": "43b3b194",
-        "kind": "give",
-        "note": "at -245, -710 in the back of the bakery",
-        "npc": "Joshua",
-        "order": 8,
-        "part": "Gleaming Crested Sword",
-        "receives": [
-          "Bucket of Pure Water"
-        ],
-        "text": "Give the Bucket of Water to Joshua in West Freeport at -245, -710 in the back of the bakery. Receive: Bucket of Pure Water",
-        "zone": "West Freeport"
       },
       {
         "gives": [
@@ -188,77 +416,35 @@
         "id": "6345a995",
         "kind": "give",
         "npc": "Reklon Gnallen",
-        "order": 9,
-        "part": "Gleaming Crested Sword",
+        "order": 18,
+        "part": "Stage 2: Mark of Atonement",
         "receives": [
           "Gleaming Crested Sword"
         ],
-        "text": "Give the Tainted Darksteel Sword and Bucket of Pure Water to Reklon Gnallen in Quellious Temple in Erudin Recieve: Gleaming Crested Sword.",
+        "text": "Give the Tainted Darksteel Sword and Bucket of Pure Water to Reklon Gnallen and receive the Gleaming Crested Sword",
         "zone": "Erudin"
       },
       {
-        "id": "b5d2231e",
-        "kind": "talk",
-        "note": "to get him to agro",
-        "npc": "Kirak Vil",
-        "order": 10,
-        "part": "Gleaming Crested Shield",
-        "say": "I am a Paladin",
-        "text": "Say I am a Paladin to Kirak Vil",
-        "zone": "Nektulous Forest"
-      },
-      {
-        "id": "c00c5318",
-        "kind": "kill",
-        "note": "His spawn time is 7-10 days and he is absolutely resistant to all spells",
-        "npc": "Kirak Vil",
-        "order": 11,
-        "part": "Gleaming Crested Shield",
-        "receives": [
-          "Tainted Darksteel Shield"
-        ],
-        "text": "Tainted Darksteel Shield - Kirak Vil (56th level), Nektulous Forest. Say \"I am a Paladin\" to get him to agro",
-        "zone": "Nektulous Forest"
-      },
-      {
         "gives": [
-          {
-            "item": "Tainted Darksteel Shield"
-          }
-        ],
-        "id": "799f5c53",
-        "kind": "give",
-        "note": "by the water just before you enter the inner city zone",
-        "npc": "Elia the Pure",
-        "order": 12,
-        "part": "Gleaming Crested Shield",
-        "receives": [
-          "Gleaming Crested Shield"
-        ],
-        "text": "Give to Elia the Pure, in Felwithe, for Gleaming Crested Shield.",
-        "zone": "Felwithe"
-      },
-      {
-        "gives": [
-          {
-            "item": "Gleaming Crested Shield"
-          },
           {
             "item": "Gleaming Crested Breastplate"
           },
           {
             "item": "Gleaming Crested Sword"
+          },
+          {
+            "item": "Gleaming Crested Shield"
           }
         ],
         "id": "066a2c43",
         "kind": "give",
         "npc": "Reklon Gnallen",
-        "order": 13,
-        "part": "Mark of Atonement",
+        "order": 19,
+        "part": "Stage 2: Mark of Atonement",
         "receives": [
           "Mark of Atonement"
         ],
-        "text": "Turn in the three purified items (Gleaming Crested Shield, Gleaming Crested Breastplate, and Gleaming Crested Sword) to Reklon Gnallen for the Mark of Atonement.",
+        "text": "Give all three Gleaming Crested pieces to Reklon Gnallen and receive the Mark of Atonement",
         "zone": "Erudin"
       },
       {
@@ -272,303 +458,28 @@
         ],
         "id": "412a7984",
         "kind": "give",
-        "note": "a wandering skeleton",
         "npc": "Irak Altil",
-        "order": 14,
-        "part": "Fiery Defender",
+        "order": 20,
+        "part": "Stage 3: Fiery Defender",
         "receives": [
           "Fiery Defender"
         ],
-        "text": "Turn in Mark of Atonement and Fiery Avenger to Irak Altil, a wandering skeleton in Plane of Fear to receive your Fiery Defender.",
+        "text": "Give the Mark of Atonement and Fiery Avenger together to Irak Altil in Plane of Fear and receive the Fiery Defender",
         "zone": "Plane of Fear"
       }
     ]
   },
   "page": "Paladin Epic Quest",
-  "pageRev": 215592,
+  "pageRev": 224093,
   "pageid": 15195,
-  "reading": {
-    "factionGates": [],
-    "handIns": [
-      {
-        "item": "Cold Plate of Beef and Bread"
-      },
-      {
-        "item": "Pure Crystal"
-      },
-      {
-        "item": "Tainted Darksteel Breastplate"
-      },
-      {
-        "item": "Bucket of Water"
-      },
-      {
-        "item": "Tainted Darksteel Sword"
-      },
-      {
-        "item": "Bucket of Pure Water"
-      },
-      {
-        "item": "Tainted Darksteel Shield"
-      },
-      {
-        "item": "Gleaming Crested Shield"
-      },
-      {
-        "item": "Gleaming Crested Breastplate"
-      },
-      {
-        "item": "Gleaming Crested Sword"
-      },
-      {
-        "item": "Mark of Atonement"
-      },
-      {
-        "item": "Fiery Avenger"
-      }
-    ],
-    "page": "Paladin Epic Quest",
-    "pageRev": 215592,
-    "prereqQuests": [
-      "The Fiery Avenger"
-    ],
-    "problems": [
-      "Ghoulbane: 'camping (or questing) Ghoulbane' does not say whether it is a mob or an item; no step carries it.",
-      "SoulFire: the first checklist line names the SoulFire quest only; no step says how to get it.",
-      "Peasant woman location: -190, -725 in the checklist, -200, -730 in the story.",
-      "Joshua location: -245, -710 in the back of the bakery in the checklist, -250, -700 near the sewers entrance in the story.",
-      "Kirak Vil level: 56th in the checklist, level 55 in the story.",
-      "Item name: the story says Tainted Dark Steel Breastplate; the checklist and headings say Tainted Darksteel Breastplate. Steps use the checklist spelling.",
-      "Elia step does not name the item given; Tainted Darksteel Shield is taken from the story ('hand it to Elia the Pure')."
-    ],
-    "spellings": [
-      {
-        "kind": "zone",
-        "means": "Nektulos Forest",
-        "page": "Nektulous Forest"
-      }
-    ],
-    "steps": [
-      {
-        "kind": "other",
-        "part": "Fiery Avenger",
-        "text": "Complete quest for The Fiery Avenger"
-      },
-      {
-        "kind": "kill",
-        "note": "randomly spawns out of the corpse of A scorn banshee",
-        "npc": "thought destroyer",
-        "part": "Gleaming Crested Breastplate",
-        "receives": [
-          "Tainted Darksteel Breastplate"
-        ],
-        "text": "Kill thought destroyer for Tainted Darksteel Breastplate",
-        "zone": "Plane of Hate"
-      },
-      {
-        "kind": "talk",
-        "npc": "Jark",
-        "part": "Gleaming Crested Breastplate",
-        "say": "I will get your dinner",
-        "text": "Tell Jark I will get your dinner",
-        "zone": "North Kaladim"
-      },
-      {
-        "kind": "talk",
-        "note": "will spawn in the temple area",
-        "npc": "Nella Stonebraids",
-        "part": "Gleaming Crested Breastplate",
-        "receives": [
-          "Cold Plate of Beef and Bread"
-        ],
-        "say": "Do you have Jark's Dinner?",
-        "text": "Tell Nella Stonebraids Do you have Jark's Dinner?",
-        "zone": "North Kaladim"
-      },
-      {
-        "gives": [
-          {
-            "item": "Cold Plate of Beef and Bread"
-          }
-        ],
-        "kind": "give",
-        "npc": "Jark",
-        "part": "Gleaming Crested Breastplate",
-        "receives": [
-          "Pure Crystal"
-        ],
-        "text": "Give Cold Plate of Beef and Bread to Jark"
-      },
-      {
-        "gives": [
-          {
-            "item": "Tainted Darksteel Breastplate"
-          },
-          {
-            "item": "Pure Crystal"
-          }
-        ],
-        "kind": "give",
-        "npc": "Reklon Gnallen",
-        "part": "Gleaming Crested Breastplate",
-        "receives": [
-          "Gleaming Crested Breastplate"
-        ],
-        "text": "Give Tainted Darksteel Breastplate and Pure Crystal to Reklon Gnallen",
-        "zone": "Erudin"
-      },
-      {
-        "kind": "kill",
-        "note": "The spawn time can be 7-10 days long",
-        "npc": "Keeper of the Tombs",
-        "part": "Gleaming Crested Sword",
-        "receives": [
-          "Tainted Darksteel Sword"
-        ],
-        "text": "Kill Keeper of the Tombs for Tainted Darksteel Sword",
-        "zone": "The Hole"
-      },
-      {
-        "kind": "talk",
-        "note": "at -190, -725",
-        "npc": "peasant woman",
-        "part": "Gleaming Crested Sword",
-        "receives": [
-          "Bucket of Water"
-        ],
-        "say": "I will take it to him",
-        "text": "Tell peasant woman I will take it to him",
-        "zone": "West Freeport"
-      },
-      {
-        "gives": [
-          {
-            "item": "Bucket of Water"
-          }
-        ],
-        "kind": "give",
-        "note": "at -245, -710 in the back of the bakery",
-        "npc": "Joshua",
-        "part": "Gleaming Crested Sword",
-        "receives": [
-          "Bucket of Pure Water"
-        ],
-        "text": "Give the Bucket of Water to Joshua",
-        "zone": "West Freeport"
-      },
-      {
-        "gives": [
-          {
-            "item": "Tainted Darksteel Sword"
-          },
-          {
-            "item": "Bucket of Pure Water"
-          }
-        ],
-        "kind": "give",
-        "npc": "Reklon Gnallen",
-        "part": "Gleaming Crested Sword",
-        "receives": [
-          "Gleaming Crested Sword"
-        ],
-        "text": "Give Tainted Darksteel Sword and Bucket of Pure Water to Reklon Gnallen",
-        "zone": "Erudin"
-      },
-      {
-        "kind": "talk",
-        "note": "to get him to agro",
-        "npc": "Kirak Vil",
-        "part": "Gleaming Crested Shield",
-        "say": "I am a Paladin",
-        "text": "Say I am a Paladin to Kirak Vil",
-        "zone": "Nektulous Forest"
-      },
-      {
-        "kind": "kill",
-        "note": "His spawn time is 7-10 days and he is absolutely resistant to all spells",
-        "npc": "Kirak Vil",
-        "part": "Gleaming Crested Shield",
-        "receives": [
-          "Tainted Darksteel Shield"
-        ],
-        "text": "Kill Kirak Vil for Tainted Darksteel Shield",
-        "zone": "Nektulous Forest"
-      },
-      {
-        "gives": [
-          {
-            "item": "Tainted Darksteel Shield"
-          }
-        ],
-        "kind": "give",
-        "note": "by the water just before you enter the inner city zone",
-        "npc": "Elia the Pure",
-        "part": "Gleaming Crested Shield",
-        "receives": [
-          "Gleaming Crested Shield"
-        ],
-        "text": "Give Tainted Darksteel Shield to Elia the Pure",
-        "zone": "Felwithe"
-      },
-      {
-        "gives": [
-          {
-            "item": "Gleaming Crested Shield"
-          },
-          {
-            "item": "Gleaming Crested Breastplate"
-          },
-          {
-            "item": "Gleaming Crested Sword"
-          }
-        ],
-        "kind": "give",
-        "npc": "Reklon Gnallen",
-        "part": "Mark of Atonement",
-        "receives": [
-          "Mark of Atonement"
-        ],
-        "text": "Turn in the three purified items to Reklon Gnallen",
-        "zone": "Erudin"
-      },
-      {
-        "gives": [
-          {
-            "item": "Mark of Atonement"
-          },
-          {
-            "item": "Fiery Avenger"
-          }
-        ],
-        "kind": "give",
-        "note": "a wandering skeleton",
-        "npc": "Irak Altil",
-        "part": "Fiery Defender",
-        "receives": [
-          "Fiery Defender"
-        ],
-        "text": "Turn in Mark of Atonement and Fiery Avenger to Irak Altil",
-        "zone": "Plane of Fear"
-      }
-    ],
-    "wikiFix": "Name the item in the Elia checklist line, say whether Ghoulbane is a mob or an item, and make the coordinates, Kirak Vil's level and the Joshua location agree between the checklist and the story."
-  },
   "reason": "missing",
-  "reviewedAt": "2026-12-18",
-  "rulesHash": "d82f81ecc259",
-  "signals": [
-    "proseSteps",
-    "unaccountedItems",
-    "getNeverHandedIn",
-    "pageChanged"
-  ],
+  "reviewedAt": "2026-12-25",
+  "rulesHash": "4bf96b2f8eb3",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "zone \"Nektulous Forest\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the item in the Elia checklist line, say whether Ghoulbane is a mob or an item, and make the coordinates, Kirak Vil's level and the Joshua location agree between the checklist and the story."
+  "wikiFix": "Add to the Checklist, Stage 2: Say '''I am a Paladin''' to [[Kirak Vil]] in [[Nektulos Forest]], kill him and loot the [[Tainted Darksteel Shield]]. In the Checklist, name the pieces: Give [[Gleaming Crested Breastplate]], [[Gleaming Crested Sword]] and [[Gleaming Crested Shield]] to [[Reklon Gnallen]]. State whether the final Inte Akera hand-in needs Warmly or Amiable."
 }

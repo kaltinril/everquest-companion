@@ -1,15 +1,12 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku",
-    "sonnet"
-  ],
-  "note": "The checklist leaves out each master's Jeb's Seal hand-in, the sack items (Sack for Modani/Mizzle/Nadia/Polzin) and the Empty Ink Vial and White Paper receipts; the walkthrough has them. The Shissir mob is Wraith of a Shissir in the checklist and Spirit of Shissar in the walkthrough, so its name is left out.",
+  "by": "owner",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: Jeb's Seal as the hand-in to each of the four masters, who gives it back with a sack; each combine gives back the filled Enchanters Sack that the master then takes (the new page names no Sack for Modani, Mizzle, Nadia or Polzin); buying Veeshan's Key from the Key Master, for the table with Charm and Sacrifice. Steps that mean the same as before keep their old ids.",
   "override": {
+    "giverLoc": {
+      "x": -70,
+      "y": -1109
+    },
     "handIns": [
-      {
-        "item": "Empty Ink Vial"
-      },
       {
         "item": "Shining Metallic Robes"
       },
@@ -18,6 +15,9 @@
       },
       {
         "item": "Piece of Parchment"
+      },
+      {
+        "item": "Empty Ink Vial"
       },
       {
         "item": "Ink of the Dark"
@@ -38,6 +38,9 @@
         "item": "Head of a Prince"
       },
       {
+        "item": "Enchanters Sack"
+      },
+      {
         "item": "Large Muddy Sandals"
       },
       {
@@ -45,9 +48,6 @@
       },
       {
         "item": "Gift to Bozlum"
-      },
-      {
-        "item": "Sack for Modani"
       },
       {
         "item": "Dull Diamond"
@@ -62,15 +62,6 @@
         "item": "Dull Emerald"
       },
       {
-        "item": "Sack for Mizzle"
-      },
-      {
-        "item": "Sack for Nadia"
-      },
-      {
-        "item": "Sack for Polzin"
-      },
-      {
         "item": "Bundle of Staves"
       }
     ],
@@ -78,24 +69,26 @@
       {
         "id": "b466da00",
         "kind": "talk",
-        "note": "Must be level 50",
+        "note": "on the second floor of the Vasty Deep Inn",
         "npc": "Stofo Olan",
         "order": 0,
-        "text": "Hail Stofo Olan in Erudin (Must be level 50)",
+        "part": "Stage 1: Jeb's Seal",
+        "text": "Hail Stofo Olan in Erudin",
         "zone": "Erudin"
       },
       {
         "id": "4cf0b3ac",
-        "kind": "get",
+        "kind": "talk",
+        "note": "in the evil area of Qeynos Aqueducts",
         "npc": "Reania Jukle",
         "order": 1,
-        "part": "Ink of the Dark",
+        "part": "Stage 1: Jeb's Seal",
         "receives": [
           "Empty Ink Vial"
         ],
-        "text": "Get Empty Ink Vial from Reania Jukle in Qeynos Catacombs",
-        "warn": "Make sure to be in DE illusion or you'll probably get murdered by the mobs in this area.",
-        "zone": "Qeynos Catacombs"
+        "say": "find your own supply",
+        "text": "Ask Reania Jukle in Qeynos Aqueducts to find your own supply and receive the Empty Ink Vial",
+        "zone": "Qeynos Aqueducts"
       },
       {
         "gives": [
@@ -105,27 +98,14 @@
         ],
         "id": "c23b8516",
         "kind": "give",
-        "note": "A ghoul scribe spawns in the Ghoul Sage room (near the Executioner room)",
+        "note": "It shares its spawn on a 28 minute timer",
         "npc": "a ghoul scribe",
         "order": 2,
-        "part": "Ink of the Dark",
+        "part": "Stage 1: Jeb's Seal",
         "receives": [
           "Ink of the Dark"
         ],
-        "text": "Charm the a ghoul scribe in Lower Guk. Give him the Empty Ink Vial to get the Ink of the Dark.",
-        "zone": "Lower Guk"
-      },
-      {
-        "id": "33f01cb5",
-        "kind": "kill",
-        "note": "Rare Spawn and Rare Drop",
-        "npc": "the ghoul arch magus",
-        "order": 3,
-        "part": "Mechanical Pen",
-        "receives": [
-          "Shining Metallic Robes"
-        ],
-        "text": "Kill the ghoul arch magus in Lower Guk and loot the Shining Metallic Robes.",
+        "text": "Charm a ghoul scribe in Lower Guk, give it the Empty Ink Vial and receive the Ink of the Dark",
         "zone": "Lower Guk"
       },
       {
@@ -137,29 +117,13 @@
         "id": "d7211ece",
         "kind": "give",
         "npc": "Rilgor Plegnog",
-        "order": 4,
-        "part": "Mechanical Pen",
+        "order": 3,
+        "part": "Stage 1: Jeb's Seal",
         "receives": [
           "Mechanical Pen"
         ],
-        "text": "Give the Shining Metallic Robes to Rilgor Plegnog in Ak'Anon to get the Mechanical Pen.",
+        "text": "Give the Shining Metallic Robes to Rilgor Plegnog in Ak'Anon and receive the Mechanical Pen",
         "zone": "Ak'Anon"
-      },
-      {
-        "id": "a583be1d",
-        "kind": "buy",
-        "needs": [
-          {
-            "item": "Quill"
-          },
-          {
-            "item": "Piece of Parchment"
-          }
-        ],
-        "note": "these can be obtained from almost all Enchanter guilds",
-        "order": 5,
-        "part": "White Paper",
-        "text": "Purchase a Quill and a Piece of Parchment."
       },
       {
         "gives": [
@@ -172,24 +136,24 @@
         ],
         "id": "457d84d0",
         "kind": "give",
-        "note": "to spawn Thrackin Griften",
         "npc": "Chrislin Baker",
-        "order": 6,
-        "part": "White Paper",
-        "text": "Give the Quill and the Piece of Parchment to Chrislin Baker in Western Karana to spawn Thrackin Griften. Kill Thrackin Griften and loot a White Paper.",
-        "zone": "Western Karana"
+        "order": 4,
+        "part": "Stage 1: Jeb's Seal",
+        "text": "Give the Quill and Piece of Parchment to Chrislin Baker in Western Plains of Karana to spawn Thrackin Griften",
+        "zone": "Western Plains of Karana"
       },
       {
         "id": "577dae03",
         "kind": "kill",
         "npc": "Thrackin Griften",
-        "order": 7,
-        "part": "White Paper",
+        "order": 5,
+        "part": "Stage 1: Jeb's Seal",
         "receives": [
           "White Paper"
         ],
-        "text": "Kill Thrackin Griften and loot a White Paper",
-        "warn": "This mob is almost totally magic immune and a tough battle"
+        "text": "Kill Thrackin Griften and loot the White Paper",
+        "warn": "Summons. Almost immune to magic",
+        "zone": "Western Plains of Karana"
       },
       {
         "gives": [
@@ -206,12 +170,12 @@
         "id": "27af3770",
         "kind": "give",
         "npc": "Stofo Olan",
-        "order": 8,
+        "order": 6,
+        "part": "Stage 1: Jeb's Seal",
         "receives": [
           "Copy of Notes"
         ],
-        "text": "Give the Ink of the Dark, the Mechanical Pen, and the White Paper to Stofo Olan in Erudin to get a Copy of Notes.",
-        "zone": "Erudin"
+        "text": "Give the Ink of the Dark, Mechanical Pen and White Paper to Stofo Olan and receive the Copy of Notes"
       },
       {
         "gives": [
@@ -221,13 +185,14 @@
         ],
         "id": "41941600",
         "kind": "give",
-        "note": "a sarnak imitator",
-        "npc": "Jeb Lumsed",
-        "order": 9,
+        "note": "Never hand Jeb's Seal back to Jeb. You need it for the masters.",
+        "npc": "a sarnak imitator",
+        "order": 7,
+        "part": "Stage 1: Jeb's Seal",
         "receives": [
           "Jeb's Seal"
         ],
-        "text": "Give the Copy of Notes to Jeb Lumsed (a sarnak imitator) in Burning Woods to get Jeb's Seal.",
+        "text": "Give the Copy of Notes to Jeb Lumsed in Burning Woods and receive Jeb's Seal",
         "zone": "Burning Woods"
       },
       {
@@ -238,55 +203,18 @@
         ],
         "id": "4be7219b",
         "kind": "give",
-        "note": "Modani is in the form of a Scorpikis",
+        "note": "You get it back",
         "npc": "Modani Qu`Loni",
-        "order": 10,
-        "part": "1st Piece of Staff -- Test of Illusion",
+        "order": 8,
+        "part": "Stage 2: Test of Illusion",
         "receives": [
-          "Enchanters Sack"
+          "Enchanters Sack",
+          "Jeb's Seal"
         ],
-        "text": "Give Jeb's Seal to Modani Qu`Loni and ask for a sack",
+        "say": "I need a sack",
+        "text": "Show Modani Qu`Loni in The Overthere Jeb's Seal, say I need a sack and receive an Enchanters Sack",
+        "warn": "Other scorpions nearby may attack",
         "zone": "The Overthere"
-      },
-      {
-        "id": "bf57215b",
-        "kind": "kill",
-        "note": "in the Cabilis Shaman guild (Loc: 591, -826.)",
-        "npc": "Vessel Drozlin",
-        "order": 11,
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Xolion Rod"
-        ],
-        "text": "Kill Vessel Drozlin in Cabilis East and loot the Xolion Rod.",
-        "warn": "this monster is also immune to most magic",
-        "zone": "Cabilis"
-      },
-      {
-        "id": "33873b51",
-        "kind": "kill",
-        "note": "Inside the Cleric Guild in the Third Gate region",
-        "npc": "Verina Tomb",
-        "order": 12,
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Innoruuk's Word"
-        ],
-        "text": "Kill Verina Tomb in Neriak and loot Innoruuk's Word.",
-        "zone": "Neriak"
-      },
-      {
-        "id": "28cce28b",
-        "kind": "kill",
-        "note": "The Prince is a level 61 Warrior",
-        "npc": "Prince Selrach Di'zok",
-        "order": 13,
-        "part": "Obtain the Chalice of Kings",
-        "receives": [
-          "Head of a Prince"
-        ],
-        "text": "Kill Prince Selrach Di'zok in Chardok and loot the Head of a Prince.",
-        "zone": "Chardok"
       },
       {
         "gives": [
@@ -296,25 +224,25 @@
         ],
         "id": "458b22e6",
         "kind": "give",
-        "note": "in the Magician guild",
         "npc": "Joren Nobleheart",
-        "order": 14,
-        "part": "Obtain the Chalice of Kings",
+        "order": 9,
+        "part": "Stage 2: Test of Illusion",
         "receives": [
           "Chalice of Kings"
         ],
-        "text": "Give the Head of a Prince to Joren Nobleheart in Felwithe to get the Chalice of Kings.",
-        "zone": "Felwithe"
+        "text": "Give the Head of a Prince to Joren Nobleheart in Southern Felwithe and receive the Chalice of Kings",
+        "zone": "Southern Felwithe"
       },
       {
         "id": "431610c8",
         "kind": "loot",
-        "order": 15,
-        "part": "Obtain Snow Blossoms in Oggok",
+        "npc": "Brokk Boxtripper",
+        "order": 10,
+        "part": "Stage 2: Test of Illusion",
         "receives": [
           "Large Muddy Sandals"
         ],
-        "text": "Pick up Large Muddy Sandals.",
+        "text": "Pick up the Large Muddy Sandals next to Brokk Boxtripper",
         "zone": "Oggok"
       },
       {
@@ -326,12 +254,12 @@
         "id": "99a64f9e",
         "kind": "give",
         "npc": "Bozlum Blossom",
-        "order": 16,
-        "part": "Obtain Snow Blossoms in Oggok",
+        "order": 11,
+        "part": "Stage 2: Test of Illusion",
         "receives": [
           "Scribbled Parchment"
         ],
-        "text": "Give Large Muddy Sandals to Bozlum Blossom to get Scribbled Parchment.",
+        "text": "Give the Large Muddy Sandals to Bozlum Blossom",
         "zone": "Oggok"
       },
       {
@@ -343,12 +271,12 @@
         "id": "0907215b",
         "kind": "give",
         "npc": "Brokk Boxtripper",
-        "order": 17,
-        "part": "Obtain Snow Blossoms in Oggok",
+        "order": 12,
+        "part": "Stage 2: Test of Illusion",
         "receives": [
           "Gift to Bozlum"
         ],
-        "text": "Give Scribbled Parchment to Brokk Boxtripper to get a Gift to Bozlum.",
+        "text": "Give the Scribbled Parchment to Brokk Boxtripper",
         "zone": "Oggok"
       },
       {
@@ -360,16 +288,15 @@
         "id": "897492e2",
         "kind": "give",
         "npc": "Bozlum Blossom",
-        "order": 18,
-        "part": "Obtain Snow Blossoms in Oggok",
+        "order": 13,
+        "part": "Stage 2: Test of Illusion",
         "receives": [
           "Snow Blossoms"
         ],
-        "text": "Give the gift to Bozlum Blossom to get Snow Blossoms.",
+        "text": "Give the Gift to Bozlum to Bozlum Blossom",
         "zone": "Oggok"
       },
       {
-        "container": "Enchanters Sack",
         "id": "c8115887",
         "kind": "craft",
         "needs": [
@@ -380,38 +307,37 @@
             "item": "Xolion Rod"
           },
           {
-            "item": "Snow Blossoms"
+            "item": "Innoruuk's Word"
           },
           {
-            "item": "Innoruuk's Word"
+            "item": "Snow Blossoms"
           },
           {
             "item": "Enchanters Sack"
           }
         ],
-        "order": 19,
-        "part": "1st Piece of Staff -- Test of Illusion",
+        "order": 14,
+        "part": "Stage 2: Test of Illusion",
         "receives": [
-          "Sack for Modani"
+          "Enchanters Sack"
         ],
-        "text": "Combine the Chalice of Kings, Xolion Rod, Snow Blossoms and Innoruuk's Word in an Enchanters Sack."
+        "text": "Combine the Chalice of Kings, Xolion Rod, Innoruuk's Word and Snow Blossoms in the Enchanters Sack"
       },
       {
         "gives": [
           {
-            "item": "Sack for Modani"
+            "item": "Enchanters Sack"
           }
         ],
         "id": "c2d85206",
         "kind": "give",
         "npc": "Modani Qu`Loni",
-        "order": 20,
-        "part": "1st Piece of Staff -- Test of Illusion",
+        "order": 15,
+        "part": "Stage 2: Test of Illusion",
         "receives": [
           "1st Piece of Staff"
         ],
-        "text": "Give the combined sack to Modani Qu`Loni in The Overthere to get the 1st Piece of Staff.",
-        "zone": "The Overthere"
+        "text": "Give the sack to Modani Qu`Loni and receive the 1st Piece of Staff"
       },
       {
         "gives": [
@@ -421,52 +347,17 @@
         ],
         "id": "9cc47f06",
         "kind": "give",
-        "note": "You will see him as Clockwork VIIX",
-        "npc": "Mizzle Gepple",
-        "order": 21,
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
+        "note": "You get it back",
+        "npc": "Clockwork VIIX",
+        "order": 16,
+        "part": "Stage 3: Test of Enlightenment",
         "receives": [
-          "Enchanters Sack"
+          "Enchanters Sack",
+          "Jeb's Seal"
         ],
-        "text": "Give Jeb's Seal to Mizzle Gepple and ask for a sack",
+        "say": "I need a sack",
+        "text": "Show Mizzle Gepple in Ak'Anon Jeb's Seal and ask for a sack",
         "zone": "Ak'Anon"
-      },
-      {
-        "id": "397efde5",
-        "kind": "kill",
-        "npc": "Cazel",
-        "order": 22,
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Spoon"
-        ],
-        "text": "Kill Cazel in Oasis to get a Spoon",
-        "zone": "Oasis"
-      },
-      {
-        "id": "6e488cf8",
-        "kind": "loot",
-        "note": "spawns once every 24 hours",
-        "order": 23,
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "The One Key"
-        ],
-        "text": "Pick up the The One Key in the Overthere.",
-        "zone": "The Overthere"
-      },
-      {
-        "id": "35d7016c",
-        "kind": "loot",
-        "note": "spawns between the bed and the wall every 24 hours",
-        "order": 24,
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Lost Scroll"
-        ],
-        "text": "Pick up the Lost Scroll in Dalnir.",
-        "warn": "casting collaboration will make all of the coerced mobs in this zone apprehensive",
-        "zone": "Dalnir"
       },
       {
         "id": "bc475a54",
@@ -476,27 +367,29 @@
             "item": "Veeshan's Key"
           }
         ],
-        "note": "to click down to the quest room",
-        "npc": "the Key Master",
-        "order": 25,
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "text": "Buy Veeshan's Key from the Key Master on island 1",
+        "npc": "Key Master",
+        "order": 17,
+        "part": "Stage 3: Test of Enlightenment",
+        "text": "Buy Veeshan's Key from the Key Master on island 1 to get in the quest room",
         "zone": "Plane of Sky"
       },
       {
         "id": "091b9450",
         "kind": "loot",
-        "note": "spawns once every 24 hours",
-        "order": 26,
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
+        "needs": [
+          {
+            "item": "Veeshan's Key"
+          }
+        ],
+        "order": 18,
+        "part": "Stage 3: Test of Enlightenment",
         "receives": [
           "Charm and Sacrifice"
         ],
-        "text": "Pick up the Book of Charm and Sacrifice in Plane of Sky.",
+        "text": "Pick up Charm and Sacrifice on a table in the quest room in Plane of Sky",
         "zone": "Plane of Sky"
       },
       {
-        "container": "Enchanters Sack",
         "id": "e0dc1a36",
         "kind": "craft",
         "needs": [
@@ -516,29 +409,28 @@
             "item": "Enchanters Sack"
           }
         ],
-        "order": 27,
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
+        "order": 19,
+        "part": "Stage 3: Test of Enlightenment",
         "receives": [
-          "Sack for Mizzle"
+          "Enchanters Sack"
         ],
-        "text": "Combine the Spoon, the One Key, the Lost Scroll and the Book of Charm and Sacrifice in an Enchanters Sack."
+        "text": "Combine the Spoon, The One Key, Lost Scroll and Charm and Sacrifice in the Enchanters Sack"
       },
       {
         "gives": [
           {
-            "item": "Sack for Mizzle"
+            "item": "Enchanters Sack"
           }
         ],
         "id": "e55d7db3",
         "kind": "give",
-        "npc": "Mizzle Gepple",
-        "order": 28,
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
+        "npc": "Clockwork VIIX",
+        "order": 20,
+        "part": "Stage 3: Test of Enlightenment",
         "receives": [
           "2nd Piece of Staff"
         ],
-        "text": "Give the combined sack to Mizzle Gepple (Clockwork VIIX) in Ak'Anon to get the 2nd Piece of Staff.",
-        "zone": "Ak'Anon"
+        "text": "Give the sack to Mizzle Gepple and receive the 2nd Piece of Staff"
       },
       {
         "gives": [
@@ -548,30 +440,32 @@
         ],
         "id": "ff0bf0b4",
         "kind": "give",
+        "note": "You get it back",
         "npc": "Nadia Starfeast",
-        "order": 29,
-        "part": "3rd Piece of Staff -- Test of Charm",
+        "order": 21,
+        "part": "Stage 4: Test of Charm",
         "receives": [
-          "Enchanters Sack"
+          "Enchanters Sack",
+          "Jeb's Seal"
         ],
-        "text": "Give Jeb's Seal to Nadia Starfeast and ask for a sack",
-        "warn": "be careful of your faction here",
-        "zone": "Firiona Vie"
+        "say": "I need a sack",
+        "text": "Show Nadia Starfeast in Tomar's Terrorfields Jeb's Seal and ask for a sack",
+        "warn": "If the elves there attack you, raise your faction first",
+        "zone": "Tomar's Terrorfields"
       },
       {
         "id": "c69b5356",
-        "kind": "get",
+        "kind": "talk",
         "npc": "Nadia Starfeast",
-        "order": 30,
-        "part": "3rd Piece of Staff -- Test of Charm",
+        "order": 22,
+        "part": "Stage 4: Test of Charm",
         "receives": [
           "Dull Diamond",
           "Dull Sapphire",
           "Dull Ruby",
           "Dull Emerald"
         ],
-        "text": "Obtain the four dull gems from Nadia Starfeast in Firiona Vie.",
-        "zone": "Firiona Vie"
+        "text": "Say Dull Diamond, Dull Sapphire, Dull Ruby and Dull Emerald to Nadia Starfeast"
       },
       {
         "gives": [
@@ -581,25 +475,16 @@
         ],
         "id": "d75e4aa5",
         "kind": "give",
-        "note": "Kill the placeholders until the Spectral librarian spawns",
-        "npc": "Spectral librarian",
-        "order": 31,
-        "part": "3rd Piece of Staff -- Test of Charm",
+        "note": "a rare spawn in the small library",
+        "npc": "spectral librarian",
+        "order": 23,
+        "part": "Stage 4: Test of Charm",
         "receives": [
           "Enchanted Diamond"
         ],
-        "text": "Charm a Spectral librarian in Kaesora. Give him the Dull Diamond to get the Enchanted Diamond.",
-        "warn": "a frenzied gnawer will see thru your IVU",
+        "text": "Give the Dull Diamond to the spectral librarian in Kaesora and receive the Enchanted Diamond",
+        "warn": "Don't kill it. If it dies, it releases 2 to 6 freed souls that each hit everyone nearby",
         "zone": "Kaesora"
-      },
-      {
-        "id": "ea47adbd",
-        "kind": "other",
-        "npc": "Enraged spectral librarian",
-        "order": 32,
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "text": "Do not kill the Enraged spectral librarian",
-        "warn": "It is strongly recommended not to kill this"
       },
       {
         "gives": [
@@ -609,16 +494,16 @@
         ],
         "id": "f1e998f8",
         "kind": "give",
-        "note": "Felia is another rare spawn",
+        "note": "She is rare, near the Burning Woods side",
         "npc": "Felia Goldenwing",
-        "order": 33,
-        "part": "3rd Piece of Staff -- Test of Charm",
+        "order": 24,
+        "part": "Stage 4: Test of Charm",
         "receives": [
           "Enchanted Sapphire"
         ],
-        "text": "Charm Felia Goldenwing in Skyfire. Give her the Dull Sapphire to get the Enchanted Sapphire.",
-        "warn": "Other mobs will kill her on sight",
-        "zone": "Skyfire"
+        "text": "Give the Dull Sapphire to Felia Goldenwing in Skyfire Mountains and receive the Enchanted Sapphire",
+        "warn": "Keep her away from other creatures, because they kill her.",
+        "zone": "Skyfire Mountains"
       },
       {
         "gives": [
@@ -628,14 +513,14 @@
         ],
         "id": "77a1e037",
         "kind": "give",
-        "note": "It is a rare spawn",
+        "note": "a rare spawn at the back of City of Mist",
         "npc": "Wraith of Jaxion",
-        "order": 34,
-        "part": "3rd Piece of Staff -- Test of Charm",
+        "order": 25,
+        "part": "Stage 4: Test of Charm",
         "receives": [
           "Enchanted Ruby"
         ],
-        "text": "Charm the Wraith of Jaxion in the City of Mist. Give him the Dull Ruby to get the Enchanted Ruby.",
+        "text": "Give the Dull Ruby to the Wraith of Jaxion in City of Mist and receive the Enchanted Ruby",
         "zone": "City of Mist"
       },
       {
@@ -646,18 +531,18 @@
         ],
         "id": "6ecae78c",
         "kind": "give",
-        "note": "He is in a room with 4 Defenders plus a roaming defender on the ramp",
+        "note": "in the temple that leads to Howling Stones",
         "npc": "Impaler Tzilug",
-        "order": 35,
-        "part": "3rd Piece of Staff -- Test of Charm",
+        "order": 26,
+        "part": "Stage 4: Test of Charm",
         "receives": [
           "Enchanted Emerald"
         ],
-        "text": "Charm Impaler Tzilug in the Overthere. Give him the Dull Emerald to get the Enchanted Emerald.",
+        "text": "Give the Dull Emerald to Impaler Tzilug in The Overthere and receive the Enchanted Emerald",
+        "warn": "Four guardians stand near him and one walks the ramp.",
         "zone": "The Overthere"
       },
       {
-        "container": "Enchanters Sack",
         "id": "44c7733f",
         "kind": "craft",
         "needs": [
@@ -677,29 +562,28 @@
             "item": "Enchanters Sack"
           }
         ],
-        "order": 36,
-        "part": "3rd Piece of Staff -- Test of Charm",
+        "order": 27,
+        "part": "Stage 4: Test of Charm",
         "receives": [
-          "Sack for Nadia"
+          "Enchanters Sack"
         ],
-        "text": "Combine the Enchanted Diamond, Enchanted Sapphire, Enchanted Ruby and Enchanted Emerald in an Enchanters Sack."
+        "text": "Combine the four enchanted gems in the Enchanters Sack"
       },
       {
         "gives": [
           {
-            "item": "Sack for Nadia"
+            "item": "Enchanters Sack"
           }
         ],
         "id": "d97cab01",
         "kind": "give",
         "npc": "Nadia Starfeast",
-        "order": 37,
-        "part": "3rd Piece of Staff -- Test of Charm",
+        "order": 28,
+        "part": "Stage 4: Test of Charm",
         "receives": [
           "3rd Piece of Staff"
         ],
-        "text": "Give the combined sack to Nadia Starfeast in Firiona Vie to get the 3rd Piece of Staff.",
-        "zone": "Firiona Vie"
+        "text": "Give the sack to Nadia Starfeast and receive the 3rd Piece of Staff"
       },
       {
         "gives": [
@@ -709,68 +593,19 @@
         ],
         "id": "db679ddc",
         "kind": "give",
+        "note": "You get it back",
         "npc": "Polzin Mrid",
-        "order": 38,
-        "part": "4th Piece of Staff -- Test of the Phantasm",
+        "order": 29,
+        "part": "Stage 5: Test of the Phantasm",
         "receives": [
-          "Enchanters Sack"
+          "Enchanters Sack",
+          "Jeb's Seal"
         ],
-        "text": "Give Jeb's Seal to Polzin Mrid and ask for a sack",
+        "say": "I need a sack",
+        "text": "Show Polzin Mrid in The Hole Jeb's Seal and ask for a sack",
         "zone": "The Hole"
       },
       {
-        "id": "608e205e",
-        "kind": "kill",
-        "note": "Checklist: Wraith of a Shissir; walkthrough: Spirit of Shissar, in the Amygdalan Temple",
-        "order": 39,
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Head of the Serpent"
-        ],
-        "text": "Kill the Wraith of a Shissir in the Plane of Fear and loot Head of the Serpent.",
-        "zone": "Plane of Fear"
-      },
-      {
-        "id": "8ffe9b58",
-        "kind": "kill",
-        "npc": "the Ghost of Kindle",
-        "order": 40,
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Essence of a Ghost"
-        ],
-        "text": "Kill the Ghost of Kindle in The Hole and loot the Essence of a Ghost.",
-        "warn": "Any Elemental illusion + Collab will make you Dubious",
-        "zone": "The Hole"
-      },
-      {
-        "id": "2c03b30b",
-        "kind": "kill",
-        "note": "a rare drop by Forsaken Revenants, mainly in the north east corner of the zone",
-        "npc": "a forsaken revenant",
-        "order": 41,
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Essence of a Vampire"
-        ],
-        "text": "Kill a forsaken revenant in the Plane of Hate and loot the Essence of a Vampire.",
-        "zone": "Plane of Hate"
-      },
-      {
-        "id": "cec08693",
-        "kind": "kill",
-        "note": "A rare spawn Gorilla Warrior",
-        "npc": "The Tangrin",
-        "order": 42,
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Sands of the Mystics"
-        ],
-        "text": "Kill The Tangrin in the Field of Bone and loot the Sands of the Mystics.",
-        "zone": "Field of Bone"
-      },
-      {
-        "container": "Enchanters Sack",
         "id": "f0565e0d",
         "kind": "craft",
         "needs": [
@@ -790,32 +625,43 @@
             "item": "Enchanters Sack"
           }
         ],
-        "order": 43,
-        "part": "4th Piece of Staff -- Test of the Phantasm",
+        "order": 30,
+        "part": "Stage 5: Test of the Phantasm",
         "receives": [
-          "Sack for Polzin"
+          "Enchanters Sack"
         ],
-        "text": "Combine the Head of the Serpent, Essence of a Ghost, Essence of a Vampire and Sands of the Mystics in an Enchanters Sack."
+        "text": "Combine the Head of the Serpent, Essence of a Ghost, Essence of a Vampire and Sands of the Mystics in the Enchanters Sack"
       },
       {
         "gives": [
           {
-            "item": "Sack for Polzin"
+            "item": "Enchanters Sack"
           }
         ],
         "id": "afdf5e92",
         "kind": "give",
         "npc": "Polzin Mrid",
-        "order": 44,
-        "part": "4th Piece of Staff -- Test of the Phantasm",
+        "order": 31,
+        "part": "Stage 5: Test of the Phantasm",
         "receives": [
           "4th Piece of Staff"
         ],
-        "text": "Give the combined sack to Polzin Mrid in The Hole to get the 4th Piece of Staff.",
-        "zone": "The Hole"
+        "text": "Give the sack to Polzin Mrid and receive the 4th Piece of Staff. Ask for one more sack"
       },
       {
-        "container": "Enchanters Sack",
+        "id": "ee7e1e1e",
+        "kind": "talk",
+        "note": "You need it to combine the four staff pieces.",
+        "npc": "Polzin Mrid",
+        "order": 32,
+        "part": "Stage 5: Test of the Phantasm",
+        "receives": [
+          "Enchanters Sack"
+        ],
+        "say": "I need a sack",
+        "text": "Ask Polzin Mrid for one more sack"
+      },
+      {
         "id": "1e891ad2",
         "kind": "craft",
         "needs": [
@@ -835,12 +681,12 @@
             "item": "Enchanters Sack"
           }
         ],
-        "order": 45,
-        "part": "Staff of the Serpent",
+        "order": 33,
+        "part": "Stage 6: Staff of the Serpent",
         "receives": [
           "Bundle of Staves"
         ],
-        "text": "Combine the four pieces of staff in an Enchanters Sack to make a Bundle of Staves."
+        "text": "Combine all four pieces in the last Enchanters Sack to make the Bundle of Staves"
       },
       {
         "gives": [
@@ -850,824 +696,28 @@
         ],
         "id": "504cfbbe",
         "kind": "give",
-        "npc": "Jeb Lumsed",
-        "order": 46,
-        "part": "Staff of the Serpent",
+        "npc": "a sarnak imitator",
+        "order": 34,
+        "part": "Stage 6: Staff of the Serpent",
         "receives": [
           "Staff of the Serpent"
         ],
-        "text": "Give the Bundle of Staves to Jeb Lumsed (a sarnak imitator) in Burning Woods to get the Staff of the Serpent!",
+        "text": "Give the Bundle of Staves to Jeb Lumsed in Burning Woods and receive the Staff of the Serpent",
         "zone": "Burning Woods"
       }
     ]
   },
   "page": "Enchanter Epic Quest",
-  "pageRev": 202847,
+  "pageRev": 224089,
   "pageid": 15167,
-  "reading": {
-    "factionGates": [],
-    "giverLoc": {
-      "x": -60,
-      "y": -1100
-    },
-    "handIns": [
-      {
-        "item": "Empty Ink Vial"
-      },
-      {
-        "item": "Shining Metallic Robes"
-      },
-      {
-        "item": "Quill"
-      },
-      {
-        "item": "Piece of Parchment"
-      },
-      {
-        "item": "Ink of the Dark"
-      },
-      {
-        "item": "Mechanical Pen"
-      },
-      {
-        "item": "White Paper"
-      },
-      {
-        "item": "Copy of Notes"
-      },
-      {
-        "item": "Jeb's Seal"
-      },
-      {
-        "item": "Head of a Prince"
-      },
-      {
-        "item": "Large Muddy Sandals"
-      },
-      {
-        "item": "Scribbled Parchment"
-      },
-      {
-        "item": "Gift to Bozlum"
-      },
-      {
-        "item": "Sack for Modani"
-      },
-      {
-        "item": "Dull Diamond"
-      },
-      {
-        "item": "Dull Sapphire"
-      },
-      {
-        "item": "Dull Ruby"
-      },
-      {
-        "item": "Dull Emerald"
-      },
-      {
-        "item": "Sack for Mizzle"
-      },
-      {
-        "item": "Sack for Nadia"
-      },
-      {
-        "item": "Sack for Polzin"
-      },
-      {
-        "item": "Bundle of Staves"
-      }
-    ],
-    "page": "Enchanter Epic Quest",
-    "pageRev": 202847,
-    "prereqQuests": [],
-    "problems": [
-      "The sack is called Enchanters Sack in the checklist and Enchanter's Bag in the walkthrough; the steps use the checklist name.",
-      "The Shissir mob is the Wraith of a Shissir in the checklist (Plane of Fear) and the Spirit of Shissar in the walkthrough (Amygdalan Temple).",
-      "Cazel's zone is Oasis in the checklist and Oasis of Maar in the walkthrough; the step uses Oasis.",
-      "The walkthrough note on Bozlum Blossom says her dialogue seems broken and to just get the sandals and do the hand-in; the dialogue steps are not written as steps.",
-      "Modani Qu`Loni is written with a backtick in the checklist and Modani Qu'Loni in the walkthrough.",
-      "The 'Sack for Modani', 'Sack for Mizzle', 'Sack for Nadia' and 'Sack for Polzin' item names appear only in the walkthrough.",
-      "The Hole faction warning (Elemental illusion plus Collab makes you Dubious) is a paragraph outside the checklist; it is attached to the Ghost of Kindle step.",
-      "Giving Jeb's Seal to each master and asking for a sack is taken from the walkthrough and the checklist note; the checklist does not list those steps."
-    ],
-    "steps": [
-      {
-        "kind": "talk",
-        "note": "Must be level 50",
-        "npc": "Stofo Olan",
-        "part": "Jeb's Seal",
-        "text": "Hail Stofo Olan",
-        "zone": "Erudin"
-      },
-      {
-        "kind": "get",
-        "npc": "Reania Jukle",
-        "part": "Ink of the Dark",
-        "receives": [
-          "Empty Ink Vial"
-        ],
-        "text": "Get Empty Ink Vial from Reania Jukle",
-        "warn": "Make sure to be in DE illusion or you'll probably get murdered by the mobs in this area.",
-        "zone": "Qeynos Catacombs"
-      },
-      {
-        "gives": [
-          {
-            "item": "Empty Ink Vial"
-          }
-        ],
-        "kind": "give",
-        "note": "A ghoul scribe spawns in the Ghoul Sage room (near the Executioner room)",
-        "npc": "a ghoul scribe",
-        "part": "Ink of the Dark",
-        "receives": [
-          "Ink of the Dark"
-        ],
-        "text": "Charm a ghoul scribe and give him the Empty Ink Vial",
-        "zone": "Lower Guk"
-      },
-      {
-        "kind": "kill",
-        "note": "Rare Spawn and Rare Drop",
-        "npc": "the ghoul arch magus",
-        "part": "Mechanical Pen",
-        "receives": [
-          "Shining Metallic Robes"
-        ],
-        "text": "Kill the ghoul arch magus and loot the Shining Metallic Robes",
-        "zone": "Lower Guk"
-      },
-      {
-        "gives": [
-          {
-            "item": "Shining Metallic Robes"
-          }
-        ],
-        "kind": "give",
-        "npc": "Rilgor Plegnog",
-        "part": "Mechanical Pen",
-        "receives": [
-          "Mechanical Pen"
-        ],
-        "text": "Give the Shining Metallic Robes to Rilgor Plegnog",
-        "zone": "Ak'Anon"
-      },
-      {
-        "kind": "buy",
-        "needs": [
-          {
-            "item": "Quill"
-          },
-          {
-            "item": "Piece of Parchment"
-          }
-        ],
-        "note": "these can be obtained from almost all Enchanter guilds",
-        "part": "White Paper",
-        "text": "Purchase a Quill and a Piece of Parchment"
-      },
-      {
-        "gives": [
-          {
-            "item": "Quill"
-          },
-          {
-            "item": "Piece of Parchment"
-          }
-        ],
-        "kind": "give",
-        "note": "to spawn Thrackin Griften",
-        "npc": "Chrislin Baker",
-        "part": "White Paper",
-        "text": "Give the Quill and the Piece of Parchment to Chrislin Baker",
-        "zone": "Western Karana"
-      },
-      {
-        "kind": "kill",
-        "npc": "Thrackin Griften",
-        "part": "White Paper",
-        "receives": [
-          "White Paper"
-        ],
-        "text": "Kill Thrackin Griften and loot a White Paper",
-        "warn": "This mob is almost totally magic immune and a tough battle"
-      },
-      {
-        "gives": [
-          {
-            "item": "Ink of the Dark"
-          },
-          {
-            "item": "Mechanical Pen"
-          },
-          {
-            "item": "White Paper"
-          }
-        ],
-        "kind": "give",
-        "npc": "Stofo Olan",
-        "part": "Jeb's Seal",
-        "receives": [
-          "Copy of Notes"
-        ],
-        "text": "Give the Ink of the Dark, the Mechanical Pen, and the White Paper to Stofo Olan",
-        "zone": "Erudin"
-      },
-      {
-        "gives": [
-          {
-            "item": "Copy of Notes"
-          }
-        ],
-        "kind": "give",
-        "note": "a sarnak imitator",
-        "npc": "Jeb Lumsed",
-        "part": "Jeb's Seal",
-        "receives": [
-          "Jeb's Seal"
-        ],
-        "text": "Give the Copy of Notes to Jeb Lumsed",
-        "zone": "Burning Woods"
-      },
-      {
-        "gives": [
-          {
-            "item": "Jeb's Seal"
-          }
-        ],
-        "kind": "give",
-        "note": "Modani is in the form of a Scorpikis",
-        "npc": "Modani Qu`Loni",
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Enchanters Sack"
-        ],
-        "text": "Give Jeb's Seal to Modani Qu`Loni and ask for a sack",
-        "zone": "The Overthere"
-      },
-      {
-        "kind": "kill",
-        "note": "in the Cabilis Shaman guild (Loc: 591, -826.)",
-        "npc": "Vessel Drozlin",
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Xolion Rod"
-        ],
-        "text": "Kill Vessel Drozlin in Cabilis East and loot the Xolion Rod",
-        "warn": "this monster is also immune to most magic",
-        "zone": "Cabilis"
-      },
-      {
-        "kind": "kill",
-        "note": "Inside the Cleric Guild in the Third Gate region",
-        "npc": "Verina Tomb",
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Innoruuk's Word"
-        ],
-        "text": "Kill Verina Tomb in Neriak and loot Innoruuk's Word",
-        "zone": "Neriak"
-      },
-      {
-        "kind": "kill",
-        "note": "The Prince is a level 61 Warrior",
-        "npc": "Prince Selrach Di'zok",
-        "part": "Obtain the Chalice of Kings",
-        "receives": [
-          "Head of a Prince"
-        ],
-        "text": "Kill Prince Selrach Di'zok and loot the Head of a Prince",
-        "zone": "Chardok"
-      },
-      {
-        "gives": [
-          {
-            "item": "Head of a Prince"
-          }
-        ],
-        "kind": "give",
-        "note": "in the Magician guild",
-        "npc": "Joren Nobleheart",
-        "part": "Obtain the Chalice of Kings",
-        "receives": [
-          "Chalice of Kings"
-        ],
-        "text": "Give the Head of a Prince to Joren Nobleheart",
-        "zone": "Felwithe"
-      },
-      {
-        "kind": "loot",
-        "part": "Obtain Snow Blossoms in Oggok",
-        "receives": [
-          "Large Muddy Sandals"
-        ],
-        "text": "Pick up Large Muddy Sandals",
-        "zone": "Oggok"
-      },
-      {
-        "gives": [
-          {
-            "item": "Large Muddy Sandals"
-          }
-        ],
-        "kind": "give",
-        "npc": "Bozlum Blossom",
-        "part": "Obtain Snow Blossoms in Oggok",
-        "receives": [
-          "Scribbled Parchment"
-        ],
-        "text": "Give Large Muddy Sandals to Bozlum Blossom",
-        "zone": "Oggok"
-      },
-      {
-        "gives": [
-          {
-            "item": "Scribbled Parchment"
-          }
-        ],
-        "kind": "give",
-        "npc": "Brokk Boxtripper",
-        "part": "Obtain Snow Blossoms in Oggok",
-        "receives": [
-          "Gift to Bozlum"
-        ],
-        "text": "Give Scribbled Parchment to Brokk Boxtripper",
-        "zone": "Oggok"
-      },
-      {
-        "gives": [
-          {
-            "item": "Gift to Bozlum"
-          }
-        ],
-        "kind": "give",
-        "npc": "Bozlum Blossom",
-        "part": "Obtain Snow Blossoms in Oggok",
-        "receives": [
-          "Snow Blossoms"
-        ],
-        "text": "Give the gift to Bozlum Blossom",
-        "zone": "Oggok"
-      },
-      {
-        "gives": [
-          {
-            "item": "Sack for Modani"
-          }
-        ],
-        "kind": "give",
-        "npc": "Modani Qu`Loni",
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "1st Piece of Staff"
-        ],
-        "text": "Give the combined sack to Modani Qu`Loni",
-        "zone": "The Overthere"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "Chalice of Kings"
-          },
-          {
-            "item": "Xolion Rod"
-          },
-          {
-            "item": "Snow Blossoms"
-          },
-          {
-            "item": "Innoruuk's Word"
-          },
-          {
-            "item": "Enchanters Sack"
-          }
-        ],
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Sack for Modani"
-        ],
-        "text": "Combine the Chalice of Kings, Xolion Rod, Snow Blossoms and Innoruuk's Word in an Enchanters Sack"
-      },
-      {
-        "gives": [
-          {
-            "item": "Jeb's Seal"
-          }
-        ],
-        "kind": "give",
-        "note": "You will see him as Clockwork VIIX",
-        "npc": "Mizzle Gepple",
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Enchanters Sack"
-        ],
-        "text": "Give Jeb's Seal to Mizzle Gepple and ask for a sack",
-        "zone": "Ak'Anon"
-      },
-      {
-        "kind": "kill",
-        "npc": "Cazel",
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Spoon"
-        ],
-        "text": "Kill Cazel to get a Spoon",
-        "zone": "Oasis"
-      },
-      {
-        "kind": "loot",
-        "note": "spawns once every 24 hours",
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "The One Key"
-        ],
-        "text": "Pick up The One Key",
-        "zone": "The Overthere"
-      },
-      {
-        "kind": "loot",
-        "note": "spawns between the bed and the wall every 24 hours",
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Lost Scroll"
-        ],
-        "text": "Pick up the Lost Scroll",
-        "warn": "casting collaboration will make all of the coerced mobs in this zone apprehensive",
-        "zone": "Dalnir"
-      },
-      {
-        "kind": "buy",
-        "needs": [
-          {
-            "item": "Veeshan's Key"
-          }
-        ],
-        "note": "to click down to the quest room",
-        "npc": "the Key Master",
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "text": "Buy Veeshan's Key from the Key Master on island 1",
-        "zone": "Plane of Sky"
-      },
-      {
-        "kind": "loot",
-        "note": "spawns once every 24 hours",
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Charm and Sacrifice"
-        ],
-        "text": "Pick up the Book of Charm and Sacrifice",
-        "zone": "Plane of Sky"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "Spoon"
-          },
-          {
-            "item": "The One Key"
-          },
-          {
-            "item": "Lost Scroll"
-          },
-          {
-            "item": "Charm and Sacrifice"
-          },
-          {
-            "item": "Enchanters Sack"
-          }
-        ],
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Sack for Mizzle"
-        ],
-        "text": "Combine the Spoon, the One Key, the Lost Scroll and the Book of Charm and Sacrifice in an Enchanters Sack"
-      },
-      {
-        "gives": [
-          {
-            "item": "Sack for Mizzle"
-          }
-        ],
-        "kind": "give",
-        "npc": "Mizzle Gepple",
-        "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "2nd Piece of Staff"
-        ],
-        "text": "Give the combined sack to Mizzle Gepple",
-        "zone": "Ak'Anon"
-      },
-      {
-        "gives": [
-          {
-            "item": "Jeb's Seal"
-          }
-        ],
-        "kind": "give",
-        "npc": "Nadia Starfeast",
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Enchanters Sack"
-        ],
-        "text": "Give Jeb's Seal to Nadia Starfeast and ask for a sack",
-        "warn": "be careful of your faction here",
-        "zone": "Firiona Vie"
-      },
-      {
-        "kind": "get",
-        "npc": "Nadia Starfeast",
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Dull Diamond",
-          "Dull Sapphire",
-          "Dull Ruby",
-          "Dull Emerald"
-        ],
-        "text": "Obtain the four dull gems from Nadia Starfeast",
-        "zone": "Firiona Vie"
-      },
-      {
-        "gives": [
-          {
-            "item": "Dull Diamond"
-          }
-        ],
-        "kind": "give",
-        "note": "Kill the placeholders until the Spectral librarian spawns",
-        "npc": "Spectral librarian",
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Enchanted Diamond"
-        ],
-        "text": "Charm a Spectral librarian and give him the Dull Diamond",
-        "warn": "a frenzied gnawer will see thru your IVU",
-        "zone": "Kaesora"
-      },
-      {
-        "kind": "other",
-        "npc": "Enraged spectral librarian",
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "text": "Do not kill the Enraged spectral librarian",
-        "warn": "It is strongly recommended not to kill this"
-      },
-      {
-        "gives": [
-          {
-            "item": "Dull Sapphire"
-          }
-        ],
-        "kind": "give",
-        "note": "Felia is another rare spawn",
-        "npc": "Felia Goldenwing",
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Enchanted Sapphire"
-        ],
-        "text": "Charm Felia Goldenwing and give her the Dull Sapphire",
-        "warn": "Other mobs will kill her on sight",
-        "zone": "Skyfire"
-      },
-      {
-        "gives": [
-          {
-            "item": "Dull Ruby"
-          }
-        ],
-        "kind": "give",
-        "note": "It is a rare spawn",
-        "npc": "Wraith of Jaxion",
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Enchanted Ruby"
-        ],
-        "text": "Charm the Wraith of Jaxion and give him the Dull Ruby",
-        "zone": "City of Mist"
-      },
-      {
-        "gives": [
-          {
-            "item": "Dull Emerald"
-          }
-        ],
-        "kind": "give",
-        "note": "He is in a room with 4 Defenders plus a roaming defender on the ramp",
-        "npc": "Impaler Tzilug",
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Enchanted Emerald"
-        ],
-        "text": "Charm Impaler Tzilug and give him the Dull Emerald",
-        "zone": "The Overthere"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "Enchanted Diamond"
-          },
-          {
-            "item": "Enchanted Sapphire"
-          },
-          {
-            "item": "Enchanted Ruby"
-          },
-          {
-            "item": "Enchanted Emerald"
-          },
-          {
-            "item": "Enchanters Sack"
-          }
-        ],
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Sack for Nadia"
-        ],
-        "text": "Combine the Enchanted Diamond, Enchanted Sapphire, Enchanted Ruby and Enchanted Emerald in an Enchanters Sack"
-      },
-      {
-        "gives": [
-          {
-            "item": "Sack for Nadia"
-          }
-        ],
-        "kind": "give",
-        "npc": "Nadia Starfeast",
-        "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "3rd Piece of Staff"
-        ],
-        "text": "Give the combined sack to Nadia Starfeast",
-        "zone": "Firiona Vie"
-      },
-      {
-        "gives": [
-          {
-            "item": "Jeb's Seal"
-          }
-        ],
-        "kind": "give",
-        "npc": "Polzin Mrid",
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Enchanters Sack"
-        ],
-        "text": "Give Jeb's Seal to Polzin Mrid and ask for a sack",
-        "zone": "The Hole"
-      },
-      {
-        "kind": "kill",
-        "note": "The Spirit of Shissar can be found in the Amygdalan Temple",
-        "npc": "Wraith of a Shissir",
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Head of the Serpent"
-        ],
-        "text": "Kill the Wraith of a Shissir and loot Head of the Serpent",
-        "zone": "Plane of Fear"
-      },
-      {
-        "kind": "kill",
-        "npc": "the Ghost of Kindle",
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Essence of a Ghost"
-        ],
-        "text": "Kill the Ghost of Kindle and loot the Essence of a Ghost",
-        "warn": "Any Elemental illusion + Collab will make you Dubious",
-        "zone": "The Hole"
-      },
-      {
-        "kind": "kill",
-        "note": "a rare drop by Forsaken Revenants, mainly in the north east corner of the zone",
-        "npc": "a forsaken revenant",
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Essence of a Vampire"
-        ],
-        "text": "Kill a forsaken revenant and loot the Essence of a Vampire",
-        "zone": "Plane of Hate"
-      },
-      {
-        "kind": "kill",
-        "note": "A rare spawn Gorilla Warrior",
-        "npc": "The Tangrin",
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Sands of the Mystics"
-        ],
-        "text": "Kill The Tangrin and loot the Sands of the Mystics",
-        "zone": "Field of Bone"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "Head of the Serpent"
-          },
-          {
-            "item": "Essence of a Ghost"
-          },
-          {
-            "item": "Essence of a Vampire"
-          },
-          {
-            "item": "Sands of the Mystics"
-          },
-          {
-            "item": "Enchanters Sack"
-          }
-        ],
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Sack for Polzin"
-        ],
-        "text": "Combine the Head of the Serpent, Essence of a Ghost, Essence of a Vampire and Sands of the Mystics in an Enchanters Sack"
-      },
-      {
-        "gives": [
-          {
-            "item": "Sack for Polzin"
-          }
-        ],
-        "kind": "give",
-        "npc": "Polzin Mrid",
-        "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "4th Piece of Staff"
-        ],
-        "text": "Give the combined sack to Polzin Mrid",
-        "zone": "The Hole"
-      },
-      {
-        "kind": "craft",
-        "needs": [
-          {
-            "item": "1st Piece of Staff"
-          },
-          {
-            "item": "2nd Piece of Staff"
-          },
-          {
-            "item": "3rd Piece of Staff"
-          },
-          {
-            "item": "4th Piece of Staff"
-          },
-          {
-            "item": "Enchanters Sack"
-          }
-        ],
-        "part": "Staff of the Serpent",
-        "receives": [
-          "Bundle of Staves"
-        ],
-        "text": "Combine the four pieces of staff in an Enchanters Sack to make a Bundle of Staves"
-      },
-      {
-        "gives": [
-          {
-            "item": "Bundle of Staves"
-          }
-        ],
-        "kind": "give",
-        "npc": "Jeb Lumsed",
-        "part": "Staff of the Serpent",
-        "receives": [
-          "Staff of the Serpent"
-        ],
-        "text": "Give the Bundle of Staves to Jeb Lumsed",
-        "zone": "Burning Woods"
-      }
-    ],
-    "wikiFix": "Use one name for the Shissir mob in the checklist and the walkthrough, and add a checklist line for each master's Jeb's Seal hand-in."
-  },
-  "reason": "prose",
-  "reviewedAt": "2026-12-11",
-  "ruled": [
-    "steps: step \"Give the Quill and the Piece of Parchment to Chris\": receives drops White Paper",
-    "steps: step \"Kill the Wraith of a Shissir in the Plane of Fear \": npc (none) against the rules' Wraith of a Shissir"
-  ],
-  "rulesHash": "5c7274e37466",
-  "signals": [
-    "proseSteps",
-    "unaccountedItems",
-    "factionWordNoGate",
-    "pageChanged"
-  ],
+  "reason": "missing",
+  "reviewedAt": "2026-12-25",
+  "rulesHash": "2911a3b06863",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Sack for Modani\": not in our data",
-      "item \"Sack for Mizzle\": not in our data",
-      "item \"Sack for Nadia\": not in our data",
-      "item \"Sack for Polzin\": not in our data",
-      "npc \"Jeb Lumsed\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a checklist line for each master: Give [[Jeb's Seal]] to the master and ask for a sack (to receive [[Enchanters Sack]]); name each combined sack (Sack for Modani, Mizzle, Nadia, Polzin). Use one name for the Shissir mob (Wraith of a Shissir or Spirit of Shissar)."
+  "wikiFix": "Add the four Oggok Snow Blossoms hand-ins to the Checklist, name each NPC on every step, and write 'say I need a sack' on the Mizzle, Nadia, Polzin and last-sack lines."
 }

@@ -5,7 +5,7 @@
 // THE PARSER (questWay.ts's spawner rule, moved here so both read one rule): a step's words say it spawns
 // `name` when they read "spawn / spawns / spawning / respawn <name>" ("Hand Miragul's Phylactery to the Lich
 // of Miragul to spawn Miragul", "Doing so will spawn Inte Akera", "spawning Faelin Bloodbriar") or "<name>
-// (will) spawn(s)" ("so the Sister of the Spire spawns on Drake Island"). The name is matched whole: an
+// (will) spawn(s)" or "appear(s)" ("so the Sister of the Spire spawns on Drake Island", "and Gwan appears"). The name is matched whole: an
 // article or a `#` before it, any case, any quote mark, and never as part of a longer name ("Miragul's
 // Phylactery" is not Miragul; "Lich of Miragul" is not Miragul because the words must say SPAWN Miragul; where
 // the quest names both "Stanos" and "Stanos Herkanor", "to spawn Stanos Herkanor" is only the longer one). A quest's
@@ -60,7 +60,7 @@ function spawnRe(name: string): RegExp | undefined {
   if (re === undefined) {
     const n = namePattern(name)
     // group 1: the name after "spawn"; groups 2 and 3: the name, and the "will spawn" after it
-    re = new RegExp(`\\b(?:re)?spawn(?:s|ing)?\\s+${LEAD}(${n})${END}|${CLAUSE}(${n})(\\s+(?:will\\s+)?spawns?)\\b`, 'gi')
+    re = new RegExp(`\\b(?:re)?spawn(?:s|ing)?\\s+${LEAD}(${n})${END}|${CLAUSE}(${n})(\\s+(?:will\\s+)?(?:spawns?|appears?))\\b`, 'gi')
     cache.set(key, re)
   }
   return re

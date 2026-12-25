@@ -1,13 +1,20 @@
 {
   "by": "owner",
-  "note": "Owner (2026-12-22, player report from Malkil: \"The flowchart is not in step-by-step order as outlined in the walkthrough\"): a parse failure the AI override kept. Its steps were out of page order (the Skeletal Warlord after Dumu's hand-in, the six-seal combine and the bag's combine among the scouts, a Noglak line in Timorous Deep, the armory combine before the Timorous Deep stage) and most stages hung loose on the final hand-in, linked by no item. Rewritten in the walkthrough's stage order (Pre-1, 1, 3 to 10), each stage tied to the next by the items the page names: the Warlord's drop is the Ancient War Commendation Dumu takes; each scout takes the quest seal and hands it back with the wrapped totem (stated on Saoirse's line; the stage's \"collect its quest seal\" for the rest), so the six encounters run in page order; the six wrapped totems and the Carved Wooden Chest go into the six-seal combine, and the combined chest is what Dumu takes (the page says \"combine the six collected seals\" and \"the combined result\"; Malkil confirmed both links, relayed by the owner 2026-12-22: \"Every scout gives back the quest seal. The wrapped totems are combined in the Carved Wooden Chest container. The resulting item is then handed in.\"; the result's name is not on the page, so none is given); the bags by the page's own words; each box combine and its hand-in share a part (no item between them: the claws' count would repeat the combine). Duplicates dropped (their ids go): Pre-1's \"Return the drop\" and \"Receive another quest seal\" (Stage 1's hand-in), a second \"Give the completed quest bag\" to Dumu, Noglak's loot line repeated in Timorous Deep; the second Shmoj give's id is the \"Return the combined bag to Shmoj\" line the reading had dropped. Earlier AI note: Checklist lines are loose prose bullets; the parser kept the link-text zones (Tomar's Terrorfields, Greater Faydark) for ODyer and Paqas, but each sits under a section heading (Swamp of No Hope, Butcherblock Mountains), so the heading's zone is used. Totem hand-ins, quest-seal gives, and the final reward were read from the bullets.",
+  "note": "Written by an agent from the page, 2026-12-24; the owner has not read it. The AI reading with these put back: the warning not to hand the parts to Paqas loose; and Paqas's Collection Box, the box the four parts are combined in (Stage 4), so Paqas's hand-in leads to that combine. Six Scout steps carry their own act only (\"Give the seal to Scout Vyrak\", \"Trade the Totem of the Wolf to Scout Rauntiq\"): the AI reading showed the page's three-act line on one of them. The ids are those of the old override's same steps, so players' ticks stay. The owner note of 2026-12-22, whose rulings stand (player report from Malkil: \"The flowchart is not in step-by-step order as outlined in the walkthrough\"): the steps in the walkthrough's stage order, each stage tied to the next by the items the page names; the Warlord's drop is the Ancient War Commendation Dumu takes; each scout takes the quest seal and hands it back with the wrapped totem, so the six encounters run in page order; the six wrapped totems and the Carved Wooden Chest go into the six-seal combine, and the combined chest is what Dumu takes (Malkil confirmed both links, relayed by the owner 2026-12-22: \"Every scout gives back the quest seal. The wrapped totems are combined in the Carved Wooden Chest container. The resulting item is then handed in.\"). The page now names that result: the Sealed Box of Totems.",
   "override": {
+    "giverLoc": {
+      "x": 2065,
+      "y": 3296
+    },
     "handIns": [
       {
         "item": "Ancient War Commendation"
       },
       {
-        "item": "Totem of Gorilla"
+        "item": "Official Seal of the Khati Sha"
+      },
+      {
+        "item": "Totem of the Gorilla"
       },
       {
         "item": "Totem of the Ice Bear"
@@ -19,59 +26,95 @@
         "item": "Totem of the Wolf"
       },
       {
+        "item": "Totem of the Watcher"
+      },
+      {
+        "item": "Totem of the Alligator"
+      },
+      {
+        "item": "Sealed Box of Totems"
+      },
+      {
+        "item": "Seal of Elder Dumu"
+      },
+      {
+        "item": "Sack of Broken Glass"
+      },
+      {
+        "item": "Note for Zimor"
+      },
+      {
+        "item": "Zimor's Receipt"
+      },
+      {
+        "item": "Sealed Collection Box"
+      },
+      {
+        "count": 2,
         "item": "Jagged Claw of Rending"
       },
       {
         "item": "Khati Sha Seal of War"
+      },
+      {
+        "item": "Sealed Gilded Wooden Chest"
       }
     ],
     "steps": [
       {
         "id": "abd7ba9d",
         "kind": "kill",
-        "npc": "Skeletal Warlord",
+        "npc": "Skeletal warlord",
         "order": 0,
-        "part": "Skeletal Warlord",
-        "text": "Find and kill Skeletal Warlord.",
-        "zone": "Karnor's Castle"
-      },
-      {
-        "id": "464cf5c0",
-        "kind": "loot",
-        "order": 1,
-        "part": "Skeletal Warlord",
+        "part": "Items You Can Get Any Time",
         "receives": [
           "Ancient War Commendation"
         ],
-        "text": "Loot his quest drop, the Ancient War Commendation.",
+        "text": "Kill the Skeletal warlord and loot the Ancient War Commendation",
         "zone": "Karnor's Castle"
       },
       {
-        "id": "9948c6b7",
-        "kind": "travel",
-        "npc": "Elder Animist Dumu",
-        "order": 2,
-        "part": "Obtain the Official Seal of the Khati Sha",
-        "text": "Find Elder Animist Dumu on the small island north of Field of Bone.",
-        "zone": "Field of Bone"
+        "id": "106d769b",
+        "kind": "kill",
+        "order": 1,
+        "part": "Items You Can Get Any Time",
+        "receives": [
+          "Gem of the Void"
+        ],
+        "text": "Kill a Spectral Champion or Spectral Commander for 2 Gems of the Void",
+        "zone": "Trakanon's Teeth"
       },
       {
-        "id": "dd3e2e7a",
-        "kind": "talk",
-        "npc": "Elder Animist Dumu",
+        "id": "ad82142a",
+        "kind": "kill",
+        "order": 2,
+        "part": "Items You Can Get Any Time",
+        "receives": [
+          "Chunk of Dense Fungal Padding"
+        ],
+        "text": "Kill the myconids for a Chunk of Dense Fungal Padding",
+        "zone": "Old Sebilis"
+      },
+      {
+        "id": "73aaddb5",
+        "kind": "kill",
+        "npc": "Mighty Golem",
         "order": 3,
-        "part": "Obtain the Official Seal of the Khati Sha",
-        "text": "Hail Dumu.",
-        "zone": "Field of Bone"
+        "part": "Items You Can Get Any Time",
+        "receives": [
+          "Shard of Skyiron"
+        ],
+        "text": "Kill the Mighty Golem and loot the Shard of Skyiron",
+        "zone": "City of Mist"
       },
       {
         "id": "fd35e780",
         "kind": "talk",
         "npc": "Elder Animist Dumu",
         "order": 4,
-        "part": "Obtain the Official Seal of the Khati Sha",
+        "part": "Stage 1: The Official Seal",
         "say": "what beast",
-        "text": "Say what beast",
+        "text": "Hail Elder Animist Dumu in Field of Bone and say what beast",
         "zone": "Field of Bone"
       },
       {
@@ -84,22 +127,13 @@
         "kind": "give",
         "npc": "Elder Animist Dumu",
         "order": 5,
-        "part": "Obtain the Official Seal of the Khati Sha",
+        "part": "Stage 1: The Official Seal",
         "receives": [
           "Official Seal of the Khati Sha",
           "Carved Wooden Chest"
         ],
-        "text": "Hand him the Ancient War Commendation from Karnor's Castle. Receive the Official Seal of the Khati Sha and the Carved Wooden Chest.",
+        "text": "Give the Ancient War Commendation to Dumu and receive the Official Seal of the Khati Sha and Carved Wooden Chest",
         "zone": "Field of Bone"
-      },
-      {
-        "id": "62b1849e",
-        "kind": "travel",
-        "npc": "Scout Vyrak",
-        "order": 6,
-        "part": "Scout Vyrak",
-        "text": "Find Scout Vyrak on the west side of the zone.",
-        "zone": "Emerald Jungle"
       },
       {
         "gives": [
@@ -110,46 +144,41 @@
         "id": "b9029983",
         "kind": "give",
         "npc": "Scout Vyrak",
-        "order": 7,
-        "part": "Scout Vyrak",
-        "text": "Give Scout Vyrak the quest seal to trigger the encounter",
+        "order": 6,
+        "part": "Stage 2: The Six Spirit Totems",
+        "text": "Give the seal to Scout Vyrak",
+        "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Emerald Jungle"
       },
       {
         "id": "b1d6da6a",
         "kind": "kill",
-        "note": "(-568, 4053, -53)",
-        "order": 8,
-        "part": "Scout Vyrak",
-        "text": "Kill the spirit just South of Vyrak",
+        "npc": "The Spirit of Rage",
+        "order": 7,
+        "part": "Stage 2: The Six Spirit Totems",
+        "receives": [
+          "Totem of the Gorilla"
+        ],
+        "text": "Kill The Spirit of Rage and loot the Totem of the Gorilla",
         "zone": "Emerald Jungle"
       },
       {
         "gives": [
           {
-            "item": "Totem of Gorilla"
+            "item": "Totem of the Gorilla"
           }
         ],
         "id": "5d5b2bdc",
         "kind": "give",
         "npc": "Scout Vyrak",
-        "order": 9,
-        "part": "Scout Vyrak",
+        "order": 8,
+        "part": "Stage 2: The Six Spirit Totems",
         "receives": [
           "Wrapped Gorilla Totem",
           "Official Seal of the Khati Sha"
         ],
-        "text": "Hand Totem of Gorilla to Scout Vyrak",
+        "text": "Trade the Totem of the Gorilla to Scout Vyrak",
         "zone": "Emerald Jungle"
-      },
-      {
-        "id": "be92e8ea",
-        "kind": "travel",
-        "npc": "Scout Saoirse",
-        "order": 10,
-        "part": "Scout Saoirse",
-        "text": "Find Scout Saoirse just inside the zone.",
-        "zone": "Permafrost"
       },
       {
         "gives": [
@@ -160,18 +189,22 @@
         "id": "a88a8f0e",
         "kind": "give",
         "npc": "Scout Saoirse",
-        "order": 11,
-        "part": "Scout Saoirse",
-        "text": "Give Scout Saoirse the quest seal to trigger the encounter",
+        "order": 9,
+        "part": "Stage 2: The Six Spirit Totems",
+        "text": "Give the seal to Scout Saoirse",
+        "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Permafrost"
       },
       {
         "id": "133dd9a3",
         "kind": "kill",
         "npc": "The Icebound Spirit",
-        "order": 12,
-        "part": "Scout Saoirse",
-        "text": "Kill The Icebound Spirit near the area where the raid Voidling is found, in the ice giant fortress.",
+        "order": 10,
+        "part": "Stage 2: The Six Spirit Totems",
+        "receives": [
+          "Totem of the Ice Bear"
+        ],
+        "text": "Kill The Icebound Spirit and loot the Totem of the Ice Bear",
         "zone": "Permafrost"
       },
       {
@@ -182,25 +215,16 @@
         ],
         "id": "3d125138",
         "kind": "give",
-        "note": "you may need to zone out and back in for her to accept the totem",
+        "note": "If Saoirse won't take the totem, zone out and back in.",
         "npc": "Scout Saoirse",
-        "order": 13,
-        "part": "Scout Saoirse",
+        "order": 11,
+        "part": "Stage 2: The Six Spirit Totems",
         "receives": [
           "Wrapped Ice Bear Totem",
           "Official Seal of the Khati Sha"
         ],
-        "text": "Return the Totem of the Ice Bear to Scout Saoirse",
+        "text": "Trade the Totem of the Ice Bear to Scout Saoirse",
         "zone": "Permafrost"
-      },
-      {
-        "id": "5652f441",
-        "kind": "travel",
-        "npc": "Scout Noglak",
-        "order": 14,
-        "part": "Scout Noglak",
-        "text": "Find Scout Noglak on the east side of the zone.",
-        "zone": "Feerrott"
       },
       {
         "gives": [
@@ -211,30 +235,23 @@
         "id": "677928d5",
         "kind": "give",
         "npc": "Scout Noglak",
-        "order": 15,
-        "part": "Scout Noglak",
-        "text": "Give Scout Noglak the quest seal to trigger the encounter",
-        "zone": "Feerrott"
+        "order": 12,
+        "part": "Stage 2: The Six Spirit Totems",
+        "text": "Give the seal to Scout Noglak",
+        "warn": "The spirit attacks whoever turned in the seal",
+        "zone": "The Feerrott"
       },
       {
         "id": "6a6a9c7d",
         "kind": "kill",
-        "note": "(1104, -2828, -10)",
-        "order": 16,
-        "part": "Scout Noglak",
-        "text": "Kill the spirit north of Noglak",
-        "zone": "Feerrott"
-      },
-      {
-        "id": "688761b5",
-        "kind": "loot",
-        "order": 17,
-        "part": "Scout Noglak",
+        "npc": "The Spirit of Decay",
+        "order": 13,
+        "part": "Stage 2: The Six Spirit Totems",
         "receives": [
           "Totem of the Spider"
         ],
-        "text": "Loot Totem of the Spider",
-        "zone": "Feerrott"
+        "text": "Kill The Spirit of Decay and loot the Totem of the Spider",
+        "zone": "The Feerrott"
       },
       {
         "gives": [
@@ -245,23 +262,14 @@
         "id": "79f99d5a",
         "kind": "give",
         "npc": "Scout Noglak",
-        "order": 18,
-        "part": "Scout Noglak",
+        "order": 14,
+        "part": "Stage 2: The Six Spirit Totems",
         "receives": [
           "Wrapped Spider Totem",
           "Official Seal of the Khati Sha"
         ],
-        "text": "Hand Totem of the Spider to Scout Noglak",
-        "zone": "Feerrott"
-      },
-      {
-        "id": "645c975a",
-        "kind": "travel",
-        "npc": "Scout Rauntiq",
-        "order": 19,
-        "part": "Scout Rauntiq",
-        "text": "Find Scout Rauntiq on the east side of the zone.",
-        "zone": "Lesser Faydark"
+        "text": "Trade the Totem of the Spider to Scout Noglak",
+        "zone": "The Feerrott"
       },
       {
         "gives": [
@@ -272,18 +280,23 @@
         "id": "d64bbb83",
         "kind": "give",
         "npc": "Scout Rauntiq",
-        "order": 20,
-        "part": "Scout Rauntiq",
-        "text": "Give Scout Rauntiq the quest seal to trigger the encounter",
+        "order": 15,
+        "part": "Stage 2: The Six Spirit Totems",
+        "text": "Give the seal to Scout Rauntiq",
+        "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Lesser Faydark"
       },
       {
         "id": "16bae1c0",
         "kind": "kill",
-        "note": "(-267, -1649, 4)",
-        "order": 21,
-        "part": "Scout Rauntiq",
-        "text": "Kill the spirit to the south of Rauntiq",
+        "npc": "The Spirit of Malevolence",
+        "order": 16,
+        "part": "Stage 2: The Six Spirit Totems",
+        "receives": [
+          "Totem of the Wolf"
+        ],
+        "text": "Kill The Spirit of Malevolence and loot the Totem of the Wolf",
+        "warn": "Watch for the invisible creatures that roam near it",
         "zone": "Lesser Faydark"
       },
       {
@@ -295,24 +308,14 @@
         "id": "2413db3b",
         "kind": "give",
         "npc": "Scout Rauntiq",
-        "order": 22,
-        "part": "Scout Rauntiq",
+        "order": 17,
+        "part": "Stage 2: The Six Spirit Totems",
         "receives": [
           "Wrapped Wolf Totem",
           "Official Seal of the Khati Sha"
         ],
-        "text": "Hand Totem of the Wolf for Wrapped Wolf Totem",
+        "text": "Trade the Totem of the Wolf to Scout Rauntiq",
         "zone": "Lesser Faydark"
-      },
-      {
-        "id": "7f8757ea",
-        "kind": "travel",
-        "note": "YOU WILL NEED LEVITATION FOR THIS. HAVE A BAT WING BEFORE TURNING THE SEAL IN TO SPAWN THE SPIRIT",
-        "npc": "Scout Skogsra",
-        "order": 23,
-        "part": "Scout Skogsra",
-        "text": "Find Scout Skogsra in the northeast corner of the zone.",
-        "zone": "Stonebrunt Mountains"
       },
       {
         "gives": [
@@ -322,42 +325,44 @@
         ],
         "id": "2cec0015",
         "kind": "give",
+        "note": "Have Levitate ready before you turn in the seal.",
         "npc": "Scout Skogsra",
-        "order": 24,
-        "part": "Scout Skogsra",
-        "text": "Give Skogsra the quest seal to trigger the encounter.",
+        "order": 18,
+        "part": "Stage 2: The Six Spirit Totems",
+        "text": "Give the seal to Scout Skogsra",
+        "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Stonebrunt Mountains"
       },
       {
         "id": "2478789a",
         "kind": "kill",
-        "note": "Levitate and run on top of waterfall.",
-        "order": 25,
-        "part": "Scout Skogsra",
-        "text": "Kill the spirit at the top of the waterfall",
+        "note": "Levitate and run up the waterfall to the top",
+        "npc": "The Spirit of Torment",
+        "order": 19,
+        "part": "Stage 2: The Six Spirit Totems",
+        "receives": [
+          "Totem of the Watcher"
+        ],
+        "text": "Kill The Spirit of Torment and loot the Totem of the Watcher",
         "zone": "Stonebrunt Mountains"
       },
       {
+        "gives": [
+          {
+            "item": "Totem of the Watcher"
+          }
+        ],
         "id": "fd45c72b",
-        "kind": "loot",
+        "kind": "give",
         "npc": "Scout Skogsra",
-        "order": 26,
-        "part": "Scout Skogsra",
+        "order": 20,
+        "part": "Stage 2: The Six Spirit Totems",
         "receives": [
-          "Wrapped Watcher totem",
+          "Wrapped Watcher Totem",
           "Official Seal of the Khati Sha"
         ],
-        "text": "Collect the Wrapped Watcher totem.",
+        "text": "Trade the Totem of the Watcher to Scout Skogsra",
         "zone": "Stonebrunt Mountains"
-      },
-      {
-        "id": "8f47bdf6",
-        "kind": "travel",
-        "npc": "Scout ODyer",
-        "order": 27,
-        "part": "Scout ODyer",
-        "text": "Find Scout ODyer near the Tomar's Terrorfields zone entrance.",
-        "zone": "Swamp of No Hope"
       },
       {
         "gives": [
@@ -368,37 +373,40 @@
         "id": "2987251a",
         "kind": "give",
         "npc": "Scout ODyer",
-        "order": 28,
-        "part": "Scout ODyer",
-        "text": "Give ODyer the quest seal to trigger the encounter.",
+        "order": 21,
+        "part": "Stage 2: The Six Spirit Totems",
+        "text": "Give the seal to Scout ODyer",
+        "warn": "The spirit attacks whoever turned in the seal",
         "zone": "Swamp of No Hope"
       },
       {
         "id": "95f85eb7",
         "kind": "kill",
-        "note": "(-2900, 2187, -11)",
-        "order": 29,
-        "part": "Scout ODyer",
-        "text": "Kill the spirit northeast of ODyer",
-        "warn": "the Death Roll ability is a pain",
+        "npc": "The Spirit of Sorrow",
+        "order": 22,
+        "part": "Stage 2: The Six Spirit Totems",
+        "receives": [
+          "Totem of the Alligator"
+        ],
+        "text": "Kill The Spirit of Sorrow and loot the Totem of the Alligator",
         "zone": "Swamp of No Hope"
       },
       {
         "gives": [
           {
-            "item": "Totem"
+            "item": "Totem of the Alligator"
           }
         ],
         "id": "b7b5924e",
         "kind": "give",
         "npc": "Scout ODyer",
-        "order": 30,
-        "part": "Scout ODyer",
+        "order": 23,
+        "part": "Stage 2: The Six Spirit Totems",
         "receives": [
           "Wrapped Alligator Totem",
           "Official Seal of the Khati Sha"
         ],
-        "text": "Hand him Totem for Wrapped Alligator Totem",
+        "text": "Trade the Totem of the Alligator to Scout ODyer",
         "zone": "Swamp of No Hope"
       },
       {
@@ -418,7 +426,7 @@
             "item": "Wrapped Wolf Totem"
           },
           {
-            "item": "Wrapped Watcher totem"
+            "item": "Wrapped Watcher Totem"
           },
           {
             "item": "Wrapped Alligator Totem"
@@ -427,64 +435,57 @@
             "item": "Carved Wooden Chest"
           }
         ],
-        "order": 31,
-        "part": "Combine the Six Spirit Seals",
-        "text": "After completing all six spirit encounters, place the six wrapped totems inside the Carved Wooden Chest and combine them.",
-        "zone": "Field of Bone"
-      },
-      {
-        "id": "2f3e37ca",
-        "kind": "give",
-        "npc": "Elder Animist Dumu",
-        "order": 32,
-        "part": "Combine the Six Spirit Seals",
+        "order": 24,
+        "part": "Stage 2: The Six Spirit Totems",
         "receives": [
-          "combined spirit seal of Dumu"
+          "Sealed Box of Totems"
         ],
-        "text": "Give the combined chest to Elder Animist Dumu.",
-        "zone": "Field of Bone"
-      },
-      {
-        "id": "6640bc6c",
-        "kind": "travel",
-        "npc": "Scout Shmoj",
-        "order": 33,
-        "part": "Scout Shmoj — Six Images",
-        "text": "Find Scout Shmoj on one of the two small islands southwest of the zone.",
-        "zone": "Timorous Deep"
+        "text": "Combine the 6 wrapped totems in the Carved Wooden Chest to make the Sealed Box of Totems"
       },
       {
         "gives": [
           {
-            "item": "combined spirit seal of Dumu"
+            "item": "Sealed Box of Totems"
+          }
+        ],
+        "id": "2f3e37ca",
+        "kind": "give",
+        "npc": "Elder Animist Dumu",
+        "order": 25,
+        "part": "Stage 2: The Six Spirit Totems",
+        "receives": [
+          "Seal of Elder Dumu"
+        ],
+        "text": "Give the Sealed Box of Totems to Elder Animist Dumu and receive the Seal of Elder Dumu"
+      },
+      {
+        "gives": [
+          {
+            "item": "Seal of Elder Dumu"
           }
         ],
         "id": "a5d4d4df",
         "kind": "give",
+        "note": "From Field of Bone ask Translocator Srathus for Elves; from Butcherblock ask Translocator Gethia.",
         "npc": "Scout Shmoj",
-        "order": 34,
-        "part": "Scout Shmoj — Six Images",
+        "order": 26,
+        "part": "Stage 3: Draz Nurakk's Images",
         "receives": [
-          "six-slot quest bag"
+          "Black Silk Sack"
         ],
-        "text": "Give Shmoj the combined spirit seal of Dumu. Receive a six-slot quest bag.",
+        "text": "Give the Seal of Elder Dumu to Scout Shmoj in Timorous Deep and receive the Black Silk Sack",
         "zone": "Timorous Deep"
       },
       {
         "id": "64377e27",
         "kind": "kill",
-        "note": "The encounter spawns six images inside a nearby building.",
-        "order": 35,
-        "part": "Scout Shmoj — Six Images",
-        "text": "Kill all six images",
-        "zone": "Timorous Deep"
-      },
-      {
-        "id": "1cb509f2",
-        "kind": "loot",
-        "order": 36,
-        "part": "Scout Shmoj — Six Images",
-        "text": "Loot the required quest items from the images.",
+        "npc": "Draz Nurakk`s Image",
+        "order": 27,
+        "part": "Stage 3: Draz Nurakk's Images",
+        "receives": [
+          "Shards of Broken Glass"
+        ],
+        "text": "Kill the six Draz Nurakk's Images and loot six Shards of Broken Glass",
         "zone": "Timorous Deep"
       },
       {
@@ -492,175 +493,94 @@
         "kind": "craft",
         "needs": [
           {
-            "item": "six-slot quest bag"
+            "count": 6,
+            "item": "Shards of Broken Glass"
+          },
+          {
+            "item": "Black Silk Sack"
           }
         ],
-        "order": 37,
-        "part": "Scout Shmoj — Six Images",
+        "order": 28,
+        "part": "Stage 3: Draz Nurakk's Images",
         "receives": [
-          "completed quest bag"
+          "Sack of Broken Glass"
         ],
-        "text": "Place the six items inside the quest bag and combine the filled bag.",
-        "zone": "Timorous Deep"
+        "text": "Combine the six shards in the Black Silk Sack to make the Sack of Broken Glass"
       },
       {
+        "gives": [
+          {
+            "item": "Sack of Broken Glass"
+          }
+        ],
         "id": "a5d4d4df-2",
         "kind": "give",
         "npc": "Scout Shmoj",
-        "order": 38,
-        "part": "Obtain the Note",
-        "text": "Return the combined bag to Shmoj.",
+        "order": 29,
+        "part": "Stage 3: Draz Nurakk's Images",
+        "receives": [
+          "Sack of Broken Glass"
+        ],
+        "text": "Give the Sack of Broken Glass to Scout Shmoj",
         "zone": "Timorous Deep"
       },
       {
         "gives": [
           {
-            "item": "completed quest bag"
+            "item": "Sack of Broken Glass"
           }
         ],
         "id": "cba946a6",
         "kind": "give",
         "npc": "Elder Animist Dumu",
-        "order": 39,
-        "part": "Obtain the Note",
+        "order": 30,
+        "part": "Stage 3: Draz Nurakk's Images",
         "receives": [
-          "note"
+          "Note for Zimor"
         ],
-        "text": "Give the completed quest bag to Elder Animist Dumu.",
-        "zone": "Field of Bone"
-      },
-      {
-        "id": "3d8a8f30",
-        "kind": "travel",
-        "npc": "Librarian Zimor",
-        "order": 40,
-        "part": "Librarian Zimor",
-        "text": "Find Librarian Zimor near the Shadowknight guild temple building.",
-        "zone": "Cabilis"
+        "text": "Give the Sack of Broken Glass to Elder Animist Dumu and receive the Note for Zimor"
       },
       {
         "gives": [
           {
-            "item": "note"
+            "item": "Note for Zimor"
           }
         ],
         "id": "4c4eee05",
         "kind": "give",
         "npc": "Librarian Zimor",
-        "order": 41,
-        "part": "Librarian Zimor",
+        "order": 31,
+        "part": "Stage 4: The Jagged Claws of Rending",
         "receives": [
-          "receipt"
+          "Zimor's Receipt"
         ],
-        "text": "Give him the note received from Dumu",
+        "text": "Give the Note for Zimor to Librarian Zimor in Cabilis and receive Zimor's Receipt",
         "zone": "Cabilis"
-      },
-      {
-        "id": "ac2c1611",
-        "kind": "travel",
-        "note": "Location (-1153,-1946)",
-        "npc": "Weapons Master Paqas",
-        "order": 42,
-        "part": "Weapons Master Paqas",
-        "text": "Find Weapons Master Paqas near the Greater Faydark zone entrance Location (-1153,-1946).",
-        "zone": "Butcherblock Mountains"
       },
       {
         "gives": [
           {
-            "item": "receipt"
+            "item": "Zimor's Receipt"
           }
         ],
         "id": "3c1402c3",
         "kind": "give",
-        "note": "Keep this box. It is required for the next combines.",
         "npc": "Weapons Master Paqas",
-        "order": 43,
-        "part": "Weapons Master Paqas",
+        "order": 32,
+        "part": "Stage 4: The Jagged Claws of Rending",
         "receives": [
-          "quest collection box"
+          "Paqas's Collection Box"
         ],
-        "text": "Give him the receipt from Librarian Zimor",
+        "text": "Give Zimor's Receipt to Weapons Master Paqas in Butcherblock Mountains and receive Paqas's Collection Box",
         "zone": "Butcherblock Mountains"
-      },
-      {
-        "id": "106d769b",
-        "kind": "kill",
-        "npc": "Spectral Champion",
-        "order": 44,
-        "part": "Two Gems of the Void",
-        "receives": [
-          "Gem of the Void"
-        ],
-        "text": "Kill Spectral Champion.",
-        "zone": "Trakanon's Teeth"
-      },
-      {
-        "id": "cd75a448",
-        "kind": "kill",
-        "npc": "Spectral Commander",
-        "order": 45,
-        "part": "Two Gems of the Void",
-        "receives": [
-          "Gem of the Void"
-        ],
-        "text": "Kill Spectral Commander.",
-        "zone": "Trakanon's Teeth"
-      },
-      {
-        "id": "831bafaa",
-        "kind": "other",
-        "note": "Two gems are required for the collection box.",
-        "order": 46,
-        "part": "Two Gems of the Void",
-        "role": "advice",
-        "text": "Collect a total of two Gem of the Void.",
-        "zone": "Trakanon's Teeth"
-      },
-      {
-        "id": "ad82142a",
-        "kind": "kill",
-        "npc": "Myconid Adept",
-        "order": 47,
-        "part": "Chunk of Dense Fungal Padding",
-        "text": "Kill Myconid Adept, Myconid Priest, Myconid Reaver, Myconid Spore King or Myconid Warrior.",
-        "zone": "Sebilis"
-      },
-      {
-        "id": "9ae05c70",
-        "kind": "loot",
-        "order": 48,
-        "part": "Chunk of Dense Fungal Padding",
-        "receives": [
-          "Chunk of Dense Fungal Padding"
-        ],
-        "text": "Loot one Chunk of Dense Fungal Padding.",
-        "zone": "Sebilis"
-      },
-      {
-        "id": "73aaddb5",
-        "kind": "kill",
-        "npc": "Mighty Golem",
-        "order": 49,
-        "part": "Skyiron Shard",
-        "text": "Find and kill Mighty Golem.",
-        "zone": "City of Mist"
-      },
-      {
-        "id": "b8939d8b",
-        "kind": "loot",
-        "order": 50,
-        "part": "Skyiron Shard",
-        "receives": [
-          "Shard of Skyiron"
-        ],
-        "text": "Loot one Shard of Skyiron.",
-        "zone": "City of Mist"
       },
       {
         "id": "14363300",
         "kind": "craft",
         "needs": [
+          {
+            "item": "Shard of Skyiron"
+          },
           {
             "count": 2,
             "item": "Gem of the Void"
@@ -669,38 +589,33 @@
             "item": "Chunk of Dense Fungal Padding"
           },
           {
-            "item": "Shard of Skyiron"
-          },
-          {
-            "item": "quest collection box"
+            "item": "Paqas's Collection Box"
           }
         ],
-        "order": 51,
-        "part": "Combine the Four Armory Components",
-        "text": "Place 2x Gem of the Void, 1x Chunk of Dense Fungal Padding and 1x Shard of Skyiron inside the collection box and combine them.",
-        "zone": "Butcherblock Mountains"
+        "order": 33,
+        "part": "Stage 4: The Jagged Claws of Rending",
+        "receives": [
+          "Sealed Collection Box"
+        ],
+        "text": "Combine the Shard of Skyiron, 2 Gems of the Void and Chunk of Dense Fungal Padding in Paqas's Collection Box to make the Sealed Collection Box"
       },
       {
+        "gives": [
+          {
+            "item": "Sealed Collection Box"
+          }
+        ],
         "id": "e2dcc492",
         "kind": "give",
         "npc": "Weapons Master Paqas",
-        "order": 52,
-        "part": "Combine the Four Armory Components",
+        "order": 34,
+        "part": "Stage 4: The Jagged Claws of Rending",
         "receives": [
           "Jagged Claw of Rending"
         ],
-        "text": "Give the combined box to Weapons Master Paqas. Receive two Jagged Claw of Rending.",
-        "warn": "Do not hand the four individual components directly to Paqas",
+        "text": "Give the Sealed Collection Box to Weapons Master Paqas and receive two Jagged Claws of Rending",
+        "warn": "Don't hand the parts to Paqas loose.",
         "zone": "Butcherblock Mountains"
-      },
-      {
-        "id": "109db6a8",
-        "kind": "travel",
-        "npc": "Elder Animist Dumu",
-        "order": 53,
-        "part": "Exchange the Bane Claws",
-        "text": "Return to Elder Animist Dumu.",
-        "zone": "Field of Bone"
       },
       {
         "gives": [
@@ -712,25 +627,14 @@
         "id": "5bbd4b42",
         "kind": "give",
         "npc": "Elder Animist Dumu",
-        "order": 54,
-        "part": "Exchange the Bane Claws",
+        "order": 35,
+        "part": "Stage 4: The Jagged Claws of Rending",
         "receives": [
           "Jagged Claw of Rending",
           "Khati Sha Seal of War",
-          "final quest box"
+          "Acrylia Gilded Box"
         ],
-        "text": "Give him both Jagged Claw of Rending.",
-        "zone": "Field of Bone"
-      },
-      {
-        "id": "0c751a3e",
-        "kind": "travel",
-        "note": "( 7, -600, -107.5)",
-        "npc": "Scout Zydox",
-        "order": 55,
-        "part": "Scout Zydox — Draz Nurakk",
-        "text": "Find Scout Zydox in Kaesora, toward the eastern end of the zone. ( 7, -600, -107.5)",
-        "zone": "Kaesora"
+        "text": "Give both claws to Elder Animist Dumu and receive them back with the Khati Sha Seal of War and Acrylia Gilded Box"
       },
       {
         "gives": [
@@ -740,33 +644,27 @@
         ],
         "id": "be4566dc",
         "kind": "give",
-        "note": "This spawns Draz Nurakk at entrance to tunnel where Scout Zydox is.",
+        "note": "Zydox gives you the seal back. Keep it, because you need it for the final box.",
         "npc": "Scout Zydox",
-        "order": 56,
-        "part": "Scout Zydox — Draz Nurakk",
-        "text": "Give Zydox the Khati Sha Seal of War.",
+        "order": 36,
+        "part": "Stage 5: Claws of the Savage Spirit",
+        "receives": [
+          "Khati Sha Seal of War"
+        ],
+        "text": "Give the Khati Sha Seal of War to Scout Zydox in Kaesora. Draz Nurakk appears, and Zydox gives the seal back. Keep it",
         "zone": "Kaesora"
       },
       {
         "id": "9d9631a1",
         "kind": "kill",
-        "note": "They are required as bane weapons.",
         "npc": "Draz Nurakk",
-        "order": 57,
-        "part": "Scout Zydox — Draz Nurakk",
-        "text": "Kill Draz Nurakk.",
-        "warn": "Draz Nurakk is immune to ordinary melee attacks",
-        "zone": "Kaesora"
-      },
-      {
-        "id": "7952c7a2",
-        "kind": "loot",
-        "order": 58,
-        "part": "Scout Zydox — Draz Nurakk",
+        "order": 37,
+        "part": "Stage 5: Claws of the Savage Spirit",
         "receives": [
           "Draz Nurakk's Head"
         ],
-        "text": "Loot Draz Nurakk's Head.",
+        "text": "Kill Draz Nurakk and loot Draz Nurakk's Head",
+        "warn": "Draz Nurakk is immune to normal melee",
         "zone": "Kaesora"
       },
       {
@@ -784,52 +682,50 @@
             "item": "Jagged Claw of Rending"
           },
           {
-            "item": "final quest box"
+            "item": "Acrylia Gilded Box"
           }
         ],
-        "order": 59,
-        "part": "Complete the Beastlord Epic",
-        "text": "Place Draz Nurakk's Head, the Khati Sha Seal of War and 2x Jagged Claw of Rending inside the final quest box and combine them.",
-        "zone": "Field of Bone"
+        "order": 38,
+        "part": "Stage 5: Claws of the Savage Spirit",
+        "receives": [
+          "Sealed Gilded Wooden Chest"
+        ],
+        "text": "Combine Draz Nurakk's Head, the Khati Sha Seal of War and both Jagged Claws of Rending in the Acrylia Gilded Box to make the Sealed Gilded Wooden Chest"
       },
       {
+        "gives": [
+          {
+            "item": "Sealed Gilded Wooden Chest"
+          }
+        ],
         "id": "dcbfe346",
         "kind": "give",
         "npc": "Elder Animist Dumu",
-        "order": 60,
-        "part": "Complete the Beastlord Epic",
+        "order": 39,
+        "part": "Stage 5: Claws of the Savage Spirit",
         "receives": [
-          "Claws of the Savage Spirit"
+          "Claw of the Savage Spirit"
         ],
-        "text": "Give the resulting combined box to Elder Animist Dumu.",
-        "zone": "Field of Bone"
+        "text": "Give the Sealed Gilded Wooden Chest to Elder Animist Dumu and receive the Claws of the Savage Spirit"
       }
     ]
   },
   "page": "Beastlord Epic Quest",
-  "pageRev": 216093,
+  "pageRev": 224085,
   "pageid": 73708,
   "reason": "format",
-  "reviewedAt": "2026-12-22",
-  "rulesHash": "daf244aebfb1",
+  "reviewedAt": "2026-12-25",
+  "rulesHash": "b30838ecc177",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Carved Wooden Chest\": not in our data",
       "item \"Totem of the Wolf\": not in our data",
-      "item \"Wrapped Wolf Totem\": not in our data",
-      "item \"Wrapped Watcher totem\": not in our data",
-      "item \"Totem\": not in our data",
-      "item \"Wrapped Alligator Totem\": not in our data",
-      "item \"combined spirit seal of Dumu\": not in our data",
-      "item \"six-slot quest bag\": not in our data",
-      "item \"completed quest bag\": not in our data",
-      "item \"quest collection box\": not in our data",
-      "item \"final quest box\": not in our data",
-      "item \"Claws of the Savage Spirit\": not in our data"
+      "item \"Totem of the Watcher\": not in our data",
+      "item \"Totem of the Alligator\": not in our data",
+      "item \"Claw of the Savage Spirit\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name each hand-in item and NPC on its line, e.g. 'Hand the [[Totem of the Wolf]] to [[Scout Rauntiq]] (to receive [[Wrapped Wolf Totem]])'; name the item in ODyer's 'Hand him Totem' line; link [[Claw of the Savage Spirit]] as the reward item; and move ODyer/Paqas under headings for the zones where they stand (or drop the 'near the X zone entrance' wording)."
+  "wikiFix": "Split each of the six Scout checklist lines into three: give the seal, kill the spirit and loot its totem, trade the totem back."
 }
