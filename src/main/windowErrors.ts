@@ -121,8 +121,19 @@ interface CaptureHow {
   kind?: string
   /** loads the window's page again after a failed load */
   load: (win: Electron.BrowserWindow) => void
-  /** after the one reload a renderer death gets, close the window rather than leave it dead */
+  /** a second renderer death soon after the reload closes the window rather than leave it dead */
   closeOnSecondGone?: boolean
+}
+
+/** A closing window's death this long after its last reload is a new one, and gets a reload of its own. */
+const RELOAD_AGAIN_MS = 60_000
+
+/** Windows closed here because their page kept dying: nobody switched them off. */
+const closedDead = new WeakSet<Electron.BrowserWindow>()
+
+/** Did this file close the window? windows.ts keeps its overlay switched on for the next start then. */
+export function closedForDying(win: Electron.BrowserWindow): boolean {
+  return closedDead.has(win)
 }
 
 function captureWindowErrors(wc: Electron.WebContents, window: WindowRef, how: CaptureHow): void {
@@ -130,19 +141,21 @@ function captureWindowErrors(wc: Electron.WebContents, window: WindowRef, how: C
   const which = how.kind === undefined ? {} : { kind: how.kind }
   // The renderer process died/crashed (OOM, GPU crash, killed). Log the reason,
   // then reload the window ONCE so a transient crash doesn't strand the user.
-  let renderProcessReloaded = false
+  let reloadedAt: number | null = null
   wc.on('render-process-gone', (_e, details) => {
     // THE DETAILS RIDE ALONG UNDERNEATH the name, message and code, so `errors.log` on the
     // machine holds Electron's payload verbatim beside a sentence.
     logError(gone, { ...renderGoneReport(details), ...which })
     const win = window()
     if (!win || win.isDestroyed()) return
-    if (!renderProcessReloaded) {
-      renderProcessReloaded = true
+    const longAgo = reloadedAt !== null && Date.now() - reloadedAt > RELOAD_AGAIN_MS
+    if (reloadedAt === null || (longAgo && how.closeOnSecondGone === true)) {
+      reloadedAt = Date.now()
       logError(gone, 'reloading window once to recover')
       win.reload()
     } else if (how.closeOnSecondGone === true) {
       logError(gone, 'died again after its reload: closing the window')
+      closedDead.add(win)
       win.close()
     }
   })

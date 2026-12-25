@@ -40,17 +40,18 @@ import { ipcMain } from 'electron'
 import { IPC } from '../shared/ipc'
 import { logError } from './errorLog'
 import { getOverlayConfig } from './store'
-import { getOverlayWindow } from './windows'
+import { getOverlayWindow, isOverlayOpen, overlaysParked, overlaysUserHidden, sendToMain } from './windows'
 import { mobKey } from '../shared/mobKey'
 import {
   cappedName,
-  conCardChips,
+  conCardChipsOr,
   conCardIsPlayer,
   conCardCatalogFacts,
   conCardStanding,
   conCardSuppressed,
   type ConCardPayload
 } from '../shared/conCard'
+import { conCardLastFor, conCardMiss, conCardWithheld, type ConCardLast } from '../shared/conCardLast'
 import type { ConsiderEvent } from '../shared/logEvents'
 import { readConCardNeeds, withConNeeds, type ConCardNeedsMsg } from '../shared/conNeeds'
 import { localMobEntry } from './mobLookup'
@@ -81,12 +82,24 @@ let lastNeeds: { msg: ConCardNeedsMsg; at: number } | undefined
 /**
  * mob key -> when its card was last CLOSED by the user. The suppression window's whole memory.
  *
- * NOTHING RESETS IT, and that is deliberate rather than an omission: an entry means nothing one
- * minute after it is written, so a character switch or an epoch boundary has nothing to clear — and
- * every write drops the entries that have expired, so the map holds only the mobs whose cards were
- * closed in the last minute.
+ * ONLY SWITCHING THE CARD ON CLEARS IT (`forgetConCardCloses`): an entry means nothing one minute
+ * after it is written, so a character switch or an epoch boundary has nothing to clear, and every
+ * write drops the entries that have expired, so the map holds only the mobs whose cards were closed
+ * in the last minute.
  */
 const closedAt = new Map<string, number>()
+
+/** What became of the last con (shared/conCardLast.ts), for the setting's line. */
+let last: ConCardLast | null = null
+
+/**
+ * The card was switched on, or reset (a reset opens it again): the player asked to see cards, so no close
+ * from before may still hold one back. Without this a reset looked like it did nothing for a minute
+ * (fork issue #52).
+ */
+export function forgetConCardCloses(): void {
+  closedAt.clear()
+}
 
 function sendToConCardOverlay(payload: ConCardPayload): void {
   const w = getOverlayWindow('conCard')
@@ -111,8 +124,12 @@ function chipsFor(
   display: string,
   level?: ServedMobLevel
 ): { chips: ConCardPayload['chips']; spellData: boolean } {
-  const profile = mobResistProfile(display, resistProfileDeps(level))
-  return { chips: conCardChips(profile), spellData: profile.spellDataAvailable }
+  return conCardChipsOr(
+    () => mobResistProfile(display, resistProfileDeps(level)),
+    (err) => {
+      logError('main:conCardChips', err)
+    }
+  )
 }
 
 /** The card as the log line alone can describe it, before the spell table has been read. */
@@ -168,8 +185,16 @@ export function noteConsider(ev: ConsiderEvent, zone: string | undefined, now = 
  *   * WHICH CARD IS ON SCREEN, so a late second pass for a mob that has been replaced is dropped.
  */
 function openCard(base: ConCardPayload, key: string, now: number, level?: ServedMobLevel): boolean {
-  if (!getOverlayConfig('conCard').open) return false
-  if (conCardSuppressed(closedAt.get(key), now)) return false
+  const miss = conCardMiss({
+    // Both: a window its crashes closed is still switched on in the store.
+    open: getOverlayConfig('conCard').open && isOverlayOpen('conCard'),
+    closed: conCardSuppressed(closedAt.get(key), now),
+    hideKey: overlaysUserHidden(),
+    unseen: overlaysParked()
+  })
+  last = { name: base.name, ts: base.ts, miss }
+  sendToMain(IPC.onConCardLast)
+  if (conCardWithheld(miss)) return false
   showing = key
   const card = withConNeeds(base, lastNeeds, now)
   shownPayload = card
@@ -318,6 +343,12 @@ export function noteConCardNeeds(input: unknown, now = Date.now()): void {
 /** How long a mob key a renderer may name. A key is a folded mob name; this is its cap. */
 const MAX_KEY_CHARS = 120
 
+/** The newest con the app window names, checked (it is a renderer's word). */
+function readNewestCon(input: unknown): { name: string; ts: number } | null {
+  const v = (input ?? {}) as { name?: unknown; ts?: unknown }
+  return typeof v.name === 'string' && typeof v.ts === 'number' ? { name: cappedName(v.name), ts: v.ts } : null
+}
+
 /**
  * The user closed the card. Recorded here because the SUPPRESSION is main's business — the overlay
  * has no idea what a re-con is — and re-validated because it is a renderer-supplied string.
@@ -342,6 +373,7 @@ export function noteConCardClosed(input: unknown, now = Date.now()): void {
  * becomes a card. Called from `ipc/index.ts` beside the other producer registrations.
  */
 export function registerConCardIpc(): void {
+  ipcMain.handle(IPC.conCardLast, (_e, newest: unknown) => conCardLastFor(last, readNewestCon(newest), looksLikePlayer))
   // WHO DRAWS THE CARD, ASKED PER `/con` (JOS-496, boundary verdict 2).
   //
   // THE HOOK IS STILL INSTALLED, AND THE FIRST CUT OF THIS DID NOT INSTALL IT. That version read

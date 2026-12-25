@@ -76,9 +76,7 @@ function modes(): ReadonlyMap<string, DamageRef> {
 }
 
 function allLedgerRows(): ResistRow[] {
-  const out: ResistRow[] = []
-  for (const src of resistLedger().toLedger().sources) out.push(...src.rows)
-  return out
+  return resistLedger().allRows()
 }
 
 /**

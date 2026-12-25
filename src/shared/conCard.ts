@@ -353,6 +353,23 @@ export function conCardChips(profile: MobResistProfile): ConCardChip[] {
   return RESIST_AXES.map((axis) => chipFor(axis, byAxis.get(axis)))
 }
 
+/**
+ * The chips and whether the spell table was behind them, or five blank chips when the read throws: the
+ * card is owed for the con itself, so a resist read that fails costs the chips and never the card.
+ */
+export function conCardChipsOr(
+  read: () => MobResistProfile,
+  onError: (err: unknown) => void
+): { chips: ConCardChip[]; spellData: boolean } {
+  try {
+    const profile = read()
+    return { chips: conCardChips(profile), spellData: profile.spellDataAvailable }
+  } catch (err: unknown) {
+    onError(err)
+    return { chips: RESIST_AXES.map((axis) => blankChip(axis)), spellData: false }
+  }
+}
+
 /** The empty chip: what an axis the profile omits, or has nothing behind, looks like on the wire. */
 function blankChip(axis: ResistAxis): ConCardChip {
   return {

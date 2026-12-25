@@ -11,6 +11,7 @@ import { getFightSelection, setFightSelection } from '../fightSelection'
 import { getScopeSelection, setScopeSelection } from '../scopeSelection'
 import { getSessionMarks, pressNewSession } from '../sessionMarks'
 import { getOverlayConfig, setOverlayConfig } from '../store'
+import { forgetConCardCloses } from '../conCard'
 import { raiseOverlays, resetOverlays } from '../overlayReset'
 import { getOverlaySnap, setOverlaySnap } from '../storeOverlaySnap'
 import { getOverlayTextSize, setOverlayTextSize } from '../storeOverlayTextSize'
@@ -246,9 +247,11 @@ export function registerWindowIpc(): void {
 
   // ---- floating overlay DPS meters (Task #52; per-kind in Task #54) ----
   // Toggle a kind from the main app's TitleBar menu; returns the resulting open-state.
-  ipcMain.handle(IPC.overlayToggle, (_e, kind: OverlayKind) =>
-    setOverlayOpen(kind, !isOverlayOpen(kind))
-  )
+  ipcMain.handle(IPC.overlayToggle, (_e, kind: OverlayKind) => {
+    const open = setOverlayOpen(kind, !isOverlayOpen(kind))
+    if (open && kind === 'conCard') forgetConCardCloses()
+    return open
+  })
   ipcMain.handle(IPC.overlayGetState, () => overlayStateMap())
   ipcMain.handle(IPC.overlayReset, async (_e, kinds: unknown) => {
     const open = await resetOverlays(kinds)

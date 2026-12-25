@@ -258,6 +258,14 @@ export class ResistLedgerStore {
     return out
   }
 
+  /** Every row of every bucket. Added one by one: `push(...rows)` throws once a character's own rows
+   *  pass JavaScript's own argument limit (about 120,000), and with it went every con card and mob page. */
+  allRows(): ResistRow[] {
+    const out: ResistRow[] = []
+    for (const bucket of this.buckets.values()) for (const row of bucket.rows()) out.push(row)
+    return out
+  }
+
   /** The newest week ANY bucket holds: the instant every row's age is measured against. */
   newestWeek(): string | undefined {
     let best: string | undefined

@@ -61,7 +61,8 @@ test('the main process closes the reset overlays before it writes the reset', ()
 test('a reset button only asks: the reset runs from the popup Reset button and nowhere else', () => {
   const src = readFileSync(new URL('../src/renderer/src/components/OverlayResetDialog.tsx', import.meta.url), 'utf8')
   assert.equal(src.match(/runReset\(/g)?.length, 2, 'declared once, called once')
-  assert.match(src, /confirm: \(\) => \{\s+if \(pending != null\) void runReset\(pending\)/)
+  assert.match(src, /const finish = \(turnOn: boolean\): void => \{\s+if \(pending != null\) void runReset\(pending, turnOn\)/)
+  assert.match(src, /confirm: \(\) => \{\s+finish\(false\)/)
   const bar = readFileSync(new URL('../src/renderer/src/components/TitleBar.tsx', import.meta.url), 'utf8')
   assert.doesNotMatch(bar, /runReset|resetOverlays\(/, 'the menu rows never reset directly')
   // The rows and the Reset all row are shared with Preferences and the sidebar's Overlays page.
@@ -69,6 +70,13 @@ test('a reset button only asks: the reset runs from the popup Reset button and n
     const rows = readFileSync(new URL(`../src/renderer/src/${rel}`, import.meta.url), 'utf8')
     assert.doesNotMatch(rows, /runReset|resetOverlays\(/, `${rel} never resets directly`)
   }
+})
+
+test('the popup says when the one overlay it names is off, and can turn it on (fork issue #52)', () => {
+  const src = readFileSync(new URL('../src/renderer/src/components/OverlayResetDialog.tsx', import.meta.url), 'utf8')
+  assert.match(src, /setOff\(!open\[target\]\)/)
+  assert.match(src, /\{off && \([\s\S]*?OVERLAY_RESET_OFF_NOTE[\s\S]*?\{off && \([\s\S]*?onClick=\{reset\.confirmOn\}/)
+  assert.match(src, /if \(turnOn && kinds !== undefined\) open\.push/)
 })
 
 test('a reset tells the app window the per-overlay sizes and alphas, pane open or not', () => {

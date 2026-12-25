@@ -589,6 +589,10 @@ export const IPC = {
   // 2026-12-22). Only the app window holds the plans, so it answers; main checks it (`readConCardNeeds`) and
   // re-sends the card on screen with the line.
   conCardNeeds: 'con:card-needs',
+  // renderer(main app) -> main: what became of the newest con (shared/conCardLast.ts), for the con card's
+  // setting; and main -> renderer: a con was just decided, ask again.
+  conCardLast: 'con:card-last',
+  onConCardLast: 'con:card-last-changed',
 
   // ---- cross-window deep link (Task #64) ----
   // renderer(overlay) -> main: "focus the app on this" (AppFocus). Main shows/restores/focuses

@@ -28,6 +28,7 @@ import {
   type ConCardOverlayConfig
 } from '@shared/conCard'
 import type { OverlayConfig } from '@shared/types'
+import { ConCardLastLine } from './ConCardLastLine'
 import type { ConCardSeed } from './prefsHydration'
 import { useCardOverlayState } from './useCardOverlayState'
 
@@ -113,6 +114,7 @@ export function ConCardSetting(): JSX.Element {
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="pref-con-card-text-size-note">
           Its text size and transparency are Appearance → Overlays.
         </Typography>
+        {state.open && <ConCardLastLine />}
       </Stack>
 
       <Stack spacing={0.5}>
