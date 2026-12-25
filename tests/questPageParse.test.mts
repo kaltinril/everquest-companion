@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dedupe, linkTargets, parseQuestPage, splitSections, titleKey, transclusionTargets } from '../scripts/sources/questPage'
+import { dedupe, linkTargets, parseQuestPage, splitSections, stripMarkup, titleKey, transclusionTargets } from '../scripts/sources/questPage'
 
 const ITEMS = new Set(['harvester', 'rusty scythe', 'shadowbound gloves'])
 const isItem = (t: string): boolean => ITEMS.has(t.toLowerCase())
@@ -129,4 +129,9 @@ test('a spell scroll in the Reward section is a reward, named by the link to its
   assert.deepEqual(page('<li>Spell: Abundant Food</li><li>Spell: Atone</li>'), ['Spell: Abundant Food', 'Spell: Atone'])
   // a scroll's own item box is counted once
   assert.deepEqual(page('<li>  {{:Spell: Life Leech}}\n</li>'), ['Spell: Life Leech'])
+})
+
+test('a {{Loc}} in a sentence keeps its place, so a warning never reads "at ."', () => {
+  assert.equal(stripMarkup('A rare spawn in [[Kaesora]], at {{Loc|Kaesora|116, -415}}. Keep clearing.'), 'A rare spawn in Kaesora, at (116, -415). Keep clearing.')
+  assert.equal(stripMarkup('She waits {{Loc|Kaesora|5, 6|by the door}}, asleep.'), 'She waits by the door, asleep.')
 })
