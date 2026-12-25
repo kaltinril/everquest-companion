@@ -869,6 +869,9 @@ Replies and questions:
   - Ask only what needs the owner; decide the rest and say so in one line. Before putting an item
     on the list, ask whether it is provably wrong: then it is a fix (Owner rulings, "Real bugs get
     fixed").
+- **Never ask the owner to go and check an item in game** (owner, 2026-12-25: "i can't check items in game, you need to
+  understand that aquiring an item may take days of real life time"). An unmeasured value stays as it is, listed in
+  MEASURED.md, until a window turns up (the owner's, a player's, or the wiki); it is never put on the owner's to-do list.
 - **Plain words, answer first** (owner, 2026-12-22: "you explained it overly complex"). The answer
   in one or two lines first, in the words a player would use: no internal jargon (branch names,
   function names, W/Q codes without their meaning, "lanes", "seams"). Detail only if asked.
