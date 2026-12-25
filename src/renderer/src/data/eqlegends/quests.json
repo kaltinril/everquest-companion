@@ -763,6 +763,12 @@
       "rewards": [
         {
           "name": "Xelha's Sparkler"
+        },
+        {
+          "name": "Spell: Cavorting Bones"
+        },
+        {
+          "name": "Spell: Reclaim Energy"
         }
       ],
       "requiredItems": [
@@ -1261,6 +1267,14 @@
       ],
       "relatedNpcs": [
         "a bandit"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Center"
+        },
+        {
+          "name": "Spell: Endure Poison"
+        }
       ],
       "requiredItems": [
         "Spectacle"
@@ -1798,6 +1812,26 @@
         "a basilisk",
         "a lowland basilisk"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Burst of Flame"
+        },
+        {
+          "name": "Spell: Elementaling: Water"
+        },
+        {
+          "name": "Spell: Elementalkin: Earth"
+        },
+        {
+          "name": "Spell: Fire Flux"
+        },
+        {
+          "name": "Spell: Gate"
+        },
+        {
+          "name": "Spell: True North"
+        }
+      ],
       "requiredItems": [
         "Basilisk Tongue"
       ],
@@ -1841,6 +1875,32 @@
       "relatedNpcs": [
         "a bat",
         "a fire beetle"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Cure Poison"
+        },
+        {
+          "name": "Spell: Divine Aura"
+        },
+        {
+          "name": "Spell: Flash of Light"
+        },
+        {
+          "name": "Spell: Lull"
+        },
+        {
+          "name": "Spell: Spook the Dead"
+        },
+        {
+          "name": "Spell: Strike"
+        },
+        {
+          "name": "Spell: True North"
+        },
+        {
+          "name": "Spell: Yaulp"
+        }
       ],
       "expReward": true,
       "factions": [
@@ -1920,6 +1980,14 @@
       "relatedNpcs": [
         "a bat"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Flare"
+        },
+        {
+          "name": "Spell: Shield of Fire"
+        }
+      ],
       "requiredItems": [
         "Bat Wing"
       ],
@@ -1964,6 +2032,14 @@
       "relatedNpcs": [
         "a bat",
         "a snake"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Cavorting Bones"
+        },
+        {
+          "name": "Spell: Locate Corpse"
+        }
       ],
       "expReward": true,
       "factions": [
@@ -2351,6 +2427,11 @@
         "froglok tsu shaman",
         "strathebone spider"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Beguile Plants"
+        }
+      ],
       "requiredItems": [
         "Farsight Crystal",
         "Pouch of Dust",
@@ -2395,6 +2476,17 @@
       ],
       "relatedNpcs": [
         "Captain Hazran"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Abundant Food"
+        },
+        {
+          "name": "Spell: Atone"
+        },
+        {
+          "name": "Spell: Word of Health"
+        }
       ],
       "requiredItems": [
         "Human Head"
@@ -2555,6 +2647,9 @@
         },
         {
           "name": "Worn Great Staff"
+        },
+        {
+          "name": "Spell: Numbing Cold"
         }
       ],
       "requiredItems": [
@@ -2910,6 +3005,17 @@
         "Tyokan Mekase",
         "Whysia Flock"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Greater Healing"
+        },
+        {
+          "name": "Spell: Inspire Fear"
+        },
+        {
+          "name": "Spell: Ward Summoned"
+        }
+      ],
       "expReward": true,
       "factions": [
         {
@@ -2953,6 +3059,14 @@
         "Priestess Jahnda",
         "Tyokan Mekase",
         "Whysia Flock"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Inspire Fear"
+        },
+        {
+          "name": "Spell: Ward Summoned"
+        }
       ],
       "requiredItems": [
         "PrayerBeads",
@@ -3313,6 +3427,9 @@
       "rewards": [
         {
           "name": "Fine Steel Short Sword"
+        },
+        {
+          "name": "Spell: Strike"
         }
       ],
       "requiredItems": [
@@ -3765,6 +3882,11 @@
       "relatedNpcs": [
         "a human skeleton"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Concussion"
+        }
+      ],
       "requiredItems": [
         "Peridot",
         "Onyx",
@@ -3797,6 +3919,11 @@
       ],
       "relatedNpcs": [
         "a human skeleton"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Concussion"
+        }
       ],
       "requiredItems": [
         "Peridot",
@@ -3910,6 +4037,11 @@
       ],
       "relatedNpcs": [
         "Vhalen Nostrolo"
+      ],
+      "rewards": [
+        {
+          "name": "Song: Hymn of Restoration"
+        }
       ],
       "expReward": true,
       "factions": [
@@ -4121,6 +4253,20 @@
       ],
       "relatedNpcs": [
         "Bugglegupp"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Elementalkin: Air"
+        },
+        {
+          "name": "Spell: Elementalkin: Earth"
+        },
+        {
+          "name": "Spell: Elementaling: Fire"
+        },
+        {
+          "name": "Spell: Elementaling: Water"
+        }
       ],
       "requiredItems": [
         "Iron Pellet"
@@ -4445,6 +4591,11 @@
         "Vance Bearstalker",
         "a reanimated hand",
         "imp protector"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Call of Flame"
+        }
       ],
       "requiredItems": [
         "Love Letter (Sealed)",
@@ -5707,6 +5858,65 @@
       ],
       "relatedNpcs": [
         "a black wolf"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Courage"
+        },
+        {
+          "name": "Spell: Cure Poison"
+        },
+        {
+          "name": "Spell: Divine Aura"
+        },
+        {
+          "name": "Spell: Flash of Light"
+        },
+        {
+          "name": "Spell: Minor Healing"
+        },
+        {
+          "name": "Spell: Spook the Dead"
+        },
+        {
+          "name": "Spell: Strike"
+        },
+        {
+          "name": "Spell: True North"
+        },
+        {
+          "name": "Spell: Yaulp"
+        },
+        {
+          "name": "Spell: Cure Blindness"
+        },
+        {
+          "name": "Spell: Cure Disease"
+        },
+        {
+          "name": "Spell: Furor"
+        },
+        {
+          "name": "Spell: Gate"
+        },
+        {
+          "name": "Spell: Holy Armor"
+        },
+        {
+          "name": "Spell: Light Healing"
+        },
+        {
+          "name": "Spell: Reckless Strength"
+        },
+        {
+          "name": "Spell: Stun"
+        },
+        {
+          "name": "Spell: Summon Drink"
+        },
+        {
+          "name": "Spell: Ward Undead"
+        }
       ],
       "requiredItems": [
         "Ruined Wolf Pelt",
@@ -7154,6 +7364,11 @@
       ],
       "relatedNpcs": [
         "a putrid skeleton"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Hammer of Wrath"
+        }
       ],
       "requiredItems": [
         "Bone Chips",
@@ -10088,6 +10303,11 @@
       "relatedNpcs": [
         "Serna Tasknon"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Smite"
+        }
+      ],
       "requiredItems": [
         "Inert Potion",
         "Shark Powder"
@@ -11476,6 +11696,11 @@
       ],
       "relatedNpcs": [
         "a froglok tad"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Burst of Flame"
+        }
       ],
       "requiredItems": [
         "Froglok Tadpole Flesh"
@@ -13109,6 +13334,11 @@
       ],
       "relatedNpcs": [
         "Groflah Steadirt"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Siphon Strength"
+        }
       ],
       "expReward": true,
       "factions": [
@@ -16891,6 +17121,11 @@
       "relatedNpcs": [
         "Granin O'Gill"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Spirit of Bear"
+        }
+      ],
       "expReward": true,
       "factions": [
         {
@@ -17648,6 +17883,11 @@
         "Kerra Isle beetle",
         "a fire beetle"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Holy Armor"
+        }
+      ],
       "requiredItems": [
         "Beetle Eye Chest",
         "Kerra Isle Beetle eye",
@@ -17906,6 +18146,11 @@
         "Ionat",
         "Jualicn",
         "Noble Helssen"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Hsagra's Wrath"
+        }
       ],
       "requiredItems": [
         "Head of a Kromzek Spy",
@@ -18290,6 +18535,11 @@
         "A Kobold Caster",
         "Ilanics Skeleton"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Column of Frost"
+        }
+      ],
       "requiredItems": [
         "Half of a Spell"
       ],
@@ -18328,6 +18578,11 @@
       ],
       "relatedNpcs": [
         "orc apprentice"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Elementalkin: Fire"
+        }
       ],
       "requiredItems": [
         "Illegible Cantrip",
@@ -18377,6 +18632,20 @@
         "Orc Apprentice",
         "Orc Oracle (Crushbone)",
         "Orc Oracle (Deathfist)"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Bone Walk"
+        },
+        {
+          "name": "Spell: Cure Blindness"
+        },
+        {
+          "name": "Spell: Spirit Sight"
+        },
+        {
+          "name": "Spell: Tainted Breath"
+        }
       ],
       "requiredItems": [
         "Illegible Scroll",
@@ -19282,6 +19551,20 @@
         "Minda",
         "Maldin the Old"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Center"
+        },
+        {
+          "name": "Spell: Root"
+        },
+        {
+          "name": "Spell: Soothe"
+        },
+        {
+          "name": "Spell: Hammer of Wrath"
+        }
+      ],
       "expReward": true,
       "factions": [
         {
@@ -19322,6 +19605,11 @@
       "relatedNpcs": [
         "A Goblin Soothsayer",
         "Goblin Spirit Caller"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Intensify Death"
+        }
       ]
     },
     {
@@ -20061,6 +20349,14 @@
       "relatedZones": [
         "Toxxulia Forest"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Cure Disease"
+        },
+        {
+          "name": "Spell: Holy Armor"
+        }
+      ],
       "requiredItems": [
         "Initiate Symbol of Quellious",
         "Odd Kobold Paw"
@@ -20636,6 +20932,9 @@
       "rewards": [
         {
           "name": "Testament of Vanear"
+        },
+        {
+          "name": "Spell: Languid Pace"
         }
       ],
       "requiredItems": [
@@ -20857,6 +21156,9 @@
       "rewards": [
         {
           "name": "Backpack"
+        },
+        {
+          "name": "Spell: Leering Corpse"
         }
       ],
       "requiredItems": [
@@ -21774,6 +22076,11 @@
         "a decaying skeleton",
         "A froglok tad"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Burst of Flame"
+        }
+      ],
       "requiredItems": [
         "Froglok Tadpole Flesh",
         "Bone Chips"
@@ -21961,6 +22268,20 @@
         "Dorn B`Dynn",
         "Forager Grikk",
         "Zimbittle"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Drowsy"
+        },
+        {
+          "name": "Spell: Endure Disease"
+        },
+        {
+          "name": "Spell: Spirit of Bear"
+        },
+        {
+          "name": "Spell: Summon Drink"
+        }
       ],
       "requiredItems": [
         "Intestine Necklace",
@@ -23446,6 +23767,11 @@
       "relatedNpcs": [
         "deathfist orcs"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Spirit Pouch"
+        }
+      ],
       "requiredItems": [
         "Deathfist Slashed Belt"
       ],
@@ -24109,6 +24435,20 @@
       ],
       "relatedNpcs": [
         "Various"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Minion of Shadows"
+        },
+        {
+          "name": "Spell: Sacrifice"
+        },
+        {
+          "name": "Spell: Scent of Terris"
+        },
+        {
+          "name": "Spell: Shadowbond"
+        }
       ]
     },
     {
@@ -24842,6 +25182,11 @@
       ],
       "relatedNpcs": [
         "Neclo Rheslar"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Minor Shielding"
+        }
       ],
       "requiredItems": [
         "Note to Neclo"
@@ -25928,6 +26273,9 @@
         },
         {
           "name": "Potion of Disease Warding"
+        },
+        {
+          "name": "Spell: Courage"
         }
       ],
       "requiredItems": [
@@ -27064,6 +27412,11 @@
         "Tomekeeper Bjordnessin",
         "a coldspine seahorse"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Porlos' Fury"
+        }
+      ],
       "requiredItems": [
         "Giant Loyalist Token",
         "Giant Scalebound Tome",
@@ -27581,6 +27934,20 @@
       ],
       "relatedNpcs": [
         "Various"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Minion of Shadows"
+        },
+        {
+          "name": "Spell: Sacrifice"
+        },
+        {
+          "name": "Spell: Scent of Terris"
+        },
+        {
+          "name": "Spell: Shadowbond"
+        }
       ]
     },
     {
@@ -27600,6 +27967,11 @@
       ],
       "relatedNpcs": [
         "a rabid grizzly"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Endure Disease"
+        }
       ],
       "requiredItems": [
         "Putrid Bear Hide"
@@ -28652,6 +29024,36 @@
       "rewards": [
         {
           "name": "Rotted Illegible Scroll"
+        },
+        {
+          "name": "Spell: Quickness"
+        },
+        {
+          "name": "Spell: Lightning Bolt"
+        },
+        {
+          "name": "Spell: Lifedraw"
+        },
+        {
+          "name": "Spell: Banshee Aura"
+        },
+        {
+          "name": "Spell: Charm"
+        },
+        {
+          "name": "Spell: Engulfing Darkness"
+        },
+        {
+          "name": "Spell: Whirl Till You Hurl"
+        },
+        {
+          "name": "Spell: Bind Affinity"
+        },
+        {
+          "name": "Spell: Column of Fire"
+        },
+        {
+          "name": "Spell: Force Shock"
         }
       ],
       "expReward": true,
@@ -29052,6 +29454,11 @@
       ],
       "relatedNpcs": [
         "a coerced revenant"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Renew Bones"
+        }
       ],
       "requiredItems": [
         "Wand of Pain",
@@ -30072,6 +30479,11 @@
       ],
       "relatedNpcs": [
         "Rungupp"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Fire Flux"
+        }
       ],
       "requiredItems": [
         "Troll Head"
@@ -32495,6 +32907,30 @@
         },
         {
           "name": "Worn Great Staff"
+        },
+        {
+          "name": "Spell: Cure Poison"
+        },
+        {
+          "name": "Spell: Divine Aura"
+        },
+        {
+          "name": "Spell: Flash of Light"
+        },
+        {
+          "name": "Spell: Lull"
+        },
+        {
+          "name": "Spell: Spook the Dead"
+        },
+        {
+          "name": "Spell: Strike"
+        },
+        {
+          "name": "Spell: True North"
+        },
+        {
+          "name": "Spell: Yaulp"
         }
       ],
       "requiredItems": [
@@ -32536,6 +32972,35 @@
       ],
       "relatedNpcs": [
         "a large skunk"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Cure Poison"
+        },
+        {
+          "name": "Spell: Divine Aura"
+        },
+        {
+          "name": "Spell: Fear"
+        },
+        {
+          "name": "Spell: Flash of Light"
+        },
+        {
+          "name": "Spell: Furor"
+        },
+        {
+          "name": "Spell: Gate"
+        },
+        {
+          "name": "Spell: Holy Armor"
+        },
+        {
+          "name": "Spell: Lull"
+        },
+        {
+          "name": "Spell: Stun"
+        }
       ],
       "requiredItems": [
         "Skunk Scent Gland"
@@ -34144,6 +34609,17 @@
         "Trudo Frugrin",
         "Zenita D`Rin"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Column of Frost"
+        },
+        {
+          "name": "Spell: Fire Bolt"
+        },
+        {
+          "name": "Spell: Shock of Ice"
+        }
+      ],
       "requiredItems": [
         "List (item)",
         "Filthy Towel",
@@ -34616,6 +35092,9 @@
       "rewards": [
         {
           "name": "Testament of Vanear"
+        },
+        {
+          "name": "Spell: Languid Pace"
         }
       ],
       "requiredItems": [
@@ -34926,6 +35405,11 @@
       ],
       "relatedNpcs": [
         "Various"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Divine Might"
+        }
       ],
       "requiredItems": [
         "Dusty Ribcage",
@@ -42152,6 +42636,11 @@
         "Cordelia Minster",
         "a hermit"
       ],
+      "rewards": [
+        {
+          "name": "Song: Selo's Accelerando"
+        }
+      ],
       "requiredItems": [
         "Cracked Flute",
         "Winds of Karana sheet 1",
@@ -42602,6 +43091,17 @@
       "relatedNpcs": [
         "Raskena Djor"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Frost Bolt"
+        },
+        {
+          "name": "Spell: Minor Shielding"
+        },
+        {
+          "name": "Spell: Sphere of Light"
+        }
+      ],
       "requiredItems": [
         "Fire Beetle Leg",
         "Fire Beetle Eye"
@@ -42699,6 +43199,32 @@
       "relatedNpcs": [
         "a wooly spiderling"
       ],
+      "rewards": [
+        {
+          "name": "Spell: Cure Poison"
+        },
+        {
+          "name": "Spell: Drowsy"
+        },
+        {
+          "name": "Spell: Endure Fire"
+        },
+        {
+          "name": "Spell: Feet like Cat"
+        },
+        {
+          "name": "Spell: Fleeting Fury"
+        },
+        {
+          "name": "Spell: Frost Rift"
+        },
+        {
+          "name": "Spell: Gate"
+        },
+        {
+          "name": "Spell: Sicken"
+        }
+      ],
       "requiredItems": [
         "Empty Jar",
         "Wooly Fungus",
@@ -42785,6 +43311,26 @@
       ],
       "relatedNpcs": [
         "Various cyclopes'"
+      ],
+      "rewards": [
+        {
+          "name": "Spell: Beguile Undead"
+        },
+        {
+          "name": "Spell: Call of Bones"
+        },
+        {
+          "name": "Spell: Invoke Shadow"
+        },
+        {
+          "name": "Spell: Greater Shielding"
+        },
+        {
+          "name": "Spell: Resist Disease"
+        },
+        {
+          "name": "Spell: Venom of the Snake"
+        }
       ],
       "requiredItems": [
         "spiderling silk",
@@ -43099,6 +43645,18 @@
         },
         {
           "name": "Raw-hide Sleeves"
+        },
+        {
+          "name": "Spell: Divine Aura"
+        },
+        {
+          "name": "Spell: Flash of Light"
+        },
+        {
+          "name": "Spell: Lull"
+        },
+        {
+          "name": "Spell: Spook the Dead"
         }
       ],
       "requiredItems": [

@@ -147,6 +147,18 @@ export function transclusionTargets(text: string): string[] {
   return out
 }
 
+/**
+ * Every spell scroll a Reward section names: `[[Strike|Spell: Strike]]` (most pages), `Spell: [[Leering Corpse]]` or plain
+ * `Spell: Atone`. The link is the SPELL's page, no item page, so `linkTargets` with the item filter finds none of them (52
+ * quests on 2026-12-25). Named by the link, which is the spell's own spelling, without the wiki's ` (spell)`.
+ */
+export function scrollRewards(text: string): string[] {
+  const flat = text
+    .replace(/\[\[\s*([^\]|#]+?)\s*\|\s*(Spell|Song):[^\]]*\]\]/gi, '$2: $1\n')
+    .replace(/\[\[\s*([^\]|#]+?)\s*(?:\|[^\]]*)?\]\]/g, '$1')
+  return [...flat.matchAll(/(?<![\w:{])(Spell|Song): *([^\n<{}()]+)/g)].map((m) => `${m[1]}: ${m[2].replace(/_/g, ' ').trim()}`)
+}
+
 /** Positional params of every `{{Gear Set|A|B|...}}` (a quest's armor-set reward list). */
 export function gearSetItems(text: string): string[] {
   const out: string[] = []
@@ -536,6 +548,7 @@ export function parseQuestPage(
   const rewards = dedupe([
     ...transclusionTargets(rewardText),
     ...linkTargets(rewardText).filter(isItem),
+    ...scrollRewards(rewardText),
     ...gearSetItems(wikitext).filter(isItem)
   ])
   const rewardKeys = new Set(rewards.map(titleKey))
