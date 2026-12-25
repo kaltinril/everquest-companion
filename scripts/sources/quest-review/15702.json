@@ -1,13 +1,10 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku"
-  ],
-  "note": "The checklist links 'Shaman Powder' but the page says it identifies as 'Powder of Nok'; the steps use the identified name. The Ton Warrior Totem can also be had in Firiona Vie (the checklist says so); no step gives that zone. The froglok nok shaman is named as the source of the Powder but no kill or loot verb is given.",
+  "by": "owner",
+  "note": "Written by an agent on 2026-12-25; the owner has not read it. The steps are the AI reading's own; only the powder's name changes, from \"Powder of Nok\" (what the page says it identifies as) back to \"Shaman Powder\", the item the page links, so both names are watched. The game loots it as \"Nok Shaman Powder\" (the wiki's observed drops, from the froglok nok shaman), a name this page does not write, so an override may not state it: a wiki fix.",
   "override": {
     "handIns": [
       {
-        "item": "Powder of Nok"
+        "item": "Shaman Powder"
       },
       {
         "item": "Heart of Ice"
@@ -25,7 +22,7 @@
         "kind": "get",
         "needs": [
           {
-            "item": "Powder of Nok"
+            "item": "Shaman Powder"
           }
         ],
         "note": "From a froglok nok shaman in the north area; should identify as \"Powder of Nok\"",
@@ -127,7 +124,7 @@
         ],
         "gives": [
           {
-            "item": "Powder of Nok"
+            "item": "Shaman Powder"
           },
           {
             "item": "Heart of Ice"
@@ -157,164 +154,14 @@
   "page": "Illusion: Iksar Quest",
   "pageRev": 124597,
   "pageid": 15702,
-  "reading": {
-    "factionGates": [],
-    "handIns": [
-      {
-        "item": "Powder of Nok"
-      },
-      {
-        "item": "Heart of Ice"
-      },
-      {
-        "item": "Ton Warrior Totem"
-      },
-      {
-        "item": "Sabertooth Tiger Mane"
-      }
-    ],
-    "page": "Illusion: Iksar Quest",
-    "pageRev": 124597,
-    "prereqQuests": [],
-    "problems": [
-      "The checklist links 'Shaman Powder' but the page says it identifies as 'Powder of Nok'; the steps use the identified name.",
-      "The Ton Warrior Totem can also be had in Firiona Vie (the checklist says so); no step gives that zone.",
-      "The froglok nok shaman is named as the source of the Powder but no kill or loot verb is given."
-    ],
-    "steps": [
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Powder of Nok"
-          }
-        ],
-        "note": "From a froglok nok shaman in the north area; should identify as \"Powder of Nok\"",
-        "part": "Checklist",
-        "text": "Get Powder of Nok",
-        "zone": "Firiona Vie"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Heart of Ice"
-          }
-        ],
-        "note": "Dropped by icebone skeletons; the skeleton tower in the SE corner is an easy farm",
-        "part": "Checklist",
-        "text": "Get Heart of Ice",
-        "zone": "Lake of Ill Omen"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Ton Warrior Totem"
-          }
-        ],
-        "note": "Dropped by frogloks in the froglok city; identifies as \"Key of Dai -I.\"",
-        "part": "Checklist",
-        "text": "Get Ton Warrior Totem",
-        "zone": "Swamp of No Hope"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Sabertooth Tiger Mane"
-          }
-        ],
-        "note": "Also dropped by sabertooth Tigers in The Overthere and Trakanon's Teeth",
-        "part": "Checklist",
-        "text": "Get Sabertooth Tiger Mane",
-        "zone": "Lake of Ill Omen"
-      },
-      {
-        "kind": "talk",
-        "npc": "Luminare Pasinia",
-        "part": "Walkthrough",
-        "say": "Hail, Luminare Pasinia",
-        "text": "Hail Luminare Pasinia",
-        "zone": "Firiona Vie"
-      },
-      {
-        "kind": "talk",
-        "npc": "Luminare Pasinia",
-        "part": "Walkthrough",
-        "say": "I will assist the great Luminare.",
-        "text": "Offer to assist the great Luminare",
-        "zone": "Firiona Vie"
-      },
-      {
-        "kind": "talk",
-        "npc": "Luminare Pasinia",
-        "part": "Walkthrough",
-        "say": "I will collect components for you.",
-        "text": "Agree to collect components for Luminare Pasinia",
-        "zone": "Firiona Vie"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Inhabitants of Firiona Vie",
-            "up": true
-          },
-          {
-            "faction": "Emerald Warriors",
-            "up": true
-          },
-          {
-            "faction": "Storm Guard",
-            "up": true
-          },
-          {
-            "faction": "Legion of Cabilis",
-            "up": false
-          },
-          {
-            "faction": "Pirates Of Gunthak",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Powder of Nok"
-          },
-          {
-            "item": "Heart of Ice"
-          },
-          {
-            "item": "Ton Warrior Totem"
-          },
-          {
-            "item": "Sabertooth Tiger Mane"
-          }
-        ],
-        "kind": "give",
-        "note": "Scribes as the spell \"Illusion: Iksar.\"",
-        "npc": "Luminare Pasinia",
-        "part": "Walkthrough",
-        "receives": [
-          "Visions of Sebilite"
-        ],
-        "text": "Hand the four items to Luminare Pasinia",
-        "warn": "Incomplete deeds shall fetch no enchanter reward.",
-        "zone": "Firiona Vie"
-      }
-    ]
-  },
-  "reason": "prose",
+  "reason": "contradiction",
   "reviewedAt": "2026-12-25",
   "rulesHash": "7f1f7d28f02e",
-  "signals": [
-    "getNeverHandedIn"
-  ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "wikiFix": "Link the powder as [[Nok Shaman Powder]], the name the game loots it under."
 }

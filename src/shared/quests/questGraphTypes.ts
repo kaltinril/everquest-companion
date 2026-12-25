@@ -327,6 +327,9 @@ export interface QuestGraph {
   optionalQuests?: Record<string, { page: string; instead: string }>
   /** steps yielding several items that the "One step per source" switch draws as one node or one per item */
   combinable: number
+  /** the quests named only as another way to an item, by page: the box each is (a key of the whole graph) and its own
+   *  graph. What must not be sold reads them, nothing else does (questWayQuests.ts) */
+  wayQuests?: Record<string, { box: string; graph: QuestGraph }>
 }
 
 export interface QuestGraphOptions {
@@ -361,5 +364,7 @@ export interface QuestGraphInput {
   evidence?: QuestEvidence
   /** the factions the player marked don't care: a loss on one never moves the way shown (questOtherWays.ts) */
   ignored?: ReadonlySet<string>
+  /** built as another way of these pages: none of them is built again under it (questWayQuests.ts) */
+  wayOf?: ReadonlySet<string>
   options?: QuestGraphOptions
 }

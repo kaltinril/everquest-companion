@@ -1,6 +1,6 @@
 # The 2026-12-24 rewrite of the epic quest pages (done)
 
-Status: done 2026-12-25, but for one open point (Monk, below). 0.1.85 shipped the 16 epic pages as they read on 2026-12-23,
+Status: done 2026-12-25. 0.1.85 shipped the 16 epic pages as they read on 2026-12-23,
 because about 70 tests pinned the old graphs. The new pages, their reviews and their talk verdicts are in the data now.
 
 - The pages, by id: 15164 15165 15166 15167 15168 15171 15194 15195 15200 15202 15208 15214 15741 56658 56876 73708.
@@ -15,10 +15,9 @@ because about 70 tests pinned the old graphs. The new pages, their reviews and t
   writes "X appears" in a sentence of its own, "turns into" or "takes its place".
 - The new pages write "X appears" where the old ones wrote "to spawn X"; `src/shared/quests/questSpawn.ts` reads both.
 
-## Open: the Monk's long way to the robe
+## The Monk's long way to the robe (closed 2026-12-25)
 
-The page no longer writes out the long way to the Robe of the Lost Circle. It only names the Monks of The Whistling Fist quest.
-So with only the epic planned, The Idol, Purple Headband, Red Sash of Order and Code of Zan Fi are not protected from selling.
-The Monk override names that quest as the other way and as a quest to do first, and that does not bring the protection back
-(measured 2026-12-25 with `questPlanSellNeeds`, with every way drawn and without). The robe itself is protected. The owner should
-say whether that is fine.
+The page no longer writes out the long way to the Robe of the Lost Circle. It only names the Monks of The Whistling Fist quest, so
+with only the epic planned, seven items of that way were not protected from selling, and the epic keep list had lost them too. 0.1.86
+went out with this under its known issues; the owner had it taken back. Fixed the same day: a quest that is another way to an item keeps
+what it takes (`src/shared/quests/questWayQuests.ts`), and a release stops when a sell warning goes (`scripts/community/sell-warnings.mts`).

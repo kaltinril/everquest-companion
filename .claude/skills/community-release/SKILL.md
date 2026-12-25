@@ -125,7 +125,10 @@ them; the by-hand commands stay here as the fallback.
    written). It stops on anything wrong (not the main clone or `main_community`, uncommitted
    tracked changes, not Node 24, a version not newer, an existing tag or notes commit, notes
    without their `NEW IN` line or with the cumulative list, package files changing more than their
-   version lines), prints the delta's age, unmerged branches and the gate's state, then:
+   version lines, a sell warning lost since the release marked Latest: `npx tsx
+   scripts/community/sell-warnings.mts`, QUEST_REVIEW.md, `loss`; run it right after the quest
+   review, and ask the owner about a loss players would feel BEFORE releasing: 0.1.86 listed one
+   under its known issues and was taken back, 2026-12-25), prints the delta's age, unmerged branches and the gate's state, then:
    - a worktree `git worktree add -b release-0.1.N .claude/worktrees/release-0.1.N main_community`;
    - `package.json` version to the next plain `0.1.N` (`--version` names another),
      `package-lock.json`'s two version lines too, and nothing else in

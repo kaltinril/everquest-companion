@@ -196,7 +196,7 @@
     "Rabid Wolves": {"a57c02bf":{"verdict":"story","quote":"'''Return a [[Diseased Wolf Pelt]].'''","why":"hand-in; no dialogue shown"}},
     "Ranger Epic Quest": {"fc0b9ece":{"verdict":"unclear","quote":"then say '''I will take the artifact'''","why":"asked first, the page does not say it must be"}},
     "Ranjor's Test": {"9a88fdb3":{"verdict":"story","quote":"Brings me a froglok meat","why":"hand-in does the work"}},
-    "Rare Coins": {"91a2cca7":{"verdict":"story","quote":"I am helping the Fargins out","why":"lead-in greeting"},"a0fc985d":{"verdict":"story","quote":"you can begin by replacing Mr. Fargin's prized Star of Odus","why":"fetch request"}},
+    "Rare Coins": {"7aaa1304":{"verdict":"story","quote":"you can begin by replacing Mr. Fargin's prized Star of Odus","why":"fetch request"}},
     "Rat Pelt Cape Quest": {"7a98ce01":{"verdict":"story","quote":"All I need are three [[Giant Rat Pelt]]s","why":"hand-in does it"}},
     "Rathmana's Traveling Offer": {"02edf7a4":{"verdict":"story","quote":"Then give Rathmana his thirty gold coins","why":"coin hand-in"}},
     "Ratskin Gloves Quest": {"8e5aaf88":{"verdict":"story","quote":"I need you to provide me a [[Giant Rat Pelt|giant rat pelt]]","why":"hand-in does it"}},

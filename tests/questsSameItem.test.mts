@@ -152,3 +152,23 @@ test('a stated count beyond the sources goes to the step not worded as one copy 
   assert.deepEqual(['loot', 'smith'].map((id) => larn.kidCounts[larn.kids.indexOf(stepNode(g, id).key)]), [3, 1])
   assert.equal(stepNode(g, 'loot').sameItemNeed, 4)
 })
+
+test('a combine of coins that share one name: each place is one coin, and none is had until they all are', () => {
+  // Rare Coins: six coins from six places, every one named Ancient Coin in game
+  const coins = [
+    step({ id: 'forage', kind: 'get', text: 'Forage the Old Coin "Ton"', zone: 'A Jungle', receives: ['Old Coin'] }),
+    step({ id: 'goblin', kind: 'kill', text: 'Kill a goblin for the Old Coin "Gran"', npc: 'a goblin', receives: ['Old Coin'] }),
+    step({ id: 'raider', kind: 'kill', text: 'Kill a raider for the Old Coin "Crown"', npc: 'a raider', receives: ['Old Coin'] }),
+    step({ id: 'box', kind: 'craft', text: 'Put the three Old Coins in the Tin Box and combine it', needs: [{ item: 'Tin Box' }, { item: 'Old Coin' }] }),
+    step({ id: 'end', kind: 'give', text: 'Give the Tin Box to Buford', npc: 'Buford', gives: [{ item: 'Tin Box' }], receives: ['Robe of the Whistling Fists'] })
+  ]
+  const states = (held: number): string[] => {
+    const g = build(coins, held === 0 ? {} : { 'old coin': held })
+    const from = g.nodes.filter((n) => n.item === 'Old Coin')
+    assert.equal(from.reduce((sum, n) => sum + n.need, 0), 3, 'three coins, one from each place')
+    return from.map((n) => n.state)
+  }
+  assert.deepEqual(new Set(states(0)), new Set(['todo']))
+  assert.deepEqual(new Set(states(2)), new Set(['todo']), 'two of three cannot say which')
+  assert.deepEqual(new Set(states(3)), new Set(['held']))
+})

@@ -113,18 +113,19 @@ export function talkFields(t: TNode): Pick<QuestGraphNode, 'starts' | 'hails' | 
 /**
  * Two or more steps a hand-in takes the same item from (Monk Epic Quest: Brother Balatin takes A Metal Pipe from the
  * iksar betrayer's kill and from the drolvarg pawbuster's, owner 2026-12-08): the held count is by name and cannot tell
- * the copies apart, so each of those steps reads held only at the hand-in's whole count (`sameItemNeed`). An edge of 0
- * (another way to the one copy, questStepTree `sources`) adds no copy.
+ * the copies apart, so each of those steps reads held only at the hand-in's whole count (`sameItemNeed`). A combine's too
+ * (Rare Coins: six coins from six places, every one named Ancient Coin). An edge of 0 (another way to the one copy,
+ * questStepTree `sources`) adds no copy.
  */
 export function shareSameItem(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>): void {
   for (const p of nodes) {
     const given = new Set((p.gives ?? []).map((g) => g.item.toLowerCase()))
-    if (given.size === 0) continue
+    if (given.size === 0 && p.kind !== 'combine') continue
     const by = new Map<string, { k: QuestGraphNode; n: number }[]>()
     p.kids.forEach((key, i) => {
       const k = byKey.get(key)
       const item = k?.item?.toLowerCase()
-      if (k === undefined || item === undefined || k.kind === 'coin' || k.kind === 'gate' || !given.has(item)) return
+      if (k === undefined || item === undefined || k.kind === 'coin' || k.kind === 'gate' || !(given.has(item) || p.kind === 'combine')) return
       by.set(item, [...(by.get(item) ?? []), { k, n: (p.kidCounts[i] ?? 1) * p.need }])
     })
     for (const list of by.values()) {
