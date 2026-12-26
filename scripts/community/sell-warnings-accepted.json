@@ -1,0 +1,13 @@
+[
+  { "since": "community-0.1.85", "list": "Bard Epic Quest", "items": ["water flask", "small piece of ore"], "why": "The page as rewritten names neither; 0.1.85's page did not either (an AI reading had added them)." },
+  { "since": "community-0.1.85", "list": "epic keep list: Bard Epic Quest", "items": ["water flask", "small piece of ore"], "why": "The page as rewritten names neither; 0.1.85's page did not either (an AI reading had added them)." },
+  { "since": "community-0.1.85", "list": "Beastlord Epic Quest", "items": ["receipt", "note"], "why": "The same two items under the names the rewritten page gives them: Zimor's Receipt and Note for Zimor, both warned about." },
+  { "since": "community-0.1.85", "list": "epic keep list: Beastlord Epic Quest", "items": ["receipt", "note"], "why": "The same two items under the names the rewritten page gives them: Zimor's Receipt and Note for Zimor, both warned about." },
+  { "since": "community-0.1.85", "list": "Druid Epic Quest", "items": ["summoned: firefly globe"], "why": "The page no longer uses the globe; a druid casts one, and it is gone at logout." },
+  { "since": "community-0.1.85", "list": "epic keep list: Druid Epic Quest", "items": ["summoned: firefly globe"], "why": "The page no longer uses the globe; a druid casts one, and it is gone at logout." },
+  { "since": "community-0.1.85", "list": "Militia Seals", "items": ["twisted silver torque"], "why": "The quest's reward, not an item it takes (the page's Reward section)." },
+  { "since": "community-0.1.85", "list": "Necromancer Words - X`Ta Tompi", "items": ["words of acquisition (beza)", "words of allure", "words of dark paths", "words of obligation"], "why": "The quest's rewards, not items it takes (the page's Reward section)." },
+  { "since": "community-0.1.85", "list": "epic keep list: Rogue Epic Quest", "items": ["trochilics skean", "ravenscale shoulderpads", "ravenscale mask"], "why": "Other loot of a mob, from a pasted log on the old page; the epic never took them." },
+  { "since": "community-0.1.85", "list": "Wizard Epic Quest", "items": ["mistletoe powder", "cazics skin"], "why": "The old page's first way to the Staff of Gabstik (\"some may have the skin from before the patch\"); the rewritten page has only the Green Oil." },
+  { "since": "community-0.1.85", "list": "epic keep list: Wizard Epic Quest", "items": ["mistletoe powder", "cazics skin", "ornate velium pendant"], "why": "The old page's first way to the Staff of Gabstik, and a shortcut with a Velious pendant; the rewritten page has neither." }
+]

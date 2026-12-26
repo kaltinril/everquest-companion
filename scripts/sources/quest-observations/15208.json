@@ -35,7 +35,7 @@
     },
     {
       "step": { "npc": "Iksar Broodling", "kind": "kill" },
-      "note": "Shortcut (player-reported, a major alternative): every step before this one only raises Truespirit. At max ally you can start here and do only the last three steps. Fast faction: the Shadow Knight Epic's Marl Kastane loop. On Kerra Isle say \"What prophecy?\" to Marl Kastane for a Seal of Kastane (up to 125 at a time, bag space allowing), hand them to Gerot Kastane in Paineel 4 at a time for a Note to Marl each, then give the notes back to Marl. Each turn-in is +5 Truespirit (+8 in a faction bonus week). Needs access to Paineel and a Shaman in your group.",
+      "note": "Shortcut (player-reported, a major alternative): everything before the Plane of Fear only raises Truespirit. At max ally you can start in Fear: kill Fright, Dread or Terror, then this Broodling, and do only the steps from there. Fast faction: the Shadow Knight Epic's Marl Kastane loop. On Kerra Isle say \"What prophecy?\" to Marl Kastane for a Seal of Kastane (up to 125 at a time, bag space allowing), hand them to Gerot Kastane in Paineel 4 at a time for a Note to Marl each, then give the notes back to Marl. Each turn-in is +5 Truespirit (+8 in a faction bonus week). Needs access to Paineel and a Shaman in your group.",
       "source": "r/EQLegends post \"Shm epic in under an hour\" (2026-12-21) and its comments, relayed by the owner 2026-12-22",
       "retireWhen": "/what prophecy/i"
     },

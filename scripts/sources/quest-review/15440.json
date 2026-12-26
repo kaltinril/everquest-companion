@@ -436,17 +436,14 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-25",
-  "rulesHash": "7af05e8a1143",
+  "rulesHash": "8bac735ee851",
   "signals": [
-    "unaccountedItems",
-    "pageChanged"
+    "unaccountedItems"
   ],
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "npc \"a drolvarg defector\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Link Protector golems and state the zone of Packleader Tomar and of Trakanon's raid instance; say whether Troveg, Drusella Sathir and Trakanon are killed or only looted from."

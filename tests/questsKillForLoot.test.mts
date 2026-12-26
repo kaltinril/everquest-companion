@@ -194,8 +194,8 @@ function killsWithDropsHeld(page: string): { name: string; cls: KillClass; state
     const parents = k.parents.map((p) => must(g0.byKey, p))
     const cls = killClass(k, parents)
     if (cls === undefined) return []
-    // a loot of two heads is one node yielding both: hold each
-    const held = Object.fromEntries(parents.flatMap((p) => [p.item ?? '', ...(p.yields ?? [])].map((i) => [questCountKey(i), p.need])))
+    // a loot of two heads is one node yielding both: hold each; drops of one name share the whole count (eight vials)
+    const held = Object.fromEntries(parents.flatMap((p) => [p.item ?? '', ...(p.yields ?? [])].map((i) => [questCountKey(i), Math.max(p.need, p.sameItemNeed ?? 0)])))
     return [{ name: `${page}: ${k.text ?? k.key}`, cls, state: must(real(page, held).byKey, k.key).state }]
   })
 }

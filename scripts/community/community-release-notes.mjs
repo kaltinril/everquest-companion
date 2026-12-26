@@ -139,11 +139,16 @@ function release(version, ref, firstWithSummary) {
   }
 }
 
+/** Releases the owner took back before any install was offered them; the tag stays. The next version's notes carry what
+ *  they had, so What's new never lists it twice. */
+const WITHDRAWN = new Set(['0.1.86'])
+
 const pkgVersion = JSON.parse(readFileSync('package.json', 'utf8')).version
 const tagged = git('tag', '-l', 'community-*')
   .split('\n')
   .filter(Boolean)
   .map((t) => ({ version: t.slice('community-'.length), ref: t }))
+  .filter((t) => !WITHDRAWN.has(t.version) || t.version === pkgVersion)
 if (!tagged.some((t) => t.version === pkgVersion)) tagged.push({ version: pkgVersion, ref: 'HEAD' })
 tagged.sort((a, b) => newerFirst(a.version, b.version))
 

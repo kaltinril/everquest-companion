@@ -100,6 +100,12 @@ function waysOfOne(p: QuestGraphNode, links: QuestLinks): { item: string; nodes:
   return nodes.length < 2 ? [] : [{ item: '', nodes }]
 }
 
+/** Cuts every way off the step it is a way for, the one shown too: what `links` still reaches is needed whichever way is taken. */
+export function questWaysCut(full: QuestGraph, links: QuestLinks): void {
+  const lines = full.nodes.flatMap((p) => waysTo(p, links).flatMap((w) => w.nodes.map((n) => [p.key, n.key] as const)))
+  for (const [p, k] of lines) links.cut(p, k)
+}
+
 /** The steps giving one item `p` takes, when they are ways to one copy: the page's own first. */
 function waysToItems(p: QuestGraphNode, links: QuestLinks): { item: string; nodes: QuestGraphNode[] }[] {
   const by = new Map<string, QuestGraphNode[]>()

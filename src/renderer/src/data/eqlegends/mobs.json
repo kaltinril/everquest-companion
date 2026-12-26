@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-25T19:53:56.602Z",
+  "scrapedAt": "2026-12-25T22:59:07.849Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -13927,6 +13927,34 @@
       ],
       "image": "npc_a_drolvarg_captain.png",
       "noImage": true,
+      "class": "Warrior"
+    },
+    {
+      "page": "A drolvarg defector",
+      "eraTag": "Kunark",
+      "name": "a drolvarg defector",
+      "level": "35-36",
+      "zones": [
+        "Dreadlands"
+      ],
+      "drops": [
+        "Defaced Jade Pauldron"
+      ],
+      "loc": [
+        {
+          "ns": 325,
+          "ew": -5910,
+          "z": 150
+        }
+      ],
+      "outOfEra": true,
+      "image": "a-drolvarg-defector.png",
+      "commonDrops": [
+        "Defaced Jade Pauldron"
+      ],
+      "relatedQuests": [
+        "Sebilis and Veeshan's Peak Key Quest"
+      ],
       "class": "Warrior"
     },
     {
@@ -86012,7 +86040,6 @@
       "relatedQuests": [
         "Mirgon Dower's Head"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -102367,7 +102394,6 @@
       "relatedQuests": [
         "Monk Shackle Quests"
       ],
-      "noImage": true,
       "class": "Warrior, Shaman, Shadow Knight, Necromancer"
     },
     {
@@ -133824,7 +133850,6 @@
       "relatedQuests": [
         "Monk Shackle Quests"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -143485,7 +143510,6 @@
         "Druid Epic Quest",
         "Ranger Epic Quest"
       ],
-      "noImage": true,
       "class": "Rogue"
     },
     {

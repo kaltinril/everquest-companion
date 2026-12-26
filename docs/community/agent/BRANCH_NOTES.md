@@ -3755,6 +3755,19 @@ Laws
   on kill steps are 30, 6% are 100 or more; any loss with a faction the quest or plan needs; don't-care ones never), then a kill or
   loot, then the fewest steps left. A choice needs the page's words (`questWordedOtherWay`), a heading, or the optional mark with
   an NPC of its own; two unworded sources both stay. A law about the whole graph is tested with `options.everyWay`.
+- A WAY THAT IS A QUEST OF ITS OWN KEEPS WHAT IT TAKES (owner 2026-12-25; `questWayQuests.ts`, `questWayQuests.test.mts`).
+  "Or earn the robe through the Monks of The Whistling Fist quest" is one shut box in the whole graph, so nothing that quest
+  takes was in it, and a wiki rewrite of the Monk epic lost seven sell warnings. Such a quest's graph is built beside the
+  plan's (`QuestGraph.wayQuests`), read by the SELL words, the watcher's keys, the reuse check and the epic keep list, and
+  nothing else: no Keep line, count or step for it. A quest to do first is none (its own plan speaks for it), nor is one
+  behind a step the page calls optional (Shadow Knight Epic's Darkforge Armor: 20 more warnings, never asked for). In the
+  pack on 2026-12-25: Monk Epic, Monk Shackle Quests, Frostbite's Fish. `questPrereqPlace.ts` makes the step whose own line
+  names the quest that quest's box, beside a kill that drops the item too.
+- A COMBINE OF PARTS THAT SHARE ONE NAME (Rare Coins: six Ancient Coins from six places) is counted as a hand-in is
+  (`shareSameItem`, `sameItemNeed`): no part reads had until all are held. Coin of Tash, Collect Drops of Shadow, Crusader's Tests and
+  Whistling Fists Quest read right by it too: one copy held used to tick every step.
+- NAME AN ITEM AS THE GAME'S LOG DOES: a coin the page says "can be identified" is still looted as Ancient Coin. An identified
+  or lore name in a step matches no log line, so no count, no Keep line and no sell warning.
 - A DONE STEP KEEPS ITS OTHER WAYS WHILE FINISHED STEPS ARE SHOWN (owner 2026-12-18, the Warrior Epic done, Hide complete
   off): `questWayLines(n, keepDone)` and the layout's `waysOnDone` take `keepDone` =
   Hide complete off (`useWaysOnDone`, QuestWayLines.tsx); the box's height and its lines must read the same flag. With
