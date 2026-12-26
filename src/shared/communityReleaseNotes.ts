@@ -28,9 +28,10 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
-    "version": "0.1.86",
-    "date": "2026-12-25",
-    "title": "The 16 epic quests rewritten, Linux overlays that resize and move, pet gear for any slot",
+    "version": "0.1.87",
+    "date": "2026-12-26",
+    "title": "Sell warnings for another way through a quest, the 16 epics rewritten, Linux overlays that resize",
+    "intro": "Build 0.1.86 was taken back before the app offered it to anyone. Everything in it is here.",
     "groups": [
       {
         "heading": "Linux (beta)",
@@ -45,6 +46,18 @@ export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
         "items": [
           {
             "text": "The 16 class epics follow their rewritten wiki pages. Where the wiki changed a step, a tick you set by hand may move to Old steps."
+          },
+          {
+            "text": "The warning before you sell a quest item also covers a quest that is another way to do yours. With the Monk epic in your plan, the items for Monks of The Whistling Fist are covered too."
+          },
+          {
+            "text": "Rare Coins asks for the six Ancient Coins, and a combine that takes several items of one name is ready only when you hold them all."
+          },
+          {
+            "text": "The Shaman epic's faction shortcut says where to start on the rewritten page."
+          },
+          {
+            "text": "The Wizard epic's pre-revamp way (Cazic's Skin, Mistletoe Powder) is off its wiki page, so those two items no longer warn."
           },
           {
             "text": "55 more quests show the spell scroll they reward. Hover it to see the spell."
@@ -89,7 +102,7 @@ export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
         "heading": "Known issues",
         "items": [
           {
-            "text": "With only the Monk epic in your plan, items for the long way to the Robe of the Lost Circle (The Idol, Purple Headband and others) no longer warn before you sell them. Plan Monks of The Whistling Fist too and they do."
+            "text": "The Leveling guide's Developer's route ends on December 23."
           },
           {
             "text": "A Defense skill mod on gear is still scored from an estimate: it has not been measured in game yet."
