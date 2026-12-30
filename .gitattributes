@@ -38,3 +38,6 @@ tests/fixtures/Drywrought_oggok-WAR-Factions.txt text eol=crlf
 
 # Run by bash inside WSL (scripts/community/wsl-linux-test.ps1): a CRLF checkout would break it.
 scripts/community/wsl-linux-test.sh text eol=lf
+
+# Built into a Linux image (linux-desktop.ps1): a CRLF checkout would break the shell scripts in it.
+scripts/community/linux-desktop/** text eol=lf
