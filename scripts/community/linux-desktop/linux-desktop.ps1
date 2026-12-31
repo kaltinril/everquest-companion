@@ -28,7 +28,8 @@ docker version --format '{{.Server.Version}}' *> $null
 if ($LASTEXITCODE -ne 0) { throw 'Docker does not answer. Start Docker Desktop first.' }
 
 if ($Do -eq 'build') {
-  $more = if ($NoCache) { @('--no-cache') } else { @() }
+  # @(...) around it: PowerShell makes a list of one into a plain word, and splats that letter by letter.
+  $more = @(if ($NoCache) { '--no-cache' })
   docker build @more --build-arg "PLASMA=$Plasma" -t $image $PSScriptRoot
   exit $LASTEXITCODE
 }
@@ -63,10 +64,9 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $ErrorActionPreference = 'Continue'
 $group = docker run --rm --network none --device /dev/dri/renderD128 --entrypoint stat $image -c %g /dev/dri/renderD128 2>$null
 $ErrorActionPreference = 'Stop'
-$gpu = if ($LASTEXITCODE -eq 0) { @('--device', '/dev/dri/renderD128', '--group-add', "$group") } else {
+$gpu = @(if ($LASTEXITCODE -eq 0) { '--device', '/dev/dri/renderD128', '--group-add', "$group" } else {
   Write-Warning 'No /dev/dri/renderD128 (or no image yet: run build). Pictures, and so view, do not work without it.'
-  @()
-}
+})
 $name = "eqc-linux-desktop-$PID"
 $run = @('run', '--rm', '--init', '--name', $name, '--cpus', "$Cpus", '--memory', '6g', '--shm-size', '1g',
   '--tmpfs', '/run/user/1000:uid=1000,gid=1000,mode=0700,exec', '-v', "${out}:/out", '-v', "${appImage}:/app/${inside}:ro") + $gpu
