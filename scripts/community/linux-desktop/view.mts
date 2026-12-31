@@ -1,12 +1,11 @@
 // view.mts [unpacked app] - use the desktop by hand from a browser on this PC. It is the very desktop the tests run on: pictures come
-// from KWin, and the browser's mouse and keys go into KWin (tools/desk.c). Slow (about 10 pictures a second), but no other
+// from KWin, and the browser's mouse and keys go into KWin (tools/desk.c). About 20 pictures a second, but no other
 // program sits between the mouse and KWin. Only someone who has the address with its key can use it.
 
 import { randomBytes } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
-import { join } from 'node:path'
-import { Desk, GROUNDS, makeHome, OUT, Standin, startCompanion, startGame, type Ground } from './lib.mjs'
+import { Desk, GROUNDS, makeHome, Standin, startCompanion, startGame, type Ground } from './lib.mjs'
 
 const PORT = 6080
 const key = randomBytes(12).toString('hex')
@@ -80,7 +79,7 @@ createServer((req, res) => {
     return
   }
   res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE)
-}).listen(PORT, () => console.log(`\n  Open this in a browser on this PC:  http://127.0.0.1:${process.env.VIEW_PORT ?? String(PORT)}/?key=${key}\n  Stop with Ctrl+C. The app's own output goes to ${join(OUT, 'app.log')}\n`))
+}).listen(PORT, () => console.log(`\n  Open this in a browser on this PC:  http://127.0.0.1:${process.env.VIEW_PORT ?? String(PORT)}/?key=${key}\n  Stop with Ctrl+C. The app's own output is in app.log, in the results folder named above.\n`))
 
 startGame()
 if (process.argv[2]) void startCompanion(process.argv[2], makeHome('view')).then(() => console.log('  The companion is up.'))

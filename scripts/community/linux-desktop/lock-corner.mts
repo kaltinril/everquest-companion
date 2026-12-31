@@ -228,7 +228,8 @@ async function leaves(mid: Point, rest: string, go: () => Promise<void>): Promis
     await jump(mid)
     await pause(500)
     await go()
-    await pause(1_500)
+    // The page puts the lock away 2 s after the last it heard of the mouse, when no leave reached it.
+    await pause(2_300)
     ok += Number((await shape('fight')).trim() === rest && (await drawn('fight')) === null)
   }
   return ok

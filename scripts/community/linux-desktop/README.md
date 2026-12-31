@@ -49,9 +49,20 @@ header of its `.mts` file. Results and pictures go to the folder the script prin
 
 ## Proved, and not yet (2026-12-31)
 
-- Proved: the tests `lock-corner`, `lock-hold`, `lock-own`, `lock-menu`, `resize` and `resize-after` ran in an image built from an earlier
-  state of this `Dockerfile`, on one PC, with their files mounted into it. `lock-own` and `lock-menu` have been tidied for the linter
-  since their last run.
-- **Not run yet: the image as it is committed here, from a clean checkout with `build -NoCache`, and `linux-desktop.ps1` itself.** So the
-  download of a released version, `view` (the desktop in a browser) and the commands above are untried as written.
-- Not tried on a second PC. Take this section out when all of it has been done.
+Done from a clean checkout on one laptop (Windows 11, Docker Desktop with WSL 2):
+
+- `build -NoCache`: about 5 minutes and 3 GB.
+- `view -App 0.1.91`: the download with its checksum, the address with its key, pictures and mouse in Chrome, the buttons. Keys were
+  only sent to the address by a script.
+- Every command in the table above, with the results it names, and `resize-after` with and without the fix.
+- `lock-menu desktop`, `lock-hold menu`, and `lock-corner` with its parts `unlock`, `through` and `leave`, on the build with the fixes.
+
+`resize-after` says FAIL for the header drag of an overlay: it ends 8 px across and 5 px down short of the pointer. It does so with the fix
+and without it.
+
+Not shown yet:
+
+- a second PC, and a PC whose Docker has no `/dev/dri/renderD128`
+- Ctrl+C in `view` (it was stopped with `docker rm`)
+- an Electron zip as `-App`, `-Plasma any`, and PowerShell 5
+- the other parts of `lock-hold` and `lock-corner` in this image: they ran with their files mounted into an earlier one
