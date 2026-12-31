@@ -46,3 +46,12 @@ Add `KWIN_X11_NO_SYNC_REQUEST=1` to `-Set` to see the last two without KWin's wa
 header of its `.mts` file. Results and pictures go to the folder the script prints.
 
 `-Cpus` limits the container (2 by default). Timings taken on a busy PC are not worth much.
+
+## Proved, and not yet (2026-12-31)
+
+- Proved: the tests `lock-corner`, `lock-hold`, `lock-own`, `lock-menu`, `resize` and `resize-after` ran in an image built from an earlier
+  state of this `Dockerfile`, on one PC, with their files mounted into it. `lock-own` and `lock-menu` have been tidied for the linter
+  since their last run.
+- **Not run yet: the image as it is committed here, from a clean checkout with `build -NoCache`, and `linux-desktop.ps1` itself.** So the
+  download of a released version, `view` (the desktop in a browser) and the commands above are untried as written.
+- Not tried on a second PC. Take this section out when all of it has been done.
