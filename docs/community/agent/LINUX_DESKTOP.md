@@ -11,9 +11,11 @@ Everything in issue #62 follows from that, so only a Wayland compositor shows it
 
 ## Rules for a test here
 
+- Rest on an edge for a quarter second before pressing it, and move the pointer off a spot before looking at it in a picture.
 - Press at a place that was measured, not at one that was worked out. A locked lock button stands 22 px right of an unlocked one.
 - Each result needs a control: the stand-in window counts the presses that reach it, and `desk`'s `shapeof` reads the window's input shape.
 - The way to a spot must not cross an X11 window (the companion's own main window is one): crossing it tells the X server where the mouse is.
+- `session.sh` sets `XDG_CURRENT_DESKTOP=KDE` itself: Plasma's own session start does not run here.
 - `test` runs have no network. The log is made up. Nothing of the player's or the owner's is mounted.
 
 ## How it differs from the reporter's PC
@@ -42,4 +44,5 @@ several screens, a real refresh rate. "Did not happen here" is never "fixed".
   ends short and catches up at the next mouse move. With the drawing process stopped, the edge is dead for KWin's 10 s limit. The reporter's
   stop of about 5 s has not happened here by itself.
 - **Without the window's `_NET_WM_SYNC_REQUEST_COUNTER`** both are gone (15 of 15 fast drags per edge, against 3 or 4 of 15). KWin reads it when
-  the window is shown, so it must go before that. The price: during a fast drag the picture trails the edge, with a black strip.
+  the window is shown, so it must go before that. The app does that on KDE (`main/resizeSync.ts`). The price: during a fast drag the picture
+  trails the edge, with a black strip (at most 50 px in 12 pictures). It is right again after letting go.

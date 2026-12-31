@@ -39,6 +39,9 @@ The app has made-up log lines only. Your own log, settings and home folder are n
 | A fast edge drag stops short | `./linux-desktop.ps1 test resize main -App 0.1.91 -Set SPEEDS=fast` | most drags "behind" |
 | The edge is dead for 10 s (only when the drawing process is stopped on purpose) | `./linux-desktop.ps1 test resize main -App 0.1.91 -Set FREEZE=13,SPEEDS=slow,EDGES=right,TRIES=2` | the first is "STUCK", about 10 s |
 
+`./linux-desktop.ps1 test resize-after -App ...` checks the fix for the second one: size and picture after a fast drag, also after hiding, minimising
+and maximising. With `-Set EQ_KEEP_RESIZE_SYNC=1` the app runs without its fix.
+
 Add `KWIN_X11_NO_SYNC_REQUEST=1` to `-Set` to see the last two without KWin's wait for the window. Each test's parts and settings are in the
 header of its `.mts` file. Results and pictures go to the folder the script prints.
 

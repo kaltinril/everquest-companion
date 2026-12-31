@@ -74,7 +74,7 @@ foreach ($s in $Set) { $run += @('-e', $s) }
 if ($Do -eq 'view') { $run += @('-p', "127.0.0.1:${Port}:6080", '-e', "VIEW_PORT=$Port"); $What = @('view') + $What }
 # A test needs no network, so the app cannot ask anybody for anything.
 else { $run += @('--network', 'none') }
-if ($What.Count -eq 0) { throw 'Say which test: lock-own, lock-menu, lock-corner, lock-hold, resize' }
+if ($What.Count -eq 0) { throw 'Say which test: lock-own, lock-menu, lock-corner, lock-hold, resize, resize-after' }
 
 Write-Host "App: $appImage"
 Write-Host "Results: $out"

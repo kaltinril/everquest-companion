@@ -15,6 +15,6 @@ elif [[ -f /app/electron.zip ]]; then
   app=(bare:/home/player/electron)
 fi
 case "$what" in
-  view | lock-own | lock-menu | lock-corner | lock-hold | resize) exec node --import /opt/desk/mts.mjs "/opt/desk/$what.mts" "${app[@]}" "$@" ;;
-  *) echo "unknown: $what (view, lock-own, lock-menu, lock-corner, lock-hold, resize)"; exit 2 ;;
+  view | lock-own | lock-menu | lock-corner | lock-hold | resize | resize-after) exec node --import /opt/desk/mts.mjs "/opt/desk/$what.mts" "${app[@]}" "$@" ;;
+  *) echo "unknown: $what (view, lock-own, lock-menu, lock-corner, lock-hold, resize, resize-after)"; exit 2 ;;
 esac
