@@ -1,5 +1,5 @@
 // ITEM UPGRADE WINDOWS READ AFTER THE RULERS OF KUNARK PATCH (2026-12-08): src/shared/itemUpgrade.ts against the
-// owner's post-launch item windows (plans/2026-12-08-patch-check.md Q3). The patch fixed "upgraded stats showing
+// owner's post-launch item windows (plans/BASICALLY_DONE/2026-12-08-patch-check.md Q3). The patch fixed "upgraded stats showing
 // one point low": a primary stat over ten and weapon DMG now take the fraction on the merge curve,
 // log2(totalProgression), floored; a whole tier reads as before; a stated SV VOID is +1 a tier. The older
 // fixtures (pre-patch windows and the slider port) are in itemUpgrade.test.mts.
@@ -14,7 +14,7 @@ const statOf = (b: ItemStatBlock, key: string): string | undefined =>
   [...b.stats, ...b.saves].find((s) => s.key.toUpperCase() === key)?.value
 
 // ---- read off the game AFTER THE KUNARK PATCH, 2026-12-08: the owner's four item windows ---------
-// The patch fixed "upgraded stats showing one point low" (plans/2026-12-08-patch-check.md Q3). The base
+// The patch fixed "upgraded stats showing one point low" (plans/BASICALLY_DONE/2026-12-08-patch-check.md Q3). The base
 // blocks are the committed pages' statsBlock, verbatim (items.json). What the windows settle: a whole tier
 // still FLOORS (Seahorse SV Cold 45.5 reads 45; rounding and a ceiling say 46), and between tiers a stat over
 // ten takes the MERGE CURVE, log2(totalProgression) (Bloodsoaked +8 at 79/256: HP 239 and AC 31 together,

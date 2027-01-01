@@ -1,5 +1,5 @@
 // THE ITEM WINDOW FIX OF THE RULERS OF KUNARK PATCH (2026-12-08 notes, Item Display window: "Fixed ...
-// upgraded stats showing one point low"; plans/2026-12-08-patch-check.md, Q3). The +N rule for a primary
+// upgraded stats showing one point low"; plans/BASICALLY_DONE/2026-12-08-patch-check.md, Q3). The +N rule for a primary
 // stat over ten (itemUpgrade.ts `scalePrimary`) was read off the old windows as a floor on a straight line;
 // since the Kunark patch it is the floor on the merge curve, log2(totalProgression), read off the owner's
 // post-launch windows (itemUpgrade.test.mts, "AFTER THE KUNARK PATCH"), so a whole tier reads as before and

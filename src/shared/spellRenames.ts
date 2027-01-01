@@ -2,7 +2,7 @@
 //
 // The 2026-12-15 patch renamed the Kunark teleport spells "to match the other teleportation spells (for example,
 // Wind of the North is now Circle of Skyfire Mountains, and Tishan's Relocation is now Skyfire Mountains Portal)"
-// (official patch notes, plans/2026-12-15-patch-check.md). The wiki and the app's corpus keep the old name until the
+// (official patch notes, plans/BASICALLY_DONE/2026-12-15-patch-check.md). The wiki and the app's corpus keep the old name until the
 // wiki moves the page (then the old name arrives as a redirect, `otherNames`), while a spellbook export written
 // after the patch has the new one. Without this table the book and the corpus never meet: the Spellbook tab's
 // "I don't have" filter lists a ported druid's Wind of the North as missing, and the World map's route drops the

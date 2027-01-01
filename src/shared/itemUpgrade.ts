@@ -51,7 +51,7 @@
 //                            yellow), SV Void 13; Accuracy and Range unchanged.
 // So the Amplification Exaltation is NOT part of the +11: the slot can be empty (it was, on the owner's own item).
 // The two +11 windows of 2026-12-08 (Thornstinger, Bo Staff of Trorsmang) were both amplified with themselves,
-// which is why they read "level 13" (`plans/2026-12-08-patch-check.md` Q3); that rule was the amplified item's
+// which is why they read "level 13" (`plans/BASICALLY_DONE/2026-12-08-patch-check.md` Q3); that rule was the amplified item's
 // and is retired. The UN-AMPLIFIED +11 is the floor every reading of a +11 name can stand on (a ` +11` name alone
 // says nothing about what the Amplification slot holds); the amplified one is below, read only where something says
 // the slot is filled.
@@ -135,7 +135,7 @@
 // FROM RULERS OF KUNARK (2026-12-08) IT STILL FLOORS, BUT BETWEEN TIERS ON THE MERGE CURVE:
 // `floor(base + base * log2(totalProgression) / 10)`, the curve Weight and Accuracy already take. The
 // patch notes say the Item Display window "fixed ... upgraded stats showing one point low"; the owner's
-// windows read after the patch (2026-12-08, plans/2026-12-08-patch-check.md Q3) say what that fix was:
+// windows read after the patch (2026-12-08, plans/BASICALLY_DONE/2026-12-08-patch-check.md Q3) say what that fix was:
 //   Seahorse Scale Cloak +3 at 0/8, SV Cold 35: 45.5 reads 45. A whole tier still floors; rounding
 //     and a ceiling both say 46.
 //   Bloodsoaked Gauntlets +8 at 79/256 (effective 8.309, log2(335) 8.388): AC 17 -> 31, HP 130 -> 239,
@@ -442,7 +442,7 @@ function mergeCurveLevel(s: ItemUpgradeState): number {
 
 /**
  * THE WINDOW FIX'S OTHER READING for Backstab, the one number no post-launch window has settled
- * (plans/2026-12-08-patch-check.md Q3): what `base` would read at `state` if the fixed game window takes it
+ * (plans/BASICALLY_DONE/2026-12-08-patch-check.md Q3): what `base` would read at `state` if the fixed game window takes it
  * between tiers on the merge curve, as it does a primary stat and DMG, where `scaleBackstab` keeps the line.
  * Undefined for every other key (settled) and for a number no reading moves. Never a stat value: read only
  * to know which worked-back numbers could be one lower (itemDelevel.ts), and retired once a window settles it.

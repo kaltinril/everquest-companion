@@ -28,7 +28,7 @@ export readers and the `/alt list` reader needed no change. What the app had to 
 
 ## Facts
 
-- `spells_us.txt` has 192 fields a row and a shift of 19 ([CLIENT_FILES.md](../agent/CLIENT_FILES.md), "Known layouts").
+- `spells_us.txt` has 192 fields a row and a shift of 19 ([CLIENT_FILES.md](../../agent/CLIENT_FILES.md), "Known layouts").
 - Four teleports have new names (`SPELL_RENAMES`, read both ways, because an export carries the new name while the wiki may carry the old one): Wind of
   the North is Circle of Skyfire Mountains, Wind of the South is Circle of the Emerald Jungle, Tishan's Relocation is Skyfire Mountains Portal, Markar's
   Relocation is Emerald Jungle Portal. The Combines teleports of the Dreadlands kept theirs.
@@ -42,7 +42,7 @@ export readers and the `/alt list` reader needed no change. What the app had to 
 
 ## Wiki edits for the owner
 
-Already right on the wiki: the Skyfire teleports, Sloth's Healing. Still old in the data of 2026-12-26:
+Already right on the wiki: the Skyfire teleports, Sloth's Healing. Still old in the data of 2026-12-26, and again in that of 2027-01-01:
 
 - Conjure Corpse, and the scroll on the mobs that list it: no longer drops, cannot be made.
 - `Foreign Quarter Inhabitants` to `Foreign Explorers`: the faction page and the mob pages.

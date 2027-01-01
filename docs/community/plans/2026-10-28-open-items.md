@@ -42,7 +42,7 @@ area's own file already lists as open is not repeated here.
 - **Character sheet as a PNG**, to copy or save.
 - **Item lookup by hotkey** through the existing screen reader (moderate).
 - **More Overview cards:** `2026-11-27-overview-widgets.md`, "Not built".
-- From other tools, scanned later: `../research/2026-12-22-competitors.md`; the approved queue is `2026-12-22-competitor-features.md`.
+- From other tools, scanned later: `../research/2026-12-22-competitors.md`; the approved queue is `BASICALLY_DONE/2026-12-22-competitor-features.md`.
 
 ## Decided against
 

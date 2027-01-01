@@ -93,8 +93,6 @@ Not asked again since the middle of December. Look in [requirements](../requirem
 - **Quest data:** a kept override's prerequisites never follow a quest page's redirect (`questPack.ts settleOverridden`). `questSpawn.ts` reads "not required to spawn Stanos" as a spawn. No shipped
   data was wrong.
 - **`release-tag.sh` watches the wrong run when a tag is moved:** it takes the newest run by the tag's name. It should pick by the tagged commit (`headSha`).
-- **`character-switch-storm.e2e.mts`** failed about half its runs alone on 2026-12-17 ("ZERO module deltas reached the renderer"). No card or alert showed. With no switching nothing arrives, so
-  the batch comes with the switches. Not known: which modules, and whose character.
 - 1,388 Kunark raid reports went to the wiki marked `normal` (2026-12-10 to 15, one server): Veeshan's Peak 404, Karnor's Castle 304,
   Sebilis 239, Chardok 238, Skyfire 150, Lake of Ill Omen 53. Only the wiki can put them right.
 - One pet for each summon spell on the damage meter needs its own tracking of summons. Put off.

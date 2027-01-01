@@ -2,7 +2,7 @@
 
 Read this before changing the Skills tab, the Tradeskills section, the engine's `skills` and `crafting` modules, the
 recipe parser or the community guides. What was asked: [skills-tab.md](../../requirements/skills-tab.md). The plan and
-what is not built: [plans/2026-11-20-tradeskills-real-work.md](../../plans/2026-11-20-tradeskills-real-work.md).
+what is not built: [plans/BASICALLY_DONE/2026-11-20-tradeskills-real-work.md](../../plans/BASICALLY_DONE/2026-11-20-tradeskills-real-work.md).
 Pulling the guides: [DATA_REFRESH.md](../DATA_REFRESH.md), "The two tradeskill guides".
 
 ## Rules that bind every screen

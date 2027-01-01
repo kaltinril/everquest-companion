@@ -1,15 +1,15 @@
 # The 2026-12-08 patch (Rulers of Kunark): what is left
 
 Every line of the notes was checked against the code, and the client files, the exports and the `/alt list` were read after
-the patch. What the app needed is built. The notes word for word: [2026-12-08-patch-notes.md](2026-11-28-kunark/2026-12-08-patch-notes.md).
-What waits on several pets, Artes and the token's crawls is in [the Kunark plan](2026-11-28-kunark-readiness.md).
+the patch. What the app needed is built. The notes word for word: [2026-12-08-patch-notes.md](../2026-11-28-kunark/2026-12-08-patch-notes.md).
+What waits on several pets, Artes and the token's crawls is in [the Kunark plan](../2026-11-28-kunark-readiness.md).
 
 Nothing is behind a release-day flag any more (owner, 2026-12-08: "no more feature flag around today's date"). `KUNARK_LAUNCH` and the engine's
 switches only date old log lines.
 
-Where the results live now: aliases in [areas/engine-and-log.md](../agent/areas/engine-and-log.md) ("A character is a server, not a name") and
-[areas/log-archive.md](../agent/areas/log-archive.md); stats at every tier and the Amplification in [MEASURED.md](../agent/MEASURED.md), "Items and
-upgrades"; the Auction House lines there too; client file layouts in [CLIENT_FILES.md](../agent/CLIENT_FILES.md).
+Where the results live now: aliases in [areas/engine-and-log.md](../../agent/areas/engine-and-log.md) ("A character is a server, not a name") and
+[areas/log-archive.md](../../agent/areas/log-archive.md); stats at every tier and the Amplification in [MEASURED.md](../../agent/MEASURED.md), "Items and
+upgrades"; the Auction House lines there too; client file layouts in [CLIENT_FILES.md](../../agent/CLIENT_FILES.md).
 
 ## Seen in the log or the exports since the patch
 

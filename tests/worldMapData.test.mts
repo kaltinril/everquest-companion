@@ -1,4 +1,4 @@
-// The World map's hand tables (plan docs/community/plans/2026-12-03-quest-map.md): every zone a route can
+// The World map's hand tables (plan docs/community/plans/BASICALLY_DONE/2026-12-03-quest-map.md): every zone a route can
 // enter has a spot, and the net built from the app's zone graph keeps the seams EQ Legends has.
 
 import test from 'node:test'

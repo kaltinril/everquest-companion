@@ -1,7 +1,7 @@
 # Features from the 2026-12-22 scan of other EQL apps
 
-Sources: [competitors](../research/2026-12-22-competitors.md) and [what players ask for](../research/2026-12-22-user-asks.md). The owner approved the whole list ("Queue it all and do it all") and
-it is built. What each feature must do is in its file under [requirements](../requirements/). The code cites the numbers used here (W1 to W11, queue items 1 to 10, bug rows, Q25 to Q33).
+Sources: [competitors](../../research/2026-12-22-competitors.md) and [what players ask for](../../research/2026-12-22-user-asks.md). The owner approved the whole list ("Queue it all and do it all") and
+it is built. What each feature must do is in its file under [requirements](../../requirements/). The code cites the numbers used here (W1 to W11, queue items 1 to 10, bug rows, Q25 to Q33).
 
 ## The bar for a new feature
 
@@ -18,7 +18,7 @@ option to be as detailed as users want."
 - "Needed here" on the Zone & loot overlay (the Overview card is built).
 - **U10,** a timer for instance charges, once a log line or a command shows the charges.
 - Not now: a phone or second screen (owner: "not yet"); a first-run tour that lets you hide tabs; any new upload beyond the drop reports; publishing to the wiki from the app.
-- A native Mac build: [2026-12-22-linux-mac.md](2026-12-22-linux-mac.md).
+- A native Mac build: [2026-12-22-linux-mac.md](../2026-12-22-linux-mac.md).
 
 ## Skipped on purpose
 
@@ -55,10 +55,10 @@ An AI assistant inside the app, an MCP server, installing map packs or skins int
 
 | # | Bug | State |
 | --- | --- | --- |
-| 1 | Bow damage missing from the meter | Other players' shots are counted. Your own (`You shoot`) has never been in a log we hold |
+| 1 | Bow damage missing from the meter | Not in ours. Other players' shots are counted, and so are your own: the owner's archives hold thousands of `You shoot` lines, and a replay files them under Ranged (2027-01-01) |
 | 8 | Breaking one mez clears all mobs of that name | Two single mezzes on mobs of one name, cast at different seconds, are one row, because the log names no instance. Not changed |
 | 9 | Mez length with upgrades | Read as 5% a rank, the low end. Dazzle IV ran 136 s where the app says 115 at least, until one clean cycle is learned. A better number needs more measured cycles |
 | 11 | An overlay grows while it is dragged at 175% scale | Not tested; needs a hand on such a screen. The app sets no size during a drag |
 | 14 | Two live pets of one name | Built (Q23). `engine/crates/fold/tests/pet_twin.rs` |
 | 20 | Elixir of Speed, Clarity and other distillates as buffs | No real line seen. By the spell file Elixir of Speed shows; Clarity, Healing and Replenishment do not, because other spells share their text |
-| 25 | Antivirus flags on the unsigned program | Waits for [signing](2026-12-05-code-signing.md) |
+| 25 | Antivirus flags on the unsigned program | Waits for [signing](../2026-12-05-code-signing.md) |

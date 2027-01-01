@@ -4,7 +4,7 @@
 //
 // Every character file of the game folder gets its own buttons the first time the tab sees it,
 // made from what the game holds. Nothing reaches the game until Send
-// (docs/community/plans/2026-11-20-macro-editor.md, "Character-first flow").
+// (docs/community/plans/BASICALLY_DONE/2026-11-20-macro-editor.md, "Character-first flow").
 
 import { type JSX, useEffect, useState } from 'react'
 import { Alert, Box, Stack, Tab, Typography } from '@mui/material'

@@ -200,7 +200,7 @@ cycles at two ranks well apart, on mobs nobody wakes. No usable cycle exists for
 
 What the notes say, not measurements. The wiki's `Patch Notes` page (pageid 57054) was read whole on 2026-11-15, revision 200638: 2026-05-22 to
 2026-11-10. Re-read the cached page (`scripts/sources/cache/pages/page-57054.wikitext`) after a delta. Later patches:
-`plans/2026-12-01-patch-check.md` and the ones after it.
+`plans/BASICALLY_DONE/2026-12-01-patch-check.md` and the ones after it.
 
 - **Spell ranks.** 06-29: a rank lowers mana, cast, recovery, reuse and resist, and raises duration; an item's proc that is also an upgraded spell
   fires at base rank. 07-07: damage and healing bonuses; small durations are rounded; mez and charm cap one level higher a tier (07-14: pacify,
@@ -514,7 +514,7 @@ Read 2026-12-15 (owner: "sure if we know them"). TrioForge (github.com/dumpsteri
 ## Pets
 
 The rules the Pet Den shows, each with how sure we are and its evidence, are `PET_RULES` in `src/shared/pets/petRules.ts`. What the app does with them:
-[areas/pets.md](areas/pets.md). In-game tests still to do: [the plan](../plans/2026-12-04-pets-tab.md), "Open tests".
+[areas/pets.md](areas/pets.md). In-game tests still to do: [the plan](../plans/BASICALLY_DONE/2026-12-04-pets-tab.md), "Open tests".
 
 **How to read a pet in a log.** `<pet> says, 'My leader is X.'` or `<pet> told you, 'Attacking <mob> Master.'` ties a name to its owner. A pet's life runs from one successful summon cast to the next. The same
 name can be somebody else's pet another day. Lines:

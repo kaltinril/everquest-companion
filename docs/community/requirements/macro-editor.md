@@ -3,7 +3,7 @@
 Every request this feature has taken, newest at the bottom; rules in RULES.md, rule 19. How it works now:
 [areas/macros.md](../agent/areas/macros.md).
 
-Plan, research and the in-game tests still owed: `../plans/2026-11-20-macro-editor.md`.
+Plan, research and the in-game tests still owed: `../plans/BASICALLY_DONE/2026-11-20-macro-editor.md`.
 
 | Date | Asked by | The ask | Status |
 | --- | --- | --- | --- |

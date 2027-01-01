@@ -3,7 +3,7 @@
 Read this before you change the Pet Den: what the pet wears, how its gear is scored, its Best in slot, its exaltations, or the
 classes and pets it reads. Asks: [pets.md](../../requirements/pets.md). Measured facts: [MEASURED.md](../MEASURED.md), "Pet
 melee", "The second player's pets", "Water pet backstab", "Pet spells and mana", "The magician's epic pet". In-game tests still to do:
-[the plan](../../plans/2026-12-04-pets-tab.md), "Open tests". Which pet a name in the combat log belongs to:
+[the plan](../../plans/BASICALLY_DONE/2026-12-04-pets-tab.md), "Open tests". Which pet a name in the combat log belongs to:
 [combat.md](combat.md) and [pet-rules.md](../../requirements/pet-rules.md).
 
 ## What the app can know about the pet

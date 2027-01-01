@@ -1,4 +1,4 @@
-// IPC: THE COLLECTIONS BOOK (plans/2026-12-02-collections.md) — the five caret tables the game
+// IPC: THE COLLECTIONS BOOK (plans/BASICALLY_DONE/2026-12-02-collections.md) — the five caret tables the game
 // client keeps in `<install>/Resources` (`CollectionBooks/Chapters/Pages/ItemPages/Items.txt`),
 // parsed by shared/collections/catalogue.ts.
 //
@@ -42,7 +42,7 @@ export function readCollections(resourcesDir: string): CollectionsPayload {
       missing.push(name)
     }
   }
-  // The achievements table is optional (it names the pages' achievements, plans/2026-12-08-patch-check.md):
+  // The achievements table is optional (it names the pages' achievements, plans/BASICALLY_DONE/2026-12-08-patch-check.md):
   // stamped when present, never "missing".
   let achievements: string | undefined
   try {

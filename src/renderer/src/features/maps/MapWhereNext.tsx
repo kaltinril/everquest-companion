@@ -1,5 +1,5 @@
 // maps/MapWhereNext - "Where next", from the player's own log, over the Where to level table (queue
-// item 9, plans/2026-12-22-competitor-features.md; owner, 2026-12-22: "Queue it all and do it all").
+// item 9, plans/BASICALLY_DONE/2026-12-22-competitor-features.md; owner, 2026-12-22: "Queue it all and do it all").
 //
 // One short ranked list (RULES.md rule 22, easy by default): the zones the player has leveled in at
 // this level, fastest first by their own measured levels per hour, then the wiki's zones they have

@@ -2,13 +2,13 @@
 
 Read this before Macros tab work. Built: the library, the character-first page with its buttons, Send to the game file with copies and
 Restore, layouts, groups, the Reference section, the hotbars view, side by side. The laws the code follows are in
-[../agent/areas/macros.md](../agent/areas/macros.md); the asks in [../requirements/macro-editor.md](../requirements/macro-editor.md).
+[../../agent/areas/macros.md](../../agent/areas/macros.md); the asks in [../../requirements/macro-editor.md](../../requirements/macro-editor.md).
 
 ## Still owed
 
 - **The test that decides the feature:** with the game and LaunchPad closed, Send a macro to a character, log in, and see it there.
   Spell sets are in the same file and the game reads those only when it starts, so expect to need a full start
-  ([areas/spells.md](../agent/areas/spells.md), "Saved sets").
+  ([areas/spells.md](../../agent/areas/spells.md), "Saved sets").
 - Not tried in game: whether an edit of a page 1 macro is written to the file (the app leaves page 1 alone); a macro moved to another
   slot with a hotbar button pointing at it.
 - Which of the guides' commands work here (below).
@@ -23,7 +23,7 @@ Restore, layouts, groups, the Reference section, the hotbars view, side by side.
 
 ## What the game stores
 
-The format, the limits, the hotbar codes and the AA numbers: [MEASURED.md](../agent/MEASURED.md), "In-game macros". Also:
+The format, the limits, the hotbar codes and the AA numbers: [MEASURED.md](../../agent/MEASURED.md), "In-game macros". Also:
 
 - Macros are in `<Character>_<server>_LO<n>.ini`, not in the `UI_` file beside it. An empty line is not written, and keys are not in
   slot order. `<Account>_characters.ini` lists every character as `CharacterN=<name>,<server>`.

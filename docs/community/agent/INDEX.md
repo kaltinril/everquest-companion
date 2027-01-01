@@ -109,9 +109,7 @@ tried and failed, open items.
 | [../plans/README.md](../plans/README.md) | Before opening, finishing or moving a plan: how the folder works and what each BASICALLY_DONE plan has left. |
 | [../plans/2026-10-28-open-items.md](../plans/2026-10-28-open-items.md) | For candidate work to pick from and older questions that wait on the owner. |
 | [../plans/2026-11-19-reading-log-robustness.md](../plans/2026-11-19-reading-log-robustness.md) | Before changing anything between the log file and "Reading log...". |
-| [../plans/2026-11-20-tradeskills-real-work.md](../plans/2026-11-20-tradeskills-real-work.md) | Before any Skills tab or tradeskill work (fork #6): read "Where it stands" first. |
-| [../plans/2026-11-20-macro-editor.md](../plans/2026-11-20-macro-editor.md) | Before any Macros tab work (fork #11, #12). |
-| [../plans/2026-11-21-loot-append-frames.md](../plans/2026-11-21-loot-append-frames.md) | Before changing how loot history reaches a window. Only the timing is not measured. |
+| [../plans/2026-11-21-loot-append-frames.md](../plans/2026-11-21-loot-append-frames.md) | Before changing how loot history reaches a window: step 1 of 4 is built, and its timing is not measured. |
 | [../plans/2026-11-24-bis-sheet.md](../plans/2026-11-24-bis-sheet.md) | Before any Best in slot sheet or BEST column work: the asks, the formula, "Remaining work". |
 | [../plans/2026-11-25-aa-window/README.md](../plans/2026-11-25-aa-window/README.md) | Before checking an AA's ranks, cost, timer or wording against the game: pictures and lists from it. |
 | [../plans/2026-11-29-aa-reincarnation/NOTES.md](../plans/2026-11-29-aa-reincarnation/NOTES.md) | Before changing what the app says a reincarnation gives. |
@@ -120,22 +118,24 @@ tried and failed, open items.
 | [../plans/2026-11-28-kunark-readiness.md](../plans/2026-11-28-kunark-readiness.md) | Before any Kunark-era work: what is still open, the owner's answers. Sources: [kunark/sources.md](../plans/2026-11-28-kunark/sources.md); the patch's own text: [patch notes](../plans/2026-11-28-kunark/2026-12-08-patch-notes.md); [client files](../plans/2026-11-28-kunark/client-files.md). |
 | [../plans/2026-11-29-gaps-publish.md](../plans/2026-11-29-gaps-publish.md) | Before changing Publish to wiki on the Gaps tab, or any app write to wiki pages. |
 | [../plans/2026-12-01-quests.md](../plans/2026-12-01-quests.md) | Before any Quests tab, quest data or quest AI-review work: decisions D1 to D32, what is not built. Beside it: [prior art](../plans/2026-12-01-quests/prior-art.md), [another author's notes](../plans/2026-12-01-quests/soulfire-necrotalk-notes.md). |
-| [../plans/2026-12-02-collections.md](../plans/2026-12-02-collections.md) | Before any Collections tab work: decisions, what is left. |
-| [../plans/2026-12-03-quest-map.md](../plans/2026-12-03-quest-map.md) | Before any World map, route builder or zone graph work: decisions D1 to D16. |
-| [../plans/2026-12-04-pets-tab.md](../plans/2026-12-04-pets-tab.md) | Before any Pet Den work (fork #18): open tests, what is left, sources. |
 | [../plans/2026-12-05-code-signing.md](../plans/2026-12-05-code-signing.md) | Before touching `scripts/azure-sign.*`, `win.signAndEditExecutable`, `signtoolOptions` or a `publisherName`, or answering a player about the SmartScreen box. |
 | [../plans/2026-12-05-engine-checkpoint.md](../plans/2026-12-05-engine-checkpoint.md) | Before any work on the engine's launch read or on saving its state to disk: P0 to P2 are built, P3 and P4 not started. |
 | [../plans/2026-12-13-review-queue.md](../plans/2026-12-13-review-queue.md) | Before DPS-accuracy, resist-label, EQLogParser-comparison or Best in slot layout work; open owner questions. |
 | [../plans/2026-12-18-succor-wiki-edits.md](../plans/2026-12-18-succor-wiki-edits.md) | When the owner is back to fix succor points on the wiki, or has /loc findings to enter. |
 | [../plans/2026-12-22-accuracy-procs.md](../plans/2026-12-22-accuracy-procs.md) | (deferred by the owner) Before adding Accuracy or proc value to a weapon or Best in slot score. |
-| [../plans/2026-12-22-competitor-features.md](../plans/2026-12-22-competitor-features.md) | Before building a feature taken from another EQL app: the bar for a new feature, decisions, what is left. |
 | [../plans/2026-12-22-linux-mac.md](../plans/2026-12-22-linux-mac.md) | Before any native Linux or Mac build work, or a Wine, Proton or CrossOver player's question. |
-| [../plans/2026-12-15-patch-check.md](../plans/2026-12-15-patch-check.md) | For the 2026-12-15 patch: open Q4 and the wiki edits. |
-| [../plans/2026-12-08-patch-check.md](../plans/2026-12-08-patch-check.md) | For the Rulers of Kunark patch (2026-12-08): what to still look for, Q3 (Backstab). |
-| [../plans/2026-12-01-patch-check.md](../plans/2026-12-01-patch-check.md) | For the 2026-12-01 patch: open death and pet limit lines, how to check the spell file layout. Wiki edits: [../plans/2026-12-01-patch-wiki.md](../plans/2026-12-01-patch-wiki.md). |
 | [../plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md](../plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md) | (basically done) Before changing screenshot to wiki. |
 | [../plans/BASICALLY_DONE/2026-11-19-own-project.md](../plans/BASICALLY_DONE/2026-11-19-own-project.md) | (basically done) Before changing the README, the build's name or version, or the installer or updater identity. |
+| [../plans/BASICALLY_DONE/2026-11-20-macro-editor.md](../plans/BASICALLY_DONE/2026-11-20-macro-editor.md) | (basically done) Before any Macros tab work (fork #11, #12). |
+| [../plans/BASICALLY_DONE/2026-11-20-tradeskills-real-work.md](../plans/BASICALLY_DONE/2026-11-20-tradeskills-real-work.md) | (basically done) Before any Skills tab or tradeskill work (fork #6): what is left, the two guides. |
 | [../plans/BASICALLY_DONE/2026-11-29-spell-sets.md](../plans/BASICALLY_DONE/2026-11-29-spell-sets.md) | (basically done) Before any spell set work (fork #13); in-game tests owed. |
+| [../plans/BASICALLY_DONE/2026-12-01-patch-check.md](../plans/BASICALLY_DONE/2026-12-01-patch-check.md) | (basically done) For the 2026-12-01 patch: the death line to look for, how to check the spell file layout. Wiki edits: [../plans/2026-12-01-patch-wiki.md](../plans/2026-12-01-patch-wiki.md). |
+| [../plans/BASICALLY_DONE/2026-12-02-collections.md](../plans/BASICALLY_DONE/2026-12-02-collections.md) | (basically done) Before any Collections tab work: decisions, what is left. |
+| [../plans/BASICALLY_DONE/2026-12-03-quest-map.md](../plans/BASICALLY_DONE/2026-12-03-quest-map.md) | (basically done) Before any World map, route builder or zone graph work: decisions D1 to D16. |
+| [../plans/BASICALLY_DONE/2026-12-04-pets-tab.md](../plans/BASICALLY_DONE/2026-12-04-pets-tab.md) | (basically done) Before any Pet Den work (fork #18): open tests, what is left, sources. |
+| [../plans/BASICALLY_DONE/2026-12-08-patch-check.md](../plans/BASICALLY_DONE/2026-12-08-patch-check.md) | (basically done) For the Rulers of Kunark patch (2026-12-08): what to still look for, Q3 (Backstab). |
+| [../plans/BASICALLY_DONE/2026-12-15-patch-check.md](../plans/BASICALLY_DONE/2026-12-15-patch-check.md) | (basically done) For the 2026-12-15 patch: open Q4 and the wiki edits. |
+| [../plans/BASICALLY_DONE/2026-12-22-competitor-features.md](../plans/BASICALLY_DONE/2026-12-22-competitor-features.md) | (basically done) Before building a feature taken from another EQL app: the bar for a new feature, decisions, what is left. |
 | [../plans/DONE/2026-11-19-void-mote-ranking.md](../plans/DONE/2026-11-19-void-mote-ranking.md) | (done) Before changing the Void motes tab's ranking. |
 
 ## Audits: hunts and reviews

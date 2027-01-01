@@ -545,7 +545,7 @@ export const ITEM_MERGE_MAX_TIER = 10
  *  2026-12-08; a real +11 window (Thornstinger, Amplification Exaltation) exists in game, though not his. That
  *  the Fragment is what crosses +11 is the owner's call on the wording ("sure", 2026-12-08); the rest (2 a week,
  *  2 void motes first, or 2 normal voids instead) is chat, information only (WORKFLOW owner rulings).
- *  docs/community/plans/2026-12-08-patch-check.md. */
+ *  docs/community/plans/BASICALLY_DONE/2026-12-08-patch-check.md. */
 export const RAID_ITEM_TIER_TEXT = 'needs a Void Fragment of the Beyond (Kunark raids)'
 
 /** The Simulate upgrade control's "How to reach +11" line at +11 (owner's Q45 "maybe", then players' questions,
@@ -602,7 +602,7 @@ export interface ExaltationSlotType {
 /**
  * The exaltation socket types, in unlock order (wiki: "Exaltations"). The last row is Kunark's: the 2026-12-08
  * patch notes say "+11 gear gives upgraded stats and creates an amplification exaltation that adds heroic
- * stats" (plans/2026-12-08-patch-check.md; the heroic stats' sizes are not stated). The slot can be empty (the
+ * stats" (plans/BASICALLY_DONE/2026-12-08-patch-check.md; the heroic stats' sizes are not stated). The slot can be empty (the
  * owner's Windstriker +11, 2026-12-10); what a filled one adds is itemUpgrade.ts "THE AMPLIFIED +11". No item is +11 before
  * 2026-12-08 (`normalizeUpgradeState` clamps to the date's cap), so the row needs no flag of its own.
  */

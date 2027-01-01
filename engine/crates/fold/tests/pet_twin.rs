@@ -1,5 +1,5 @@
 //! Two live pets with one name: yours and a group mate's (owner, 2026-12-22, Q23 "sure"; bug test
-//! row 14 of `plans/2026-12-22-competitor-features.md`; `combat/pettwin.rs`).
+//! row 14 of `plans/BASICALLY_DONE/2026-12-22-competitor-features.md`; `combat/pettwin.rs`).
 //!
 //! Every line here has the shape of a real line in the owner's logs: the Master tell (the
 //! `told you, 'Attacking ... Master.'` lines of `tests/fixtures/`), Malkil's Xabantik naming its

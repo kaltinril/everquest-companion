@@ -10,7 +10,7 @@
 // the list. A ramp is read at the pet's level (a worn effect's level is the item's, which no source states).
 //
 // Owner's ruling (2026-12-04): worn stat exaltations show as helping (stats count on pets), though
-// no one has yet checked that a worn exaltation on PET gear counts (plans/2026-12-04-pets-tab.md "Open tests").
+// no one has yet checked that a worn exaltation on PET gear counts (plans/BASICALLY_DONE/2026-12-04-pets-tab.md "Open tests").
 // Same-name worn effects do not stack, so a family counts once on the pet (MEASURED.md
 // "Exaltations"); one physical exaltation goes in one place.
 

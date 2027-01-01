@@ -1,5 +1,5 @@
 /**
- * Headless Electron integration test for THE WORLD MAP (plans/2026-12-03-quest-map.md): the Maps tab's
+ * Headless Electron integration test for THE WORLD MAP (plans/BASICALLY_DONE/2026-12-03-quest-map.md): the Maps tab's
  * landing view.
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): the Maps tab lands on a plain World map (Plan quests

@@ -2,7 +2,7 @@
 
 A Collections view for the Kunark-era Collections system. Newest at the bottom. Nothing listed
 here is removed or narrowed without the owner's word (RULES.md, rule 19). Plan:
-`plans/2026-12-02-collections.md` (and `plans/2026-11-28-kunark-readiness.md`, item 16).
+`plans/BASICALLY_DONE/2026-12-02-collections.md` (and `plans/2026-11-28-kunark-readiness.md`, item 16).
 
 | Date | Asked by | The ask | Status |
 | --- | --- | --- | --- |

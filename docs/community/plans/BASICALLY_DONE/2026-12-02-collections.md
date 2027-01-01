@@ -1,15 +1,15 @@
 # Collections tab
 
-Built: Research > Collections. Rules and traps: [areas/raids-and-factions.md](../agent/areas/raids-and-factions.md), "Collections". The asks:
-[collections.md](../requirements/collections.md). A collected piece counts as owned across the app: [owned-items.md](../requirements/owned-items.md).
-What the client's files hold: [client-files.md](2026-11-28-kunark/client-files.md). The mockup: https://claude.ai/artifact/RK1cKZsPNTR4fyobxWiXFf.
+Built: Research > Collections. Rules and traps: [areas/raids-and-factions.md](../../agent/areas/raids-and-factions.md), "Collections". The asks:
+[collections.md](../../requirements/collections.md). A collected piece counts as owned across the app: [owned-items.md](../../requirements/owned-items.md).
+What the client's files hold: [client-files.md](../2026-11-28-kunark/client-files.md). The mockup: https://claude.ai/artifact/RK1cKZsPNTR4fyobxWiXFf.
 
 ## Left
 
 - **A copy or the install's own files** (owner, 2026-12-02: "we'll find out when it goes live"). The tab reads `Resources/Collection*.txt` from the
   install when it opens. That has worked since launch; the owner has not ruled.
-- **Item cards for pieces with no wiki page.** On 2026-12-02 that was 16 of 341: Wild Lord's and Wrath armor and Claw of the Savage Spirit. A wiki refresh brings
-  each in by itself.
+- **Item cards for pieces with no wiki page.** On 2027-01-01 that is 6 of 341 (16 on 2026-12-02): Wild Lord's Crown, Tunic, Bracer and Gauntlets, Sleeves of Wrath,
+  Gloves of Wrath. A wiki refresh brings each in by itself.
 - A done mark for a whole book is not built. Pages and chapters have one.
 - The tab does not know what the pet wears. The Pet Den reads that from `/pet inventory check`.
 

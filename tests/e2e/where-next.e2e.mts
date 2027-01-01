@@ -1,6 +1,6 @@
 /**
  * Headless Electron integration test for MAPS > WHERE TO LEVEL'S "WHERE NEXT" LIST (queue item 9 of
- * plans/2026-12-22-competitor-features.md: a leveling advisor from the player's own history).
+ * plans/BASICALLY_DONE/2026-12-22-competitor-features.md: a leveling advisor from the player's own history).
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): the rate maths, the small-sample order and
  * the untried zones are pinned by tests/levelingAdvisor.test.mts. Here, on the e2e-leveling log (Plane

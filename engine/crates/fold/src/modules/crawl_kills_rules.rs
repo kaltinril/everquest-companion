@@ -95,7 +95,7 @@ const HOTFIX_2026_12_10_MS: i64 = 1_796_936_400_000;
 /// NPCs whose kill no longer counts toward a crawl, each with the instant the game stopped
 /// counting it, by the name the death line prints. The 2026-12-11 hotfix also took the "Epic
 /// Quest NPCs" of Mistmoore, The Hole and other crawls out of the count without naming them: one
-/// goes here only when the game names it (plans/2026-12-15-patch-check.md).
+/// goes here only when the game names it (plans/BASICALLY_DONE/2026-12-15-patch-check.md).
 const NO_CRAWL_CREDIT: [(&str, i64); 2] = [
     ("Lhranc", HOTFIX_2026_12_10_MS),
     ("Black Dire", HOTFIX_2026_12_10_MS),
