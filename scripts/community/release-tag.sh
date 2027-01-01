@@ -135,7 +135,7 @@ for _ in $(seq 1 24); do   # the run appears a few seconds after the tag; up to 
   sleep 5
 done
 [ -n "$id" ] || fail "no community-release.yml run for $tag after 2 minutes; look at https://github.com/$repo_slug/actions"
-say "run $id: https://github.com/$repo_slug/actions/runs/$id (about 6 to 8 minutes)"
+say "run $id: https://github.com/$repo_slug/actions/runs/$id (about 8 to 12 minutes)"
 if gh run watch "$id" --repo "$repo_slug" --exit-status > /dev/null; then
   say "run $id green, the published release verified (its last job)"
   gh release view "$tag" --repo "$repo_slug" --json tagName,isDraft,isPrerelease,assets --jq '"\(.tagName) draft=\(.isDraft) prerelease=\(.isPrerelease) assets=\([.assets[].name] | join(", "))"'

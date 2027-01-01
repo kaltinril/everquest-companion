@@ -37,7 +37,7 @@
 #      tests/communityReleaseNotes.test.mts, and release-carry.mts to say whether the carry will stand.
 #   5. git merge --no-ff from the main clone, then git worktree remove, prune, git branch -d.
 #   6. the carry: bash scripts/community/release-gate.sh (it waits for a gate still running on the
-#      trunk). Run this script in the background: the carry is about 2 minutes, the full gate 8 to 10.
+#      trunk). Run this script in the background: the carry is about 5 minutes, the full gate 10 to 17.
 set -uo pipefail
 
 mode=bump; dry=0; carry=1; version=""; title=""; notes=""; out=""
