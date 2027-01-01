@@ -4,7 +4,7 @@
  * size ceiling. On a card's pick and on a Next best row: the compare opens on the item, the pointer goes onto the lock,
  * the compare shuts (lib/quietHover.tsx), the lock's tooltip shows and is what the window draws at its own centre
  * (elementFromPoint), and its layer is above the compare's (theme.ts `wordTipsOnTop`, unit-tested in
- * tests/tooltipLayer.test.mts). No fixed waits: each step waits on what it expects to see.
+ * tests/tooltipLayer.test.mts). Then straight back from the lock to the item, and the compare opens again. No fixed waits: each step waits on what it expects to see.
  */
 import type { Locator, Page } from 'playwright-core'
 import { check, countOf, settle, settleGone } from './appHarness.mjs'
@@ -45,6 +45,9 @@ async function expectLockTipAlone(page: Page, item: Locator, lock: Locator, labe
   check(`[${label}] with the pointer on the lock the compare is shut and the lock's tooltip shows`, alone, `${String(await countOf(page, COMPARE))} compare(s), tip ${JSON.stringify(tip)}`)
   check(`[${label}] …and the tooltip is what the window draws at its centre`, tip.top, JSON.stringify(tip))
   check(`[${label}] …on a layer above the compare's`, under !== null && Number(tip.layer) > Number(under), `${tip.layer} over ${String(under)}`)
+  // Straight back in one move: the card's open timer starts on the same move that leaves the button.
+  await item.hover()
+  check(`[${label}] …and straight back on the item the compare opens again`, await until(async () => (await countOf(page, COMPARE)) > 0, 10_000))
   await page.mouse.move(5, 5)
   await until(async () => (await countOf(page, COMPARE)) === 0 && !(await lockTip(page)).shown, 5_000)
 }

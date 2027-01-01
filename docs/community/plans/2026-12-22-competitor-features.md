@@ -47,7 +47,7 @@ An AI assistant inside the app, an MCP server, installing map packs or skins int
 - **Q32:** mez and calm warn 6 seconds early. Charm stays out, because its break is random.
 - **Q33:** no switch for a faction bonus week until one has been measured.
 - **Q41:** the item page's wiki drops are folded into "who drops it" (owner: "as long as we can get it looking clean").
-- **Q42:** Best in slot does not suggest amplification donors (owner: "hmm, sure drop it"). A weapon's own exaltation is its best donor whenever it has the best ratio you can wield.
+- **Q42:** Best in slot does not suggest amplification donors (owner: "hmm, sure drop it"). A weapon's own exaltation is its best donor whenever it has the best ratio you can wield. Reversed on 2027-01-01 by Malkil's ask, relayed by the owner (requirements/bis-sheet.md).
 
 ## Bugs other apps have, tested in ours
 

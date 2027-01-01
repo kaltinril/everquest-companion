@@ -9,3 +9,6 @@ Rewrite them for players then. Keep the thanks.
 - XP overlay: a switch at the top picks what the mote, fragment, Potency and coin rows show: Both, Hourly or Total. It starts on Both. Unlock the overlay to see the switch; your choice stays when you lock it. Thanks to LeBigNasty (#63).
 - Sloth's Healing now shows on the Buffs tab and the buff overlay, on you and on others, so "Only track buffs and debuffs I check" can track it.
   Snail's Healing and Tortoise's Healing on yourself show again too: a December game patch had changed their wording. Thanks to amarrical (#66).
+- Best in slot: each item now names the best exaltation for its +11 Amplification slot, its own or another item's, by your own tiers. Hover the card to see
+  what it changes and where that item comes from. Scores and totals stay the same. Thanks to Malkil.
+- Best in slot: moving the pointer from an item's lock or swap button straight back onto the item opens its comparison again.

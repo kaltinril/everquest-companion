@@ -26,6 +26,7 @@ import LockIcon from '@mui/icons-material/Lock'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { BisCell, BisPick, BisSheet } from '@shared/planner/bisSheet'
 import type { ObtainNote } from '@shared/planner/bisObtainable'
+import type { Amplifier } from '@shared/planner/bisAmplify'
 import { fitsCell, isLoreRow } from '@shared/planner/bisSheet'
 import { lockable, type BisLocks } from '@shared/planner/bisLocks'
 import type { GearRow } from '@shared/planner/gear'
@@ -42,6 +43,7 @@ import { rankTags } from './WornRank'
 import { upgradeTo } from '@shared/planner/ownRank'
 import { useLootedItem } from '../../lib/lootedByYou'
 import { swapTargets } from '@shared/planner/bisArrange'
+import { amplifyText } from './bisAmplifyText'
 import { bowText } from './bisBowText'
 import { handSwingText, handsWeaponText, shownPick, wornBetterText } from './bisHandsText'
 import { SKILL_MOD_UNITS, placeText } from './bisModText'
@@ -75,6 +77,8 @@ export interface BisCellsProps extends ItemDoors {
   obtainNote?: (row: GearRow) => ObtainNote | null
   /** the player swaps the picks in two cells (`planner/bisArrange.ts`); absent, the cards do not move */
   onSwap?: (a: PlanSlotId, b: PlanSlotId) => void
+  /** the best Amplification exaltation for an item in a cell (`planner/bisAmplify.ts`) */
+  amplify: Amplifier
   /** the locks (`planner/bisLocks.ts`); absent, no card has a lock */
   locks?: SheetLocks
 }
@@ -234,6 +238,18 @@ function UnmetLock({ cell, locks }: { cell: BisCell; locks: SheetLocks | undefin
   )
 }
 
+/** The best exaltation for the item's +11 Amplification slot (Malkil, 2027-01-01): blue when it is another item's. */
+function AmplifyLine({ pick, cell, props }: { pick: BisPick; cell: BisCell; props: Pick<BisCellsProps, 'amplify' | 'worn'> }): JSX.Element | null {
+  const best = props.amplify(cell, pick)
+  if (best === undefined) return null
+  const worn = props.worn.get(cell.cell)
+  return (
+    <Typography variant="caption" sx={{ color: best.donor === undefined ? 'text.disabled' : 'info.main' }} data-testid="bis-amplify">
+      {amplifyText(best, isWorn(pick.row, worn) ? worn : undefined)}
+    </Typography>
+  )
+}
+
 /** A weapon worn in Hands, on its HANDS card and Next best row: its own DMG, delay and ratio, which an empty hand swings. */
 function HandsWeaponLine({ row, cell }: { row: GearRow; cell: PlanSlotId }): JSX.Element | null {
   const text = cell === 'HANDS' ? handsWeaponText(row) : undefined
@@ -260,7 +276,7 @@ function nextNotes(r: BisPick, cell: BisCell, props: BisCellsProps): JSX.Element
   const blocked = modBlocked(r.row, cell, props)
   const replaced = replacedTag(r.row)
   const fists = cell.cell === 'HANDS' ? handsWeaponText(r.row) : undefined
-  if (replaced === null && [warn, r.damageFirst, estimate, blocked, fists].every((x) => x === undefined)) return null
+  if (replaced === null && [warn, r.damageFirst, estimate, blocked, fists, props.amplify(cell, r)].every((x) => x === undefined)) return null
   return (
     <>
       {replaced !== null && (
@@ -273,6 +289,7 @@ function nextNotes(r: BisPick, cell: BisCell, props: BisCellsProps): JSX.Element
       <HandsWeaponLine row={r.row} cell={cell.cell} />
       <SkillModLine mods={r.skillMods} label={estimate} />
       <ModBlockedLine text={blocked} />
+      <AmplifyLine pick={r} cell={cell} props={props} />
       {cell.modItem?.pick === r && <Typography variant="caption" sx={{ color: 'text.disabled' }} data-testid="bis-mod-place">{placeText(cell.modItem.place, cell.modItem.of)}</Typography>}
     </>
   )
@@ -292,7 +309,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             score={r.score}
             doors={props}
             lock={lockOf(cell.cell, r.row, props.locks)}
-            compare={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} fromHands={handsSwingWorn(cell.cell, (at) => props.worn.get(at))} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} label="Next best:" />}
+            compare={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} fromHands={handsSwingWorn(cell.cell, (at) => props.worn.get(at))} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} label="Next best:" best={props.amplify(cell, r)} />}
             notes={nextNotes(r, cell, props)}
           />
       ))}
@@ -397,6 +414,7 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
         </Typography>
       )}
       <DamageFirstLine ratio={pick.damageFirst} />
+      <AmplifyLine pick={pick} cell={cell} props={props} />
     </>
   )
 }
@@ -416,7 +434,7 @@ function Card({ cell, props, open, onToggle, move }: { cell: BisCell; props: Bis
       worn={worn !== undefined}
       open={open}
       onToggle={onToggle}
-      compare={<BisCompare cell={cell} worn={worn} fromHands={fromHands} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} wornBetter={wornBetter(cell, props)} />}
+      compare={<BisCompare cell={cell} worn={worn} fromHands={fromHands} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} wornBetter={wornBetter(cell, props)} best={pick === undefined ? undefined : props.amplify(cell, pick)} />}
       next={(onInner) => <NextBest cell={cell} worn={worn} props={props} onInner={onInner} />}
       move={move}
     >
