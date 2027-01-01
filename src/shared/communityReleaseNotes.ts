@@ -28,6 +28,78 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.93",
+    "date": "2027-01-01",
+    "title": "Best in slot names the best exaltation, edit a suggested spell set, and the wiki of January 1",
+    "groups": [
+      {
+        "heading": "Best in slot",
+        "items": [
+          {
+            "text": "Each item now names the best exaltation for its +11 Amplification slot: its own, or another item's when that one is better by your tiers. Point at the card to see what it changes and where that item comes from. It is advice only: scores and totals stay the same (thanks to Malkil)."
+          },
+          {
+            "text": "Moving the pointer from an item's lock or swap button straight back onto the item opens its comparison again."
+          }
+        ]
+      },
+      {
+        "heading": "Spell sets",
+        "items": [
+          {
+            "text": "\"Edit this set\" on Suggested saves the suggestion as a new set and opens it in the Saved Set Workbench, where you can reorder and change it. After a save, a line at the top says \"Saved as\" with the name and \"not in the game yet\", with Edit and Send to game beside it (thanks to LeBigNasty, #64)."
+          }
+        ]
+      },
+      {
+        "heading": "XP overlay",
+        "items": [
+          {
+            "text": "A switch at the top picks what the mote, fragment, Potency and coin rows show: Both, Hourly or Total. It starts on Both. Unlock the overlay to see the switch; your choice stays when you lock it (thanks to LeBigNasty, #63)."
+          }
+        ]
+      },
+      {
+        "heading": "Buffs",
+        "items": [
+          {
+            "text": "Sloth's Healing now has a row on the Buffs tab and the buff overlay, on you and on others, so \"Only track buffs and debuffs I check\" can track it. Snail's Healing and Tortoise's Healing on yourself should show again too: a December game patch had changed their wording (thanks to amarrical, #66)."
+          }
+        ]
+      },
+      {
+        "heading": "Alerts",
+        "items": [
+          {
+            "text": "Linux: the × and the move handle of a locked alert banner now take your click over the desktop and over other apps too, not only over the game (thanks to rookie6256, #62)."
+          },
+          {
+            "text": "Now and then a line on the alert banner, or a celebration popup, stayed on screen until you closed it. It now leaves on time."
+          }
+        ]
+      },
+      {
+        "heading": "Motes",
+        "items": [
+          {
+            "text": "The mote calculator now counts a Mote of Minor Potential as 2 points on a spell, not 1, because the wiki's item page was corrected. Some spell steps need fewer motes than it said before."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Linux on KDE: a window or overlay edge can still stop answering while you resize it, mostly after a fast drag. This is not fixed, and we don't know the cause yet (#62)."
+          },
+          {
+            "text": "The new wording for Sloth's, Snail's and Tortoise's Healing comes from the game's own files. We have not seen it in a log yet, so please tell us if one of them still doesn't show (#66)."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.92",
     "date": "2026-12-31",
     "title": "locked overlays unlock on Linux, damage over time counts its ticks, and mote totals",
