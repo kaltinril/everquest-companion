@@ -24,8 +24,8 @@ export function amplifyText(best: BestAmplification, worn?: WornCell): string {
   const yours = inWorn(best, worn) ? ' (in yours)' : ''
   if (best.donor === undefined) return `${HEAD} its own${yours}`
   const { ratio } = best
-  const why = ratio === undefined ? `+${best.gain.toFixed(1)} score over its own` : `ratio counts ${ratio.best.toFixed(2)}, ${ratio.own.toFixed(2)} with its own`
-  return `${HEAD} ${best.donor.name}${yours}, ${why}`
+  const why = ratio === undefined ? `+${best.gain.toFixed(1)} over its own` : `ratio counts ${ratio.best.toFixed(2)}, ${ratio.own.toFixed(2)} with its own`
+  return `${HEAD} ${best.donor.name}${yours}, ${why} (advice, score unchanged)`
 }
 
 /** The hover's line for another item's exaltation: what it gives and takes against the item's own, the classes it leaves, where that item comes from. */
@@ -35,5 +35,5 @@ export function amplifyDetail({ host, donor }: BestAmplification): string | unde
   const moved = [...(dmg === 0 ? [] : [{ label: 'DMG', delta: dmg }]), ...donorChanges(host, donor)].map((c) => `${signedText(c.delta)} ${c.label}`)
   const fit = donorClassFit(host.classes, donor.classes, [])
   const classes = fit.fit === 'narrows' ? ` Leaves only ${fit.left.join(' ')}.` : ''
-  return `${HEAD} ${donor.name}, against its own ${moved.join(', ')}.${classes} ${donor.name}: ${sourceText(donor)}`
+  return `${HEAD} ${donor.name}, against its own ${moved.join(', ')}.${classes} ${donor.name}: ${sourceText(donor)}. Advice only: no score or total changes.`
 }

@@ -81,8 +81,8 @@ test("Malkil's example on the ranger's own board: Windstriker's is the Wind Sabe
   assert.equal(saber.donor?.name, 'Windstriker')
   assert.ok(saber.gain > 0)
   assert.equal(saber.ratio, undefined, 'not by damage: the ratio is the same with either')
-  assert.match(amplifyText(saber), /^\+11 Amplification: Windstriker, \+\d+\.\d score over its own$/)
-  assert.match(amplifyDetail(saber) ?? '', /^\+11 Amplification: Windstriker, against its own \+1 STR, \+10 HP, −1 WIS, −2 SV Cold\. Windstriker: /)
+  assert.match(amplifyText(saber), /^\+11 Amplification: Windstriker, \+\d+\.\d over its own \(advice, score unchanged\)$/)
+  assert.match(amplifyDetail(saber) ?? '', /^\+11 Amplification: Windstriker, against its own \+1 STR, \+10 HP, −1 WIS, −2 SV Cold\. Windstriker: .+ Advice only: no score or total changes\.$/)
   const striker = ranger.best('RANGE', 'Windstriker')
   assert.ok(striker !== undefined && striker.donor === undefined)
   assert.equal(amplifyText(striker), '+11 Amplification: its own')
@@ -102,7 +102,7 @@ test('a weapon of a poor ratio takes the exaltation of the best ratio it can, by
   assert.ok(oak?.ratio !== undefined)
   assert.equal(oak.donor?.name, 'Windstriker')
   assert.ok(oak.ratio.best > oak.ratio.own)
-  assert.match(amplifyText(oak), /^\+11 Amplification: Windstriker, ratio counts \d\.\d\d, \d\.\d\d with its own$/)
+  assert.match(amplifyText(oak), /^\+11 Amplification: Windstriker, ratio counts \d\.\d\d, \d\.\d\d with its own \(advice, score unchanged\)$/)
   assert.match(amplifyDetail(oak) ?? '', /against its own \+\d+ DMG, /)
 })
 
@@ -184,7 +184,7 @@ test("Celestial Fists an empty hand swings keep their damage: no gloves' exaltat
 
 test('the card says when the worn copy already holds it', () => {
   const best: BestAmplification = { host: SABER, donor: STRIKER, gain: 3.06 }
-  assert.equal(amplifyText(best, { name: 'Wind Saber', tier: 11, amplified: true, amplifiedBy: 'Windstriker' }), '+11 Amplification: Windstriker (in yours), +3.1 score over its own')
-  assert.equal(amplifyText(best, { name: 'Wind Saber', tier: 11, amplified: true }), '+11 Amplification: Windstriker, +3.1 score over its own')
+  assert.equal(amplifyText(best, { name: 'Wind Saber', tier: 11, amplified: true, amplifiedBy: 'Windstriker' }), '+11 Amplification: Windstriker (in yours), +3.1 over its own (advice, score unchanged)')
+  assert.equal(amplifyText(best, { name: 'Wind Saber', tier: 11, amplified: true }), '+11 Amplification: Windstriker, +3.1 over its own (advice, score unchanged)')
   assert.equal(amplifyText({ host: SABER, gain: 0 }, { name: 'Wind Saber', tier: 11, amplified: true }), '+11 Amplification: its own (in yours)')
 })

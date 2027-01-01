@@ -29,7 +29,7 @@ async function stepAmplify(page: Page, shoot: (page: Page, name: string) => Prom
   )
   check('every item on the sheet names its best Amplification exaltation, Ammo apart', bare.join() === 'AMMO', bare.join())
   const line = await textOf(page, `${RANGE} ${AMP}`)
-  check("the ranger's bow names another item's, and what it is worth", /^\+11 Amplification: (?!its own).+, (\+[\d.]+ score over its own|ratio counts [\d.]+, [\d.]+ with its own)$/.test(line), line)
+  check("the ranger's bow names another item's, and what it is worth", /^\+11 Amplification: (?!its own).+, (\+[\d.]+ over its own|ratio counts [\d.]+, [\d.]+ with its own) \(advice, score unchanged\)$/.test(line), line)
   const [lines, rows] = [await countOf(page, `${RANGE} [data-testid="bis-next-row"] ${AMP}`), await countOf(page, `${RANGE} [data-testid="bis-next-row"]`)]
   check('and so does each Next best row', rows > 0 && lines === rows, `${String(lines)} of ${String(rows)}`)
   await page.locator(RANGE).hover({ position: { x: 12, y: 8 } })
