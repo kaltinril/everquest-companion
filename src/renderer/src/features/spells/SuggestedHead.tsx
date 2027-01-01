@@ -128,7 +128,7 @@ function HeadWithFile({ p, file, names }: { p: SuggestedHeadProps; file: SpellSe
     <Frame
       p={p}
       actions={<SaveActions save={save} file={file} />}
-      notes={<SaveNotes save={save} fileName={file.file} />}
+      notes={<SaveNotes save={save} />}
       {...(diff === null ? {} : { changes: { id: 'changes' as const, label: diff.label, panel: <ChangesPanel diff={diff} save={save} exported={at.exported} /> } })}
     />
   )

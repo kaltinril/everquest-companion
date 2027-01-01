@@ -8,7 +8,7 @@
 // The anchor owns the state (`useQuietHover`) and hands `quiet` down through `HoverQuiet`; each button group sits in a
 // `QuietSlot`, which says when the pointer comes and goes.
 
-import { createContext, useContext, useState, type JSX, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type JSX, type ReactNode } from 'react'
 import { Box } from '@mui/material'
 
 /** The nearest hover card's "the pointer is on one of my buttons" switch; null outside any. */
@@ -48,17 +48,26 @@ export interface QuietHover {
 export function useQuietHover(blocked = false): QuietHover {
   const [tip, setTip] = useState(false)
   const [onButton, setOnButton] = useState(false)
-  const shut = blocked || onButton
+  // MUI's open timer calls the `onOpen` of the render it started in. A pointer going from a button straight to the item
+  // starts it while the button still counts, so `onOpen` reads what is true when the timer ends, or the card never opens.
+  const now = useRef({ blocked, onButton: false })
+  useEffect(() => {
+    now.current.blocked = blocked
+  }, [blocked])
+  const setButton = (on: boolean): void => {
+    now.current.onButton = on
+    setOnButton(on)
+  }
   return {
-    open: tip && !shut,
+    open: tip && !blocked && !onButton,
     onOpen: () => {
-      if (!shut) setTip(true)
+      if (!now.current.blocked && !now.current.onButton) setTip(true)
     },
     onClose: () => setTip(false),
     quiet: (on) => {
-      setOnButton(on)
+      setButton(on)
       if (on) setTip(false)
     },
-    onLeave: () => setOnButton(false)
+    onLeave: () => setButton(false)
   }
 }

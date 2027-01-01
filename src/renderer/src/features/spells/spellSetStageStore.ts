@@ -8,8 +8,9 @@
 // the workbench, and both show the same unsent bar.
 //
 // Also held here: the names learned for spell ids (picked from the palette, saved from a
-// suggestion), the workbench's picked set and gem per file, the last send's answer, and the set the
-// Suggested pane last saved (its "Saved as" field).
+// suggestion), the workbench's picked set and gem per file, the last send's answer, and the sets the
+// Suggested pane saved (its "Saved as" line, and the set "Edit this set" goes back to; fork #64). Those
+// marks are checked at every change of the staged sets, so none outlives its set, its undo or its send.
 //
 // The rules are src/shared/spellSetStage.ts. Relative imports and no MUI: node-tested in
 // tests/spellSetStageStore.test.mts.
@@ -17,7 +18,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { SpellSetDraft } from '../../../../shared/spellSetsEdit'
 import type { SpellSetFile } from '../../../../shared/spellSetsFile'
-import { stageEdit, stageOf, stageRebase, stageUndo, stageUndoAll, type StagedSets } from '../../../../shared/spellSetStage'
+import { liveMarks, marksAfterUndo, type SavedMark, stageEdit, stageOf, stageRebase, stageUndo, stageUndoAll, type StagedSets, withMark } from '../../../../shared/spellSetStage'
 
 /** The workbench's pick in one file: a set (by draft key) and a gem (0-based). */
 export interface StagePick {
@@ -32,11 +33,11 @@ export interface StageState {
   picks: Readonly<Record<string, StagePick>>
   /** The last send's (or restore's) answer per file. */
   said: Readonly<Record<string, string>>
-  /** The key of the set the Suggested pane last saved per file. */
-  savedAs: Readonly<Record<string, string>>
+  /** The sets the Suggested pane saved or opened per file, the latest last. */
+  saved: Readonly<Record<string, readonly SavedMark[]>>
 }
 
-const EMPTY: StageState = { files: {}, names: {}, picks: {}, said: {}, savedAs: {} }
+const EMPTY: StageState = { files: {}, names: {}, picks: {}, said: {}, saved: {} }
 let state: StageState = EMPTY
 const listeners = new Set<() => void>()
 
@@ -57,8 +58,13 @@ function without<T>(record: Readonly<Record<string, T>>, key: string): Record<st
   return Object.fromEntries(Object.entries(record).filter(([k]) => k !== key))
 }
 
-function withFile(file: SpellSetFile, staged: StagedSets): StageState {
-  return state.files[file.file] === staged ? state : { ...state, files: { ...state.files, [file.file]: staged } }
+/** The file's staged sets put in, with the marks that are still true of them. */
+function withFile(file: SpellSetFile, staged: StagedSets, marksNow: typeof liveMarks = liveMarks): StageState {
+  const was = state.files[file.file]
+  if (was === staged) return state
+  const next = { ...state, files: { ...state.files, [file.file]: staged } }
+  const marks = state.saved[file.file]
+  return marks === undefined ? next : { ...next, saved: { ...state.saved, [file.file]: marksNow(marks, was, staged) } }
 }
 
 /** The file's staged sets now, met with this read of it (stageRebase). */
@@ -77,7 +83,8 @@ export function editStaged(file: SpellSetFile, change: (sets: SpellSetDraft[]) =
 }
 
 export function undoStaged(file: SpellSetFile): void {
-  put(withFile(file, stageUndo(entryFor(file))))
+  const was = entryFor(file)
+  put(withFile(file, stageUndo(was), (marks, _, now) => marksAfterUndo(marks, was, now)))
 }
 
 export function undoAllStaged(file: SpellSetFile): void {
@@ -87,7 +94,7 @@ export function undoAllStaged(file: SpellSetFile): void {
 /** After a good send or restore: nothing staged; the next read starts the file over. */
 export function dropStaged(fileName: string): void {
   if (state.files[fileName] === undefined) return
-  put({ ...state, files: without(state.files, fileName) })
+  put({ ...state, files: without(state.files, fileName), saved: without(state.saved, fileName) })
 }
 
 export function learnSpellNames(names: Readonly<Record<string, string>>): void {
@@ -106,8 +113,13 @@ export function sayStaged(fileName: string, text: string | null): void {
   put({ ...state, said: text === null ? without(state.said, fileName) : { ...state.said, [fileName]: text } })
 }
 
-export function markSavedAs(fileName: string, key: string): void {
-  put({ ...state, savedAs: { ...state.savedAs, [fileName]: key } })
+/**
+ * The Suggested pane saved (or opened) a set: after the edit itself, which would drop a mark with no set. A
+ * save also clears the last send's "Sent.", which would read as if this set were sent.
+ */
+export function markSaved(fileName: string, mark: SavedMark): void {
+  const said = mark.opened === true ? state.said : without(state.said, fileName)
+  put({ ...state, said, saved: { ...state.saved, [fileName]: withMark(state.saved[fileName] ?? [], mark) } })
 }
 
 /** The state now, outside React (tests, handlers). */

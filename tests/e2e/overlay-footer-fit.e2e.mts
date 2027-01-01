@@ -159,28 +159,57 @@ interface Zone {
   height: number
 }
 
-/** The kind's lock, locked: the page's own sensor shows it, and it lies whole in the part of the window that takes the mouse. */
+/** The window's size and the lock drawn in it, read at one moment. */
+interface Seen {
+  w: number
+  h: number
+  lock: Zone | null
+}
+
+const seenNow = (o: Page): Promise<Seen> =>
+  o.evaluate((sel) => {
+    const r = document.querySelector(sel)?.getBoundingClientRect()
+    return { w: window.innerWidth, h: window.innerHeight, lock: r === undefined ? null : { x: r.x, y: r.y, width: r.width, height: r.height } }
+  }, UNLOCK)
+
+const lockZone = (app: ElectronApplication, kind: string, at: { w: number; h: number }): Promise<Zone | null> =>
+  app.evaluate((_e, a) => (globalThis as unknown as { __eqOverlayHover?: { lockZone: (k: string, w: number, h: number) => Zone | null } }).__eqOverlayHover?.lockZone(a.kind, a.w, a.h) ?? null, { kind, w: at.w, h: at.h })
+
+/**
+ * The kind's lock, locked: the page's own sensor shows it, and it lies whole in the part of the window that takes the mouse.
+ *
+ * Three races this step once lost (2027-01-01: it failed more runs than it passed under load):
+ *   - Playwright can hear of a load main started after main has finished it, and a read in between lands in the old page:
+ *     so Playwright loads the page itself.
+ *   - The stat line fits its height to its content, which is less once the page hears that it is locked: so the spot is asked
+ *     for the size the window has now, on every try.
+ *   - A lock drawn for the pointer is free to go again at any leave the page hears of: so its box is read in the same moment
+ *     it is seen, never after. (Two runs saw the lock and then found no box for 2 s; what took it away was not caught.)
+ */
 async function stepLockSpot(app: ElectronApplication, o: Page, kind: string): Promise<void> {
   await setConfig(o, { locked: true })
-  const win = await app.browserWindow(o)
-  await win.evaluate((w) => w.loadURL(`${w.webContents.getURL()}&lockTakesMouse=1`))
-  const size = await settle(() => o.evaluate(() => ({ ready: (window as unknown as { eqOverlay?: { lockTakesMouse: boolean } }).eqOverlay?.lockTakesMouse === true && document.querySelector('#overlay-root')?.firstElementChild != null, w: window.innerWidth, h: window.innerHeight })), (s) => s.ready, { timeoutMs: 20_000 })
-  const zone = await app.evaluate((_e, a) => (globalThis as unknown as { __eqOverlayHover?: { lockZone: (k: string, w: number, h: number) => Zone | null } }).__eqOverlayHover?.lockZone(a.kind, a.w, a.h) ?? null, { kind, w: size.w, h: size.h })
-  if (!check(`${kind}: main names where its lock takes the mouse`, zone !== null) || zone === null) return
-  const mid = { x: zone.x + zone.width / 2, y: zone.y + zone.height / 2 }
-  const shown = await settle(
+  await o.goto(`${o.url()}&lockTakesMouse=1`)
+  await settle(() => o.evaluate(() => (window as unknown as { eqOverlay?: { lockTakesMouse: boolean } }).eqOverlay?.lockTakesMouse === true && document.querySelector('#overlay-root')?.firstElementChild != null), (ready) => ready, { timeoutMs: 20_000 })
+  const named = await lockZone(app, kind, await seenNow(o))
+  if (!check(`${kind}: main names where its lock takes the mouse`, named !== null)) return
+  const { size, zone } = await settle(
     async () => {
+      const before = await seenNow(o)
+      const spot = await lockZone(app, kind, before)
+      if (spot === null) return { size: before, zone: spot }
       // The page may not know yet that it is locked, and hears of the pointer only when it moves.
+      const mid = { x: spot.x + spot.width / 2, y: spot.y + spot.height / 2 }
       await o.mouse.move(mid.x + 1, mid.y)
       await o.mouse.move(mid.x, mid.y)
-      return countOf(o, UNLOCK)
+      const after = await seenNow(o)
+      return { size: after, zone: after.w === before.w && after.h === before.h ? spot : null }
     },
-    (n) => n === 1,
+    (s) => s.zone !== null && s.size.lock !== null,
     { timeoutMs: 20_000 }
   )
-  check(`${kind}: locked, the pointer over that spot shows the lock`, shown === 1)
-  const at = await o.locator(UNLOCK).boundingBox({ timeout: 2_000 }).catch(() => null)
-  const fits = at !== null && at.x >= zone.x && at.y >= zone.y && at.x + at.width <= zone.x + zone.width && at.y + at.height <= zone.y + zone.height
+  const at = size.lock
+  check(`${kind}: locked, the pointer over that spot shows the lock`, at !== null)
+  const fits = at !== null && zone !== null && at.x >= zone.x && at.y >= zone.y && at.x + at.width <= zone.x + zone.width && at.y + at.height <= zone.y + zone.height
   check(`${kind}: the lock lies whole in that spot`, fits, `lock ${JSON.stringify(at)}, spot ${JSON.stringify(zone)}`)
   await stepLeavesLock(o, kind, size)
   if (kind === 'fight' || kind === 'events' || kind === 'mapPins' || kind === 'statLine') await stepRestsOnLock(o, kind, at)

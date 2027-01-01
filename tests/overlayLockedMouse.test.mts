@@ -256,6 +256,27 @@ test('an open menu may be read below the title bar; it too ends by itself', asyn
   assert.deepEqual(scene.shape, BOX)
 })
 
+test('the alert banner never opens past its two buttons, and its page is told of no hover that could stay', async () => {
+  scene = await new Scene('alertBanner').start()
+  const [column] = overlayHotZones('alertBanner', { ...WINDOW, x: 0, y: 0 })
+  assert.deepEqual(scene.shape, column)
+  await scene.move({ x: WINDOW.x + column.x + 20, y: WINDOW.y + 30 })
+  await scene.pass(HOLD_QUIET_MS.mouse + 60)
+  assert.deepEqual(scene.shape, column)
+  assert.deepEqual(scene.sent, [])
+})
+
+test('the alert banner with no shapes: a hover gives it the mouse and main does not take it back from the page', async () => {
+  scene = await new Scene('alertBanner').start()
+  scene.server.drop()
+  await settle()
+  desk.setIgnore('alertBanner', true)
+  desk.hear({ key: 'alertBanner', inside: true })
+  await settle()
+  assert.equal(desk.ignore, false)
+  assert.equal(scene.sent.at(-1), 'hover true')
+})
+
 test('interact mode opens without the pointer and ends without it', async () => {
   scene = await new Scene('zoneLoot').start()
   setOverlayMouseHold('zoneLoot', 'interact')

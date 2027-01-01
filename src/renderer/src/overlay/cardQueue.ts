@@ -150,6 +150,13 @@ export function nextCardDeadlineMs(cards: readonly CardState<QueuedPayload>[]): 
   return next
 }
 
+/**
+ * The timeout for a deadline `wait` ms after the clocks were last brought up to date, `since` ms ago. NEVER UNDER 1 MS: a
+ * timer that fires a hair early leaves 0.2 ms, Chromium runs a 0.2 ms timeout at once, and its clock moves in steps of
+ * 0.1 ms. No time had passed then, so nothing changed, no new timeout was set, and the line stayed for good (issue #62).
+ */
+export const cardWakeMs = (wait: number, since: number): number => Math.max(1, Math.ceil(wait - since))
+
 /** The reducer's own clock action, as both strips' reducers spell it. */
 interface CardTick {
   type: 'tick'
@@ -286,7 +293,7 @@ export function useCardClock<A>(
       }
     const wait = nextCardDeadlineMs(cards)
     if (wait === null) return
-    const id = setTimeout(advance, Math.max(0, wait - (performance.now() - synced.current)))
+    const id = setTimeout(advance, cardWakeMs(wait, performance.now() - synced.current))
     return () => clearTimeout(id)
   }, [cards, advance, held])
   return useCallback(

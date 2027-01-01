@@ -58,6 +58,7 @@
  *  22. the cards' columns stay when the slider moves, Keep higher ranks turns or a card opens (owner, 2026-12-28;
  *      cardColumnSteps.mts, the Pet Den's sheet too).
  *  23. the Resists chip splits from the chip itself and from its menu (issues #39, #65; bisSplitSteps.mts).
+ *  24. each item names its best +11 Amplification exaltation, its own or another item's (Malkil, 2027-01-01; bisBowSteps.mts).
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.

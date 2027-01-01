@@ -15,6 +15,31 @@ const SAID = /^Bow alone: DMG \d+, delay \d+, ratio ([\d.]+)With (.+): ratio ([\
 
 const textOf = (page: Page, sel: string): Promise<string> => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', sel)
 
+const AMP = '[data-testid="bis-amplify"]'
+
+/**
+ * EACH ITEM NAMES ITS BEST AMPLIFICATION EXALTATION (Malkil, 2027-01-01; which one is tests/bisAmplify.test.mts): every card but
+ * Ammo's with an item has the line, the ranger's bow names another item's, each Next best row has one, and the card's hover says
+ * what it changes. RANGE is open.
+ */
+async function stepAmplify(page: Page, shoot: (page: Page, name: string) => Promise<void>): Promise<void> {
+  const bare = await page.evaluate(
+    (sel) => [...document.querySelectorAll('[data-testid="bis-cell"]')].filter((c) => c.querySelector('[data-testid="bis-cell-item"]') !== null && c.querySelector(sel) === null).map((c) => c.getAttribute('data-cell') ?? ''),
+    AMP
+  )
+  check('every item on the sheet names its best Amplification exaltation, Ammo apart', bare.join() === 'AMMO', bare.join())
+  const line = await textOf(page, `${RANGE} ${AMP}`)
+  check("the ranger's bow names another item's, and what it is worth", /^\+11 Amplification: (?!its own).+, (\+[\d.]+ over its own|ratio counts [\d.]+, [\d.]+ with its own) \(advice, score unchanged\)$/.test(line), line)
+  const [lines, rows] = [await countOf(page, `${RANGE} [data-testid="bis-next-row"] ${AMP}`), await countOf(page, `${RANGE} [data-testid="bis-next-row"]`)]
+  check('and so does each Next best row', rows > 0 && lines === rows, `${String(lines)} of ${String(rows)}`)
+  await page.locator(RANGE).hover({ position: { x: 12, y: 8 } })
+  const hover = await settle(() => textOf(page, '[data-testid="bis-compare-amplify"]'), (t) => t !== '', { timeoutMs: 10_000 })
+  check('its hover says what that changes against its own, and where the item comes from', /^\+11 Amplification: .+, against its own [+−]\d+ .+\. .+: .+/.test(hover), hover)
+  await shoot(page, '0-amplification')
+  await page.mouse.move(2, 2)
+  await settle(() => countOf(page, '[data-testid="bis-compare"]'), (n) => n === 0, { timeoutMs: 10_000 })
+}
+
 export async function stepBow(page: Page, shoot: (page: Page, name: string) => Promise<void>, open: (page: Page) => Promise<boolean>): Promise<void> {
   const was = await withClasses(page, ['RNG', 'WIZ', 'MAG'], open)
   await page.click('[data-testid="bis-reset"]', { timeout: 15_000 })
@@ -37,6 +62,7 @@ export async function stepBow(page: Page, shoot: (page: Page, name: string) => P
   const ratios = [Number(m?.[3]), ...rows.map((t) => Number(/^ratio ([\d.]+)/.exec(t)?.[1]))]
   check('the next bows stand in the order of the ratio shown, their own beside it', rows.some((t) => t.includes('(bow alone ')) && ratios.every((r, i) => i === 0 || r <= ratios[i - 1]), rows.join(' | '))
   await shoot(page, '0-bow-and-arrow')
+  await stepAmplify(page, shoot)
   await page.locator(RANGE).click({ position: { x: 12, y: 8 } })
   check('back on the trio after the bow', await putBack(page, was, open))
 }

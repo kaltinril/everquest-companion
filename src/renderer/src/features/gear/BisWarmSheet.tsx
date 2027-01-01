@@ -24,7 +24,11 @@ export function BisWarmSheet(): null {
   const excluded = useExcludedItems().keys
   const locked = useLockedItems().locks
   const { classes, deity, model, plus, statCaps, outside } = inputs
-  useBisSheet(inputs.rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded, locked })
+  const { sheet, amplify } = useBisSheet(inputs.rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded, locked })
+  // Each card's best Amplification exaltation too: the tab asks for it as it draws.
+  useEffect(() => {
+    for (const cell of sheet.cells) if (cell.pick !== undefined) amplify(cell, cell.pick)
+  }, [sheet, amplify])
   return null
 }
 

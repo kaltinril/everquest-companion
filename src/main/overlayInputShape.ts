@@ -37,10 +37,10 @@ export const SHAPE_ANSWERS = 20
 export const SHAPE_PAUSE_MS = 5_000
 export const SHAPE_CALM_MS = 250
 
-/** Does this kind's lock take the mouse by itself? Not a card that rests locked by design: it has no lock to reach. */
+/** Does this kind's lock take the mouse by itself, or the alert banner's two buttons? Not the toast and the con card: they have nothing to reach. */
 export function lockTakesMouse(kind: OverlayKind, platform: string = process.platform, onX11 = runsOnX11()): boolean {
   const style = hotZoneStyle(kind)
-  return platform === 'linux' && onX11 && style !== 'none' && style !== 'close'
+  return platform === 'linux' && onX11 && style !== 'none'
 }
 
 const sameBox = (a: XRect, b: XRect): boolean => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height

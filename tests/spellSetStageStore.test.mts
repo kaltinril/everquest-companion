@@ -6,14 +6,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { mountHook } from './hookHost.mjs'
-import { addSet, setGem } from '../src/shared/spellSetsEdit'
+import { addSet, deleteSets, fillSet, renameSet, setGem } from '../src/shared/spellSetsEdit'
 import type { SpellSetFile } from '../src/shared/spellSetsFile'
 import { stagedChanges } from '../src/shared/spellSetStage'
 import {
   dropStaged,
   editStaged,
   learnSpellNames,
-  markSavedAs,
+  markSaved,
   pickStaged,
   resetStageForTest,
   sayStaged,
@@ -83,7 +83,77 @@ test('names learned, the workbench pick, the last answer and the last save are o
   assert.equal(reader.value.said['f.ini'], 'Sent.')
   reader.act(() => sayStaged('f.ini', null))
   assert.equal(reader.value.said['f.ini'], undefined)
-  reader.act(() => markSavedAs('f.ini', 'new:1'))
-  assert.equal(reader.value.savedAs['f.ini'], 'new:1')
+  reader.act(() => markSaved('f.ini', { key: 'new:1', ids: [5], missing: [] }))
+  assert.deepEqual(reader.value.saved['f.ini'].map((m) => m.key), ['new:1'])
   reader.unmount()
+})
+
+// Fork #64: "Saved as <name>, not in the game yet" stands beside the staged sets, so it must never outlive its truth.
+
+const saveNew = (file: SpellSetFile, name: string, ids: number[]): string => {
+  editStaged(file, (s) => addSet(s, name, ids))
+  const key = stageNow().files[file.file].sets.at(-1)?.key ?? ''
+  markSaved(file.file, { key, ids, missing: [] })
+  return key
+}
+const marked = (file: SpellSetFile): string[] => (stageNow().saved[file.file] ?? []).map((m) => m.key)
+
+test('a saved mark stays through a rename and a gem change, and goes with its set or its send', () => {
+  resetStageForTest()
+  const file = fileOf('a')
+  const key = saveNew(file, 'SH:Buff', [5, 6])
+  editStaged(file, (s) => renameSet(s, key, 'Mine'))
+  editStaged(file, (s) => setGem(s, key, 4, 7))
+  assert.deepEqual(marked(file), [key], 'renamed and changed, it is still saved and still not in the game')
+  editStaged(file, (s) => deleteSets(s, [key]))
+  assert.deepEqual(marked(file), [])
+  // The key of a deleted new set is given out again: + New must not wear the old mark.
+  editStaged(file, (s) => addSet(s, 'New set'))
+  assert.equal(stageNow().files[file.file].sets.at(-1)?.key, key)
+  assert.deepEqual(marked(file), [])
+  saveNew(file, 'SH:Heal', [8])
+  dropStaged(file.file)
+  assert.deepEqual(marked(file), [], 'sent: it is in the game now')
+})
+
+test('undoing the save takes its mark away, on a new set and on an overwritten one', () => {
+  resetStageForTest()
+  const file = fileOf('a')
+  saveNew(file, 'SH:Buff', [5, 6])
+  undoStaged(file)
+  assert.deepEqual(marked(file), [])
+  // The overwritten set had been renamed before: after the Undo it is still changed, but no longer saved here.
+  editStaged(file, (s) => renameSet(s, 'slot:1', 'Raid'))
+  editStaged(file, (s) => fillSet(s, 'slot:1', [5, 6]))
+  markSaved(file.file, { key: 'slot:1', ids: [5, 6], missing: [] })
+  editStaged(file, (s) => setGem(s, 'slot:1', 3, 9))
+  undoStaged(file)
+  assert.deepEqual(marked(file), ['slot:1'], 'undoing a later change leaves the save')
+  undoStaged(file)
+  assert.deepEqual(marked(file), [])
+  saveNew(file, 'SH:Buff', [5, 6])
+  undoAllStaged(file)
+  assert.deepEqual(marked(file), [])
+})
+
+test('sets read afresh drop the marks: their keys name other sets now', () => {
+  resetStageForTest()
+  const file = fileOf('a')
+  editStaged(file, (s) => setGem(s, 'slot:1', 0, 99))
+  undoStaged(file)
+  markSaved(file.file, { key: 'slot:1', ids: [10, 11], missing: [], opened: true })
+  editStaged(file, (s) => [...s])
+  assert.deepEqual(marked(file), ['slot:1'], 'an opened set needs no change to be remembered')
+  syncStagedFile({ ...fileOf('b'), sets: [{ slot: 1, name: 'Another', gems: [1] }] })
+  assert.deepEqual(marked(file), [])
+})
+
+test('a save clears the last "Sent.": it was about other sets', () => {
+  resetStageForTest()
+  const file = fileOf('a')
+  sayStaged(file.file, 'Sent.')
+  markSaved(file.file, { key: 'slot:1', ids: [1], missing: [], opened: true })
+  assert.equal(stageNow().said[file.file], 'Sent.', 'opening a set saves nothing')
+  saveNew(file, 'SH:Buff', [5])
+  assert.equal(stageNow().said[file.file], undefined)
 })

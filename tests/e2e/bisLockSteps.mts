@@ -12,6 +12,10 @@
 import type { Page } from 'playwright-core'
 import { check, countOf, settle } from './appHarness.mjs'
 
+/** A click that changes a lock searches the sheet again, and the click only returns once the window has: on a loaded PC
+ *  that took over 10 s after the click itself was done. What the click did is checked after it. */
+const SEARCHES = { timeout: 30_000 }
+
 const until = (fn: () => Promise<boolean>, ms: number): Promise<boolean> => settle(fn, (ok) => ok, { timeoutMs: ms })
 
 const card = (cell: string): string => `[data-testid="bis-cell"][data-cell="${cell}"]`
@@ -77,7 +81,7 @@ async function lockRow(page: Page, avoid: string | undefined): Promise<Locked['r
       continue
     }
     const before = await pickName(page, cell)
-    await page.locator(`${card(cell)} ${ROW}`).first().locator('[data-testid="bis-lock"]').click({ timeout: 10_000 })
+    await page.locator(`${card(cell)} ${ROW}`).first().locator('[data-testid="bis-lock"]').click(SEARCHES)
     const took = await until(async () => (await pickName(page, cell)) === item && (await pickLocked(page, cell)), 20_000)
     check(`a Next best row's lock makes it ${cell}'s pick, its lock on`, took, `${before} -> ${await pickName(page, cell)}, wanted ${item}`)
     check('…and what it gave up is still on the Next best list', (await rowNames(page, cell)).includes(before), (await rowNames(page, cell)).join(' | '))
@@ -92,7 +96,7 @@ async function lockRow(page: Page, avoid: string | undefined): Promise<Locked['r
 async function lockWorn(page: Page, cell: string): Promise<Locked['worn']> {
   await setOpen(page, cell, true)
   const before = await pickName(page, cell)
-  await page.click(`${card(cell)} ${LOCK_WORN}`, { timeout: 10_000 })
+  await page.click(`${card(cell)} ${LOCK_WORN}`, SEARCHES)
   const took = await until(async () => (await countOf(page, `${card(cell)}[data-differs]`)) === 0 && (await pickLocked(page, cell)), 20_000)
   check(`Lock worn puts the worn item in ${cell}, its lock on`, took, `${before} -> ${await pickName(page, cell)}`)
   check('…and the button goes', (await countOf(page, `${card(cell)} ${LOCK_WORN}`)) === 0)
@@ -126,7 +130,7 @@ export async function stepLockKept(page: Page, locked: Locked): Promise<void> {
     if (i === all.length - 1) await unlockAll(page, l)
     else {
       await page.locator(card(l.cell)).scrollIntoViewIfNeeded()
-      await page.click(`${card(l.cell)} ${PICK_LOCK}`, { timeout: 10_000 })
+      await page.click(`${card(l.cell)} ${PICK_LOCK}`, SEARCHES)
     }
     const back = await until(async () => (await pickName(page, l.cell)) === l.before && !(await pickLocked(page, l.cell)), 20_000)
     check(`unlocking ${l.cell} gives the sheet's own pick back`, back, `${await pickName(page, l.cell)} / ${l.before}`)
@@ -140,5 +144,5 @@ async function unlockAll(page: Page, l: NonNullable<Locked['row']>): Promise<voi
   await page.click(CHIP, { timeout: 10_000 })
   const row = await settle(() => page.textContent('[data-testid="bis-locked-row"]').catch(() => ''), (t) => (t ?? '') !== '', { timeoutMs: 10_000 })
   check("the Locked chip's list names the item and its slot", (row ?? '').includes(l.item) && (row ?? '').toUpperCase().includes(l.cell), row ?? '')
-  await page.click('[data-testid="bis-locked-all"]', { timeout: 10_000 })
+  await page.click('[data-testid="bis-locked-all"]', SEARCHES)
 }

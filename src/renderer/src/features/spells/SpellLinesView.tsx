@@ -22,7 +22,7 @@
 // NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
 // node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md.
 
-import { type JSX, useEffect, useMemo, useState } from 'react'
+import { type JSX, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Box, Button, Chip, Paper, Stack, Tab, TextField, Typography } from '@mui/material'
 import { FilterChip } from '../../components/FilterChip'
 import { SectionTabs } from '../../components/SectionTabs'
@@ -253,9 +253,15 @@ function LineListPane(): JSX.Element {
 export default function SpellLinesView(): JSX.Element {
   // The open pane outlives the tab (owner, 2026-12-01; spellSetsViewPicks.ts).
   const { pane } = useSpellSetsView()
+  // A pane opened from a button far down another one (Edit, in the sticky bar) starts at its top, not half under it.
+  const tabs = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    // In braces: Chromium answers a promise here, and React would call it as the effect's cleanup.
+    tabs.current?.scrollIntoView({ block: 'nearest' })
+  }, [pane])
   return (
     <Stack sx={{ maxWidth: pane === 'sets' ? 1500 : pane === 'lines' ? 1100 : 900, pb: 4 }} data-testid="spell-lines-view">
-      <SectionTabs value={pane} onChange={(_e, v: SpellSetsPane) => setSpellSetsView({ pane: v })} data-testid="spell-lines-panes" sx={{ mb: 1.5 }}>
+      <SectionTabs ref={tabs} value={pane} onChange={(_e, v: SpellSetsPane) => setSpellSetsView({ pane: v })} data-testid="spell-lines-panes" sx={{ mb: 1.5 }}>
         <Tab value="lines" label="Suggested" data-testid="spell-lines-pane-lines" />
         <Tab value="sets" label="Saved Set Workbench" data-testid="spell-lines-pane-sets" />
         <Tab value="ref" label="Spell Lines" data-testid="spell-lines-pane-ref" />
