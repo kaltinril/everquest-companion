@@ -62,6 +62,36 @@ fn a_corrupt_file_reads_as_empty() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+/// A torn ledger across two launches. This run does not write over it; the app keeps the torn bytes
+/// aside and puts the whole buckets back at the path (`main/resist/ledgerFile.ts`), and the next
+/// attach seeds them all. An absent file instead seeds nothing and is written afresh, which is how
+/// the other characters' buckets were lost.
+#[test]
+fn a_torn_ledger_repaired_by_the_app_seeds_every_character() {
+    let dir = scratch("repaired");
+    let path = dir.join(RESIST_LEDGER);
+    let other = APP_LEDGER.replace("primitive_freeport", "alt_server");
+    let bucket =
+        |text: &str| text[text.rfind(r#"{"key""#).expect("a bucket")..text.len() - 2].to_owned();
+    let whole = format!(
+        r#"{{"version":3,"sources":[{},{}]}}"#,
+        bucket(&other),
+        bucket(APP_LEDGER)
+    );
+    let mut store = StateDir::new(&dir);
+
+    fs::write(&path, &whole[..whole.len() - 9]).expect("written");
+    assert!(store.read(None).resist.is_empty());
+    assert!(!store.ledger_writable, "a torn file is not written over");
+
+    fs::write(&path, &whole).expect("written");
+    let seeded = store.read(Some("primitive_freeport"));
+    let keys: Vec<&str> = seeded.resist.iter().map(|s| s.key.as_str()).collect();
+    assert_eq!(keys, ["alt_server", "primitive_freeport"]);
+    assert!(store.ledger_writable);
+    let _ = fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn only_a_missing_or_overwritable_ledger_is_written_over() {
     let dir = scratch("writable");

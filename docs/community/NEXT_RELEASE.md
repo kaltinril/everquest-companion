@@ -5,3 +5,4 @@ Rewrite them for players then. Keep the thanks.
 
 - Achievements: "Where to go" lists two mobs it was missing: Jetsam in Dagnor's Cauldron for the rat achievements, and the spectral knight in Karnor's Castle for the ghost ones.
 - Alerts: patterns such as `{C}`, `[^]` or `[\w-.]` looked fine in the editor and never fired. They work now. An alert saved with a pattern that can never fire says so on its row.
+- A resist file damaged by a crash or a full disk no longer costs your other characters' learned resists at the next start.
