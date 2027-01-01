@@ -107,7 +107,9 @@ Counts are in [MEASURED.md](../MEASURED.md).
   `yours or <Owner>'s`. A death line leaves your claim standing, because a false pet death would lose every later swing;
   the next first-person line says which one lived. Lines from before the twin was known stay on your row.
 - From Rulers of Kunark (2026-12-08) a player can hold several summoned pets, up to 3 (`petcap.rs`). It is a best guess the
-  owner asked for ("make your best guess. We'll fix it on go-live day"). Past the cap the pet seen least lately goes. The
+  owner asked for ("make your best guess. We'll fix it on go-live day"). Your own
+  line `You cannot have more pets: ...` states your number, which then counts until a stance, invocation or Arte line. Past the cap the pet
+  seen least lately goes. The
   rule follows the line's own time, never the PC's clock, so a replay and live play agree. A charm is not counted.
 - Not read: an ally pet's heals, resists and casts. Not decided: what else should end your own claim on a name (rule 4 in
   pet-rules.md).
@@ -151,6 +153,8 @@ owner's log (1.4 million lines), so nobody has to earn them again:
 
 - The game prints no progress, so the number needed is learned: the count a zone's finished runs most often ended at, the
   lower on a tie. `MEASURED_CRAWLS` starts it off. A zone with neither says "? (learning)".
+- The Kunark patch changed the count of the Plane of Hate, so there a run since launch rests only on runs since launch. Another zone whose
+  count is seen to move joins `CRAWLS_RECOUNTED_AT_KUNARK`.
 - Which kills count, and the order of the finishing lines: MEASURED.md, "Dungeon Crawl kill counts". The guards are matched as
   `Trooper <Name>` and `Crusader <Name>`. Also not counted: a slain friend, and an NPC the game stopped counting, from the
   minute it stopped (`NO_CRAWL_CREDIT`; only names the game gave).
@@ -159,7 +163,7 @@ owner's log (1.4 million lines), so nobody has to earn them again:
   instance line is also the open world's: only a creation notice, an invite or a `- Group` / `- Solo` line starts a run.
 - The rares list shows only mobs a con called rare, or placeholders on the mob's own page, never a mob the wiki merely
   calls named (guards, hub NPCs). It matches on `planner/itemSupply.ts mobKey`, which drops the article.
-- The 100% mark is for the owner's own characters only (`CRAWL_MARK_DEVS`), to gather data. Owner: "We want to accurately
+- The 100% mark is for three named characters only (`CRAWL_MARK_DEVS`: Malkil, Drywrought, Kaltinril), to gather data. Owner: "We want to accurately
   calculate the number of mobs in a DC that are required to complete it". A crawl needs its count and its named, so the
   count at completion is too high when the named came last. Nobody else sees it, and it has no setting.
 - What a run gave (`crawl_gains.rs`, measured in MEASURED.md "What a Dungeon Crawl gives"): counted from the zone line to the

@@ -38,7 +38,8 @@ Read this before changing what the Buffs tab or its overlay draws, how long a ro
 ## Wording corrections (`spellCorrections*.ts`)
 
 - When the wiki words a landing on others wrongly there is no alert, no bar and no recent fire, while the landing on you works. Check the
-  log, then the client's `spells_us_str.txt`, then add a correction.
+  log, then the client's `spells_us_str.txt`, then add a correction and run
+  `npm run gen:engine-spell-overlay`: the engine reads the corrections from the file it writes.
 - A correction needs a logged line of that spell, or a player's report. The client's table names suspects only. The log disagrees with it
   for Scarab Storm, Siphon Strength and Shroud of Hate, and one name can have several client ids (Levitation prints two sentences).
 - The client's table moves with a patch, and a correction pinned to the old words goes silent: `being` became `begin` for the snail, tortoise
