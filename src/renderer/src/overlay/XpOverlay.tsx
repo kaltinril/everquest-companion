@@ -71,7 +71,7 @@
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
-import { Fragment, type JSX, useMemo, useRef } from 'react'
+import { Fragment, type JSX, type RefObject, useMemo, useRef } from 'react'
 import { useTicker } from '../lib/useSecondsClock'
 import type {
   CharacterSnap,
@@ -88,7 +88,7 @@ import {
 } from '@shared/timeslice'
 import { attributeSales } from '@shared/coinAttribution'
 import { LOG_CLOCK_MODULE, NO_LOG_CLOCK, sameButLastTs, withLogClock, type LogClockSnap } from '@shared/progressionSettle'
-import { toggleXpRow, XP_ROW_IDS, xpRowVisible, type XpRowId } from '@shared/xpOverlay'
+import { toggleXpRow, XP_ROW_IDS, xpRowVisible, type XpFigures, type XpRowId } from '@shared/xpOverlay'
 import { toggleRateBasis, type RateBasis } from '@shared/rateBasis'
 import { ZONE_SCOPE_LABEL, toggleZoneScope, type ZoneScope } from '@shared/zoneScope'
 import { EMPTY_PROGRESSION } from '../features/leveling/progressionDelta'
@@ -113,7 +113,7 @@ import { useMoteTable } from '../features/loot/motes/moteTableLoad'
 import { NoInstanceLine, useXpInstance, xpTitle } from './xpInstance'
 import { NoRunLine, useXpRun } from './xpRun'
 import { sliceRows, useXpSlice, type XpSliceScope } from './xpSlice'
-import { XP_LABEL, XpTotalHeading, XpTotalRow } from './xpTotalRow'
+import { XP_LABEL, XpFiguresSwitch, XpTotalHeading, XpTotalRow } from './xpTotalRow'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 
 /** This window's accent — a cool blue, deliberately none of the three already in use (damage
@@ -469,7 +469,7 @@ function useXpNewSession(id: SliceId, patch: (p: Partial<OverlayConfig>) => void
 }
 
 /** The rows, and the ONE SPAN they are all measured over under them. */
-function XpBody({ view, slice }: { view: XpOverlayView; slice: Timeslice }): JSX.Element {
+function XpBody({ view, slice, figures }: { view: XpOverlayView; slice: Timeslice; figures: XpFigures }): JSX.Element {
   // Every row switched off is a STATE the user chose, and it says so rather than leaving a blank
   // box that reads as a broken window.
   if (view.rows.length === 0) {
@@ -485,8 +485,8 @@ function XpBody({ view, slice }: { view: XpOverlayView; slice: Timeslice }): JSX
     <>
       {view.rows.map((r) => (
         <Fragment key={r.id}>
-          {r.id === firstTotal && <XpTotalHeading />}
-          {r.total === undefined ? <XpRowLine row={r} wrap={slice.id === 'run'} /> : <XpTotalRow row={r} accent={ACCENT} />}
+          {r.id === firstTotal && figures !== 'hourly' && <XpTotalHeading />}
+          {r.total === undefined ? <XpRowLine row={r} wrap={slice.id === 'run'} /> : <XpTotalRow row={r} figures={figures} accent={ACCENT} />}
         </Fragment>
       ))}
       {/* ONE SPAN FOR THE WHOLE WINDOW, stated once rather than repeated on every row — a rate
@@ -504,10 +504,22 @@ function XpBody({ view, slice }: { view: XpOverlayView; slice: Timeslice }): JSX
   )
 }
 
+/**
+ * What the window has the height for. The Both | Hourly | Total row gives way first and the footer's buttons after it,
+ * so a window that held those buttons before the row existed still does.
+ */
+function useXpRoom(shell: RefObject<HTMLElement | null>, want: { footer: boolean; tools: boolean }, tiers: boolean): { tools: boolean; footer: boolean } {
+  const drawn = `${String(tiers)} ${String(want.tools)}`
+  const tools = useToolsRowRoom(shell, want.tools, drawn) && want.tools
+  const footer = useToolsRowRoom(shell, want.footer && !tools, drawn)
+  return { tools, footer }
+}
+
 export default function XpOverlay(): JSX.Element {
   const { locked, bgAlpha, textScale, hovering, config, patch, toggleLock, capture, dragRegion, noDrag } =
     useOverlayChrome()
   const visible = config?.xpRows
+  const figures = config?.xpFigures ?? 'both'
   const now = useSlowClock()
   // TWO MODULES, and both of them the ones the app itself reads — `progression` for the pace and
   // the projection, `loot` for the mote rates and the coin row, read only while one of those rows
@@ -556,7 +568,8 @@ export default function XpOverlay(): JSX.Element {
   )
 
   const shell = useRef<HTMLDivElement>(null)
-  const roomy = useToolsRowRoom(shell, !locked, String(hasTiers(slice)))
+  // The switch is offered only while a row it changes is on: motes or coin.
+  const room = useXpRoom(shell, { footer: !locked, tools: !locked && lootOn }, hasTiers(slice))
 
   return (
     <div
@@ -594,8 +607,12 @@ export default function XpOverlay(): JSX.Element {
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
       />
 
+      {room.tools && (
+        <XpFiguresSwitch figures={figures} onPick={(xpFigures) => { patch({ xpFigures }) }} accent={{ color: ACCENT, bg: ACCENT_BG }} noDrag={noDrag} />
+      )}
+
       <OverlayContent textScale={textScale} testId="xp-rows" locked={locked} capture={capture}>
-        {noInstance ? <NoInstanceLine /> : noRun !== null ? <NoRunLine why={noRun} /> : <XpBody view={view} slice={slice} />}
+        {noInstance ? <NoInstanceLine /> : noRun !== null ? <NoRunLine why={noRun} /> : <XpBody view={view} slice={slice} figures={figures} />}
       </OverlayContent>
 
       {!locked && (
@@ -608,7 +625,7 @@ export default function XpOverlay(): JSX.Element {
           patch={patch}
           setZoneScope={setZoneScope}
           setBasis={setBasis}
-          roomy={roomy}
+          roomy={room.footer}
           noDrag={noDrag}
         />
       )}

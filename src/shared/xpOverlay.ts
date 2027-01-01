@@ -75,6 +75,18 @@ export function toggleXpRow(id: XpRowId, rows: XpRowId[] | undefined): XpRowId[]
   return on ? base.filter((r) => r !== id) : XP_ROW_IDS.filter((r) => r === id || base.includes(r))
 }
 
+/**
+ * WHICH FIGURES THE ROWS WITH A TOTAL PRINT (motes, fragments, Potency, coin): the rate and the total, the rate alone, or
+ * the total alone (fork issue #63; owner, 2027-01-01). A row with no total is drawn the same in all three.
+ */
+export const XP_FIGURES = ['both', 'hourly', 'total'] as const
+export type XpFigures = (typeof XP_FIGURES)[number]
+
+/** The choice to store. Undefined, nothing stored, IS 'both', so 'both' and a word this build does not know store nothing. */
+export function normalizeXpFigures(raw: unknown): XpFigures | undefined {
+  return raw === 'hourly' || raw === 'total' ? raw : undefined
+}
+
 // ─────────────────────────────────────────────────────────────────────────────────────────
 // MOTES
 // ─────────────────────────────────────────────────────────────────────────────────────────
