@@ -4,9 +4,11 @@
 // the staged sets of one character file, sticky at the top of the Saved Set Workbench and shown on
 // the Suggested pane once something is staged there. Send opens the existing confirm
 // (SpellSetSendDialog.tsx) and goes through main's write path unchanged. A good send drops the staged
-// state and reads the files again; a refusal stays on the bar, the changes still staged.
+// state and reads the files again; a refusal stays on the bar, the changes still staged. The Suggested
+// pane puts its "Saved as" line in the same bar (`lead`, fork #64), so a save and its Send are one place
+// with one Send button.
 
-import { type JSX, useState } from 'react'
+import { type JSX, type ReactNode, useState } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { problemText, writeResultText, type SpellSetWriteResult } from '@shared/spellSetsEdit'
 import SpellSetSendDialog from './SpellSetSendDialog'
@@ -58,7 +60,7 @@ function statusText(editor: SpellSetEditor): string {
   return n === 0 ? 'All sets match the game file.' : `${String(n)} unsent change${n === 1 ? '' : 's'}`
 }
 
-export default function SpellSetSendBar({ editor, hideWhenClean = false }: { editor: SpellSetEditor; hideWhenClean?: boolean }): JSX.Element | null {
+export default function SpellSetSendBar({ editor, hideWhenClean = false, lead }: { editor: SpellSetEditor; hideWhenClean?: boolean; lead?: ReactNode }): JSX.Element | null {
   const [refused, setRefused] = useState<SpellSetWriteResult | null>(null)
   const fileName = editor.file.file
   const said = useStageState().said[fileName]
@@ -88,6 +90,7 @@ export default function SpellSetSendBar({ editor, hideWhenClean = false }: { edi
       data-changes={n}
       sx={{ position: 'sticky', top: 0, zIndex: 2, bgcolor: 'background.paper', border: 1, borderColor: n > 0 ? 'warning.main' : 'divider', borderRadius: 1, px: 1.25, py: 0.75, mb: 1 }}
     >
+      {lead}
       <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', '& .MuiButton-text': { minWidth: 0, px: 0.75 } }}>
         {n > 0 && <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'warning.main' }} />}
         <Typography variant="body2" sx={{ color: n > 0 ? 'text.primary' : 'text.secondary', fontWeight: n > 0 ? 600 : 400 }} data-testid="spell-sets-status">

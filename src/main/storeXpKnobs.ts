@@ -2,18 +2,18 @@
 // 400-code-line ceiling (map-waypoints, 2026-10-13).
 
 import type { OverlayConfig, OverlayKind } from '../shared/types'
-// The XP overlay's two persisted knobs (JOS-195) — each validated by the module that owns its
+// The XP overlay's persisted knobs (JOS-195; the figures switch, fork issue #63) — each validated by the module that owns its
 // meaning, never by a predicate written here. It was four until JOS-332 moved the denominator and
 // the tier membership out of the store entirely (`applyXpOverlayKnobs` says where they went), which
 // is why the two normalizers that validated them are no longer imported.
-import { normalizeXpRows } from '../shared/xpOverlay'
+import { normalizeXpFigures, normalizeXpRows } from '../shared/xpOverlay'
 import { isSliceId } from '../shared/timeslice'
 
 /**
- * THE XP WINDOW'S TWO REMAINING KNOBS (JOS-195 rows + slice), REBUILT RATHER THAN TRUSTED — the
+ * THE XP WINDOW'S KNOBS (JOS-195 rows + slice; fork issue #63 figures), REBUILT RATHER THAN TRUSTED — the
  * same argument as the drill and the toast blob beside them: a renderer patch must not be able to
- * widen what is persisted, and ABSENT is a real answer for both (every row; the current zone this
- * session).
+ * widen what is persisted, and ABSENT is a real answer for each (every row; the current zone this
+ * session; both figures).
  *
  * IT USED TO BE FOUR. The denominator (`xpBasis`, JOS-288) and the tier membership (`xpZoneScope`,
  * JOS-291) were retired from the store by JOS-332: they are the same two controls the Leveling tab
@@ -24,7 +24,7 @@ import { isSliceId } from '../shared/timeslice'
  * `getOverlayConfig` sheds `topN`.
  *
  * Its own function for `applyTimerOverlayKnobs`' reason, one file over: extra knobs are extra
- * branches, and `setOverlayConfig` is at the measured complexity ceiling. Both are deleted on every
+ * branches, and `setOverlayConfig` is at the measured complexity ceiling. All are deleted on every
  * other kind, so a malformed patch cannot grow an xp knob on a damage meter.
  */
 export function applyXpOverlayKnobs(kind: OverlayKind, next: OverlayConfig): void {
@@ -33,6 +33,10 @@ export function applyXpOverlayKnobs(kind: OverlayKind, next: OverlayConfig): voi
   const xpRows = normalizeXpRows(next.xpRows)
   if (xpRows && kind === 'xp') next.xpRows = xpRows
   else delete next.xpRows
+  // Both | Hourly | Total (fork issue #63): absent means both, so 'both' is stored as nothing, like an unknown word.
+  const xpFigures = normalizeXpFigures(next.xpFigures)
+  if (xpFigures && kind === 'xp') next.xpFigures = xpFigures
+  else delete next.xpFigures
   // The retired pair, dropped WHATEVER the kind — a store written by an older build carries them
   // and nothing reads them any more, so preserving them would leave a dead choice on disk that
   // silently disagrees with the live one.

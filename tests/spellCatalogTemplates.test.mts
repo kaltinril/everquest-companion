@@ -18,7 +18,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   CLASSIFIED_SPELL_TYPES,
+  applyPlaceholderMessages,
   buildSpellCatalog,
+  buildSpellDb,
   castOnOtherSuffix,
   isPlaceholderMessage,
   loadSpellDb,
@@ -29,7 +31,7 @@ import { foldName } from '../src/shared/spellKey'
 // The RAW scrape, read directly — the independent count below has to look at the text the pass
 // blanked, which by definition is no longer in the effective DB.
 import spellsJson from '../src/main/data/spells.json'
-import type { SpellDbFile } from '../src/shared/types'
+import type { SpellDbFile, SpellEntry } from '../src/shared/types'
 
 const db = loadSpellDb()
 const catalog = buildSpellCatalog(db, new Map())
@@ -249,15 +251,17 @@ function folded(row: string): string {
  * THE PASS ORDER IS WHY THIS LIST EXISTS (JOS-318). `loadSpellDb` runs the corrections overlay
  * BEFORE the placeholder pass, precisely so that OUR stated truth about a sentence wins over the
  * scrape's stub — spellDb.ts's load order says so, and said so while no correction named any of the
- * five placeholder spells. Four of the ten now do, so the census below is the stubs the pass still
- * blanks and this is the rest of the original ten: nothing left the population, two fields moved
+ * five placeholder spells. Six of the ten now do, so the census below is the stubs the pass still
+ * blanks and this is the rest of the original ten: nothing left the population, six fields moved
  * from "blanked" to "answered".
  */
 const CORRECTED_STUBS = [
   'Slugs Healing/msgCastOnYou',
   'Slugs Healing/msgCastOnOther',
   'Snails Healing/msgCastOnYou',
-  'Snails Healing/msgCastOnOther'
+  'Snails Healing/msgCastOnOther',
+  'Sloths Healing/msgCastOnYou',
+  'Sloths Healing/msgCastOnOther'
 ]
 
 test('THE CENSUS: the stub fields no correction answers, verbatim', () => {
@@ -269,16 +273,11 @@ test('THE CENSUS: the stub fields no correction answers, verbatim', () => {
     'FireBomb/msgCastOnYou = "N/A"',
     'FireBomb/msgCastOnOther = "N/A"',
     'FireBomb/msgWearsOff = "N/A"',
-    'Nature\'s Holy Wrath/msgWearsOff = "N/A"',
-    // SHAPE A — a subject with no predicate. It was three shaman heal-over-times; JOS-318 evidenced
-    // two of them out of this list from the owner's own log, and `Sloths Healing` is the one no log
-    // anywhere has ever printed a line of. It stays blanked rather than extrapolated, which is the
-    // awaiting-sample law — and the `healsOverTime` alert template covers it anyway, off the healing
-    // engine's tick line instead of off a message the wiki never wrote.
-    'Sloths Healing/msgCastOnYou = "You ."',
-    'Sloths Healing/msgCastOnOther = "Someone ."'
+    'Nature\'s Holy Wrath/msgWearsOff = "N/A"'
+    // SHAPE A — a subject with no predicate — was three shaman heal-over-times, and a correction now
+    // answers each of them (the last, `Sloths Healing`, since fork issue #66).
   ].map(folded))
-  assert.equal(spellPlaceholdersReport()?.nulled, 6)
+  assert.equal(spellPlaceholdersReport()?.nulled, 4)
 })
 
 test('…and an INDEPENDENT count finds the same ten: they are the DB\'s only one-word messages', () => {
@@ -322,46 +321,37 @@ test('THE BOUNDARY: a short sentence is still a sentence and survives the pass',
   }
 })
 
-test('THE REPORTED SPELL: Sloths Healing carries no stub anywhere downstream', () => {
-  // The defect really was authored. Left in place, `Someone .` produces a raw trigger that fires on
-  // any line ending in a name-shaped run and a period — offered to the user as coverage for a
-  // spell landing, which is precisely the guessed trigger alertGroups.ts's law forbids.
-  //
-  // THE SPELL MOVED (JOS-318). JOS-342 wrote this against `Snails Healing`, which now carries the
-  // three sentences the owner's log proves it prints. `Sloths Healing` is the rank above it and the
-  // one nothing anywhere has witnessed, so it is the row that still exercises the pass — and it is a
-  // better one, because a stub with no correction behind it is exactly the state the pass is for.
-  assert.notEqual(
-    subjectCapturePattern('Someone .'),
-    null,
-    'the stub really did author a pattern — this is what the pass exists to remove'
-  )
-
-  const spell = db.byKey.get('sloths healing')
-  assert.ok(spell, 'the row is still in the DB — the pass blanks fields, it never drops a spell')
-  assert.equal(spell.msgCastOnYou, undefined, 'absent, rather than the string "You ."')
-  assert.equal(spell.msgCastOnOther, undefined, 'absent, rather than the string "Someone ."')
-
-  const entry = byKey.get('sloths healing')
-  assert.ok(entry, 'and still in the catalog: Heal Over Time is Beneficial, so `fade` stands')
-  assert.equal(entry.templates.fade, true)
-  assert.equal(entry.templates.landsOnOther, false, 'the junk capture is gone')
+test('a stub no correction answers is blanked, and authors no trigger', () => {
+  // Left in place, `Someone .` produces a raw trigger that fires on any line ending in a name-shaped
+  // run and a period, which is the guessed trigger alertGroups.ts's law forbids. A row written here,
+  // because every row of the scrape with this shape now has its sentence (Sloth's Healing was the last).
+  assert.notEqual(subjectCapturePattern('Someone .'), null, 'the stub really would author a pattern')
+  const stub: SpellEntry = {
+    name: 'Testing Stub',
+    durationText: '24s',
+    durationMs: 24000,
+    castTimeMs: 6000,
+    recastMs: 1500,
+    targetType: 'Single',
+    spellType: 'Heal Over Time',
+    classes: '* Shaman - Level 58+',
+    msgCastOnYou: 'You .',
+    msgCastOnOther: 'Someone .',
+    effects: ['Increase Current Hit Points by 300 per Tick'],
+    illusion: false
+  }
+  const { spells } = applyPlaceholderMessages([stub])
+  assert.equal(spells[0].msgCastOnYou, undefined)
+  assert.equal(spells[0].msgCastOnOther, undefined)
+  const [entry] = buildSpellCatalog(buildSpellDb(spells), new Map()).entries
+  assert.equal(entry.templates.fade, true, 'still in the catalog: Heal Over Time is Beneficial')
+  assert.equal(entry.templates.landsOnOther, false)
   assert.equal(entry.castOnOtherCapture, undefined)
-  assert.equal(entry.templates.wearsOff, false, 'the DB states no wear-off sentence for it')
-  assert.equal(entry.templates.landsOnYou, false, '…nor a landing sentence')
-  // …and the template that does not need one. THE ANSWER TO A ROW NOBODY CAN CORRECT (JOS-318): the
-  // heal-over-time tick line is printed by the healing engine and names the spell itself, so this
-  // spell is alertable with no message table entry of any kind.
-  assert.equal(entry.templates.healsOverTime, true)
-  assert.equal(
-    entry.searchText,
-    'sloths healing sloths healing',
-    'the search surface is the name and its rank list — no stub text joined into it'
-  )
+  assert.equal(entry.templates.wearsOff, false)
+  assert.equal(entry.templates.landsOnYou, false)
+  assert.equal(entry.templates.healsOverTime, true, 'the tick line names the spell, so this one needs no sentence')
 
-  // …and the parser's own tables never learned the stubs either. `Someone .` minted the
-  // cast-on-other suffix `.`, a real entry that any line ending in a space and a period would have
-  // matched; `You .` and `N/A` were keys in the landing and wear-off maps.
+  // The parser's own tables never learned the stubs either.
   assert.equal(db.castOnOtherSuffix.has('.'), false, 'the one-character suffix is out of the table')
   assert.equal(db.castOnYou.has('You .'), false)
   assert.equal(db.castOnYou.has('N/A'), false)
@@ -369,17 +359,16 @@ test('THE REPORTED SPELL: Sloths Healing carries no stub anywhere downstream', (
 })
 
 test('JOS-318: the corrected ladder rungs carry real sentences, and earn the chips they name', () => {
-  // The other side of the row that moved. Snails and Slugs are the two rungs the owner's log can
-  // witness, so their stubs are ANSWERED rather than blanked, and the template flags follow from the
-  // sentences without anything being taught a new rule.
-  // The game's own typo `being` was patched for the slug alone (seen 2026-11-20).
-  for (const [key, animal, verb] of [
-    ['snails healing', 'snail', 'being'],
-    ['slugs healing', 'slug', 'begin']
+  // Their stubs are ANSWERED rather than blanked, and the template flags follow from the sentences
+  // without anything being taught a new rule. The sloth's words are the client's (fork issue #66).
+  for (const [key, animal] of [
+    ['snails healing', 'snail'],
+    ['slugs healing', 'slug'],
+    ['sloths healing', 'sloth']
   ] as const) {
     const s = db.byKey.get(key)
     assert.ok(s, `${key} must still be in the DB`)
-    assert.equal(s.msgCastOnYou, `You ${verb} to feel healed by the ${animal}.`)
+    assert.equal(s.msgCastOnYou, `You begin to feel healed by the ${animal}.`)
     assert.equal(s.msgCastOnOther, `Someone is healed by the spirit of the ${animal}.`)
     assert.equal(s.msgWearsOff, `You feel the ${animal} spirit depart.`)
 
