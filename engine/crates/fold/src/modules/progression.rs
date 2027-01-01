@@ -71,7 +71,7 @@ const RECENT_KILL_CAP: usize = 50;
 /// would make a long historical replay quadratic. The consequence, and the reason the caps are a
 /// retention FLOOR: a column can transiently hold up to this many entries more than its cap, and it
 /// never holds fewer.
-const TRIM_BATCH: usize = 1024;
+pub(super) const TRIM_BATCH: usize = 1024;
 
 /// `shared/kills.ts KILL_EXP_JOIN_MS` — how far BACK a kill may reach for its experience line.
 const KILL_EXP_JOIN_MS: i64 = 2500;

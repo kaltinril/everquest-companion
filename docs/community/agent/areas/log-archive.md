@@ -26,7 +26,7 @@ Read this before changing the archive, Put back, Refresh, or how archived and li
 - Archived history is joined once and kept per `shapeKey(live)`. A merge rule that tests any other value of the live side
   must widen `shapeKey`. `respawn` and `combo` build theirs from the live state (`ARCHIVED_READS_LIVE`).
 - The merged `progression` is not cut to the engine's caps. When it was, 20,000 coin rows hid August to October from the
-  XP curve and the Guide. Read a column's start with `floorOf(snap, group)`, never `windowStart`.
+  XP curve and the Guide. The engine no longer cuts coin (leveling.md, "Rates"). Read a column's start with `floorOf(snap, group)`, never `windowStart`.
 - If that merge ever grows too large, totals per archive (each read once more in pieces of 6,000 experience lines) gave
   the same rows in a trial, at about 85 s for 9 pieces.
 - Loot from before a log's first zone line names no zone. A login always prints its zone line, so only our own cut makes

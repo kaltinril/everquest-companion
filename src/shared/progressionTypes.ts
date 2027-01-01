@@ -185,6 +185,12 @@ export interface ProgressionSnap {
   /** the item a merchant paid for ('' for other coin): credited back to its loot by
    *  `coinAttribution.ts` (owner, 2026-10-13). */
   coinSold?: string[]
+  /** Past 20,000 coin lines the engine merges the oldest into one row per short stretch of time
+   *  (progression_coin.rs), so the totals stand. What the merged auto-sales paid, for
+   *  `instantSales`: the item, the copper for one, how many lines; index-aligned. Absent till then. */
+  mergedSaleItem?: string[]
+  mergedSaleEach?: number[]
+  mergedSaleLines?: number[]
   deathTs?: number[]
   /** the killer the line named; '' for a bare `You died.` */
   deathKiller?: string[]

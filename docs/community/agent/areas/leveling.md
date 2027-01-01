@@ -149,6 +149,17 @@ filed wrong. Replay these before changing them (owner's log):
   divided only in an event's window of an old fold.
 - Gold: a loot the player sold counts at that sale's price, oldest copy first; else at the player's own auto-sale prices; else nothing.
   Merchant sales are never counted a second time as coin.
+- **Coin is never cut, only merged** (`progression_coin.rs`, 2027-01-01). Until then the oldest lines past 20,000 were deleted and every total read low:
+  on the owner's whole history in one read, 147,664 of 305,147 pp.
+  - Past the cap the oldest lines become one row a minute, then 2, 5, 15 and 60 minutes, only as far back and as coarse as the room needs. The owner's
+    124 days (59,544 lines) fit at one and two minutes; the newest 4,096 lines are never merged.
+  - A row never spans a zone line, level, login, own `/who`, ability purchase or change of experience kind. So zones, days, sessions and runs are exact. A new
+    way to cut coin by time needs its instant in `coin_stops` (`progression_window.rs`).
+  - A range drawn by hand over merged months can be off by one row at each edge, and a zone's best 15 minutes by some percent.
+  - A merged row stands 1 ms after its first line, so no reader matches it to a loot of that second. What the merged auto-sales paid is in `mergedSale*`.
+  - Merchant sales keep a row each, with no cap: each pairs with one row of the loot history, which has none either.
+  - Other columns are still cut: experience and kills at 40,000, loot times and kills seen at 20,000, zones, logouts and deaths at 4,000.
+  - Known: an item sold for free in the same second as a corpse's coin is priced at that coin (`instantSales`). Merged lines leave it out.
 - A hidden base zone name hides every difficulty of it. Filters run on the rows, before any view is built, so the views agree.
 - `MapZoneHistory.tsx` is not shown anywhere and is kept (the owner has not ruled).
 - Zone history rates are per active hour. The zone table's columns follow its own rate switch, but every sort uses the active hour.

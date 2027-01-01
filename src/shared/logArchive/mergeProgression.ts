@@ -55,8 +55,10 @@ type Columns = Record<Column, (number | string)[]>
 
 /** Columns a newer fold adds (coin and deaths, `coin-and-deaths`), merged when either side has them,
  * so this file builds with or without that branch and an archive made before it reads as none. */
-const OPTIONAL_GROUPS: readonly { cols: readonly string[]; cap: number }[] = [
-  { cols: ['coinTs', 'coinCopper', 'coinSold'], cap: 20_000 },
+const OPTIONAL_GROUPS: readonly { cols: readonly string[]; cap: number | null }[] = [
+  // never cut: past 20,000 rows the engine merges the oldest and keeps their prices (progression_coin.rs)
+  { cols: ['coinTs', 'coinCopper', 'coinSold'], cap: null },
+  { cols: ['mergedSaleItem', 'mergedSaleEach', 'mergedSaleLines'], cap: null },
   { cols: ['deathTs', 'deathKiller'], cap: 4_000 },
   { cols: ['crawlTs'], cap: 4_000 },
   { cols: ['tokenTs', 'tokenStep'], cap: 4_000 },

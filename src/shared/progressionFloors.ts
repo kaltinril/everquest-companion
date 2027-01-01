@@ -11,6 +11,9 @@
 // cap was never cut, floor 0; a group at its cap may have been, floor = its first stamp. A snapshot
 // with no `floors` (the engine's own, the switch off) holds every group to `windowStart`, as before.
 //
+// COIN IS NO LONGER CUT (2027-01-01): past its cap the engine merges the oldest lines and says
+// `floors: { coin: 0 }` from the cap on. The cap below only judges an archive folded before that.
+//
 // Zero-import (one type).
 
 import type { ProgressionSnap } from './progressionTypes'

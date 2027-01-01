@@ -6,7 +6,7 @@ import type { ProgressionSnap } from './progressionTypes'
 import type { LootEvent } from './types'
 
 /** The coin columns, all these readers need (a log read in pieces joins them). */
-export type CoinColumns = Pick<ProgressionSnap, 'coinTs' | 'coinCopper' | 'coinSold'>
+export type CoinColumns = Pick<ProgressionSnap, 'coinTs' | 'coinCopper' | 'coinSold' | 'mergedSaleItem' | 'mergedSaleEach' | 'mergedSaleLines'>
 import { lootSales } from './coinAttribution'
 import { pricesFromSale } from './gaps'
 
@@ -29,19 +29,41 @@ function soldBySecond(loot: readonly LootEvent[]): Map<number, LootEvent[]> {
   return out
 }
 
-const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[xs.length >> 1] ?? 0
+/** One price an item sold for, and how many lines said it. */
+type Said = readonly [each: number, lines: number]
+
+/** The middle price, each counted once per line. */
+function median(said: readonly Said[]): number {
+  let left = said.reduce((a, [, n]) => a + n, 0) >> 1
+  for (const [each, n] of [...said].sort((a, b) => a[0] - b[0])) {
+    if (left < n) return each
+    left -= n
+  }
+  return 0
+}
+
+/** The prices of the sales the engine merged (`mergedSaleItem`), per item in lower case. */
+function mergedSales(snap: CoinColumns): Map<string, Said[]> {
+  const out = new Map<string, Said[]>()
+  for (const [i, item] of (snap.mergedSaleItem ?? []).entries()) {
+    const k = item.toLowerCase()
+    out.set(k, [...(out.get(k) ?? []), [snap.mergedSaleEach?.[i] ?? 0, snap.mergedSaleLines?.[i] ?? 0]])
+  }
+  return out
+}
 
 /** What an item sold for on loot (copper, one item), from an auto-sold loot and its coin in one
- *  second. Only an unambiguous second counts: one auto-sold item and one coin line. */
+ *  second. Only an unambiguous second counts: one auto-sold item and one coin line. The engine
+ *  counted the merged ones by the same rule, and a merged row never stands on a whole second. */
 export function instantSales(snap: CoinColumns, loot: readonly LootEvent[]): Map<string, number> {
   const coins = coinBySecond(snap)
-  const seen = new Map<string, number[]>()
+  const seen = mergedSales(snap)
   for (const [ts, evs] of soldBySecond(loot)) {
     const c = coins.get(ts)
     const ev = evs[0]
     if (evs.length !== 1 || c?.length !== 1 || ev === undefined) continue
     const k = ev.item.toLowerCase()
-    seen.set(k, [...(seen.get(k) ?? []), (c[0] ?? 0) / (ev.count ?? 1)])
+    seen.set(k, [...(seen.get(k) ?? []), [(c[0] ?? 0) / (ev.count ?? 1), 1]])
   }
   return new Map([...seen].map(([k, xs]) => [k, median(xs)]))
 }

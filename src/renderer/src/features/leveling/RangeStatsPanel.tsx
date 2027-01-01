@@ -417,7 +417,7 @@ function HeaderRow({ stats, scope, zoneCaption, onClear }: RangeStatsPanelProps)
         />
       )}
       {!stats.clipped && stats.coinClipped && (
-        // The coin column has its own cap (progressionFloors.ts): only the coin numbers are partial.
+        // An archive folded before coin was merged (progressionFloors.ts) lacks its oldest coin lines.
         <Chip size="small" variant="outlined" color="warning" label="coin starts after this range begins" sx={CHIP_SX} />
       )}
       {/* There is nothing to clear about a window — the timescale bar is how you change that,
