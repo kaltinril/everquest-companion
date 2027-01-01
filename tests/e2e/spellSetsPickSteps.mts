@@ -350,9 +350,11 @@ export async function stepMotesOrder(app: ElectronApplication, page: Page, on: {
   }
   await sized(app, page, { width: 900, height: 1000 })
   const under = (): Promise<boolean> => page.evaluate(() => (document.querySelector('[data-testid="spell-panel"]')?.getBoundingClientRect().top ?? 0) > (document.querySelector('[data-testid="spell-suggest"]')?.getBoundingClientRect().bottom ?? 0))
-  const open = await under()
+  // The columns follow the window's new width a moment later.
+  const open = await settle(under, (u) => u, { timeoutMs: 5_000 })
   await page.click('[data-testid="spell-suggest-close-advice"]')
-  check('8. at 900 px the spells to pick from are under the set while that table is open, and beside it again once it is shut', open && !(await under()))
+  const shut = await settle(under, (u) => !u, { timeoutMs: 5_000 })
+  check('8. at 900 px the spells to pick from are under the set while that table is open, and beside it again once it is shut', open && !shut)
   await page.click('[data-testid="spell-suggest-fold-advice"]')
   await sized(app, page, { width: 1280, height: 1000 })
   await stepMixedRanks(app, page, on.log)
@@ -367,22 +369,28 @@ export async function stepMotesOrder(app: ElectronApplication, page: Page, on: {
   await sized(app, page, WIDE)
 }
 
+/** Puts the classes where the Spell sets tab reads them when it opens. */
+export type PinClasses = (classes: readonly string[]) => Promise<void>
+
+/** The Spell sets screen opened for these classes at this level. */
+export async function openFor(page: Page, pin: PinClasses, classes: readonly string[], level: string): Promise<void> {
+  await page.click('[data-testid="nav-overview"]')
+  await settle(() => countOf(page, '[data-testid="spell-lines-view"]'), (n) => n === 0, { timeoutMs: 15_000 })
+  await pin(classes)
+  await page.click('[data-testid="nav-spells"]')
+  await page.click('[data-testid="tab-spellLines"]')
+  await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
+  await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', true)
+  await page.fill('[data-testid="spell-lines-level"]', level)
+  await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', false)
+}
+
 /**
  * STEP 9: a set of Warrior, Shaman and Monk at 55 (owner, 2026-12-30): the pet is under Combat's "left out", not in a gem,
  * and first in the Pet set. `pin` puts the classes where the Spell sets tab reads them when it opens.
  */
-export async function stepPetSummon(app: ElectronApplication, page: Page, pin: (classes: readonly string[]) => Promise<void>): Promise<void> {
-  const open = async (classes: readonly string[], level: string): Promise<void> => {
-    await page.click('[data-testid="nav-overview"]')
-    await settle(() => countOf(page, '[data-testid="spell-lines-view"]'), (n) => n === 0, { timeoutMs: 15_000 })
-    await pin(classes)
-    await page.click('[data-testid="nav-spells"]')
-    await page.click('[data-testid="tab-spellLines"]')
-    await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
-    await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', true)
-    await page.fill('[data-testid="spell-lines-level"]', level)
-    await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', false)
-  }
+export async function stepPetSummon(app: ElectronApplication, page: Page, pin: PinClasses): Promise<void> {
+  const open = (classes: readonly string[], level: string): Promise<void> => openFor(page, pin, classes, level)
   const show = async (kind: string): Promise<string[]> => {
     await openKind(page, kind)
     return names(page)

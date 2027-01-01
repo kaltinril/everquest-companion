@@ -13,7 +13,7 @@
 // player sees one gem change and no other.
 //
 // NOTHING IS DROPPED IN SILENCE. A pick that cannot stand comes back in `ignored` with its reason (the
-// classes or the level changed, the replaced spell is no longer suggested, the spell is already in the
+// classes or the level changed, one of its two spells is a poison and takes no gem, the replaced spell is no longer suggested, the spell is already in the
 // set), stays stored, and works again when it can. A picked buff that does not stack with another buff
 // of the set still stands, says so (`contests`), and the totals leave out what it does not stack with.
 //
@@ -32,6 +32,7 @@
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 import { baseLevelOf, lowestGain } from './spellRankLevel'
+import { noGemReason } from './procBuffs'
 import { isPetSummon } from './spellPetSummon'
 import type { ObservedSpellRanksSnap } from './spellRanks'
 import { buffWhy, type BuffSideResult } from './spellSetBuffSide'
@@ -322,7 +323,7 @@ function layOver(gems: readonly SuggestedGem[], picks: readonly SpellPick[], q: 
     const ignore = (why: string): void => void ignored.push({ key: p.out, out: nameOf(p.out), in: nameOf(p.in), why })
     const spell = byFold.get(p.in)
     const at = out.findIndex((g) => g.pickedOver === undefined && fold(g.name) === p.out)
-    const cannot = notCastable(spell, q.classes, q.level)
+    const cannot = noGemReason(p.in) ?? noGemReason(p.out) ?? notCastable(spell, q.classes, q.level)
     if (spell === undefined || cannot !== undefined) ignore(cannot ?? '')
     else if (out.some((g) => g.name === spell.name)) ignore('it is in the set already')
     else if (at === -1) ignore(gone?.(p.out) === true ? `you excluded ${nameOf(p.out)}` : `${nameOf(p.out)} is not suggested now`)
@@ -337,7 +338,7 @@ function byHand(gems: readonly SuggestedGem[], q: PlaceQuery): SuggestedGem[] {
   const kept = gems.filter((g) => !drop.some((n) => fold(n) === fold(g.name)))
   const more = add.flatMap((n): SuggestedGem[] => {
     const s = q.spells.find((x) => fold(x.name) === fold(n))
-    return s === undefined || notCastable(s, q.classes, q.level) !== undefined || kept.some((g) => g.name === s.name) ? [] : [gemFor(s, q)]
+    return s === undefined || noGemReason(s.name) !== undefined || notCastable(s, q.classes, q.level) !== undefined || kept.some((g) => g.name === s.name) ? [] : [gemFor(s, q)]
   })
   return [...kept, ...more]
 }

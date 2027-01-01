@@ -123,13 +123,14 @@ says which loadout is on. The file must stay visible and be the player's pick.
 
 ## The other asks in #64
 
-**Rogue poisons.** Fixed 2027-01-01 (`spells-small-fixes`): all 20 are in the lists, and Permanent holds one utility poison. What was found:
+**Rogue poisons.** Fixed 2027-01-01 (`spells-small-fixes`): all 20 are in the lists, and Permanent names one utility poison. What was found:
 
 - The client file has 20. `spells.json` has a page for each, but only 9 state a class, so Spell Lines and the suggestions know 9. The other 11, all the
   venoms among them, are found only by typing their name in the palette.
 - They are disciplines: `classes.json` lists them so, and column 99 of `spells_us.txt` is 2 for these 20 and no other player ability, 0 for every
   spell. So they very likely cannot go in a gem.
-- **Open:** that is not proven, so they still take gems. One look in game settles it (areas/spells.md, "Rogue poisons").
+- **Settled 2027-01-01** by the player: "They are abilities, not spells. They have hotkeys and do go on spell effects, but not spell gems." Branch
+  `poison-no-gem`: no set gives one a gem, and Permanent names them under its gems (areas/spells.md, "Rogue poisons").
 
 **Lifetap proc for SHD / DRU / WIZ.** It was suggested, but not where or how the player looks. Fixed 2027-01-01 (`spells-small-fixes`): the row says
 "Weapon proc (lifetap)", and Combat's "left out" names it. What was found:

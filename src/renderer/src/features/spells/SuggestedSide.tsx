@@ -23,6 +23,7 @@ import { Alert, Box, Typography } from '@mui/material'
 import { moteDownFor } from '@shared/spellMoteDown'
 import { asSuggested, type DraftSlot, emptySlot, handOf, isChanged, madeStanding, moveItem, NO_DRAFT, putSpell, revertSlot, slotsNow, swapItems, undoDraft, withSlots } from '@shared/spellSetDraft'
 import { setRows, type SetRow } from '@shared/spellSetRows'
+import { noGemReason } from '@shared/procBuffs'
 import { nextGemSlot } from '@shared/spellSetStage'
 import { outOfSolve } from '@shared/spellSetOverrides'
 import type { SuggestedSet } from '@shared/spellSetSuggest'
@@ -32,7 +33,7 @@ import SpellPanel from './SpellPanel'
 import { useSpellSetsView } from './spellSetsViewPicks'
 import { draftKey, editDraft, pickDraftGem, useSuggestedDrafts } from './suggestedDraftStore'
 import type { AdviceAt } from './SuggestedAdvice'
-import { BuffSideDetails, LeftOut, Totals } from './SuggestedBuffSide'
+import { BuffSideDetails, LeftOut, OnWeapon, Totals } from './SuggestedBuffSide'
 import SuggestedHead from './SuggestedHead'
 import { ExcludedLine, IgnoredPicks, OwnButtons, OwnNotes, type OwnGem } from './SuggestedSwap'
 import type { LoadoutGroup } from './useLoadoutGroup'
@@ -126,6 +127,14 @@ interface GemsProps {
   paint: (caster: string) => string
 }
 
+/** Why there is no gem to show. */
+function emptyWords({ label, excluded, onWeapon }: SuggestedSet): string {
+  const kind = label.toLowerCase()
+  if (onWeapon !== undefined) return `No ${kind} spell for a gem for these classes at this level, only the poisons below.`
+  if (excluded === undefined) return `No ${kind} spell for these classes at this level that the app can rank.`
+  return `No other ${kind} spell for these classes at this level. Put one back to see it here.`
+}
+
 /** The gems, and what stands under them. */
 function Gems({ open, edits, at, showRanks, paint }: GemsProps): JSX.Element {
   const { set, gems, changed, standing } = open
@@ -143,14 +152,13 @@ function Gems({ open, edits, at, showRanks, paint }: GemsProps): JSX.Element {
       )}
     />
   )
+  const poisons = standing.onWeapon
   const nothing = standing.gems.length === 0 && !changed
   return (
     <Box>
       {nothing && (
         <Alert severity="info" data-testid="spell-suggest-empty" sx={{ mt: 1 }}>
-          {standing.excluded === undefined
-            ? `No ${set.label.toLowerCase()} spell for these classes at this level that the app can rank.`
-            : `No other ${set.label.toLowerCase()} spell for these classes at this level. Put one back to see it here.`}
+          {emptyWords(standing)}
         </Alert>
       )}
       <Box data-testid="spell-suggest-list" data-kind={set.kind} data-changed={changed ? '1' : '0'}>
@@ -165,9 +173,18 @@ function Gems({ open, edits, at, showRanks, paint }: GemsProps): JSX.Element {
           {`${String(standing.more)} more did not fit.`}
         </Typography>
       )}
+      {poisons !== undefined && (
+        <OnWeapon>
+          <GemRows>
+            {poisons.map((g) => (
+              <GemRow key={g.name} testId="spell-suggest-poison" gem={g} at={at} showRanks={showRanks} paint={paint} actions={<OwnButtons gem={{ kind: set.kind, name: g.name, always: false }} />} />
+            ))}
+          </GemRows>
+        </OnWeapon>
+      )}
       <Totals set={set} tier={tier} />
-      {/* With a group, what they keep up on you still shows when you cast nothing yourself. */}
-      {(!nothing || (set.buffs?.group.length ?? 0) > 0) && details}
+      {/* With a group, what they keep up on you still shows when you cast nothing yourself; so do the other poisons. */}
+      {(!nothing || poisons !== undefined || (set.buffs?.group.length ?? 0) > 0) && details}
       {set.left !== undefined && <LeftOut left={set.left} paint={paint} />}
     </Box>
   )
@@ -210,6 +227,7 @@ export default function SuggestedSide({ sets, standing, group, showRanks, bar }:
     },
     empty: (gem) => open.change((s) => emptySlot(s, gem, standing.gems)),
     put: (gem, spell) => {
+      if (noGemReason(spell.name) !== undefined) return
       open.change((s) => putSpell(s, gem, spell.name, standing.gems))
       open.pick(nextGemSlot(names.map((n, i) => (i === gem ? 1 : n === null || n === spell.name ? null : 1)), gem))
     }

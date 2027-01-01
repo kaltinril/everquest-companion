@@ -79,6 +79,7 @@ import { NO_POOL, lastingProcs, placeLast, stillLeft, type CombatLeftOut, type C
 import { DEFAULT_STAT_WEIGHTS, buffWeights, loadoutCandidates } from './spellLoadout'
 import { partyCandidates, type PartyMember } from './spellParty'
 import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide } from './spellSetBuffSide'
+import { isPoison } from './procBuffs'
 import { listedSummons } from './spellPetSummon'
 import { UPGRADE_CATEGORY_LABEL } from './spellUpgrade'
 import { SPELL_SET_GEMS } from './spellSetsFile'
@@ -209,6 +210,8 @@ export interface SuggestedSet extends CombatLeftOut {
   unseen?: number
   /** The buff and pet sets: stacking tally, the group's share, the left-out list, the totals. */
   buffs?: SuggestedBuffSide
+  /** Permanent, a Rogue's: the poisons to have on the weapon. Never gems, so no save, copy or count holds them (`noGemReason`). */
+  onWeapon?: SuggestedGem[]
   /** The player's picks that do not stand now, each with why; absent when there are none. */
   ignored?: IgnoredPick[]
   /** The spells the player keeps out of this set and could cast now; absent when there are none. */
@@ -420,7 +423,7 @@ function pickAll(
     const all = kind === 'pet' ? [...summonGem(own, ctx), ...side.gems] : side.gems
     return { side, all, figured: (gems) => gems, pool: NO_POOL }
   }
-  const casts = suggestCasts(own, classes, level, {
+  const casts = suggestCasts(own.filter((s) => !isPoison(s.name)), classes, level, {
     ...ctx,
     which: kind === 'heal' ? COMBAT_TABLES.heals : COMBAT_TABLES.combat,
     undead: query.undead === true,
@@ -435,6 +438,18 @@ function pickAll(
   const theirs = out === undefined && excluded === undefined ? ctx.rows : pickContext(lessExcluded(spells, out), classes, level, { cap: query.cap, ranks: query.ranks }).rows
   const lasting = lastingProcs(spells, theirs)
   return { side: null, ...casts, pool: { ...casts.pool, lasting } }
+}
+
+/** Whether the player is known to have each; as they are when the app knows none of their spells. */
+function withSeen(gems: SuggestedGem[], known: KnownSpells | null | undefined): SuggestedGem[] {
+  return known === undefined || known === null ? gems : gems.map((g) => ({ ...g, seen: isKnown(g.name, known) }))
+}
+
+/** What a buff kind adds beside its gems: the stacking, the left-out list, the totals, and a Rogue's poisons as `read` has them. */
+function besideBuffs(side: BuffSideResult | null, names: readonly string[], blocked: ReadonlySet<string>, read: (poisons: SuggestedGem[]) => SuggestedGem[]): Pick<SuggestedSet, 'buffs' | 'onWeapon'> {
+  if (side === null) return {}
+  const buffs = { ...side.side, left: side.side.left.filter((r) => !names.includes(r.name)), totals: side.totalsFor(names, blocked) }
+  return side.onWeapon.length === 0 ? { buffs } : { buffs, onWeapon: read(side.onWeapon) }
 }
 
 /**
@@ -462,11 +477,11 @@ export function suggestSpellSet(
   const placed = placePicks(all.slice(0, gemCount), query.hand === undefined ? at : { ...at, hand: query.hand })
   const shown = placed.gems.some((g) => g.pickedOver !== undefined || g.added === true) ? withNeeds(picked.figured(placed.gems), moted.needs) : placed.gems
   const names = shown.map((g) => g.name)
-  const buffs = side === null ? {} : { buffs: { ...side.side, left: side.side.left.filter((r) => !names.includes(r.name)), totals: side.totalsFor(names, placed.blocked) } }
+  const buffs = besideBuffs(side, names, placed.blocked, (poisons) => withSeen(withNeeds(poisons, moted.needs), known))
   const kept = excludedNow(query.overrides, kind, at)
   const rest = { ...buffs, ...stillLeft(left, names), ...(placed.ignored.length === 0 ? {} : { ignored: placed.ignored }), ...(kept.length === 0 ? {} : { excluded: kept }) }
   if (known === undefined || known === null) return { kind, label, gems: shown, gemCount, more, ...rest }
-  const gems = shown.map((g) => ({ ...g, seen: isKnown(g.name, known) }))
+  const gems = withSeen(shown, known)
   return { kind, label, gems, gemCount, more, unseen: gems.filter((g) => !g.seen).length, ...rest }
 }
 

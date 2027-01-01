@@ -33,6 +33,7 @@
  *   9. Warrior / Shaman / Monk 55: the pet summon is under Combat's "left out" and first in the Pet set; a Shaman at 32
  *      has a Pet set of the summon alone.
  *  10. A picked trio ends when the log names another loadout.
+ *  11. A Rogue's poisons are named under the Permanent gems and can be put in none, in a suggested or a saved set.
  *
  * THE GAME CHECK IS REAL: the send and the restore ask main's own process scan (macros/gameRunning.ts)
  * whether EverQuest runs; there is no test seam. With the game open on this PC they refuse, and
@@ -51,6 +52,7 @@ import { writeCharacterFile, writeSpellTable } from './spellSetsFixture.mjs'
 import { shots, stepBuffsPointer, stepLinesTab, stepSavedSets, stepSuggested, WIDE } from './spellSetsSteps.mjs'
 import { stepMotesOrder, stepPetSummon, stepOverlayTold, stepPickEnds, stepPicksAndAdvice } from './spellSetsPickSteps.mjs'
 import { stepEditSuggested } from './spellSetsEditSteps.mjs'
+import { stepPoisons } from './spellSetsPoisonSteps.mjs'
 import { stepPanel } from './spellSetsPanelSteps.mjs'
 import { guardFolder, stepEditAndSend, stepOverlay, stepRestore } from './spellSetsWriteSteps.mjs'
 
@@ -93,6 +95,7 @@ async function main(): Promise<void> {
       await stepOverlayTold(page)
       await stepBuffsPointer(page)
       await stepMotesOrder(app, page, { pin, log: staged })
+      await stepPoisons(app, page, pin)
       await stepPetSummon(app, page, pin)
       await stepPickEnds(page, staged)
     }

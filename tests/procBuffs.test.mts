@@ -5,15 +5,19 @@ import assert from 'node:assert/strict'
 import { buildLevelUnlocks } from '../src/main/data/levelUnlocks'
 import type { ClassAbbr } from '../src/shared/classCombo'
 import { POISONS } from '../src/shared/poisons'
-import { isPoison, poisonSlot, procDoes } from '../src/shared/procBuffs'
+import { isPoison, noGemReason, poisonSlot, procDoes } from '../src/shared/procBuffs'
 import { DEFAULT_STAT_WEIGHTS, buffContest, loadoutCandidates } from '../src/shared/spellLoadout'
 import { linesForClass } from '../src/main/data/spellLineLookup'
-import { withExcluded } from '../src/shared/spellSetOverrides'
-import { suggestSpellSet, type SuggestedSet, type SuggestPaneKind } from '../src/shared/spellSetSuggest'
+import { foldName } from '../src/shared/spellKey'
+import { ignoredPickText, withExcluded, withPick } from '../src/shared/spellSetOverrides'
+import { handOf, putSpell, suggestedSlots } from '../src/shared/spellSetDraft'
+import { setRows } from '../src/shared/spellSetRows'
+import { SUGGEST_PANE_KINDS, suggestedSetText, suggestSpellSet, type SuggestedSet, type SuggestPaneKind } from '../src/shared/spellSetSuggest'
 
 const REAL = buildLevelUnlocks()
 const set = (classes: ClassAbbr[], level: number, kind: SuggestPaneKind = 'permanent'): SuggestedSet => suggestSpellSet(REAL, classes, level, { kind })
-const poisons = (s: SuggestedSet): string[] => s.gems.map((g) => g.name).filter(isPoison).sort()
+const poisons = (s: SuggestedSet): string[] => (s.onWeapon ?? []).map((g) => g.name).sort()
+const gemNames = (s: SuggestedSet): string[] => s.gems.map((g) => g.name)
 
 test('every poison is a Rogue spell at its roster level, in a line, and permanent', () => {
   const inLines = new Map(linesForClass('ROG').flatMap((l) => l.members.map((m) => [m.name, m.level] as const)))
@@ -25,7 +29,7 @@ test('every poison is a Rogue spell at its roster level, in a line, and permanen
   }
 })
 
-test('the Permanent set holds one utility poison, and one of each combat venom line', () => {
+test('the Permanent set names one utility poison, and one of each combat venom line', () => {
   assert.deepEqual(poisons(set(['ROG'], 50)), ['Blood Draw Venom', 'Cobra Venom', 'Paralytic Poison', 'Stunning Venom'])
   assert.deepEqual(poisons(set(['ROG', 'WAR', 'SHM'], 30)), ['Asp Venom', 'Blood Siphon Venom', 'Mind Wrack Poison', 'Stunning Venom'])
   assert.deepEqual(poisons(set(['ROG'], 18)), ['Asp Venom', 'Blood Siphon Venom', 'Clumsiness Poison', 'Stunning Venom'])
@@ -48,13 +52,72 @@ test('two utility poisons contest though they are in two lines, and two venoms o
   assert.equal(contest('Cobra Venom', 'Paralytic Poison'), null)
 })
 
+test('no suggested set of any kind gives a poison a gem, and only Permanent names them', () => {
+  const trios: ClassAbbr[][] = [['ROG'], ['ROG', 'WAR', 'SHM'], ['ROG', 'PAL', 'RNG'], ['ROG', 'CLR', 'ENC']]
+  const asked = trios.flatMap((classes) => [1, 5, 18, 30, 50, 60].flatMap((level) => SUGGEST_PANE_KINDS.flatMap(({ kind }) => [false, true].map((moteDown) => ({ classes, level, kind, moteDown })))))
+  for (const { classes, level, kind, moteDown } of asked) {
+    const s = suggestSpellSet(REAL, classes, level, { kind, moteDown })
+    const where = `${classes.join('/')} ${String(level)} ${kind}`
+    assert.deepEqual(gemNames(s).filter(isPoison), [], where)
+    assert.equal((s.onWeapon ?? []).length > 0, kind === 'permanent', where)
+    const text = suggestedSetText(s, classes, level)
+    assert.deepEqual(POISONS.filter((p) => text.includes(`. ${p.name} (`)), [], where)
+  }
+})
+
+test('the gems the poisons gave up go to the next spells, and the tally and totals count spells only', () => {
+  const s = set(['ROG', 'PAL', 'SHM'], 60)
+  assert.deepEqual(gemNames(s), gemNames(set(['PAL', 'SHM'], 60)))
+  const tight = suggestSpellSet(REAL, ['ROG', 'PAL', 'SHM'], 60, { kind: 'permanent', gems: 4 })
+  assert.deepEqual(gemNames(tight), gemNames(s).slice(0, 4))
+  assert.equal(tight.more, s.gems.length - 4)
+  assert.deepEqual(s.buffs?.read, set(['PAL', 'SHM'], 60).buffs?.read)
+  assert.deepEqual(s.buffs?.totals, set(['PAL', 'SHM'], 60).buffs?.totals)
+})
+
+test('an excluded poison makes way for the next one, and is listed to put back', () => {
+  const s = suggestSpellSet(REAL, ['ROG'], 50, { kind: 'permanent', overrides: withExcluded({}, 'permanent', 'Paralytic Poison') })
+  assert.deepEqual(poisons(s), ['Blood Draw Venom', 'Cobra Venom', 'Mage Bane Poison', 'Stunning Venom'])
+  assert.deepEqual(s.excluded, ['Paralytic Poison'])
+})
+
+test('a standing pick of a poison, or in place of one, is not used and says why', () => {
+  const classes: ClassAbbr[] = ['ROG', 'WAR', 'SHM']
+  const overrides = withPick(withPick({}, 'permanent', 'Rage', 'Banishing Poison'), 'permanent', 'Paralytic Poison', 'Yaulp')
+  const s = suggestSpellSet(REAL, classes, 50, { kind: 'permanent', overrides })
+  assert.deepEqual(gemNames(s), gemNames(set(classes, 50)))
+  assert.deepEqual(s.ignored?.map(ignoredPickText), [
+    'Your pick Banishing Poison (for Rage) is not used: a poison goes on your weapon, not in a gem.',
+    'Your pick Yaulp (for Paralytic Poison) is not used: a poison goes on your weapon, not in a gem.'
+  ])
+})
+
+test('a change to one set cannot hold a poison', () => {
+  const classes: ClassAbbr[] = ['ROG', 'WAR', 'SHM']
+  const { gems } = set(classes, 50)
+  const slots = suggestedSlots(gems)
+  assert.deepEqual(putSpell(slots, 3, 'Asp Venom', gems), slots)
+  const s = suggestSpellSet(REAL, classes, 50, { kind: 'permanent', hand: { ...handOf(slots, gems), add: ['Asp Venom'] } })
+  assert.deepEqual(gemNames(s), gemNames(set(classes, 50)))
+})
+
+test('a saved set that holds a poison keeps its row, which says it takes no gem', () => {
+  const rows = setRows(['Asp Venom', 'Rage'], REAL.spells, { classes: ['ROG', 'SHM'], level: 50, ranks: null, known: null })
+  assert.deepEqual(rows.map((r) => [r?.name, r?.cannot]), [['Asp Venom', 'a poison goes on your weapon, not in a gem'], ['Rage', undefined]])
+})
+
+test('a poison is known in any case and at any rank; a spell about poison is none', () => {
+  for (const p of POISONS) for (const n of [p.name, foldName(p.name), `${p.name} IV`]) assert.ok(noGemReason(n) !== undefined, n)
+  for (const n of ['Counteract Poison', 'Torrent of Poison', 'Shock of Venom', 'Resist Poison']) assert.equal(noGemReason(n), undefined, n)
+})
+
 const SHD_TRIO: ClassAbbr[] = ['SHD', 'DRU', 'WIZ']
 const left = (s: SuggestedSet): string[] => (s.left ?? []).map((r) => `${r.name}: ${r.reason ?? ''}`)
 
 test('the row of a weapon proc buff says what the proc does', () => {
   assert.equal(set(SHD_TRIO, 50).gems.find((g) => g.name === 'Scream of Death')?.why, 'Weapon proc (lifetap)')
   assert.equal(set(SHD_TRIO, 30).gems.find((g) => g.name === 'Vampiric Embrace')?.why, 'Weapon proc (lifetap)')
-  const rogue = new Map(set(['ROG'], 50).gems.map((g) => [g.name, g.why]))
+  const rogue = new Map((set(['ROG'], 50).onWeapon ?? []).map((g) => [g.name, g.why]))
   assert.equal(rogue.get('Paralytic Poison'), 'Weapon proc (attack slow, cast slow)')
   assert.equal(rogue.get('Blood Draw Venom'), 'Weapon proc (lifetap over time)')
 })

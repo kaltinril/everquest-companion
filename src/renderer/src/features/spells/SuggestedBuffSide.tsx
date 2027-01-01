@@ -6,13 +6,13 @@
 // suggested set did not is drawn here, around the suggestion's own gems:
 //
 //   * its controls (the group strip, Simulate upgrade) are in SuggestedOptions.tsx;
-//   * under the gems: the "From your buffs" totals (owner, 2026-09-10), a fold, open until it is closed;
+//   * under the gems: a Rogue's poisons, which take no gem (fork #64), then the "From your buffs" totals (owner, 2026-09-10), a fold, open until it is closed;
 //   * then how sure the stacking is, what a group-mate keeps up on you (by caster, in their
 //     colour), and "Left out, and why" with what each buff that lost its slot would have given.
 //
 // NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet` and `spellSetBuffSide.ts` do it all.
 
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { GroupGems, SuggestedBuffSide, SuggestedLeftOut } from '@shared/spellSetBuffSide'
 import type { SuggestedSet } from '@shared/spellSetSuggest'
@@ -22,6 +22,21 @@ import { RejectRow, TINY_CHIP } from './LoadoutRows'
 import InfoTip from '../../lib/InfoTip'
 import { sourceCreditText } from '@shared/sourceCredits'
 import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
+
+/** The poisons a Rogue keeps on beside the Permanent gems (fork #64: "but not spell gems"); `children` are their rows. */
+export function OnWeapon({ children }: { children: ReactNode }): JSX.Element {
+  return (
+    <Box sx={{ mt: 1 }} data-testid="spell-suggest-on-weapon">
+      <Typography variant="overline" component="h3" sx={{ color: 'text.secondary', lineHeight: 1.8, m: 0 }}>
+        Poisons to have on
+      </Typography>
+      <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
+        They go on your weapon and take no spell gem.
+      </Typography>
+      {children}
+    </Box>
+  )
+}
 
 /** What the Buffs, Permanent or Pet set adds up to, under its gems (fork #64: beside them is the list to pick from now). */
 export function Totals({ set, tier }: { set: SuggestedSet; tier: number }): JSX.Element | null {

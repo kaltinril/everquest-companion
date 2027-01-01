@@ -16,6 +16,7 @@
 //
 // Pure: no React, no Electron. Tests: tests/spellSetDraft.test.mts.
 
+import { noGemReason } from './procBuffs'
 import { foldName } from './spellKey'
 import { SPELL_SET_GEMS } from './spellSetsFile'
 import type { HandChanges } from './spellSetOverrides'
@@ -141,8 +142,9 @@ function overOf(slot: DraftSlot, gems: readonly DraftGem[]): string | undefined 
 
 const slot = (name: string | null, over: string | undefined): DraftSlot => (over === undefined ? { name } : { name, over })
 
-/** A spell in one gem. One the set already holds moves there, as `placeSpell` does in a saved set. */
+/** A spell in one gem. One the set already holds moves there, as `placeSpell` does in a saved set. A poison goes nowhere. */
 export function putSpell(slots: readonly DraftSlot[], gem: number, name: string, gems: readonly DraftGem[]): DraftSlot[] {
+  if (noGemReason(name) !== undefined) return [...slots]
   const suggested = has(gems.map((g) => g.name), name)
   return slots.map((s, i) => {
     if (i === gem) return slot(name, suggested ? undefined : overOf(s, gems))
