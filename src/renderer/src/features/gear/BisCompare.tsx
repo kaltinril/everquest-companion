@@ -17,6 +17,7 @@ import { useState, type JSX } from 'react'
 import { Link, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisSheet'
+import type { BestAmplification } from '@shared/planner/bisAmplify'
 import type { GearRow } from '@shared/planner/gear'
 import { manaStatOf } from '@shared/planner/manaStat'
 import type { TierSetup } from '@shared/planner/tierChips'
@@ -30,6 +31,7 @@ import { handsNotes, shownPick } from './bisHandsText'
 import { bowArrowHint, bowText } from './bisBowText'
 import { budgetText, capsLine, compareHints, compareRows, hasteNote, mainHandText, offHandText, plusNote, weaponSkillText, type CompareRow, type Tone } from './bisText'
 import { leftOutText, wornName, type WornCell } from './gearCompare'
+import { amplifyDetail } from './bisAmplifyText'
 import { pastTargetText } from './bisAimText'
 import { CompareLine, CompareTable, SourceLine } from './BisParts'
 import { UpgradeLine, ownRankHead } from './WornRank'
@@ -57,6 +59,8 @@ export interface BisCompareProps {
   fromHands?: WornCell
   /** why the hand is left empty though the weapon worn in it is better today (`bisHandsText.wornBetterText`) */
   wornBetter?: string
+  /** the best Amplification exaltation for the hovered item (`planner/bisAmplify.ts`): said here when it is another item's */
+  best?: BestAmplification
 }
 
 const TONE_COLOUR: Readonly<Record<Tone, string>> = { good: 'success.main', warn: 'warning.main', plain: 'text.secondary' }
@@ -217,6 +221,13 @@ export function WornBetterLine({ text }: { text: string | undefined }): JSX.Elem
   return <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="bis-worn-better">{text}</Typography>
 }
 
+/** Another item's Amplification exaltation: what it changes, and where its item comes from. */
+function AmplifyDetail({ best }: { best: BestAmplification | undefined }): JSX.Element | null {
+  const text = best === undefined ? undefined : amplifyDetail(best)
+  if (text === undefined) return null
+  return <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="bis-compare-amplify">{text}</Typography>
+}
+
 /** Behind the Details toggle: how the numbers were worked out. Closed each time the hover opens. */
 function Details({ lines }: { lines: readonly { text: string; colour: string }[] }): JSX.Element {
   const [open, setOpen] = useState(false)
@@ -274,6 +285,7 @@ export default function BisCompare(asked: BisCompareProps): JSX.Element {
       {m.notes.map((n) => (
         <Typography key={n} variant="caption" sx={{ color: 'text.secondary' }}>{n}</Typography>
       ))}
+      <AmplifyDetail best={props.best} />
       {pick !== undefined && <SourceLine text={sourceText(pick.row)} item={pick.row.name} mob={sourceMob(pick.row)} />}
       <Details lines={details} />
     </Stack>

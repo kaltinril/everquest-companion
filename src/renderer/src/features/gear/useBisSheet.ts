@@ -10,6 +10,7 @@ import type { ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { bisHidden } from '@shared/planner/bisHidden'
 import { alignPairsToWorn, defaultChipCaps, itemHasteCap, planBisSheet, readBisSheet, wornBySheet, type BisOptions, type BisPlan, type BisSheet } from '@shared/planner/bisSheet'
+import { amplifierFor, type Amplifier } from '@shared/planner/bisAmplify'
 import { aimSetup } from '@shared/planner/aimStats'
 import { higherMana, manaTotals } from '@shared/planner/manaStat'
 import { arrangementApplies, placementOf, type BisArrangement } from '@shared/planner/bisArrange'
@@ -140,6 +141,7 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
   // app should compare like for like"; `planner/bisWornSide.ts`).
   const chosen = useMemo(() => keepWornInPlace(plan, alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row, model), (cell) => worn.cells.get(cell)?.row?.key), [plan, built, worn, model])
   const { sheet, applied } = useArranged(plan, chosen, prefs.arrangement)
+  const amplify = sheetAmplifier(rows, plan, sheet)
   const hasteCap = itemHasteCap({ setup: ranked, hasteRoom })
   const totals = useMemo(() => {
     if (aims !== null) return aimRows(wornBySheet(sheet), worn.rows, { setup: aimSetup(setup, model.conv), outside, model, hasteCap, most, ...aims })
@@ -147,7 +149,7 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
     return totalsRows(sheet.totals, loadoutTotals(worn.rows, wornModel, setup, hasteCap), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup), over: statCaps.STR?.over, mana })
   }, [sheet, worn, model, mana, setup, hasteCap, statCaps, outside, aims, most])
   const summary = aims === null ? null : aimSummary(sheet.aim, aimSetup(setup, model.conv), aims.targets, most)
-  return { model, mana: built.mana, setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach, scaled, options: base, hasDump: compare.hasDump, hidden }
+  return { model, mana: built.mana, setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, amplify, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach, scaled, options: base, hasDump: compare.hasDump, hidden }
 }
 
 const COLLECTED: Kept<ReadonlySet<string>> = { last: null }
@@ -157,6 +159,16 @@ const BASE: Kept<BisOptions> = { last: null }
 const HIDDEN: Kept<ReturnType<typeof bisHidden>> = { last: null }
 const PLAN: Kept<BisPlan> = { last: null }
 const BUILT: Kept<BisSheet> = { last: null }
+const AMPLIFY: Kept<Amplifier> = { last: null }
+
+/**
+ * The best Amplification exaltation for any item on this sheet (Malkil, 2027-01-01; `planner/bisAmplify.ts`), worked out when a
+ * card asks. The plan and the item in each place are all a sheet is, so a re-opened tab reads the last answers.
+ */
+function sheetAmplifier(rows: readonly GearRow[], plan: BisPlan, sheet: BisSheet): Amplifier {
+  const picks = sheet.cells.map((c) => c.pick?.row.key ?? '').join('|')
+  return kept(AMPLIFY, [rows, plan, picks], () => amplifierFor(rows, plan, sheet.cells.some((c) => c.swingsFromHands !== undefined)))
+}
 
 /** The search, with a line in the dev console saying how long it took (a release build drops the line). */
 function timedPlan(opts: BisOptions): BisPlan {

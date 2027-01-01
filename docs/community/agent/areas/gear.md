@@ -14,7 +14,7 @@ Which rows an era or an Era menu hides: [eras.md](eras.md).
 - [Plan route](#plan-route-recommended)
 - [Weapons](#weapons)
 - [Gear tab](#gear-tab)
-- [Best in slot: scoring](#best-in-slot-scoring), [search](#best-in-slot-the-search), [player's choices](#best-in-slot-the-players-choices), [speed](#best-in-slot-speed), [screen](#best-in-slot-the-screen)
+- [Best in slot: scoring](#best-in-slot-scoring), [search](#best-in-slot-the-search), [player's choices](#best-in-slot-the-players-choices), [the Amplification line](#best-in-slot-the-amplification-line), [speed](#best-in-slot-speed), [screen](#best-in-slot-the-screen)
 - [Void motes](#void-motes)
 - [Exaltations and sockets](#exaltations-and-sockets)
 
@@ -250,6 +250,39 @@ One rule for this sheet and the Pet Den's, `shared/planner/ownRank.ts` (Malkil, 
   module). Which copy was merged is not known, so the worn one's rank is not either. Only a merge raises a rank, so an old check with no later
   merge still holds. A name with no `+N` is +0: the game always prints the rank above it.
 
+## Best in slot: the Amplification line
+
+Each pick and Next best row names the best exaltation for its +11 Amplification slot (Malkil, 2027-01-01). The choice is
+`shared/planner/bisAmplify.ts`, the words `gear/bisAmplifyText.ts`.
+
+- The item is read at +11 with each exaltation, whatever the slider says, and scored by the sheet's own `cellScore` in its cell (damage
+  first where the board ranks so). Its own stands on a tie.
+- **A weapon exaltation's damage follows the host's delay** (MEASURED.md, "The Amplification slot at +11"), so the best donor is the best
+  ratio, not the biggest DMG. Windstriker's adds 3 to a Wind Saber, as its own does; it wins there by HP and STR.
+  Malkil's ask says the damage stays the donor's own in any host (flat). The windows in
+  `../../screenshots/2026-12-22-amplification-donors/` (added 2026-12-22; the day they were taken is not recorded) say it is scaled:
+
+  | Picture | Host (delay) | Donor (delay) | DMG empty | DMG with it | Scaled says | Flat says |
+  |---|---|---|---|---|---|---|
+  | 08, 10 | Wind Saber (22) | Windstriker (60) | 27 | **30** | 30 | 36 |
+  | 02 | Arydryidriyorn (21) | Gnoll Slayer (40) | 25 | **27** | 27 | 28 |
+  | 01, 03 | Gnoll Slayer (40) | Hammer of Exoneration (60) | 31 | **32** | 32 | 32 |
+  | 01 | Gnoll Slayer (40) | Arydryidriyorn (21) | 31 | **36** | 36 | 33 |
+  | 05, 06 | Windstriker (60) | Wind Saber (22) | 94 | **101** | 101 | 97 |
+  | 03 | Hammer of Exoneration (60) | Gnoll Slayer (40) | 8, worked out | **12** | 12 | 11 |
+
+  Five of the six tell the two apart, and all five are scaled; the first is the pair Malkil named. Flat would also name another winner:
+  the Drolvarg Warbow (delay 70) in the bows, the Blackstone Maul or the Cruel Chain Whip on some melee weapons. The sheet's words
+  make no damage claim.
+- **It is advice: no score or total counts another item's exaltation**, as with the other sockets. The Amplified box still reads each
+  item with its own, or with the donor picked there.
+- A donor passes the sheet's gate (`bisAdmits`, so Owned only and Exclude hold), can reach +11, and passes the socket rules
+  (`planner/rules.ts`). A lock lets an item into its own cell only, never in as a donor.
+- No line on Ammo or on an item that cannot be upgraded. While an empty hand swings the Hands weapon, no exaltation that lowers
+  its DMG is named, because that cell's score does not see the damage.
+- Not known: whether making or moving the exaltation uses the item up, so one item may be named in several cells.
+- Cost: about 40 ms for a sheet, kept with it. Donors another one covers are dropped first; the unit test compares with the long way.
+
 ## Best in slot: speed
 
 - The sheet is kept across tab switches in `lib/kept.ts` slots and warmed 5 s after the engine is up (owner: "best in slot
@@ -282,7 +315,8 @@ One rule for this sheet and the Pet Den's, `shared/planner/ownRank.ts` (Malkil, 
 - A hover shows what is; how a number was made waits behind Details (owner: "too much going on here").
 - **A menu or a button's tooltip is never under the compare hover.** The compare stays shut while the pointer is on a button,
   a menu is open or a card is dragged (`lib/quietHover.tsx`). A menu's backdrop takes the pointer, so the button never gets
-  its mouse-leave; forget "on the button" when the menu opens or closes, or the hover stays dead.
+  its mouse-leave; forget "on the button" when the menu opens or closes, or the hover stays dead. MUI's open timer calls the
+  `onOpen` of the render it started in, so `onOpen` reads "on a button" from a ref, never from that render's state.
 - Lint forbids `.filter` over gear rows in the renderer: filter in the shared model.
 - `tests/e2e/bisPageProbe.mts` is a diagnostic for sideways scroll on a real player's export, not a spec.
 - Not built: effect chips, a "My tier list" focus on Recommended and Void motes, boards per character, the Lore Group rule.
