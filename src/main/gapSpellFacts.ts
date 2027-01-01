@@ -20,10 +20,13 @@
 // patch check). Unshifted, the icon is 75, the resist adjust 78 and the description's id 85, on an
 // unpatched file and a patched one alike.
 //
+// MAIN STAYS FREE: the files (a 40 MB table) are read without blocking and scanned a run of lines per
+// turn, as spellIds.ts does, and each name's answer is kept until one of the three files changes.
+//
 // ELECTRON-FREE: tests drive `spellFactsFrom` on strings, and `spellFactsInFolder` (the file read)
 // over a temp folder.
 
-import { existsSync, readFileSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
 import type { ClientSpellFacts } from '../shared/gaps'
 import { resolveSpellFiles } from './resist/spellFiles'
 import { spellsUsShift, unshiftRow } from './resist/spellsUsLayout'
@@ -54,13 +57,52 @@ const positive = (v: string | undefined): number | undefined => {
   return Number.isFinite(n) && n > 0 ? n : undefined
 }
 
+const LINES_A_TURN = 2000
+
+/** A scan that pauses (`yield`) between runs of lines, so its caller chooses whether to give up the turn. */
+type Steps<T> = Generator<undefined, T>
+
+/** Every line of `text`, as `split(/\r?\n/)` cuts them, pausing every `LINES_A_TURN`. */
+function* eachLine(text: string, visit: (line: string) => void): Steps<void> {
+  let at = 0
+  let left = LINES_A_TURN
+  for (;;) {
+    const end = text.indexOf('\n', at)
+    if (end < 0) break
+    visit(text.slice(at, text[end - 1] === '\r' ? end - 1 : end))
+    at = end + 1
+    if (--left === 0) {
+      yield
+      left = LINES_A_TURN
+    }
+  }
+  visit(text.slice(at))
+}
+
+/** The whole scan in one go. */
+function atOnce<T>(steps: Steps<T>): T {
+  let run = steps.next()
+  while (run.done !== true) run = steps.next()
+  return run.value
+}
+
+/** The whole scan, giving up the turn at every pause. */
+async function inTurns<T>(steps: Steps<T>): Promise<T> {
+  let run = steps.next()
+  while (run.done !== true) {
+    await new Promise((resolve) => setImmediate(resolve))
+    run = steps.next()
+  }
+  return run.value
+}
+
 /** spells_us_str.txt rows by id: `[onYou, onOther, wearsOff]`. */
-function messagesById(strText: string): Map<string, string[]> {
+function* messagesById(strText: string): Steps<Map<string, string[]>> {
   const out = new Map<string, string[]>()
-  for (const line of strText.split(/\r?\n/)) {
+  yield* eachLine(strText, (line) => {
     const f = line.split('^')
     if (f.length >= 6) out.set(f[0], [f[3], f[4], f[5]])
-  }
+  })
   return out
 }
 
@@ -69,12 +111,16 @@ function messagesById(strText: string): Map<string, string[]> {
  * colour tags dropped, `<BR>` as `<br>`.
  */
 export function descriptionsById(dbText: string, ids: ReadonlySet<string>): Map<string, string> {
+  return atOnce(descriptionSteps(dbText, ids))
+}
+
+function* descriptionSteps(dbText: string, ids: ReadonlySet<string>): Steps<Map<string, string>> {
   const out = new Map<string, string>()
-  for (const line of dbText.split(/\r?\n/)) {
+  yield* eachLine(dbText, (line) => {
     const f = line.split('^')
-    if (f[1] !== '6' || !ids.has(f[0]) || f[2] === undefined) continue
+    if (f[1] !== '6' || !ids.has(f[0]) || f[2] === undefined) return
     out.set(f[0], f[2].replace(/<c\s+"[^"]*">|<\/c>/gi, '').replace(/<br\s*\/?>/gi, '<br>').trim())
-  }
+  })
   return out
 }
 
@@ -108,17 +154,21 @@ function factsOf(f: readonly string[], msgs: string[] | undefined): ClientSpellF
  * folded, else the first named `<name> I` (a ranked spell). A name the files lack is left out.
  */
 export function spellFactsFrom(usText: string, strText: string, names: readonly string[], dbText = ''): Record<string, ClientSpellFacts> {
+  return atOnce(factSteps(usText, strText, names, dbText))
+}
+
+function* factSteps(usText: string, strText: string, names: readonly string[], dbText: string): Steps<Record<string, ClientSpellFacts>> {
   const keys = new Set(names.flatMap((n) => [n.trim().toLowerCase(), `${n.trim().toLowerCase()} i`]))
   const shift = spellsUsShift(usText)
   // The first row (lowest id) per lower-cased name; the file is in id order.
   const firstRow = new Map<string, string[]>()
-  for (const line of usText.split(/\r?\n/)) {
+  yield* eachLine(usText, (line) => {
     const start = line.indexOf('^') + 1
     const name = line.slice(start, line.indexOf('^', start)).toLowerCase()
     if (keys.has(name) && !firstRow.has(name)) firstRow.set(name, unshiftRow(line.split('^'), shift))
-  }
-  const msgs = messagesById(strText)
-  const descs = descriptionsById(dbText, new Set([...firstRow.values()].map((f) => f[F_DESCRIPTION_ID] ?? '')))
+  })
+  const msgs = yield* messagesById(strText)
+  const descs = yield* descriptionSteps(dbText, new Set([...firstRow.values()].map((f) => f[F_DESCRIPTION_ID] ?? '')))
   const out: Record<string, ClientSpellFacts> = {}
   for (const n of names) {
     const key = n.trim().toLowerCase()
@@ -132,19 +182,52 @@ export function spellFactsFrom(usText: string, strText: string, names: readonly 
   return out
 }
 
+/** Answers kept by lower-cased name (null: the files lack it), for the files as `stamp` saw them. */
+interface Held {
+  stamp: string
+  facts: Map<string, ClientSpellFacts | null>
+}
+
+let held: Held | null = null
+
+const fileStamp = async (path: string): Promise<string> => {
+  const info = await stat(path).catch(() => null)
+  return info === null ? path : `${path}|${String(info.size)}|${String(info.mtimeMs)}`
+}
+
 /**
  * The asked names' facts out of one EverQuest folder's files, read at rest; none when the folder has
  * no spell table. Which files is `resolveSpellFiles`'s answer: `spells_us.txt`, or another
  * language's `spells_<suffix>.txt` when that one is missing (owner, 2026-11-23), with the message
- * and description files that go with it when they are there.
+ * and description files that go with it when they are there. The files are read only for a name not
+ * answered since they last changed.
  */
-export function spellFactsInFolder(folder: string, names: readonly string[]): Record<string, ClientSpellFacts> {
+export async function spellFactsInFolder(folder: string, names: readonly string[]): Promise<Record<string, ClientSpellFacts>> {
   const files = resolveSpellFiles(folder)
   if (!files.found) return {}
   try {
-    const optional = (path: string): string => (existsSync(path) ? readFileSync(path, 'latin1') : '')
-    // dbstr: the descriptions (phase 4 of screenshot to wiki), read at rest like the others.
-    return spellFactsFrom(readFileSync(files.table, 'latin1'), optional(files.str), names, optional(files.dbstr))
+    const stamp = (await Promise.all([files.table, files.str, files.dbstr].map(fileStamp))).join('\n')
+    if (held?.stamp !== stamp) held = { stamp, facts: new Map() }
+    const { facts } = held
+    const keyOf = (name: string): string => name.trim().toLowerCase()
+    const unread = names.filter((n) => !facts.has(keyOf(n)))
+    if (unread.length > 0) {
+      const optional = (path: string): Promise<string> =>
+        readFile(path, 'latin1').catch((err: unknown) => {
+          if ((err as NodeJS.ErrnoException).code === 'ENOENT') return ''
+          throw err
+        })
+      // dbstr: the descriptions (phase 4 of screenshot to wiki), read at rest like the others.
+      const [us, str, dbstr] = await Promise.all([readFile(files.table, 'latin1'), optional(files.str), optional(files.dbstr)])
+      const found = await inTurns(factSteps(us, str, unread, dbstr))
+      for (const n of unread) facts.set(keyOf(n), Object.hasOwn(found, n) ? found[n] : null)
+    }
+    const out: Record<string, ClientSpellFacts> = {}
+    for (const n of names) {
+      const f = facts.get(keyOf(n))
+      if (f) out[n] = f
+    }
+    return out
   } catch {
     return {}
   }

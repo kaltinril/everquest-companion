@@ -60,7 +60,7 @@ export function gapVerdicts(domain: unknown, names: unknown): GapVerdicts {
 }
 
 /** The install's spell files, read at rest when a spell page is asked for; none when they are missing. */
-function clientSpellFacts(names: readonly string[]): Record<string, ClientSpellFacts> {
+function clientSpellFacts(names: readonly string[]): Promise<Record<string, ClientSpellFacts>> {
   return spellFactsInFolder(effectiveEqRoot(), names)
 }
 
