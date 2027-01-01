@@ -12,6 +12,8 @@
 // editor's temp file, flush, rename); the read back (sets as sent, every byte outside the section
 // unchanged), and the file put back when it is wrong.
 //
+// The pieces are exported for main/spellSetClear.ts, which clears many files in one go (fork #64): there is one write path.
+//
 // The game reads the file only at a full start and writes it when a set is saved in game
 // (measured 2026-11-29), so a write is safe and useful only with the game closed.
 //
@@ -80,7 +82,7 @@ async function readOrNull(io: GameFileIo, path: string): Promise<Buffer | null> 
 }
 
 /** True when `file` is a plain name, one of the folder's character files, and a plain file. */
-async function isCharacterFileOf(io: GameFileIo, folder: string, file: string): Promise<boolean> {
+export async function isCharacterFileOf(io: GameFileIo, folder: string, file: string): Promise<boolean> {
   if (/[\\/:]/.test(file)) return false
   try {
     const known = pickCharacterFiles(await io.list(folder)).some((f) => f.file === file)
@@ -90,12 +92,19 @@ async function isCharacterFileOf(io: GameFileIo, folder: string, file: string): 
   }
 }
 
-async function gameRefusal(deps: SpellSetWriteDeps): Promise<SpellSetWriteRefusal | null> {
+export async function gameRefusal(deps: SpellSetWriteDeps): Promise<SpellSetWriteRefusal | null> {
   try {
     return (await deps.isGameRunning()) ? 'game-running' : null
   } catch {
     return 'game-unknown'
   }
+}
+
+/** The file's bytes when they are still the ones `expect` was taken of, else why not. */
+export async function readExpected(io: GameFileIo, path: string, expect: string): Promise<Buffer | 'read-failed' | 'changed-since-read'> {
+  const before = await readOrNull(io, path)
+  if (before === null) return 'read-failed'
+  return stampOf(before) === expect ? before : 'changed-since-read'
 }
 
 /** The guards every write shares: the file, the game, the stamp. The file's bytes, or why not. */
@@ -104,16 +113,15 @@ async function guarded(folder: string, file: string, expect: string, deps: Spell
   if (!(await isCharacterFileOf(io, folder, file))) return refuse('not-a-character-file')
   const game = await gameRefusal(deps)
   if (game !== null) return refuse(game)
-  const before = await readOrNull(io, join(folder, file))
-  if (before === null) return refuse('read-failed')
-  return stampOf(before) === expect ? before : refuse('changed-since-read')
+  const before = await readExpected(io, join(folder, file), expect)
+  return Buffer.isBuffer(before) ? before : refuse(before)
 }
 
 /**
  * The forced copy of the whole file in the app's folder: its name, or null when none is safe.
  * `spare` (a restore's source) is never pruned by it, even when it is the oldest past the cap.
  */
-async function keepCopy(file: string, before: Buffer, deps: SpellSetWriteDeps, spare?: string): Promise<string | null> {
+export async function keepCopy(file: string, before: Buffer, deps: SpellSetWriteDeps, spare?: string): Promise<string | null> {
   const result = await backUpSpellSets(
     { dir: deps.backupDir, file, bytes: before, force: true, ...(spare === undefined ? {} : { spare }) },
     { now: deps.now, ...(deps.backupIo === undefined ? {} : { io: deps.backupIo }) }
@@ -125,7 +133,7 @@ async function keepCopy(file: string, before: Buffer, deps: SpellSetWriteDeps, s
   return held?.equals(before) === true ? result.newest : null
 }
 
-interface WriteJob {
+export interface WriteJob {
   folder: string
   file: string
   before: Buffer
@@ -136,13 +144,17 @@ interface WriteJob {
   spare?: string
 }
 
-/** Copy, read again, write, read back; put the file back when the read back is wrong. */
+/** Check, copy, then `writeKept`. */
 async function writeChecked(job: WriteJob, deps: SpellSetWriteDeps): Promise<SpellSetWriteResult> {
-  const io = deps.io ?? nodeGameFileIo
   // Checked on the bytes in hand first, so a text that would not read back right is never written.
   if (!job.check(job.next.toString('latin1'))) return refuse('check-failed')
   const backup = await keepCopy(job.file, job.before, deps, job.spare)
-  if (backup === null) return refuse('backup-failed')
+  return backup === null ? refuse('backup-failed') : writeKept(job, backup, deps)
+}
+
+/** With the copy kept: read again, write, read back; put the file back when the read back is wrong. */
+export async function writeKept(job: WriteJob, backup: string, deps: SpellSetWriteDeps): Promise<SpellSetWriteResult> {
+  const io = deps.io ?? nodeGameFileIo
   const path = join(job.folder, job.file)
   const still = await readOrNull(io, path)
   if (!still?.equals(job.before)) return refuse('changed-since-read', { backup })

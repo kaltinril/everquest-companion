@@ -63,9 +63,9 @@ function sectionText(): string {
   return lines.join(EOL) + EOL
 }
 
-/** Write the character file into the staged install; returns its path and its exact bytes. */
-export function writeCharacterFile(installDir: string): { path: string; bytes: Buffer } {
-  const path = join(installDir, CHAR_FILE)
+/** Write the character file (or another one with the same sets) into the staged install; returns its path and its exact bytes. */
+export function writeCharacterFile(installDir: string, file = CHAR_FILE): { path: string; bytes: Buffer } {
+  const path = join(installDir, file)
   const bytes = Buffer.from(BEFORE_SECTION + sectionText() + AFTER_SECTION, 'latin1')
   writeFileSync(path, bytes)
   return { path, bytes }
