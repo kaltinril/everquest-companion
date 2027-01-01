@@ -8,8 +8,8 @@ description: Start the EQ Companion dev app from this clone for the owner to tes
 `scripts/start_companion.ps1` does the whole launch: finds Node 24, refuses if this clone's Electron is already running, installs missing `node_modules`,
 rebuilds the release engine when `engine/` sources or the data built into it are newer than `engined.exe`, clears `ELECTRON_RUN_AS_NODE`, clears the vite
 pre-bundle and the dev Electron caches when what they are built from changed (`-ClearCaches` clears them anyway), backs up the game client's data files when a
-patch changed them (`docs/community/agent/CLIENT_FILES.md`), then runs `npm run dev`. A person runs it from the repo root with `powershell -ExecutionPolicy
-Bypass -File .\scripts\start_companion.ps1`.
+patch changed them (`docs/community/agent/CLIENT_FILES.md`), then runs `npm run dev`. A person runs it from the repo root with
+`powershell -ExecutionPolicy Bypass -File .\scripts\start_companion.ps1`.
 
 ## The procedure
 
