@@ -20,13 +20,16 @@ Each row says only when to open the file; the file itself has the detail, and a 
 | File | Read when |
 | --- | --- |
 | [../RULES.md](../RULES.md) | Always, first. The binding rules. |
+| [../README.md](../README.md) | For why the fork exists and how it works, written for people. |
 | [WORKFLOW.md](WORKFLOW.md) | At the start of every session ("Owner's working preferences"), before any branch, merge, gate, build or push, before writing or running a test (unit, engine or e2e), and for the lint and engine size bars ("Size and shape of code"). |
 | [STYLE_GUIDE.md](STYLE_GUIDE.md) | Before changing anything a player sees. Update it in the same branch as a shared control. |
 | [AGENTS.md](../../../AGENTS.md) | Before code work: architecture, log formats, how the UI behaves, toolchain traps. |
 | [../requirements/](../requirements/) | Before changing a feature: what was asked (rule 19). [Its README](../requirements/README.md) maps each file to its tab. A new request goes in its area's file. |
 | [MEASURED.md](MEASURED.md) | Before reasoning about game mechanics or mining a log. A player's history is not only the live log: "Reading a player's history". |
 | [outside-pr skill](../../../.claude/skills/outside-pr/SKILL.md), `scripts/community/pr-scan.sh` | Before looking at any outside pull request, dependabot's included. |
+| [../ADOPTIONS.md](../ADOPTIONS.md) | Before looking at an outside pull request again, and to write its row: every one looked at, adopted or not (rule 12). |
 | [../BRANCHES.md](../BRANCHES.md) | Before a full-suite run (the known reds), or to find the pull request a retired branch opened. |
+| [../ISSUES.md](../ISSUES.md) | For our offline items and the original repo's issues. This repo's own issues are on GitHub. |
 
 ## Area files
 
@@ -71,6 +74,7 @@ tried and failed, open items.
 | [DATA_REFRESH.md](DATA_REFRESH.md), "The quest pack", owner's observations store; `scripts/sources/quest-observations/<pageId>.json` | Before changing a note the owner saw on a quest step, or when a delta prints "owner observation retired" or "... matches nothing on the page". |
 | [DATA_REFRESH.md](DATA_REFRESH.md) | Before any wiki scrape or data top-up, and before pulling the two tradeskill guides. |
 | [QUEST_REVIEW.md](QUEST_REVIEW.md) | Before running or changing the quest AI review, or writing an override. |
+| [../ai-usage/README.md](../ai-usage/README.md) | Before reading or changing the AI usage ledger: one line per quest review run, written by its script. |
 | [WIKI.md](WIKI.md) | Before parsing wiki pages or writing pages for the wiki. |
 | [../wiki-usage/README.md](../wiki-usage/README.md) | Before any wiki read, by hand or by script: every request goes in the ledger. |
 | [MAP_FILES.md](MAP_FILES.md) | **Before touching a game map file, the map parser or writer, or the in-game map set**, and before any idea that adds waypoints or Find entries to the game. |
@@ -89,6 +93,8 @@ tried and failed, open items.
 | File | Read when |
 | --- | --- |
 | [../RELEASING.md](../RELEASING.md), [community-release skill](../../../.claude/skills/community-release/SKILL.md) | Before a release. The skill is the procedure and its step numbers are the ones to cite; RELEASING.md has the reasons and code signing. The owner's own request to release is the go, for marking it Latest too. |
+| [../NEXT_RELEASE.md](../NEXT_RELEASE.md) | After merging work players should read about, and at a release: its lines go into the notes and the list is emptied (skill step 1.4). |
+| [INSTALL.md](../../INSTALL.md), [INSTALL-LINUX.md](../../INSTALL-LINUX.md), [INSTALL-MAC.md](../../INSTALL-MAC.md) | When a player asks how to install or update, or when an installer, a warning or a download changes: the players' pages. |
 | `scripts/community/delta-gate.sh` | After a wiki delta's data commit, in the background while the quest review runs. |
 | `scripts/community/release-gate.sh` | Before a release, after a red one, or for a mid-day check of the trunk: the full gate in one command. |
 | `scripts/community/release-bump.sh`, `scripts/community/release-tag.sh` | At a release, once the trunk is final and its gate started (skill steps 1.4 to 3); `--dry-run` first. `release-tag.sh --linux` builds a release's missing Linux files again. |

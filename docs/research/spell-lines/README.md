@@ -53,5 +53,5 @@ they occupy the same slot. All four agents converged on this independently. Key 
 - Legends spell LEVELS track modern/live Allakhazam, not P99 classic — levels must come from
   our DB, never from classic sources.
 
-Who reads it: `scripts/gen-spell-lines.ts` turns `lines-merged.json` into the app's data, and the Spells tab's line view shows it
+Who reads it: `scripts/gen-spell-lines.ts` turns the `lines-<class>.json` files (not `lines-merged.json`) into the app's data, and the Spells tab's line view shows it
 (`src/main/data/spellLineLookup.ts`, `SpellLinesView.tsx`).
