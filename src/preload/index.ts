@@ -186,6 +186,8 @@ export interface ComboCorrectionInput extends ComboRange {
 export interface ComboWriteResult {
   ok: boolean
   error?: string
+  /** the character switched first; the page has been told (components/EditRefusedNotice.tsx) */
+  refused?: true
 }
 
 /** Payload the renderer sends over `error:report` (fire-and-forget). */
@@ -465,10 +467,10 @@ const api = {
   // recompute-unstable: a correction has to survive the very recompute it triggers.
   /** "That span was these classes." 1–3 classes; every field re-validated in main. */
   setComboCorrection: (correction: ComboCorrectionInput): Promise<ComboWriteResult> =>
-    ipcRenderer.invoke(IPC.comboSetCorrection, correction),
+    invokeForShown(IPC.comboSetCorrection, correction),
   /** "Reset to detected" — drop every correction overlapping this span. */
   clearComboCorrection: (range: ComboRange): Promise<ComboWriteResult> =>
-    ipcRenderer.invoke(IPC.comboClearCorrection, range),
+    invokeForShown(IPC.comboClearCorrection, range),
 
   onProgress: push<ProgressState>(IPC.onProgress),
   onInventoryReload: push<InventoryReloadEvent>(IPC.onInventoryReload),

@@ -81,13 +81,17 @@ registerHooks({
 const { IPC } = await import('../src/shared/ipc')
 const { addWish, EMPTY_WISHLIST, wishKeysOf } = await import('../src/shared/planner/wishlist')
 const { activeCharId, tailCharacter, getActiveCharacter } = await import('../src/main/session')
-const { getProgress } = await import('../src/main/store')
+const { getComboCorrections, getProgress, getRosterEdits } = await import('../src/main/store')
+const { getBuffCastOn } = await import('../src/main/storeBuffAllow')
 const { getWishlist } = await import('../src/main/storePlans')
 const { getQuestProgress } = await import('../src/main/questProgress')
 ;(await import('../src/main/ipc/planner')).registerPlannerIpc()
 ;(await import('../src/main/ipc/character')).registerCharacterIpc()
 ;(await import('../src/main/ipc/questProgress')).registerQuestProgressIpc()
 ;(await import('../src/main/ipc/zoneLoot')).registerZoneLootIpc()
+;(await import('../src/main/ipc/combo')).registerComboIpc()
+;(await import('../src/main/ipc/roster')).registerRosterIpc()
+;(await import('../src/main/ipc/buffAllow')).registerBuffAllowIpc()
 
 const ref = (name: string): CharacterRef => ({ name, server: SERVER[name], logPath: log(name) })
 /** What `sendToMain(IPC.onCharacter, …)` delivers, when the page gets to it. */
@@ -158,6 +162,64 @@ test('the Zone & loot overlay\'s heart clicked before the switch reaches it does
   assert.deepEqual(wishKeysOf(getWishlist('bbb_tunare')), before)
   pushArrives()
   assert.equal((await zoneLootBridge.toggleWish('Cloth Cap')).length, before.length + 1)
+})
+
+/** Main on Bbb while the page still shows Aaa, after `first` saved something for Bbb. */
+async function behindTheSwitch(first: () => Promise<unknown>): Promise<{ told: () => number }> {
+  await tailCharacter(ref('Bbb'))
+  pushArrives()
+  await first()
+  await tailCharacter(ref('Aaa'))
+  pushArrives()
+  let told = 0
+  eq.onEditRefused(() => void (told += 1))
+  await tailCharacter(ref('Bbb'))
+  return { told: () => told }
+}
+
+test('CLASSES: a correction set or cleared for the old character does not change the new one', async () => {
+  const at = (day: number): number => new Date(2026, 10, day).getTime()
+  const page = await behindTheSwitch(() => eq.setComboCorrection({ startTs: at(1), endTs: at(2), classes: ['CLR'] }))
+  const before = getComboCorrections('bbb_tunare')
+  assert.equal(before.length, 1)
+  const set = await eq.setComboCorrection({ startTs: at(3), endTs: at(4), classes: ['WAR'] })
+  const cleared = await eq.clearComboCorrection({ startTs: at(1), endTs: at(2) })
+  assert.deepEqual(getComboCorrections('bbb_tunare'), before)
+  assert.deepEqual([set, cleared], [{ ok: false, refused: true }, { ok: false, refused: true }])
+  assert.equal(page.told(), 2)
+  pushArrives()
+  assert.deepEqual(await eq.clearComboCorrection({ startTs: at(1), endTs: at(2) }), { ok: true })
+  assert.deepEqual(getComboCorrections('bbb_tunare'), [])
+})
+
+test('GROUP: a member added, removed or cleared for the old character does not change the new one', async () => {
+  const page = await behindTheSwitch(() => eq.setRosterEdit({ name: 'Friend', action: 'add' }))
+  const before = getRosterEdits('bbb_tunare')
+  assert.equal(before.length, 1)
+  await eq.setRosterEdit({ name: 'Other', action: 'add' })
+  await eq.setRosterEdit({ name: 'Friend', action: 'remove' })
+  await eq.clearRosterEdit('Friend')
+  assert.deepEqual(getRosterEdits('bbb_tunare'), before)
+  assert.equal(page.told(), 3)
+  pushArrives()
+  await eq.clearRosterEdit('Friend')
+  assert.deepEqual(getRosterEdits('bbb_tunare'), [])
+})
+
+test('BUFFS: a cast the overlay noted for the old character is dropped without a word', async () => {
+  const g = globalThis as { window?: unknown }
+  g.window = { location: { search: '?kind=buffs' } }
+  await import('../src/preload/overlay')
+  Reflect.deleteProperty(g, 'window')
+  const overlay = wire.window.eqOverlay as typeof window.eqOverlay
+  const note = { aegolism: { on: 'self' as const, ts: 1_790_000_000_000 } }
+  const page = await behindTheSwitch(() => Promise.resolve())
+  await overlay.noteBuffCastOn(note)
+  assert.deepEqual(getBuffCastOn('bbb_tunare'), {})
+  assert.equal(page.told(), 0)
+  pushArrives()
+  await overlay.noteBuffCastOn(note)
+  assert.equal(Object.keys(getBuffCastOn('bbb_tunare')).length, 1, 'and kept once the overlay shows the new character')
 })
 
 test('a switch to another name of the same character keeps the edit', async () => {

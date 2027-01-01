@@ -18,6 +18,12 @@ function showsActive(shown: unknown): boolean {
   return (name === active.name && server === active.server) || characterId({ name, server }) === activeCharId()
 }
 
+/** What a write answers a caller that reads `ok`. */
+export type WriteReply = { ok: true } | { ok: false; error: string } | { ok: false; refused: true }
+
+/** The answer to a refused write whose caller reads `ok` (the page has been told already). */
+export const REFUSED = { ok: false as const, refused: true as const }
+
 /**
  * Handle a write; `refused` answers one that came from a page showing another character. `own` says
  * which writes the app makes by itself: the player is not told about one of those.

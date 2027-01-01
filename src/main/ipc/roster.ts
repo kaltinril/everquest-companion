@@ -14,13 +14,13 @@
 // compared against attacker names off the damage stream, so a name shape the parser could never
 // produce is a key that could never match, and storing one would be a permanent silent no-op.
 
-import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
 import { idKey } from '../../shared/spellKey'
 // The engine's copy (JOS-482, boundary verdict 3) — the same pull-becomes-push story combo tells,
 // and additive in the same way: a launch with no engine finds a null.
 import { pushAppKnowledge } from '../dataServer/definePush'
 import { activeCharId } from '../session'
+import { handleShownWrite, REFUSED, type WriteReply } from './shownCharacter'
 import { clearRosterEdit, setRosterEdit } from '../store'
 
 /** Long enough for every EQ name; short enough that nothing can wedge a paragraph into the
@@ -43,7 +43,7 @@ export function registerRosterIpc(): void {
   // character switch bumps the module's revision and the next read simply asks this provider
   // again, so the module never has to know which character is active.
 
-  ipcMain.handle(IPC.rosterSetEdit, (_e, payload: unknown) => {
+  handleShownWrite(IPC.rosterSetEdit, (payload: unknown): WriteReply => {
     const p = payload as { name?: unknown; action?: unknown } | null
     const display = name(p?.name)
     const action = p?.action
@@ -53,13 +53,13 @@ export function registerRosterIpc(): void {
     setRosterEdit(activeCharId(), { key: idKey(display), name: display, action, setAt: Date.now() })
     pushAppKnowledge('roster.define')
     return { ok: true as const }
-  })
+  }, () => REFUSED)
 
-  ipcMain.handle(IPC.rosterClearEdit, (_e, payload: unknown) => {
+  handleShownWrite(IPC.rosterClearEdit, (payload: unknown): WriteReply => {
     const display = name((payload as { name?: unknown } | null)?.name)
     if (!display) return { ok: false as const, error: 'That is not a usable character name.' }
     clearRosterEdit(activeCharId(), idKey(display))
     pushAppKnowledge('roster.define')
     return { ok: true as const }
-  })
+  }, () => REFUSED)
 }
