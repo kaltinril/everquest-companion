@@ -26,7 +26,8 @@ import { type JSX, type MouseEvent, useMemo, useState } from 'react'
 import { Box, Button, Chip, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material'
 import { questsListed } from '@shared/questEra'
 import { eraLimited } from '@shared/eraView'
-import { buildQuestFactionIndex, questFactionKey, type QuestFactionIndex } from '@shared/questFactions'
+import { buildQuestFactionIndex, type QuestFactionIndex } from '@shared/questFactions'
+import { factionSquash } from '@shared/quests/questFactionNames'
 import type { BookIndex } from '@shared/tradeskillBook'
 import { canMakeLabel, canMakeTip } from '@shared/tradeskillHeld'
 import { ROUTE_STEP_TIP } from '@shared/tradeskillRoute'
@@ -125,7 +126,7 @@ interface Standings {
 function useStandings(): Standings {
   const { rows, readAt } = useFactionData()
   const standings = useMemo(
-    () => (rows === null ? null : new Map(rows.map((row): [string, StandingWords] => [questFactionKey(row.name), { name: row.name, label: row.label, value: row.standing }]))),
+    () => (rows === null ? null : new Map(rows.map((row): [string, StandingWords] => [factionSquash(row.name), { name: row.name, label: row.label, value: row.standing }]))),
     [rows]
   )
   return { standings, readAt }

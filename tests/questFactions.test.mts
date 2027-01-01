@@ -11,17 +11,17 @@ import { inEraQuests } from '../src/shared/questEra'
 import {
   buildQuestFactionIndex,
   factionHitName,
-  questFactionKey,
   type FactionItemRecord
 } from '../src/shared/questFactions'
+import { factionSquash } from '../src/shared/quests/questFactionNames'
 import type { QuestData, QuestEntry } from '../src/shared/types'
 
 const QUESTS = (questsJson as unknown as QuestData).quests
 const ITEMS = (itemsJson as unknown as { items: Record<string, FactionItemRecord> }).items
 const index = buildQuestFactionIndex(QUESTS, ITEMS)
 
-test('questFactionKey joins the spellings of one faction', () => {
-  const same = (a: string, b: string): void => assert.equal(questFactionKey(a), questFactionKey(b), `${a} / ${b}`)
+test('factionSquash joins the spellings of one faction', () => {
+  const same = (a: string, b: string): void => assert.equal(factionSquash(a), factionSquash(b), `${a} / ${b}`)
   same('Legion of Cabilis', 'LegionofCabilis') // the log's run-together spelling, pasted on 4 pages
   same('King Tormax (Faction)', 'King Tormax') // the wiki's disambiguated title
   same('The Freeport Militia', 'Freeport Militia') // the dump's spelling and the wiki's
@@ -29,8 +29,10 @@ test('questFactionKey joins the spellings of one faction', () => {
   same('Circle Of Unseen Hands', 'CircleofUnseenHands')
   same('Coalition of Tradesfolk', 'Coalition of Tradefolk') // factionNameKey's alias
   same("King Ak'Anon", 'King Ak`Anon')
-  assert.notEqual(questFactionKey('Miners Guild 249'), questFactionKey('Miners Guild 628'))
-  assert.notEqual(questFactionKey('Dreadguard Inner'), questFactionKey('Dreadguard Outer'))
+  same('Temple Of Sol Ro', 'Temple of Solusek Ro') // the committed alias table (questFactionNames.ts)
+  same('Coalition of Trade Folk Ill', 'Coalition of Tradefolk Underground')
+  assert.notEqual(factionSquash('Miners Guild 249'), factionSquash('Miners Guild 628'))
+  assert.notEqual(factionSquash('Dreadguard Inner'), factionSquash('Dreadguard Outer'))
 })
 
 test('factionHitName gives a disambiguated title its label and leaves any other title alone', () => {
@@ -136,14 +138,14 @@ test('every crafted turn-in row is a raise on a quest that takes a player-made i
   const items = new Set<string>()
   for (const f of factions) {
     const turnIns = index.craftedTurnInsRaising(f.name)
-    assert.equal(f.key, questFactionKey(f.name))
+    assert.equal(f.key, factionSquash(f.name))
     assert.equal(f.items, new Set(turnIns.map((t) => t.item)).size, f.name)
     assert.equal(f.quests, new Set(turnIns.map((t) => t.quest.page)).size, f.name)
     for (const t of turnIns) {
       items.add(t.item)
       assert.ok(crafted.has(t.item), `${t.item} is player-made`)
       assert.ok(t.hit.up && t.quest.factions.includes(t.hit), `${t.item}: the hit is a raise on ${t.quest.page}`)
-      assert.equal(questFactionKey(factionHitName(t.hit)), f.key)
+      assert.equal(factionSquash(factionHitName(t.hit)), f.key)
       assert.ok(index.questsTaking(t.item).some((q) => q.page === t.quest.page), `${t.item} is taken by ${t.quest.page}`)
     }
   }
