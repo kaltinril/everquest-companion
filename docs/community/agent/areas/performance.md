@@ -11,7 +11,7 @@ the owner's PC (16 cores, 64 GB) and are the last ones measured. Compare on the 
 | The same log read in full | 9.3 to 9.6 s | the fold got slower | same bench |
 | Line written to line folded, while lines flow | median 22 ms, 9 of 10 within 37 ms, worst 47 ms | the tail went back to its 400 ms poll | appends at uneven times to a copy of a 97 MB log |
 | Engine memory after a 97 MB log | 354 MB (491 MB before old fights gave their timelines back) | something keeps per-event data for finished fights | private bytes at idle |
-| Engine program size | 26.5 MB (29.2 MB with embedded files held twice) | an embedded file is in it twice | size of `engined.exe` |
+| Engine program size | 34.5 MB on 2027-01-01, each embedded file in it once; 26.5 MB on 2026-12-03 (29.2 MB with embedded files held twice) | an embedded file is in it twice | size of `engined.exe`; search it for a piece of each embedded file |
 | Engine state files, disk writes | about 0.5 MB an hour of play, 1 to 24 ms a minute; under 5 KB at a relaunch | whole files are being rewritten (that was 354 MB an hour, 25 MB a launch) | `state_replay`, below |
 | Archive joined with live | `progression` about 4.5 ms, `kills` 2.4, `gaps` 5.3 | the archived side is joined again on every move (14 to 52, 9.6, 11.9) | time the merge functions in Node on scratch copies ([the efficiency review](../../audits/2026-12-03-efficiency-review.md), item 3) |
 | Main window script at launch | 0.9 MB (6.8 MB with every tab loaded) | a tab or a big data file is imported at launch | a build: `index.html`'s script and its static imports |

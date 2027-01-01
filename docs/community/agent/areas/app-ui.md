@@ -117,7 +117,7 @@ Asks: [back-navigation.md](../../requirements/back-navigation.md). Mechanism: th
 - Alt+Left and Alt+Right, and the mouse's side buttons, are Back and Forward everywhere, in a text box too. There is no
   Forward button on screen (owner: "no buttons and ALT+LEFT and ALT+RIGHT sure"). The key and the mouse command of one press
   can both arrive, so the second within 300 ms is dropped.
-- Nothing to restore, on purpose: Overview, Void motes, Best in slot, Skills, Spell upgrades and the Overlays page. Their
+- Nothing to restore, on purpose: Overview, Void motes, Best in slot, Skills, Spell upgrades, the Mote calculator and the Overlays page. Their
   choices are stored.
 
 ## How tabs load and redraw

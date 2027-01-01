@@ -13,8 +13,8 @@ them is in git, under a heading with the same number: `git show 53fdf4944:docs/a
 An Electron (electron-vite), TypeScript, React and MUI desktop app that reads the **EverQuest
 Legends** log in real time. A Rust process, the engine, parses and folds the log; the app shows it
 in tabs, alerts and floating overlays. Layout: `src/main` (Node), `src/preload`, `src/renderer`,
-`src/shared`, `engine/crates` (Rust), `tests/`, `scripts/`. The committed game data is in
-`src/main/data` (items, spells, classes, respawns) and beside the features that use it.
+`src/shared`, `engine/crates` (Rust), `protocol/` (the schema between the two), `tests/`, `scripts/`.
+The committed game data is in `src/main/data` (items, spells, classes, respawns) and beside the features that use it.
 
 - The original repo is public: github.com/jmoyers/everquest-companion.
 - The game log is `<EverQuest folder>\Logs\eqlog_<Char>_<server>.txt`. The folder is found by itself
@@ -114,7 +114,7 @@ How work is organised here (branches, worktrees, merges, gates, commits, flakes)
   Set it in the constructor (`focusable:`), and later only when `isFocusable()` disagrees.
   `tests/overlayFocusPolicy.test.mts` pins the one call site.
 
-## Linting (ESLint 9 flat config + the ratchet)
+## Linting (ESLint 10 flat config + the ratchet)
 
 `npm run lint` gates the release workflow. The reasons are in the header of `eslint.config.mjs`: read
 it before touching a threshold.
@@ -197,8 +197,8 @@ EverQuest client ──appends──► log file ──► ENGINE (engine/crates
   word and `spellEffectClass.ts` reads it. Its rules match at the start of the effect sentence, never
   part of a name (`charm` found `Naki's Charm of Pernicity`). A new scrape is a data change: read its
   diff.
-- **The derived hold roster disagrees with the crowd-control stems** on 19 spells, `Ensnare` among
-  them. Which is right is an open owner ruling; `tests/spellEffectClass.test.mts` pins the derived
+- **The derived hold roster disagrees with the crowd-control stems** on about 20 spells, `Ensnare`
+  among them. Which is right is an open owner ruling; `tests/spellEffectClass.test.mts` pins the derived
   answer meanwhile.
 - **The corrections layer can rename, and a name is a join key** (JOS-161; evidence bar and drift
   classes in `src/main/data/spellCorrectionsList.ts`). A name correction writes every row of that
@@ -232,8 +232,8 @@ always-mounted detectors.
   (`alerts_rules.rs`).
 - **Capture groups speak the log, and the threat model is in the code** (JOS-103,
   `src/shared/alertCaptures.ts`: read its header first). Alert definitions are shared between players,
-  so a capture has a stranger at each end. Main harvests and the resolver checks again: shared
-  sanitizers; 48 characters at most; a value comes only from the text the alert's own condition just
+  so a capture has a stranger at each end. The engine harvests (`alerts_captures.rs`)
+  and the app checks again: shared sanitizers; 48 characters at most; a value comes only from the text the alert's own condition just
   tested; names only, never GINA's `{S1}`; one pass, left to right, with a function as the replacer.
   An unknown token is printed as written. A loose raw pattern can still match a chat line, so
   `subjectCapturePattern` anchors `^\[[^\]]*\] `.
@@ -313,7 +313,8 @@ They say what the fold means. Where one names a file or function without a path,
    class in the data: you are drawn first, others second. A broken charm keeps the entity and its
    buffs, and charming the same name again without a death or a zone is the same entity.
    - **How many summoned pets.** Before Rulers of Kunark (2026-12-08) one: the new pet's claim is the
-     only sign that the old one is gone. Since then up to three (`combat/petcap.rs`), and a claim
+     only sign that the old one is gone. Since then up to three, or the number your own limit line
+     states (`combat/petcap.rs`), and a claim
      retires one only when the owner would hold too many. A charm retires nothing in the combat model.
    - **The claim triggers it, not the summon** (JOS-188): an upgraded pet is a new name. Every route
      to a claim goes through one `bind_pet_claim`; a second path is a retirement one model forgets.
@@ -601,7 +602,7 @@ What stays here is how the UI behaves.
 
 ### Installer architecture
 
-- `npm run dist` is `electron-vite build`, then electron-builder's NSIS (`electron-builder.yml`). **The
+- `npm run dist` is `electron-vite build`, `build:engine`, then electron-builder's NSIS (`electron-builder.yml`). **The
   per-user install is load-bearing:** `oneClick: true, perMachine: false` installs under
   `%LOCALAPPDATA%\Programs` with no UAC prompt, which is what lets an update install itself and restart.
   Never flip perMachine.
@@ -614,6 +615,8 @@ What stays here is how the UI behaves.
   `preInit`, which would also stop the uninstaller. An unmanifested process is told it runs on Windows 8;
   only NSIS 3's default `ManifestSupportedOS` lets the truth through, so test again if electron-builder
   sets that. `/SD IDOK` keeps a silent run from waiting.
+- **An older installer asks before it replaces a newer install** (`eqAskBeforeDowngrade`, also in
+  `customInit`): No by default, and a silent run answers Yes. Under Wine the "app is running" check is skipped (`customCheckAppRunning`).
 - **Add/Remove Programs:** the entry is under `HKCU\...\CurrentVersion\Uninstall\<GUID of the appId>`, so
   search by DisplayName. `customInstall` copies InstallLocation there. Our file is included before
   `UNINSTALL_REGISTRY_KEY` exists; use `UNINSTALL_APP_KEY`. The other compiles and then dies with
@@ -640,8 +643,8 @@ What stays here is how the UI behaves.
 - The names an installer or updater matches never change; the list is in RELEASING.md and
   `electron-builder.yml`, pinned by `tests/communityIdentity.test.mts`. The install folder and the
   updater's cache come from package.json `name`, not productName. "CE" is display only.
-- `src/main/channel.ts` decides the channel and must be the first import of `index.ts`, before
-  electron-store is built. Nothing else writes a userData path: everything asks
+- `src/main/channel.ts` decides the channel and must be the first import of `index.ts` that does
+  anything (only the clock stamp `bundleStart.ts` is above it), before electron-store is built. Nothing else writes a userData path: everything asks
   `app.getPath('userData')`.
 
   | channel | when | userData |

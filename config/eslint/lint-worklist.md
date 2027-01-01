@@ -5,12 +5,13 @@ inventory of everything the ratchet currently suppresses, partitioned into five
 waves so refactor agents can work disjoint file sets in parallel.
 
 **The law for a wave** (see AGENTS.md → Linting): changes are BEHAVIOR-PRESERVING
-only; run the full `npm test` + `npm run typecheck` after each wave; engine waves
+only; each wave passes the gate of docs/community/RULES.md, rule 11; engine waves
 (A, C) additionally need the byte-identical damage-total regression gate. When a
 file comes clean, DELETE its block from `config/eslint/eslint.ratchet.mjs` — the ratchet
 only shrinks, and `npm run lint` is what proves the deletion was earned.
 
-Baseline: **0 files**, **0 file×rule entries**, **0 violations**.
+Baseline: **0 files**, **0 file×rule entries**, **0 violations**. One entry was added by hand
+after it (JOS-427): see Wave B.
 
 `linterOptions/reportUnusedDisableDirectives` is not a rule — it means the file
 carries a stale `eslint-disable` comment written before this config existed.
@@ -18,11 +19,16 @@ Deleting the dead comment clears it.
 
 ## Wave A — src/main/combat/** — the combat engine
 
-_clean — nothing suppressed._
+_clean — nothing suppressed._ The folder is gone: the combat engine is Rust (`engine/crates/fold`), with its own
+bars (`npm run check:rust-factoring`).
 
 ## Wave B — src/main/** (rest) — main process
 
-_clean — nothing suppressed._
+1 file · 1 file×rule entry · 1 violation
+
+| file | violations | rules |
+| --- | ---: | --- |
+| `src/main/windows.ts` | 1 | `max-lines` (502 code lines on 2027-01-01, the bar is 440) |
 
 ## Wave C — src/renderer/src/features/combat/** — combat UI
 

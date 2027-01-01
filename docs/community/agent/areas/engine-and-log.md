@@ -28,6 +28,8 @@ saved engine state, and before keying anything to a character. The architecture 
   | `tooLargeLog.ts` | 64 KB once per log per run, only after a "too large" refusal | rare |
   | `log/characterLogs.ts` | no log bytes, a folder listing, 0.4 ms | its callers run before the engine is up |
 
+- Two reads came after that measurement and have no figure yet. `inventory/logOutflow.ts` reads up to the last 32 MB at each inventory
+  read that compares two exports (which copies left between them). `loadoutGear.ts` reads up to the last 8 MB for your `/who` before an export.
 - To measure what main reads: on scratch copies of the Logs folder, wrap `fs.openSync`/`open` and
   `fs.readSync`/`read` and call `syncBuiltinESMExports()`, so every byte is counted by path.
 

@@ -37,7 +37,7 @@ How to release and the frozen names (appId, exe, package, settings folder, `chan
   `false` in the same module. After a bundler bump compare the file list of `out/renderer/assets` with the
   last build's.
 - The renderer is minified. Main and preload are not: errors.log stacks and the error budget's `file:line:func`
-  fingerprints read their lines (main 21.7 MB against 17.3 MB on 61 lines).
+  fingerprints read their lines (measured while the big data files were still in main: 21.7 MB against 17.3 MB on 61 lines).
 - `electron-updater` and `tesseract.js` load on first need. `autoUpdater` is undefined until the first check: a new use goes
   behind `runCheck` or `libraryLoaded`.
 
@@ -48,7 +48,7 @@ How to release and the frozen names (appId, exe, package, settings folder, `chan
   updates from another release. GitHub starts it only once the file is on `main_community`, and runs the scripts of the branch in `--ref`.
 - The checks are `scripts/sandbox/installer-test.ps1`, for the runner and for Windows Sandbox alike: Windows PowerShell 5.1, ASCII, no Node.
   It looks inside the app over Chromium's debugging port. **It refuses every other machine, and must:** it removes the app and its settings.
-- On a PC with Windows Sandbox (Windows 11 Pro or Enterprise, the feature `Containers-DisposableClientVM` on; the owner's is Home, without it):
+- On a PC with Windows Sandbox (Windows 11 Pro or Enterprise, the feature `Containers-DisposableClientVM` on; the owner's desktop is Pro, and Sandbox is not installed there, 2027-01-01):
   `scripts/sandbox/run-installer-test.ps1 -Tag community-<version>`, or without `-Tag` for a local `npm run dist` (fresh install only). One
   sandbox at a time per PC. Never open the `.wsb` file by itself.
 - **An installer change before any release, with no VM or sandbox:** build two stub Electron apps from `build/installer.nsh` with every name swapped (appId, product,

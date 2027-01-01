@@ -9,6 +9,8 @@ gap between deaths is an upper bound, watching is opt-in) are in [AGENTS.md](../
 
 - Three or more of the player's gaps within 50 s of each other lower the wiki's time to the shortest of them. They never
   raise it and never make one where the wiki has none. A typed time is always taken as it is.
+- "Start over" in the edit dialog leaves out every gap whose death came before it (`RespawnWatchPref.since`); a typed time and the
+  shared-name switch stay, and the Gaps tab keeps every gap.
 - Only the shortest agreeing group is looked at. Under two minutes it is two spawns sharing a name, and the answer is
   none, not the next group.
 - The engine is stricter at two minutes than the Gaps tab's `constantRespawn` on purpose. Do not align them.
