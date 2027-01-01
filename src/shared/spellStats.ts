@@ -269,6 +269,8 @@ export interface SpellStatGrant {
   ramp?: SpellStatRamp
   /** The line this was read from, verbatim, so a card can show its working. */
   line: string
+  /** A weapon proc's own effect, in a word or two (`procBuffs.ts procDoes`); absent when it is not known. */
+  does?: string
 }
 
 /**
@@ -448,11 +450,14 @@ function counterWord(key: SpellStatKey, amount: number): string | null {
   return amount < 0 ? `${kind} cure ${String(Math.abs(amount))}` : `${kind} counters +${String(amount)}`
 }
 
+/** "Weapon proc (lifetap)", or "Weapon proc" when what it does is not known. */
+export const procText = (does: string | undefined): string => `${spellStatLabel('MELEE_PROC')}${does === undefined ? '' : ` (${does})`}`
+
 export function spellStatText(g: SpellStatGrant): string {
   const counter = counterWord(g.key, g.amount)
   if (counter !== null) return counter
   // A proc is there or it is not; `+1` would read as a magnitude.
-  if (g.key === 'MELEE_PROC') return spellStatLabel(g.key)
+  if (g.key === 'MELEE_PROC') return procText(g.does)
   const sign = g.amount >= 0 ? '+' : '-'
   return `${spellStatLabel(g.key)} ${sign}${String(Math.abs(g.amount))}${g.percent ? '%' : ''}`
 }

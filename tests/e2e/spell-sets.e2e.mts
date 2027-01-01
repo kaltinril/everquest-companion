@@ -45,12 +45,12 @@ import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { writeCharacterFile, writeSpellTable } from './spellSetsFixture.mjs'
 import { shots, stepBuffsPointer, stepLinesTab, stepSavedSets, stepSuggested } from './spellSetsSteps.mjs'
-import { stepMotesOrder, stepPetSummon, stepPicksAndAdvice } from './spellSetsPickSteps.mjs'
+import { stepMotesOrder, stepPetSummon, stepPickEnds, stepPicksAndAdvice } from './spellSetsPickSteps.mjs'
 import { stepEditSuggested } from './spellSetsEditSteps.mjs'
 import { guardFolder, stepEditAndSend, stepOverlay, stepRestore } from './spellSetsWriteSteps.mjs'
 
-/** The Loadout pin the Spell sets tab reads (LoadoutClasses.tsx, the single pin it falls back to). */
-const CLASS_PIN_KEY = 'eq.spells.loadout.classes'
+/** The picked classes the Spell sets tab reads (LoadoutClasses.tsx), by the fixture's character. */
+const CLASS_PIN_KEY = 'eq.spells.loadout.classes.byCharacter'
 
 async function main(): Promise<void> {
   buildIfStale()
@@ -68,7 +68,7 @@ async function main(): Promise<void> {
     })
     page.on('pageerror', (e) => consoleErrors.push(String(e)))
     await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
-    const pin = (classes: readonly string[]): Promise<void> => (page as Page).evaluate(([k, v]) => localStorage.setItem(k, v), [CLASS_PIN_KEY, JSON.stringify(classes)] as const)
+    const pin = (classes: readonly string[]): Promise<void> => (page as Page).evaluate(([k, v]) => localStorage.setItem(k, v), [CLASS_PIN_KEY, JSON.stringify({ Primitive: { classes, on: [], full: false } })] as const)
     await pin(['CLR'])
     await app.evaluate(({ BrowserWindow }) => {
       for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().includes('index.html')) w.setContentSize(1280, 1000)
@@ -87,8 +87,9 @@ async function main(): Promise<void> {
       if (sent) await stepEditSuggested(app, page, charFile.path)
       await stepOverlay(app, page)
       await stepBuffsPointer(page)
-      await stepMotesOrder(app, page, { classPinKey: CLASS_PIN_KEY, log: staged })
+      await stepMotesOrder(app, page, { pin, log: staged })
       await stepPetSummon(app, page, pin)
+      await stepPickEnds(page, staged)
     }
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
   } catch (err) {

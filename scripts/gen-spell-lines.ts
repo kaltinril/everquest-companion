@@ -28,8 +28,8 @@
 //      `Invisibility Versus Animals@9`, `Skin Like Wood@1` appears twice, `Greater Healing` twice
 //      at 29 and 34. These are the wiki's own duplicate pages, folded and flagged by the research.
 //      Left in, a row would say a spell replaces ITSELF. Deduped by canonical name, first wins.
-//   3. SPELLS EQ LEGENDS DOES NOT HAVE (`inDb: false` - 13 members, 11 of them rogue poisons and
-//      two wizard familiars). This is `spellRemovals.ts`'s rule, pointing at a different surface:
+//   3. SPELLS EQ LEGENDS DOES NOT HAVE (`inDb: false` - two wizard familiars; the 11 rogue
+//      poisons marked so are real, see CORRECTIONS). This is `spellRemovals.ts`'s rule, pointing at a different surface:
 //      JOS-337 was filed because unlock cards sent the owner to a vendor for spells the game does
 //      not carry. Naming one as the thing you just replaced is the same defect. Dropped.
 //   4. LINES THAT ARE SETS, NOT LADDERS. `Ring of Karana`, `Ring of Butcher`, `Ring of Toxxulia`
@@ -65,7 +65,7 @@ const OUT = join(HERE, '..', 'src', 'main', 'data', 'spellLines.json')
  * Each was read before it was listed: every line under these categories was printed with its
  * members and none of them is an upgrade sequence. `tradeskill-summon` is the two Imbue Gem lines
  * (13 and 12 spells, all at level 29); `poison-*` is the rogue tiers, where the members do
- * different things and 11 of 20 are not on Legends at all; the rest are travel.
+ * different things; the rest are travel.
  */
 const SET_CATEGORIES: ReadonlySet<string> = new Set([
   'teleport',
@@ -122,6 +122,11 @@ const SET_LINE_IDS: ReadonlySet<string> = new Set([
  *     `Blast of Cold@1` (11 to 28; Shock of Ice@8 does 46 to 58) is in no research file at all;
  *     `Garrison's Mighty Mana Shock@18` (272 to 333) was "deliberately left unlinked" for being
  *     off-curve, but it beats Lightning Bolt@16 (130 to 157) and Lightning Shock@37 (570) beats it.
+ *     ROG: eleven of the twenty poisons were marked `inDb: false` only because their wiki page states
+ *     no class (the files' own notes say so). `spellCorrectionsColumns.ts` states it since 2027-01-01
+ *     (fork #64), so they are in their lines. Stunning Venom is 14 there, not the research's 15.
+ *   * `ladder`: a line whose category is a set but whose members do replace each other: the wiki says
+ *     Cobra Venom replaces Asp Venom and Blood Draw Venom replaces Blood Siphon Venom.
  *   * `split`: members moved to a line of their own. BST filed Spirit of the Shrew and Pack Shrew
  *     (30% movement plus Ultravision) as rungs above Spirit of Wolf (30% to 55% by level), so the
  *     ladder said Shrew replaces SoW. DRU, RNG and SHM keep them apart; BST now does too.
@@ -135,10 +140,26 @@ interface LineCorrection {
   name?: string
   rename?: Readonly<Record<string, string>>
   add?: readonly SpellLineMember[]
+  ladder?: true
   split?: { id: string; name: string; members: readonly string[] }
 }
 
 const CORRECTIONS: Readonly<Record<string, Readonly<Record<string, LineCorrection>>>> = {
+  Rogue: {
+    'utility-poison-single': {
+      add: [
+        { name: 'Weakening Poison', level: 4 },
+        { name: 'Hobbling Poison', level: 5 },
+        { name: 'Befuddling Poison', level: 9 },
+        { name: 'Grounding Poison', level: 11 },
+        { name: 'Banishing Poison', level: 20 }
+      ]
+    },
+    'utility-poison-combination': { add: [{ name: 'Mind Wrack Poison', level: 30 }] },
+    'combat-venom-asp': { ladder: true, add: [{ name: 'Asp Venom', level: 2 }, { name: 'Cobra Venom', level: 46 }] },
+    'combat-venom-blood': { ladder: true, add: [{ name: 'Blood Siphon Venom', level: 1 }, { name: 'Blood Draw Venom', level: 46 }] },
+    'combat-venom-stunning': { add: [{ name: 'Stunning Venom', level: 14 }] }
+  },
   Shaman: {
     cannibalize: { rename: { "McMerin's Feast": 'Cannibalize II' } },
     'speed-sow': { split: { id: 'cheetah-line', name: 'Spirit of Cheetah', members: ['Spirit of Cheetah'] } },
@@ -253,7 +274,7 @@ export function linesOf(file: ResearchFile): SpellLine[] {
       name: line.name,
       category,
       members,
-      ladder: !SET_CATEGORIES.has(category.toLowerCase()) && !SET_LINE_IDS.has(line.id)
+      ladder: fixes[line.id]?.ladder === true || (!SET_CATEGORIES.has(category.toLowerCase()) && !SET_LINE_IDS.has(line.id))
     })
   }
   return out.sort((a, b) => a.id.localeCompare(b.id))

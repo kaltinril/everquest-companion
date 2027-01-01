@@ -95,7 +95,7 @@ export interface PoisonDef {
   group: PoisonGroup
   /** The exact `You coat your blades …` line this poison prints (DB msgCastOnYou). */
   coatMsg: string
-  /** Rogue level from the wiki's roster; absent where the roster doesn't state one. */
+  /** Rogue level: the wiki's roster and the client file, which agree but for Stunning Venom. */
   level?: number
   /** Strike names this poison grants (wiki Rogue page). Drives `slowCapable` below. */
   strikes: string[]
@@ -144,7 +144,8 @@ export const POISONS: readonly PoisonDef[] = [
   // ── combat (STACK across lines; a line's two members REPLACE each other) ──────────
   { name: 'Blood Siphon Venom', group: 'combat', level: 1, coatMsg: 'You coat your blades in a siphoning poison.', strikes: ['Blood Siphon Strike'], line: 'blood' },
   { name: 'Asp Venom', group: 'combat', level: 2, coatMsg: 'You coat your blades in asp venom.', strikes: ['Asp Venom Strike'], line: 'asp' },
-  { name: 'Stunning Venom', group: 'combat', level: 15, coatMsg: 'You coat your blades with a stunning agent.', strikes: ['Stunning Strike'], line: 'stunning' },
+  // 14: the client's spells_us.txt, and the patch notes ("adjusted down to level 14"); the wiki's Rogue page still says 15.
+  { name: 'Stunning Venom', group: 'combat', level: 14, coatMsg: 'You coat your blades with a stunning agent.', strikes: ['Stunning Strike'], line: 'stunning' },
   { name: 'Blood Draw Venom', group: 'combat', level: 46, coatMsg: 'You coat your blades in a drawing poison.', strikes: ['Blood Draw Strike'], line: 'blood' },
   { name: 'Cobra Venom', group: 'combat', level: 46, coatMsg: 'You coat your blades in cobra venom.', strikes: ['Cobra Venom Strike'], line: 'asp' }
 ]

@@ -75,7 +75,7 @@ import {
 } from './bestSpells'
 import { COMBAT_TABLES, combatSet } from './spellCombatSet'
 import { combatGemOrder, combatRoles, dotKind, type RoleGem } from './spellCombatRoles'
-import { NO_POOL, placeLast, stillLeft, type CombatLeftOut, type CombatPool } from './spellCombatProc'
+import { NO_POOL, lastingProcs, placeLast, stillLeft, type CombatLeftOut, type CombatPool } from './spellCombatProc'
 import { DEFAULT_STAT_WEIGHTS, buffWeights, loadoutCandidates } from './spellLoadout'
 import { partyCandidates, type PartyMember } from './spellParty'
 import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide } from './spellSetBuffSide'
@@ -429,7 +429,12 @@ function pickAll(
     ...(query.views === undefined ? {} : { views: query.views }),
     simulate
   })
-  return { side: null, ...casts }
+  if (kind !== 'damage') return { side: null, ...casts }
+  // Read as the Permanent set reads them: with its own exclusions, an older rung may be the one it holds.
+  const out = outOfSolve(query, 'permanent')
+  const theirs = out === undefined && excluded === undefined ? ctx.rows : pickContext(lessExcluded(spells, out), classes, level, { cap: query.cap, ranks: query.ranks }).rows
+  const lasting = lastingProcs(spells, theirs)
+  return { side: null, ...casts, pool: { ...casts.pool, lasting } }
 }
 
 /**

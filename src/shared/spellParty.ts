@@ -23,8 +23,9 @@
 //
 // Pure: no React, no Electron, no storage. The renderer keeps the list; this file reads it back.
 
-import { isClassAbbr, MAX_COMBO_SLOTS, type ClassAbbr } from './classCombo'
+import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
+import { loadoutClassList, sameClassSet } from './loadoutPins'
 import { withBaseLevels } from './spellRankLevel'
 import {
   loadoutCandidates,
@@ -75,82 +76,6 @@ export interface PartyCandidates {
 
 const nameKey = (name: string): string => name.trim().toLowerCase()
 
-/** The classes of one stored row: deduped, closed-set, capped at a loadout's three. */
-function memberClasses(raw: unknown): ClassAbbr[] {
-  if (!Array.isArray(raw)) return []
-  const out: ClassAbbr[] = []
-  for (const c of raw) {
-    if (isClassAbbr(c) && !out.includes(c) && out.length < MAX_COMBO_SLOTS) out.push(c)
-  }
-  return out
-}
-
-/**
- * YOUR OWN PINNED CLASSES out of their stored text, or null while the tab follows detection.
- *
- * Null for absent, unreadable and EMPTY alike: a loadout of no classes is not a loadout, so
- * clearing the picker hands the tab back to what the log says.
- */
-export function readOwnClasses(text: string | null): ClassAbbr[] | null {
-  if (text === null || text === '') return null
-  try {
-    const classes = memberClasses(JSON.parse(text) as unknown)
-    return classes.length === 0 ? null : classes
-  } catch {
-    return null
-  }
-}
-
-/**
- * YOUR PINNED CLASSES, BY CHARACTER NAME. One pin for every character planned a twink druid's buff
- * set for the main's trio, and correcting it by hand broke the main's on the way back.
- *
- * An EMPTY list is a statement: that character cleared the picker and follows detection.
- */
-export type OwnClassPins = Record<string, ClassAbbr[]>
-
-/** The name a pin is filed under while no character is attached; every character falls back to it. */
-const ANY_CHARACTER = '*'
-
-/** The per-character pins out of their stored text. Unreadable text is no pins, never a throw. */
-export function readOwnClassPins(text: string | null): OwnClassPins {
-  if (text === null || text === '') return {}
-  try {
-    const raw = JSON.parse(text) as unknown
-    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {}
-    const out: [string, ClassAbbr[]][] = []
-    for (const [who, list] of Object.entries(raw)) {
-      if (Array.isArray(list)) out.push([who, memberClasses(list)])
-    }
-    return Object.fromEntries(out)
-  } catch {
-    return {}
-  }
-}
-
-/**
- * The classes this character is pinned to, or null while it follows detection.
- *
- * Its own pin first, then the any-character pin, then `legacy`: the single pin stored before pins
- * were per character (`readOwnClasses` of its own key), so nobody's standing pin is lost.
- */
-export function ownClassPin(pins: OwnClassPins, me: string, legacy: ClassAbbr[] | null): ClassAbbr[] | null {
-  for (const who of [me, ANY_CHARACTER]) {
-    if (Object.prototype.hasOwnProperty.call(pins, who)) return pins[who].length === 0 ? null : pins[who]
-  }
-  return legacy
-}
-
-/** The pins with this character's set. Clearing is stored too, so it does not fall back to an older pin. */
-export function withOwnClassPin(pins: OwnClassPins, me: string, next: readonly ClassAbbr[]): OwnClassPins {
-  return { ...pins, [me]: memberClasses(next) }
-}
-
-/** Are these the same classes, in any order? */
-export function sameClassSet(a: readonly ClassAbbr[], b: readonly ClassAbbr[]): boolean {
-  return a.length === b.length && a.every((c) => b.includes(c))
-}
-
 /**
  * One stored row, or null when it names no class. A nameless member is named by their classes.
  *
@@ -160,7 +85,7 @@ export function sameClassSet(a: readonly ClassAbbr[], b: readonly ClassAbbr[]): 
 function memberOf(raw: unknown): PartyMember | null {
   if (typeof raw !== 'object' || raw === null) return null
   const row = raw as { name?: unknown; classes?: unknown; color?: unknown }
-  const classes = memberClasses(row.classes)
+  const classes = loadoutClassList(row.classes)
   if (classes.length === 0) return null
   const typed = typeof row.name === 'string' ? row.name.trim().slice(0, MAX_NAME_LENGTH) : ''
   if (nameKey(typed) === nameKey(SELF_CASTER)) return null

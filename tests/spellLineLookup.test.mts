@@ -16,6 +16,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { CLASS_ABBRS, type ClassAbbr } from '../src/shared/classCombo.ts'
+import { isPoison } from '../src/shared/procBuffs.ts'
 import { classAbbrForDisplayName } from '../src/shared/spellLevels.ts'
 import {
   linesForClass,
@@ -107,15 +108,15 @@ function checkRepairs(cls: ClassAbbr, raw: RawLine, shipped: Map<string, { membe
   const members = raw.members ?? []
   const out = shipped.get(raw.id)
   if (!out) {
-    // A line whose every member is absent from Legends ships as no line at all — the three rogue
-    // combat-venom lines, five members between them.
+    // A line whose every member is absent from Legends ships as no line at all.
     for (const m of members) {
       assert.equal(m.inDb, false, `${cls} ${raw.id} was dropped, so every member must be off-Legends`)
     }
     return { dropped: members.length, deduped: 0 }
   }
   const names = new Set(out.members.map((m) => m.name.toLowerCase()))
-  const offLegends = members.filter((m) => m.inDb === false)
+  // A poison the research marked absent only for its page stating no class is put back (gen-spell-lines CORRECTIONS).
+  const offLegends = members.filter((m) => m.inDb === false && !isPoison(m.name))
   // 3. nothing EQ Legends does not have
   for (const m of offLegends) assert.ok(!names.has(m.name.toLowerCase()), `${cls} ${raw.id}: ${m.name}`)
   // 2. no twin survived
@@ -143,7 +144,7 @@ test('R5 the four repairs hold against the raw research files', () => {
       dedupedTwins += tally.deduped
     }
   }
-  assert.equal(droppedNotInDb, 13, 'the eleven rogue poisons and two wizard familiars')
+  assert.equal(droppedNotInDb, 2, 'two wizard familiars')
   assert.ok(dedupedTwins >= 20, `${String(dedupedTwins)} duplicate members folded`)
 })
 

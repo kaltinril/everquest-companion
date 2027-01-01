@@ -36,6 +36,7 @@ import {
   suggestStackNames
 } from '../src/shared/spellSetSuggest'
 import type { PartyMember } from '../src/shared/spellParty'
+import { isPoison } from '../src/shared/procBuffs'
 import type { SpellDbFile } from '../src/shared/types'
 import spellsJson from '../src/main/data/spells.json' with { type: 'json' }
 
@@ -270,11 +271,11 @@ test("the rule is the Buff set's: the Pet set keeps a short pet buff", () => {
 
 const permNames = new Set(REAL.spells.filter((s) => s.permanent === true).map((s) => s.name))
 
-test('the catalog marks the self buffs the page calls Permanent (less the NPC-only Fire Elemental Aura), and nothing timed', () => {
+test('the catalog marks the self buffs the page calls Permanent (less the NPC-only Fire Elemental Aura) and every poison, and nothing timed', () => {
   // Intent kept: the mark is exactly the page's word, counted by a second route (the raw scrape's `durationText`
   // over the rows the catalog lists), not a count of rows that moves with each delta (61, then 64 on 2026-12-12).
   const listed = new Set(REAL.spells.map((s) => s.name))
-  const pageSays = new Set((spellsJson as SpellDbFile).spells.filter((s) => listed.has(s.name) && /permanent/i.test(s.durationText ?? '')).map((s) => s.name))
+  const pageSays = new Set((spellsJson as SpellDbFile).spells.filter((s) => listed.has(s.name) && (/permanent/i.test(s.durationText ?? '') || isPoison(s.name))).map((s) => s.name))
   assert.deepEqual([...permNames].sort(), [...pageSays].sort())
   assert.ok(permNames.size >= 55, `only ${String(permNames.size)} permanent buffs`)
   for (const n of ['Yaulp', 'Rage', 'Divine Might', 'Valor of Marr', 'Instrument of Nife', 'Thistlecoat', 'Arch Shielding']) {
