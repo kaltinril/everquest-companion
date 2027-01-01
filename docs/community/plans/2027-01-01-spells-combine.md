@@ -142,7 +142,8 @@ says which loadout is on. The file must stay visible and be the player's pick.
 - Fix: say "Weapon proc, lifetap", and name it under Combat's "left out" as "lasting: cast it from Permanent". About 3 files and tests. A Combat gem
   for it would go against the split between lasting and timed buffs.
 
-**Clear all sets on all characters.** Possible, and worth waiting for.
+**Clear all sets on all characters.** Built 2027-01-01 on the owner's word, without waiting for the in-game tests: areas/spells.md, "Clear all
+sets…". It is one button, `<ClearSpellSets files={files} />`, so the new screen can mount it where it likes. What was weighed before:
 
 - The write code accepts an empty list of sets by reading; no test covers it. Needed: a window that lists every file with its set count and a tick, two
   warnings, and a loop in main. About 6 files and tests.
@@ -177,4 +178,4 @@ purpose. Saved sets carry no figures today, so the shared row needs each spell l
 1. One screen as in the mockup, replacing the three tabs? *Recommended: yes.*
 2. Should picked classes go back to your loadout when the loadout changes? *Recommended: yes.*
 3. When you replace a spell in a suggested set, only this set, or every time? *Recommended: only this set, with "Always suggest it".*
-4. Clear all sets on all characters: wait for the in-game tests? *Recommended: yes, and ship the tick for all first.*
+4. Clear all sets on all characters: wait for the in-game tests? *Answered 2027-01-01: no. Two questions and something to type; the player can test it.*

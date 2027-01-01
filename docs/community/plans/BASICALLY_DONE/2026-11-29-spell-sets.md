@@ -12,6 +12,7 @@ the overlay. How it works and its traps: [../../agent/areas/spells.md](../../age
 - (c) Restore a copy, start the game, load a restored set.
 - (d) Save a set in game after a send: does the game keep the editor's other sets?
 - (e) Does the game keep a set name longer than 15 characters? (It raises the editor's limit.)
+- (f) Clear all sets for one character (2027-01-01, fork #64), start the game: does it show no sets, and save a new one cleanly? Then (c).
 - Never tried: whether the file is written at the moment a set is saved; whether Copy UI Settings, "Loadouts", copies spell sets; the gem
   count below level 50 (14 at 50); what number the limit message says at a 61st set; whether `/memspellset <index>` is the file's slot number.
 

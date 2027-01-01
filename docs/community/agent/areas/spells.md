@@ -164,6 +164,16 @@ The screen:
   refused.
 - **No class label on a loadout file** (owner): the game writes no class in it, and the guess was wrong. It is "loadout N".
 - Spell ids not found must not be cached: the palette stayed grey after the spell file gained the names.
+- **Clear all sets…** (fork #64; `ClearSpellSets.tsx`, `shared/spellSetsClear.ts`, `main/spellSetClear.ts`) empties the sets of the character
+  files ticked. It has no write of its own: it uses the send's guards, forced copy and checked write (`keepCopy`, `writeKept`).
+  - The order: the typed words, every name, the game closed, every file as it was shown; then a copy of every file; then every file read
+    again; then one file at a time, asking about the game before each. It stops at the first failure and names each file's state. Files
+    cleared before that stay cleared.
+  - Main works out the words to type again from the file names, so a window cannot skip the second question.
+  - A file with unsent changes has no tick. A cleared file stays in the file list because the app holds a copy of it, so Copies can restore it.
+  - Cancel takes the focus at each step, and nothing is a form: Enter never goes on. It is one dialog with changing steps, because a second
+    dialog loses the focus to the first one closing.
+  - It ships before the in-game tests (owner, 2027-01-01). Not known: what the game shows for a file with all 60 slots unused.
 - **From Suggested to the workbench** (fork #64). A save leaves a mark beside the staged sets (`SavedMark`, `spellSetStage.ts`), and the
   "Saved as <name>, not in the game yet" line in the unsent bar reads the last one. `liveMarks` checks the marks at every change of the
   staged sets, because draft keys are given out again: `new:1` after an Undo, `slot:3` after a send. Anything else that remembers a draft key needs the same check.
