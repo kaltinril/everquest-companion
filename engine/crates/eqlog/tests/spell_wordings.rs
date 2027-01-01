@@ -191,7 +191,7 @@ fn the_wikis_wording_no_longer_names_the_spell() {
     let parser = parser();
     for &(spell, _, _, wiki) in ROWS.iter().filter(|r| r.2 != r.3) {
         let ev = parse(&parser, wiki);
-        assert!(!candidates(&ev).iter().any(|c| c == spell), "{spell}: {ev}");
+        assert!(!names(&ev, spell), "{spell}: {ev}");
     }
 }
 
