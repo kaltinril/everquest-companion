@@ -171,6 +171,11 @@ impl Crawls {
         true
     }
 
+    /// When each of the character's own `/who` rows was printed.
+    pub fn who_ts(&self) -> impl Iterator<Item = i64> + '_ {
+        self.self_who_ts.iter().copied()
+    }
+
     /// Enforce both caps. Returns how many entries went.
     pub fn trim(&mut self) -> i64 {
         let c = cap_drop(CRAWL_CAP, self.crawl_ts.len());

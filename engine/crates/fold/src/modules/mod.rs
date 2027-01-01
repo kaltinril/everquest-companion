@@ -139,6 +139,7 @@ pub mod pet_summons;
 /// The `/pickzone` lines that tell an open tier from your own instance (`loot_place.rs` reads them).
 pub mod pickzone;
 pub mod progression;
+pub mod progression_coin;
 pub mod progression_crawls;
 pub mod progression_ledger;
 /// `questReads`: each time the log shows a quest item's text (a right-click), for the Quests tab.

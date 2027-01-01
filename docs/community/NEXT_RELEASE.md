@@ -18,3 +18,4 @@ Rewrite them for players then. Keep the thanks.
 - A resist file damaged by a crash or a full disk no longer costs your other characters' learned resists at the next start.
 - Respawn timers: a wiki time written for one zone is no longer used for the same-named mob elsewhere (a skeleton in Befallen ran on Najena's 10 minutes).
 - Bazaar prices from chat: "500p per stack of 20" counts as 25 each, "500p a stack" is listed but no longer counted as the price of one, and "1,5k" is no longer read as 5k. Archived logs are read again once for this.
+- Coin: totals and platinum per hour no longer read low on a long log. After 20,000 coin lines the app forgot the oldest ones, so the XP overlay on All and the Leveling Guide's Gold showed too little. The log and your archived logs are read again once for this.

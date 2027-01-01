@@ -38,3 +38,15 @@ test("the archive merge states each group's floor; the coin cap marks only coin,
   assert.equal(stats.coinClipped, true)
   assert.equal(guideFromLog({ snap: m, dings: [], spends: [], loot: [], rate: 'base' }).since, 100)
 })
+
+test('coin is whole past the cap: the engine merges it and says so, so another cut column does not mark it', () => {
+  // 20,000 rows, as an engine that merges holds them, beside experience it did cut
+  const merged: ProgressionSnap = { ...EMPTY_PROGRESSION, expTs: seq(40_000, 9000), expPct: seq(40_000, 0), expFlag: seq(40_000, 0), coinTs: seq(20_000, 2000), coinCopper: seq(20_000, 0), coinSold: seq(20_000, 0).map(() => ''), floors: { coin: 0 }, windowStart: 9000, dropped: 1024 }
+  assert.equal(floorOf(merged, 'coin'), 0)
+  assert.equal(floorOf(merged, 'exp'), 9000)
+  const m = mergeProgression(EMPTY_PROGRESSION, merged)
+  assert.equal(m?.floors?.coin, 0)
+  assert.equal(m?.floors?.exp, 9000)
+  assert.ok(m)
+  assert.equal(rangeStats({ snap: m, range: { t0: 0, t1: 60_000 } }).coinClipped, false)
+})

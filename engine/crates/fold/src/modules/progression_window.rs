@@ -61,9 +61,27 @@ impl ProgressionModule {
             self.dropped_by.offline += n as i64;
             self.s.dropped += n as i64;
         }
+        if self.s.ledger.coin.is_full() {
+            let stops = self.coin_stops();
+            self.s.ledger.coin.merge_oldest(stops);
+        }
         self.s.dropped += self.s.ledger.trim();
         self.s.dropped += self.s.crawls.trim();
         self.recompute_window();
+    }
+
+    /// The instants no merged coin row may span, so the app files its coin where the lines were: each
+    /// zone line, level, login and own `/who`, and each experience line that starts a stretch of
+    /// party or solo experience, or of stated or unstated percents (the Leveling guide files by both).
+    fn coin_stops(&self) -> Vec<i64> {
+        let s = &self.s;
+        let kind = |i: usize| s.exp_flag[i] & 3;
+        let turns = (1..s.exp_ts.len())
+            .filter(|&i| kind(i) != kind(i - 1))
+            .map(|i| s.exp_ts[i]);
+        let known = [&s.zone_start, &s.level_ts, &s.offline_end];
+        let known = known.into_iter().flatten().copied();
+        known.chain(s.crawls.who_ts()).chain(turns).collect()
     }
 
     /// The retention floor: 0 while nothing has aged out, else the max first-timestamp across the

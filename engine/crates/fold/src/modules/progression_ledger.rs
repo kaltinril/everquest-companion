@@ -7,31 +7,26 @@
 //!
 //! A merchant sale also keeps the item it was for (`coinSold`, '' for every other coin), so the
 //! app can credit the sale to the zone the item was looted in (owner ask, 2026-10-13: loot carried
-//! out of a zone and sold elsewhere is still that zone's income).
+//! out of a zone and sold elsewhere is still that zone's income). Past its cap the coin column is
+//! merged, never cut: `progression_coin`.
 
 use super::progression::cap_drop;
+use super::progression_coin::Coin;
 use crate::event::{Event, Kind};
 use crate::message_overlay::message_text_of;
 use serde::Serialize;
 
-/// Coin lines run ~300 a day on the owner's log, so this covers months.
-const COIN_CAP: usize = 20_000;
 const DEATH_CAP: usize = 4_000;
 
 /// The coin and death columns, flattened into `ProgressionSnap`.
 #[derive(Debug, Clone, Default, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Ledger {
-    coin_ts: Vec<i64>,
-    /// The whole amount in copper (10 copper = 1 silver = 1/10 gold = 1/100 platinum).
-    coin_copper: Vec<i64>,
-    /// The item a merchant paid for, as the line named it without its `(s)`; '' for other coin.
-    coin_sold: Vec<String>,
+    #[serde(flatten)]
+    pub(super) coin: Coin,
     death_ts: Vec<i64>,
     /// The killer as the line named it; '' for the bare `You died.` shape.
     death_killer: Vec<String>,
-    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
-    dropped_coin: bool,
     #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     dropped_death: bool,
 }
@@ -65,12 +60,25 @@ pub(super) fn copper_of(ev: &Event) -> Option<i64> {
                 .next()
                 .unwrap_or_default(),
         ),
-        Kind::Loot if ev.str("disposition") == Some("sold") => ev
+        Kind::Loot if is_loot_sale(ev) => ev
             .raw()
             .split_once(" sold it for ")
             .and_then(|(_, price)| copper_in(price)),
         _ => None,
     }
+}
+
+/// A loot the game sold on the spot.
+fn is_loot_sale(ev: &Event) -> bool {
+    ev.kind_of() == Kind::Loot && ev.str("disposition") == Some("sold")
+}
+
+/// Its item, and how many of it.
+fn sale_of<'a>(ev: &'a Event) -> (&'a str, i64) {
+    (
+        ev.str("item").unwrap_or_default(),
+        ev.int("count").unwrap_or(1),
+    )
 }
 
 /// The item a merchant sale was for: `... from Klok Nylsi for the Brownie Brain(s).` -> `Brownie Brain`.
@@ -92,23 +100,25 @@ fn sold_item(ev: &Event) -> String {
 impl Ledger {
     /// Folds one event. True when a column moved.
     pub fn fold(&mut self, ev: &Event) -> bool {
-        if ev.kind_of() == Kind::PlayerDeath {
-            return self.push_death(ev.ts(), ev.str("killer").unwrap_or_default());
-        }
-        let copper = copper_of(ev);
-        match copper {
-            Some(c) if c > 0 => {
-                self.coin_ts.push(ev.ts());
-                self.coin_copper.push(c);
-                self.coin_sold.push(if ev.kind_of() == Kind::Coin {
-                    sold_item(ev)
-                } else {
-                    String::new()
-                });
-                true
+        match ev.kind_of() {
+            Kind::PlayerDeath => self.push_death(ev.ts(), ev.str("killer").unwrap_or_default()),
+            Kind::AaSpend => {
+                self.coin.bought(ev.ts());
+                false
             }
+            Kind::Coin | Kind::Loot => self.push_coin(ev),
             _ => false,
         }
+    }
+
+    fn push_coin(&mut self, ev: &Event) -> bool {
+        let copper = copper_of(ev).unwrap_or(0);
+        if is_loot_sale(ev) {
+            self.coin.push_sale(ev.ts(), copper, sale_of(ev));
+        } else if copper > 0 {
+            self.coin.push(ev.ts(), copper, sold_item(ev));
+        }
+        copper > 0
     }
 
     fn push_death(&mut self, ts: i64, killer: &str) -> bool {
@@ -121,24 +131,20 @@ impl Ledger {
         true
     }
 
-    /// Enforce both caps. Returns how many entries went.
+    /// Enforce the death cap. Returns how many entries went.
     pub fn trim(&mut self) -> i64 {
-        let c = cap_drop(COIN_CAP, self.coin_ts.len());
-        self.coin_ts.drain(0..c);
-        self.coin_copper.drain(0..c);
-        self.coin_sold.drain(0..c);
         let d = cap_drop(DEATH_CAP, self.death_ts.len());
         self.death_ts.drain(0..d);
         self.death_killer.drain(0..d);
-        self.dropped_coin |= c > 0;
         self.dropped_death |= d > 0;
-        (c + d) as i64
+        d as i64
     }
 
-    /// The oldest instant both columns are still complete from, once either has dropped.
+    /// The oldest instant the deaths are still complete from, once any has dropped.
     pub fn floor(&self) -> Option<i64> {
-        let coin = self.coin_ts.first().filter(|_| self.dropped_coin);
-        let death = self.death_ts.first().filter(|_| self.dropped_death);
-        coin.into_iter().chain(death).copied().max()
+        self.death_ts
+            .first()
+            .filter(|_| self.dropped_death)
+            .copied()
     }
 }
