@@ -75,7 +75,8 @@
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 import type { LineRefPick } from './spellLineRef'
-import { rampAt, type SpellStatGrant, type SpellStatKey } from './spellStats'
+import { procDoes } from './procBuffs'
+import { procText, rampAt, type SpellStatGrant, type SpellStatKey } from './spellStats'
 import type { StackSpellView } from './spellStack'
 import { calcSpellValue } from './spellCalc'
 // The regen rule's minute is spellMetrics' (one copy); an unknown length lasts, as it does there.
@@ -253,7 +254,7 @@ export function isShortProcBuff(s: UnlockSpell, at: Pick<CombatRolesAt, 'level' 
 /** A weapon proc buff the Buff set leaves out as short (Spirit of the Puma, fork #64), or undefined. */
 function procRole(s: UnlockSpell, pick: LineRefPick, at: CombatRolesAt): RoleHit | undefined {
   if (!isShortProcBuff(s, at)) return undefined
-  return { role: 'proc', worth: pick.gainedAt }
+  return { role: 'proc', worth: pick.gainedAt, why: procText(procDoes(s.name)) }
 }
 
 /** A damage shield the Buff set leaves out as short (the block at the top), or undefined. */

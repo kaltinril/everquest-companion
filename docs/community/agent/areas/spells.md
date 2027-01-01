@@ -305,7 +305,35 @@ The screen:
 - Every reader of `spellTableStatus()` also calls `spellTable()`, because that is what starts the reload.
 - A renderer pull made once per window must be dropped on `eqconfig:changed` when its data comes from this table (`heldPull.ts`), or a
   wrong answer lasts the whole session.
-- Loadout class pins are per character. The group (`eq.spells.party`) is one per machine, by
-  decision.
-- Open, not traced: each `useLoadoutClasses` reads the picked classes once, when it mounts, so `SpellSetOverlayPublisher` may not see a pick
-  made in the tab.
+- The group (`eq.spells.party`) is one per machine, by decision.
+
+## Rogue poisons (`shared/poisons.ts`, `shared/procBuffs.ts`)
+
+- 20 poisons: 15 utility, of which one is on at a time, and 5 combat venoms in three lines, one of each line on at a time.
+  `poisonSlot` is that rule. The suggested sets read it, not the spell line: the utility poisons fill two spell lines.
+- 11 pages state no class and say `Instant`. The class and level are rows in `spellCorrectionsColumns.ts` (`from: null`), so a wiki delta
+  keeps them and reports one the wiki has since filled in. `lastsUntilDeath` (`spellUpgradeCategory.ts`) makes all 20 permanent.
+- Stunning Venom is level 14 in the client file and the patch notes. The wiki's Rogue page, and so `classes.json`, says 15.
+- **Can one sit in a spell gem? Very likely not, not proven (2027-01-01).** For "no": the game grants them as disciplines, learned without
+  scribing; in the logs all 20 are only ever activated, never cast or memorized, against some 26,600 memorize lines; no saved spell set
+  holds one; column 99 of `spells_us.txt` is 2 for them and 0 for spells that were memorized. Not usable as proof: the
+  spellbook export does list them. To settle it: `/memspellslot 8 Weakening Poison` on a Rogue, out of combat. "You cannot memorize this
+  spell." means no; then Permanent should list them apart from the gems.
+
+## Weapon proc buffs (`shared/procBuffs.ts`)
+
+- What a proc does is a hand-read table there (poisons: from `poisons.ts`), because the pages often leave the proc's name out. To add
+  one, read effect 85 of the buff in `spells_us.txt`, then the slots of the spell it names. A buff with no entry reads "Weapon proc".
+- A proc buff that lasts until death is a Permanent gem, never a Combat one. Combat names it under "left out" (`lastingProcs`,
+  `spellCombatProc.ts`).
+
+## The picked classes on Spell sets (`shared/loadoutPins.ts`, `LoadoutClasses.tsx`)
+
+- A pick is stored with the loadout detected when it was made, under its own character only. It ends when the log shows another loadout
+  (owner, 2027-01-01, fork #64), and is stored as ended, so going back to the old loadout does not bring it back.
+- Only evidence ends a pick. Empty or partly known detection does not, and nothing is asked until the log is read to its end: while it is
+  read, the combo module passes through every loadout in the log.
+- Clearing the picker stores "follow detection", but the picker stays empty until the next pick (fork #44). The "detected:" chip follows
+  detection too, with the picker filled.
+- Each `useLoadoutClasses` reads storage when it mounts. A class change on the tab bumps `classesRev`, which remounts
+  `SpellSetOverlayPublisher`. Every write reads storage again first, because both can write.

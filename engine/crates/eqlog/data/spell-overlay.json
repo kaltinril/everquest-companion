@@ -410,6 +410,87 @@
     },
     {
       "spells": [
+        "Blood Siphon Venom"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 1"
+    },
+    {
+      "spells": [
+        "Asp Venom"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 2"
+    },
+    {
+      "spells": [
+        "Weakening Poison"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 4"
+    },
+    {
+      "spells": [
+        "Hobbling Poison"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 5"
+    },
+    {
+      "spells": [
+        "Befuddling Poison"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 9"
+    },
+    {
+      "spells": [
+        "Grounding Poison"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 11"
+    },
+    {
+      "spells": [
+        "Stunning Venom"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 14"
+    },
+    {
+      "spells": [
+        "Banishing Poison"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 20"
+    },
+    {
+      "spells": [
+        "Mind Wrack Poison"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 30"
+    },
+    {
+      "spells": [
+        "Cobra Venom",
+        "Blood Draw Venom"
+      ],
+      "field": "classes",
+      "from": null,
+      "to": "* Rogue - Level 46"
+    },
+    {
+      "spells": [
         "Celestial Echo",
         "Echo of Health",
         "Echoing Light",

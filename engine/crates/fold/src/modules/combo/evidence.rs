@@ -38,7 +38,7 @@
 //! `db.spells` rather than re-running the chain.
 //!
 //! Measured coverage is a hard "say what the log cannot say" boundary: BER, MNK and WAR have
-//! literally zero spells and ROG has nine, so three of sixteen classes are invisible to cast
+//! literally zero spells and ROG has its 20 poisons (activated, not cast), so four are invisible to cast
 //! evidence. Skill-ups, stances and poison coats are the only way to see them.
 
 use super::{as_class_abbr, ClassAbbr};

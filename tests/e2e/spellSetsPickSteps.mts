@@ -215,8 +215,8 @@ async function stepMixedRanks(app: ElectronApplication, page: Page, log: Fixture
  * STEP 8: the owner's own case (2026-12-30: "Inner fire adds so little, why is it recommended for upgrade first?"), a
  * Warrior / Shaman / Monk at 55. The window is loaded again for the classes.
  */
-export async function stepMotesOrder(app: ElectronApplication, page: Page, on: { classPinKey: string; log: FixtureLog }): Promise<void> {
-  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify(['WAR', 'SHM', 'MNK'])), on.classPinKey)
+export async function stepMotesOrder(app: ElectronApplication, page: Page, on: { pin: (classes: readonly string[]) => Promise<void>; log: FixtureLog }): Promise<void> {
+  await on.pin(['WAR', 'SHM', 'MNK'])
   // The widths step 2g dragged are let go, so the table is seen as it opens.
   await page.evaluate((k) => localStorage.removeItem(k), 'eq.spells.setAdvice.widths')
   await page.reload()
@@ -297,6 +297,20 @@ export async function stepPetSummon(app: ElectronApplication, page: Page, pin: (
   const alone = await show('pet')
   check('9. a summon with no pet buff: the Pet set is the summon alone, with no totals or stacking line', alone.length === 1 && (await countOf(page, '[data-testid="buff-stats"]')) === 0 && (await countOf(page, '[data-testid="spell-suggest-certainty"]')) === 0, alone.join(', '))
   await picture('pet-alone')
+}
+
+/** STEP 10: a picked trio lasts while the detected loadout does, and goes back to it on a swap (fork #64). The rule is tests/loadoutPins.test.mts. */
+export async function stepPickEnds(page: Page, log: FixtureLog): Promise<void> {
+  const who = (): Promise<string> => page.$eval('[data-testid="spell-lines-who"]', (el) => el.textContent ?? '').catch(() => '')
+  const kept = (): Promise<string> => page.evaluate(() => localStorage.getItem('eq.spells.loadout.classes.byCharacter') ?? '')
+  log.append('[50 PAL/MNK/ENC] Primitive (Dark Elf)  ZONE: East Freeport (freportn)')
+  const on = await settle(kept, (k) => k.includes('"full":true'), { timeoutMs: 20_000 })
+  check('10. the pick stands once the log names the loadout, and keeps which one', on.includes('"PAL"') && (await who()).startsWith('SHM ·'), `${await who()} | ${on}`)
+  log.append('[50 PAL/MNK/DRU] Primitive (Dark Elf)  ZONE: East Freeport (freportn)')
+  const now = await settle(who, (w) => w.includes('DRU'), { timeoutMs: 20_000 })
+  check('10. a class swap in the log brings the detected loadout back', ['DRU', 'MNK', 'PAL'].every((c) => now.includes(c)) && !now.includes('SHM'), now)
+  const stored = await kept()
+  check('10. …and the ended pick is stored as ended', stored.includes('"classes":[]'), stored)
 }
 
 /** Both, on the Heals set the caller has open. */

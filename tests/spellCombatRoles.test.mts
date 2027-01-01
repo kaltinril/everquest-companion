@@ -82,7 +82,7 @@ test("the owner's WAR/SHM/MNK at 50, catalog alone: one DoT per kind, the roles 
       "Kragg's Salve: Heal",
       'Blizzard Blast: DD #2',
       // Before a third nuke; the pet has no gem (spellCombatProc.ts).
-      'Spirit of the Puma: Weapon proc'
+      'Spirit of the Puma: Weapon proc (damage)'
     ]
   )
 })
@@ -110,7 +110,7 @@ test('Odium is a DoT wherever the client row is read: in the DoT table, the curs
       'Alacrity: Haste',
       'Chloroplast: Regen',
       "Kragg's Salve: Heal",
-      'Spirit of the Puma: Weapon proc'
+      'Spirit of the Puma: Weapon proc (damage)'
     ]
   )
 })

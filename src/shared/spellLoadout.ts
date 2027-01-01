@@ -49,6 +49,7 @@ import type { SpellClassLevel, UnlockSpell } from './levelUnlocks'
 import type { ClassAbbr } from './classCombo'
 import { compareStatKeys, grantsShareASlot, rampAt, type SpellStatGrant, type SpellStatKey } from './spellStats'
 import { conflictsAsSeen, stacksAsSeen } from './spellStackSeen'
+import { poisonSlot, procDoes } from './procBuffs'
 import type { SeenConflicts } from './buffConflictsSeen'
 import { parseHpLine, parseManaLine, type HpLine } from './spellMetrics'
 import { statAtRank } from './spellScale'
@@ -450,9 +451,10 @@ export function grantsOf(s: UnlockSpell, level: number, tier: number): SpellStat
     return { ...g, amount: g.percent ? amount : statAtRank(amount, tier) }
   })
   if (s.recourse !== undefined) return read
-  const proc: SpellStatGrant[] =
-    s.proc === true ? [{ key: 'MELEE_PROC', amount: 1, percent: false, line: 'Add Melee Proc' }] : []
-  return [...read, ...regenGrants(s, level), ...proc]
+  if (s.proc !== true) return [...read, ...regenGrants(s, level)]
+  const does = procDoes(s.name)
+  const proc: SpellStatGrant = { key: 'MELEE_PROC', amount: 1, percent: false, line: 'Add Melee Proc', ...(does === undefined ? {} : { does }) }
+  return [...read, ...regenGrants(s, level), proc]
 }
 
 /** The newest level a class in the trio gains it at: the tie-break between two equal scores. The
@@ -522,7 +524,7 @@ function conflicts(a: LoadoutCandidate, b: LoadoutCandidate, levels: LoadoutRule
  * solve's own rules, the weapon-proc one included: how the verdict was reached, or null when they stand together.
  */
 export function buffContest(a: LoadoutCandidate, b: LoadoutCandidate, rules: LoadoutRules): 'exact' | 'flagged' | null {
-  if (grantsProc(a) && grantsProc(b) && (a.line ?? a.name) === (b.line ?? b.name)) return 'exact'
+  if (grantsProc(a) && grantsProc(b) && procSlot(a) === procSlot(b)) return 'exact'
   if (!conflicts(withoutProc(a), withoutProc(b), rules)) return null
   return seenBlocks(a, b, rules) || (a.view !== undefined && b.view !== undefined) ? 'exact' : 'flagged'
 }
@@ -651,6 +653,9 @@ const PROC_EFFECT = 85
 
 const grantsProc = (c: LoadoutCandidate): boolean => c.grants.some((g) => g.key === 'MELEE_PROC')
 
+/** What two proc buffs must share to replace each other: a poison's slot (one utility poison at a time), else the spell line. */
+const procSlot = (c: LoadoutCandidate): string => poisonSlot(c.name) ?? c.line ?? c.name
+
 /** The candidate as the stacking search reads it: a proc buff without its proc effect (`procLadder`). */
 const withoutProc = (c: LoadoutCandidate): LoadoutCandidate =>
   c.view === undefined || !grantsProc(c) ? c : { ...c, view: withoutEffect(c.view, PROC_EFFECT) }
@@ -659,7 +664,8 @@ const withoutProc = (c: LoadoutCandidate): LoadoutCandidate =>
  * WEAPON-PROC BUFFS CONTEST BY SPELL LINE, NOT BY EFFECT. The game's patch notes of 2026-06-09 and
  * 2026-06-11: the Paladin, Shadow Knight and Ranger combat innates all stack with each other, with
  * Boon of the Garou and with a Rogue's poisons. So one proc buff stands per line - the first, which
- * the candidate order makes the newest - and the proc effect is taken out of the stacking search,
+ * the candidate order makes the newest - and of the utility poisons one in all, though they fill two
+ * lines (fork #64: Clumsiness was suggested beside Paralytic). The proc effect is taken out of the stacking search,
  * where the same-effect rule would call every pair of them a contest.
  */
 function procLadder(candidates: readonly LoadoutCandidate[]): {
@@ -674,9 +680,9 @@ function procLadder(candidates: readonly LoadoutCandidate[]): {
       solve.push(c)
       continue
     }
-    const winner = top.get(c.line ?? c.name)
+    const winner = top.get(procSlot(c))
     if (winner === undefined) {
-      top.set(c.line ?? c.name, c)
+      top.set(procSlot(c), c)
       solve.push(withoutProc(c))
     } else {
       outranked.push({ name: c.name, score: c.score, beatenBy: winner.name, loses: [], certainty: 'exact' })

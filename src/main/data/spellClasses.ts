@@ -19,8 +19,8 @@
 // (design § 9 R9).
 //
 // MEASURED coverage over the committed DB, and this is a hard "say what the log cannot
-// say" boundary: BER, MNK and WAR have LITERALLY ZERO spells and ROG has nine. Three of
-// sixteen classes are invisible to cast evidence entirely; skill-ups, stances and poison
+// say" boundary: BER, MNK and WAR have LITERALLY ZERO spells and ROG has its 20
+// poisons, which are activated, not cast. Four of sixteen classes are invisible to cast evidence; skill-ups, stances and poison
 // coats are the only way to see them.
 import { spellCanonKey } from '../../shared/spellKey'
 // ES-imported so electron-vite INLINES it into the main bundle — a path-relative readFile
