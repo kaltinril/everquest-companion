@@ -9,3 +9,4 @@ Rewrite them for players then. Keep the thanks.
 - Cleanup: "Rare, only ..." is no longer said of a common mob written with capitals (a Sarnak legionnaire, a rabid wolf).
 - Inventory: a scroll whose quote mark the wiki leaves out (Spell: Nature Walker`s Behest) is known as a spell scroll.
 - Quests: a hand-in in your log now ticks its step when the page writes the NPC with another quote mark or a place in brackets (Draxiz N'Ryt, Astral Projection (Overthere)).
+- Best in slot: a raise of a skill it does not read (Fishing, Baking) no longer works the whole sheet out again in the background, a pause of about a third of a second each time.

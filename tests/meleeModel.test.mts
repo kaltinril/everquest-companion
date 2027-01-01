@@ -10,11 +10,13 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { buildBisSheet } from '../src/shared/planner/bisSheet'
 import { uniformBoard } from '../src/shared/planner/tierChips'
 import { buildTierModel, cellRatio, ratioWeight } from '../src/shared/planner/tierWeights'
-import { doubleAttackSkill, dualWieldSkill, handsRatio, mainHandRatio, offHandWeight, tripleAttackSkill, weaponSkillGap, wikiDamageBonus, windowDamageBonus } from '../src/shared/planner/meleeModel'
+import { doubleAttackSkill, dualWieldSkill, handsRatio, mainHandRatio, meleeSkillsOf, offHandWeight, tripleAttackSkill, weaponSkillGap, wikiDamageBonus, windowDamageBonus } from '../src/shared/planner/meleeModel'
 import { gearEffectiveRatio } from '../src/shared/planner/gearScale'
 import { chipHint, offHandText, termText, weaponSkillText } from '../src/renderer/src/features/gear/bisText'
 import { loggedSkillsOf } from '../src/shared/skills'
 import { conversionsFor } from '../src/shared/planner/tierWeights'
+import { WEAPON_PICK_LABEL, WEAPON_TYPES } from '../src/shared/planner/weaponType'
+import { kept, sameEntries, type Kept } from '../src/renderer/src/lib/kept'
 
 const near = (actual: number, expected: number, tol: number, msg?: string): void => assert.ok(Math.abs(actual - expected) <= tol, `${msg ?? ''} ${String(actual)} vs ${String(expected)}`)
 
@@ -306,4 +308,27 @@ test('Ambidexterity rank 2: the off hand counts 20% of its damage bonus, rank 1 
   near(pair.off, off(2)?.value ?? 0, 1e-9)
   assert.match(offHandText(two), /Ambidexterity rank 2 gives it 20% of the damage bonus/)
   assert.match(offHandText(one), /It gets no damage bonus/)
+})
+
+// A Fishing raise on any tab ran the whole Best in slot search again (about 370 ms) for the same sheet (2027-01-01):
+// the sheet is kept on the logged skills' identity, so only a skill the model reads may move it (useBisData.ts).
+test('a raise of a skill the model does not read leaves the kept skills as they are; one it reads moves them', () => {
+  const slot: Kept<Record<string, number>> = { last: null }
+  const at = (fishing: number, blunt: number): Record<string, number> => {
+    const rows = [['Fishing', fishing], ['Alteration', 200], ['1H Blunt', blunt], ['Dual Wield', 210]].map(([skill, value]) => ({ skill: String(skill), value: Number(value), lastTs: 0, sessionUps: 0 }))
+    return kept(slot, [rows], () => sameEntries(slot, meleeSkillsOf(loggedSkillsOf(rows))))
+  }
+  const first = at(149, 200)
+  assert.deepEqual(first, { '1h blunt': 200, 'dual wield': 210 })
+  assert.equal(at(150, 200), first)
+  assert.notEqual(at(150, 201), first)
+})
+
+test('every skill the model asks the log for is one it is given', () => {
+  const asked = new Set<string>()
+  const spy = new Proxy<Record<string, number>>({}, { get: (_t, name) => (asked.add(String(name)), undefined) })
+  offHandWeight(['WAR'], 50, 1, spy)
+  for (const t of WEAPON_TYPES) weaponSkillGap(WEAPON_PICK_LABEL[t], new Proxy<Record<string, number>>({}, { get: (_t, name) => (asked.add(String(name)), 1) }))
+  assert.ok(asked.size > WEAPON_TYPES.length)
+  assert.deepEqual(Object.keys(meleeSkillsOf(Object.fromEntries([...asked].map((n) => [n, 1])))).sort(), [...asked].sort())
 })

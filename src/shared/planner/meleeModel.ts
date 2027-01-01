@@ -379,6 +379,14 @@ function skillNames(t: WeaponType): readonly string[] {
   return t === '1HP' ? [WEAPON_PICK_LABEL[t], 'Piercing'] : [WEAPON_PICK_LABEL[t]]
 }
 
+/** Every skill this file reads from the log (`loggedSkill`), lower case. */
+const MELEE_SKILLS: ReadonlySet<string> = new Set(['Dual Wield', 'Double Attack', 'Triple Attack', ...WEAPON_TYPES.flatMap(skillNames)].map((n) => n.toLowerCase()))
+
+/** The logged skills the model reads, the rest (Fishing, a casting skill) left out: a raise of one of those changes no answer here. */
+export function meleeSkillsOf(skills: LoggedSkills): Record<string, number> {
+  return Object.fromEntries(Object.entries(skills).filter(([name]) => MELEE_SKILLS.has(name)))
+}
+
 /** A weapon whose skill the character has barely trained: the skill, its logged level and the character's best weapon skill. */
 export interface WeaponSkillGap {
   skill: string

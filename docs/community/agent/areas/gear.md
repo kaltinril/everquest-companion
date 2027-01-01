@@ -291,6 +291,8 @@ Each pick and Next best row names the best exaltation for its +11 Amplification 
 - A new option of the sheet goes into the base slot's key and into `BisWarmSheet` too; `tests/bisSheetKept.test.mts` fails
   otherwise.
 - The warm-up has no clock: nothing moved, no work.
+- The logged skills in the keys are only those the melee model reads (`meleeSkillsOf`). A new skill read there joins `MELEE_SKILLS`, or the
+  sheet never sees it. Before, each Fishing raise ran the search again (about 370 ms in Node).
 - Trap: a hook that starts empty on each mount and answers later (the spellbook, the stacking rows) runs the whole search
   again on each visit. Start it from its last answer.
 - Any change to the search is compared with those figures; the plan (candidates and choice) is the dear part and
