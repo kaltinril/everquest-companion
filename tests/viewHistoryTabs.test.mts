@@ -64,7 +64,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   spells: ['query', 'scroll', 'tier'],
   spell: ['name'],
   spellCopytext: ['classes', 'levels'],
-  spellLines: ['find'],
+  spellLines: ['find', 'panelFind'],
   // the workbench's or the planner's place, and the screen itself (open workbench, plan, pick)
   tradeskills: ['return', 'screen'],
   maps: ['view', 'zone'],

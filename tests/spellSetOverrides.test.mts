@@ -267,3 +267,22 @@ test('stored exclusions: any order reads the same, bad ones are skipped, unknown
   const plain = suggestSpellSet(REAL, WMS, 55, { kind: 'damage' })
   assert.deepEqual(suggestSpellSet(REAL, WMS, 55, { kind: 'damage', overrides: exclude('damage', 'no such spell') }), plain)
 })
+
+test('a change for this set only: laid over the set like a pick, added and dropped spells too, and nothing stored moves (fork #64)', () => {
+  const plain = suggestSpellSet(REAL, MNS, 60, { kind: 'pet' })
+  const at = names(plain).indexOf('Emissary of Thule')
+  const stored: SpellSetOverrides = {}
+  const hand = { picks: [{ out: 'Emissary of Thule', in: 'Spirit of the Howler' }], add: [], drop: [] }
+  const mine = suggestSpellSet(REAL, MNS, 60, { kind: 'pet', overrides: stored, hand })
+  assert.deepEqual(names(mine), names(plain).with(at, 'Spirit of the Howler'))
+  assert.equal(mine.gems[at].pickedOver, 'Emissary of Thule')
+  assert.deepEqual(stored, {})
+  const first = names(plain)[0]
+  const less = suggestSpellSet(REAL, MNS, 60, { kind: 'pet', hand: { picks: [], add: ['Spirit of the Howler', 'Not A Spell'], drop: [first] } })
+  assert.ok(!names(less).includes(first))
+  assert.equal(names(less).at(-1), 'Spirit of the Howler')
+  assert.equal(less.gems.at(-1)?.added, true)
+  assert.deepEqual(names(suggestSpellSet(REAL, MNS, 60, { kind: 'pet', hand: { picks: [], add: [], drop: [] } })), names(plain), 'an empty change is the suggestion')
+  // The same change as a standing pick gives the same set.
+  assert.deepEqual(names(suggestSpellSet(REAL, MNS, 60, { kind: 'pet', overrides: pick('pet', 'Emissary of Thule', 'Spirit of the Howler') })), names(mine))
+})

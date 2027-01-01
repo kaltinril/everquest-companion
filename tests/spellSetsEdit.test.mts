@@ -287,4 +287,6 @@ test('copy sources: the other files first, then this file; suggested names becom
     ['Kaltinril (loadout 1): Buffs', 'This file: Buffs', 'This file: Heals']
   )
   assert.deepEqual(suggestedIds(['Stamina', 'Unknown', 'Alacrity'], { Stamina: 158, Alacrity: 170 }), { ids: [158, 170], missing: ['Unknown'] })
+  assert.deepEqual(suggestedIds([null, 'Stamina', null], { Stamina: 158 }), { ids: [null, 158, null], missing: [] }, 'a gem the player emptied stays empty')
+  assert.deepEqual(copySources([mine, other], INI).map((c) => c.file), copySources([mine, other], INI).map((c) => c.key.split('|')[0]))
 })
