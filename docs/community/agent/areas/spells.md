@@ -295,7 +295,15 @@ The screen:
 - Every reader of `spellTableStatus()` also calls `spellTable()`, because that is what starts the reload.
 - A renderer pull made once per window must be dropped on `eqconfig:changed` when its data comes from this table (`heldPull.ts`), or a
   wrong answer lasts the whole session.
-- Loadout class pins are per character. The group (`eq.spells.party`) is one per machine, by
-  decision.
-- Open, not traced: each `useLoadoutClasses` reads the picked classes once, when it mounts, so `SpellSetOverlayPublisher` may not see a pick
-  made in the tab.
+- The group (`eq.spells.party`) is one per machine, by decision.
+
+## The picked classes on Spell sets (`shared/loadoutPins.ts`, `LoadoutClasses.tsx`)
+
+- A pick is stored with the loadout detected when it was made, under its own character only. It ends when the log shows another loadout
+  (owner, 2027-01-01, fork #64), and is stored as ended, so going back to the old loadout does not bring it back.
+- Only evidence ends a pick. Empty or partly known detection does not, and nothing is asked until the log is read to its end: while it is
+  read, the combo module passes through every loadout in the log.
+- Clearing the picker stores "follow detection", but the picker stays empty until the next pick (fork #44). The "detected:" chip follows
+  detection too, with the picker filled.
+- Each `useLoadoutClasses` reads storage when it mounts. A class change on the tab bumps `classesRev`, which remounts
+  `SpellSetOverlayPublisher`. Every write reads storage again first, because both can write.

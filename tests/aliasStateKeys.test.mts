@@ -10,7 +10,7 @@ import { withAaPick, type AaPicksByCharacter } from '../src/shared/aaRanks'
 import { aaPointsWarnKey } from '../src/shared/aaPointsWarn'
 import { keptSpeedsKey } from '../src/shared/zoneSize'
 import { exportsDotKey } from '../src/shared/outputs/exportsSummary'
-import { ownClassPin, type OwnClassPins } from '../src/shared/spellParty'
+import { ownClassPin, readOwnClassPins } from '../src/shared/loadoutPins'
 import { petGearKey } from '../src/shared/pets/petSetup'
 import { petSocketsKey } from '../src/shared/pets/petSockets'
 
@@ -51,9 +51,10 @@ test('alias keys: AA picks saved under the alias read, and a new pick keeps them
 })
 
 test('alias keys: class pins saved under the alias read, a cleared primary pin wins', () => {
-  const pins: OwnClassPins = { Kaltinril: ['WAR', 'MNK', 'SHM'] }
-  assert.deepEqual(ownClassPin(pins, savedName(pins, alias), null), ['WAR', 'MNK', 'SHM'])
-  assert.equal(ownClassPin({ ...pins, Drywrought: [] }, savedName({ ...pins, Drywrought: [] }, alias), null), null)
+  const pins = readOwnClassPins('{"Kaltinril":["WAR","MNK","SHM"]}')
+  assert.deepEqual(ownClassPin(pins, savedName(pins, alias))?.classes, ['WAR', 'MNK', 'SHM'])
+  const cleared = { ...pins, Drywrought: { classes: [], on: null, full: false } }
+  assert.equal(ownClassPin(cleared, savedName(cleared, alias)), null)
 })
 
 test('alias keys: an automatic write waits for main to name the group', () => {

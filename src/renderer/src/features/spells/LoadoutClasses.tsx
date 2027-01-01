@@ -18,23 +18,26 @@
 // THE PIN IS PER CHARACTER, as the Spellbook's is (`useFollowingClasses`). It was one value for
 // every character, so a twink druid's buff set was planned for the main's trio at the druid's
 // level, and correcting it by hand broke the main's on the way back.
+//
+// A PIN LASTS AS LONG AS THE LOADOUT IT WAS MADE ON (owner, 2027-01-01, fork #64), and only its own
+// character reads it. The rule is shared/loadoutPins.ts. It is asked only once the log is read to its
+// end: mid-read the combo module walks through every loadout the log ever held.
 
-import { type JSX, useCallback, useMemo, useState } from 'react'
+import { type JSX, useCallback, useEffect, useMemo, useState } from 'react'
 import { Chip, Stack } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { CLASS_ABBRS, MAX_COMBO_SLOTS, type ClassAbbr } from '@shared/classCombo'
 import type { ComboClasses } from '@shared/levelUnlocks'
 import { classDisplayName } from '@shared/spellLevels'
-import { ownClassPin, readOwnClasses, readOwnClassPins, sameClassSet, withOwnClassPin } from '@shared/spellParty'
+import { ownClassPin, readOwnClassPins, sameClassSet, stepOwnClassPins, withOwnClassPin, type DetectedLoadout, type OwnClassPins } from '@shared/loadoutPins'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
-import { primaryName, savedName } from '@shared/characterAliases'
+import { activeGroupKnown, primaryName, savedName } from '@shared/characterAliases'
 import { useModule } from '../../lib/useModule'
-import { useAliasAware } from '../../lib/activeAliases'
+import { useActiveCharacter, useAliasAware } from '../../lib/activeAliases'
+import { useLogReadReport } from '../../lib/logReadReportHud'
 import { useCurrentComboClasses } from '../leveling/useLevelUnlocks'
 
-/** The single pin from before pins were per character. Read as the fallback, never written. */
-const KEY = 'eq.spells.loadout.classes'
-/** The pins by character name. A new key, so the older value keeps the shape it was stored in. */
+/** The pins by character name. `eq.spells.loadout.classes`, the one pin for everybody before it, is no longer read. */
 const PINS_KEY = 'eq.spells.loadout.classes.byCharacter'
 
 export interface LoadoutClassesState {
@@ -50,29 +53,66 @@ export interface LoadoutClassesState {
   adopt: () => void
 }
 
+const readPins = (): OwnClassPins => readOwnClassPins(localStorage.getItem(PINS_KEY))
+/** What a log that is read, and answering, is waiting on: nothing, or a panel's own reply. */
+const READ_WAITS: ReadonlySet<string | undefined> = new Set(['ok', 'panelSlow', 'replyTooLarge'])
+
+/** The detected loadout once the log is read to its end, else null. */
+function useSettledLoadout(detected: ComboClasses): DetectedLoadout | null {
+  const read = READ_WAITS.has(useLogReadReport()?.wait)
+  return useMemo(() => (read ? { classes: detected.resolved, full: !detected.ambiguous } : null), [read, detected])
+}
+
 export function useLoadoutClasses(): LoadoutClassesState {
   const detectedCombo = useCurrentComboClasses()
   const detected = detectedCombo.resolved
+  const settled = useSettledLoadout(detectedCombo)
   // The same name the Spellbook's pins are filed under (the alias group's primary), `'*'` while no
   // character is attached. A pin an alias saved under its own name still reads (`savedName`).
+  const active = useActiveCharacter()
   const who = useAliasAware(useModule<CharacterSnap>('character')?.character ?? null)
   const me = who === null ? '*' : primaryName(who)
-  const [pins, setPins] = useState(() => readOwnClassPins(localStorage.getItem(PINS_KEY)))
-  const [legacy] = useState(() => readOwnClasses(localStorage.getItem(KEY)))
-  const pinned = useMemo(() => ownClassPin(pins, who === null ? '*' : savedName(pins, who), legacy), [pins, who, legacy])
+  const [stored, setPins] = useState(readPins)
+  const step = useCallback(
+    (from: OwnClassPins) => (who === null || settled === null ? from : stepOwnClassPins(from, me, savedName(from, who), settled)),
+    [who, me, settled]
+  )
+  const pins = useMemo(() => step(stored), [step, stored])
+  const pinned = useMemo(() => ownClassPin(pins, who === null ? me : savedName(pins, who))?.classes ?? null, [pins, who, me])
+  // An ended pin is stored as ended, so it does not come back with the old loadout. Written over what
+  // is stored NOW: the Spell set overlay's feed holds this hook too. An automatic write waits for main
+  // to name the alias group.
+  const known = who !== null && activeGroupKnown(who, active)
+  useEffect(() => {
+    if (pins === stored || !known) return
+    const now = readPins()
+    const after = step(now)
+    if (after !== now) localStorage.setItem(PINS_KEY, JSON.stringify(after))
+    setPins(after)
+  }, [pins, stored, known, step])
   // Who just cleared the picker. Clearing still stores "follow detection"; only the picker's
   // display waits, empty, for the next pick, and another character never inherits that.
   const [clearedBy, setClearedBy] = useState<string | null>(null)
-  const set = useCallback(
+  const pick = useCallback(
     (next: ClassAbbr[]) => {
-      const after = withOwnClassPin(pins, me, next)
+      const after = withOwnClassPin(readPins(), me, next, settled)
       localStorage.setItem(PINS_KEY, JSON.stringify(after))
       setPins(after)
+    },
+    [me, settled]
+  )
+  const set = useCallback(
+    (next: ClassAbbr[]) => {
+      pick(next)
       setClearedBy(next.length === 0 ? me : null)
     },
-    [pins, me]
+    [pick, me]
   )
-  const adopt = useCallback(() => set(detected), [set, detected])
+  // Taking the offer is following detection again, with the picker showing it.
+  const adopt = useCallback(() => {
+    pick([])
+    setClearedBy(null)
+  }, [pick])
   // A PINNED loadout is a statement, so nothing about it is ambiguous; a followed one carries
   // whatever the detection carries, the half-known slots included.
   const combo = useMemo<ComboClasses>(

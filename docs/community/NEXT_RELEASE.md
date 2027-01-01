@@ -3,4 +3,5 @@
 What players should read about work merged after 0.1.93. The release skill (step 1.4) uses these lines, then empties the list.
 Rewrite them for players then. Keep the thanks.
 
+- Spell sets: classes you pick yourself now last only while your loadout stays the same. When you swap classes, the page goes back to the classes the app detects. A pick also no longer shows up on your other characters (thanks to LeBigNasty, #64).
 - Achievements: "Where to go" lists two mobs it was missing: Jetsam in Dagnor's Cauldron for the rat achievements, and the spectral knight in Karnor's Castle for the ghost ones.
