@@ -389,7 +389,7 @@ function worklistMarkdown(byFile: Inventory, files: string[]): string {
     'waves so refactor agents can work disjoint file sets in parallel.',
     '',
     '**The law for a wave** (see AGENTS.md → Linting): changes are BEHAVIOR-PRESERVING',
-    'only; run the full `npm test` + `npm run typecheck` after each wave; engine waves',
+    'only; each wave passes the gate of docs/community/RULES.md, rule 11; engine waves',
     '(A, C) additionally need the byte-identical damage-total regression gate. When a',
     'file comes clean, DELETE its block from `config/eslint/eslint.ratchet.mjs` — the ratchet',
     'only shrinks, and `npm run lint` is what proves the deletion was earned.',
