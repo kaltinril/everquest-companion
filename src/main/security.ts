@@ -58,13 +58,15 @@ export interface ExternalLinkRule {
  *   github.com           — REPO-SCOPED (owner ruling, JOS-263), reviewing the widening JOS-254
  *                          made for the What's new panel's releases link. github.com is not one
  *                          site the way a wiki is: it is every repo anyone has ever pushed,
- *                          including whatever a "download this fix" page would be. The app has
- *                          exactly ONE reason to send anybody there — its own project — and the
- *                          ONE link that uses it is a constant in the renderer bundle
- *                          (`GITHUB_RELEASES_URL`), not text this app did not author. So the
- *                          entry is written as the thing it is for: this repo's subtree, where
- *                          every build of this app already comes from (the updater's own feed,
- *                          src/main/updater.ts). github.com's ROOT, and every other owner and
+ *                          including whatever a "download this fix" page would be. The app
+ *                          sends people to two projects there, each with an entry of its own:
+ *                          this one (releases, the issues list, a new issue, a crash report),
+ *                          where every build of this app comes from (the updater's own feed,
+ *                          src/main/updater.ts), and the original it was forked from (its
+ *                          releases, and its front page in the thanks). Every one of those links
+ *                          starts from a constant in the bundle, not text this app did not
+ *                          author. So each entry is written as the thing it is for: one repo's
+ *                          subtree. github.com's ROOT, and every other owner and
  *                          repo on it, is refused like any host that is not on this list.
  *
  * Adding an entry here is a deliberate decision to let renderer-supplied text cause the OS to
@@ -78,8 +80,7 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   { host: 'www.eqlwiki.com' },
   { host: 'wiki.project1999.com' },
   { host: 'github.com', pathPrefix: '/jmoyers/everquest-companion' },
-  // TEST build (this branch only, never a PR): the community fork's own repo, where its releases
-  // live, scoped exactly like the original's.
+  // This project's own repo, where its releases and issues live, scoped exactly like the original's.
   { host: 'github.com', pathPrefix: '/kaltinril/everquest-companion' },
   // The licence the wiki's text is under, linked from every credit line shown with that text
   // (shared/wiki.ts EQLWIKI_TEXT_LICENCE, owner and Malkil 2026-12-05), and the one its newer text is under

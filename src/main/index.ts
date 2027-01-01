@@ -8,18 +8,19 @@
 //                  state seed. FIRST import, always.
 //   crashGuards.ts process-level uncaught-error capture. Second, so it covers every module
 //                  body that follows.
-//   pipeline.ts    the log-derived world: LogBus, module registry (+ REGISTRATION ORDER),
-//                  combat engine, epoch detector, spell DB.
-//   session.ts     the active character's lifetime: scan → live tail, heartbeat, inventory
-//                  watch, EQ-dir changes.
+//   dataServer/    the link to the Rust engine, which reads the log and owns the log-derived world
+//                  (modules, combat, epochs): engineHost.ts starts it and keeps it running.
+//   appSpellDb.ts  the spell DB this process reads.
+//   session.ts     the active character's lifetime: which log is followed, switching, the inventory,
+//                  achievements and factions file watches, EQ-dir changes.
 //   windows.ts     every BrowserWindow (main + overlays) and the Electron-side trust boundary.
 //   ipc/           the IPC surface, one module per domain.
 //
 // What remains here is the sequence those pieces must be assembled in, and the app lifecycle
-// that drives it. FOUR orderings are load-bearing and are called out at their call sites:
-// the first-import law, the epoch subscription being the LAST bus subscriber,
-// `registerSchemesAsPrivileged` running at module scope (before `ready`), and graphics safe mode
-// being applied at module scope for the same before-`ready` reason (graphics.ts).
+// that drives it. THREE orderings are load-bearing and are called out at their call sites:
+// the first-import law, `registerSchemesAsPrivileged` running at module scope (before `ready`),
+// and graphics safe mode being applied at module scope for the same before-`ready` reason
+// (graphics.ts).
 
 // ZEROTH: a clock stamp and nothing else (bundleStart.ts has no imports and no effect), so the
 // startup summary can say how much of `storeLoaded` was this bundle's own evaluation.

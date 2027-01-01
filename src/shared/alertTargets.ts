@@ -42,7 +42,7 @@
 //      TABLE over event kinds, and each entry names one field the parser filled from a structured
 //      capture of a game-authored sentence — the mob a debuff landed on, the entity a buff faded
 //      from. It is the same shape of table, written for the same reason, as
-//      `SPELL_FIELD_BY_KIND` in main/modules/alertsFields.ts. A kind that is not in the table
+//      `spell_field_of` in the engine's alerts_rules.rs. A kind that is not in the table
 //      resolves to nothing at all, so a `raw` trigger that matched a CHAT line gets no value: the
 //      chat families are not in the table and cannot be, which is what keeps a stranger's typed
 //      words out of the one token that does not need declaring.
@@ -59,8 +59,9 @@
 //      over the same line — with a LOOSER character class than the parser's, which is the strictly
 //      worse version. This is a convenience over an existing capability, not a new channel.
 //
-// AND THE VALUE ONLY LEAVES MAIN IF THE PHRASE ASKED FOR IT. main/modules/alerts.ts computes the
-// wanted set at COMPILE time from the def's own phrase (`autoTokensWanted`), so an alert that never
+// AND THE VALUE ONLY LEAVES THE ENGINE IF THE PHRASE ASKED FOR IT. fold/src/modules/alerts_rules.rs
+// asks at COMPILE time whether the def's own words, spoken or banner, write it (alerts_captures.rs
+// `wants_target_token`, the twin of `autoTokensWanted` below), so an alert that never
 // writes `{target}` carries no target on its firing and its `module:delta` stays byte-identical to
 // what it was before this file existed. That is a bound on the IPC surface and on what any future
 // consumer of `FiredAlert.captures` can see, and it is enforced at the producer.

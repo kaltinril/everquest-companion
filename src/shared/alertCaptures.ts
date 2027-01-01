@@ -52,7 +52,8 @@
 //
 //   3. WHAT MAY BE CAPTURED IS THE ALERT'S OWN MATCH, AND NOTHING ELSE. Values come only from the
 //      def's OWN regexes, evaluated against the text that def's OWN condition already matched, on
-//      an event the alert system already delivered to it. Concretely (main/modules/alerts.ts):
+//      an event the alert system already delivered to it. Concretely (the engine's
+//      fold/src/modules/alerts_rules.rs matches, alerts_captures.rs harvests):
 //        * a `raw` condition captures from `LogEvent.raw` — the line it just tested;
 //        * an `event` condition's `/regex/`-form `where` matcher captures from the value of the
 //          field it just tested, on the event kind the trigger names.
@@ -196,7 +197,7 @@ const TOKEN_RE = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g
  */
 const GROUP_DECL_RE = /\(\?<([A-Za-z_][A-Za-z0-9_]*)>/g
 
-/** A `where` matcher written in `/regex/` form (main/modules/alerts.ts `compileFieldMatch`). */
+/** A `where` matcher written in `/regex/` form (the engine's alerts_rules.rs `pattern_body`). */
 function regexSpecBody(spec: string): string | null {
   return spec.length >= 2 && spec.startsWith('/') && spec.endsWith('/') ? spec.slice(1, -1) : null
 }

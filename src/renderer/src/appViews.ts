@@ -35,7 +35,7 @@ export type View =
   // and the best gear for them from your own storage.
   | 'pets'
   // MACROS (fork #11, 2026-11-20): the app's own macro library, sets, and what each character's
-  // game file holds. Proof of concept: the game's files are read, never written.
+  // game file holds. The game's files are written only when the player presses Send or puts a backup back.
   | 'macros'
   // OVERLAYS (owner, 2026-11-28: "I don't see the overlay as a tab/page in the sidebar under config
   // as a 2ndary location?"): a second home for the overlay on/off list and the overlay settings

@@ -17,13 +17,13 @@
 // `<Name> says, 'My leader is <anyone>.'` survives for every reader now, because the leader's
 // name is a structural fact about the fight and already appears uncensored in every combat line
 // beside it. NO COMMITTED FIXTURE MOVES: only ONE such line exists in the whole 1.4M-line log
-// (Thu Aug 06 12:44:20, and it names Primitive) and only `extract-pet-claim`'s p2 window spans
+// (Thu Aug 06 12:44:20, and it names Primitive) and only `p2-pet-arc-bound.log` holds
 // it — verified rather than assumed, both when the carve-out landed and when it was un-gated.
 //
 // CONSEQUENCE FOR EXTRACTORS: because the shared module is TypeScript, the extractors must run
 // under the tsx loader —
 //
-//     node --import tsx tests/extract-combat-fixtures.mjs "<path-to-eqlog>"
+//     node --import tsx tests/extract-e2e-fixtures.mjs "<path-to-eqlog>"
 //
 // which is what the `fixtures:*` npm scripts do. Running one with a bare `node` fails at the
 // import, loudly, before it can write a fixture.

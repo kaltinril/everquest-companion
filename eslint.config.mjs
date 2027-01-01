@@ -1,5 +1,5 @@
 // ============================================================================
-// ESLint 9 flat config — everquest-companion
+// ESLint 10 flat config — everquest-companion
 // ============================================================================
 //
 // WHY THIS EXISTS. The tree is ~54k lines of TypeScript across an Electron main
@@ -58,6 +58,10 @@
 //   max-lines                210    102   215   410   560   909   1240      400
 //   max-lines-per-function  3564      4    10    22    34   112    385      100
 //   max-params              2534      1     2     2     3     4      9        4
+//
+// "chosen" is that day's choice, and THE ARGUMENT below is for it. Since 2026-10-17 the three size
+// bars carry 10% headroom: complexity 13, max-lines 440, max-lines-per-function 110
+// (FACTORING_RULES below, with the reason). max-depth 3 and max-params 4 stand as chosen.
 //
 // Threshold sweep (sites / files that violate at each candidate):
 //
