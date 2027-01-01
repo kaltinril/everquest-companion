@@ -1,6 +1,6 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-12-30",
+ "scrapedAt": "2027-01-01",
  "rows": [
   {
    "key": "a bandit",
@@ -273,6 +273,11 @@
    "seconds": 780
   },
   {
+   "key": "a gyrating goo",
+   "page": "A gyrating goo",
+   "text": "?"
+  },
+  {
    "key": "a halfling skeleton",
    "page": "A halfling skeleton",
    "text": "?"
@@ -423,6 +428,11 @@
    "text": "?"
   },
   {
+   "key": "a shy kly imprecator",
+   "page": "A shy kly imprecator",
+   "text": "20-minute cycle reported (placeholder despawns after 8 minutes, next spawn 12 minutes later)"
+  },
+  {
    "key": "a silverflank guardian",
    "page": "A Silverflank guardian",
    "text": "10 minutes",
@@ -451,6 +461,11 @@
    "page": "A Sleeping Ogre",
    "text": "3 hours",
    "seconds": 10800
+  },
+  {
+   "key": "a sly kly imprecator",
+   "page": "A sly kly imprecator",
+   "text": "20-minute cycle reported (placeholder despawns after 8 minutes, next spawn 12 minutes later)"
   },
   {
    "key": "a soul tamer",
