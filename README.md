@@ -27,13 +27,17 @@ tracking, trade-chat prices, tradeskills, maps and alerts.
 
 **It only reads files the game writes.** Your log, and a few files in your EverQuest folder, such
 as the `/outputfile` lists, your UI settings, your macros and the spell data. Nothing is injected
-into EverQuest, no memory is read, and nothing is automated or played for you. It changes no game
-file unless you ask it to, in one of two ways:
+into EverQuest, no memory is read, and nothing is automated or played for you. It changes nothing in
+the game folder unless you ask it to, in one of these ways:
 
 - **Summarize and archive log** (off until you turn it on) moves a full log file into a
   `companion-archive` folder inside the game's Logs folder, so a fresh one starts.
 - **Macros:** when you send a macro set to a character, the app writes it into that character's
   game file. It makes a copy of the file first, and refuses while EverQuest is running.
+- **Spell sets** (beta): when you send edited spell sets, or put back an older copy, the app writes
+  them into that character's game file, with the same copy and the same refusal.
+- **Cartographer** (beta, in Maps): makes a map set for the game's own map window, in a new folder of
+  its own in the game's maps folder. The maps you already have are not changed.
 
 If you turned off logging, the app simply has nothing to show.
 
@@ -58,60 +62,75 @@ Everything is per-character: switch characters and the app re-reads that log.
   you die. Healing has its own meters.
 - **Loot:** a running history of what you looted, and what each item is for: which quests use
   it, what it turns in for, which recipes consume it.
+- **Inventory:** everything your newest `/outputfile inventory` lists, where it is, what each item is
+  for, and your own keep and junk marks.
 - **Auction House:** what you sold and bought there, with a running total, beside what trade chat
   asks and offers, per item: price by day and by time of day, a predicted price, who is buying or
   selling, and a watchlist that alerts.
+- **Chat** (beta): every chat message your log holds, searchable and by channel.
 - **Wiki Gaps:** the names your log mentions that the wiki data has no record of, with a Copy
-  button that drafts the wiki page.
+  button that drafts the wiki page. **Publish to wiki** sends a draft as your own wiki account, after
+  you have reviewed the change.
 - **Buffs:** remaining time on your buffs and debuffs, learned from the log, and which of your
   spells did not take hold and what blocked them.
 - **Leveling:** XP and AA progress per character, with history, and the best spells of each type
   at your level.
 - **Skills:** every skill your log has seen go up, at its newest level.
-- **Alt. Advancement:** what your AAs give you, what is left to buy and what it costs, for your classes or any combination; your stat cap and reincarnation lines; a warning before the 50-point cap.
+- **Alt. Adv.:** what your AAs give you, what is left to buy and what it costs, for your classes or any combination; your stat cap and reincarnation lines; a warning before the 50-point cap.
 
 **Looking things up**
 
 - **Mobs:** look up a mob and what it drops.
-- **Gear** (beta): drop sources, worth scores and the +0 to +10 upgrade slider. Its other tabs:
+- **Gear:** drop sources, worth scores and the +0 to +10 upgrade slider. Its other tabs:
   **Best in slot** (rank the stats you care about from S to F and it fills every slot with the
   best item, from what you own or from the whole game), **Recommended** (a level route with the
   gear to aim for), **Exaltations** (the socket board optimizer), **Void motes** (where the week's
   three are best spent), **Character** and **Wish list**.
-- **Maps:** clickable zone links, mob pins, travel routes, ports, and where to level.
+- **Maps:** a world map, clickable zone links, mob pins, travel routes, ports, where to level, where
+  the raid voidlings stand, and the Cartographer (see above).
 - **Tradeskills:** one card per tradeskill with your level from the log and the next recipe to
   raise it, a workbench with the wiki's recipe book, what foraging has found, and a search over
   every craftable item. It builds on the wiki's recipes and two guides written by players (see
   [Thanks](#thanks)).
+- **Collections** (beta): the game's Collections book, each item marked with where your character
+  holds it.
+- **Pets** (beta): your pets and what they wear, and the best gear for them.
 - **Raid Targets:** which named and raid mobs you have killed and when.
 - **Achievements:** your open achievements, with a Slayer planner that ranks the zones to work in.
 - **Unlocks:** the races, classes and deities you have not unlocked yet, and what each still needs.
 - **Plane of Sky:** every class's Test quests with "have / need" chips per item, item stats on
   hover, and sorting by closest-to-done.
-- **Spells** (beta): a spellbook, the upgrades each spell line has, and loadouts with buff
-  stacking.
-- **Factions:** your standings, read from the game's `/outputfile faction`.
+- **Quests** (beta): any quest on the wiki: where to start, what to fetch, its steps, and a plan of
+  the ones you are doing.
+- **Spells:** a spellbook, the upgrades each spell line has, and spell sets: a suggested set with buff
+  stacking, and an editor for the sets the game has saved.
+- **Factions:** your standings, read from the game's `/outputfile faction` and kept current from your
+  log.
 
 **Alerts, macros and timers**
 
+- **Mote calculator:** what the next upgrade step takes in motes or fragments.
 - **Alerts:** play a sound, speak a line or show a banner when something happens: a charm break,
   a buff fading, a raid target dying, or any log line you write a rule for.
 - **Macros:** your own macro library, kept in sets, beside what each character's game file holds.
   Send a set to a character when you are ready (see above).
+- **Overlays:** the overlay on/off list and settings on a page of their own.
 - **Timers:** respawn clocks started by your own kills.
 
 **Overlays**
 
 Small always-on-top windows you can leave over the game, turned on from the **Overlay** menu in
 the title bar: damage and healing meters (the current fight or the whole zone), buff and debuff
-timers, XP per hour, respawn countdowns, your next weapon swing, a mob card when you `/con`, the
-Plane of Sky quests you starred, map pins over the game's map, and the top of the Wiki Gaps list.
+timers, XP per hour, respawn countdowns, your next weapon swing, a mob card when you `/con`, this
+zone's mobs and what they drop, the next steps of your quest plan, the Plane of Sky quests you
+starred, Dungeon Crawl kills, map pins over the game's map, your suggested spell set, a mote
+calculator, one line of the stats you pick, notable events, and the top of the Wiki Gaps list.
 Lock one and it becomes click-through. The same menu resets every overlay's position.
 
 A **cursor overlay** (in **Preferences**) marks your mouse pointer over the game with a shape,
-your own icon or drawing, crosshair lines or a trail. **Hotkeys** (in **Preferences**, off until
-you set them) bring every overlay back to the front, or turn the cursor overlay on and off while
-you play.
+your own icon or drawing, crosshair lines or a trail. **Hotkeys** (in **Preferences**) work while you
+play: **Shift+F10** hides or shows every overlay. The others are off until you set them: bring every
+overlay back to the front, turn the cursor overlay on and off, and click a locked Zone & loot overlay.
 
 **Your log file**
 
@@ -170,8 +189,8 @@ folder and its own settings folder (`%AppData%\everquest-companion-test\`), so t
 overwrite each other and can run at the same time.
 
 On its first launch, if the original app's settings folder is there, the app copies these from it
-once: your settings, the learned spell messages, the item cache, the sound-pack list and your
-installed sound packs, the learned resists, and the choices you made in each view. It is a copy:
+once: your settings, the learned spell messages, the item cache, the sound-pack list, your
+installed sound packs and your own imported sounds, the learned resists, and the choices you made in each view. It is a copy:
 the original app and its folder are never changed.
 
 ## Updates
@@ -206,20 +225,26 @@ project. What it does ask the network for:
 
 - **Updates:** a check against this repo's Releases page, and the installer when there is a newer
   one.
-- **The EverQuest Legends wiki:** only when you click **Copy** on a row of the Wiki Gaps tab, to
-  read the page that row is about. Everything else the app shows comes from data and pictures
-  shipped inside it.
-- **Your loot, sent to the wiki's drop database:** only if you turn on **Send my loot to the
-  wiki** (**Preferences**, under **Game**; off until you do). It sends the loot your log records,
-  so the wiki can work out drop rates, and signs in with a wiki bot password you make for it,
-  never your main password. Your character's name is not sent.
+- **Reading the EverQuest Legends wiki:** only after you save your own free wiki key
+  (**Preferences**, **Wiki key**), and then only when you click **Copy** on a row of the Wiki Gaps
+  tab, to read the page that row is about; when you press **Test** on the key; and, if you turn on
+  **Show the wiki's drop numbers on mob pages** (off until you do), when you open a mob's page. Without
+  a key none of these reads happens. Everything else the app shows comes from data and
+  pictures shipped inside it, or from your own EverQuest folder.
+- **Your loot and kills, sent to the wiki's drop database:** only if you turn on **Send my loot to
+  the wiki** (**Preferences**, **Loot to the wiki**; off until you do). It sends the loot and the kills
+  your log records, with the zone, your server and the time, so the wiki can work out drop rates. It
+  signs in with a wiki bot password you make for it, never your main password. Your character's name
+  is sent only if you turn that on as well. The card lists every field that can be sent.
+- **A wiki page you publish:** only when you press **Publish to wiki** on a Wiki Gaps row. It signs in
+  with the same bot password, shows you the change, and sends it after you press **Publish**.
 - **Sound and voice files:** the first voice pack on first launch; the list of packs, and any
   sound you preview, when you open **Sound packs…**; and any sound pack or spoken-alert voice you
   choose to install. These come from GitHub (and, for the spoken-alert voice, a Microsoft runtime
   download when your PC does not already have it).
 
-[`.github/SECURITY.md`](.github/SECURITY.md) says how to report a security hole privately. The rest of that page was written for the original
-app and does not describe this build everywhere.
+[`.github/SECURITY.md`](.github/SECURITY.md) says how to report a security hole privately, and lists in more detail what the
+app reads, writes and sends.
 
 ## Reporting a problem
 
@@ -236,7 +261,7 @@ taken in. Read these in order:
 1. [docs/community/README.md](docs/community/README.md): how the project is run (branches, the
    checks every change must pass).
 2. [docs/community/RULES.md](docs/community/RULES.md): the rules that bind every change.
-3. [`AGENTS.md`](AGENTS.md): the code manual, written by the original author. Where it and the
+3. [`AGENTS.md`](AGENTS.md): the code manual, started by the original author and kept up here. Where it and the
    rules disagree, the rules win.
 
 Building from source: install Node 24 and Rust from [rustup.rs](https://rustup.rs), then run
@@ -321,7 +346,7 @@ credits are in the app under **Preferences**, then **Thanks**, and on the screen
   On screen: the menus of the **HP** and **Mana** chips on **Best in slot**.
 - The official [**EverQuest Legends patch notes**](https://www.everquestlegends.com/patch-notes) by
   **Daybreak**: rules and changes the app applies where the wiki has not caught up, such as AA
-  corrections on the **AAs** tab, the weekly raid lockout reset (Tuesday 8 AM Pacific), the Void
+  corrections on the **Alt. Adv.** tab, the weekly raid lockout reset (Tuesday 8 AM Pacific), the Void
   Fragment of the Beyond's line on **Void motes**, renamed spells and a removed voidling.
 - The **Maps** tab draws the map files in your own EverQuest folder (such as Brewall's maps) and shows
   the credit each map file carries; no map is shipped with the app.
