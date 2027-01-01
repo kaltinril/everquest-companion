@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { invokeForShown } from './shownCharacter'
+import { invokeForShown, shownCharacterBridge } from './shownCharacter'
 import { push, signal } from './subscribe'
 import { IPC } from '../shared/ipc'
 import { windowsApi } from './windows'
@@ -298,9 +298,10 @@ const api = {
    * An empty list means "never turned in" and clears a pre-JOS-131 completion too. Main
    * sanitizes the list before it is persisted. `rejected`, when given, restates the log-detected
    * instants this quest must not re-assert (upstream issue #72); omitted, they are left alone.
+   * `byLog`: the app is writing down what the log showed, not a click of the player's.
    */
-  setQuestTurnIns: (questKey: string, instants: number[], rejected?: number[]): Promise<ProgressState> =>
-    invokeForShown(IPC.setQuestTurnIns, questKey, instants, rejected),
+  setQuestTurnIns: (questKey: string, instants: number[], rejected?: number[], byLog?: boolean): Promise<ProgressState> =>
+    invokeForShown(IPC.setQuestTurnIns, questKey, instants, rejected, byLog),
   /**
    * State ONE item's held count by hand, or take the statement back with `count: null` (JOS-186).
    * `key` is the normalized counting key; `name` is only ever a spelling. Main dates the statement
@@ -475,6 +476,7 @@ const api = {
   // offer (./logStream.ts). Spread rather than inlined for file size alone, exactly like the
   // bridges above; on `window.eq` they are indistinguishable from the methods written out here.
   ...logStreamBridge,
+  ...shownCharacterBridge,
   onCombatActivity: signal(IPC.onCombatActivity),
   /**
    * Deep link from another window (Task #64): an overlay row was clicked and main has already

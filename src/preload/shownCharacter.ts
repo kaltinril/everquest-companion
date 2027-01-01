@@ -4,6 +4,7 @@
 // drops its copies on the same `onCharacter` push this listens to, so the two always agree.
 
 import { ipcRenderer } from 'electron'
+import { signal } from './subscribe'
 import { IPC } from '../shared/ipc'
 import type { CharacterRef } from '../shared/types'
 
@@ -26,4 +27,9 @@ void (ipcRenderer.invoke(IPC.getCharacter) as Promise<CharacterRef | null>).then
 /** `ipcRenderer.invoke` for a write that belongs to the character on screen. */
 export function invokeForShown<T>(channel: string, ...args: unknown[]): Promise<T> {
   return ipcRenderer.invoke(channel, shown, ...args) as Promise<T>
+}
+
+export const shownCharacterBridge = {
+  /** A change the player made was not saved: main had already switched to another character. */
+  onEditRefused: signal(IPC.onEditRefused)
 }

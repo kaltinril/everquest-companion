@@ -36,8 +36,19 @@ interface Wire {
   handlers: Map<string, (...args: unknown[]) => unknown>
   listeners: Map<string, ((...args: unknown[]) => void)[]>
   window: Record<string, unknown>
+  /** The page a request came from, as main answers it. */
+  page: { send: (channel: string, ...args: unknown[]) => void }
 }
-const wire: Wire = { handlers: new Map(), listeners: new Map(), window: {} }
+const wire: Wire = {
+  handlers: new Map(),
+  listeners: new Map(),
+  window: {},
+  page: {
+    send: (channel, ...args) => {
+      for (const fn of wire.listeners.get(channel) ?? []) fn({}, ...args)
+    }
+  }
+}
 ;(globalThis as { eqcWire?: Wire }).eqcWire = wire
 const STUBS: Record<string, string> = {
   electron: `const w = globalThis.eqcWire
@@ -48,7 +59,7 @@ const STUBS: Record<string, string> = {
       ipcMain: { handle: (ch, fn) => void w.handlers.set(ch, fn), on() {} },
       ipcRenderer: {
         // A structured clone each way, as the real bridge makes.
-        invoke: async (ch, ...args) => structuredClone(await w.handlers.get(ch)({}, ...structuredClone(args))),
+        invoke: async (ch, ...args) => structuredClone(await w.handlers.get(ch)({ sender: w.page }, ...structuredClone(args))),
         on: (ch, fn) => void w.listeners.set(ch, [...(w.listeners.get(ch) ?? []), fn]),
         removeListener() {}, send() {}
       },
@@ -76,6 +87,7 @@ const { getQuestProgress } = await import('../src/main/questProgress')
 ;(await import('../src/main/ipc/planner')).registerPlannerIpc()
 ;(await import('../src/main/ipc/character')).registerCharacterIpc()
 ;(await import('../src/main/ipc/questProgress')).registerQuestProgressIpc()
+;(await import('../src/main/ipc/zoneLoot')).registerZoneLootIpc()
 
 const ref = (name: string): CharacterRef => ({ name, server: SERVER[name], logPath: log(name) })
 /** What `sendToMain(IPC.onCharacter, …)` delivers, when the page gets to it. */
@@ -118,6 +130,34 @@ test('an edit sent before the page hears of the switch never lands on the new ch
   await eq.setQuestTick('b step', true)
   assert.deepEqual(wishKeysOf(getWishlist('bbb_tunare')).sort(), ['b ring', 'b shield'], 'once the page shows the new character its edits save')
   assert.notDeepEqual(getQuestProgress('bbb_tunare'), getQuestProgress('nobody_oggok'))
+})
+
+test('the page is told when a click of the player\'s was not saved, and only then', async () => {
+  await tailCharacter(ref('Aaa'))
+  pushArrives()
+  let told = 0
+  eq.onEditRefused(() => void (told += 1))
+  await eq.setQuestTick('a step', true)
+  assert.equal(told, 0, 'a saved edit says nothing')
+  await tailCharacter(ref('Bbb'))
+  await eq.setQuestTick('a step', false)
+  assert.equal(told, 1)
+  await eq.setQuestTurnIns('Cleric::Test of Faith', [1_700_000_000_000], undefined, true)
+  await eq.rekeyQuestProgress({ 'A Quest': 'page:1' })
+  assert.equal(told, 1, 'the app\'s own writes are not the player\'s')
+  pushArrives()
+})
+
+test('the Zone & loot overlay\'s heart clicked before the switch reaches it does not land on the new character', async () => {
+  const { zoneLootBridge } = await import('../src/preload/zoneLoot')
+  await tailCharacter(ref('Aaa'))
+  pushArrives()
+  await tailCharacter(ref('Bbb'))
+  const before = wishKeysOf(getWishlist('bbb_tunare'))
+  assert.deepEqual(await zoneLootBridge.toggleWish('Cloth Cap'), before)
+  assert.deepEqual(wishKeysOf(getWishlist('bbb_tunare')), before)
+  pushArrives()
+  assert.equal((await zoneLootBridge.toggleWish('Cloth Cap')).length, before.length + 1)
 })
 
 test('a switch to another name of the same character keeps the edit', async () => {

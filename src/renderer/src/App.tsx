@@ -17,6 +17,7 @@ import AppCelebrations from './components/AppCelebrations'
 // "Another character's log is active — switch?" (JOS-432). Self-contained: it subscribes to its own
 // push and switches through the same `character:set` IPC the title bar uses, so the shell gains an
 // element and no state. Main guarantees it can ask at most once per candidate log per app session.
+import EditRefusedNotice from './components/EditRefusedNotice'
 import LogSwitchNudge from './components/LogSwitchNudge'
 import SettingsRecoveryNotice from './components/SettingsRecoveryNotice'
 import NoLogsEmptyState from './components/NoLogsEmptyState'
@@ -655,6 +656,7 @@ export default function App(): JSX.Element {
       <MetInLogFeed />
 
       <LogSwitchNudge />
+      <EditRefusedNotice />
       <SettingsRecoveryNotice />
 
       {/* The bottom edge: the what's-new teaser (JOS-73), a slim bar rather than a modal, which

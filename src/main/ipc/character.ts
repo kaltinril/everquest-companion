@@ -153,7 +153,7 @@ export function registerCharacterIpc(): void {
     // view without a refetch race.
     sendToMain(IPC.onProgress, progress)
     return progress
-  }, () => getProgress(activeCharId()))
+  }, () => getProgress(activeCharId()), (_key: string, _instants: number[], _rejected?: number[], byLog?: boolean) => byLog === true)
   // ONE item's held count, stated (or taken back) by hand — JOS-186. Pushed like every other
   // progress write, because the Loot ledger and the Sky tab read the same corrected number.
   handleShownWrite(

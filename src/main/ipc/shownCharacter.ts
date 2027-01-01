@@ -1,8 +1,10 @@
 // main/ipc/shownCharacter.ts - the one door for a write to the active character's own state. The page
 // sends the character it shows first (preload/shownCharacter.ts); a write from a page that still
 // shows another character is refused, so an edit made during a switch never lands on the new one.
+// The page that sent it is told (components/EditRefusedNotice.tsx).
 
 import { ipcMain } from 'electron'
+import { IPC } from '../../shared/ipc'
 import { characterId } from '../log/config'
 import { activeCharId, getActiveCharacter } from '../session'
 
@@ -16,7 +18,14 @@ function showsActive(shown: unknown): boolean {
   return (name === active.name && server === active.server) || characterId({ name, server }) === activeCharId()
 }
 
-/** Handle a write; `refused` answers one that came from a page showing another character. */
-export function handleShownWrite<R>(channel: string, write: (...args: never[]) => R, refused: () => R): void {
-  ipcMain.handle(channel, (_e, shown: unknown, ...args: unknown[]) => (showsActive(shown) ? write(...(args as never[])) : refused()))
+/**
+ * Handle a write; `refused` answers one that came from a page showing another character. `own` says
+ * which writes the app makes by itself: the player is not told about one of those.
+ */
+export function handleShownWrite<R>(channel: string, write: (...args: never[]) => R, refused: () => R, own: (...args: never[]) => boolean = () => false): void {
+  ipcMain.handle(channel, (e, shown: unknown, ...args: unknown[]) => {
+    if (showsActive(shown)) return write(...(args as never[]))
+    if (!own(...(args as never[]))) e.sender.send(IPC.onEditRefused)
+    return refused()
+  })
 }

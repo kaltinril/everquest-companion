@@ -3,6 +3,7 @@
 // own watch list, the wish list's hearts, the levels of the zone's spell scrolls, and the interact hotkey's press.
 
 import { ipcRenderer } from 'electron'
+import { invokeForShown } from './shownCharacter'
 import { signal } from './subscribe'
 import { IPC } from '../shared/ipc'
 import type { ScrollLevelRow } from '../shared/lootScrolls'
@@ -18,7 +19,7 @@ export const zoneLootBridge = {
   /** The active character's wish list, as the item keys a drop row matches. */
   getWishKeys: (): Promise<string[]> => ipcRenderer.invoke(IPC.zoneLootWishKeys),
   /** Put an item on that wish list or take it off; resolves to the keys after. */
-  toggleWish: (name: string): Promise<string[]> => ipcRenderer.invoke(IPC.zoneLootWishToggle, name),
+  toggleWish: (name: string): Promise<string[]> => invokeForShown(IPC.zoneLootWishToggle, name),
   /** The wish list changed in another window. */
   onWishlistChanged: signal(IPC.onWishlistChanged),
   /** The interact hotkey was pressed (Preferences > Hotkeys). */

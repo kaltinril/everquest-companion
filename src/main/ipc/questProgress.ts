@@ -28,8 +28,8 @@ const isKeyMap = (v: unknown): v is Record<string, string> =>
   typeof v === 'object' && v !== null && !Array.isArray(v) && Object.keys(v).length <= 6000 && Object.entries(v).every(([k, t]) => isText(k) && isText(t))
 
 /** A write from the page; one for another character than the active one changes nothing. */
-function onWrite(channel: string, run: (...args: never[]) => QuestProgressState): void {
-  handleShownWrite(channel, run, () => getQuestProgress(activeCharId()))
+function onWrite(channel: string, run: (...args: never[]) => QuestProgressState, own?: () => boolean): void {
+  handleShownWrite(channel, run, () => getQuestProgress(activeCharId()), own)
 }
 
 export function registerQuestProgressIpc(): void {
@@ -55,7 +55,7 @@ export function registerQuestProgressIpc(): void {
   onWrite(IPC.questProgressRekey, (mapping: unknown) => {
     if (!isKeyMap(mapping)) return getQuestProgress(activeCharId())
     return write((s) => rekeyQuestProgress(s, mapping))
-  })
+  }, () => true)
   onWrite(IPC.questProgressPin, (page: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())
     return write((s) => togglePin(s, page))
