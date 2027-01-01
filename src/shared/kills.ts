@@ -158,7 +158,7 @@ export interface KillInfo {
    * 2026-11-28: a page titled with its zone rates its loot over that zone's kills). Absent when no
    * kill had a zone, and on a record from before it was kept: its sum can be below `count`, and a
    * kill in no zone is in none (zoneTallies.ts `killsInZone`). Adds no meaning to any field above, so
-   * KILLS_SHAPE_VERSION did not move for it.
+   * the shape version (`KillsSnap.v`) did not move for it.
    */
   zones?: Record<string, number>
 }
@@ -166,29 +166,22 @@ export interface KillInfo {
 /** Kill info keyed by CANONICAL (lowercase) mob name; see KillInfo.display. */
 export type KillMap = Record<string, KillInfo>
 
-/**
- * Shape version of a KillInfo entry, stamped onto every kills snapshot and delta.
- *
- * 1 = the five-scalar record (no `tiers`); 2 = the per-tier record; 3 = the same with each run
- * carrying how many of its kills were exp-CREDITED; 4 = the same with each run also carrying
- * WHEN its most recent credited kill landed (`lastCreditedTs`, the weekly lockout's input);
- * 5 = the same runs under a WIDER tier key (JOS-166) — key 0 now means the base-difficulty
- * INSTANCE alone, and the open world and the unknown zone have keys of their own. No field
- * changed shape, but 0 changed MEANING, which is exactly what this stamp is for: a renderer
- * merging v5 deltas into a v4 baseline would keep untouched mobs whose key 0 still conflates
- * three worlds, and would green ladder rungs off them.
- * It exists for ONE
- * hazard, which is real in dev and at every app update: the delta is a PER-MOB merge, so a
- * renderer holding a v1 baseline that starts receiving v2 deltas would keep every untouched
- * mob's narrow entry forever — a stale record surviving the fix that replaced it. The
- * renderer compares the delta's version against the baseline it hydrated and, on a mismatch,
- * throws the baseline away and re-hydrates rather than merging across shapes. Bump this
- * whenever a KillInfo field changes meaning.
- */
-export const KILLS_SHAPE_VERSION = 5
-
 /** kills module snapshot: the map plus the shape version its entries were written at. */
 export interface KillsSnap {
+  /**
+   * Shape version of the entries, stamped by the engine on every kills snapshot and delta. The
+   * number is `KILLS_SHAPE_VERSION` in engine/crates/fold/src/modules/kills.rs; raise it there
+   * whenever a KillInfo field changes meaning.
+   *
+   * 1 = the five-scalar record (no `tiers`); 2 = the per-tier record; 3 = the same with each run
+   * carrying how many of its kills were exp-CREDITED; 4 = the same with each run also carrying
+   * WHEN its most recent credited kill landed (`lastCreditedTs`, the weekly lockout's input);
+   * 5 = the same runs under a WIDER tier key (JOS-166) — key 0 now means the base-difficulty
+   * INSTANCE alone, and the open world and the unknown zone have keys of their own.
+   *
+   * The one reader that compares it is the archive merge (logArchive/mergeKills.ts), which will
+   * not add two snapshots of different versions.
+   */
   v: number
   mobs: KillMap
 }
