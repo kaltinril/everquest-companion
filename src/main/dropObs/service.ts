@@ -29,6 +29,7 @@
 import { app, safeStorage } from 'electron'
 import { join } from 'node:path'
 import { logInfo, logWarn } from '../errorLog'
+import { keepAside } from '../keepAside'
 import { enginePerfSnapshot } from '../dataServer/engineClientHost'
 import { serveModuleSnapshot } from '../dataServer/serveShim'
 import { liveHistory } from '../logArchive/liveHistory'
@@ -66,7 +67,7 @@ import { hasBooked, keptZone, killsInZone, lootInZone } from './logZone'
 import { correctOldStop, PASSWORD_LOCKED, PASSWORD_LOCKED_SAID, shownAccount } from './signInStops'
 import { createTitleResolver, type TitleResolver } from './titles'
 import { createTurns } from './turns'
-import { forgetSignInFields, loadStateAndMark, saveSignInErased, saveState, saveStep, signOutFields, type DiskMark, type ObsState } from './state'
+import { defaultState, forgetSignInFields, loadStateAndMark, saveSignInErased, saveState, saveStep, signOutFields, type DiskMark, type ObsState } from './state'
 
 /** The log's time zone changed to or from one this computer cannot work with (logZone.ts). */
 const ZONE_UNKNOWN = 'eqc-zone'
@@ -89,10 +90,28 @@ let pushing = false
 /** Bumped by Sign out, Delete and Save: a sign-in that was under way when one came is dropped. */
 let signInGen = 0
 
+/** An unread file is logged once: the drain and the card ask again every few seconds. */
+let unreadNoted = false
+
+const UNREAD_SAID = 'Your saved settings could not be read, so nothing changed. Try again in a moment.'
+
+/** The saved state is there but does not read: an action has nothing to change and must say so. */
+function unreadable(): boolean {
+  st()
+  return state === null
+}
+
 function st(): ObsState {
   if (state === null) {
     file = join(app.getPath('userData'), 'wiki-observations.json')
     const loaded = loadStateAndMark(file)
+    if (loaded.corrupt.length > 0) logWarn('[drop observations] did not parse, kept aside:', ...loaded.corrupt)
+    // Not taken: `save` writes nothing while `state` is null, and the next ask reads again.
+    if (loaded.unread.length > 0 || !loaded.corrupt.every((p) => keepAside(p))) {
+      if (!unreadNoted) logWarn('[drop observations] the saved state could not be read; nothing is saved until it is:', ...loaded.unread)
+      unreadNoted = true
+      return defaultState()
+    }
     state = loaded.state
     onDisk = loaded.mark
     correctOldStop(state)
@@ -432,6 +451,7 @@ async function reply(ok: boolean, message: string): Promise<DropObsReply> {
 
 /** Save the Bot password. An empty password keeps the one saved before. */
 export async function saveDropObsAccount(username: string, password: string): Promise<DropObsReply> {
+  if (unreadable()) return reply(false, UNREAD_SAID)
   const s = st()
   const name = username.trim()
   if (name === '') return reply(false, 'Enter the Bot password user name (it looks like Name@Label).')
@@ -467,6 +487,7 @@ const MODE_SAID: Record<DropObsMode, string> = {
 
 /** The player's choice. Background signs in first and stays as it was if that fails. */
 export async function setDropObsMode(mode: DropObsMode): Promise<DropObsReply> {
+  if (unreadable()) return reply(false, UNREAD_SAID)
   const s = st()
   if (mode === 'background') {
     const failed = await signInFirst(s)
@@ -483,6 +504,7 @@ export async function setDropObsMode(mode: DropObsMode): Promise<DropObsReply> {
 /** The credit switch (owner, 2026-12-17): the character's name goes with each batch built while it is
  *  on; off, a batch in flight loses its name before it goes again (drain.ts). Sends nothing itself. */
 export async function setDropObsCreditName(on: boolean): Promise<DropObsReply> {
+  if (unreadable()) return reply(false, UNREAD_SAID)
   const s = st()
   s.creditName = on
   save()
@@ -492,6 +514,7 @@ export async function setDropObsCreditName(on: boolean): Promise<DropObsReply> {
 /** Manual mode's button: send everything waiting at the drain's pace (a batch every 30 s, drain.ts,
  *  PACING), then stop. */
 export async function sendDropObsNow(): Promise<DropObsReply> {
+  if (unreadable()) return reply(false, UNREAD_SAID)
   const s = st()
   if (!s.enabled || !s.manual) return reply(false, 'Choose "Only when I press Send" first.')
   const failed = await signInFirst(s)
@@ -505,6 +528,7 @@ export async function sendDropObsNow(): Promise<DropObsReply> {
  *  drain does not sign straight back in; the saved user name and password stay, so Sign in needs no
  *  retyping. The Publish session is ended beside it (ipc/dropObs.ts). */
 export async function signOutDropObs(): Promise<DropObsReply> {
+  if (unreadable()) return reply(false, UNREAD_SAID)
   const s = st()
   signInGen += 1
   signOutFields(s)
@@ -520,6 +544,7 @@ export async function signOutDropObs(): Promise<DropObsReply> {
  *  files after), sending off. What the wiki already took stays booked, so signing in again never
  *  sends it twice. The Publish session is ended beside it (ipc/dropObs.ts). */
 export async function forgetDropObsAccount(): Promise<DropObsReply> {
+  if (unreadable()) return reply(false, UNREAD_SAID)
   const s = st()
   signInGen += 1
   forgetSignInFields(s)
@@ -547,6 +572,7 @@ export function testDropObs(): Promise<DropObsReply> {
 
 /** `gen`: `signInGen` when the player asked. */
 async function signInTest(gen: number): Promise<DropObsReply> {
+  if (unreadable()) return reply(false, UNREAD_SAID)
   const s = st()
   try {
     const creds = await credentials()
