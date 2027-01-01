@@ -40,7 +40,8 @@ import { serveCharacterList } from './dataServer/serveLogs'
 import { pushAppKnowledge, pushLogDir } from './dataServer/definePush'
 import { baseName } from '../shared/outputs/baseline'
 import { loadInventory } from './inventory/parseInventory'
-import { movedRuleFor } from './inventory/logOutflow'
+import { settleExports } from './inventory/exportWitness'
+import { isQuestItem } from './inventory/questItem'
 import { loadAchievements, loadFactions, watchOutputKind, type OutputKindWatch } from './outputs'
 import { followSpellbook } from './outputs/spellbookWatch'
 import { sendWorldRebuilt } from './worldRebuilt'
@@ -610,7 +611,7 @@ function loadInventoryNow(ref: CharacterRef, why: 'startup' | 'watch'): void {
   if (who?.logPath !== ref.logPath) return
   // field exports: the storages this dump leaves out keep the newest dump that saw them (owner, 2026-12-06)
   // …and a storage no export has shown since is filled from the archived exports (owner 2026-12-06; exportKeep.ts)
-  const res = loadInventory(who.name, who.server, inventoryWrittenAt, { prev: storagesBeforeRead(activeCharId()), movedRule: (from, to) => movedRuleFor(who.logPath, from, to) })
+  const res = loadInventory(who.name, who.server, inventoryWrittenAt, { prev: storagesBeforeRead(activeCharId()), eligible: isQuestItem })
   if (!res) return
   setInventory(activeCharId(), res.counts, res.source, res.storages)
   // A dump is the ONLY evidence that a cast-less firing was a click you made (JOS-438). The set
@@ -621,9 +622,10 @@ function loadInventoryNow(ref: CharacterRef, why: 'startup' | 'watch'): void {
   // The buff engine's proc gate (upstream issue #69) reads the same dump through `buffTrust.define`
   // and has no such gap: the push goes out the moment the counts do.
   pushAppKnowledge('buffTrust.define')
-  // …and the export's worn slots, kept for the player to file under a loadout (fork #43, main/loadoutGear.ts). Not pushed
-  // on the startup read: it runs before `onCharacter`, while the window still shows the last character.
-  noteInventoryGear(activeCharId(), res.worn, why === 'watch', who)
+  // …and the export's worn slots, kept for the player to file under a loadout (fork #43, main/loadoutGear.ts).
+  noteInventoryGear(activeCharId(), res.worn)
+  // What only the log can say about this export is asked of the engine once it is live on this log (exportWitness.ts).
+  settleExports()
   logInfo(
     `[everquest-companion] Inventory ${why === 'startup' ? 'loaded at startup' : 'auto-reloaded'}: ${res.path}`
   )

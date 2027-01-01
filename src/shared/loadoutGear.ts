@@ -7,7 +7,7 @@
 // files its window positions, and the inventory export lists only what is worn NOW (checked 2026-12-18 on the
 // owner's install). So the app remembers: every `/outputfile inventory` it reads is kept as a PENDING snapshot of
 // the worn slots (main, `noteExport`), with the character's own `/who` row nearest before it (classes and race,
-// shared/loadoutWho.ts). The app only READS the export and the log; it writes nothing to the game's files.
+// `ownWhoBefore`, shared/exportWitness.ts). The app only READS the export and the log; it writes nothing to the game's files.
 //
 // THE PLAYER FILES EVERY EXPORT (owner, 2026-12-18, "option D"). The log never prints a loadout swap, so no export
 // is filed on a guess: the Inventory tab shows each pending export as a card, pre-selects the likeliest loadout
@@ -48,9 +48,11 @@ export interface WhoStated {
   guessed?: true
 }
 
-/** An export not filed yet, with the `/who` row nearest before it (absent when the log tail had none). */
+/** An export not filed yet, with the `/who` row nearest before it (absent when the log had none). */
 export interface PendingExport extends GearSnapshot {
   who?: WhoStated
+  /** the engine has not said yet what `/who` came before it (`answerWho`); no window is shown it until then */
+  whoUnread?: true
 }
 
 /** A loadout the player named. `snapshot` is its last filed export, null until one is filed. */
@@ -179,8 +181,9 @@ function normalizeWho(raw: unknown): WhoStated | undefined {
 function normalizePending(raw: unknown): PendingExport | null {
   const snap = normalizeSnapshot(raw)
   if (snap === null) return null
-  const who = normalizeWho((raw as { who?: unknown }).who)
-  return who === undefined ? snap : { ...snap, who }
+  const { who: stated, whoUnread } = raw as { who?: unknown; whoUnread?: unknown }
+  const who = normalizeWho(stated)
+  return { ...snap, ...(who === undefined ? {} : { who }), ...(whoUnread === true ? { whoUnread } : {}) }
 }
 
 /** A loadout kept by the first build of this branch (classes and a snapshot, no id or name): named by its classes. */
@@ -258,6 +261,26 @@ export function withCharacter(store: LoadoutGearStore, who: string, state: Loado
 export function noteExport(state: LoadoutGearState, snap: PendingExport): LoadoutGearState {
   if (snap.at <= (state.seen ?? 0) || state.pending.some((p) => p.at === snap.at)) return state
   return normalizeLoadoutGearState({ ...state, pending: [snap, ...state.pending] })
+}
+
+/** The exports whose `/who` the engine has not been asked for yet: their times. */
+export const unreadExports = (state: LoadoutGearState): number[] => state.pending.filter((p) => p.whoUnread === true).map((p) => p.at)
+
+/** The engine answered: each waiting export gets its `/who`, or none. An export not in `answers` goes on waiting. */
+export function answerWho(state: LoadoutGearState, answers: ReadonlyMap<number, WhoStated | null>): LoadoutGearState {
+  if (!state.pending.some((p) => p.whoUnread === true && answers.has(p.at))) return state
+  const pending = state.pending.map((p): PendingExport => {
+    const who = answers.get(p.at)
+    if (p.whoUnread !== true || who === undefined) return p
+    const { whoUnread: _asked, ...rest } = p
+    return who === null ? rest : { ...rest, who }
+  })
+  return normalizeLoadoutGearState({ ...state, pending })
+}
+
+/** The state as a window gets it: an export waiting for its `/who` is not drawn (its card would say there is none). */
+export function gearForWindow(state: LoadoutGearState): LoadoutGearState {
+  return unreadExports(state).length === 0 ? state : { ...state, pending: state.pending.filter((p) => p.whoUnread !== true) }
 }
 
 /** Where the player files an export: a loadout they have, or a new one by this name. */

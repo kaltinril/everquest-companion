@@ -54,6 +54,7 @@ Asks and rulings: [owned-items.md](../../requirements/owned-items.md).
 - An item moved out of a carried-over storage counts twice until a full export. Accepted: it reads high, never low.
 - A quest item whose count fell with no line to explain it, in an export that did not see the hoard or depot, is kept as
   "probably moved". Ordinary materials are not: a combine eats them silently.
+  The engine says what the log explains, a moment after the export is read ([engine-and-log.md](engine-and-log.md), `exportWitness`).
 - Archiving a log saves the exports beside the segment (owner, after a hoard-open export was lost). A storage the live state
   holds, even an empty one, is never replaced from an archive.
 - The Exports button's warning dot has an off switch per character. Nothing turns it back on by itself.

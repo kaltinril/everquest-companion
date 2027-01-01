@@ -21,7 +21,7 @@
 // one derived projection of it.
 
 import { loadInventoryDump } from '../outputs'
-import { flattenStorageSnapshots, mergeStorageSnapshots, type MovedRule, type StorageSnapshots } from '../../shared/outputs/storageSnapshots'
+import { flattenStorageSnapshots, mergeStorageSnapshots, type MoveEligible, type StorageSnapshots } from '../../shared/outputs/storageSnapshots'
 import { resolveInventoryBaseline, storagesCoveredBy } from '../../shared/outputs/baseline'
 import type { InventorySource } from '../../shared/outputs/baseline'
 import type { HeldCounts } from '../../shared/types'
@@ -71,7 +71,7 @@ export function loadInventory(
   characterName?: string,
   server?: string,
   writtenAt: (file: string) => number | null = () => null,
-  opts: { now?: () => number; prev?: StorageSnapshots; movedRule?: (from: number, to: number) => MovedRule | undefined } = {}
+  opts: { now?: () => number; prev?: StorageSnapshots; eligible?: MoveEligible } = {}
 ): InventoryLoadResult | null {
   const now = opts.now ?? Date.now
   const prev = opts.prev
@@ -97,10 +97,9 @@ export function loadInventory(
   // replace the stored ones, every other storage keeps the newest dump that saw it.
   const at = source.generatedAt ?? source.readAt ?? now()
   // …and quest items gone from the bags with no log line saying where, while this dump has no Hoard or Depot rows, stay
-  // as "probably moved" (AO1, owner 2026-12-07; storageSnapshots.ts)
-  const from = prev?.carried?.at
-  const rule = from !== undefined && opts.movedRule ? opts.movedRule(from, at) : undefined
-  const storages = mergeStorageSnapshots(prev, loaded.dump, at, rule)
+  // as "probably moved" (AO1, owner 2026-12-07; storageSnapshots.ts), once the engine has said what left
+  // (exportWitness.ts `settleExports`, which the caller runs after storing this)
+  const storages = mergeStorageSnapshots(prev, loaded.dump, at, opts.eligible)
   return {
     path: loaded.path,
     counts: flattenStorageSnapshots(storages),

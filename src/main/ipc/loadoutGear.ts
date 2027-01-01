@@ -6,7 +6,7 @@
 
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
-import { addLoadout, fileExport, forgetGear, renameLoadout, setStaleDays, type FileTarget } from '../../shared/loadoutGear'
+import { addLoadout, fileExport, forgetGear, gearForWindow, renameLoadout, setStaleDays, type FileTarget, type LoadoutGearState } from '../../shared/loadoutGear'
 import { getLoadoutGear, updateLoadoutGear } from '../loadoutGear'
 import { activeCharId } from '../session'
 
@@ -18,24 +18,29 @@ function target(raw: unknown): FileTarget | null {
   return typeof name === 'string' ? { name } : null
 }
 
+const shown = (): LoadoutGearState => gearForWindow(getLoadoutGear(activeCharId()))
+
+/** One of the player's moves on the active character's loadouts, and the state after it as the window draws it. */
+const move = (by: (s: LoadoutGearState) => LoadoutGearState): LoadoutGearState => gearForWindow(updateLoadoutGear(activeCharId(), by))
+
 export function registerLoadoutGearIpc(): void {
-  ipcMain.handle(IPC.loadoutGearGet, () => getLoadoutGear(activeCharId()))
+  ipcMain.handle(IPC.loadoutGearGet, () => shown())
   ipcMain.handle(IPC.loadoutGearFile, (_e, payload: unknown) => {
     const { at, to } = (payload ?? {}) as { at?: unknown; to?: unknown }
     const where = target(to)
-    if (typeof at !== 'number' || where === null) return getLoadoutGear(activeCharId())
-    return updateLoadoutGear(activeCharId(), (s) => fileExport(s, at, where))
+    if (typeof at !== 'number' || where === null) return shown()
+    return move((s) => fileExport(s, at, where))
   })
   ipcMain.handle(IPC.loadoutGearEdit, (_e, payload: unknown) => {
     const { add, rename, name, staleDays } = (payload ?? {}) as { add?: unknown; rename?: unknown; name?: unknown; staleDays?: unknown }
-    if (staleDays !== undefined) return updateLoadoutGear(activeCharId(), (s) => setStaleDays(s, staleDays))
-    if (add === true) return updateLoadoutGear(activeCharId(), (s) => addLoadout(s, name, Date.now()))
-    if (typeof rename === 'string') return updateLoadoutGear(activeCharId(), (s) => renameLoadout(s, rename, name))
-    return getLoadoutGear(activeCharId())
+    if (staleDays !== undefined) return move((s) => setStaleDays(s, staleDays))
+    if (add === true) return move((s) => addLoadout(s, name, Date.now()))
+    if (typeof rename === 'string') return move((s) => renameLoadout(s, rename, name))
+    return shown()
   })
   ipcMain.handle(IPC.loadoutGearForget, (_e, payload: unknown) => {
     const { loadout, pending } = (payload ?? {}) as { loadout?: unknown; pending?: unknown }
     const what = { ...(typeof loadout === 'string' ? { loadout } : {}), ...(typeof pending === 'number' ? { pending } : {}) }
-    return updateLoadoutGear(activeCharId(), (s) => forgetGear(s, what))
+    return move((s) => forgetGear(s, what))
   })
 }
