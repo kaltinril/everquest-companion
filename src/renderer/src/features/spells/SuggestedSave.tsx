@@ -342,11 +342,13 @@ export function useSuggestedSave(p: SaveQuestion, file: SpellSetFile, names: Rea
   const me = useModule<CharacterSnap>('character')?.character?.name
   const reply = useWorkbenchFile().reply
   const [typed, setTyped] = useState<string | null>(null)
-  const [already, setAlready] = useState<string | null>(null)
+  const [held, setHeld] = useState<{ name: string; asked: string } | null>(null)
   const marks = useStageState().saved[file.file] ?? []
   const { ready, take } = useSuggestedIds(p.set, p.classes, editor)
   const name = typed ?? suggestedSetName(editor.sets, p.classes, p.set.kind)
   const suggestedNames = useMemo(() => p.set.gems.map((g) => g.name), [p.set.gems])
+  // "Already held these spells" is about this suggestion and this file: another level or character drops it.
+  const asked = [file.file, ...suggestedNames].join('|')
   const staged = useMemo(
     () => editor.sets.map((s) => ({ key: s.key, name: s.name, spells: s.gems.filter((g): g is number => g !== null).map(editor.nameOf) })),
     [editor.sets, editor.nameOf]
@@ -369,7 +371,7 @@ export function useSuggestedSave(p: SaveQuestion, file: SpellSetFile, names: Rea
   }
   const saveNew = (): void => {
     addNew(take())
-    setAlready(null)
+    setHeld(null)
     setTyped(null)
   }
   const editSet = (): void => {
@@ -383,15 +385,14 @@ export function useSuggestedSave(p: SaveQuestion, file: SpellSetFile, names: Rea
   const overwrite = (key: string): void => {
     const got = take()
     const was = editor.sets.find((s) => s.key === key)
-    const next = fillSet(editor.sets, key, got.ids)
     const same = was !== undefined && holdsGems(was, got.ids)
-    setAlready(same ? was.name : null)
+    setHeld(same ? { name: was.name, asked } : null)
     pickStaged(file.file, { key, gem: 0 })
     if (same) return
-    editor.edit(() => next)
+    editor.edit((s) => fillSet(s, key, got.ids))
     markSaved(file.file, { key, ...got })
   }
-  return { editor, choices, ready, name, setName: setTyped, saveNew, editSet, overwrite, already }
+  return { editor, choices, ready, name, setName: setTyped, saveNew, editSet, overwrite, already: held?.asked === asked ? held.name : null }
 }
 
 /** The new set's name, Save as new set, Edit this set, Overwrite, and which file they save into. */

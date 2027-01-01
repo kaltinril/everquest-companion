@@ -6,7 +6,7 @@
  * pinned by tests/spellSetStage.test.mts and tests/spellSetStageStore.test.mts.
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync, renameSync } from 'node:fs'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { check, countOf, settle } from './appHarness.mjs'
 import { resizeMainWindow } from './appWindow.mjs'
@@ -50,7 +50,12 @@ async function stepOpen(app: ElectronApplication, page: Page): Promise<void> {
   await reveal(page, '[data-testid="spell-lines-view"]')
   await shoot(app, page, '64-1-edit-this-set-wide')
   await page.click(EDIT)
+  // The pointer rests where the button was: a palette spell drawn under it shows no card and takes no click until it moves.
+  const palette = (): Promise<string> => page.$eval('[data-testid="spell-sets-palette-list"]', (el) => getComputedStyle(el).pointerEvents).catch(() => '')
+  const resting = await settle(palette, (v) => v !== '', { timeoutMs: 15_000 })
   await page.mouse.move(0, 0)
+  const live = await settle(palette, (v) => v === 'auto', { timeoutMs: 5_000 })
+  check('5. the palette waits for the pointer to move, then answers it', resting === 'none' && live === 'auto', `${resting}, then ${live}`)
   const first = await workbench(page)
   check('5. it opens the workbench on a new set of the suggestion, picked', first.picked === 'CL:Heal' && first.sets.length === before.length + 1, `${first.picked}: ${first.sets.join('|')}`)
   const held = first.gems.filter((g) => g !== '')
@@ -127,9 +132,35 @@ async function stepOverwriteAndSend(app: ElectronApplication, page: Page, path: 
   await shoot(app, page, '64-5-after-send')
 }
 
+/** No character file in the game folder: nothing to save into and no line. The file back, the staged save is still there. */
+async function stepNoFile(page: Page, path: string): Promise<void> {
+  await openHeals(page)
+  await page.click('[data-testid="spell-suggest-save-new"]')
+  await settle(() => countOf(page, LINE), (n) => n === 1, { timeoutMs: 5_000 })
+  const readAgain = async (): Promise<void> => {
+    await page.click('[data-testid="spell-lines-pane-sets"]')
+    await page.click('[data-testid="spell-lines-pane-lines"]')
+  }
+  renameSync(path, `${path}.away`)
+  try {
+    await readAgain()
+    const none = await settle(() => countOf(page, '[data-testid="spell-suggest-save-none"]'), (n) => n === 1, { timeoutMs: 10_000 })
+    check('5. with no character file, Suggested says there is nothing to save into', none === 1)
+    check('5. …with no Edit this set, no "Saved as" line and no Send', (await countOf(page, `${EDIT}, ${LINE}, [data-testid="spell-set-edit-send"]`)) === 0)
+  } finally {
+    renameSync(`${path}.away`, path)
+  }
+  await readAgain()
+  const back = await settle(() => countOf(page, LINE), (n) => n === 1, { timeoutMs: 10_000 })
+  check('5. the file back, the staged save and its line are still there', back === 1)
+  await page.click('[data-testid="spell-sets-undo-all"]')
+  await lineGone(page)
+}
+
 /** STEP 5b: "start with recommend and then reorder or readjust from there" (fork #64, LeBigNasty). */
 export async function stepEditSuggested(app: ElectronApplication, page: Page, path: string): Promise<void> {
   await stepOpen(app, page)
   await stepLine(app, page)
   await stepOverwriteAndSend(app, page, path)
+  await stepNoFile(page, path)
 }
