@@ -126,6 +126,17 @@ overlays below. The general window rules (click-through, the minimum size, hidin
     and there a player would get only the trailing picture. The console output then says `fast resize: off` and why.
   - Our build 39a8ad321 passed in a KWin 6.8.4 container (2026-12-31): fast right and bottom drags 5 of 5 each on the main window and on an
     unlocked overlay (15 of 15 each a commit earlier); with it off, 10 of 40 and 3 of 10. Not tried: a real GPU, a scale other than 100%.
+  - OPEN, 2027-01-01, KWin 6.8.4 container (software drawing), no cause known: on 0.1.92, so with the counter gone, the main window's
+    edge still ran behind in quick back-and-forth drags: right edge 10 of 10 (0.8 to 4.7 s), left edge 8 of 10. A single fast drag was
+    whole 9 of 10 on each edge. The window went on getting new sizes (ConfigureNotify) while it was behind, so it looks like a queue
+    and not KWin's wait. Six containers ran at once, so load is not ruled out; no run alone was made. Start there: the same test alone.
+    In those runs the app with `EQ_KEEP_RESIZE_SYNC=1` was worse: no single fast drag to the right moved the edge within 14 s (0 of 10).
+  - Ruled out: that a start with a busy main process leaves the counter in place. 0.1.92 with main held 350 of every 360 ms, 700 of
+    750 and 2500 of 2600: the counter was gone in 15 of 15 starts, and the shapes connected in each.
+    Nor did a 1000 MB log with a fresh profile (10 of 10 starts on a second PC had both fixes on). Never run: that log with an existing
+    profile (the reporter's likely case), and any edge drag or lock click with it.
+  - An overlay opened locked keeps its counter (8 of 8 starts): the desktop does not manage it. Dragging one was not tested there.
+  - With Docker 29.10 the app starts in the container only with `--no-sandbox`: the test starts the program and not the AppImage's launcher.
 - A screen that changes size leaves the stored place alone and the overlay goes back when the screen does, managed or not
   (0.1.91 under KWin 5.27 on Xvfb, `xrandr --fb`, 2026-12-30). Known and left: a monitor change in the 600 ms before a drag is
   saved puts the overlay back where it was stored. The app cannot tell a player's drag from the desktop moving the window.
@@ -163,8 +174,12 @@ overlays below. The general window rules (click-through, the minimum size, hidin
     lock is given up for 5 s, the window made click-through every 250 ms meanwhile, and then the lock is tried again.
   - An overlay not seen (parked, hidden by the key, Map pins hidden with the game map) has an empty input shape: no click at all.
     With no SHAPE or no connection Electron's 1 x 1 stays: the lock is dead over a Wayland window, the game keeps its clicks.
-  - The toast, the alert banner and the con card are left out: they rest locked by design. So the banner's move button and × still do
-    not answer over the bare desktop or a Wayland window.
+  - The alert banner has the same, without a lock (`overlayOwnZone`): while a line is up it takes the mouse over the column of its move
+    button and ×, and nowhere when it is empty. It never opens past that column and has no hold. Its page runs only the quiet clock of
+    `lockedMouse.ts`, so a line held under a pointer that left unseen goes on its way after 2 s.
+    A line that comes up under a resting pointer gets `mouseover` and `mouseenter` but no `mousemove`, so `mouseover` starts that clock too. With no shapes the watcher's hover
+    gives it the mouse as before. KWin 6.8.4, 2027-01-01: × and move handle over the desktop and over a Wayland window each 5 of 5 (0.1.92: 0 of 5), over an X11 window 5 of 5 on both.
+  - The toast and the con card are left out: they rest locked by design and have nothing to press from afar.
 - The way out on every system is a row's lock, or "Unlock all overlays", in the Overlay menu and on the Overlays page
   (`overlayLock.ts`): they ask nothing of the pointer. An overlay opened locked could be dragged after such an unlock over the
   bare XWayland desktop (0.1.91 in WSL, by the same IPC message); its resize and a second lock were not tried there.
@@ -190,9 +205,12 @@ overlays below. The general window rules (click-through, the minimum size, hidin
 
 ## Cards that come and go (alert banner, con card, toast)
 
+- A queue timeout is never under 1 ms (`cardWakeMs`). With 0.2 ms left Chromium fired at once, its clock showed no time passed, nothing
+  changed, no new timeout was set, and the line stayed until its × was pressed. Every system had it. Under load on KWin 5 of 40 lines
+  stayed; since then 0 of 63 (2027-01-01).
 - Every action goes through the dispatch `useCardClock` returns, never the reducer's own, or the hold times are not brought up to
   date first. A card that shows a running time keeps its own clock.
-- A locked banner takes the mouse on its move button and × only. The width is counted in three places:
+- A locked banner takes the mouse on its move button and × only (on Linux under X11 by its input shape, see Linux above). The width is counted in three places:
   `BANNER_CLOSE_SCALED_PX`, the buttons in `BannerLine.tsx` and the invisible twin on the left. Change all three.
 - The banner's lock has four doors (the line's button, Done, the Alerts tab, Preferences) and one state. A change of lock forgets
   the hover on both sides; otherwise the mouse stays held after Done.

@@ -102,7 +102,7 @@ test('THE PIN IS REVEALED BY A HIT TEST, and it is scoped to the chrome — not 
   const hover = src('../src/main/overlayHover.ts')
   assert.match(hover, /else if \(inside\) setOverlayIgnoreMouse\(kind, false\)/)
   // Linux under X11 alone is closed from main too: there the page may never hear of the leave (issue #62).
-  assert.match(hover, /if \(takesMouse\(kind\)\) turnHold\(kind, inside\)/)
+  assert.match(hover, /if \(takesMouse\(kind\) && !isBanner\(kind\)\) turnHold\(kind, inside\)/)
   assert.equal((hover.match(/setOverlayIgnoreMouse\(/g) ?? []).length, 5, 'the comment, this call, and three for the locked overlays under X11')
 })
 

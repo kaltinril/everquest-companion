@@ -3,9 +3,11 @@
 // its lock by itself. It cannot trust that it will see it leave: on a Wayland desktop `mouseleave` may never come. So what
 // it draws for the pointer goes after a quiet time, and a press on the lock's place counts though no lock is drawn there.
 //
+// The alert banner has no lock. There this is the quiet clock alone, which lets go of a line held under the pointer.
+//
 // No DOM and no React here: useLockedMouse.ts feeds it, tests/lockedMouse.test.mts drives it.
 
-import { inLockBox, overlayLockBox, overlayLockSpot } from '../../../shared/overlayLockBox'
+import { inLockBox, overlayHasLock, overlayLockBox, overlayLockSpot } from '../../../shared/overlayLockBox'
 import { HOLD_QUIET_MS, HOLD_TELL_MS, type MouseHold } from '../../../shared/overlayMouseHold'
 import type { OverlayKind } from '../../../shared/types'
 import type { CaptureReason } from './useOverlayChrome'
@@ -54,10 +56,21 @@ export class LockedMouse {
 
   /** The browser sends a move of its own at the old place when the page changes under it: that is no sign of a mouse. */
   moved(at: Point): void {
-    if (this.last?.x === at.x && this.last.y === at.y) return
+    if (this.last?.x === at.x && this.last.y === at.y) {
+      this.crossed()
+      return
+    }
     this.last = at
-    this.deps.over(inLockBox(overlayLockBox(this.deps.kind), at, this.deps.width()))
+    if (overlayHasLock(this.deps.kind)) this.deps.over(inLockBox(overlayLockBox(this.deps.kind), at, this.deps.width()))
     this.active()
+  }
+
+  /**
+   * Something else lies under the pointer now (`mouseover`). When it came up by itself the browser sends this and NO
+   * `mousemove`. An alert line that comes up where a pointer long gone was last seen is held by it, so the clock must run.
+   */
+  crossed(): void {
+    if (this.timer === null && !overlayHasLock(this.deps.kind)) this.restart()
   }
 
   /** It was seen to leave, so it may come back at the very same place. */
@@ -98,7 +111,7 @@ export class LockedMouse {
   }
 
   private onLock(at: Point): boolean {
-    return inLockBox(overlayLockSpot(this.deps.kind), at, this.deps.width())
+    return overlayHasLock(this.deps.kind) && inLockBox(overlayLockSpot(this.deps.kind), at, this.deps.width())
   }
 
   private tell(): void {
