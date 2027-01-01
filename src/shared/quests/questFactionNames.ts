@@ -2,7 +2,7 @@
 // game's own faction list calls it. PURE, no dependency beyond the join key.
 //
 // The step keeps the page's spelling on screen (D14). Every lookup goes through `questFactionName`
-// (or `factionSquash`, questMarks.ts, which folds through it): the player's standing
+// (or `factionSquash`, which folds through it): the player's standing
 // (`standingFor`), the don't-care mark (`isIgnored`), and a link.
 //
 // Two rules and one table, each row proved by committed data, never by memory of the game:
@@ -57,6 +57,14 @@ export function questFactionName(name: string): string {
 }
 
 /**
+ * THE ONE KEY of a faction past spelling and alias: the join key (`factionNameKey`), no leading "the", letters
+ * and digits only. Pages run names together (`TempleofSolusekRo`, `KnightsofTruth`) or tack on a stray "+"; a
+ * name the wiki spells another way (`Temple Of Sol Ro`, `Mayong Mistmoore (Faction)`, `Qeynos Citizen`) is first
+ * read as the faction it stands for (`questFactionName`).
+ */
+export const factionSquash = (name: string): string => squashFactionName(questFactionName(name))
+
+/**
  * A value kept by faction name, for a page's spelling of one: the join key first, then past spelling and through
  * the alias table. `standingFor` and `standingPointsFor` (questPageView.ts) and the gate reading
  * (questFactionCon.ts) all look a faction up through this one function.
@@ -66,10 +74,10 @@ export function factionLookup<T>(byName: Readonly<Record<string, T>>, faction: s
   const key = factionNameKey(faction)
   for (const [name, v] of Object.entries(byName)) if (factionNameKey(name) === key) return v
   // past spelling, and through the committed aliases (`Temple Of Sol Ro` is `Temple of Solusek Ro`)
-  const squashed = squashFactionName(questFactionName(faction))
-  for (const [name, v] of Object.entries(byName)) if (squashFactionName(questFactionName(name)) === squashed) return v
+  const squashed = factionSquash(faction)
+  for (const [name, v] of Object.entries(byName)) if (factionSquash(name) === squashed) return v
   return undefined
 }
 
 /** One faction under two spellings (a page's run-together name, an alias): the test `factionLookup` makes. */
-export const sameFaction = (a: string, b: string): boolean => factionNameKey(a) === factionNameKey(b) || squashFactionName(questFactionName(a)) === squashFactionName(questFactionName(b))
+export const sameFaction = (a: string, b: string): boolean => factionNameKey(a) === factionNameKey(b) || factionSquash(a) === factionSquash(b)
