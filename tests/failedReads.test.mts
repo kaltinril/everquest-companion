@@ -160,3 +160,18 @@ test('DROP REPORTS: a setting changed while a state file is locked does not repl
   assert.deepEqual([now.creditName, now.username, now.delivered], [true, 'Tester@bot', ['eqc-1', 'eqc-2', 'eqc-3']])
   assert.equal(existsSync(join(userData, 'wiki-observations.corrupt.json')), false)
 })
+
+test('DROP REPORTS: Delete is offered for a sign-in only the kept-aside copy holds, and removes the copy', async () => {
+  const { wikiPublishStatus } = await import('../src/main/wikiEdit/service')
+  const aside = join(userData, 'wiki-observations.corrupt.json')
+  assert.equal((await dropObs.forgetDropObsAccount()).ok, true)
+  assert.equal((await dropObs.dropObsStatus()).keptSignIn, false)
+  writeFileSync(aside, '{"version":1,"enabled":false,"username":"","passwordEnc":"","delivered":["eqc-')
+  assert.equal((await dropObs.dropObsStatus()).keptSignIn, false, 'a copy with no sign-in in it has nothing to delete')
+  writeFileSync(aside, '{"version":1,"enabled":true,"username":"Tester@bot","passwordEnc":"AAAA","delivered":["eqc-')
+  const status = await dropObs.dropObsStatus()
+  assert.deepEqual([status.hasPassword, status.keptSignIn], [false, true])
+  assert.equal(wikiPublishStatus().keptSignIn, true, 'the Publish dialog offers it too')
+  const res = await dropObs.forgetDropObsAccount()
+  assert.deepEqual([res.ok, res.status.keptSignIn, existsSync(aside)], [true, false, false])
+})

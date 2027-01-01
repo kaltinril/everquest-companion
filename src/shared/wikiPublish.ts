@@ -151,6 +151,8 @@ export function editRefusalWords(code: string, title: string): string {
 export interface WikiPublishStatus {
   /** A Bot password is saved (Preferences, the loot-to-the-wiki card). */
   hasSavedPassword: boolean
+  /** A copy of the settings file kept aside still holds a sign-in (shared/dropObs.ts `keptSignIn`). */
+  keptSignIn: boolean
   /** The wiki account this app session signed in as for publishing, or '' when not signed in. */
   signedInAs: string
 }

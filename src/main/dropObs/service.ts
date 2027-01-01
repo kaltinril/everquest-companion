@@ -67,7 +67,7 @@ import { hasBooked, keptZone, killsInZone, lootInZone } from './logZone'
 import { correctOldStop, PASSWORD_LOCKED, PASSWORD_LOCKED_SAID, shownAccount } from './signInStops'
 import { createTitleResolver, type TitleResolver } from './titles'
 import { createTurns } from './turns'
-import { defaultState, forgetSignInFields, loadStateAndMark, saveSignInErased, saveState, saveStep, signOutFields, type DiskMark, type ObsState } from './state'
+import { asideHoldsSignIn, defaultState, forgetSignInFields, loadStateAndMark, saveSignInErased, saveState, saveStep, signOutFields, type DiskMark, type ObsState } from './state'
 
 /** The log's time zone changed to or from one this computer cannot work with (logZone.ts). */
 const ZONE_UNKNOWN = 'eqc-zone'
@@ -406,6 +406,7 @@ export async function dropObsStatus(): Promise<DropObsStatus> {
     sendingNow: s.enabled && s.manual && pushing,
     username: s.username,
     hasPassword: s.passwordEnc !== '',
+    keptSignIn: file !== null && asideHoldsSignIn(file),
     encryptionAvailable: await secretsAvailable(),
     ...counted,
     inFlight: s.inFlight?.events.length ?? 0,

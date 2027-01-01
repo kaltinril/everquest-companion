@@ -4,18 +4,21 @@
 // Sign out (the sessions end, the saved Bot password stays) and Delete stored credentials (the saved
 // user name and encrypted password removed from disk, and signed out).
 
-export type WikiSignInState = { kind: 'signed-in'; account: string } | { kind: 'saved' } | { kind: 'none' }
+export type WikiSignInState = { kind: 'signed-in'; account: string } | { kind: 'saved' } | { kind: 'kept' } | { kind: 'none' }
 
-/** `saved`: a Bot user name and password are stored. `signedInAs`: the account a sign-in proved, or ''. */
-export function wikiSignInState(saved: boolean, signedInAs: string): WikiSignInState {
+/** `saved`: a Bot user name and password are stored. `signedInAs`: the account a sign-in proved, or ''.
+ *  `kept`: a copy of the settings file that could not be read, kept aside, still holds a sign-in. */
+export function wikiSignInState(saved: boolean, signedInAs: string, kept = false): WikiSignInState {
   const account = signedInAs.trim()
   if (account !== '') return { kind: 'signed-in', account }
-  return saved ? { kind: 'saved' } : { kind: 'none' }
+  if (saved) return { kind: 'saved' }
+  return { kind: kept ? 'kept' : 'none' }
 }
 
 /** The state line's words. */
 export function wikiSignInWords(state: WikiSignInState): string {
   if (state.kind === 'signed-in') return `Signed in as ${state.account}`
+  if (state.kind === 'kept') return 'An old sign-in is still stored'
   return state.kind === 'saved' ? 'Saved, not signed in' : 'Nothing saved'
 }
 

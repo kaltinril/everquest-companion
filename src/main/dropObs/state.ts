@@ -30,7 +30,7 @@
 // between them keeps the ID and resends the batch, which the wiki answers as a duplicate. A torn last
 // line (no newline) is not read.
 
-import { appendFileSync, closeSync, existsSync, fsyncSync, openSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
+import { appendFileSync, closeSync, existsSync, fsyncSync, openSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
 import { basename, dirname, join } from 'path'
 import { isMissingFile } from '../keepAside'
 import { quarantineSlots } from '../tornJson'
@@ -332,6 +332,30 @@ function holdsSignIn(path: string): boolean {
   return isObj(raw) && (['username', 'passwordEnc', 'signedInAs'] as const).some((k) => typeof raw[k] === 'string' && raw[k] !== '')
 }
 
+/** Every name a copy of the whole or the step file may be kept aside under (keepAside.ts). */
+const asideFiles = (file: string): string[] => [...quarantineSlots(file), ...quarantineSlots(stepFile(file))]
+
+/** The copies read so far, by path: the card asks every few seconds, and a copy can be megabytes. */
+const asideRead = new Map<string, { stamp: string; holds: boolean }>()
+
+/** Does this kept-aside copy hold a sign-in field? It does not parse, so its text is asked. One that cannot be read may. */
+function copyHoldsSignIn(path: string): boolean {
+  try {
+    const { mtimeMs, size } = statSync(path)
+    const stamp = `${String(mtimeMs)}:${String(size)}`
+    const known = asideRead.get(path)
+    if (known?.stamp === stamp) return known.holds
+    const holds = /"(username|passwordEnc|signedInAs)"\s*:\s*"[^"]/.test(readFileSync(path, 'utf8'))
+    asideRead.set(path, { stamp, holds })
+    return holds
+  } catch (err) {
+    return !isMissingFile(err)
+  }
+}
+
+/** A copy kept aside still holds a sign-in, whatever the state in use says: Delete must stay on offer. */
+export const asideHoldsSignIn = (file: string): boolean => asideFiles(file).some(copyHoldsSignIn)
+
 /**
  * The state, its sign-in already cleared (`forgetSignInFields`), written whole and flushed; the step
  * file and any stray temp file removed; then checked. THROWS, naming the file (never a value), when
@@ -341,7 +365,7 @@ export function saveSignInErased(file: string, state: ObsState): DiskMark {
   if (state.username !== '' || state.passwordEnc !== '' || state.signedInAs !== '') throw new Error('the sign-in was not cleared before the save')
   const mark = saveState(file, state)
   // Copies kept aside because they did not parse (keepAside.ts) may hold it too.
-  const aside = [...quarantineSlots(file), ...quarantineSlots(stepFile(file))]
+  const aside = asideFiles(file)
   for (const old of [...strayTemps(file), ...aside]) removeQuietly(old)
   // A step file saveState could not remove still holds the old fields: overwrite it with the cleared
   // ones (its stamp '' is never a whole file's, so a load never reads it).
