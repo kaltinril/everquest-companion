@@ -7,7 +7,7 @@
 // its gear only when at most `gearDiffLimit` of them differ: 15% (his 3 of 20), rounded down, never below 3. With more,
 // the card says "N of M slots differ" and the guess falls to the `/who`.
 //
-// THE CLASSES. The export's own `/who` (main, shared/loadoutWho.ts) when the log tail had one; else the class
+// THE CLASSES. The export's own `/who` (shared/exportWitness.ts `ownWhoBefore`) when the log had one; else the class
 // detection's classes at the export's time (`guessedClassesAt`, the combo module: every slot resolved, not flagged
 // uncertain), labelled as guessed, race unknown (owner: "any way we see the classes and races, is who it?").
 //

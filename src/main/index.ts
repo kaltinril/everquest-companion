@@ -72,6 +72,7 @@ import { onSpellTableLoaded } from './resist/spellTable'
 import { pushAppKnowledge } from './dataServer/definePush'
 import { beforeFirstShow } from './resizeSync'
 import { startTailing, stopSession } from './session'
+import { startExportWitness } from './inventory/exportWitnessNow'
 import { STORE_OPEN_START_MS, STORE_READY_MS, flushSettingsStore, getOverlayConfig, getPerfHudPrefs } from './store'
 // The z-order guard's tally, read once at quit (JOS-368; see `logTopmostSavings`).
 import { topmostStats } from './topmost'
@@ -378,6 +379,7 @@ if (!gotSingleInstanceLock) {
     // window that is already up. Main owns spawn/watch/respawn/kill and NOTHING else about game
     // data (the plan's boundary); phase 0 has no renderer surface, so what this buys today is an
     // engine that exists and narrates itself into the dev log.
+    startExportWitness()
     startEngineSupervisor()
     // THE GEAR INDEX, BUILT BEFORE ANYONE ASKS FOR IT (perf audit, 2026-10-20). Built on the first
     // Gear visit it held the main process for 204 ms, every window's IPC with it. The build is

@@ -40,7 +40,7 @@ use super::{EventSink, ModuleSnapshot};
 const NEVER: [&str; 2] = ["resist", "respawn"];
 
 /// Modules kept only while no event has been folded — see the module header.
-const UNTIL_ANY_EVENT: [&str; 2] = ["buffs", "gaps"];
+const UNTIL_ANY_EVENT: [&str; 3] = ["buffs", "gaps", "exportWitness"];
 
 /// Modules whose published `lastTs` moves on the `logClock` cursor — see the module header.
 const CLOCKED: [&str; 1] = ["progression"];

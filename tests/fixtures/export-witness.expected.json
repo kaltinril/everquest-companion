@@ -1,0 +1,66 @@
+{
+ "first": 0,
+ "dropped": null,
+ "left": [
+  [
+   60000,
+   "Minotaur Horn",
+   2
+  ],
+  [
+   65000,
+   "Minotaur Horn +4",
+   1
+  ],
+  [
+   120000,
+   "Red Dragon Scales",
+   1
+  ],
+  [
+   121000,
+   "Plea to Freeport",
+   11
+  ],
+  [
+   180000,
+   "Opal",
+   1
+  ],
+  [
+   181000,
+   "Rusty Dagger",
+   1
+  ],
+  [
+   10800000,
+   "Opal",
+   1
+  ]
+ ],
+ "who": [
+  {
+   "ts": 10000,
+   "classes": [
+    "PAL",
+    "MNK",
+    "ENC"
+   ],
+   "race": "Dark Elf"
+  },
+  {
+   "ts": 300000,
+   "classes": [
+    "WAR"
+   ],
+   "race": "Ogre"
+  },
+  {
+   "ts": 360000,
+   "classes": [
+    "CLR",
+    "BER"
+   ]
+  }
+ ]
+}

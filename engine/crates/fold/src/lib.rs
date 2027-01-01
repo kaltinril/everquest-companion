@@ -387,6 +387,9 @@ pub const WIRING_ORDER: &[&str] = &[
     "spellVendors",
     // The player's own Auction House trades and the merchant prices beside them (`auction_house.rs`).
     "auctionHouse",
+    // What left between two inventory exports, and the own `/who` before one, so main never opens the
+    // log for them (`export_witness.rs`).
+    "exportWitness",
     "eventFeed",
 ];
 
@@ -1042,6 +1045,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::chat::ChatModule::new()));
     r.register(Box::new(modules::spell_vendors::SpellVendorsModule::new()));
     r.register(Box::new(modules::auction_house::AuctionHouseModule::new()));
+    r.register(Box::new(modules::export_witness::ExportWitnessModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(
         mark_slot,
     )));

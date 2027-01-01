@@ -86,6 +86,7 @@ import { DEFINE_OPS, setAppKnowledgePusher, setLogDirPusher, type DefineOp } fro
 // and the engine never reads a settings file (boundary verdict 3).
 import { attachGroupOf, eqLogsDir } from '../log/config'
 import { recheckOutputFiles } from '../outputs/registry'
+import { settleExports } from '../inventory/exportWitness'
 import { connectToEngine } from './socketChannel'
 // THE DELTA ARM (JOS-493). It owns the serve flag's second half and the fan-out; this file supplies
 // the only thing it cannot get for itself — the engine's own `moduleChanged` frames, and the two
@@ -665,6 +666,8 @@ function sawHealth(l: LiveEngine, health: FoldHealth): void {
     // folding and gone quiet will not move again for minutes. A mirror waiting for a cursor that
     // is not coming would fall back on every draw of a card the engine could answer perfectly.
     primeMirrors()
+    // …and the exports read before this log was live get what only the log can say (inventory/exportWitness.ts).
+    settleExports()
     // THE GO-LIVE SENTENCE (JOS-499), and it replaces a line rather than adding one.
     //
     // The PARITY line used to be printed at exactly this moment — it was the app's own
@@ -705,6 +708,10 @@ export function engineClientFacts(): {
     link: live?.link.facts() ?? null
   }
 }
+
+/** Which world this is: it moves with every attach, reconnect and respawn. An answer asked for in one turn and landing
+ *  in another is about a world since replaced. */
+export const engineTurn = (): number => gen
 
 /** A person asked for a new connection (`engineLink.ts reopen`): one that is up and not answering
  *  is dropped first. The engine keeps its world, so nothing is read again. */
