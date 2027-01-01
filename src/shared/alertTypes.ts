@@ -741,6 +741,13 @@ export interface UserSound {
   label: string
 }
 
+/** Reply of sounds:listUser. */
+export interface UserSoundList {
+  sounds: UserSound[]
+  /** the saved list could not be read, so `sounds` is not the list */
+  unread?: true
+}
+
 /** A file the import refused, and the one sentence saying why. */
 export interface UserSoundRejection {
   /** the file's basename — never an absolute path (no path ever crosses this channel). */

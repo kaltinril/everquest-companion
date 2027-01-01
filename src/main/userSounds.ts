@@ -43,6 +43,7 @@ import type {
   SoundPackManifest,
   UserSound,
   UserSoundImportResult,
+  UserSoundList,
   UserSoundRejection,
   UserSoundRemoveResult
 } from '../shared/types'
@@ -99,10 +100,20 @@ function writeUserManifest(root: string, manifest: SoundPackManifest): void {
 
 /** The pack's sounds as the management list shows them (manifest order = import order). */
 export function listUserSounds(root: string): UserSound[] {
-  return Object.entries(readUserManifest(root).sounds).map(([soundId, s]) => ({
+  return soundsOf(readUserManifest(root))
+}
+
+function soundsOf(manifest: SoundPackManifest): UserSound[] {
+  return Object.entries(manifest.sounds).map(([soundId, s]) => ({
     soundId,
     label: s.label
   }))
+}
+
+/** The list as the dialog opens it: one that could not be read says so, rather than looking empty. */
+export function userSoundList(root: string): UserSoundList {
+  const manifest = manifestToEdit(root)
+  return manifest === null ? { sounds: [], unread: true } : { sounds: soundsOf(manifest) }
 }
 
 /** The extension (lowercase, no dot) if this file is one we accept, else null. */
@@ -242,6 +253,6 @@ export function removeUserSound(soundId: string): UserSoundRemoveResult {
 }
 
 /** The `sounds:listUser` handler: the real pack's imported sounds. */
-export function listImportedSounds(): UserSound[] {
-  return listUserSounds(userSoundsRoot())
+export function listImportedSounds(): UserSoundList {
+  return userSoundList(userSoundsRoot())
 }

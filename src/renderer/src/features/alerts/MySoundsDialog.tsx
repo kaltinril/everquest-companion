@@ -40,7 +40,8 @@ import {
   SOUND_LIST_UNREAD,
   USER_SOUNDS_PACK_ID,
   USER_SOUND_EXTENSIONS,
-  USER_SOUNDS_PACK_NAME
+  USER_SOUNDS_PACK_NAME,
+  emptySoundsSaid
 } from '@shared/userSounds'
 import { currentPrefs } from './player'
 import { invalidateSoundCaches, playSound } from './soundCache'
@@ -54,18 +55,24 @@ function alertsUsing(alerts: readonly AlertDef[], soundId: string): AlertDef[] {
 function useUserSounds(open: boolean, onChanged: () => void): {
   sounds: UserSound[]
   rejected: UserSoundRejection[]
+  /** the saved list could not be read */
+  unread: boolean
   busy: boolean
   addSounds: () => Promise<void>
   removeSound: (sound: UserSound) => Promise<void>
 } {
   const [sounds, setSounds] = useState<UserSound[]>([])
   const [rejected, setRejected] = useState<UserSoundRejection[]>([])
+  const [unread, setUnread] = useState(false)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!open) return
     setRejected([])
-    void window.eq.listUserSounds().then(setSounds)
+    void window.eq.listUserSounds().then((res) => {
+      setSounds(res.sounds)
+      setUnread(res.unread === true)
+    })
   }, [open])
 
   const addSounds = useCallback(async () => {
@@ -73,7 +80,10 @@ function useUserSounds(open: boolean, onChanged: () => void): {
     try {
       const res = await window.eq.importUserSounds()
       if (res.canceled) return
-      if (res.unread !== true) setSounds(res.sounds)
+      if (res.unread !== true) {
+        setSounds(res.sounds)
+        setUnread(false)
+      }
       setRejected(res.rejected)
       if (res.added.length) {
         // A re-import can re-mint an id that was removed, so the cached Blob for that key
@@ -104,7 +114,7 @@ function useUserSounds(open: boolean, onChanged: () => void): {
     [onChanged]
   )
 
-  return { sounds, rejected, busy, addSounds, removeSound }
+  return { sounds, rejected, unread, busy, addSounds, removeSound }
 }
 
 /** One imported sound: hear it, or remove it. */
@@ -183,7 +193,7 @@ export default function MySoundsDialog({
   /** Called after an import/removal so the parent re-lists packs for every picker. */
   onChanged: () => void
 }): JSX.Element {
-  const { sounds, rejected, busy, addSounds, removeSound } = useUserSounds(open, onChanged)
+  const { sounds, rejected, unread, busy, addSounds, removeSound } = useUserSounds(open, onChanged)
   const [confirm, setConfirm] = useState<UserSound | null>(null)
   const users = confirm ? alertsUsing(alerts, confirm.soundId) : []
 
@@ -239,7 +249,7 @@ export default function MySoundsDialog({
               ))}
               {sounds.length === 0 && (
                 <Typography variant="body2" sx={{ color: 'text.secondary', p: 1 }}>
-                  Nothing here yet. Add an audio file and it becomes a choice in every alert.
+                  {emptySoundsSaid(unread)}
                 </Typography>
               )}
             </Stack>

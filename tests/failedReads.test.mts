@@ -63,7 +63,8 @@ syncBuiltinESMExports()
 
 const { IPC } = await import('../src/shared/ipc')
 const { registerCrawlMarksIpc } = await import('../src/main/ipc/crawlMarks')
-const { importUserSoundFiles, listUserSounds, removeUserSoundFrom } = await import('../src/main/userSounds')
+const { importUserSoundFiles, listUserSounds, removeUserSoundFrom, userSoundList } = await import('../src/main/userSounds')
+const { emptySoundsSaid } = await import('../src/shared/userSounds')
 const { defaultState, loadState, saveState } = await import('../src/main/dropObs/state')
 const dropObs = await import('../src/main/dropObs/service')
 registerCrawlMarksIpc()
@@ -121,6 +122,18 @@ test('SOUNDS: an import while the list is locked is refused and keeps the earlie
   assert.deepEqual([res.unread, gone.unread], [true, true])
   importUserSoundFiles(root, [sound('Second.mp3')])
   assert.deepEqual(listUserSounds(root).map((s) => s.soundId), ['first', 'second'])
+})
+
+test('SOUNDS: the dialog opened while the list is locked says so, not that there are none', () => {
+  const root = join(userData, 'locked-sounds')
+  assert.deepEqual(userSoundList(root), { sounds: [] })
+  importUserSoundFiles(root, [sound('First.mp3')])
+  locked = 'manifest.json'
+  assert.deepEqual(userSoundList(root), { sounds: [], unread: true })
+  locked = null
+  assert.equal(userSoundList(root).sounds.length, 1)
+  assert.equal(emptySoundsSaid(true), 'Your sound list could not be read - try again in a moment')
+  assert.match(emptySoundsSaid(false), /^Nothing here yet/)
 })
 
 test('SOUNDS: a list that is not JSON is kept aside', () => {
