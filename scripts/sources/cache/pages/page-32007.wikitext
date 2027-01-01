@@ -1,0 +1,21 @@
+{{Kunark Era}}
+
+
+This is the [[Shaman]] class armor set from Kunark. As with the other class sets, the breastplate drops from [[Trakanon]] and the leggings from [[Venril Sathir]] as well as [[Drusella Sathir]] on Legends.
+
+The remaining pieces from various high level creatures throughout the continent of Kunark.
+
+[[File:Jaundiced Bone Armor Set.png|center|border]]
+
+== Full Set ==
+{{Gear Set
+|Jaundiced Bone Helm
+|Jaundiced Bone Breastplate
+|Jaundiced Bone Vambraces
+|Jaundiced Bone Bracer
+|Jaundiced Bone Gauntlets
+|Jaundiced Bone Greaves
+|Jaundiced Bone Boots
+}}
+
+[[Category: Armor Sets]]

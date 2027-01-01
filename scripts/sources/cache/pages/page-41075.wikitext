@@ -1,0 +1,25 @@
+{{Kunark Era}}
+Three Kly imprecators in the [[Dalnir|Crypt of Dalnir]] each drop a different piece of the [[Visceral Dagger]]. Pick up the hilt before dropping to the third floor.
+
+{| class="wikitable"
+! Enemy !! Location !! Dagger piece
+|-
+| [[a wry kly imprecator]]
+| 2nd floor, [[Dalnir#Map|Shackle Room]] (#2)<br>260, -885, -80
+| [[Dagger Hilt]]
+|-
+| [[a shy kly imprecator]]
+| 3rd floor, [[Dalnir#Map|Church]] (#3)<br>205, -610, -190
+| [[Sharp Metal Shard]]
+|-
+| [[a sly kly imprecator]]
+| 3rd floor, [[Dalnir#Map|Laboratory]] (#5)<br>10, -155, -178
+| [[Jagged Metal Shard]]
+|}
+
+The [[a sly kly imprecator|laboratory imprecator]] also drops [[Rod Segment 'II']] for the [[Long Iron Rod Quest]]. All three can drop a [[Bo Stick]], a [[Robe of Dalnir]] and the [[Ancient Coin]] identified as "Royal Crown of Dalnir" for [[Rare Coins]].
+
+The combat stats on the three pages come from the [[Special:PermanentLink/227103|original combined entry]] and may vary by difficulty.
+
+== Unconfirmed drops ==
+Older listings mention [[Adamantite Bo Stick]], [[Bamboo Bo Stick]], [[Fine Steel Two Handed Sword]], [[Rod Segment 'I']], [[Sarnak Earring of Station]] and [[Sarnak Emblazened Tabard]]. The specific imprecator for each of these drops is unconfirmed. For [[Rod Segment 'I']], see [[a coerced revenant]].

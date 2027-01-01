@@ -40,7 +40,8 @@ test('the item data has every grade, in order: a grade raises an item to its own
 test("the owner's table (2026-12-16): 1, 2, 2, 2, 4 to +5, and on to +10", () => {
   assert.deepEqual(counts(), [1, 2, 2, 2, 4, 5, 9, 16, 29, 51])
   assert.deepEqual(counts({ fam: 'f' }), [1, 1, 1, 1, 2, 3, 4, 6, 8, 12])
-  assert.deepEqual(counts({ item: false }), [1, 2, 1, 1, 1, 1, 1, 1, 1, 2])
+  // A Minor gives a spell 2 points since its item page was corrected (delta of 2027-01-01), as the Mote Guide says
+  assert.deepEqual(counts({ item: false }), [1, 1, 1, 1, 1, 1, 1, 1, 1, 2])
   assert.deepEqual(counts({ item: false, fam: 'f' }), [1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
   assert.deepEqual(motes().map((r) => r.grade), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'an item step takes the lowest grade that works on it')
 })
@@ -224,7 +225,7 @@ test('condensing: two into one, off unless asked, never into Infinite', () => {
 })
 
 test('the totals by grade, and the words for a step', () => {
-  assert.deepEqual(byGrade(moteSteps(TABLE, q({ item: false, want: 3 })), (r) => r.count), [{ grade: 0, n: 3 }, { grade: 2, n: 1 }])
+  assert.deepEqual(byGrade(moteSteps(TABLE, q({ item: false, want: 3 })), (r) => r.count), [{ grade: 0, n: 1 }, { grade: 1, n: 1 }, { grade: 2, n: 1 }])
   assert.equal(stepTakes(motes({ cur: 6, x: 2, want: 7 })[0], 'm'), '9 Superior motes')
   assert.equal(stepTakes(motes({ cur: 6, x: 2, want: 7, fam: 'f' })[0], 'f'), '4 Superior fragments')
 })

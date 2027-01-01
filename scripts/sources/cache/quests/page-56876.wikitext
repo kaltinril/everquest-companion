@@ -127,7 +127,7 @@ These steps assume you already have the items from [[#Items You Can Get Any Time
 <ul>
 <li data-eql-persist="step-ask-keras-mcarik-what-next-challenge-and-then-what">Ask [[Keras McArik]] '''What next challenge?''' and then '''What next test?'''</li>
 <li data-eql-persist="step-give-1-000-platinum-to-the-lurking-hopeful-in">Give 1,000 platinum to the [[Lurking Hopeful]] in [[Warsliks Woods]]. The [[Raving Goblinmaster]] appears to the north</li>
-<li data-eql-persist="step-target-the-raving-goblinmaster-and-say-i-am-a">Target the [[Raving Goblinmaster]] and say '''I am a berserker and I am ready'''</li>
+<li data-eql-persist="step-target-the-raving-goblinmaster-and-say-i-am-a">Target the [[Raving Goblinmaster]] and say '"'I am a berserker and I am ready'"'</li>
 <li data-eql-persist="step-follow-him-north-and-kill-four-waves-of-goblins">Follow him north and kill four waves of goblins, with one minute for each wave</li>
 <li data-eql-persist="step-hail-the-raving-goblinmaster-kill-him-and-loot">Hail the [[Raving Goblinmaster]], kill him and loot [[Maniac's Garbled Tome]]</li>
 <li data-eql-persist="step-give-maniacs-garbled-tome-and-the-medal-of-mastery">Give [[Maniac's Garbled Tome]] and the [[Medal of Mastery]] to [[Keras McArik]] and receive the '''[[Kerasian Axe of Ire]]'''</li>
@@ -163,7 +163,7 @@ Loot the [[Axe of Lost Souls]], say '''return''', and you go back to Mardic. Hai
 
 Tell Keras '''I will strategize in battle''' for the [[Note for Treanik]]. [[Treanik Ireblade]] is in [[Dagnor's Cauldron]] at {{Loc|Dagnor's Cauldron|-1585, 210}}. Give her the note, then ask '''What sense of strategy?'''
 
-[[Praklion of the Cauldron]] is underwater in the same zone, near {{Loc|Dagnor's Cauldron|-525, -1400}}. He swims off and heals himself fully at 70% and again at 30%. Let him go, then follow him and carry on.
+[[Praklion of the Cauldron]] is underwater in the same zone, near {{Loc|Dagnor's Cauldron|-525, -1400}}. He swims off and heals himself fully at 70% and again at 30%. Let him go, then follow him and carry on. Note that it may not appear until 11pm, regardless of the NPC prompt.
 
 Give [[Treanik's Tarnished Axe]] back to Treanik for the [[Bone Trinket]]. Take the trinket and the [[Medal of Strategy]] to Keras for the [[Medal of Fervid Rage]].
 

@@ -335,7 +335,7 @@ Every class gets access to a unique Class AA list. The full set of Class AAs ava
 |-
 | Dragon Force || 1 || 5 || Ability Activation ID: 116 - Refresh Time: 0:00:06 - Ability Timer(s): 7. This ability, when activated, pushes your target backwards and deals 10 damage. Requirements: Level 15.
 |-
-| Improved Mend || 6 || 3/6/9/9/?/? || This passive ability gives you a 10/20/30/68/?/?% chance to perform a superior mend, doubling the healing of your mend skill. Requirements: Level 1, First Aid at Level 3.
+| Improved Mend || 6 || 3/6/9/9/9/? || This passive ability gives you a 10/20/30/68/76/?% chance to perform a superior mend, doubling the healing of your mend skill. Requirements: Level 1, First Aid at Level 3.
 |-
 | Purify Body || 4 || 9/9/?/? || Ability Activation ID: 98 - Refresh Time: 0:30:00 - Ability Timer(s): 87. Purification I, when activated, instantly cures you of up to 20 detrimental effects (excluding charm, fear, resurrection, and revival sickness). Requirements: Level 15.
 |-
@@ -438,11 +438,13 @@ Every class gets access to a unique Class AA list. The full set of Class AAs ava
 |-
 | <s>Abyssal Steed</s>|| 1 || 9 || <s>Ability Activation ID: 571 - Refresh Time: 0:00:01 - Ability Timer(s): 0. This ability, when activated, summons the bridle of a very fast Abyssal Nightmare. Requirements: Level 50, Unholy Steed at Level 1.</s> This AA has been removed.
 |-
-| Harm Touch || 12 || 0/0/0/0/0/0/0/0/0/0/3/? || Ability Activation ID: 6000 - Refresh Time: 0:20:00 - Ability Timer(s): 2. Harm Touch II, when activated, grips a non-player target with agony, instantly dealing up to 751 damage based on your current level. Ranks 9 and 10 add a Damage Over Time effect to the target. Requirements: Level 1/6/11/16/21/26/31/36/41/46.
+| Harm Touch || 12 || 0/0/0/0/0/0/0/0/0/0/3/? || Ability Activation ID: 6000 - Refresh Time: 0:20:00 - Ability Timer(s): 2. Harm Touch II, when activated, grips a non-player target with agony, instantly dealing up to 751 damage based on your current level. Ranks 9 and 10 add a Damage Over Time effect to the target. Rank 10 deals up to 1101 damage. Requirements: Level 1/6/11/16/21/26/31/36/41/46.
 |-
 | Leech Touch || 1 || 6 || This passive ability augments the Harm Touch ability by giving it a lifetap effect. Requirements: Level 1.
 |-
 | Soul Abrasion || 3 || 3/6/9 || This passive ability increases the base damage of lifetaps triggered by Vampiric Embrace and Scream of Death by 50/100/200%. Requirements: Level 15.
+|-
+| Theft of Life || 3 || 3/6/9 || This passive ability increases the amount of damage of lifetaps cast by ?/6/10%. Requirements: Level ?/53/55.
 |-
 | Unbound Drain || 4 || 0/0/0/5 || Gives a passive 2/4/6/8% increase in damage for lifetap spells. Requirements: Level 12/30/50/55.
 |-

@@ -1,0 +1,19 @@
+{{Kunark Era}}
+
+This is the [[Beastlord]] class armor set from Kunark. As with the other class sets, the breastplate drops from [[Trakanon]] and the leggings from [[Venril Sathir]] as well as [[Drusella Sathir]] on Legends.
+
+The remaining pieces from various high level creatures throughout the continent of Kunark.
+
+[[File:Wild Lord's Armor Set.png|center|border]]
+
+{{Gear Set
+|Wild Lord's Crown
+|Wild Lord's Tunic
+|Wild Lord's Sleeves
+|Wild Lord's Bracer
+|Wild Lord's Gauntlets
+|Wild Lord's Trousers
+|Wild Lord's Sandals
+}}
+
+[[Category: Armor Sets]]

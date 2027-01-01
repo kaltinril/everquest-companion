@@ -545,6 +545,9 @@ Druid pets do not have a reagent required to summon.
 Enchanter pets all require [[Tiny Dagger|Tiny Daggers]] to summon.
 
 == [[Magician]] Pets ==
+
+=== Elementals ===
+
 {| class="wikitable"
 |+Elementalkin<br>(Level 5 Elementals)
 !Character Level
@@ -974,9 +977,43 @@ Enchanter pets all require [[Tiny Dagger|Tiny Daggers]] to summon.
 |style="text-align: center;"| +14
 |}
 
-
 ==== Reagents ====
 Magician pets all require a [[Malachite]] to summon.
+
+=== Swarm Pets ===
+These pets are difficult to test as they only last 18-30s at a time. They attack at roughly the same speed as other high level pets, so their attack delay is ''assumed'' to be around 28.
+
+'''Important Notes'''
+* Only have about 40% of their max health when summoned. HP estimates below is total health based on healing them. This seems likely to be a bug.
+* Damage output has more random variance than most direct damage spells or damage over time spells. Damage numbers below are a rough average, but can be higher or lower depending on hits, crits, etc.
+* Swarm Pets do NOT use pet inventory.
+* Swarm Pets do NOT benefit from focus items.
+* It is unknown if Swarm Pets benefit from Magician/Beastlord AAs.
+* Spell Upgrades reduce cast time, recast time, and mana cost - but do NOT improve the summoned pet.
+
+{| class="wikitable"
+|+Swarm Pets
+!Spell
+!Classes
+!Pet Level
+!Hit Points
+!Abilities
+!Damage (DPS)
+|-
+|style="text-align: center;"|[[Rage of Zomm]]
+|style="text-align: center;"|WAR / MNK
+|style="text-align: center;"| 55
+|style="text-align: center;"| 9427
+|style="text-align: center;"| Monk Strikes
+|style="text-align: center;"| 2300 (128dps)
+|-
+|style="text-align: center;"|[[Dyzil's Deafening Decoy]]
+|style="text-align: center;"|WAR
+|style="text-align: center;"| 53
+|style="text-align: center;"| 8631
+|style="text-align: center;"| [[Fire Elemental Attack II]]
+|style="text-align: center;"| 4450 (149dps)
+|}
 
 === The Elements ===
 As long as EQ has been around, the pros and cons of the mage pets has been a constant source of discussion. People have their individual play styles and the pets allow for a bit of customization depending on what you're looking for.

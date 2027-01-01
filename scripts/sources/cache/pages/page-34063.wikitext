@@ -12,10 +12,10 @@
 |Ravenous Nibbler, Coerced Erudites, Iksar, Dwarves, Tier'Dal, Gnomes, and Goblins, Smoldering Goo, Gyrating Goo, Kly Follower, Kly Acolyte, Kly Believer, Kly Invoker, Kly Evoker
 |-
 ! ''' Notable NPCs: '''
-|[[Coerced Channeler]], [[Coerced Crusader]], [[Coerced Penkeeper]], [[a coerced revenant]], [[a coerced smith]], [[Kly Imprecator]], [[The Kly Overseer]], [[The Kly]], [[Spectral Crusader]], [[an undead blacksmith]], [[lumpy goo]]
+|[[Coerced Channeler]], [[Coerced Crusader]], [[Coerced Penkeeper]], [[a coerced revenant]], [[a coerced smith]], [[a wry kly imprecator]], [[a shy kly imprecator]], [[a sly kly imprecator]], [[The Kly Overseer]], [[The Kly]], [[Spectral Crusader]], [[an undead blacksmith]], [[lumpy goo]]
 |-
 ! ''' Unique Items: '''
-|{{:Bamboo Bo Stick}}, {{:Bo Stick}}, {{:Brass Goblin Flamberge}}, {{:Charred Tulwar}}, {{:Crescent Arm Wraps}}, {{:Crescent Fighting Gloves}}, {{:Crescent Gi}}, {{:Crescent Pants}}, {{:Crescent Slippers}}, {{:Defiled Drape of the Brood}}, {{:Elliptical Veil}}, {{:Fighting Baton}}, {{:Forge Hammer of Dalnir}}, {{:Froglok Crusher}}, {{:Grave Sandals}}, {{:Greenwood Bo Stick}}, {{:Iksar Stave}}, {{:Jagged Metal Shard}}, {{:Ketchata Koro Mis}}, {{:Long Iron Rod}}, {{:Robe of Dalnir}}, {{:Robe of the Foci}}, {{:Sap of Piety}}, {{:Sarnak Ceremonial Dagger}}, {{:Sarnak Ceremonial Sword}}, {{:Sarnak Earring of Station}}, {{:Sarnak Emblazened Tabard}}, {{:Sarnak Enforcer}}, {{:Sarnak Headguard}}, {{:Serpentwood Staff}}, {{:Tattered Arm Wrappings}}, {{:Tattered Leg Wrappings}}, {{:Tattered Tomb Shroud}}, {{:Tower Guard's Blade}}, {{:Two Handed Practice Sword}}, {{:The Visceral Dagger}}, {{:Wand of Pain}}, {{:Worm-eaten Gloves}}
+|{{:Bamboo Bo Stick}}, {{:Bo Stick}}, {{:Brass Goblin Flamberge}}, {{:Charred Tulwar}}, {{:Crescent Arm Wraps}}, {{:Crescent Fighting Gloves}}, {{:Crescent Gi}}, {{:Crescent Pants}}, {{:Crescent Slippers}}, {{:Dagger Hilt}}, {{:Defiled Drape of the Brood}}, {{:Elliptical Veil}}, {{:Fighting Baton}}, {{:Forge Hammer of Dalnir}}, {{:Froglok Crusher}}, {{:Grave Sandals}}, {{:Greenwood Bo Stick}}, {{:Iksar Stave}}, {{:Jagged Metal Shard}}, {{:Ketchata Koro Mis}}, {{:Long Iron Rod}}, {{:Robe of Dalnir}}, {{:Robe of the Foci}}, {{:Rod Segment 'II'}}, {{:Sap of Piety}}, {{:Sarnak Ceremonial Dagger}}, {{:Sarnak Ceremonial Sword}}, {{:Sarnak Earring of Station}}, {{:Sarnak Emblazened Tabard}}, {{:Sarnak Enforcer}}, {{:Sarnak Headguard}}, {{:Serpentwood Staff}}, {{:Sharp Metal Shard}}, {{:Tattered Arm Wrappings}}, {{:Tattered Leg Wrappings}}, {{:Tattered Tomb Shroud}}, {{:Tower Guard's Blade}}, {{:Two Handed Practice Sword}}, {{:The Visceral Dagger}}, {{:Wand of Pain}}, {{:Worm-eaten Gloves}}
 |-
 ! ''' Related Quests: '''
 |[[Crusader's Tests|Greenmist]], [[Crusader's Tests|Hero's Khukri]], [[Long Iron Rod Quest]], [[Monk Shackle Quests#Shackle Quest No. 6|Shackle of Steel]], [[Necromancer Skullcap Quests#Necromancer 7th Rank|Sorcerer Skullcap]], [[Spirit of Golin]], [[Visceral Dagger]], [[Drolvarg Teeth]], [[Trooper Scale Armor]], [[Scaled Mystic Armor Quests]], [[Iksar Prisoner Quest]]
@@ -56,7 +56,7 @@
 '''Second Level'''
 <ul><li>  1. Teleporter to [[Warsliks Woods]] at Dalnir Entrance
 </li><li> 2. "Shackle Room" with:
-<ul><li>  [[Kly Imprecator]] who drops {{:Ancient Coin}} (Common), {{:Dagger Hilt}} (Uncommon), {{:Bo Stick}} (Uncommon), and {{:Robe of Dalnir}} (Ultra Rare)
+<ul><li>  [[a wry kly imprecator]] (260, -885, -80) drops {{:Dagger Hilt}}, {{:Ancient Coin}}, {{:Bo Stick}} and {{:Robe of Dalnir}}
 </li><li> [[a coerced crusader]] who drops {{:Elliptical Veil}} (Uncommon), {{:Bamboo Bo Stick}} (Uncommon) and {{:Greenwood Bo Stick}} (Rare)
 </li><li> [[a coerced channeler]] who drops nothing
 </li></ul>
@@ -75,14 +75,14 @@
 '''Third Level'''
 <ul><li>  1. "BBQ Room"
 </li><li> 2. "River"
-</li><li> 3. "Church" with [[Kly Imprecator]] who drops {{:Sharp Metal Shard}} (Uncommon) and {{:Bamboo Bo Stick}} (Uncommon?)
+</li><li> 3. "Church" with [[a shy kly imprecator]] at the altar (205, -610, -190). This imprecator drops {{:Sharp Metal Shard}}
 </li><li> 4. "Crusader Room" with:
 <ul><li>  [[a coerced revenant]] who drops {{:Defiled Drape of the Brood}} (Unknown), {{:Wand of Pain}}, Rod Segment I, {{:Serpentwood Staff}} (Rare) and {{:Tattered Tomb Shroud}} (Rare)
 </li><li> [[a coerced penkeeper]] who drops A Nickel Key, {{:Sarnak Enforcer}} (Uncommon) and {{:Robe of the Foci}} (Rare)
 </li><li> [[a spectral crusader]] who drops {{:Bamboo Bo Stick}} (Rare), and {{:Tattered Arm Wrappings}} (Rare)
 </li><li> Spawn timer for the static spawn in this room seems to be 21 minutes
 </li></ul>
-</li><li> 5. "Laboratory" with [[Kly Imprecator]] who drops {{:Jagged Metal Shard}} (Uncommon)
+</li><li> 5. "Laboratory" with [[a sly kly imprecator]] by the lab table (10, -155, -178). This imprecator drops {{:Jagged Metal Shard}} and {{:Rod Segment 'II'}}
 </li><li> 6. Broken Crypt with secret one-way door
 </li><li> 7. "Crossroads" where pit from Area #7 on Level Two drops to
 </li><li> 8. "Dining Room" with many Kly

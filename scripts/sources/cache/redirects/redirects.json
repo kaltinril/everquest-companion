@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30T22:56:00.464Z",
+ "updatedAt": "2027-01-01T12:15:48.080Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -2890,8 +2890,8 @@
    "to": "A Shriveled Mummy"
   },
   {
-   "from": "A shy kly imprecator",
-   "to": "A Kly Imprecator"
+   "from": "A Shy Kly Imprecator",
+   "to": "A shy kly imprecator"
   },
   {
    "from": "A silvermist wolf",
@@ -2978,8 +2978,8 @@
    "to": "A Sleeping Ogre"
   },
   {
-   "from": "A sly kly imprecator",
-   "to": "A Kly Imprecator"
+   "from": "A Sly Kly Imprecator",
+   "to": "A sly kly imprecator"
   },
   {
    "from": "A smuggler",
@@ -3398,8 +3398,8 @@
    "to": "A wraith"
   },
   {
-   "from": "A wry kly imprecator",
-   "to": "A Kly Imprecator"
+   "from": "A Wry Kly Imprecator",
+   "to": "A wry kly imprecator"
   },
   {
    "from": "A wulfare lonewolf",
@@ -5056,10 +5056,6 @@
   {
    "from": "Broken disk",
    "to": "Broken Disk"
-  },
-  {
-   "from": "Broken Sacrificial Blade",
-   "to": "Broken Sacrificial Dagger"
   },
   {
    "from": "Broken Vine",

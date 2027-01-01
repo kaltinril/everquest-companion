@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-27T22:18:37.443Z",
+  "scrapedAt": "2027-01-01T12:16:59.285Z",
   "names": {
     "BER": "Berserker",
     "BRD": "Bard",
@@ -971,7 +971,8 @@
       "MNK"
     ],
     "Theft of Life": [
-      "NEC"
+      "NEC",
+      "SHD"
     ],
     "Tireless Sprint": [
       "BER"
@@ -2446,7 +2447,8 @@
     "Theft of Life": {
       "group": "class",
       "classes": [
-        "NEC"
+        "NEC",
+        "SHD"
       ],
       "activated": false
     },

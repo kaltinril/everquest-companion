@@ -129,7 +129,7 @@ These steps assume you already have the items from [[#Items You Can Get Any Time
 <li data-eql-persist="step-give-the-quill-and-piece-of-parchment-to-chrislin">Give the [[Quill]] and [[Piece of Parchment]] to [[Chrislin Baker]] in [[Western Plains of Karana]]</li>
 <li data-eql-persist="step-kill-thrackin-griften-and-loot-the-white-paper">Kill [[Thrackin Griften]] and loot the [[White Paper]]</li>
 <li data-eql-persist="step-give-the-ink-of-the-dark-mechanical-pen-and-white">Give the [[Ink of the Dark]], [[Mechanical Pen]] and [[White Paper]] to [[Stofo Olan]] and receive the [[Copy of Notes]]</li>
-<li data-eql-persist="step-give-the-copy-of-notes-to-jeb-lumsed-in-burning">Give the [[Copy of Notes]] to [[a sarnak imitator|Jeb Lumsed]] in [[Burning Woods]] and receive '''[[Jeb's Seal]]'''</li>
+<li data-eql-persist="step-give-the-copy-of-notes-to-jeb-lumsed-in-burning">Give the [[Copy of Notes]] to [[a sarnak imitator|Jeb Lumsed]] (a sarnak imitator) in [[Burning Woods]] and receive '''[[Jeb's Seal]]'''</li>
 </ul>
 
 '''Stage 2: Test of Illusion'''
@@ -142,9 +142,9 @@ These steps assume you already have the items from [[#Items You Can Get Any Time
 
 '''Stage 3: Test of Enlightenment'''
 <ul>
-<li data-eql-persist="step-show-mizzle-gepple-in-akanon-jebs-seal-and-ask-for">Show [[Clockwork VIIX|Mizzle Gepple]] in [[Ak'Anon]] [[Jeb's Seal]] and ask for a sack</li>
+<li data-eql-persist="step-show-mizzle-gepple-in-akanon-jebs-seal-and-ask-for">Show [[Clockwork VIIX|Mizzle Gepple]] (Clockwork VIIX) in [[Ak'Anon]] [[Jeb's Seal]] and ask for a sack</li>
 <li data-eql-persist="step-combine-the-spoon-the-one-key-lost-scroll-and-charm">Combine the [[Spoon]], [[The One Key]], [[Lost Scroll]] and [[Charm and Sacrifice]] in the sack</li>
-<li data-eql-persist="step-give-the-sack-to-mizzle-gepple-and-receive-the-2nd">Give the sack to [[Clockwork VIIX|Mizzle Gepple]] and receive the '''[[2nd Piece of Staff]]'''</li>
+<li data-eql-persist="step-give-the-sack-to-mizzle-gepple-and-receive-the-2nd">Give the sack to [[Clockwork VIIX|Mizzle Gepple]] (Clockwork VIIX) and receive the '''[[2nd Piece of Staff]]'''</li>
 </ul>
 
 '''Stage 4: Test of Charm'''
@@ -169,7 +169,7 @@ These steps assume you already have the items from [[#Items You Can Get Any Time
 '''Stage 6: Staff of the Serpent'''
 <ul>
 <li data-eql-persist="step-combine-all-four-pieces-in-the-last-enchanters-sack">Combine all four pieces in the last [[Enchanters Sack]] to make the [[Bundle of Staves]]</li>
-<li data-eql-persist="step-give-the-bundle-of-staves-to-jeb-lumsed-in-burning">Give the [[Bundle of Staves]] to [[a sarnak imitator|Jeb Lumsed]] in [[Burning Woods]] and receive the '''[[Staff of the Serpent]]'''</li>
+<li data-eql-persist="step-give-the-bundle-of-staves-to-jeb-lumsed-in-burning">Give the [[Bundle of Staves]] to [[a sarnak imitator|Jeb Lumsed]] (a sarnak imitator) in [[Burning Woods]] and receive the '''[[Staff of the Serpent]]'''</li>
 </ul>
 {{End}}
 

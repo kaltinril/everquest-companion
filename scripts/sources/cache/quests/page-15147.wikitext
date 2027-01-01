@@ -86,7 +86,7 @@ The rogue shaman in Warslik's Woods spawns at #4 on the map at (+2815,-2855),nea
 
 <blockquote><i>Shaman, I have sent another of your ilk to retrieve the mandible which was taken from us. He will meet up with you at Bone Run around midnight. When you have them, find a way to get some Mendglow Clay and a wheel from Cabilis so we can mend this skull. I am enroute to find the Giant Barracuda who swallowed the other skull at the lake.</i></blockquote>
 
-The rogue shaman in Field of Bone spawns northeast of Kurn's Tower, in a wide area around (+1100, +400). His placeholders are [[an iksar brigand]] and possibly [[an iksar marauder]]. Note: [[A scaled wolf tracker]] will attack and kill iksar and burynai in this area, and can easily kill the shaman before you get to him. When killed, this shaman will drop [[A Mandible]].
+The rogue shaman in Field of Bone spawns northeast of Kurn's Tower, in a wide area around (+1100, +400). His placeholders are [[an iksar brigand]] and possibly [[an iksar marauder]]. Note: [[A scaled wolf tracker]] will attack and kill iksar and burynai in this area, and can easily kill the shaman before you get to him. When killed, this shaman will drop [[Mandible]] (tradeable).
 
 [[Mendglow Clay]] can be foraged in [[Burning Wood]]. It is tradeable, so can be bought if you are unwilling to make the run (rather dangerous at low levels).
 
@@ -129,7 +129,7 @@ Your faction with LegionofCabilis got better.
 
 Crusader Quarg gives you [[A Skull Chest]].
 
-Go to [[Kurns tower|Kurn's Tower]] and kill [[undead crusader]]. Keep killing him until you have collected one [[Iksar Skull with an 'X' (Leader)|Iksar Skull with an 'X']] (LORE, identifies as 'Leader of Bone Brethren') and five [[Iksar Skull with an 'X' (Caste)|Iksar Skull with an 'X']] (not lore, identifies as 'Caste of Bone Brethren'). Combine the six skulls in the skull chest. The combined chest becomes [[Full C.O.B.B. Chest]].
+Go to [[Kurns tower|Kurn's Tower]] and kill [[undead crusader]]. Keep killing him until you have collected one [[Iksar Skull with an 'X' (Leader)|Iksar Skull with an 'X']] (LORE, identifies as 'Leader of Bone Brethren') and five [[Iksar Skull with an 'X' (Caste)|Iksar Skull with an 'X']] (not lore, identifies as 'Caste of Bone Brethren', tradeable). Combine the six skulls in the skull chest. The combined chest becomes [[Full C.O.B.B. Chest]].
 
 Give the [[Full C.O.B.B. Chest]] and your [[Iron Cudgel of the Seer]] to Crusader Quarg.
 :Crusader Quarg says 'I require the full C.O.B.B. chest and your iron cudgel of the seer.'
@@ -155,7 +155,7 @@ You receive [[A Skull Chest]].
 
 If you are interested, the story of the Crusaders of Rok Nilok can be found in a book called [[The Crusade of 1312 A.G.]], which can be purchased from [[War Historian Kobl]] in [[East Cabilis]].
 
-Go to [[Warslik's Woods]] and kill [[a goblin bloodtracer]] (placeholder [[a goblin battlemaster]]), at the ruins marked #2, #6, and #7 on the map. Bloodtracers can also be found wandering around near the #6 ruins, but this area is significantly more dangerous than the other two, with wandering giants and higher-level goblins. Keep killing until you have collected the six [[Tiny Glowing Skull]]s. You need 1 LORE skull (identifies as 'Skull of Rok Nolok') and 5 non-lore skulls (identifies as 'Crusader of Rok Nolok'). Combine the six skulls in the skull chest. The combined chest becomes [[Full C.O.R.N. Chest]].
+Go to [[Warslik's Woods]] and kill [[a goblin bloodtracer]] (placeholder [[a goblin battlemaster]]), at the goblin fort #1 and at the ruins marked #2, #6, and #7 on the map. Bloodtracers can also be found wandering around near the #6 ruins, but this area is significantly more dangerous than the other two, with wandering giants and higher-level goblins. Keep killing until you have collected the six [[Tiny Glowing Skull]]s (tradeable). You need 1 LORE skull (identifies as 'Skull of Rok Nolok') and 5 non-lore skulls (identifies as 'Crusader of Rok Nolok'). Combine the six skulls in the skull chest. The combined chest becomes [[Full C.O.R.N. Chest]].
 
 Give the [[Full C.O.R.N. Chest]] and your [[Iron Cudgel of the Mystic]] to Mystic Dovan.
 
@@ -202,7 +202,7 @@ Turn in both skulls and your Cudgel of the Prophet to Hierophant Zand and you wi
 *Give [[Iksar Skull]] (Skull of Digalis) to [[Atheling Plague]] in Burning Woods. This spawns Clerk Doval
 *Kill Clerk Doval and loot [[Iksar Skull]] from his body
 
-*Loot [[Sarnak Dragoon Helm]] from [[a sarnak dragoon]] in Lake of Ill Omen
+*Loot [[Sarnak Dragoon Helm]] from [[A Sarnak Dragoon]] in Lake of Ill Omen
 *Give [[Sarnak Dragoon Helm]] to [[Klok Sargin]] in Lake of Ill Omen. This spawns [[Bruiser Noz]]
 *Kill [[Bruiser Noz]] and loot [[Iksar Skull]] from his body
 
