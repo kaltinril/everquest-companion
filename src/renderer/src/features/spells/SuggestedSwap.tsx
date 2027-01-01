@@ -40,8 +40,8 @@ export interface OwnGem {
   always: boolean
 }
 
-/** On the player's own gem: what it stands in for, and the way to make it a standing pick. */
-export function OwnNotes({ gem }: { gem: OwnGem }): JSX.Element {
+/** On the player's own gem: what it stands in for, and the way to make it a standing pick. `onAlways`: it is no change of this set any more. */
+export function OwnNotes({ gem, onAlways }: { gem: OwnGem; onAlways: () => void }): JSX.Element {
   const picks = useSpellPicks()
   const { kind, name, over, always } = gem
   return (
@@ -59,7 +59,10 @@ export function OwnNotes({ gem }: { gem: OwnGem }): JSX.Element {
           disabled={picks.blocked !== null}
           title={picks.blocked ?? `Suggest it in place of ${over} from now on, on the overlay too.`}
           data-testid="spell-suggest-always"
-          onClick={() => picks.pick(kind, over, name)}
+          onClick={() => {
+            picks.pick(kind, over, name)
+            onAlways()
+          }}
         >
           Always suggest it
         </Button>

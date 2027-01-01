@@ -31,7 +31,7 @@ export function Folds({ folds }: { folds: readonly Fold[] }): JSX.Element {
       {folds
         .filter((f) => view[f.id])
         .map((f) => (
-          <Paper key={f.id} variant="outlined" sx={{ p: 1.5, my: 1 }} data-testid={`spell-suggest-panel-${f.id}`}>
+          <Paper key={f.id} variant="outlined" sx={{ p: 1.5, my: 1 }} data-fold={f.id} data-testid={`spell-suggest-panel-${f.id}`}>
             {f.panel}
             {/* A long panel scrolls its fold out of sight (owner, 2026-12-27: "it is not obvious how to minimize"), so it closes at its foot too. */}
             <Stack direction="row" sx={{ justifyContent: 'flex-end', mt: 0.5 }}>

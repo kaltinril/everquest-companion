@@ -5,7 +5,7 @@
 // the game file (src/shared/spellSetClasses.ts). A pick on a set the file holds is kept at once; everything else with
 // the next good Send, under the names as sent.
 //
-// Relative imports and no MUI: node-tested in tests/useSetClasses.test.mts.
+// Relative imports and no MUI: node-tested in tests/spellSetClasses.test.mts.
 
 import { useSyncExternalStore } from 'react'
 import type { ClassAbbr } from '../../../../shared/classCombo'

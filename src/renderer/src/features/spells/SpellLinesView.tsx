@@ -51,6 +51,8 @@ const LEFT = 236
 const RIGHT = 330
 const THREE_COLUMNS = 1040
 const TWO_COLUMNS = 560
+/** Room for the Next motes table beside the spells. */
+const TABLE_BESIDE = 940
 
 function MyLevelChip({ mine }: { mine: number }): JSX.Element {
   return <Chip size="small" variant="outlined" color="warning" label={`use my level (${String(mine)})`} data-testid="spell-lines-my-level" onClick={() => setLinesTypedLevel(null)} />
@@ -214,9 +216,17 @@ function SetsButton({ name, children }: { name: string; children: (close: () => 
   )
 }
 
-const columnsFor = (width: number): string => {
-  if (width === 0 || width >= THREE_COLUMNS) return `${String(LEFT)}px minmax(0, 1fr) ${String(RIGHT)}px`
-  return width >= TWO_COLUMNS ? 'minmax(0, 1fr) clamp(236px, 34%, 300px)' : 'minmax(0, 1fr)'
+const ONE_COLUMN = 'minmax(0, 1fr)'
+
+/**
+ * The columns for this width. The table of Next motes does not fit beside the spells in a small window, so while it is
+ * open there they stand under the set.
+ */
+function columnsFor(width: number): object {
+  if (width === 0 || width >= THREE_COLUMNS) return { gridTemplateColumns: `${String(LEFT)}px minmax(0, 1fr) ${String(RIGHT)}px` }
+  if (width < TWO_COLUMNS) return { gridTemplateColumns: ONE_COLUMN }
+  const beside = { gridTemplateColumns: 'minmax(0, 1fr) clamp(236px, 34%, 300px)' }
+  return width >= TABLE_BESIDE ? beside : { ...beside, '&:has([data-fold="advice"])': { gridTemplateColumns: ONE_COLUMN } }
 }
 
 /** What the left list marks as open, and its button's word in a narrow window. */
@@ -236,14 +246,15 @@ function Screen({ sets, reply, saved, picked }: ScreenProps): JSX.Element {
   const wide = width === 0 || width >= THREE_COLUMNS
   // A set opened from far down another one starts at its top.
   useLayoutEffect(() => {
+    // `start`, not `nearest`: a set longer than the window already covers it, and nearest would then not move.
     // In braces: Chromium answers a promise here, and React would call it as the effect's cleanup.
-    box.current?.scrollIntoView({ block: 'nearest' })
+    box.current?.scrollIntoView({ block: 'start' })
   }, [open.key, open.kind])
   const list = (close: () => void): JSX.Element => <SetsPanel sets={sets} kind={open.kind} reply={reply} saved={saved} picked={open.key} onOpened={close} />
   return (
     <Box ref={box} sx={{ scrollMarginTop: '24px' }}>
       <TopLine picked={picked} sets={sets} showRanks={showRanks} lead={wide ? null : <SetsButton name={open.name}>{list}</SetsButton>} />
-      <Box sx={{ display: 'grid', gap: 1.5, alignItems: 'start', gridTemplateColumns: columnsFor(width) }}>
+      <Box sx={{ display: 'grid', gap: 1.5, alignItems: 'start', ...columnsFor(width) }}>
         {wide && list(() => undefined)}
         <OpenSet sets={sets} saved={saved} reply={reply} set={set} standing={standing} />
       </Box>

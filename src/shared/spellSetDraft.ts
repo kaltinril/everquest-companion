@@ -109,6 +109,26 @@ export function asSuggested(draft: SetDraft): SetDraft {
   return draft.now === null ? draft : { now: null, past: [...draft.past, draft.now].slice(-DRAFT_UNDO_MAX) }
 }
 
+/**
+ * The spell in this gem was made the standing pick, so it is no change of this set any more: every state kept has the
+ * spell it stands in for there again, and the new suggestion fills the gem. Undo of the pick is then the whole way back.
+ */
+export function madeStanding(draft: SetDraft, gem: number, gems: readonly DraftGem[]): SetDraft {
+  const put = slotsNow(draft, gems).at(gem)
+  const spell = put?.name ?? null
+  const over = put?.over
+  if (spell === null || over === undefined) return draft
+  const back = gems.find((g) => same(keyOf(g), over))?.name ?? over
+  const plain = (st: DraftState | null): DraftState | null => {
+    if (st === null) return null
+    const slots = st.slots.map((s) => (s.name !== null && s.over !== undefined && same(s.name, spell) && same(s.over, over) ? { name: back } : s))
+    return isChanged(slots, gems) ? { ...st, slots } : null
+  }
+  const now = plain(draft.now)
+  const states = [...draft.past.map(plain), now]
+  return { now, past: states.slice(0, -1).filter((st, i) => JSON.stringify(st) !== JSON.stringify(states[i + 1])) }
+}
+
 // ---- the edits ------------------------------------------------------------------------------------
 
 /** The spell this gem is a change from: what was noted before, else the suggested spell it holds now. */

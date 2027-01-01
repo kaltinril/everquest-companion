@@ -12,7 +12,7 @@
 
 import type { UnlockSpell } from './levelUnlocks'
 import type { SpellIdRow } from './macros/spellIds'
-import { foldName, spellCanonKey } from './spellKey'
+import { foldName, spellUpgrade } from './spellKey'
 import type { LineRef, LineRefNext, LineRefPick, LineRole } from './spellLineRef'
 import { castersText } from './spellSetRows'
 import type { SuggestedGem } from './spellSetSuggest'
@@ -84,11 +84,14 @@ const fileRow = (r: SpellIdRow, iconOf: (name: string) => number | undefined): P
   return { name: r.name, ...(iconId === undefined ? {} : { iconId }), casters: r.classes }
 }
 
+/** One spell, whatever its upgrade: Yaulp and Yaulp III are two spells, Strength and Strength V are one. */
+export const panelKey = (name: string): string => spellUpgrade(name).key
+
 /** The spell file's hits that are not listed yet. */
 function unlisted(groups: readonly PanelGroup[], file: readonly SpellIdRow[]): SpellIdRow[] {
-  const seen = new Set(groups.flatMap((g) => g.rows.map((r) => spellCanonKey(r.name))))
+  const seen = new Set(groups.flatMap((g) => g.rows.map((r) => panelKey(r.name))))
   return file.filter((r) => {
-    const key = spellCanonKey(r.name)
+    const key = panelKey(r.name)
     if (seen.has(key)) return false
     seen.add(key)
     return true

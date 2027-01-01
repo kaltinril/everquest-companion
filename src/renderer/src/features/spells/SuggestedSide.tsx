@@ -21,7 +21,7 @@
 import { type JSX, type ReactNode, useMemo, useState } from 'react'
 import { Alert, Box, Typography } from '@mui/material'
 import { moteDownFor } from '@shared/spellMoteDown'
-import { asSuggested, type DraftSlot, emptySlot, handOf, isChanged, moveItem, NO_DRAFT, putSpell, revertSlot, slotsNow, swapItems, undoDraft, withSlots } from '@shared/spellSetDraft'
+import { asSuggested, type DraftSlot, emptySlot, handOf, isChanged, madeStanding, moveItem, NO_DRAFT, putSpell, revertSlot, slotsNow, swapItems, undoDraft, withSlots } from '@shared/spellSetDraft'
 import { setRows, type SetRow } from '@shared/spellSetRows'
 import { nextGemSlot } from '@shared/spellSetStage'
 import { outOfSolve } from '@shared/spellSetOverrides'
@@ -58,6 +58,8 @@ interface OpenSuggestion {
   change: (to: (slots: DraftSlot[]) => DraftSlot[]) => void
   pick: (gem: number | null) => void
   reset: () => void
+  /** the spell in this gem became the standing pick */
+  always: (gem: number) => void
 }
 
 /** The suggestion with the player's changes laid over it. */
@@ -89,7 +91,8 @@ function useOpenSuggestion(sets: SuggestedSets, standing: SuggestedSet): OpenSug
     gem: picked ?? (empty === -1 ? null : empty),
     change: (to) => editDraft(key, (d) => withSlots(d, to(slotsNow(d, base)), base)),
     pick: (gem) => pickDraftGem(key, gem),
-    reset: () => editDraft(key, asSuggested)
+    reset: () => editDraft(key, asSuggested),
+    always: (gem) => editDraft(key, (d) => madeStanding(d, gem, base))
   }
 }
 
@@ -109,7 +112,7 @@ function rowEdit(open: OpenSuggestion, edits: GemEdits, i: number): RowEdit {
     i,
     selected: open.gem === i,
     edits,
-    ...(own?.mine === true ? { notes: <OwnNotes gem={own} /> } : {}),
+    ...(own?.mine === true ? { notes: <OwnNotes gem={own} onAlways={() => open.always(i)} /> } : {}),
     // A spell put in an empty gem was suggested by nobody: the x takes it out.
     ...(own === null || (own.mine && own.over === undefined) ? {} : { actions: <OwnButtons gem={own} onUndo={undo} /> })
   }

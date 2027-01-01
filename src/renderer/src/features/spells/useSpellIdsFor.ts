@@ -1,9 +1,9 @@
-// spells/useSpellIdsFor.ts - SPELL NAMES TO THE GAME'S IDS, FOR WHAT THE WORKBENCH PLACES (fork #13).
+// spells/useSpellIdsFor.ts - SPELL NAMES TO THE GAME'S IDS, FOR WHAT GOES IN A SAVED SET (fork #13).
 //
 // A set's gem holds the spell's id in the player's own spells_us.txt, while a suggestion and the
-// Spell Lines list name spells. The macro editor's lookup (`spellIdLookup` with `exact`, the one Fill
+// spell panel name spells. The macro editor's lookup (`spellIdLookup` with `exact`, the one Fill
 // used) answers up to 20 names a call. Ids found are kept for the window, per class list (a row one
-// of the classes scribes is preferred), so the palette's clicks need no round trip. A name the file
+// of the classes scribes is preferred), so the panel's clicks need no round trip. A name the file
 // does not hold answers null for this reader only: the next mount asks again, so a spell file that
 // was missing or replaced (a patch) is read afresh.
 

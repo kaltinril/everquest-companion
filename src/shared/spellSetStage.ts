@@ -1,4 +1,4 @@
-// spellSetStage.ts - THE SAVED SET WORKBENCH'S STAGED CHANGES, AND WHAT ITS CLICKS DO (fork #13).
+// spellSetStage.ts - THE SAVED SETS' STAGED CHANGES, AND WHAT ITS CLICKS DO (fork #13).
 //
 // Owner, 2026-12-01: "there are just way to many steps to go through"; "workflow on the Spell saved
 // sets needs to be beter, you havve to click edit sets, then click gems, then change". He picked the
@@ -297,7 +297,7 @@ export function olderRungs(
   return new Map(compareSavedSet([...new Set(saved)], spells, at).older.map((o) => [spellUpgrade(o.have).key, o.newest]))
 }
 
-/** One set the Suggested pane's compare can lay against the suggestion. */
+/** One set a suggestion's compare can lay against the suggestion. */
 export interface CompareChoice {
   /** `<file>|<draft key>` for a set of the file saved into, `<file>|<slot>` for another file's. */
   key: string
@@ -310,7 +310,7 @@ export interface CompareChoice {
 }
 
 /**
- * The compare picker's sets: the staged sets of the file the Suggested pane saves into, closest to the
+ * The compare picker's sets: the staged sets of the file a suggestion is saved into, closest to the
  * suggestion first (each "N of M same"), then the other character files' saved sets as before
  * (`savedSetChoices`, the player's own first), so a set on another loadout can still be compared.
  */

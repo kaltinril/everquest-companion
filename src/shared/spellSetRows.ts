@@ -8,7 +8,7 @@
 // NOTHING IS LEFT OUT. A set may hold a spell of another class, one above the level, or one the app has no page for:
 // each still has its row, and says why the classes cannot cast it. Nothing here picks or ranks a spell.
 //
-// Pure: no React, no Electron. Tests: tests/spellSetRows.test.mts.
+// Pure: no React, no Electron. Tests: tests/spellPanel.test.mts.
 
 import { TAB_LABEL, TAB_ORDER, type BestSpellTab, type BestSpellsTable } from './bestSpells'
 import type { ClassAbbr } from './classCombo'

@@ -21,7 +21,7 @@ import { deleteSets, moveGem, renameSet, setGem, type SpellSetDraft } from '@sha
 import type { SpellSetFile } from '@shared/spellSetsFile'
 import { duplicateSet, likenessTags, placeSpell, stagedStatus, swapGems, type StagedSets } from '@shared/spellSetStage'
 import { heldRows, knownRows, savedSetText, setRows, type SetRow } from '@shared/spellSetRows'
-import { sameClassSet } from '@shared/spellParty'
+import { sameClassSet } from '@shared/loadoutPins'
 import { CopySet } from './CopySet'
 import { GemRow, GemRows, type GemEdits } from './GemRow'
 import { TINY_CHIP } from './LoadoutRows'

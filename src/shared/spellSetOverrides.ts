@@ -5,7 +5,7 @@
 // (Buffs, Permanent, Heals, Combat, Pet).
 //
 // ONE INPUT, SO EVERY READER AGREES. The picks ride `SuggestQuery.overrides`, which
-// useSpellSetSuggestInputs.ts fills for the Suggested pane, the workbench's palette and the overlay's
+// useSpellSetSuggestInputs.ts fills for the suggested sets, the spell panel and the overlay's
 // feed. With no picks the suggestion is untouched, field for field.
 //
 // THE PICK IS LAID OVER THE FINISHED SET. The solvers run as they always did; the pick then takes the

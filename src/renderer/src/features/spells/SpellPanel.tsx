@@ -16,10 +16,10 @@ import { Box, Button, Chip, IconButton, MenuItem, Stack, TextField, Typography }
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import { CLASS_ABBRS, MAX_COMBO_SLOTS, type ClassAbbr } from '@shared/classCombo'
 import type { SpellIdRow } from '@shared/macros/spellIds'
-import { foldName, spellCanonKey } from '@shared/spellKey'
+import { foldName } from '@shared/spellKey'
 import { classDisplayName } from '@shared/spellLevels'
 import { lineRoleOf, spellLineReference, type LineRole } from '@shared/spellLineRef'
-import { everyClassPanel, linesPanel, PANEL_SEARCH_MIN, panelNames, suggestedPanel, type PanelList, type PanelRow } from '@shared/spellPanel'
+import { everyClassPanel, linesPanel, PANEL_SEARCH_MIN, panelKey, panelNames, suggestedPanel, type PanelList, type PanelRow } from '@shared/spellPanel'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import { FilterChip, FilterChips } from '../../components/FilterChip'
 import { SearchField } from '../../lib/SearchField'
@@ -245,10 +245,10 @@ function ScopePicker({ mine, own, scope }: Pick<SpellPanelProps, 'mine' | 'own'>
   ]
   return (
     <>
-      <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+      <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <TextField
           select
-          fullWidth
+          sx={{ flex: '1 1 200px', minWidth: 0 }}
           size="small"
           label="Spells of"
           value={scope}
@@ -374,7 +374,7 @@ function Rows({ read, target, children }: { read: PanelRead; target: PanelTarget
     const { gem, place } = latest.current
     if (gem !== null) place(gem, spell)
   })
-  const held = new Set(target.names.flatMap((n) => (n === null ? [] : [spellCanonKey(n)])))
+  const held = new Set(target.names.flatMap((n) => (n === null ? [] : [panelKey(n)])))
   return (
     <Box ref={box} data-testid="spell-panel-list" sx={{ flex: '1 1 auto', minHeight: 0, overflow: 'auto', mt: 0.5, ...restingSx(moved) }}>
       {read.list.groups.map((g) => (
@@ -383,7 +383,7 @@ function Rows({ read, target, children }: { read: PanelRead; target: PanelTarget
             {`${g.label} (${String(g.rows.length)})`}
           </Typography>
           {g.rows.map((r) => (
-            <Row key={r.name} p={r} id={read.idOf(r.name)} needsId={target.needsId} has={held.has(spellCanonKey(r.name))} onPick={onPick} />
+            <Row key={r.name} p={r} id={read.idOf(r.name)} needsId={target.needsId} has={held.has(panelKey(r.name))} onPick={onPick} />
           ))}
         </Box>
       ))}
@@ -421,7 +421,7 @@ export default function SpellPanel(p: SpellPanelProps): JSX.Element {
         )}
         {read.list.count > 0 && (
           <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
-            Faded: already in this set.
+            {p.target.needsId ? 'Faded: already in this set, or not in your spell file.' : 'Faded: already in this set.'}
           </Typography>
         )}
       </Rows>

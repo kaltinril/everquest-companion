@@ -187,15 +187,15 @@ export default function SpellSetList({ editor, staged, files, picked, onPick }: 
           clearLabel="Clear the set search"
           sx={{ flexGrow: 1, minWidth: 0 }}
         />
-        <ClearFilters view="spellLines" />
         <Button size="small" variant="outlined" disabled={full} onClick={add} data-testid="spell-sets-new" sx={{ flexShrink: 0 }}>
           + New
         </Button>
       </Stack>
-      {/* What is done to the list as a whole. */}
+      {/* What is done to the list as a whole. Clear filters is here because the search's row is too narrow for it. */}
       <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', mt: 0.5, columnGap: 0.5, '& .MuiButton-root': { minWidth: 0 } }} data-testid="spell-sets-menu">
         <CopyIn editor={editor} files={files} onPick={onPick} disabled={full} />
         <ClearSpellSets files={files} />
+        <ClearFilters view="spellLines" />
       </Stack>
       <TickAll shown={shown.map((s) => s.key)} ticks={ticks} onTicks={setChecked} />
       <CheckedBar

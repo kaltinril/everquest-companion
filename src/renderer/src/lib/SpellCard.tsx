@@ -555,7 +555,7 @@ export interface SpellTooltipProps {
   children: ReactElement<SpellAnchorProps>
   /**
    * `false` keeps the card and drops the click-to-open-the-spell-page: for an anchor whose own
-   * click already has a job (a palette spell that places itself in a gem, a gem that picks itself).
+   * click already has a job (a spell of the panel that places itself in a gem, a gem that picks itself).
    * Default `true`.
    */
   link?: boolean
@@ -647,7 +647,7 @@ function useAnchorProps(open: OpenSpell | null, name: string): SpellAnchorProps 
  * so the pointer is aimed at one when it is on one.
  *
  * A DISABLED BUTTON FIRES NO POINTER EVENTS: anchor the card on a wrapper around it and give the
- * disabled button `pointer-events: none`, as `SpellSetPalette.tsx` does (the theme's
+ * disabled button `pointer-events: none`, as `features/spells/SpellPanel.tsx` does (the theme's
  * `.eq-tip-anchor:has(:disabled)` rule then shows `not-allowed` on the wrapper).
  */
 export function SpellTooltip({ name, placement = 'right', children, link = true, note }: SpellTooltipProps): JSX.Element {
