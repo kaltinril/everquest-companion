@@ -180,6 +180,27 @@ overlays below. The general window rules (click-through, the minimum size, hidin
     A line that comes up under a resting pointer gets `mouseover` and `mouseenter` but no `mousemove`, so `mouseover` starts that clock too. With no shapes the watcher's hover
     gives it the mouse as before. KWin 6.8.4, 2027-01-01: × and move handle over the desktop and over a Wayland window each 5 of 5 (0.1.92: 0 of 5), over an X11 window 5 of 5 on both.
   - The toast and the con card are left out: they rest locked by design and have nothing to press from afar.
+- WITH THE GAME IN FRONT NO OVERLAY GETS A PRESS, locked or not (issue #62, 0.1.93; the reporter, asked whether an unlocked one can be
+  dragged then: "Good catch, i cannot. I'm also unable to pin it without alt-tabbing."). Likely cause: Wine holds the X pointer grab.
+  Reproduced 2027-01-01 with a real Wine program, not with EverQuest: Fedora's Wine 11.23, KWin 6.8.4, Xwayland 24.1.15, our 0.1.93. The
+  lock and its input shape are not at fault; no window of ours can get a press that the X server gives to the grab.
+  - Wine's rule (`win32u/input.c` `clip_fullscreen_window`, `winex11.drv/mouse.c` `grab_clipping_window`; Proton 10 the same): it grabs with
+    owner_events off and confine_to while the active window fills the only screen, or while the game's `ClipCursor` is smaller than
+    the screen. With several screens a full-screen window alone is not enough, unless `GrabFullscreen` is Y.
+  - Measured, lock / pin / header drag of an overlay opened locked: full-screen Wine window holding the grab: lock 0 of 9, the window got every press.
+    Window with `ClipCursor`: 0 of 3 each. Window without it: 3 of 3 each. A plain X11 window with the grab, owner_events and
+    confine_to each on and off: 0 of 3 each, all four ways.
+  - A full-screen window does not grab at its first start here, only once it was left and came back. So test after a switch away and back.
+  - What a bystander still sees during the grab: `QueryPointer` has the place and the button mask, XI2 raw button events on the root
+    arrive, and our global hotkeys fire (2 of 2 in each setup). So a press could be noticed, but the game gets the same press.
+  - Taking the grab away: `SetInputFocus` on an overlay opened locked does NOT do it, Wine goes by `_NET_ACTIVE_WINDOW`. Making a managed
+    window of ours the active one does: an invisible 1 x 1 `utility` window, asked for with `_NET_ACTIVE_WINDOW`, and the lock answered
+    5 of 5 with no press to the game; the game made active again had the grab back 5 of 5. Meanwhile the keyboard is not the game's.
+  - The player's own switch: `GrabPointer`=`N` under `HKCU\Software\Wine\AppDefaults\eqgame.exe\X11 Driver` (or `...\Wine\X11 Driver` for the whole
+    prefix). Lock 20 of 20 with the game in front, 10 for each key, with no press to the game, switches included; with `ClipCursor` too. Read from source in Wine 8
+    to 11, Proton 8 to 10 and GE. Not tried with EverQuest, Proton, Lutris or Bottles. Steps: `docs/INSTALL-LINUX.md`.
+  - Not known: whether EverQuest calls `ClipCursor`, and the reporter's launcher, window mode and number of screens.
+  - Taking a picture through KWin's screenshot call with a full-screen window up ended KWin in that container.
 - The way out on every system is a row's lock, or "Unlock all overlays", in the Overlay menu and on the Overlays page
   (`overlayLock.ts`): they ask nothing of the pointer. An overlay opened locked could be dragged after such an unlock over the
   bare XWayland desktop (0.1.91 in WSL, by the same IPC message); its resize and a second lock were not tried there.
