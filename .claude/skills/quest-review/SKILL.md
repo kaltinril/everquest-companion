@@ -41,7 +41,8 @@ bash scripts/community/quest-review.sh prepare                # or --recheck aft
    **The prompt names the batch and its files and adds nothing about the output's shape:** JUDGE.md is the contract (a prompt that said "write empty
    lists" wiped 59 say lines).
 5. `bash scripts/community/quest-review.sh finish` (collect, pack build, validate-data, the focused tests, the files to commit).
-6. Commit by name with the data: `scripts/sources/quest-review/`, `docs/community/ai-usage/ledger.jsonl`, the `quest*.json` pack files. Merge as usual.
+6. Commit by name with the data: `scripts/sources/quest-review/`, `docs/community/ai-usage/ledger.jsonl`, the `quest*.json` pack files
+   and `scripts/sources/cache/quest-pack/` when it changed. Merge as usual.
 
 ## Flagged pages
 

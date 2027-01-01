@@ -66,7 +66,7 @@ change to that file in the same commit.
    seventy of them. That cost a branch, a recipe line and a merge per fix, and conflicts between
    branches that touched the same files.
 2. **The original is a frozen reference, not something to track.** Its `main` has not moved since
-   2026-09-03 and the trunk is over 5,000 commits past it, so no sync is routine work.
+   2026-09-03 and the trunk is over 9,000 commits past it, so no sync is routine work.
 3. **Outside code stays untrusted.** Whatever comes from outside, a pull request on this repo or
    anything the owner asks for from the original, is read in full before it merges (RULES.md,
    rules 5 to 8).
