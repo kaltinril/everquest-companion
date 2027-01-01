@@ -47,7 +47,8 @@ const SLACK = 2
 /** Where a kind's overlay window IS, asked of main — identified by the `?kind=` it was opened with. */
 export function overlayBounds(app: ElectronApplication, kind: string): Promise<Bounds | null> {
   return app.evaluate(({ BrowserWindow }, k) => {
-    const w = BrowserWindow.getAllWindows().find((x) => x.webContents.getURL().includes(`kind=${k}`))
+    // A window that is being closed is still listed for a moment, and asking it anything throws: it counts as closed.
+    const w = BrowserWindow.getAllWindows().find((x) => !x.isDestroyed() && !x.webContents.isDestroyed() && x.webContents.getURL().includes(`kind=${k}`))
     return w ? w.getBounds() : null
   }, kind)
 }

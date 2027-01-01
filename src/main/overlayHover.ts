@@ -56,6 +56,7 @@ import {
   overlayHotZones,
   overlayHotZonesBesideLock,
   overlayLockZone,
+  overlayOwnZone,
   overlayWantsHoverZones,
   type HotZonePage,
   type ZoneRect
@@ -208,6 +209,9 @@ function zonesFor(kind: OverlayKind, w: BrowserWindow | null): ZoneRect[] {
 /** Does this kind's lock take the mouse by itself here? A test run has no window to shape. */
 const takesMouse = (kind: OverlayKind): boolean => !E2E && lockTakesMouse(kind)
 
+/** The alert banner never opens past its two buttons, so it has no hold. */
+const isBanner = (kind: OverlayKind): boolean => hotZoneStyle(kind) === 'close'
+
 /** Which of those overlays are open past their lock now (overlayMouseHold.ts). */
 const holds = new MouseHolds((kind, open, quiet) => {
   if (overlayInput.live()) refreshOverlayInput(kind)
@@ -233,7 +237,8 @@ overlayInput.onLive = () => {
   for (const kind of OVERLAY_KINDS) {
     if (!takesMouse(kind) || !getOverlayConfig(kind).locked || overlayHasMouse(kind) === null) continue
     if (holds.release(kind)) letGo(kind)
-    setOverlayIgnoreMouse(kind, true)
+    // The alert banner's line stays on screen: click-through is not "drawing nothing" there.
+    setOverlayIgnoreMouse(kind, true, overlayStripIdle(kind))
   }
   refreshOverlayHover()
 }
@@ -248,9 +253,9 @@ function lockedPart(kind: OverlayKind, w: BrowserWindow): MousePart {
   const at = toPhysical(claim.bounds)
   // Not 'whole', which is Electron's to change: this one is ours, and set again when it is changed.
   if (holds.isOpen(kind)) return { x: 0, y: 0, width: Math.round(at.width), height: Math.round(at.height) }
-  const lock = overlayLockZone(kind, claim.bounds, claim.page)
-  if (lock === null) return 'nowhere'
-  const zone = toPhysical(lock)
+  const own = overlayOwnZone(kind, claim.bounds, claim.page)
+  if (own === null) return 'nowhere'
+  const zone = toPhysical(own)
   return { x: Math.round(zone.x - at.x), y: Math.round(zone.y - at.y), width: Math.round(zone.width), height: Math.round(zone.height) }
 }
 
@@ -276,7 +281,9 @@ function partNow(kind: OverlayKind, w: BrowserWindow, has: boolean): MousePart {
     return has ? 'whole' : 'nowhere'
   }
   const part = lockedPart(kind, w)
-  if (has && !holds.isOpen(kind)) setOverlayIgnoreMouse(kind, true)
+  // The banner's page asks for the mouse itself while the shapes are away (`onTransition`), and ends that itself.
+  const pageHolds = isBanner(kind) && !overlayInput.live()
+  if (has && !holds.isOpen(kind) && !pageHolds) setOverlayIgnoreMouse(kind, true, overlayStripIdle(kind))
   return part
 }
 
@@ -344,7 +351,7 @@ function onTransition(key: string, inside: boolean): void {
   const w = getOverlayWindow(kind)
   if (!w || w.isDestroyed()) return
   pushedInside[kind] = inside
-  if (takesMouse(kind)) turnHold(kind, inside)
+  if (takesMouse(kind) && !isBanner(kind)) turnHold(kind, inside)
   else if (inside) setOverlayIgnoreMouse(kind, false)
   w.webContents.send(IPC.onOverlayHover, { kind, inside })
 }
