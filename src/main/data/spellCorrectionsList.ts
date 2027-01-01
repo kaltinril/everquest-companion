@@ -156,7 +156,7 @@ import { SUBJECT_PLACEHOLDER_CORRECTIONS } from './spellCorrectionsSubjects'
 // classes — the SCRAPE STUB, which is the fourth (an absent field) wearing a placeholder — and also
 // held to this file's evidence bar. It lives next door because its argument is long and this file's
 // code-mass ceiling is shared with none of it; that file's header carries the report, the four rungs
-// of the ladder and the reason the fourth rung is deliberately left uncorrected.
+// of the ladder and where the fourth rung's words come from.
 import { HEALING_LADDER_CORRECTIONS } from './spellCorrectionsHealing'
 // THE RESIST FAMILY (2026-09-25), appended below. Two of this header's drift classes at once — the
 // preposition, for the self landing of four resists, and the scrape stub, for two wear-offs the wiki

@@ -1135,7 +1135,7 @@
       ],
       "field": "msgCastOnYou",
       "from": "You .",
-      "to": "You being to feel healed by the snail."
+      "to": "You begin to feel healed by the snail."
     },
     {
       "spells": [
@@ -1152,6 +1152,38 @@
       "field": "msgCastOnOther",
       "from": "Someone .",
       "to": "Someone is healed by the spirit of the snail."
+    },
+    {
+      "spells": [
+        "Tortoise's Healing"
+      ],
+      "field": "msgCastOnYou",
+      "from": "You being to feel healed by the tortoise.",
+      "to": "You begin to feel healed by the tortoise."
+    },
+    {
+      "spells": [
+        "Sloth's Healing"
+      ],
+      "field": "msgCastOnYou",
+      "from": "You .",
+      "to": "You begin to feel healed by the sloth."
+    },
+    {
+      "spells": [
+        "Sloth's Healing"
+      ],
+      "field": "msgWearsOff",
+      "from": null,
+      "to": "You feel the sloth spirit depart."
+    },
+    {
+      "spells": [
+        "Sloth's Healing"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Someone .",
+      "to": "Someone is healed by the spirit of the sloth."
     },
     {
       "spells": [

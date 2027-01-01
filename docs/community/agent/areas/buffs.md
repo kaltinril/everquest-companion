@@ -41,6 +41,8 @@ Read this before changing what the Buffs tab or its overlay draws, how long a ro
   log, then the client's `spells_us_str.txt`, then add a correction.
 - A correction needs a logged line of that spell, or a player's report. The client's table names suspects only. The log disagrees with it
   for Scarab Storm, Siphon Strength and Shroud of Hate, and one name can have several client ids (Levitation prints two sentences).
+- The client's table moves with a patch, and a correction pinned to the old words goes silent: `being` became `begin` for the snail, tortoise
+  and sloth heals on 2026-12-14. After a patch, compare the corrected sentences with the new file.
 - No cast line is not "no proof": Quick Buff and a bard's aura print none. That the spell was memorized for exactly those lines is proof.
 - Stun on you keeps `You are stunned!`, the line of any stun (owner: "leave it unless we are getting a complaint or issue"). Its own line
   would stop a Stun alert from firing on the others.
