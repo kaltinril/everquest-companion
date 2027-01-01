@@ -85,7 +85,6 @@ function stepNotes(q: MoteQuery, r: MoteStep, held: StepHeld | null): string[] {
   const out = [`${plural(r.each, 'point')} each, ${OR_VOID}`]
   if (r.covered > 0) out.push(`Spare copies cover ${fmtCount(r.covered)} of the points.`)
   if (held !== null) out.push(...heldNotes(r, held))
-  if (!q.item && q.fam === 'm' && r.grade === 1) out.push('The wiki gives Minor two values on a spell, 1 and 2: 1 is counted here.')
   if (q.item && q.fam === 'm' && r.grade > CONDENSE_TOP) out.push(`Condensing stops at Ascendant, and two players' logs never show an Infinite dropping: use spare copies or a ${VOID_STEP}.`)
   return out
 }

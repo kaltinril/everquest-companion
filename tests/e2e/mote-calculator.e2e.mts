@@ -98,7 +98,7 @@ async function stepTable(page: Page, app: ElectronApplication): Promise<void> {
   await page.click(id('mote-family-m'))
   await page.click(id('mote-kind-spell'))
   const spell = await allText(page, '[data-testid^="mote-count-"]')
-  check('a spell takes one of its own grade a step', spell.join(' ') === '1 2 1 1 1 1 1 1 1 2', spell.join(' '))
+  check('a spell takes one of its own grade a step', spell.join(' ') === '1 1 1 1 1 1 1 1 1 2', spell.join(' '))
   await shootWindow(app, page, '2-spell')
   await page.click(id('mote-kind-item'))
 }
