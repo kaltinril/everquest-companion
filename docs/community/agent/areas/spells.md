@@ -164,6 +164,12 @@ The screen:
   refused.
 - **No class label on a loadout file** (owner): the game writes no class in it, and the guess was wrong. It is "loadout N".
 - Spell ids not found must not be cached: the palette stayed grey after the spell file gained the names.
+- **From Suggested to the workbench** (fork #64). A save leaves a mark beside the staged sets (`SavedMark`, `spellSetStage.ts`), and the
+  "Saved as <name>, not in the game yet" line in the unsent bar reads the last one. `liveMarks` checks the marks at every change of the
+  staged sets, because draft keys are given out again: `new:1` after an Undo, `slot:3` after a send. Anything else that remembers a draft key needs the same check.
+- "Edit this set" opens the set the suggestion already went to, or one with the very same gems, before it makes a new one
+  (`setForSuggestion`). A typed name always makes a new set.
+- One Send button a pane: the line sits in the bar (`SpellSetSendBar` `lead`) and has no send of its own.
 - E2E `spell-sets` runs against a fake game folder, but the "is the game running" check has no seam: with EverQuest open, its
   send and restore steps fail as refused.
 
