@@ -113,6 +113,63 @@ export function stagedStatus(st: StagedSets): Record<string, 'new' | 'edited'> {
   return out
 }
 
+/** What the Suggested pane did with one set of a file, held beside the staged sets (fork #64). */
+export interface SavedMark {
+  /** The set's draft key. */
+  key: string
+  /** The suggestion's gems as they went in. The set itself may have been changed since. */
+  ids: number[]
+  /** Suggested spells the player's spell file lacks, left out of the set. */
+  missing: string[]
+  /** "Edit this set" found a set with these very gems and opened it: nothing was saved. */
+  opened?: true
+}
+
+/** The set holds these gems, in this order, and nothing else. */
+export function holdsGems(set: SpellSetDraft, ids: readonly number[]): boolean {
+  return set.gems.every((g, i) => g === (ids[i] ?? null))
+}
+
+/** The marks with this one last, in place of an older one of the same set. */
+export function withMark(marks: readonly SavedMark[], mark: SavedMark): SavedMark[] {
+  return [...marks.filter((m) => m.key !== mark.key), mark]
+}
+
+/** The last set saved, for the "Saved as" line; one only opened was not saved. */
+export function lastSaved(marks: readonly SavedMark[] | undefined): SavedMark | undefined {
+  return marks?.filter((m) => m.opened !== true).at(-1)
+}
+
+/**
+ * The marks still true after the staged sets moved from `was` to `now`. One goes when its set is gone, when its
+ * set is as the game file has it, and when the sets were read afresh from another file (the keys then name
+ * other sets: `slot:3` is whatever the game now keeps third, and `new:1` is given out again).
+ */
+export function liveMarks(marks: readonly SavedMark[], was: StagedSets | undefined, now: StagedSets): readonly SavedMark[] {
+  if (marks.length === 0) return marks
+  if (was !== undefined && was.base !== now.base && was.sets !== now.sets) return []
+  const status = stagedStatus(now)
+  const keys = new Set(now.sets.map((s) => s.key))
+  const kept = marks.filter((m) => keys.has(m.key) && (m.opened === true || status[m.key] !== undefined))
+  return kept.length === marks.length ? marks : kept
+}
+
+/** The marks after an Undo: the save itself taken back (its gems were there, now they are not) is no save any more. */
+export function marksAfterUndo(marks: readonly SavedMark[], was: StagedSets, now: StagedSets): readonly SavedMark[] {
+  const held = (st: StagedSets, m: SavedMark): boolean => st.sets.some((s) => s.key === m.key && holdsGems(s, m.ids))
+  return liveMarks(marks.filter((m) => !held(was, m) || held(now, m)), was, now)
+}
+
+/**
+ * The set "Edit this set" opens instead of adding a twin: the one this suggestion was saved to, even after the
+ * player changed it there, else one that holds these very gems. Undefined: a new set is to be made.
+ */
+export function setForSuggestion(sets: readonly SpellSetDraft[], marks: readonly SavedMark[], ids: readonly number[]): string | undefined {
+  const same = (m: SavedMark): boolean => m.ids.length === ids.length && m.ids.every((id, i) => id === ids[i])
+  const marked = marks.filter((m) => same(m) && sets.some((s) => s.key === m.key)).at(-1)
+  return marked?.key ?? sets.find((s) => holdsGems(s, ids))?.key
+}
+
 /** The gem the pick moves to: the next empty one after `from`, else the first empty one, else the next. */
 export function nextGemSlot(gems: readonly (number | null)[], from: number): number {
   for (let g = from + 1; g < gems.length; g++) if (gems[g] === null) return g

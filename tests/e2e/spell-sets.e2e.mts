@@ -23,6 +23,8 @@
  *      Send to game and confirm; the file on disk read back by this spec (slots 1..n, names, CRLF,
  *      the long game-written name kept, the other sections unchanged).
  *   5. Copies > Restore this copy on the first copy: the file is the original again.
+ *      Then from Suggested (fork #64): Edit this set opens the suggestion on the workbench beside the edits staged there, twice
+ *      is one set; the "Saved as" line through a rename, an Undo, an Overwrite and a send (spellSetsEditSteps.mts).
  *   6. The Spell set overlay opens and its footer's Rank button is the tab's Show ranks setting.
  *   7. The Buffs tab's pointer chip (header row) opens Spells > Spell sets on the Suggested pane with Buffs picked.
  *   8. Warrior / Shaman / Monk 55: the pet summon is under Combat's "left out" and first in the Pet set; a Shaman at 32
@@ -44,6 +46,7 @@ import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { writeCharacterFile, writeSpellTable } from './spellSetsFixture.mjs'
 import { shots, stepBuffsPointer, stepLinesTab, stepSavedSets, stepSuggested } from './spellSetsSteps.mjs'
 import { stepMotesOrder, stepPetSummon, stepPicksAndAdvice } from './spellSetsPickSteps.mjs'
+import { stepEditSuggested } from './spellSetsEditSteps.mjs'
 import { guardFolder, stepEditAndSend, stepOverlay, stepRestore } from './spellSetsWriteSteps.mjs'
 
 /** The Loadout pin the Spell sets tab reads (LoadoutClasses.tsx, the single pin it falls back to). */
@@ -81,6 +84,7 @@ async function main(): Promise<void> {
       if (!safe) note('steps 4 and 5 skipped: the sets did not list, or the folder is not the staged one')
       const sent = safe && (await stepEditAndSend(app, page, { installDir: staged.installDir, path: charFile.path }, heals))
       if (sent) await stepRestore(app, page, charFile.path, charFile.bytes)
+      if (sent) await stepEditSuggested(app, page, charFile.path)
       await stepOverlay(app, page)
       await stepBuffsPointer(page)
       await stepMotesOrder(app, page, { classPinKey: CLASS_PIN_KEY, log: staged })
