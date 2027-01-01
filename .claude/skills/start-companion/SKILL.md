@@ -6,9 +6,10 @@ description: Start the EQ Companion dev app from this clone for the owner to tes
 # Start the dev app
 
 `scripts/start_companion.ps1` does the whole launch: finds Node 24, refuses if this clone's Electron is already running, installs missing `node_modules`,
-rebuilds the release engine when `engine/` sources are newer than `engined.exe`, clears `ELECTRON_RUN_AS_NODE`, clears the vite pre-bundle and the dev Electron
-caches, backs up the game client's data files when a patch changed them (`docs/community/agent/CLIENT_FILES.md`), then runs `npm run dev`. A person runs it from
-the repo root with `powershell -ExecutionPolicy Bypass -File .\scripts\start_companion.ps1`.
+rebuilds the release engine when `engine/` sources or the data built into it are newer than `engined.exe`, clears `ELECTRON_RUN_AS_NODE`, clears the vite
+pre-bundle and the dev Electron caches when what they are built from changed (`-ClearCaches` clears them anyway), backs up the game client's data files when a
+patch changed them (`docs/community/agent/CLIENT_FILES.md`), then runs `npm run dev`. A person runs it from the repo root with `powershell -ExecutionPolicy
+Bypass -File .\scripts\start_companion.ps1`.
 
 ## The procedure
 
@@ -67,4 +68,5 @@ task this session started can be stopped with TaskStop, which ends the watcher; 
 
 ## If clicks do nothing in the app
 
-Suspect a stale vite pre-bundle before the code. The script clears it at launch, so a relaunch is the fix.
+Suspect a stale vite pre-bundle before the code. Relaunch with `-ClearCaches`: a plain launch clears it only when the lock file, the installed packages, a vite
+config or the Electron version changed.

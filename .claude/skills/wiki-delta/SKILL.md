@@ -38,10 +38,11 @@ bash scripts/community/wiki-delta.sh --extra="Title|Title"  # hand-named pages
 - **The dev app can stay up, but it shows the old wiki data until a full relaunch**, because the engine is built with the data inside. Stop the dev task and
   launch with `scripts/start_companion.ps1`, which rebuilds a stale engine.
 
-What it does, in order: the API key check; the pack compare (GitHub); a dry run of the pack import and of the delta; the worktree `delta-<date>` with
-`node_modules` and the four gitignored caches junctioned in; the ledger lines of earlier runs carried in; the pack import, the delta, the pack import again;
-the offline generators, the quest pack and the byte ledger; `data-diff.mts` and `validate-data.mts`; one data commit; `eoz-compare.mts --release`;
-`known-reds.sh`; `git merge --no-ff` from the main tree; junctions deleted by handle, worktree and branch removed.
+What it does, in order: the API key check; the page caches against the `wiki-cache` release (`wiki-cache.sh sync`); the pack compare (GitHub); a dry
+run of the pack import and of the delta; the worktree `delta-<date>` with `node_modules` and the four gitignored caches junctioned in; the ledger
+lines of earlier runs carried in; the pack import, the delta, the pack import again; the offline generators, the quest pack and the byte ledger;
+`data-diff.mts` and `validate-data.mts`; one data commit; `eoz-compare.mts --release`; `known-reds.sh`; `git merge --no-ff` from the main tree;
+junctions deleted by handle, worktree and branch removed; the page caches uploaded to the `wiki-cache` release.
 
 ## Read the output
 

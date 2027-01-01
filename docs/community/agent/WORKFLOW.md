@@ -207,9 +207,8 @@ This is the only rule for notes; other files point here.
   worktree. Run the merge into `main_community` as its own command in the main clone.
 - **Parallel tool calls share one cwd.** Two parallel commands that `cd` into different worktrees can commit into the wrong
   tree. Run worktree commits one after another.
-- **tsbuildinfo churn:** typecheck rewrites `tsconfig.*.tsbuildinfo`. Restore before committing or merging:
-  `git checkout -- tsconfig.node.tsbuildinfo tsconfig.web.tsbuildinfo` (and `git clean -fq tsconfig.*.tsbuildinfo` for
-  untracked ones). On a merge conflict in them, take `--theirs`. `git add -A` picks them up.
+- **`tsconfig.*.tsbuildinfo` are gitignored** (since 2026-11-29). Typecheck rewrites them; there is nothing to restore before a
+  commit or a merge.
 - **Never `git add -A` a half-resolved merge** (it commits conflict markers), and never `--amend` a commit `main_community`
   already has (the next merge conflicts).
 - **Never commit in a worktree of a retired branch.** `git branch --show-current` before the first commit in any worktree; a
@@ -228,7 +227,7 @@ This is the only rule for notes; other files point here.
 - **The standing rule: scoped, not the full suite** (owner, 2026-11-26: "i want it to be as small of tests so we are not
   wasting my time"; said again 2026-12-27: "if we touch class "foobar" and it's only used in class or file "abc123" we don't need to run
   the complete test suite. We only need to run tests for abc123 and foobar"; RULES.md rule 11). Every work branch gets, once, at the end:
-  - `npm run typecheck` (then restore tsbuildinfo) and `npm run lint` (or `npx eslint <changed files>` for a small change).
+  - `npm run typecheck` and `npm run lint` (or `npx eslint <changed files>` for a small change).
     Never skipped: the test scripts run tests only, and a change that fails `tsc` can pass them.
   - Only the affected unit test files, on Node 24: `grep -lE "<changed basenames, exported names>" tests/*.test.mts`, plus the
     tests that scan the source tree when a file is added or removed. Run them with
@@ -262,8 +261,8 @@ This is the only rule for notes; other files point here.
 - **The full suite runs once, on the trunk, after the last merge of the night**, or is left to GitHub, which runs the tests on a push
   that touches the app, engine or tests (`xplat-ci.yml`). Also before a release, or on the owner's word. (Owner, 2026-12-27: "full testing should be
   reserved for the FINAL change of the night, or github".) One command: `bash scripts/community/release-gate.sh`
-  (every lane at once, stamped by tree, 8 to 10 minutes; `--rerun` after a fix; RELEASING.md and the `community-release` skill,
-  steps 1.3 to 1.6). By hand it is `npm run typecheck`, restore tsbuildinfo,
+  (every lane at once, stamped by tree, 10 to 17 minutes; `--rerun` after a fix; RELEASING.md and the `community-release` skill,
+  steps 1.3 to 1.6). By hand it is `npm run typecheck`,
   `rm -rf node_modules/.cache/eslint && npm run lint`, `bash scripts/community/known-reds.sh` (the unit suite, about 1.5
   minutes), `cargo test --workspace` when an engine input changed since the last release, and `npm run test:e2e`.
   - `known-reds.sh` runs `npm test`, where only names in `scripts/community/known-reds.txt` may fail (none today). A failing

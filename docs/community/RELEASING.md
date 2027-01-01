@@ -19,8 +19,9 @@ identity is what makes it safe to hand to strangers:
   `test.yml` from the release marked Latest here, downloads the newer installer quietly and applies
   it when the app closes. Nothing points at the original repo. The updates are unsigned, which is the
   same trust a manual download from this page has: the fork's GitHub account and HTTPS.
-- **Telemetry and feedback are gone.** Nothing is sent to the original author's servers. The one upload, Loot
-  to the wiki, is off until the player turns it on.
+- **Telemetry and feedback are gone.** Nothing is sent to the original author's servers. Two features
+  send to the wiki, both the player's own choice: Loot to the wiki, off until the player turns it on, and Publish to
+  wiki in Wiki Gaps, one edit a click.
 - **It is not code-signed yet.** The pipeline signs as soon as the owner adds six secrets
   ("Code signing", below); until then the browser warns that the file "isn't commonly downloaded"
   (Edge: **...**, **Keep**, then **Keep anyway**), and Windows SmartScreen says "Windows protected
@@ -87,10 +88,10 @@ delta has merged (DATA_REFRESH.md, "The two tradeskill guides"; its three outcom
 
 **Why the gate starts before the bump** (owner, 2026-12-14: "how come it takes us 2-4 hours to get a
 release out"; 2026-12-15: "as long as it doesn't miss something"): `release-gate.sh` runs every lane
-at once (8 to 10 minutes) on the final trunk while the notes are written. The bump then changes only the
+at once (10 to 17 minutes) on the final trunk while the notes are written. The bump then changes only the
 version, the notes and docs, which `release-carry.mts` proves from the changed lines, so the green result
 carries to the bumped tree and only typecheck, lint, the unit suite and the version specs run again (about
-2 minutes). Anything else merged after the bump makes the full gate run again, so the bump waits for the
+5 minutes). Anything else merged after the bump makes the full gate run again, so the bump waits for the
 final trunk (skill step 1.4). The delta, its quest review, the guides and the developer's route can ride one
 branch gated once on its tip (`delta-gate.sh --final`; agent/DATA_REFRESH.md, "One release-prep branch";
 skill step 0.2).
@@ -293,8 +294,8 @@ account to download; files on a release do not.
 `test-linux.yml` and the file named there, so Mac files on a release mean nothing to them.
 
 **The Experimental banner ends by version.** `LAST_VERSION_WITH_MAC_BANNER` in `src/shared/macBanner.ts` is `0.1.91`: that release shows it, every
-later one does not (owner: "tonight's release [...] will have the banner. But tomorrow nights release will not"). **If the release of 2026-12-29 gets
-another number, change the constant to it before the tag.** Once a release without the banner is out, delete its code (the plan, "What is left").
+later one does not (owner: "tonight's release [...] will have the banner. But tomorrow nights release will not"). 0.1.92 went out without it, so its code is due
+to be deleted (the plan, "What is left").
 
 ## Code signing
 
