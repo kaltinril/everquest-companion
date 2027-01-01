@@ -1,5 +1,5 @@
 /**
- * CLEAR ALL SPELL SETS (fork #64): the button on the Saved Set Workbench's list, its two questions, the files on disk
+ * CLEAR ALL SPELL SETS (fork #64): the button over the list of saved sets, its two questions, the files on disk
  * after, and a copy put back from Copies. Four character files of three characters in a staged, throwaway install.
  *
  *   1. Nothing is ticked to begin with; Enter on a question is Cancel; the wrong words do nothing; Enter in the box does nothing.
@@ -21,7 +21,7 @@ import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { expectNoSidewaysScroll } from './pageGuards.mjs'
 import { AFTER_SECTION, BEFORE_SECTION, CHAR_FILE, readSlots, writeCharacterFile, writeSpellTable } from './spellSetsFixture.mjs'
-import { attrs, shoot, shots } from './spellSetsSteps.mjs'
+import { attrs, choose, openList, openSaved, shoot, shots } from './spellSetsSteps.mjs'
 import { guardFolder } from './spellSetsWriteSteps.mjs'
 
 const ALDOR = 'Aldor_freeport_LO1.ini'
@@ -49,6 +49,7 @@ const focused = (page: Page): Promise<string> => page.evaluate(() => document.ac
 const text = (page: Page, sel: string): Promise<string> => page.$eval(sel, (el) => el.textContent ?? '').catch(() => '')
 
 async function open(page: Page): Promise<void> {
+  await openList(page)
   await page.click(id('open'))
   await toStep(page, 'pick')
 }
@@ -125,8 +126,8 @@ async function stepClear(app: ElectronApplication, page: Page, staged: Staged): 
   await page.click(id('cancel'))
   await toStep(page, 'shut')
   const left = await settle(() => countOf(page, '[data-testid="spell-sets-set"]'), (n) => n === 0, { timeoutMs: 15_000 })
-  check('3. the workbench reads the files again: no set left', left === 0, String(left))
-  await shoot(app, page, 'clear-5-workbench-after')
+  check('3. the screen reads the files again: no set left', left === 0, String(left))
+  await shoot(app, page, 'clear-5-after')
   return all
 }
 
@@ -150,15 +151,22 @@ async function stepPutBack(page: Page, staged: Staged): Promise<void> {
 
 /** STEP 5, and the dialog at 900 px. */
 async function stepUnsentAndNarrow(app: ElectronApplication, page: Page): Promise<void> {
-  await settle(() => countOf(page, '[data-testid="spell-sets-name"]'), (n) => n === 1, { timeoutMs: 15_000 })
+  await openSaved(page, 'Alpha Buffs')
   await page.fill('[data-testid="spell-sets-name"]', 'Mine')
   await settle(() => text(page, '[data-testid="spell-sets-status"]'), (t) => t.startsWith('1 unsent'), { timeoutMs: 5_000 })
   await open(page)
   check('5. a file with unsent changes cannot be ticked', await page.isDisabled(id(`file-${CHAR_FILE}`)))
   await page.click(id('cancel'))
   await toStep(page, 'shut')
+  await choose(page, 'spell-sets-file', 'Aldor')
+  const other = await settle(() => text(page, '[data-testid="spell-sets-other-files"]'), (t) => t !== '', { timeoutMs: 5_000 })
+  check('5. with another character\'s file shown, the bar says where the unsent change is', other.includes('Primitive, loadout 1'), other)
+  await page.click('[data-testid="spell-sets-other-files"] button')
+  check('5. …and a click there goes back to it', (await settle(() => page.$eval('[data-testid="spell-sets-name"]', (el) => (el as HTMLInputElement).value).catch(() => ''), (v) => v === 'Mine', { timeoutMs: 10_000 })) === 'Mine')
   await page.click('[data-testid="spell-sets-undo-all"]')
   check('5. the window goes to 900 px', await resizeMainWindow(app, page, { width: 900, height: 600 }))
+  // The list folds behind its button a frame later; a click before that lands on a list that is going.
+  await settle(() => countOf(page, '[data-testid="spell-sets-open-list"]'), (n) => n === 1, { timeoutMs: 5_000 })
   await shoot(app, page, 'clear-6-button-900')
   await open(page)
   await expectNoBrokenWords(page, id('dialog'), 'the picker at 900 px')
@@ -194,7 +202,6 @@ async function main(): Promise<void> {
     await resizeMainWindow(app, page, { width: 1400, height: 900 })
     await page.click('[data-testid="nav-spells"]')
     await page.click('[data-testid="tab-spellLines"]')
-    await page.click('[data-testid="spell-lines-pane-sets"]')
     await settle(() => countOf(page as Page, '[data-testid="spell-sets-set"]'), (n) => n > 0, { timeoutMs: 20_000 })
     if (await guardFolder(app, page, install.installDir, FILES)) {
       await stepCareful(app, page, staged)

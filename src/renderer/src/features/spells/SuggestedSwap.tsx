@@ -1,146 +1,99 @@
-// spells/SuggestedSwap.tsx - YOUR OWN SAY IN A SUGGESTED SET: SWAP, EXCLUDE, AND THE WAY BACK (fork #57).
+// spells/SuggestedSwap.tsx - YOUR OWN SAY IN A SUGGESTED SET: YOUR SPELLS, EXCLUDE, AND THE WAY BACK (fork #57).
 //
-// The Suggested pane's side of the picks: Swap on a gem opens a search over the spells the classes can
-// cast, the gem's own job first; a swapped gem names the spell it stands in for, says what it does not
-// stack with, and has Undo; a pick that cannot stand is named above the list with why and Remove. The
-// EXCLUDE (owner, 2026-12-27: "maybe someone doesn't want to use the spell in that set or whatever") keeps a
-// spell out of this one set and the next best takes its gem; the excluded ones are named over the list, each
-// with Put back. A swapped gem has Undo in Exclude's place: it is your spell, and Undo is how it leaves. The
-// rules are in src/shared/spellSetOverrides.ts, the store in spellPicksStore.ts.
+// A spell put in a suggested set counts for that set only (owner, 2027-01-01; src/shared/spellSetDraft.ts): the gem
+// says "yours, not X", and "Always suggest it" makes it a standing pick, as Swap did until then. A gem of either kind
+// has Undo. A standing pick that cannot stand is named above the list with why and Remove. EXCLUDE (owner,
+// 2026-12-27: "maybe someone doesn't want to use the spell in that set or whatever") keeps a spell out of this kind's
+// suggestions and the next best takes its gem; the excluded ones are named over the list, each with Put back. A
+// changed gem has Undo in Exclude's place: it is your spell, and Undo is how it leaves. The rules are in
+// src/shared/spellSetOverrides.ts, the store in spellPicksStore.ts.
 
-import { type JSX, useMemo } from 'react'
-import { Autocomplete, Box, Button, Chip, Stack, TextField, Typography } from '@mui/material'
-import type { ClassAbbr } from '@shared/classCombo'
-import type { UnlockSpell } from '@shared/levelUnlocks'
-import { contestText, ignoredPickText, pickChoices, type IgnoredPick, type PickChoice } from '@shared/spellSetOverrides'
+import type { JSX } from 'react'
+import { Box, Button, Chip, Stack, Typography } from '@mui/material'
+import { contestText, ignoredPickText, type IgnoredPick } from '@shared/spellSetOverrides'
 import type { SuggestPaneKind, SuggestedGem, SuggestedSet } from '@shared/spellSetSuggest'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { TINY_CHIP } from './LoadoutRows'
-import SpellIcon from './SpellIcon'
 import { useSpellPicks } from './spellPicksStore'
-
-/** What a swap is asked of: the set on screen and the spells its classes can cast. */
-export interface SwapSet {
-  kind: SuggestPaneKind
-  names: readonly string[]
-  spells: readonly UnlockSpell[]
-  classes: readonly ClassAbbr[]
-  level: number
-  excluded?: readonly string[]
-}
 
 /** A row's small text button: the list has one a gem, so it takes no more room than its word. */
 const ROW_BUTTON = { minWidth: 0, px: 0.75, py: 0, flexShrink: 0 } as const
 
-/** The search over the spells the classes can cast. Mounted only while open: the list is worked out on the click. */
-function SwapPicker({ gem, set, onPick, onClose }: { gem: SuggestedGem; set: SwapSet; onPick: (name: string) => void; onClose: () => void }): JSX.Element {
-  const choices = useMemo(() => pickChoices(set.spells, set, gem.name, set.names), [set, gem.name])
+/** What a buff the player put in the set does not stack with. */
+export function ContestNote({ gem }: { gem: Pick<SuggestedGem, 'contests' | 'stackUnknown'> }): JSX.Element | null {
+  const stack = contestText(gem)
+  if (stack === '') return null
   return (
-    <Autocomplete
-      size="small"
-      autoHighlight
-      openOnFocus
-      options={choices}
-      value={null}
-      groupBy={(c) => (c.same ? `Same job: ${c.job}` : 'Other spells')}
-      getOptionLabel={(c) => c.name}
-      getOptionDisabled={(c) => c.inSet}
-      onChange={(_e, c) => {
-        if (c !== null) onPick(c.name)
-      }}
-      onClose={(_e, reason) => {
-        if (reason === 'escape') onClose()
-      }}
-      renderOption={(props, c: PickChoice) => {
-        const { key, ...rest } = props
-        return (
-          <li key={key} {...rest} data-testid="spell-suggest-pick-option" data-spell={c.name}>
-            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
-              <SpellIcon iconId={c.iconId} />
-              <Typography variant="body2">{c.name}</Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {`L${String(c.level)}${c.same ? '' : ` · ${c.job}`}${c.inSet ? ' · in this set' : ''}${c.excluded === true ? ' · excluded' : ''}`}
-              </Typography>
-            </Stack>
-          </li>
-        )
-      }}
-      noOptionsText="No spell matches."
-      sx={{ width: 340, maxWidth: '100%' }}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          autoFocus
-          label={`In place of ${gem.pickedOver ?? gem.name}`}
-          placeholder="Find a spell"
-          slotProps={{ ...params.slotProps, htmlInput: { ...params.slotProps.htmlInput, 'data-testid': 'spell-suggest-pick-input' } }}
-        />
-      )}
-    />
+    <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="spell-suggest-contest">
+      {stack}
+    </Typography>
   )
 }
 
-/** On a swapped gem: the spell it stands in for, and what it does not stack with. */
-export function SwapNotes({ gem }: { gem: SuggestedGem }): JSX.Element {
-  const stack = contestText(gem)
+/** One gem of the open suggestion, for the words and buttons below. */
+export interface OwnGem {
+  kind: SuggestPaneKind
+  name: string
+  /** the suggested spell it stands in for, when it is the player's */
+  over?: string
+  /** it is a standing pick, not this set's alone */
+  always: boolean
+}
+
+/** On the player's own gem: what it stands in for, and the way to make it a standing pick. `onAlways`: it is no change of this set any more. */
+export function OwnNotes({ gem, onAlways }: { gem: OwnGem; onAlways: () => void }): JSX.Element {
+  const picks = useSpellPicks()
+  const { kind, name, over, always } = gem
   return (
     <>
-      {gem.pickedOver !== undefined && (
-        <Chip size="small" color="primary" variant="outlined" label={`yours, not ${gem.pickedOver}`} data-testid="spell-suggest-picked" sx={TINY_CHIP} />
-      )}
-      {stack !== '' && (
-        <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="spell-suggest-contest">
-          {stack}
+      <Chip size="small" color="primary" variant="outlined" label={over === undefined ? 'yours' : `yours, not ${over}`} data-testid="spell-suggest-picked" sx={TINY_CHIP} />
+      {always && (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="spell-suggest-always-on">
+          always suggested
         </Typography>
       )}
-    </>
-  )
-}
-
-/** Swap and Exclude at the right of a row; on a swapped gem, Undo and Swap. */
-export function SwapButtons({ gem, set, open, onToggle }: { gem: SuggestedGem; set: SwapSet; open: boolean; onToggle: () => void }): JSX.Element {
-  const picks = useSpellPicks()
-  const over = gem.pickedOver
-  return (
-    <>
-      {over !== undefined && (
-        <Button size="small" sx={ROW_BUTTON} aria-label={`Undo: back to ${over}`} data-testid="spell-suggest-undo" onClick={() => picks.undo(set.kind, over)}>
-          Undo
-        </Button>
-      )}
-      <Button size="small" sx={ROW_BUTTON} disabled={picks.blocked !== null} aria-expanded={open} aria-label={`Swap ${gem.name}`} data-testid="spell-suggest-pick" onClick={onToggle}>
-        {open ? 'Cancel' : 'Swap'}
-      </Button>
-      {over === undefined && (
+      {!always && over !== undefined && (
         <Button
           size="small"
           sx={ROW_BUTTON}
           disabled={picks.blocked !== null}
-          title="Leave it out of this set; the next best spell takes its place."
-          aria-label={`Exclude ${gem.name}`}
-          data-testid="spell-suggest-exclude"
-          onClick={() => picks.exclude(set.kind, gem.name)}
+          title={picks.blocked ?? `Suggest it in place of ${over} from now on, on the overlay too.`}
+          data-testid="spell-suggest-always"
+          onClick={() => {
+            picks.pick(kind, over, name)
+            onAlways()
+          }}
         >
-          Exclude
+          Always suggest it
         </Button>
       )}
     </>
   )
 }
 
-/** The search under a row while its Swap is open: the picked spell takes the gem. */
-export function SwapSearch({ gem, set, onClose }: { gem: SuggestedGem; set: SwapSet; onClose: () => void }): JSX.Element {
+/** At the right of a row: Exclude, or Undo on the player's own gem. `onUndo` takes back one of this set alone. */
+export function OwnButtons({ gem, onUndo }: { gem: OwnGem; onUndo: () => void }): JSX.Element | null {
   const picks = useSpellPicks()
+  const { kind, name, over, always } = gem
+  if (over !== undefined) {
+    return (
+      <Button size="small" sx={ROW_BUTTON} aria-label={`Undo: back to ${over}`} data-testid="spell-suggest-undo" onClick={() => (always ? picks.undo(kind, over) : onUndo())}>
+        Undo
+      </Button>
+    )
+  }
   return (
-    <SwapPicker
-      gem={gem}
-      set={set}
-      onClose={onClose}
-      onPick={(name) => {
-        onClose()
-        picks.pick(set.kind, gem.pickedOver ?? gem.name, name)
-      }}
-    />
+    <Button
+      size="small"
+      sx={ROW_BUTTON}
+      disabled={picks.blocked !== null}
+      title={picks.blocked ?? 'Stop suggesting it in this set; the next best spell takes its place.'}
+      aria-label={`Exclude ${name}`}
+      data-testid="spell-suggest-exclude"
+      onClick={() => picks.exclude(kind, name)}
+    >
+      Exclude
+    </Button>
   )
 }
 

@@ -187,14 +187,14 @@ function AllowModeSwitch({ optIn, onChange }: { optIn: boolean; onChange: (v: bo
 /**
  * The pointer to the buff stacking recommender (fork #19; owner, 2026-12-04: "yes put that pointer on
  * there to redirect them"). It lives on Spells > Spell sets, so the chip writes that tab's remembered
- * picks (the Suggested pane, the Buffs chip) and switches to it; the tab reads them back as it mounts.
+ * picks (the suggested Buffs set open) and switches to it; the tab reads them back as it mounts.
  * A chip in the header row, beside the count chip, with the Spells tab's own icon (owner, 2026-12-05:
  * "more obvious, maybe put it as a chip instead of a small ignored hint at the top?"); it was a
  * caption line under the header.
  */
 function SpellSetsPointer({ onGo }: { onGo: (v: View) => void }): JSX.Element {
   const open = (): void => {
-    setSpellSetsView({ pane: 'lines', kind: 'buff' })
+    setSpellSetsView({ open: 'suggested', kind: 'buff' })
     onGo('spellLines')
   }
   return (

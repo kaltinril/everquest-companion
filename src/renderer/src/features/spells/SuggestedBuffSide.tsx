@@ -6,43 +6,33 @@
 // suggested set did not is drawn here, around the suggestion's own gems:
 //
 //   * its controls (the group strip, Simulate upgrade) are in SuggestedOptions.tsx;
-//   * beside the Buffs and Pet sets, the "From your buffs" totals (owner, 2026-09-10);
-//   * under them: how sure the stacking is, what a group-mate keeps up on you (by caster, in their
+//   * under the gems: the "From your buffs" totals (owner, 2026-09-10), a fold, open until it is closed;
+//   * then how sure the stacking is, what a group-mate keeps up on you (by caster, in their
 //     colour), and "Left out, and why" with what each buff that lost its slot would have given.
 //
 // NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet` and `spellSetBuffSide.ts` do it all.
 
-import { type JSX, type ReactNode } from 'react'
+import type { JSX } from 'react'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { GroupGems, SuggestedBuffSide, SuggestedLeftOut } from '@shared/spellSetBuffSide'
 import type { SuggestedSet } from '@shared/spellSetSuggest'
+import { FoldToggle } from '../../lib/FoldToggle'
 import BuffStatsPanel from './BuffStatsPanel'
 import { RejectRow, TINY_CHIP } from './LoadoutRows'
 import InfoTip from '../../lib/InfoTip'
 import { sourceCreditText } from '@shared/sourceCredits'
 import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
 
-/** The list, with the totals panel beside it on Buffs and Pet. */
-export function WithTotals({
-  set,
-  tier,
-  grouped,
-  children
-}: {
-  set: SuggestedSet
-  tier: number
-  grouped: boolean
-  children: ReactNode
-}): JSX.Element {
+/** What the Buffs, Permanent or Pet set adds up to, under its gems (fork #64: beside them is the list to pick from now). */
+export function Totals({ set, tier }: { set: SuggestedSet; tier: number }): JSX.Element | null {
+  const open = useSpellSetsView().totals
   // A Pet set of the summon alone holds no buff, so there is nothing to add up.
-  if (set.buffs === undefined || set.buffs.read.total === 0 || set.gems.length + set.buffs.group.length === 0) return <>{children}</>
+  if (set.buffs === undefined || set.buffs.read.total === 0 || set.gems.length + set.buffs.group.length === 0) return null
   return (
-    <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Box sx={{ flex: '1 1 560px', minWidth: 0 }}>{children}</Box>
-      <Box sx={{ width: 220, flexShrink: 0 }}>
-        <BuffStatsPanel totals={set.buffs.totals} tier={tier} grouped={grouped} pet={set.kind === 'pet'} />
-      </Box>
-    </Stack>
+    <Box sx={{ mt: 1 }}>
+      <FoldToggle strong label="Totals" open={open} onToggle={() => setSpellSetsView({ totals: !open })} testId="spell-suggest-totals" />
+      {open && <BuffStatsPanel totals={set.buffs.totals} tier={tier} grouped={set.buffs.group.length > 0} pet={set.kind === 'pet'} />}
+    </Box>
   )
 }
 

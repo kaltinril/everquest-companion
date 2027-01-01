@@ -1,11 +1,11 @@
-// spells/SuggestedOptions.tsx - THE SUGGESTED PANE'S OPTIONS: WHAT FEW PLAYERS CHANGE, BEHIND ONE FOLD.
+// spells/SuggestedOptions.tsx - THE SPELL SETS SCREEN'S OPTIONS: WHAT FEW PLAYERS CHANGE, BEHIND ONE FOLD.
 //
-// Owner, 2026-12-27, on the pane: "Seems all messy and overwhelming". Undead, Mote up higher spells, Hide missing
+// Owner, 2026-12-27, on the Suggested tab: "Seems all messy and overwhelming". Undead, Mote up higher spells, Hide missing
 // (owner, the same day: "maybe spell sets needs a hide missing so it only suggest what they have"),
 // Simulate upgrade (owner, 2026-09-10: "put the +0 to +10 slider"; it moves the figures and the totals,
 // never the picks), Show ranks (one setting with the overlay's Rank button) and the group strip on Buffs
 // (Garrett, 2026-09-26) stood above the spells on every visit. They are in this panel now, and each one
-// that is not at its default stays on the pane's top row as a chip that takes it off, so nothing changes
+// that is not at its default stays on the top line as a chip that takes it off, so nothing changes
 // the set out of sight.
 
 import type { JSX } from 'react'

@@ -70,7 +70,7 @@ export function freeSetName(sets: readonly SpellSetDraft[], wanted: string, plai
 /** The word a suggested set's kind gives its default name. */
 // The Combat set (the `damage` kind) was `DPS` until the set became Combat (owner, 2026-11-30:
 // "Damage is really combat mode"). `SH/EN/WZ:Combat` is 15, SPELL_SET_NAME_MAX. Pet: the Spell sets
-// tab's own kind, saved from the Suggested pane or the workbench palette since 2026-12-01. Permanent
+// tab's own kind, saved from a suggested set since 2026-12-01. Permanent
 // (fork #15) is `Perm`: `SH/EN/WZ:Perm` is 13.
 const KIND_WORDS: Readonly<Record<SuggestPaneKind, string>> = { buff: 'Buff', permanent: 'Perm', heal: 'Heal', damage: 'Combat', pet: 'Pet' }
 
@@ -322,6 +322,8 @@ export function writeResultText(r: SpellSetWriteResult): string {
 /** A set from any character file the editor can copy in. */
 export interface SpellSetCopySource {
   key: string
+  /** the character file it is in */
+  file: string
   label: string
   set: SavedSpellSet
 }
@@ -333,19 +335,23 @@ export function copySources(files: readonly SpellSetFile[], current: string): Sp
   return [...others, ...own].flatMap((f) =>
     f.sets.map((s) => ({
       key: `${f.file}|${String(s.slot)}`,
+      file: f.file,
       label: f.file === current ? `This file: ${s.name}` : `${f.character} (loadout ${String(f.loadout)}): ${s.name}`,
       set: s
     }))
   )
 }
 
-/** The suggested gems as spell ids, in order; names the spell file does not hold are left out and listed. */
-export function suggestedIds(names: readonly string[], idsByName: Readonly<Record<string, number>>): { ids: number[]; missing: string[] } {
-  const ids: number[] = []
+/**
+ * The suggested gems as spell ids, in order; names the spell file does not hold are left out and listed. A gem the
+ * player emptied (null) stays an empty gem.
+ */
+export function suggestedIds(names: readonly (string | null)[], idsByName: Readonly<Record<string, number>>): { ids: (number | null)[]; missing: string[] } {
+  const ids: (number | null)[] = []
   const missing: string[] = []
   for (const n of names) {
-    const id = idsByName[n]
-    if (id === undefined) missing.push(n)
+    const id = n === null ? null : idsByName[n]
+    if (id === undefined) missing.push(n ?? '')
     else ids.push(id)
   }
   return { ids, missing }

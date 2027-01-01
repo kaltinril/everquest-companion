@@ -3,7 +3,7 @@
 // Kept per character and per suggested kind ("Combat, not globally all spell sets"), one `kind>out>in`
 // mark a pick and one `kind>name` an excluded spell (owner, 2026-12-27), in the shared per-character marks store (lib/characterMarks.ts, as Best in slot's locked
 // items are). The rules are pure, in src/shared/spellSetOverrides.ts. Read by
-// useSpellSetSuggestInputs.ts alone, so the Suggested pane, the workbench's palette and the overlay's
+// useSpellSetSuggestInputs.ts alone, so the suggested sets, the spell panel's copy of them and the overlay's
 // feed always agree.
 
 import { useMemo, useSyncExternalStore } from 'react'

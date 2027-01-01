@@ -5,7 +5,7 @@
 // (Buffs, Permanent, Heals, Combat, Pet).
 //
 // ONE INPUT, SO EVERY READER AGREES. The picks ride `SuggestQuery.overrides`, which
-// useSpellSetSuggestInputs.ts fills for the Suggested pane, the workbench's palette and the overlay's
+// useSpellSetSuggestInputs.ts fills for the suggested sets, the spell panel and the overlay's
 // feed. With no picks the suggestion is untouched, field for field.
 //
 // THE PICK IS LAID OVER THE FINISHED SET. The solvers run as they always did; the pick then takes the
@@ -52,6 +52,21 @@ export type ExcludedSpells = Partial<Record<SuggestPaneKind, readonly string[]>>
 
 /** The picks of each suggested kind, in the order they were made, and the spells kept out of each. */
 export type SpellSetOverrides = Partial<Record<SuggestPaneKind, readonly SpellPick[]>> & { excluded?: ExcludedSpells }
+
+/**
+ * What the player changed in this one set (`spellSetDraft.ts`, fork #64): picks for it alone, spells put in an empty
+ * gem, suggested spells taken out. Laid over the finished set like a stored pick; it never reaches the solve.
+ */
+export interface HandChanges {
+  picks: readonly SpellPick[]
+  add: readonly string[]
+  drop: readonly string[]
+}
+
+/** The stored choices with this set's own picks on top. */
+export function withHandPicks(all: SpellSetOverrides, kind: SuggestPaneKind, hand: HandChanges | undefined): SpellSetOverrides {
+  return (hand?.picks ?? []).reduce((now, p) => ({ ...now, [kind]: [...(withoutPick(now, kind, p.out)[kind] ?? []), { out: fold(p.out), in: fold(p.in) }] }), all)
+}
 
 /** A buff of the set a picked one does not stack with. */
 export interface PickContest {
@@ -196,7 +211,7 @@ function castable(s: UnlockSpell, classes: readonly ClassAbbr[], level: number):
 }
 
 /** Why the classes cannot cast it at the level, in a few words; undefined when they can. */
-function notCastable(s: UnlockSpell | undefined, classes: readonly ClassAbbr[], level: number): string | undefined {
+export function notCastable(s: UnlockSpell | undefined, classes: readonly ClassAbbr[], level: number): string | undefined {
   if (s === undefined) return 'the app does not know this spell'
   if (s.outOfEra === true) return 'its expansion is not out'
   const mine = s.at.filter((p) => classes.includes(p.cls))
@@ -265,6 +280,8 @@ export interface PlaceQuery {
   ranks: ObservedSpellRanksSnap | null
   gemCount: number
   side: BuffSideResult | null
+  /** this set's own added and dropped spells */
+  hand?: HandChanges
 }
 
 export interface PlacedSet {
@@ -275,7 +292,7 @@ export interface PlacedSet {
 }
 
 /** The picked spell as a gem: its own level, line and rank, and what it does. */
-function gemFor(s: UnlockSpell, q: PlaceQuery, pickedOver: string): SuggestedGem {
+function gemFor(s: UnlockSpell, q: PlaceQuery, pickedOver?: string): SuggestedGem {
   const mine = castable(s, q.classes, q.level)
   const gain = lowestGain(mine)
   const rank = seenRank(q.ranks, s.name)
@@ -290,7 +307,7 @@ function gemFor(s: UnlockSpell, q: PlaceQuery, pickedOver: string): SuggestedGem
     ...(rank > 0 ? { rank } : {}),
     ...(buff?.enemy === true ? { enemy: true as const } : {}),
     why: withRank(buff === undefined ? UPGRADE_CATEGORY_LABEL[s.upgradeCategory ?? 'other'] : buffWhy(buff.grants), rank),
-    pickedOver
+    ...(pickedOver === undefined ? { added: true as const } : { pickedOver })
   }
 }
 
@@ -312,6 +329,17 @@ function layOver(gems: readonly SuggestedGem[], picks: readonly SpellPick[], q: 
     else out[at] = gemFor(spell, q, out[at].name)
   }
   return { gems: out, ignored }
+}
+
+/** The set less what the player took out of it, with what they put in an empty gem. A spell the classes cannot cast is the caller's to draw. */
+function byHand(gems: readonly SuggestedGem[], q: PlaceQuery): SuggestedGem[] {
+  const { add, drop } = q.hand ?? { add: [], drop: [] }
+  const kept = gems.filter((g) => !drop.some((n) => fold(n) === fold(g.name)))
+  const more = add.flatMap((n): SuggestedGem[] => {
+    const s = q.spells.find((x) => fold(x.name) === fold(n))
+    return s === undefined || notCastable(s, q.classes, q.level) !== undefined || kept.some((g) => g.name === s.name) ? [] : [gemFor(s, q)]
+  })
+  return [...kept, ...more]
 }
 
 /** Every buff standing beside this set's gems: the other half of the Buffs / Permanent solve with its own picks, and the group's. */
@@ -339,14 +367,15 @@ function contestsOf(gem: SuggestedGem, standing: readonly { name: string; by?: s
  */
 export function placePicks(gems: SuggestedGem[], q: PlaceQuery): PlacedSet {
   const picks = q.overrides[q.kind] ?? []
-  if (picks.length === 0) return { gems, ignored: [], blocked: new Set() }
-  const placed = layOver(gems, picks, q)
+  if (picks.length === 0 && q.hand === undefined) return { gems, ignored: [], blocked: new Set() }
+  const laid = layOver(gems, picks, q)
+  const placed = { ...laid, gems: byHand(laid.gems, q) }
   const { side } = q
   if (side === null) return { ...placed, blocked: new Set() }
   const standing = [...placed.gems.map((g) => ({ name: g.name })), ...standingBeside(q, side)]
   // A pet summon is no buff: it stacks with nothing and the totals never read it.
   const summons = new Set(q.spells.filter(isPetSummon).map((s) => s.name))
-  const judged = placed.gems.map((g) => (g.pickedOver === undefined || summons.has(g.name) ? g : { ...g, ...contestsOf(g, standing, side) }))
+  const judged = placed.gems.map((g) => ((g.pickedOver === undefined && g.added !== true) || summons.has(g.name) ? g : { ...g, ...contestsOf(g, standing, side) }))
   // A pick is counted and what it does not stack with is not; of two picks that contest, the first gem is counted.
   const blocked = new Set<string>()
   const said = judged.map((g): SuggestedGem => {

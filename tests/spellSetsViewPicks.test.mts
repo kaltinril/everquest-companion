@@ -19,17 +19,30 @@ import {
 test('stored picks: read back field by field; anything wrong is the default, never an error', () => {
   assert.deepEqual(parseSpellSetsView(null), DEFAULT_SPELL_SETS_VIEW)
   assert.deepEqual(parseSpellSetsView('not json'), DEFAULT_SPELL_SETS_VIEW)
-  assert.deepEqual(parseSpellSetsView('[1,2]').pane, 'lines')
-  const good = { pane: 'sets', kind: 'damage', tier: 4, moteDown: true, hideMissing: true, compare: 'a.ini|3', leftOut: true, advice: true, changes: true, missing: true, sameOpen: true, file: 'a.ini', linesOnly: true, palette: 'all' }
+  assert.deepEqual(parseSpellSetsView('[1,2]'), DEFAULT_SPELL_SETS_VIEW)
+  const good = { open: 'saved', set: 'Raid', kind: 'damage', tier: 4, moteDown: true, hideMissing: true, compare: 'a.ini|3', leftOut: true, against: 'heal', advice: true, changes: true, missing: true, totals: false, sameOpen: true, file: 'a.ini', linesOnly: true, older: true, source: 'pet', scope: 'all' }
   assert.deepEqual(parseSpellSetsView(JSON.stringify(good)), good)
-  const bad = parseSpellSetsView(JSON.stringify({ pane: 'loadout', kind: 'nukes', tier: 12, moteDown: 'yes', hideMissing: 'yes', compare: 3, leftOut: 'yes', advice: 'yes', changes: 1, missing: 'yes', sameOpen: 'yes', file: '', linesOnly: 1, palette: 'everything' }))
-  assert.deepEqual(bad, DEFAULT_SPELL_SETS_VIEW)
+  const bad = Object.fromEntries(Object.keys(good).map((k) => [k, k === 'file' ? '' : k === 'tier' ? 12 : 99]))
+  assert.deepEqual(parseSpellSetsView(JSON.stringify(bad)), DEFAULT_SPELL_SETS_VIEW)
   assert.equal(parseSpellSetsView(JSON.stringify({ tier: 2.5 })).tier, 0, 'a tier is a whole rank')
   assert.equal(parseSpellSetsView(JSON.stringify({ kind: 'pet' })).kind, 'pet')
-  assert.equal(parseSpellSetsView(JSON.stringify({ palette: 'pet' })).palette, 'pet', 'the workbench palette chip (2026-12-01)')
-  assert.equal(DEFAULT_SPELL_SETS_VIEW.palette, 'buff', 'the palette opens on Suggested Buffs')
   assert.equal(DEFAULT_SPELL_SETS_VIEW.moteDown, false, 'Mote up higher spells starts off (owner, 2026-12-08)')
   assert.equal(DEFAULT_SPELL_SETS_VIEW.hideMissing, false, 'Hide missing starts off (owner, 2026-12-27)')
+})
+
+// Everyone who used the three tabs (to 0.1.93) has picks in this shape.
+test('the three tabs\' stored picks still load: what was open, the kind, every option and fold, the file, the chip', () => {
+  const old = { pane: 'sets', kind: 'damage', tier: 4, moteDown: true, hideMissing: true, compare: 'a.ini|3', leftOut: true, advice: true, changes: true, missing: true, sameOpen: true, file: 'a.ini', linesOnly: true, palette: 'pet' }
+  const { pane, palette, ...same } = old
+  const now = parseSpellSetsView(JSON.stringify(old))
+  assert.deepEqual(now, { ...DEFAULT_SPELL_SETS_VIEW, ...same, open: 'saved', source: 'pet' }, `${pane}, ${palette}`)
+  const of = (o: object) => parseSpellSetsView(JSON.stringify(o))
+  assert.equal(of({ pane: 'lines' }).open, 'suggested')
+  assert.equal(of({ pane: 'ref', palette: 'heal' }).source, 'all', 'left on Spell Lines: the lines are listed')
+  assert.equal(of({ pane: 'ref' }).open, 'suggested')
+  assert.equal(of({ pane: 'sets', palette: 'buff' }).source, 'all', 'the first value was stored with every pick, so it is no choice')
+  assert.equal(of({ pane: 'sets', palette: 'all' }).source, 'all')
+  assert.equal(of({ pane: 'sets', open: 'suggested', palette: 'pet', source: 'heal' }).open, 'suggested', 'the new fields win')
 })
 
 test('the picks outlive the pane: a reader mounted later gets them, and they are kept', () => {
@@ -41,12 +54,12 @@ test('the picks outlive the pane: a reader mounted later gets them, and they are
   resetSpellSetsViewForTest()
   const pane = mountHook(() => useSpellSetsView())
   assert.equal(pane.value.kind, 'heal', 'the stored kind is read')
-  pane.act(() => setSpellSetsView({ kind: 'damage', tier: 3, compare: 'b.ini|2', pane: 'sets' }))
+  pane.act(() => setSpellSetsView({ kind: 'damage', tier: 3, compare: 'b.ini|2', open: 'saved' }))
   assert.equal(pane.value.tier, 3)
   pane.unmount()
   // The pane and the tab are gone; the next mount reads the same picks.
   const again = mountHook(() => useSpellSetsView())
-  assert.deepEqual(again.value, { ...DEFAULT_SPELL_SETS_VIEW, kind: 'damage', tier: 3, compare: 'b.ini|2', pane: 'sets' })
+  assert.deepEqual(again.value, { ...DEFAULT_SPELL_SETS_VIEW, kind: 'damage', tier: 3, compare: 'b.ini|2', open: 'saved' })
   assert.deepEqual(JSON.parse(store.get(SPELL_SETS_VIEW_KEY) ?? '{}').compare, 'b.ini|2', 'and is kept in storage')
   again.unmount()
   // A restart (the held value dropped) reads storage again.

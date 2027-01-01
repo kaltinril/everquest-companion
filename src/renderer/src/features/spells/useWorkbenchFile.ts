@@ -1,8 +1,8 @@
-// spells/useWorkbenchFile.ts - WHICH CHARACTER FILE THE SAVED SET WORKBENCH SHOWS (fork #13).
+// spells/useWorkbenchFile.ts - WHICH CHARACTER FILE'S SAVED SETS ARE SHOWN (fork #13).
 //
-// The file picked on the workbench (remembered, spellSetsViewPicks.ts), else the player's own
-// character's, else the first with sets. The Suggested pane saves into the same file, so a set saved
-// there is on the workbench and on the same unsent bar.
+// The file picked in the left list (remembered, spellSetsViewPicks.ts), else the player's own
+// character's, else the first with sets. A suggested set is saved into the same file, so it is in
+// the left list and on the same unsent bar.
 
 import type { CharacterSnap } from '@shared/characterTypes'
 import type { SpellSetFile, SpellSetFiles } from '@shared/spellSetsFile'
