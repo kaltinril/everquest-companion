@@ -21,7 +21,7 @@ test('the patch drops the stored rectangle and takes the kind default lock and a
 
 test('the patch never touches whether a window is open or what it shows', () => {
   const patch = overlayResetPatch({ open: false, locked: false, bgAlpha: 0.72, drill: null })
-  for (const k of ['open', 'toast', 'alertBanner', 'conCard', 'xpRows', 'xpSlice']) {
+  for (const k of ['open', 'toast', 'alertBanner', 'conCard', 'xpRows', 'xpSlice', 'xpFigures']) {
     assert.ok(!(k in patch), `${k} is a choice, not a lost window`)
   }
 })
