@@ -37,6 +37,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import type { AlertDef, UserSound, UserSoundRejection } from '@shared/types'
 import {
   MAX_IMPORT_MB,
+  SOUND_LIST_UNREAD,
   USER_SOUNDS_PACK_ID,
   USER_SOUND_EXTENSIONS,
   USER_SOUNDS_PACK_NAME
@@ -55,7 +56,7 @@ function useUserSounds(open: boolean, onChanged: () => void): {
   rejected: UserSoundRejection[]
   busy: boolean
   addSounds: () => Promise<void>
-  removeSound: (soundId: string) => Promise<void>
+  removeSound: (sound: UserSound) => Promise<void>
 } {
   const [sounds, setSounds] = useState<UserSound[]>([])
   const [rejected, setRejected] = useState<UserSoundRejection[]>([])
@@ -72,7 +73,7 @@ function useUserSounds(open: boolean, onChanged: () => void): {
     try {
       const res = await window.eq.importUserSounds()
       if (res.canceled) return
-      setSounds(res.sounds)
+      if (res.unread !== true) setSounds(res.sounds)
       setRejected(res.rejected)
       if (res.added.length) {
         // A re-import can re-mint an id that was removed, so the cached Blob for that key
@@ -86,8 +87,14 @@ function useUserSounds(open: boolean, onChanged: () => void): {
   }, [onChanged])
 
   const removeSound = useCallback(
-    async (soundId: string) => {
+    async ({ soundId, label }: UserSound) => {
       const res = await window.eq.removeUserSound(soundId)
+      // Nothing was removed and the list is not known: the rows stay, and the player is told.
+      if (res.unread === true) {
+        setRejected([{ file: label, reason: SOUND_LIST_UNREAD }])
+        return
+      }
+      setRejected([])
       setSounds(res.sounds)
       if (res.removed) {
         invalidateSoundCaches()
@@ -190,7 +197,7 @@ export default function MySoundsDialog({
   // the file restores it, so there is nothing here to lose that a second dialog would save).
   const requestRemove = (sound: UserSound): void => {
     if (alertsUsing(alerts, sound.soundId).length) setConfirm(sound)
-    else void removeSound(sound.soundId)
+    else void removeSound(sound)
   }
 
   return (
@@ -245,7 +252,7 @@ export default function MySoundsDialog({
         users={users}
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
-          if (confirm) void removeSound(confirm.soundId)
+          if (confirm) void removeSound(confirm)
           setConfirm(null)
         }}
       />

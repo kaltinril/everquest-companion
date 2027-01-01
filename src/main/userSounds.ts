@@ -31,6 +31,7 @@ import { forgetManifest, userSoundsRoot } from './sounds'
 import {
   MAX_IMPORT_BYTES,
   MAX_IMPORT_MB,
+  SOUND_LIST_UNREAD,
   USER_SOUNDS_PACK_ID,
   USER_SOUNDS_PACK_NAME,
   USER_SOUND_EXTENSIONS,
@@ -76,9 +77,9 @@ function manifestToEdit(root: string): SoundPackManifest | null {
     return null
   }
   try {
-    const parsed = JSON.parse(raw) as SoundPackManifest | null
-    if (!parsed || typeof parsed.sounds !== 'object') return empty
-    return { ...empty, sounds: parsed.sounds }
+    const sounds = (JSON.parse(raw) as { sounds?: unknown } | null)?.sounds
+    if (typeof sounds !== 'object' || sounds === null || Array.isArray(sounds)) throw new Error('no sound list in it')
+    return { ...empty, sounds: sounds as SoundPackManifest['sounds'] }
   } catch (err) {
     logError('main:userSounds', { message: `bad manifest at ${file}`, err })
     return keepAside(file) ? empty : null
@@ -163,8 +164,7 @@ function importOne(
 export function importUserSoundFiles(root: string, paths: readonly string[]): UserSoundImportResult {
   const manifest = manifestToEdit(root)
   if (manifest === null) {
-    const reason = 'your sound list could not be read - try again in a moment'
-    return { canceled: false, added: [], rejected: paths.map((p) => ({ file: baseName(p), reason })), sounds: [] }
+    return { canceled: false, added: [], rejected: paths.map((p) => ({ file: baseName(p), reason: SOUND_LIST_UNREAD })), sounds: [], unread: true }
   }
   const added: UserSound[] = []
   const rejected: UserSoundRejection[] = []
@@ -216,7 +216,8 @@ export async function importUserSounds(parent: BrowserWindow | null): Promise<Us
  * of your time" line — see sounds.ts.
  */
 export function removeUserSoundFrom(root: string, soundId: string): UserSoundRemoveResult {
-  const manifest = readUserManifest(root)
+  const manifest = manifestToEdit(root)
+  if (manifest === null) return { removed: false, sounds: [], unread: true }
   const entry = manifest.sounds[soundId] as SoundPackManifest['sounds'][string] | undefined
   if (!entry) return { removed: false, sounds: listUserSounds(root) }
 

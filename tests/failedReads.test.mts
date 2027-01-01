@@ -117,6 +117,8 @@ test('SOUNDS: an import while the list is locked is refused and keeps the earlie
   assert.deepEqual(res.added, [])
   assert.deepEqual(res.rejected.map((r) => r.file), ['Second.mp3'])
   assert.equal(gone.removed, false)
+  // The dialog keeps the rows it shows and says why, rather than drawing an empty list.
+  assert.deepEqual([res.unread, gone.unread], [true, true])
   importUserSoundFiles(root, [sound('Second.mp3')])
   assert.deepEqual(listUserSounds(root).map((s) => s.soundId), ['first', 'second'])
 })
@@ -128,6 +130,17 @@ test('SOUNDS: a list that is not JSON is kept aside', () => {
   importUserSoundFiles(root, [sound('Third.mp3')])
   assert.deepEqual(listUserSounds(root).map((s) => s.soundId), ['third'])
   assert.equal(readFileSync(join(root, 'manifest.corrupt.json'), 'utf8'), '{"sounds": {"fir')
+})
+
+test('SOUNDS: a list that is JSON but not a sound list is kept aside too', () => {
+  for (const [i, text] of ['null', '{"sounds":null}', '{"sounds":[]}', '{"v":2}'].entries()) {
+    const root = join(userData, `odd-sounds-${String(i)}`)
+    mkdirSync(root)
+    writeFileSync(join(root, 'manifest.json'), text)
+    importUserSoundFiles(root, [sound('Fourth.mp3')])
+    assert.deepEqual(listUserSounds(root).map((s) => s.soundId), ['fourth'], text)
+    assert.equal(readFileSync(join(root, 'manifest.corrupt.json'), 'utf8'), text)
+  }
 })
 
 test('DROP REPORTS: a setting changed while a state file is locked does not replace the sign-in or the delivered IDs', async () => {
