@@ -16,6 +16,9 @@ gap between deaths is an upper bound, watching is opt-in) are in [AGENTS.md](../
 - The engine is stricter at two minutes than the Gaps tab's `constantRespawn` on purpose. Do not align them.
 - The rule exists twice: the engine, and `shared/respawn.ts resolveRespawn` for rows joined from archives.
   `tests/respawnAgreed.test.mts` and `respawn_places_tests.rs` hold the same cases.
+- A wiki page titled for a zone (`A Skeleton (Najena)`) gives its time in that zone only, never in another: `zones` on the
+  `respawns.json` row, read by `respawn_wiki.rs wiki_row` and `shared/respawnWiki.ts respawnLookup`. Never join that file by name
+  alone. A page with a plain title speaks for the mob everywhere.
 - `RESPAWN_SHAPE_VERSION` must not change for an added optional field: archives of another version are refused.
 - A clock's base and estimate never move for time spent out of its zone. A zone nobody is in runs slower (measured), so the
   row carries the time away and the screen shows a range. Anything that prints a clock also reads `respawnLatestMs`. The

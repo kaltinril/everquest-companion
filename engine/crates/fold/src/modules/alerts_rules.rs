@@ -12,8 +12,9 @@
 //! state that lives in the renderer, so they compile to a condition that never matches.
 //!
 //! ONE HONEST DIVERGENCE: WHOSE REGEX ENGINE. An alert's `/regex/` spec is user-authored and was
-//! written against JavaScript's engine; Rust's has no lookaround and no backreferences, and its `.`
-//! excludes one line terminator where JS's excludes four. A pattern this crate cannot compile is
+//! written against JavaScript's engine. `alerts_js_pattern.rs` puts it in this crate's spelling;
+//! lookaround and backreferences have none, and `.` excludes one line terminator where JS's excludes
+//! four. A pattern this crate cannot compile is
 //! handled exactly as the TS handles one V8 cannot — a `where` matcher degrades to literal equality,
 //! a `raw` trigger compiles to a pattern that can never match — so the failure mode is one the app
 //! already has a rule for. Only the SET of patterns falling into it is bigger on this side.
@@ -34,6 +35,9 @@ use eqlog::names::{id_key, spell_canon_key};
 use regex::{Regex, RegexBuilder};
 use serde_json::Value;
 use std::collections::HashMap;
+
+#[path = "alerts_js_pattern.rs"]
+mod js_pattern;
 
 /// What a def that names no cooldown gets.
 const DEFAULT_COOLDOWN_MS: i64 = 2000;
@@ -252,8 +256,11 @@ fn pattern_body(spec: &str) -> Option<&str> {
 }
 
 /// Every alert regex is case-insensitive and carries no `g` flag, so a match is stateless.
+/// The pattern is JavaScript's, so it is put in this crate's spelling first.
 fn build_regex(body: &str) -> Result<Regex, regex::Error> {
-    RegexBuilder::new(body).case_insensitive(true).build()
+    RegexBuilder::new(&js_pattern::from_js(body))
+        .case_insensitive(true)
+        .build()
 }
 
 /// Whether a compiled matcher accepts one piece of text — exact equality or the pattern, plus the

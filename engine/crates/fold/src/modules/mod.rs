@@ -86,6 +86,8 @@ pub mod pet_idle;
 /// `debuffed`: the detrimental spells that landed on you, for the debuff-on-you alert.
 pub mod debuffed;
 pub mod event_feed;
+/// `exportWitness`: what left between two inventory exports and the own `/who` before one, for main.
+pub mod export_witness;
 /// `factionLog`: every faction standing line and Factions dump receipt, so main never reads the log
 /// for them (fork #20).
 pub mod faction_log;

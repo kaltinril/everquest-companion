@@ -28,8 +28,6 @@ saved engine state, and before keying anything to a character. The architecture 
   | `tooLargeLog.ts` | 64 KB once per log per run, only after a "too large" refusal | rare |
   | `log/characterLogs.ts` | no log bytes, a folder listing, 0.4 ms | its callers run before the engine is up |
 
-- Two reads came after that measurement and have no figure yet. `inventory/logOutflow.ts` reads up to the last 32 MB at each inventory
-  read that compares two exports (which copies left between them). `loadoutGear.ts` reads up to the last 8 MB for your `/who` before an export.
 - To measure what main reads: on scratch copies of the Logs folder, wrap `fs.openSync`/`open` and
   `fs.readSync`/`read` and call `syncBuiltinESMExports()`, so every byte is counted by path.
 
@@ -50,6 +48,21 @@ saved engine state, and before keying anything to a character. The architecture 
   not count. An archive read from the log itself matches it anywhere in the line.
 - When what the module serves changes, make the expected answers again from the TypeScript model; the Rust test must then pass unchanged.
 - `faction_of` reads any capped word but "better" as the bottom; TypeScript wants "worse". The log prints only those two.
+
+### What left between two exports, and the `/who` before one (`exportWitness` module)
+
+- It serves the copies destroyed, offered and sold, each with its time, the character's own `/who` rows with their race
+  (the last 100,000 lines only), and how far back it covers. It uses the parser's events; `combo` keeps no race and the
+  Auction House and crafting modules keep only sums.
+- An inventory read never waits for it. At a launch or a character switch the export is read before the engine knows the
+  new log, so the read stores what waits (`inventoryStorages.unjudged`, a pending loadout's `whoUnread`) and
+  `main/inventory/exportWitness.ts` asks once the engine is live and has read the log as far as it was written.
+- An answer is used only if the engine still serves the same character. What waits is saved, so a closed app, a switch or a
+  dead engine loses nothing. Until the answer the Inventory tab shows no card for that export and no new "probably moved".
+- No evidence is not evidence of none. When the two exports reach back past the engine's first line, past a line it let go
+  for room, or into an archived log it did not read, the rule is not applied and the earlier guess stays.
+- `tests/exportWitnessFixture.mts` keeps the old TypeScript reads as the reference for `tests/fixtures/export-witness.expected.json`,
+  which the Rust test reads too. Change a line's pattern in both. One known difference: the engine reads `You offered 1,000 …`.
 
 ## The tail
 
@@ -154,6 +167,9 @@ saved engine state, and before keying anything to a character. The architecture 
 - The archive's wait needs the first write beat to write at least one file. The message overlay's first record always
   lands; keep that.
 - The files are not written at quit. A file that could not be read at attach is not written for that whole session.
+- A missing ledger is written afresh with the played character alone. So the app's salvage of a torn one copies it aside
+  (`.corrupt`, with its journal) and puts the whole buckets back at the path; it never leaves the path empty when
+  something was salvaged.
 - An older build reads the file alone and misses what is in the journal; it learns it again from its own log.
 - Do not change the line format without the app's reader and `tests/fixtures/engine-state-journal/`. The fixture is
   written by `EQC_WRITE_JOURNAL_FIXTURE=1 cargo test -p engined --bin engined the_shared_journal_fixture`.

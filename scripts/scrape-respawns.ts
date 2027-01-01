@@ -33,6 +33,7 @@ import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
 import { parseWikiRespawn, type WikiRespawn, type WikiRespawnData } from '../src/shared/respawnWiki'
 import type { MobData } from '../src/shared/types'
+import { zoneEntryFromCatalog, zoneKey, zoneSpellingsFor } from '../src/shared/zones'
 import { respawnField } from './sources/mobSpawnFacts'
 import { isMain } from './sources/isMain'
 import { wikiGet } from './sources/wikiApi'
@@ -56,6 +57,7 @@ export interface RevPage {
  * reason `text` is committed beside `seconds`: tightening `parseWikiRespawn` is a code change, and
  * a code change should not cost the wiki 158 requests to land. `text` is never touched here — only
  * `seconds` appears, disappears or moves — so a reparse diff is exactly the grammar's effect.
+ * `zones` is read again from the page title too, for the zone table moves as well.
  */
 function reparse(): void {
   const data = JSON.parse(readFileSync(OUT_PATH, 'utf8')) as WikiRespawnData
@@ -66,6 +68,9 @@ function reparse(): void {
     const after = parseWikiRespawn(row.text)
     if (after === null) delete row.seconds
     else row.seconds = after
+    const zones = titledZones(row.page)
+    if (zones === undefined) delete row.zones
+    else row.zones = zones
     if (before === undefined && after !== null) gained++
     if (before !== undefined && after === null) lost++
   }
@@ -85,6 +90,19 @@ const PARENTHETICAL_RE = /\(([^()]*)\)\s*$/
 /** The join key for an in-game name: lowercased, trailing parenthetical dropped. */
 export function respawnKey(name: string): string {
   return name.replace(TRAILING_NOTE_RE, '').trim().toLowerCase()
+}
+
+/**
+ * The zone a page is for, when its title (or |name) ends in one: 'A Skeleton (Najena)'. Every spelling
+ * the zone table has, the log's among them, so the engine compares names and needs no table. A note
+ * that is no zone ('(God)', '(Black Version)') leaves the page speaking for the mob anywhere.
+ */
+function titledZones(...names: string[]): string[] | undefined {
+  for (const name of names) {
+    const zone = zoneEntryFromCatalog(PARENTHETICAL_RE.exec(name)?.[1])
+    if (zone !== null) return zoneSpellingsFor(zone.name).filter((z, i, all) => all.findIndex((o) => zoneKey(o) === zoneKey(z)) === i)
+  }
+  return undefined
 }
 
 /**
@@ -117,6 +135,8 @@ export function rowsFromBatch(
     if (key !== name.trim().toLowerCase()) stripped?.add(row)
     const seconds = parseWikiRespawn(text)
     if (seconds !== null) row.seconds = seconds
+    const zones = titledZones(p.title, name)
+    if (zones !== undefined) row.zones = zones
     out.push(row, ...aliasOf(row, name, { title: p.title, otherNames, stripped }))
   }
   return out
@@ -146,8 +166,10 @@ export function otherNamesByTitle(mobs: readonly { page: string; otherNames?: re
  * Two pages can state the same in-game name (era duplicates). Keep the first PARSED one, so a
  * duplicate whose field says "Triggered" never displaces a sibling that states a number.
  *
- * The engine joins this file by name alone, so same-named mobs in different zones ('a bandit')
- * still collapse to one row; every pair that disagrees is returned so the run can print it.
+ * A page titled for a zone and a page for the mob anywhere are not duplicates: a name keeps one row
+ * a zone and one for anywhere else (`respawnWiki.ts respawnLookup` picks). Same-named pages whose
+ * titles name no zone still collapse to one row; every pair that disagrees is returned so the run
+ * can print it.
  * A row in `stripped` loses to any row whose name is the key itself, and that collision is
  * always reported.
  */
@@ -156,17 +178,18 @@ export function dedupe(
   stripped: ReadonlySet<WikiRespawn> = new Set()
 ): { rows: WikiRespawn[]; conflicts: string[] } {
   const byKey = new Map<string, WikiRespawn>()
+  const slot = (r: WikiRespawn): string => `${r.key}|${r.zones?.[0] ?? ''}`
   const conflicts: string[] = []
   for (const row of rows) {
-    const prior = byKey.get(row.key)
+    const prior = byKey.get(slot(row))
     if (prior && stripped.has(prior) !== stripped.has(row)) {
       const [kept, lost] = stripped.has(row) ? [prior, row] : [row, prior]
       conflicts.push(`${row.key}: '${kept.page}' kept over '${lost.page}' (key from a stripped parenthetical)`)
-      byKey.set(row.key, kept)
+      byKey.set(slot(row), kept)
       continue
     }
     if (prior && prior.text !== row.text) conflicts.push(`${row.key}: '${prior.page}' says ${prior.text}; '${row.page}' says ${row.text}`)
-    if (!prior || (prior.seconds === undefined && row.seconds !== undefined)) byKey.set(row.key, row)
+    if (!prior || (prior.seconds === undefined && row.seconds !== undefined)) byKey.set(slot(row), row)
   }
   return { rows: [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key)), conflicts }
 }

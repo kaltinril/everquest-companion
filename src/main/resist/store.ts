@@ -91,16 +91,21 @@ function userLedgerPath(): string {
  * THE FILE AS THE ENGINE HOLDS IT: amended by the journal beside it (`dataServer/stateJournal.ts`),
  * which since 2026-12-05 spans launches and is folded in only once it passes half the file, so the
  * file alone can be sessions behind. A file that is missing, unreadable or not JSON goes on to
- * `loadUserLedgerFile`, which owns those cases (the salvage reads the file alone: a torn file's
- * journal names other bytes).
+ * `loadUserLedgerFile`, which owns those cases. A torn file it put back is read again the same way:
+ * when its own text came back whole, its journal applies to it.
  */
 function loadUserSources(): LedgerSource[] {
   const path = userLedgerPath()
-  const read = readEngineState(path, LEDGER_SHAPE)
-  if (read !== null) return read.doc.version === RESIST_LEDGER_VERSION ? (read.doc.sources as unknown[]).filter(isLedgerSource) : []
+  const inFile = (): LedgerSource[] | null => {
+    const read = readEngineState(path, LEDGER_SHAPE)
+    if (read === null) return null
+    return read.doc.version === RESIST_LEDGER_VERSION ? (read.doc.sources as unknown[]).filter(isLedgerSource) : []
+  }
+  const whole = inFile()
+  if (whole !== null) return whole
   const load = loadUserLedgerFile(path, RESIST_LEDGER_VERSION)
   if (load.notice !== undefined) logError('main:resistLedger', { message: load.notice })
-  return load.sources
+  return inFile() ?? load.sources
 }
 
 /**

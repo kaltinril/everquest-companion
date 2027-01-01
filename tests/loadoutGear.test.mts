@@ -1,4 +1,4 @@
-// loadoutGear.test.mts — what each class loadout has equipped (fork #43; src/shared/loadoutGear.ts, loadoutWho.ts, the
+// loadoutGear.test.mts — what each class loadout has equipped (fork #43; src/shared/loadoutGear.ts, exportWitness.ts, the
 // Inventory tab's words in loadoutWords.ts): the pending store (keep, dismiss sticks, caps, a damaged file), filing
 // only on the player's click (under a named loadout or a new one; a newer snapshot is never replaced by an older
 // export), rename and forget, the guess (gear, then /who classes and race, then a new name), the stale warning, the
@@ -15,8 +15,10 @@ import {
   PENDING_CAP,
   STALE_DAYS,
   addLoadout,
+  answerWho,
   fileExport,
   forgetGear,
+  gearForWindow,
   gearItemKey,
   hasFiledGear,
   loadoutTags,
@@ -27,12 +29,14 @@ import {
   setStaleDays,
   staleDaysOf,
   staleReason,
+  unreadExports,
   withCharacter,
   wornSnapshot,
   type LoadoutGearState,
   type PendingExport
 } from '../src/shared/loadoutGear'
-import { ownWhoBefore, ownWhoRow } from '../src/shared/loadoutWho'
+import { ownWhoBefore, parseExportWitness } from '../src/shared/exportWitness'
+import { witnessFromText } from './exportWitnessFixture.mts'
 import { gearDiff, gearDiffLimit, guessedClassesAt, guessLoadout, unwearable, withClasses } from '../src/shared/loadoutGuess'
 import type { ClassAbbr, ComboInterval, ComboProvenance } from '../src/shared/classCombo'
 import { cellText, defaultHeldColumns, DEFAULT_HELD_COLUMNS, filterHeld, HELD_COLUMNS, heldTotals, judge, SOCKET_LANE, withLoadouts, type JudgedItem } from '../src/renderer/src/features/inventory/heldItems'
@@ -252,25 +256,36 @@ test('stale: older than an unfiled export of the same classes, or the player\'s 
   assert.equal(staleReason(noteExport(s, exp(T0 + H, ['Axe'], { at: T0 + H, classes: ['WAR'] })), tank, T0 + 2 * H), null, 'another class set is not this loadout')
 })
 
-test('the own /who row: classes in their order, the race, any of the character\'s names; the newest before the export', () => {
-  const names = new Set(['primitive'])
-  assert.deepEqual(ownWhoRow('[Tue Jul 28 20:16:48 2026] [17 PAL/MNK/ENC] Primitive (Dark Elf)  ZONE: The City of Guk (guktop)  ', names), {
-    at: new Date(2026, 6, 28, 20, 16, 48).getTime(),
-    classes: ['PAL', 'MNK', 'ENC'],
-    race: 'Dark Elf'
-  })
-  assert.equal(ownWhoRow('[Tue Jul 28 20:16:48 2026] [17 PAL/MNK/ENC] Someoneelse (Dark Elf)  ZONE: guk', names), null, 'another player')
-  assert.equal(ownWhoRow('[Tue Jul 28 20:16:48 2026] AFK [17 WAR] Primitive (Ogre) <Guild Name>  ZONE: guk', names)?.race, 'Ogre')
+test('the own /who row: the newest before the export, with its race', () => {
   const log = [
     '[Tue Jul 28 14:11:26 2026] [7 CLR/BER] Primitive (Froglok)  ZONE: West Commonlands (commons)  ',
     '[Tue Jul 28 14:14:48 2026] [7 PAL/ENC] Primitive (Froglok)  ZONE: West Commonlands (commons)  ',
     '[Tue Jul 28 17:25:15 2026] [10 PAL/ROG/ENC] Primitive (Froglok)  ZONE: The Ocean of Tears (oot)  '
   ].join('\r\n')
+  const read = parseExportWitness(witnessFromText(log, 'Primitive'))
+  assert.ok(read)
   const at = new Date(2026, 6, 28, 15, 0, 0).getTime()
-  assert.deepEqual(ownWhoBefore(log, ['Primitive'], at)?.classes, ['PAL', 'ENC'], 'the newest before, never one after')
-  assert.equal(ownWhoBefore(log, ['Primitive'], new Date(2026, 6, 28, 14, 0, 0).getTime()), null)
+  assert.deepEqual(ownWhoBefore(read, at)?.classes, ['PAL', 'ENC'], 'the newest before, never one after')
+  assert.equal(ownWhoBefore(read, new Date(2026, 6, 28, 14, 0, 0).getTime()), null)
   assert.equal(whoWords(exp(at, ['x'], { at: at - 30_000, classes: ['PAL', 'ENC'], race: 'Froglok' })), '/who just before it: PAL/ENC, Froglok.')
   assert.equal(whoWords(exp(at, ['x'])), 'No /who of yours found before this export, and your log did not show its classes.')
+})
+
+test('an export waits for its /who unseen, and the answer gives it the row or none, once', () => {
+  const who = { at: T0 - 60_000, classes: ['PAL' as const, 'ENC' as const], race: 'Froglok' }
+  let s = noteExport(EMPTY_LOADOUT_GEAR, { ...exp(T0, ['Sword']), whoUnread: true })
+  s = normalizeLoadoutGearState(JSON.parse(JSON.stringify(s))) // the app was closed before the answer
+  assert.deepEqual(unreadExports(s), [T0])
+  assert.deepEqual(gearForWindow(s).pending, [], 'no window is told there was no /who')
+  assert.equal(noteExport(s, { ...exp(T0, ['Sword']), whoUnread: true }), s, 'the same export read again is not kept twice')
+  s = noteExport(s, { ...exp(T0 + H, ['Axe']), whoUnread: true })
+  const one = answerWho(s, new Map([[T0, who]]))
+  assert.deepEqual(unreadExports(one), [T0 + H], 'an export read since goes on waiting')
+  assert.deepEqual(gearForWindow(one).pending, [{ ...exp(T0, ['Sword']), who }])
+  const both = answerWho(one, new Map([[T0, null], [T0 + H, null]]))
+  assert.deepEqual(both.pending.map((p) => p.who), [undefined, who], 'an answered one is not answered again')
+  assert.equal(gearForWindow(both), both)
+  assert.equal(answerWho(both, new Map([[T0, null]])), both)
 })
 
 test('the tags: by the player\'s name, on the name with its +N; an exaltation is its own key; the hover counts worn against held', () => {

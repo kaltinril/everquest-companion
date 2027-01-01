@@ -28,6 +28,7 @@ import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settl
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { at, COUNT, MERGE_ROWS, stepPlanChips } from './inventoryPlanChipsSteps.mjs'
+import { stepMoved } from './inventoryMovedSteps.mjs'
 
 const VIEW = '[data-testid="inventory-view"]'
 const ROW = '[data-testid="inventory-row"]'
@@ -508,8 +509,7 @@ async function walk(p: Page, steps: readonly ((p: Page) => Promise<void>)[]): Pr
 async function main(): Promise<void> {
   buildIfStale()
   const other = process.env.EQ_E2E_INVENTORY
-  const log = stageFixture('e2e-copy.log', { inventory: 'Primitive_freeport-Inventory.txt' })
-  LOG = log
+  const log = (LOG = stageFixture('e2e-copy.log', { inventory: 'Primitive_freeport-Inventory.txt' }))
   writeFileSync(join(log.installDir, 'Primitive_freeport-Inventory.txt'), other === undefined ? DUMP : readFileSync(other))
   if (other === undefined) prices(log)
   try {
@@ -522,7 +522,7 @@ async function main(): Promise<void> {
         if (m.type() === 'error') errors.push(m.text())
       })
       page.on('pageerror', (e) => errors.push(String(e)))
-      if (await openTab(page)) await walk(page, other === undefined ? [stepLists, stepFilters, (p) => stepPlanChips(p, { all: ALL, counted, text, rowOf, shoot }), stepMarks, stepPrice, stepCurrencies, stepUsedFor, stepResize, stepDoors, stepLoadouts, stepLoadoutList] : [tour])
+      if (await openTab(page)) await walk(page, other === undefined ? [stepLists, stepFilters, (p) => stepPlanChips(p, { all: ALL, counted, text, rowOf, shoot }), stepMarks, stepPrice, stepCurrencies, stepUsedFor, stepResize, stepDoors, stepLoadouts, stepLoadoutList, (p) => stepMoved(p, log, join(log.installDir, 'Primitive_freeport-Inventory.txt'))] : [tour])
       check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
       await dumpArtifacts(page, failures.length ? 'inventory-tab-FAIL' : 'inventory-tab-pass')
     } finally {

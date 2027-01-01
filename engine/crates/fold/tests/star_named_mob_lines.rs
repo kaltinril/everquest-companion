@@ -89,7 +89,7 @@ fn the_key_drops_only_a_leading_star() {
 #[test]
 fn a_starred_clock_finds_its_pages_respawn() {
     // The respawn module keys a clock by `id_key` of the log's spelling, `*deep`.
-    let row = wiki_row("*deep").expect("the page Deep states a respawn row");
+    let row = wiki_row("*deep", "").expect("the page Deep states a respawn row");
     assert_eq!(row.page, "Deep");
-    assert_eq!(wiki_row("deep").map(|r| &r.page), Some(&row.page));
+    assert_eq!(wiki_row("deep", "").map(|r| &r.page), Some(&row.page));
 }

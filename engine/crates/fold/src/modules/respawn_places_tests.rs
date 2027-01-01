@@ -138,7 +138,8 @@ fn watching_without_a_number() -> RespawnPrefs {
             key: "a vis ghoul knight".to_owned(),
             display: "a vis ghoul knight".to_owned(),
             custom_sec: None,
-            shared_name: false, since: None,
+            shared_name: false,
+            since: None,
         }],
     }
 }
@@ -149,7 +150,8 @@ fn watching_a_shared_name() -> RespawnPrefs {
             key: "a vis ghoul knight".to_owned(),
             display: "a vis ghoul knight".to_owned(),
             custom_sec: None,
-            shared_name: true, since: None,
+            shared_name: true,
+            since: None,
         }],
     }
 }
@@ -403,3 +405,38 @@ fn gaps_learned_in_a_private_instance_and_in_the_open_zone_file_under_one_zone()
 /// The agreed gap and the zone cap (2026-12-06): a file of their own for the factoring bar.
 #[path = "respawn_agreed_tests.rs"]
 mod agreed;
+
+/// A page titled for one zone speaks for that zone alone: `A Skeleton (Najena)` states ten minutes,
+/// and a skeleton killed in Befallen was given them.
+#[test]
+fn a_respawn_stated_for_one_zone_is_used_in_that_zone_only() {
+    let skeleton = RespawnPrefs {
+        watches: vec![RespawnWatchPref {
+            key: "a skeleton".to_owned(),
+            display: "a skeleton".to_owned(),
+            custom_sec: None,
+            shared_name: false,
+            since: None,
+        }],
+    };
+    let died = |seq: i64, ts: i64| {
+        format!(
+            r#"{{"kind":"death","seq":{seq},"ts":{ts},"raw":"d","name":"a skeleton","bySelf":true}}"#
+        )
+    };
+    let wiki_in = |zone: &str| {
+        let mut m = RespawnModule::new(NOW, skeleton.clone());
+        m.on_event(&ev(&zone_named(T_ZONE, zone)), false);
+        m.on_event(&ev(&died(1, T_DEATH)), false);
+        // A second kill in the same stay, so the mob has learned evidence too.
+        m.on_event(&ev(&died(2, T_DEATH + 300_000)), false);
+        let state = m.snapshot()["state"].clone();
+        let row = &state["rows"][0];
+        assert_eq!(row["wikiMs"], state["recent"][0]["wikiMs"]);
+        assert_eq!(row["wikiMs"], state["learned"][0]["wikiMs"]);
+        row["wikiMs"].as_i64()
+    };
+    assert_eq!(wiki_in("Najena"), Some(600_000));
+    assert_eq!(wiki_in("Najena 4 (Refined)"), Some(600_000));
+    assert_eq!(wiki_in("Befallen"), None);
+}

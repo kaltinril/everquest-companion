@@ -41,8 +41,16 @@
 // survive. A bucket is the right unit: they are independent, each one is re-derivable by re-folding
 // that character's log, and a HALF bucket would be an under-count that looks exactly like a fact.
 // Nothing here ever closes an unbalanced bracket to make a truncated file parse.
+//
+// AND WHAT WAS SALVAGED GOES BACK TO THE PATH (2026-12-31). The engine owns the file now: it never
+// writes over one it cannot read, but a MISSING one it starts afresh with the played character only,
+// and it deletes the journal that amended the old one. Moving the torn file away and keeping the
+// salvage in memory therefore lost every other character at the next launch. So the torn bytes (and
+// the journal) are COPIED aside, and only then is the path replaced with the whole buckets. Any step
+// failing leaves the torn file where it is, which the engine leaves alone.
 
-import { existsSync, readFileSync, renameSync } from 'node:fs'
+import { closeSync, copyFileSync, existsSync, fsyncSync, openSync, readFileSync, renameSync, rmSync } from 'node:fs'
+import { dirname } from 'node:path'
 import {
   createWriteGate,
   nodeIo,
@@ -132,31 +140,77 @@ function salvageTruncated(text: string, version: number): LedgerSource[] {
   return out
 }
 
+/** What came out of bytes that would not parse. `text` is the file to put back at the path; absent
+ *  when nothing whole was found. */
+interface Salvage {
+  sources: LedgerSource[]
+  detail: string
+  text?: string
+}
+
 /** Everything recoverable from bytes that would not parse, and the sentence describing it. */
-function salvageLedger(raw: string, version: number): { sources: LedgerSource[]; detail: string } {
+function salvageLedger(raw: string, version: number): Salvage {
   const whole = salvageJsonObject(raw, isLedgerFile)
   if (whole !== undefined) {
     const sources = usableSources(whole.value, version)
     const residue = whole.residue > 0 ? `, ${whole.residue} stale trailing bytes discarded` : ''
-    return { sources, detail: `salvaged ${sources.length} character buckets out of the torn file${residue}` }
+    // The file's own text, not a re-serialization: its journal names these exact bytes, and a file
+    // of another version is left for the build that wrote it.
+    const padded = stripTornPadding(raw)
+    const text = padded.slice(0, padded.length - whole.residue)
+    return { sources, detail: `salvaged ${sources.length} character buckets out of the torn file${residue}`, text }
   }
   const partial = salvageTruncated(stripTornPadding(raw), version)
   if (partial.length > 0) {
-    return { sources: partial, detail: `salvaged the first ${partial.length} whole character buckets of a truncated file` }
+    return {
+      sources: partial,
+      detail: `salvaged the first ${partial.length} whole character buckets of a truncated file`,
+      text: JSON.stringify({ version, sources: partial })
+    }
   }
   return { sources: [], detail: 'nothing whole could be recovered, starting empty' }
 }
 
-/** Move the unreadable file aside, KEEPING it. Answers where it went, or why it could not go. */
-function preserve(path: string): { at?: string; why?: string } {
-  // The first FREE slot: a rename replaces what is there, and an earlier copy can hold other
-  // characters' learned resists, which no log re-derives.
-  const slots = quarantineSlots(path)
-  const at = slots.find((slot) => !existsSync(slot)) ?? slots[slots.length - 1]
+/** Copy a file and flush the copy, so the original may be replaced. */
+function copyDurable(from: string, to: string): void {
+  copyFileSync(from, to)
+  const fd = openSync(to, 'r+')
   try {
-    renameSync(path, at)
+    fsyncSync(fd)
+  } finally {
+    closeSync(fd)
+  }
+}
+
+/**
+ * KEEP the unreadable file aside, and put `text` (the salvage) at its path when there is any.
+ * Answers where the torn bytes went, or why they could not go: then the path still holds them.
+ */
+function preserve(path: string, text: string | undefined): { at?: string; why?: string } {
+  // The first FREE slot: an earlier copy can hold other characters' learned resists, which no log
+  // re-derives.
+  const slots = quarantineSlots(path)
+  const free = slots.find((slot) => !existsSync(slot))
+  const at = free ?? slots[slots.length - 1]
+  // `stateJournal.ts` spells this too, and imports this file.
+  const journal = `${path}.journal`
+  const made: string[] = []
+  try {
+    if (existsSync(journal)) {
+      copyDurable(journal, `${at}.journal`)
+      made.push(`${at}.journal`)
+    }
+    if (text === undefined) {
+      renameSync(path, at)
+      return { at }
+    }
+    copyDurable(path, at)
+    made.push(at)
+    writeFileDurable(dirname(path), path, text)
     return { at }
   } catch (err) {
+    // The torn file is still at the path: a copy left behind would take a slot at every launch.
+    if (free !== undefined) for (const copy of made) rmSync(copy, { force: true })
     return { why: errText(err) }
   }
 }
@@ -181,7 +235,7 @@ export function loadUserLedgerFile(path: string, version: number): LedgerLoad {
     // The ONLY path that quarantines. A file that parses is a file this app can safely overwrite on
     // the next snapshot; a file that does not is evidence, and evidence is kept.
     const salvage = salvageLedger(raw, version)
-    const kept = preserve(path)
+    const kept = preserve(path, salvage.text)
     const where = kept.at === undefined ? `it could not be moved aside (${kept.why ?? 'unknown'})` : `moved to ${kept.at}`
     const load: LedgerLoad = { sources: salvage.sources, notice: `resist-ledger.json is not valid JSON, ${salvage.detail} - ${where}` }
     if (kept.at !== undefined) load.quarantinedPath = kept.at

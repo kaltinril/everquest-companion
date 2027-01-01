@@ -9,7 +9,7 @@ use crate::modules::respawn_learned::least;
 
 /// A zone line's base name, lowercase: the tier, any `- Solo`/`- Group` and a private instance's
 /// `[instance N]` tag stripped. `Lake Nerius 4 (Refined) [instance 17]` and `Lake Nerius` are one.
-pub(super) fn zone_base(zone: &str) -> String {
+pub(in crate::modules) fn zone_base(zone: &str) -> String {
     let bare = zone.split(" [instance ").next().unwrap_or(zone);
     crate::jsfn::zone_tier(bare).0.to_lowercase()
 }
@@ -110,7 +110,10 @@ impl RespawnModule {
         let before = self.history.get(&clock_id(&self.zone, key)).cloned();
         let too_early = before
             .as_ref()
-            .and_then(|h| self.shortest_respawn(h).map(|r| ts - h.last_ts < r - PROOF_MARGIN_MS))
+            .and_then(|h| {
+                self.shortest_respawn(h)
+                    .map(|r| ts - h.last_ts < r - PROOF_MARGIN_MS)
+            })
             .unwrap_or(false);
         self.unsure.insert(key.to_string(), before);
         if too_early && self.place.was_open() {
@@ -159,8 +162,12 @@ impl RespawnModule {
                 ..stay.clone()
             };
             h.gaps.extend(gaps);
-            h.gaps.drain(..h.gaps.len().saturating_sub(RESPAWN_MAX_GAPS));
-            h.min_gap_ms = least(was.as_ref().and_then(|w| w.min_gap_ms), gaps.iter().map(|(g, _)| *g).min());
+            h.gaps
+                .drain(..h.gaps.len().saturating_sub(RESPAWN_MAX_GAPS));
+            h.min_gap_ms = least(
+                was.as_ref().and_then(|w| w.min_gap_ms),
+                gaps.iter().map(|(g, _)| *g).min(),
+            );
             h.samples = was.as_ref().map_or(0, |w| w.samples) + stay.samples - samples;
             h.kills = was.as_ref().map_or(0, |w| w.kills) + stay.kills - kills;
             h
@@ -191,7 +198,9 @@ impl RespawnModule {
     pub(super) fn pooled_gaps(&self, h: &MobHistory, since: i64) -> (Option<i64>, i64) {
         let base = zone_base(&h.zone);
         if since > 0 {
-            return self.learned.pooled(&h.key, |z| zone_base(z) == base, (0, since));
+            return self
+                .learned
+                .pooled(&h.key, |z| zone_base(z) == base, (0, since));
         }
         let mut min = h.min_gap_ms;
         let mut samples = h.samples;
@@ -203,7 +212,8 @@ impl RespawnModule {
             min = least(min, o.min_gap_ms);
         }
         let (learned_min, learned_count) =
-            self.learned.pooled(&h.key, |z| zone_base(z) == base, (0, 0));
+            self.learned
+                .pooled(&h.key, |z| zone_base(z) == base, (0, 0));
         (least(min, learned_min), samples.max(learned_count))
     }
 
@@ -219,7 +229,9 @@ impl RespawnModule {
     ) -> (Option<i64>, i64) {
         let base = zone_base(&h.zone);
         if since > 0 {
-            return self.learned.pooled(&h.key, |z| zone_base(z) == base, (floor, since));
+            return self
+                .learned
+                .pooled(&h.key, |z| zone_base(z) == base, (floor, since));
         }
         let mut min: Option<i64> = None;
         let mut samples: i64 = 0;
@@ -232,7 +244,8 @@ impl RespawnModule {
             min = least(min, above.min());
         }
         let (learned_min, learned_count) =
-            self.learned.pooled(&h.key, |z| zone_base(z) == base, (floor, 0));
+            self.learned
+                .pooled(&h.key, |z| zone_base(z) == base, (floor, 0));
         (least(min, learned_min), samples.max(learned_count))
     }
 
@@ -240,6 +253,7 @@ impl RespawnModule {
     /// the learned store alone: every gap the history learns is recorded there.
     pub(super) fn agreed_gap(&self, h: &MobHistory, floor: i64, since: i64) -> Option<i64> {
         let base = zone_base(&h.zone);
-        self.learned.agreed(&h.key, |z| zone_base(z) == base, (floor, since))
+        self.learned
+            .agreed(&h.key, |z| zone_base(z) == base, (floor, since))
     }
 }

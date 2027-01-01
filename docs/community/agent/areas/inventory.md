@@ -92,8 +92,10 @@ The rules are in `src/shared/cleanup/`, one file a question, with every reason i
 
 ## Reading prices from trade chat
 
-- The rules (`bazaar_words.rs`, `bazaar_parse.rs`):
+- The rules (`bazaar_words.rs`, `bazaar_parse.rs`, `bazaar_stacks.rs`):
   - Thousands commas are joined before the text is split. "+4,500pp" is not one number: it is tier 4 at 500pp.
+  - `1,5k` is a guess (1.5k). "4, 1k" has a space and is a count and a price.
+  - A stack's price is never one's: "500p per stack of 20" is 25 each, "500p a stack" is listed and not counted.
   - A price of 0 is no price. A price before "for" prices one item; "3k each:" prices every item after it.
   - A lead price with no unit is a guess, as a bare price after an item is.
   - Two different prices in a row make the offer unsure, unless "for" or "if" follows ("2500pp, 2000pp for multiples": 24 good offers on
@@ -103,6 +105,7 @@ The rules are in `src/shared/cleanup/`, one file a question, with every reason i
     ruling for irregular price lines (2026-11-23, `../../requirements/bazaar-tab.md`).
 - To measure a change set `BAZAAR_CORPUS` to the trade lines of the live log and the archives; the live log alone has too few. On
   2026-11-19: 1,972 trade lines, 2,326 offers, 1,376 priced, 1,309 counted. Fewer counted without a reason is a regression.
+  2026-12-31 (live log and archives to that day): 2,176 lines, 2,503 offers, 1,435 priced, 1,354 counted.
 - `alertingWatch` decides alerts and `findWatch` what the panel shows. A tier's watch with neither box ticked mutes nothing.
 - Prices the player types, and the price in an alert, are written with `formatPlatExact`. `formatPlat` rounds, so it is for tables. A new
   unit in `parsePlat` needs its line in `EXACT_UNITS`.

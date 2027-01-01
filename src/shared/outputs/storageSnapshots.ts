@@ -24,6 +24,11 @@
 // your Dragon's Hoard or Depot". The next dump that has Hoard or Depot rows clears it. Held counts include it.
 // Only for `eligible` items (the caller passes quest items): a tradeskill combine eats its materials and prints no line
 // naming them, so for ordinary materials a fall in count is most often a combine, not a move.
+//
+// JUDGED LATE. The outflows come from the engine, which may still be reading this character's log when an export is read
+// (a launch, a character switch). So a merge stores what fell (`unjudged`), shows only the guesses it already had, and
+// `judgeMoved` applies the rule once the engine has answered (main/inventory/exportWitness.ts). `unjudged` is stored
+// with the counts: an app closed before the answer asks again on its next launch.
 
 import { heldCountsFromDump, type InventoryDump, type InventoryEntry } from './inventory'
 import type { HeldCounts } from '../types'
@@ -47,6 +52,8 @@ export type StorageSnapshots = Partial<Record<HeldStorage, StorageSnapshot>> & {
   /** copies that left the storages a dump saw with no log line saying where, while that dump had no Hoard or Depot rows:
    *  probably moved into one of them (AO1). `at` is when they were last seen. */
   movedUnseen?: StorageSnapshot
+  /** what fell between exports and waits for the engine's outflows; `movedUnseen` is then what was known without them */
+  unjudged?: UnjudgedMoves
   /** items no storage names any more, by `itemTierKey`: the highest ` +N` (0 for none) the newest snapshot that still
    *  named them stated, and that snapshot's time. A piece moved into the collection book leaves every export, and its +N
    *  is read from here (shared/collections/tierSeen.ts; plan Q6, ruled 2026-12-08). Capped at TIERS_SEEN_CAP, newest kept. */
@@ -55,6 +62,25 @@ export type StorageSnapshots = Partial<Record<HeldStorage, StorageSnapshot>> & {
    *  state and never persisted by main: the export never names them, yet they are owned (owner, 2026-12-08). */
   inCollection?: StorageSnapshot
 }
+
+/** One pair of exports whose fall in counts waits for the log's outflows. */
+export interface UnjudgedWindow {
+  /** the two exports' times (epoch ms) */
+  from: number
+  to: number
+  /** each changed item: its count before less its count after, over the storages both exports saw (below 0: it rose) */
+  fell: HeldCounts
+}
+
+export interface UnjudgedMoves {
+  /** the `movedUnseen` copies before the first window */
+  kept?: StorageSnapshot
+  /** oldest first */
+  windows: UnjudgedWindow[]
+}
+
+/** Windows that wait at most; past it the oldest is settled with no outflows known. */
+const UNJUDGED_CAP = 20
 
 /** One remembered +N: the tier and the epoch ms of the snapshot that stated it. */
 export interface TierSeenAt {
@@ -71,13 +97,8 @@ export const MOVED_UNSEEN_NOTE = "probably moved to your Dragon's Hoard or Depot
 /** How many copies of an item (raw lowercased name, the held-count key) the log shows leaving between two dumps. */
 export type OutflowSince = (key: string) => number
 
-/** The probably-moved rule's inputs (AO1). Without them nothing is kept. */
-export interface MovedRule {
-  /** the log's sold, destroyed, handed-in and traded copies between the previous dump and this one */
-  outflow: OutflowSince
-  /** the items the rule applies to (quest items): a combine's eaten materials print no line */
-  eligible: (key: string) => boolean
-}
+/** The items the rule applies to (quest items): a combine's eaten materials print no line. */
+export type MoveEligible = (key: string) => boolean
 
 /** Reading order, and the words a screen uses for each. */
 export const HELD_STORAGES: readonly HeldStorage[] = ['carried', 'keyring', 'bank', 'sharedBank', 'personalDepot', 'hoard']
@@ -133,54 +154,105 @@ function comparedCounts(prev: StorageSnapshots, newCounts: Partial<Record<HeldSt
   return { before: sumOver(Object.fromEntries(compared.map((st) => [st, prev[st]?.counts])), compared), after: sumOver(newCounts, compared) }
 }
 
-/** The `movedUnseen` copies after a dump with no Hoard or Depot rows (AO1); undefined when there are none. */
-function movedAfter(prev: StorageSnapshots, newCounts: Partial<Record<HeldStorage, HeldCounts>>, seen: readonly HeldStorage[], rule: MovedRule): StorageSnapshot | undefined {
-  const { before, after } = comparedCounts(prev, newCounts, seen)
-  const kept = prev.movedUnseen?.counts ?? {}
-  const moved: HeldCounts = {}
-  const at = (c: HeldCounts, k: string): number => c[k] ?? 0
-  for (const k of new Set([...Object.keys(before), ...Object.keys(kept)])) {
-    // a negative fall: copies came back into view
-    const n = rule.eligible(k) ? at(kept, k) + at(before, k) - at(after, k) - rule.outflow(k) : 0
-    if (n > 0) moved[k] = n
+/** The counts above 0 of `n(key)` over the keys of both. */
+function positive(a: HeldCounts, b: HeldCounts, n: (key: string) => number): HeldCounts {
+  const out: HeldCounts = {}
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const v = n(k)
+    if (v > 0) out[k] = v
   }
-  if (Object.keys(moved).length === 0) return undefined
-  return { at: prev.movedUnseen?.at ?? prev.carried?.at ?? 0, counts: moved }
+  return out
 }
 
-/** The `movedUnseen` copies after a dump with no Hoard or Depot rows and NO rule: the log was unreadable, or so much
- *  was written since the previous dump that its window cannot be read (the same export re-read at launch or by the
- *  reload button is the common case; review of 0.1.66). Nothing new is guessed, but a guess already made stays, less
- *  any copies that came back into view in the storages both dumps saw. */
-function movedKept(prev: StorageSnapshots, newCounts: Partial<Record<HeldStorage, HeldCounts>>, seen: readonly HeldStorage[]): StorageSnapshot | undefined {
-  const kept = prev.movedUnseen
-  if (kept === undefined) return undefined
-  const { before, after } = comparedCounts(prev, newCounts, seen)
-  const moved: HeldCounts = {}
-  for (const [k, n] of Object.entries(kept.counts)) {
-    const left = n - Math.max(0, (after[k] ?? 0) - (before[k] ?? 0))
-    if (left > 0) moved[k] = left
-  }
-  return Object.keys(moved).length === 0 ? undefined : { at: kept.at, counts: moved }
+/** One item's count, 0 for none. */
+const held = (c: HeldCounts, k: string): number => c[k] ?? 0
+
+/** The probably-moved copies after one window. With its outflows, every copy that fell and is not explained. Without
+ *  them (null: the log does not cover it) nothing new is guessed: an earlier guess stays, less the copies that came back
+ *  into view (review of 0.1.66). */
+function movedAfter(had: HeldCounts, fell: HeldCounts, out: OutflowSince | null, eligible: MoveEligible): HeldCounts {
+  if (out === null) return positive(had, {}, (k) => held(had, k) + Math.min(0, held(fell, k)))
+  return positive(had, fell, (k) => (eligible(k) ? held(had, k) + held(fell, k) - out(k) : 0))
 }
 
-/** The stored snapshots after a new dump: the storages it saw replaced, the rest kept as they were. `rule` feeds the
- *  probably-moved rule (AO1); without it no new copy is guessed, and an earlier guess is carried forward. */
-export function mergeStorageSnapshots(prev: StorageSnapshots | undefined, dump: InventoryDump, at: number, rule?: MovedRule): StorageSnapshots {
+/** The `movedUnseen` copies after every window, in order; `outflows[i]` is window i's, null or absent when not known. */
+function movedThrough(u: UnjudgedMoves, outflows: readonly (OutflowSince | null)[], eligible: MoveEligible): StorageSnapshot | undefined {
+  let moved = u.kept
+  for (const [i, w] of u.windows.entries()) {
+    const counts = movedAfter(moved?.counts ?? {}, w.fell, outflows[i] ?? null, eligible)
+    moved = Object.keys(counts).length === 0 ? undefined : { at: moved?.at ?? w.from, counts }
+  }
+  return moved
+}
+
+/** The waiting windows, unless an older build has read an export since (it keeps the field without adding to it). */
+function waiting(s: StorageSnapshots): UnjudgedMoves | undefined {
+  return s.unjudged?.windows.at(-1)?.to === s.carried?.at ? s.unjudged : undefined
+}
+
+/** The windows that wait, at most UNJUDGED_CAP; undefined when no outflow could change the answer. */
+function worthJudging(u: UnjudgedMoves, eligible: MoveEligible): UnjudgedMoves | undefined {
+  const any = u.kept !== undefined || u.windows.some((w) => Object.values(w.fell).some((n) => n > 0))
+  if (!any || u.windows.length === 0) return undefined
+  if (u.windows.length <= UNJUDGED_CAP) return u
+  const kept = movedThrough({ ...u, windows: u.windows.slice(0, 1) }, [], eligible)
+  return { ...(kept === undefined ? {} : { kept }), windows: u.windows.slice(1) }
+}
+
+/** `next` with what waits and the guess until then. */
+function withMoves(next: StorageSnapshots, unjudged: UnjudgedMoves | undefined, moved: StorageSnapshot | undefined): StorageSnapshots {
+  return { ...next, ...(unjudged === undefined ? {} : { unjudged }), ...(moved === undefined ? {} : { movedUnseen: moved }) }
+}
+
+/** What fell between two dumps, of the items the rule may keep and the ones it has kept. */
+function fellBetween({ before, after }: { before: HeldCounts; after: HeldCounts }, counts: (key: string) => boolean): HeldCounts {
+  const fell: HeldCounts = {}
+  for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    const n = held(before, k) - held(after, k)
+    if (n !== 0 && counts(k)) fell[k] = n
+  }
+  return fell
+}
+
+/** `next`, a dump with no Hoard or Depot rows, with what it leaves to judge and the guess until then. */
+function withUnjudged(prev: StorageSnapshots, next: StorageSnapshots, both: { before: HeldCounts; after: HeldCounts }, eligible: MoveEligible): StorageSnapshots {
+  const base: UnjudgedMoves = waiting(prev) ?? { ...(prev.movedUnseen === undefined ? {} : { kept: prev.movedUnseen }), windows: [] }
+  const kept = base.kept?.counts ?? {}
+  const window: UnjudgedWindow = { from: prev.carried?.at ?? 0, to: next.carried?.at ?? 0, fell: fellBetween(both, (k) => held(kept, k) > 0 || eligible(k)) }
+  // the same export read again (a launch, the reload button) is no new window: its second was judged with the one before
+  const again = window.from === window.to && Object.keys(window.fell).length === 0
+  const unjudged = worthJudging(again ? base : { ...base, windows: [...base.windows, window] }, eligible)
+  return withMoves(next, unjudged, unjudged === undefined ? prev.movedUnseen : movedThrough(unjudged, [], eligible))
+}
+
+/** The stored snapshots after a new dump: the storages it saw replaced, the rest kept as they were. `eligible` is the
+ *  probably-moved rule's items (AO1): what fell of them waits in `unjudged` for `judgeMoved`. */
+export function mergeStorageSnapshots(prev: StorageSnapshots | undefined, dump: InventoryDump, at: number, eligible: MoveEligible = () => false): StorageSnapshots {
   const { counts, seen } = countsByStorage(dump)
-  const next: StorageSnapshots = { ...(prev ?? {}) }
+  let next: StorageSnapshots = { ...(prev ?? {}) }
   for (const s of seen) next[s] = { at, counts: counts[s] ?? {} }
   delete next.movedUnseen
+  delete next.unjudged
   delete next.tiersSeen
   delete next.inCollection
   // a dump with Hoard or Depot rows shows where everything is: no guess left to keep
   if (prev?.carried !== undefined && !seen.includes('hoard') && !seen.includes('personalDepot')) {
-    const moved = rule !== undefined ? movedAfter(prev, counts, seen, rule) : movedKept(prev, counts, seen)
-    if (moved !== undefined) next.movedUnseen = moved
+    next = withUnjudged(prev, next, comparedCounts(prev, counts, seen), eligible)
   }
   const tiers = vanishedTiers(prev, next)
   if (tiers !== undefined) next.tiersSeen = tiers
   return next
+}
+
+/** The snapshots with every waiting window judged: `outflows[i]` is window i's, null when the log does not cover it. */
+export function judgeMoved(s: StorageSnapshots, outflows: readonly (OutflowSince | null)[], eligible: MoveEligible): StorageSnapshots {
+  if (s.unjudged === undefined) return s
+  const { unjudged: _done, tiersSeen: _tiers, movedUnseen, ...rest } = s
+  const unjudged = waiting(s)
+  const moved = unjudged === undefined ? movedUnseen : movedThrough(unjudged, outflows, eligible)
+  const next: StorageSnapshots = moved === undefined ? rest : { ...rest, movedUnseen: moved }
+  const tiers = vanishedTiers(s, next)
+  return tiers === undefined ? next : { ...next, tiersSeen: tiers }
 }
 
 /** Every item key a snapshot set names, with the highest +N and the newest time it was named at. */
