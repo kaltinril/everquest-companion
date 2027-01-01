@@ -130,6 +130,7 @@ tried and failed, open items.
 | [../plans/2026-12-22-accuracy-procs.md](../plans/2026-12-22-accuracy-procs.md) | (deferred by the owner) Before adding Accuracy or proc value to a weapon or Best in slot score. |
 | [../plans/2026-12-22-competitor-features.md](../plans/2026-12-22-competitor-features.md) | Before building a feature taken from another EQL app: the bar for a new feature, decisions, what is left. |
 | [../plans/2026-12-22-linux-mac.md](../plans/2026-12-22-linux-mac.md) | Before any native Linux or Mac build work, or a Wine, Proton or CrossOver player's question. |
+| [../plans/2027-01-01-spells-combine.md](../plans/2027-01-01-spells-combine.md) | Before combining the Spell sets tabs, or work on fork #64 or the palette scope of #44: the design, the mockup, what each function becomes, the owner's open questions. |
 | [../plans/2026-12-15-patch-check.md](../plans/2026-12-15-patch-check.md) | For the 2026-12-15 patch: open Q4 and the wiki edits. |
 | [../plans/2026-12-08-patch-check.md](../plans/2026-12-08-patch-check.md) | For the Rulers of Kunark patch (2026-12-08): what to still look for, Q3 (Backstab). |
 | [../plans/2026-12-01-patch-check.md](../plans/2026-12-01-patch-check.md) | For the 2026-12-01 patch: open death and pet limit lines, how to check the spell file layout. Wiki edits: [../plans/2026-12-01-patch-wiki.md](../plans/2026-12-01-patch-wiki.md). |
