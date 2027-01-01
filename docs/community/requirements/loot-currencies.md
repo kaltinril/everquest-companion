@@ -3,7 +3,7 @@
 Every request this feature has taken, newest at the bottom. Read it before changing the feature;
 nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19).
 
-The Loot tab's Currencies section: every item of the game's Storage > Currencies window, the tokens the
+The Currencies section (the Loot tab's until 2026-12-17, Inventory > Currencies since; the Loot tab keeps a link): every item of the game's Storage > Currencies window, the tokens the
 inventory export holds, and the void mote, each with its count and where the count came from. Related:
 the currency ledger row of 2026-12-06 in sky-rune-count.md.
 
