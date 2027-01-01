@@ -82,6 +82,12 @@ const ROWS: &[(&str, Line, &str, &str)] = &[
     ("Shield of Songs", OnYou, "You are surrounded by a shield of songs.", "You are surrounded by a shield of song."),
     ("Selo's Chords of Cessation", OnOther, "Orrinth is bound by chords of music.", "Orrinth is bound in chords of music."),
     ("Slugs Healing", OnYou, "You begin to feel healed by the slug.", "You ."),
+    // The client's words of 2026-12-14, in no log here yet (fork issue #66 for the sloth).
+    ("Snails Healing", OnYou, "You begin to feel healed by the snail.", "You being to feel healed by the snail."),
+    ("Tortoises Healing", OnYou, "You begin to feel healed by the tortoise.", "You being to feel healed by the tortoise."),
+    ("Sloths Healing", OnYou, "You begin to feel healed by the sloth.", "You ."),
+    ("Sloths Healing", OnOther, "Orrinth is healed by the spirit of the sloth.", "Orrinth ."),
+    ("Sloths Healing", WearsOff, "You feel the sloth spirit depart.", ""),
 ];
 
 /// The cropped and wrong subjects of the same day (`spellCorrectionsSubjectsCropped.ts`): the wiki has

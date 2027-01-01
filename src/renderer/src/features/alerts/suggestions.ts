@@ -228,10 +228,9 @@ export const SUGGEST_TEMPLATES: Record<
   // sentence the WIKI had to get right, and both reports behind this ticket are spells the wiki got
   // wrong: `Slugs Healing`'s scraped landing and cast-on-other messages are the literal stubs
   // `You .` / `Someone .`, and it states no wear-off at all. The corrections overlay fixes that one
-  // spell from the reporter's own bytes — but `Sloths Healing`, the next rank up the same shaman
-  // ladder, has the same stubs and NO log anywhere has printed a line of it, so it cannot be
-  // corrected without inventing a sentence (AGENTS.md's awaiting-sample law). This trigger is what
-  // covers it anyway: `You healed Ahyeon over time for 247 hit points by Slugs Healing.` is printed
+  // spell from the reporter's own bytes, and `Sloths Healing`, the last rank of the same shaman
+  // ladder, had the same stubs until fork issue #66. This trigger covers a spell like that before
+  // anyone reports it: `You healed Ahyeon over time for 247 hit points by Slugs Healing.` is printed
   // by the HEALING ENGINE, not by a message table, so it exists for every HoT in the game.
   //
   // AND IT IS RANK-LESS AT THE SOURCE, which is the other half of this ticket. The reporter's cast
