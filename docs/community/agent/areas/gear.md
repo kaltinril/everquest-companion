@@ -162,8 +162,9 @@ One helper holds each rule; call it, never copy it.
 
 ## Best in slot: scoring
 
-- **Nothing on the board reads `roleWeights.ts`** except the haste credit and the weapon-kind helpers (owner: "without my
-  old calculations"). The one exception the owner asked for is the Skill mods chip, which prices a mod as the Plan does.
+- **Nothing on the board reads `roleWeights.ts`** except the haste credit, the weapon-kind helpers and `isPureCaster` for the haste
+  item rule (owner: "without my old calculations"). The one exception the owner asked for is the Skill mods chip, which prices a
+  mod as the Plan does.
 - INT and WIS count only inside Mana, STA only inside HP. Resists are their average unless split; a split resist counts a
   fifth, so always divide by `tierWeights.chipUnit()`, never by `model.units` directly.
 - A chip's unit is the median over endgame items in era, so S means "what a good endgame item carries".
@@ -327,6 +328,9 @@ A Void-Touched Potential adds one whole tier to an item, three a week from raids
 of play the mote saves. Constants with their measurements: `SUPPLY` (`itemSupply.ts`), `MOTE_RULES` (`voidMotes.ts`) and
 `plans/DONE/2026-11-19-void-mote-ranking.md`.
 
+- **+10 to +11 is ranked too** (owner, 2026-12-16). It takes a Void Fragment of the Beyond and one more void mote; copies and
+  ordinary motes never buy it. So every worn +10 is priced the same, at 512 points, and ranks by what +11 gains. A Fragment is
+  planned below +10 only when no worn +10 gains from one.
 - It has its own tab and never goes back on the Gear tab (owner): it asks about what is worn, not the catalog.
 - **It is an estimate.** Neither the wiki nor the game gives drop rates. What was assumed is listed in `supply.assumed`; never show a
   figure from it as measured.
@@ -338,11 +342,11 @@ of play the mote saves. Constants with their measurements: `SUPPLY` (`itemSupply
   among them. Item pages write `Cazic Thule (God)`; `mobKey` folds it.
 - Not modelled: spells (a mote lifts those too), banked progress, an item about to be replaced, the player's own loot.
 - The empty text needs two answers: the gear index and the inventory. `compare.ready` is the inventory's only. While the index
-  loads, every worn item is skipped, so "all +10" may be said only on the last branch of `moteEmptyText`. For the same reason
-  `moteUnranked` names nothing while the index is empty.
+  loads, every worn item is skipped, so "no worn piece is below +11" may be said only on the last branch of `moteEmptyText`. For
+  the same reason `moteUnranked` names nothing while the index is empty.
 - Whether a Proc socket counts asks the cell (`equipSlotOf(host.slot)`), never the item's own first slot: an off-hand item in an
   Any slot is not in a weapon hand.
-- Weekly reruns (`SUPPLY.lockoutRerunsPerWeek`, 6) apply to `RERUN_BOSSES` only.
+- Weekly reruns (`SUPPLY.lockoutRerunsPerWeek`, 6) apply to `RERUN_BOSSES` and the items of `RERUN_FAVOURS` only.
 
 ## Exaltations and sockets
 
