@@ -12,6 +12,7 @@ import { scaleStatBlock, upgradeStateForTier, withPenaltyRule } from '../shared/
 import { withUpgradeRule } from '../shared/itemNotUpgradeable'
 import { mergeItemSources, sourceItemKey, type ItemSource } from '../shared/itemSources'
 import { scrollSpellName } from '../shared/scrollSpell'
+import { foldName } from '../shared/spellKey'
 import { lineItems } from '../shared/tradeskillKinds'
 import { tradeskillOf, type Tradeskill } from '../shared/tradeskills'
 import { zoneEntryFor } from '../shared/zones'
@@ -51,14 +52,13 @@ function usedIn(): Map<string, Made[]> {
 }
 
 let SPELLS: Set<string> | null = null
-const spellKey = (name: string): string => name.toLowerCase().replace(/`/g, "'")
 
 /** A scroll whose spell the wiki has a page for. */
 function knownScroll(name: string): boolean {
   const spell = scrollSpellName(name)
   if (spell === undefined) return false
-  SPELLS ??= new Set(loadSpellDb().spells.map((s) => spellKey(s.name)))
-  return SPELLS.has(spellKey(spell))
+  SPELLS ??= new Set(loadSpellDb().spells.map((s) => foldName(s.name)))
+  return SPELLS.has(foldName(spell))
 }
 
 let SKY_REWARDS: Set<string> | null = null
