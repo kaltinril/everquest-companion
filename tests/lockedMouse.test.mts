@@ -57,13 +57,23 @@ test('the alert banner has no lock to draw or press, and a pointer gone without 
   p.mouse.released(ON_LOCK)
   p.at(HOLD_QUIET_MS.none)
   assert.deepEqual(p.log, ['quiet'])
-  // The next line comes up where the pointer was last seen, and the browser says "move" there once more.
+  // The next line comes up where the pointer was last seen: the browser says "over" there, and at times "move".
+  for (const again of [() => p.mouse.crossed(), () => p.mouse.moved(ON_LOCK)]) {
+    p.log.length = 0
+    p.at(60_000)
+    again()
+    p.at(HOLD_QUIET_MS.none - 1)
+    again()
+    p.at(1)
+    assert.deepEqual(p.log, ['quiet'])
+  }
+})
+
+test('a page with a lock makes nothing of something new under a pointer at rest', () => {
+  const p = page()
+  p.mouse.crossed()
   p.at(60_000)
-  p.mouse.moved(ON_LOCK)
-  p.at(HOLD_QUIET_MS.none - 1)
-  p.mouse.moved(ON_LOCK)
-  p.at(1)
-  assert.deepEqual(p.log, ['quiet', 'quiet'])
+  assert.deepEqual(p.log, [])
 })
 
 test('a pointer that was seen to leave may come back at the very same place', () => {

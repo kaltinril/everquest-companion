@@ -176,7 +176,8 @@ overlays below. The general window rules (click-through, the minimum size, hidin
     With no SHAPE or no connection Electron's 1 x 1 stays: the lock is dead over a Wayland window, the game keeps its clicks.
   - The alert banner has the same, without a lock (`overlayOwnZone`): while a line is up it takes the mouse over the column of its move
     button and ×, and nowhere when it is empty. It never opens past that column and has no hold. Its page runs only the quiet clock of
-    `lockedMouse.ts`, so a line held under a pointer that left unseen goes on its way after 2 s. With no shapes the watcher's hover
+    `lockedMouse.ts`, so a line held under a pointer that left unseen goes on its way after 2 s.
+    A line that comes up under a resting pointer gets `mouseover` and `mouseenter` but no `mousemove`, so `mouseover` starts that clock too. With no shapes the watcher's hover
     gives it the mouse as before. KWin 6.8.4, 2027-01-01: × and move handle over the desktop and over a Wayland window each 5 of 5 (0.1.92: 0 of 5), over an X11 window 5 of 5 on both.
   - The toast and the con card are left out: they rest locked by design and have nothing to press from afar.
 - The way out on every system is a row's lock, or "Unlock all overlays", in the Overlay menu and on the Overlays page

@@ -57,13 +57,20 @@ export class LockedMouse {
   /** The browser sends a move of its own at the old place when the page changes under it: that is no sign of a mouse. */
   moved(at: Point): void {
     if (this.last?.x === at.x && this.last.y === at.y) {
-      // But it can hold an alert line that came up at the place of a pointer long gone, so the clock must run.
-      if (this.timer === null && !overlayHasLock(this.deps.kind)) this.restart()
+      this.crossed()
       return
     }
     this.last = at
     if (overlayHasLock(this.deps.kind)) this.deps.over(inLockBox(overlayLockBox(this.deps.kind), at, this.deps.width()))
     this.active()
+  }
+
+  /**
+   * Something else lies under the pointer now (`mouseover`). When it came up by itself the browser sends this and NO
+   * `mousemove`. An alert line that comes up where a pointer long gone was last seen is held by it, so the clock must run.
+   */
+  crossed(): void {
+    if (this.timer === null && !overlayHasLock(this.deps.kind)) this.restart()
   }
 
   /** It was seen to leave, so it may come back at the very same place. */
