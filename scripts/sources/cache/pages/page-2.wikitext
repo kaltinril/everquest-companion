@@ -5,7 +5,7 @@
 
 <table style="width:100%; margin-bottom: 12px;">
 <tr> 
-<th align="center">[http://www.steveprutz.com/eq/ Classic Cartography: The Everquest Map Preserve] &nbsp;&nbsp;•&nbsp;&nbsp; [[Zone_Connection_World|Maps of the World of Norrath / Zone Connection Maps]] &nbsp;&nbsp;•&nbsp;&nbsp; [[Recommended Levels and ZEM List]] &nbsp;&nbsp;•&nbsp;&nbsp; [[Zone Spawn Timers]] &nbsp;&nbsp;•&nbsp;&nbsp; [[Travel Guide]] &nbsp;&nbsp;•&nbsp;&nbsp; [https://foreverquest1.wordpress.com/ Official Maps]</th>
+<th align="center">[http://www.steveprutz.com/eq/ Classic Cartography: The Everquest Map Preserve] &nbsp;&nbsp;•&nbsp;&nbsp; [[Zone_Connection_World|Maps of the World of Norrath / Zone Connection Maps]] &nbsp;&nbsp;•&nbsp;&nbsp; [[Recommended Levels and ZEM List]] &nbsp;&nbsp;•&nbsp;&nbsp; [[Zone Spawn Timers]] &nbsp;&nbsp;•&nbsp;&nbsp; [[Travel Guide]] &nbsp;&nbsp;•&nbsp;&nbsp; [https://foreverquest1.wordpress.com/ Official Maps] &nbsp;&nbsp;•&nbsp;&nbsp; [[Special:ZoneViewer|Zone Viewer]]</th>
 </tr>
 </table>
 == <div style="background: #ccffcc;">Classic</div> ==

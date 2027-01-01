@@ -1,6 +1,7 @@
-{"scrapedAt":"2026-12-30T22:56:12.741Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1273,"pages":[
+{"scrapedAt":"2027-01-01T12:15:53.941Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1273,"pages":[
 {"title":"A froglok tuk warrior (Swamp of No Hope)","categories":[]},
 {"title":"A goblin aggressor","categories":["Lake of Ill Omen","EoZ"]},
+{"title":"A Kly Imprecator","categories":[]},
 {"title":"A nisch mas mender","categories":[]},
 {"title":"A shadowed man","categories":[]},
 {"title":"A Strategic Map of Kithicor","categories":["Western Plains of Karana","Quest Items"]},
@@ -638,7 +639,6 @@
 {"title":"Malignant Dead Summon","categories":["Summoned Pet","Necromancer Pet","Shadow Knight Pet"]},
 {"title":"Malleable Bleeder Skin","categories":[]},
 {"title":"Manifest Elements Summon","categories":["Summoned Pet","Magician Pet"]},
-{"title":"Manna Robe","categories":["Enchanter Equipment","Magician Equipment","Necromancer Equipment","Wizard Equipment","Chest","Old Sebilis"]},
 {"title":"Marketplace","categories":[]},
 {"title":"Massive Velium Weapons","categories":["Armor Sets"]},
 {"title":"Matchless Dragon Armor","categories":["Armor Sets"]},
@@ -1029,7 +1029,7 @@
 {"title":"Skill Wild Rampage","categories":["Skills"]},
 {"title":"Skill Wind Instruments","categories":["Skills"]},
 {"title":"Skills","categories":["Skills","Guides","Character"]},
-{"title":"Skyfire Mountains","categories":["Zones","Loc Mapped"]},
+{"title":"Skyfire Mountains","categories":["Zones","Raid Zones","Loc Mapped"]},
 {"title":"Skyshrine","categories":["Zones","Loc Mapped"]},
 {"title":"Skytalons","categories":[]},
 {"title":"Slayer: Conquest","categories":[]},

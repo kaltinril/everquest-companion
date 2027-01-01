@@ -1,3 +1,15 @@
+== 12/31/2026 ==
+
+'''Build your character and track the gear you’re chasing'''
+
+Sign in and open [[Special:MyPage|your User page]]. Choose '''Create character''' and pick your three classes. You can skip the walkthrough, replay it later, or add more characters. If you’ve already shared a character with [[Eye of Zomm (Tool)#Share a character|Eye of Zomm]], you can edit it right away.
+
+* '''Change your gear.''' Click a slot to search for an item, swap Exaltations, or adjust item level and XP. Click a stat to edit it directly. No wikicode needed.
+* '''Equip from an item page.''' Try the '''Equip''' button beside the level slider on [[Earring of Essence]]. You can see what it would replace before saving to your public sheet.
+* '''Make a chase list.''' In [[Equipment By Class]], click the sword checkbox beside an upgrade. Open your to-do list to see the item, its estimated gain and where it drops. When you get it, check it off to equip it or just mark it done.
+
+Your chase list stays private. [[Eye of Zomm (Tool)|Eye of Zomm]] 1.1.19 adds a synced to-do list and an optional in-game overlay for gear, quests and reminders.
+
 == 12/22/2026 ==
 
 '''Keeping the wiki quick for everyone'''

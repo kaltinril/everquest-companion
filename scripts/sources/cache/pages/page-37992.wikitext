@@ -31,7 +31,9 @@
 * [[a kly cohort]]  <span class='fmz'>(Crypt of Dalnir)</span>
 * [[a kly evoker]]  <span class='fmz'>(Crypt of Dalnir)</span>
 * [[a kly follower]]  <span class='fmz'>(Crypt of Dalnir)</span>
-* [[a kly imprecator]]  <span class='fmz'>(Crypt of Dalnir)</span>
+* [[a wry kly imprecator]]  <span class='fmz'>(Crypt of Dalnir)</span>
+* [[a shy kly imprecator]]  <span class='fmz'>(Crypt of Dalnir)</span>
+* [[a sly kly imprecator]]  <span class='fmz'>(Crypt of Dalnir)</span>
 * [[a kly invoker]]  <span class='fmz'>(Crypt of Dalnir)</span>
 * [[an undead blacksmith]]  <span class='fmz'>(Crypt of Dalnir)</span>
 * [[lumpy goo]]  <span class='fmz'>(Crypt of Dalnir)</span>

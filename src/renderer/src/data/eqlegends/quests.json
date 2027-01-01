@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-30T22:56:00.448Z",
+  "scrapedAt": "2027-01-01T12:15:48.072Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -21743,6 +21743,7 @@
         "All except Bard/Rogue"
       ],
       "relatedNpcs": [
+        "a sly kly imprecator",
         "an undead blacksmith"
       ],
       "rewards": [
@@ -28979,7 +28980,9 @@
       ],
       "relatedNpcs": [
         "a bloodgill goblin",
-        "a kly imprecator",
+        "a wry kly imprecator",
+        "a shy kly imprecator",
+        "a sly kly imprecator",
         "a scorpikis scrounger",
         "Failed crypt raider",
         "Captain of the Guard"
@@ -32634,8 +32637,9 @@
         "Waz Skull",
         "Jawless Skull",
         "A Tattered Note (Shaman Skull Quest 2)",
-        "A Mandible",
+        "Mandible",
         "Mendglow Clay",
+        "A Mandible",
         "Skull with II",
         "Skull with I",
         "A Froglok Hex Doll",
@@ -42070,7 +42074,9 @@
         "Crypt of Dalnir"
       ],
       "relatedNpcs": [
-        "a kly imprecator",
+        "a wry kly imprecator",
+        "a shy kly imprecator",
+        "a sly kly imprecator",
         "a spectral crusader",
         "an undead blacksmith"
       ],
@@ -42080,8 +42086,8 @@
         }
       ],
       "requiredItems": [
-        "Dagger Hilt",
         "Forge Hammer of Dalnir",
+        "Dagger Hilt",
         "Sharp Metal Shard",
         "Jagged Metal Shard"
       ]

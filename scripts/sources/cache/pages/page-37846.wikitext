@@ -61,6 +61,9 @@
 * [[Niola Impholder]] <span class='fmz'>(Southern Felwithe - Magician Guildmaster)</span>
 * [[Tarker Blazetoss]] <span class='fmz'>(Southern Felwithe - Wizard Guildmaster)</span>
 * [[Tolkar Parlone]] <span class='fmz'>(Northern Felwithe - Quest NPC)</span>
+* [[An arcane incantator]] <span class='fmz'>(Nektulos Forest)</span>
+
+
 
 }}
 = Suggested Route =

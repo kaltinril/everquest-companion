@@ -1,8 +1,8 @@
 {
-  "scrapedAt": "2026-12-30T22:56:00.448Z",
+  "scrapedAt": "2027-01-01T12:15:48.072Z",
   "schema": 3,
-  "count": 2142,
-  "withEffects": 2127,
+  "count": 2143,
+  "withEffects": 2128,
   "spells": [
     {
       "name": "Aanya's Animation",
@@ -18087,7 +18087,7 @@
     },
     {
       "name": "Fungal Regrowth",
-      "eraTag": "Velious",
+      "eraTag": "Kunark",
       "durationText": "1.2 minutes @L1 to 5 minutes @L20",
       "durationMs": 300000,
       "castTimeMs": 6000,
@@ -26624,7 +26624,7 @@
       "durationText": "Instant",
       "durationMs": null,
       "castTimeMs": 4500,
-      "recastMs": 2250,
+      "recastMs": 1000,
       "targetType": "Single",
       "spellType": "Detrimental",
       "classes": "* Wizard - Level 58",
@@ -26638,12 +26638,8 @@
       "obtain": {
         "vendors": [
           {
-            "zone": "Firiona Vie",
-            "vendor": "Selien Nartoise"
-          },
-          {
-            "zone": "The Overthere",
-            "vendor": "Tyrin F'Linz"
+            "zone": "New Sebilis Expedition",
+            "vendor": "Defector Jabitzu"
           }
         ]
       }
@@ -42805,6 +42801,22 @@
       "effects": [
         "Decrease Spell Mana Cost by 1% to 25%",
         "Limit Max Level: 44 (lose 5% per level after)",
+        "Limit Effect: Summon Pet",
+        "Limit Type: Exclude Combat Skills"
+      ]
+    },
+    {
+      "name": "Summoning Efficiency III",
+      "durationText": "2:15:00 (3:22:30)",
+      "durationMs": 8100000,
+      "castTimeMs": 0,
+      "targetType": "Self",
+      "spellType": "Beneficial",
+      "classes": "No eligible class",
+      "illusion": false,
+      "effects": [
+        "Decrease Spell Mana Cost by 1% to 25%",
+        "Limit Max Level: 60 (lose 5% per level after)",
         "Limit Effect: Summon Pet",
         "Limit Type: Exclude Combat Skills"
       ]

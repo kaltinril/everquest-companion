@@ -344,7 +344,7 @@ Unlike P99 and classic EverQuest, there are no 5-dose or 10-dose potions in Ever
 |-
 | 170 || [[Essence of Halfling (Wormwood)]] || Utility || Illusion || Halfling || [[Halfling Parts]] || [[Wormwood]] ||  ||  ||  
 |-
-| 170 || [[Potion of the Bone Field]] † || Utility || Teleport || Field of Bone || [[Heliotrope]] || [[Sandalwood]] ||  ||  ||
+| 170 || [[Potion of the Bone Field]] || Utility || Teleport || Field of Bone || [[Heliotrope]] || [[Sandalwood]] ||  ||  ||
 |-
 | 170 || [[Potion of the Frost]] || Utility || Teleport || Everfrost Peaks || [[Heliotrope]] || [[Oakmoss]] ||  ||  ||  
 |-

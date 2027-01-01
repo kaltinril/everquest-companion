@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-30T22:56:00.448Z",
+  "scrapedAt": "2027-01-01T12:15:48.072Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -817,6 +817,7 @@
         "Sapphire",
         "Nilitim's Grimoire Pg. 379",
         "Glob of Gooey Goo",
+        "Acid Etched War Sword",
         "Mask of Wurms",
         "Rod of Faith",
         "Sarnak Hide Girdle",
@@ -4103,9 +4104,9 @@
       "page": "A Chasm Minotaur",
       "eraTag": "Classic",
       "name": "a chasm minotaur",
-      "level": "19 - 20",
+      "level": "18 - 20",
       "zones": [
-        "Beholder's Maze"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Minotaur Battle Axe",
@@ -7418,19 +7419,19 @@
         "Serrated Wire"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A coerced dwarf (female)",
-        "A coerced dwarf (male)"
-      ],
       "factions": [
         "Thrall of Kly"
       ],
       "factionAmounts": [
-        "-30"
+        "-1"
       ],
       "image": "npc_a_coerced_dwarf_(female).png",
       "relatedQuests": [
         "Drolvarg Teeth"
+      ],
+      "otherNames": [
+        "A coerced dwarf (female)",
+        "A coerced dwarf (male)"
       ],
       "noImage": true,
       "class": "Cleric, Warrior"
@@ -7493,7 +7494,7 @@
       "page": "A Coerced Goblin",
       "eraTag": "Kunark",
       "name": "a coerced goblin",
-      "level": "29",
+      "level": "25-29",
       "zones": [
         "Crypt of Dalnir"
       ],
@@ -7524,7 +7525,7 @@
         "Thrall of Kly"
       ],
       "factionAmounts": [
-        "-30"
+        "-1"
       ],
       "image": "npc_a_coerced_goblin.png",
       "noImage": true,
@@ -7685,7 +7686,7 @@
         "Thrall of Kly"
       ],
       "factionAmounts": [
-        "-30"
+        "-1"
       ],
       "image": "CoercedTD.png",
       "noImage": true,
@@ -28772,9 +28773,9 @@
       "page": "A Goblin Lookout",
       "eraTag": "Classic",
       "name": "a goblin lookout",
-      "level": "8",
+      "level": "6-8",
       "zones": [
-        "Beholder's Maze"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Small Cloth Armor",
@@ -29797,7 +29798,7 @@
       "name": "a goblin sentry",
       "level": "8-10",
       "zones": [
-        "Beholder's Maze"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Copper Amulet",
@@ -30045,8 +30046,8 @@
         "Brood of Di`Zok"
       ],
       "factionAmounts": [
-        "-30",
-        "10"
+        "-3",
+        "5"
       ],
       "image": "npc_a_goblin_slavedriver.png",
       "commonDrops": [
@@ -30246,8 +30247,8 @@
         "Brood of Di`Zok"
       ],
       "factionAmounts": [
-        "-30",
-        "10"
+        "-3",
+        "5"
       ],
       "image": "npc_a_goblin_stonechanter.png",
       "class": "Cleric"
@@ -30446,26 +30447,41 @@
     {
       "page": "A Goblin Veteran",
       "name": "a goblin veteran",
-      "level": "12",
+      "level": "10-12",
       "zones": [
-        "Gorge of King Xorbb"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Rusty Weapons",
         "Small Cloth Armor"
       ],
+      "loc": [
+        {
+          "ns": 385,
+          "ew": -1644,
+          "z": 5
+        },
+        {
+          "ns": 682,
+          "ew": -1822,
+          "z": 4
+        }
+      ],
       "factions": [
         "Pickclaw Goblins",
         "Guardians of the Vale",
-        "King Xorbb"
+        "King Xorbb",
+        "Priests of Mischief"
       ],
       "factionAmounts": [
-        "-30",
-        "10",
-        "10"
+        "-1",
+        "5?",
+        "5",
+        "5?"
       ],
       "image": "npc_a_goblin_veteran.png",
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "A goblin warder",
@@ -31202,9 +31218,9 @@
       "page": "A Gorge Minotaur",
       "eraTag": "Classic",
       "name": "a gorge minotaur",
-      "level": "15-16",
+      "level": "14-16",
       "zones": [
-        "Gorge of King Xorbb"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Minotaur Horn",
@@ -32954,6 +32970,25 @@
       ],
       "noImage": true,
       "class": "Rogue"
+    },
+    {
+      "page": "A gyrating goo",
+      "eraTag": "Kunark",
+      "name": "A gyrating goo",
+      "level": "?",
+      "zones": [
+        "City of Mist"
+      ],
+      "loc": [
+        {
+          "ns": 64.95,
+          "ew": 442.86,
+          "z": 3.19
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true
     },
     {
       "page": "A halfling grandma",
@@ -34766,7 +34801,8 @@
       "drops": [
         "Adamantite Armband",
         "Obtenebrate Short Sword",
-        "Rod of Faith"
+        "Rod of Faith",
+        "Rapier of Oriin"
       ],
       "factions": [
         "Drusella Sathir",
@@ -36882,65 +36918,6 @@
       "image": "npc_a_kly_follower.png",
       "noImage": true,
       "class": "Warrior"
-    },
-    {
-      "page": "A Kly Imprecator",
-      "eraTag": "Kunark",
-      "name": "a kly imprecator",
-      "level": "30-33",
-      "zones": [
-        "Crypt of Dalnir"
-      ],
-      "drops": [
-        "Robe of Dalnir",
-        "Adamantite Bo Stick",
-        "Bo Stick",
-        "Sarnak Emblazened Tabard",
-        "Bamboo Bo Stick",
-        "Sharp Metal Shard",
-        "Jagged Metal Shard",
-        "Dagger Hilt",
-        "Rod Segment 'II'",
-        "Ancient Coin",
-        "Sarnak Earring of Station",
-        "Rod Segment 'I'"
-      ],
-      "loc": [
-        {
-          "ns": 249,
-          "ew": -244,
-          "pct": 5
-        },
-        {
-          "ns": 46,
-          "ew": -895
-        },
-        {
-          "ns": 259,
-          "ew": -887
-        }
-      ],
-      "outOfEra": true,
-      "factions": [
-        "Thrall of Kly"
-      ],
-      "factionAmounts": [
-        "-30"
-      ],
-      "image": "npc_a_kly_imprecator.png",
-      "relatedQuests": [
-        "Crusader's Tests",
-        "Rare Coins",
-        "Visceral Dagger"
-      ],
-      "otherNames": [
-        "A shy kly imprecator",
-        "A sly kly imprecator",
-        "A wry kly imprecator",
-        "Kly Imprecator"
-      ],
-      "noImage": true,
-      "class": "Wizard"
     },
     {
       "page": "A Kly Invoker",
@@ -44138,9 +44115,9 @@
       "page": "A Muddite Elder",
       "eraTag": "Classic",
       "name": "a muddite elder",
-      "level": "15",
+      "level": "14-16",
       "zones": [
-        "Gorge of King Xorbb"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Small Piece of Ore",
@@ -44172,9 +44149,9 @@
     {
       "page": "A Muddite Minor",
       "name": "a muddite minor",
-      "level": "10-11",
+      "level": "10-12",
       "zones": [
-        "Beholder's Maze"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Small Piece of Ore",
@@ -48467,7 +48444,8 @@
         "Spell: Scars of Sigil",
         "Spell: Splurt",
         "Stein of Tears",
-        "Spell: Pillar of Lightning"
+        "Spell: Pillar of Lightning",
+        "The Green Fog"
       ],
       "outOfEra": true,
       "factions": [
@@ -58107,6 +58085,50 @@
       "class": "Warrior"
     },
     {
+      "page": "A shy kly imprecator",
+      "eraTag": "Kunark",
+      "name": "a shy kly imprecator",
+      "level": "29-33",
+      "zones": [
+        "Crypt of Dalnir"
+      ],
+      "drops": [
+        "Sharp Metal Shard"
+      ],
+      "loc": [
+        {
+          "ns": 205,
+          "ew": -610,
+          "z": -190
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Thrall of Kly"
+      ],
+      "factionAmounts": [
+        "-10"
+      ],
+      "image": "npc_a_shy_kly_imprecator.png",
+      "commonDrops": [
+        "Ancient Coin",
+        "Robe of Dalnir",
+        "Bo Stick",
+        "A Canine",
+        "Crystallized Sulfur",
+        "Black Pearl",
+        "Emerald",
+        "Golden Pendant",
+        "Pearl Ring"
+      ],
+      "relatedQuests": [
+        "Visceral Dagger",
+        "Crusader's Tests",
+        "Rare Coins"
+      ],
+      "noImage": true
+    },
+    {
       "page": "A sifaye knight",
       "eraTag": "Velious",
       "name": "a sifaye knight",
@@ -59759,6 +59781,54 @@
       ],
       "image": "npc_a_slime_elemental.png",
       "class": "Warrior"
+    },
+    {
+      "page": "A sly kly imprecator",
+      "eraTag": "Kunark",
+      "name": "a sly kly imprecator",
+      "level": "29-33",
+      "zones": [
+        "Crypt of Dalnir"
+      ],
+      "drops": [
+        "Jagged Metal Shard",
+        "Rod Segment 'II'"
+      ],
+      "loc": [
+        {
+          "ns": 10,
+          "ew": -155,
+          "z": -178
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Thrall of Kly"
+      ],
+      "factionAmounts": [
+        "-10"
+      ],
+      "image": "npc_a_sly_kly_imprecator.png",
+      "commonDrops": [
+        "Ancient Coin",
+        "Robe of Dalnir",
+        "Bo Stick",
+        "A Canine",
+        "Crystallized Sulfur",
+        "Black Pearl",
+        "Emerald",
+        "Flawless Aquamarine",
+        "Golden Pendant",
+        "Pearl Earring",
+        "Pearl Ring"
+      ],
+      "relatedQuests": [
+        "Visceral Dagger",
+        "Crusader's Tests",
+        "Long Iron Rod Quest",
+        "Rare Coins"
+      ],
+      "noImage": true
     },
     {
       "page": "A small alligator",
@@ -63222,7 +63292,6 @@
         "-30"
       ],
       "image": "npc_a_swirlspine_seahorse.png",
-      "noImage": true,
       "class": "Cleric"
     },
     {
@@ -69105,6 +69174,48 @@
       "outOfEra": true,
       "image": "npc_a_wraith.png",
       "class": "Warrior"
+    },
+    {
+      "page": "A wry kly imprecator",
+      "eraTag": "Kunark",
+      "name": "a wry kly imprecator",
+      "level": "29-33",
+      "zones": [
+        "Crypt of Dalnir"
+      ],
+      "drops": [
+        "Dagger Hilt"
+      ],
+      "loc": [
+        {
+          "ns": 260,
+          "ew": -885,
+          "z": -80
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Thrall of Kly"
+      ],
+      "factionAmounts": [
+        "-10"
+      ],
+      "image": "npc_a_wry_kly_imprecator.png",
+      "commonDrops": [
+        "Ancient Coin",
+        "Robe of Dalnir",
+        "Bo Stick",
+        "A Canine",
+        "Crystallized Sulfur",
+        "Golden Pendant",
+        "Pearl Earring"
+      ],
+      "relatedQuests": [
+        "Visceral Dagger",
+        "Crusader's Tests",
+        "Rare Coins"
+      ],
+      "noImage": true
     },
     {
       "page": "A wulfware lonewolf",
@@ -80088,9 +80199,9 @@
     {
       "page": "An Evil Eye (Beholder's Maze)",
       "name": "an evil eye",
-      "level": "18 - 20? (lt blue to lvl 27)",
+      "level": "17 - 19",
       "zones": [
-        "Gorge of King Xorbb"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Evil Eye Eyestalk",
@@ -85263,7 +85374,7 @@
     {
       "page": "An Orcish Mountaineer",
       "name": "an orcish mountaineer",
-      "level": "13",
+      "level": "11-15",
       "zones": [
         "Everfrost Peaks"
       ],
@@ -86430,6 +86541,7 @@
         "Howling Stones"
       ],
       "drops": [
+        "Balanced Sheer Blade",
         "Bone Chips",
         "Rod of Oblations",
         "Rotbone Bracelet",
@@ -99149,9 +99261,9 @@
       "page": "Brahhm",
       "eraTag": "Classic",
       "name": "Brahhm",
-      "level": "17",
+      "level": "14-17",
       "zones": [
-        "Beholder's Maze"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Brahhms Horn",
@@ -99173,9 +99285,9 @@
         "Pickclaw Goblins"
       ],
       "factionAmounts": [
-        "-30",
-        "10",
-        "10"
+        "-2",
+        "5",
+        "5"
       ],
       "image": "npc_brahhm.png",
       "class": "Warrior"
@@ -142411,6 +142523,7 @@
         {
           "ns": 798,
           "ew": 670,
+          "z": -122,
           "pct": 50
         }
       ],
@@ -147283,7 +147396,8 @@
         "Spell: Gangrenous Touch of Zum`uul",
         "Argent Defender",
         "Spell: Sedulous Subversion",
-        "Tribal War Boots"
+        "Tribal War Boots",
+        "Tatrinek's Curse"
       ],
       "loc": [
         {
@@ -148501,6 +148615,7 @@
       ],
       "drops": [
         "Finely Crafted Shan`Tok",
+        "Finely Crafted Targ Shield",
         "Ruined Scaled Coat",
         "Ruined Scaled Mantle",
         "Ruined Scaled Skirt",
@@ -170142,6 +170257,7 @@
         "Howling Stones"
       ],
       "drops": [
+        "Tainted Shield of Blessed Faith",
         "Spell: Scars of Sigil"
       ],
       "factions": [
@@ -176622,7 +176738,7 @@
         "Oakleaf Scimitar",
         "Spell: Zumaik`s Animation",
         "Spell: Call of the Hero",
-        "Blood Stained Note",
+        "Bloodstained Note",
         "Spell: Acumen",
         "Withered Staff"
       ],
@@ -194037,7 +194153,7 @@
       "loc": [
         {
           "ns": -680,
-          "ew": -4050
+          "ew": 4050
         },
         {
           "ns": 2695,
@@ -200511,7 +200627,7 @@
       "name": "Lord Soptyvr",
       "level": "30",
       "zones": [
-        "Gorge of King Xorbb"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Polished Bone Bracelet",
@@ -200544,9 +200660,9 @@
     {
       "page": "Lord Sviir",
       "name": "Lord Sviir",
-      "level": "20",
+      "level": "20-22",
       "zones": [
-        "Beholder's Maze"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Polished Bone Bracelet",
@@ -200583,9 +200699,9 @@
     {
       "page": "Lord Syrkl",
       "name": "Lord Syrkl",
-      "level": "20",
+      "level": "20-22",
       "zones": [
-        "Beholder's Maze"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Gold Ring",
@@ -215309,10 +215425,6 @@
           "ns": 730,
           "ew": 8800,
           "pct": 100
-        },
-        {
-          "ns": 730,
-          "ew": 8800
         }
       ],
       "factions": [
@@ -223337,7 +223449,8 @@
       "image": "Peasantwoman.png",
       "relatedQuests": [
         "Paladin Epic Quest"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "Peffin Ambersnow",
@@ -228214,7 +228327,7 @@
       "name": "Qlei",
       "level": "18",
       "zones": [
-        "Gorge of King Xorbb"
+        "The Gorge of King Xorbb"
       ],
       "drops": [
         "Electrum Bar",
@@ -228240,9 +228353,9 @@
         "Clan RunnyEye"
       ],
       "factionAmounts": [
-        "-30",
-        "1",
-        "1"
+        "-1",
+        "5",
+        "5"
       ],
       "image": "npc_qlei.png",
       "class": "Warrior"
@@ -251391,6 +251504,11 @@
           "ns": -44,
           "ew": -390,
           "z": 30
+        },
+        {
+          "ns": -50.59,
+          "ew": -398.69,
+          "z": 30.51
         }
       ],
       "outOfEra": true,
@@ -260365,6 +260483,11 @@
           "ew": -2347
         },
         {
+          "ns": -1072,
+          "ew": -1765,
+          "z": 137
+        },
+        {
           "ns": -2300,
           "ew": -790
         }
@@ -263604,11 +263727,6 @@
         }
       ],
       "merchant": true,
-      "image": "npc_the_gobbler.png",
-      "relatedQuests": [
-        "HEHE Meat Quest",
-        "Preserved Meat Delivery"
-      ],
       "sells": [
         "Bandages",
         "Bottle",
@@ -263624,6 +263742,11 @@
         "Small Lantern",
         "Torch",
         "Water Flask"
+      ],
+      "image": "npc_the_gobbler.png",
+      "relatedQuests": [
+        "HEHE Meat Quest",
+        "Preserved Meat Delivery"
       ],
       "class": "Merchant"
     },
@@ -269940,6 +270063,17 @@
       "class": "Wizard"
     },
     {
+      "page": "Translocator Jempar",
+      "eraTag": "Kunark",
+      "name": "Translocator Jempar",
+      "zones": [
+        "Erud's Crossing"
+      ],
+      "outOfEra": true,
+      "image": "npc_translocator_jempar.png",
+      "class": "Wizard"
+    },
+    {
       "page": "Translocator Jorbin",
       "eraTag": "Kunark",
       "name": "Translocator Jorbin",
@@ -269964,6 +270098,17 @@
         }
       ],
       "image": "npc_translocator_narrik.png",
+      "class": "Wizard"
+    },
+    {
+      "page": "Translocator Sedina",
+      "eraTag": "Kunark",
+      "name": "Translocator Sedina",
+      "zones": [
+        "South Qeynos"
+      ],
+      "outOfEra": true,
+      "image": "npc_translocator_sedina.png",
       "class": "Wizard"
     },
     {
@@ -276410,9 +276555,6 @@
         "Tlin Bowfright",
         "Lozani"
       ],
-      "otherNames": [
-        "Blanket Guy"
-      ],
       "factions": [
         "True Spirit"
       ],
@@ -276422,6 +276564,9 @@
       "image": "Tykar_Renlin.png",
       "relatedQuests": [
         "Zimel's Blades (SoulFire)"
+      ],
+      "otherNames": [
+        "Blanket Guy"
       ],
       "class": "Rogue"
     },

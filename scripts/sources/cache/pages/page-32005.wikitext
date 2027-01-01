@@ -1,0 +1,21 @@
+{{Kunark Era}}
+
+
+This is the [[Cleric]] class armor set from Kunark. As with the other class sets, the breastplate drops from [[Trakanon]] and the leggings from [[Venril Sathir]] as well as [[Drusella Sathir]] on Legends.
+
+The remaining pieces from various high level creatures throughout the continent of Kunark.
+
+[[File:Donal's Mourning Armor Set.png|center|border]]
+
+== Full Set ==
+{{Gear Set
+|Donal's Helm of Mourning
+|Donal's Chestplate of Mourning
+|Donal's Vambraces of Mourning
+|Donal's Bracer of Mourning
+|Donal's Gauntlets of Mourning
+|Donal's Leggings of Mourning
+|Donal's Boots of Mourning
+}}
+
+[[Category: Armor Sets]]

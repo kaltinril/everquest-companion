@@ -1,0 +1,22 @@
+{{Kunark Era}}
+
+
+This is the [[Bard]] class armor set from Kunark. As with the other class sets, the breastplate drops from [[Trakanon]] and the leggings from [[Venril Sathir]] as well as [[Drusella Sathir]] on Legends.
+
+The remaining pieces from various high level creatures throughout the continent of Kunark.
+
+[[File:Singing Steel Armor Set.png|center|border]]
+
+== Full Set ==
+{{Gear Set
+|Singing Steel Helm
+|Singing Steel Breastplate
+|Singing Steel Vambraces
+|Singing Steel Bracer
+|Singing Steel Gauntlets
+|Singing Steel Greaves
+|Singing Steel Boots
+}}
+
+
+[[Category: Armor Sets]]
