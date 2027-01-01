@@ -1,91 +1,63 @@
-// spells/SpellLinesView.tsx - THE SPELL SETS TAB (fork #13; view id `spellLines`, once "Lines").
+// spells/SpellLinesView.tsx - THE SPELL SETS SCREEN (fork #13, fork #64; view id `spellLines`, once "Lines").
 //
-// A player's ask (2026-11-29): after a reincarnation, finding the most recent buffs and damage
-// spells takes too long; "just a reference with the spell lines showing the most recent spells you
-// can memorize". Pick the classes (the picker and pin the Loadout tab had, `LoadoutClasses`, so a
-// stored pin carries over) and a level (your level from the log by default).
+// A player's ask (2026-11-29): after a reincarnation, finding the most recent buffs and damage spells takes too long.
+// The owner, 2026-11-30: what the player wants is "at level 23, what are the best buff spells I can use". LeBigNasty,
+// 2026-12-31 (fork #64): one place to start from saved or suggested, then reorder. The owner, 2027-01-01, on one screen
+// in place of the tabs Suggested, Saved Set Workbench and Spell Lines: "as long as we don't lose functionliaty or give
+// a worse UI/UX experience".
 //
-// THE SUGGESTED SET COMES FIRST (owner, 2026-11-30: "sure spell sets", asked "Rename the tab 'Spell
-// sets', with the suggested set on top and the newest-version list below it?"): what the player
-// wants is "at level 23, what are the best buff spells I can use". So the first pane is the
-// suggested set per kind (`SuggestedSpellSet.tsx`). The second pane lists the sets the game has
-// saved (`SavedSpellSets.tsx`). The third, "Spell lines", is the reference the suggested set picks
-// from: every line's top rung, with the rung after it and when (under the suggested set until
-// 2026-12-01, when the owner found the one pane "way too much information"). The classes and level
-// are drawn on the two panes that read them and are one pick for both. The view id stays
-// `spellLines`: the last view is persisted by id, and the overlay and tests name it.
+//   top     the classes and level, once, with Change; Options and a chip for each that is on
+//   left    what to start from: the suggested kinds, then the character file's saved sets (SetsPanel.tsx)
+//   middle  the unsent bar (SpellSetSendBar.tsx), then the open set, always editable where it is: a suggested one
+//           (SuggestedSide.tsx) or a saved one (SavedSide.tsx)
+//   right   the spells to pick from: the newest of every line, or a suggested set (SpellPanel.tsx)
 //
-// THE LOADOUT TAB FOLDED IN (owner, 2026-11-30: "to me loadout and spell set should be combined into
-// 1 no?"). Its sets are the suggested set's (Pet, the group, the totals, figures, Simulate upgrade:
-// SuggestedSpellSet.tsx, SuggestedBuffSide.tsx); a stored `spellLoadout` view opens this one.
+// Where the window leaves no room for three columns the left one opens from a button. What is open outlives an app tab
+// switch and a restart (spellSetsViewPicks.ts); a stored pane of the three tabs still opens its counterpart. The view id
+// stays `spellLines`: the last view is persisted by id, and the overlay and tests name it. A stored `spellLoadout` view
+// opens this one too (owner, 2026-11-30: "to me loadout and spell set should be combined into 1 no?").
 //
-// NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
-// node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md.
+// NOTHING HERE FILTERS OR SORTS (ruling 4). Plans: docs/community/plans/2027-01-01-spells-combine.md and
+// docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md.
 
-import { type JSX, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Alert, Box, Button, Chip, Paper, Stack, Tab, TextField, Typography } from '@mui/material'
-import { FilterChip } from '../../components/FilterChip'
-import { SectionTabs } from '../../components/SectionTabs'
+import { type JSX, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Alert, Box, Button, Chip, Paper, Popover, Stack, TextField, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
-import { spellLineReference, type LineRefPick } from '@shared/spellLineRef'
-import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
-import { SpellTooltip } from '../../lib/SpellCard'
-import { ClassLevelText, GainLevelText } from '../../lib/SpellLevelText'
+import type { SpellSetDraft } from '@shared/spellSetsEdit'
+import type { SpellSetFile, SpellSetFiles } from '@shared/spellSetsFile'
+import { openedSet, stageOf } from '@shared/spellSetStage'
+import type { SuggestedSet, SuggestPaneKind } from '@shared/spellSetSuggest'
+import { FoldToggle } from '../../lib/FoldToggle'
+import { useElementWidth } from '../../lib/useElementWidth'
 import LoadoutClasses, { ClassOffer, useLoadoutClasses, type LoadoutClassesState } from './LoadoutClasses'
-import { TINY_CHIP } from './LoadoutRows'
-import SpellIcon from './SpellIcon'
-import SavedSpellSets from './SavedSpellSets'
-import SuggestedSpellSet from './SuggestedSpellSet'
+import SavedSide from './SavedSide'
+import SetsPanel, { type SavedFiles } from './SetsPanel'
+import SpellSetSendBar from './SpellSetSendBar'
+import { useFilesReadAgain } from './spellSetFilesStore'
 import { bumpLinesClasses, setLinesTypedLevel } from './spellLinesPicks'
-import { setSpellSetsView, useSpellSetsView, type SpellSetsPane } from './spellSetsViewPicks'
+import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
+import { useStagedFile, useStageState } from './spellSetStageStore'
+import { HideMissingWaits, OptionsOn, OptionsPanel } from './SuggestedOptions'
+import SuggestedSide from './SuggestedSide'
+import { useLoadoutGroup } from './useLoadoutGroup'
+import { useSpellSetEditor } from './useSpellSetEditor'
 import { useSpellSetLevel } from './useSpellSetSuggestInputs'
+import { useSpellSetShowRanks } from './useSpellSetShowRanks'
+import { useSuggestedSets, type SuggestedSets } from './useSuggestedSets'
+import { useWorkbenchFile } from './useWorkbenchFile'
 
-/** One line's top rung: icon, name, level, who casts it, the line, and the next stop. */
-function LineRow({ p, casters }: { p: LineRefPick; casters: number }): JSX.Element {
-  return (
-    <Stack
-      direction="row"
-      spacing={1}
-      useFlexGap
-      data-testid="spell-lines-pick"
-      data-spell={p.name}
-      data-category={p.category}
-      sx={{ alignItems: 'center', flexWrap: 'wrap', py: 0.35 }}
-    >
-      <SpellIcon iconId={p.iconId} />
-      <SpellTooltip name={p.name} placement="right">
-        <Typography variant="body1" sx={{ fontWeight: 600, minWidth: 190 }}>
-          {p.name}
-        </Typography>
-      </SpellTooltip>
-      <Chip size="small" variant="outlined" label={<>L<GainLevelText gain={p} /></>} sx={TINY_CHIP} />
-      {casters > 1 && <Chip size="small" variant="outlined" label={p.classes.join(' / ')} sx={TINY_CHIP} />}
-      <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="spell-lines-line">
-        {p.line ?? 'not part of a line'}
-      </Typography>
-      {p.next !== undefined && (
-        <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="spell-lines-next">
-          next: {p.next.name} at <ClassLevelText pair={p.next} />
-        </Typography>
-      )}
-    </Stack>
-  )
-}
+/** The widths of the three columns, and the room they need. */
+const LEFT = 236
+const RIGHT = 330
+const THREE_COLUMNS = 1040
+const TWO_COLUMNS = 560
 
 function MyLevelChip({ mine }: { mine: number }): JSX.Element {
   return <Chip size="small" variant="outlined" color="warning" label={`use my level (${String(mine)})`} data-testid="spell-lines-my-level" onClick={() => setLinesTypedLevel(null)} />
 }
 
 /** The level box: the log's level until the player types another, and a chip to go back. */
-function LevelPicker({
-  level,
-  mine,
-  cap
-}: {
-  level: number
-  mine: number
-  cap: number
-}): JSX.Element {
+function LevelPicker({ level, mine, cap }: { level: number; mine: number; cap: number }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1.5 }}>
       <TextField
@@ -106,40 +78,17 @@ function LevelPicker({
 }
 
 /**
- * The classes and level, on both panes that read them (Suggested set, Spell lines). Saved spell sets
- * reads no level, so they are not drawn above the pane tabs. One value each for the window: the
- * classes are the stored pin, the level is spellLinesPicks.ts, so both panes follow one pick.
+ * The classes and level on one line with Change, and Options (owner, 2026-12-27: "Seems all messy and overwhelming").
+ * The boxes open by themselves while the app knows no class, and stay open while they are being used: clearing the
+ * picker to enter another build must not close it (fork issue #44). `lead`: the button for the left list, in a narrow window.
  */
-function usePanePicks(): { picked: LoadoutClassesState; classes: readonly ClassAbbr[]; level: number; mine: number; cap: number } {
-  const picked = useLoadoutClasses()
-  const classes = picked.combo.resolved
-  // The typed level, else the log's, else the cap, never above the cap: the rule Fill and the
-  // Spell set overlay's feed read too (spellSetLevel.ts). The typed level and a class change are
-  // shared with them (spellLinesPicks.ts).
+function TopLine({ picked, sets, lead, showRanks }: { picked: LoadoutClassesState; sets: SuggestedSets; lead: ReactNode; showRanks: [boolean, (show: boolean) => void] }): JSX.Element {
   const { level, mine, cap } = useSpellSetLevel()
-  const classesKey = classes.join('/')
-  useEffect(() => {
-    bumpLinesClasses()
-  }, [classesKey])
-  return { picked, classes, level, mine, cap }
-}
-
-function NoClasses(): JSX.Element {
-  return (
-    <Alert severity="info" data-testid="spell-lines-no-classes">
-      Pick your classes above, or this fills in once the log has named your loadout.
-    </Alert>
-  )
-}
-
-/**
- * The first pane: the suggested set, the classes and level on one line with Change (owner, 2026-12-27: "Seems
- * all messy and overwhelming"). The boxes open by themselves while the app knows no class, and stay open
- * while they are being used: clearing the picker to enter another build must not close it (fork issue #44).
- */
-function LinesPane(): JSX.Element {
-  const { picked, classes, level, mine, cap } = usePanePicks()
+  const group = useLoadoutGroup()
+  const { kind } = useSpellSetsView()
   const [opened, setOpened] = useState<boolean | null>(null)
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  const { classes, exported } = sets
   const open = opened ?? classes.length === 0
   const state: LoadoutClassesState = {
     ...picked,
@@ -148,125 +97,181 @@ function LinesPane(): JSX.Element {
       picked.set(next)
     }
   }
-  const who = (
-    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-      <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="spell-lines-who">
-        {`${classes.length === 0 ? 'No classes picked' : classes.join(' / ')} · level ${String(level)}`}
-      </Typography>
-      <Button size="small" sx={{ minWidth: 0, px: 0.5, py: 0 }} aria-expanded={open} aria-label={open ? 'Close classes and level' : 'Change classes and level'} onClick={() => setOpened(!open)} data-testid="spell-lines-change">
-        {open ? 'Done' : 'Change'}
-      </Button>
-      {!open && <ClassOffer state={picked} />}
-      {!open && level !== mine && <MyLevelChip mine={mine} />}
-    </Stack>
-  )
-  const edit = open && (
-    <Paper variant="outlined" sx={{ px: 1.5, pt: 1.5, mt: 1 }}>
-      <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
-        <LoadoutClasses state={state} />
-        <LevelPicker level={level} mine={mine} cap={cap} />
-      </Stack>
-    </Paper>
-  )
+  const options = { kind: kind ?? 'buff', undead: sets.query.undead === true, group, ranks: showRanks, exported }
   return (
-    <Stack data-testid="spell-lines-pane">
-      <SuggestedSpellSet classes={classes} who={who} edit={edit} none={<NoClasses />} />
-    </Stack>
-  )
-}
-
-/**
- * The third pane (owner, 2026-12-01: "this feels like way too much information on 1 tab ... should
- * that be side/by/side or a different tab?"; a pane of its own, since 70-odd rows beside the
- * suggested set would crush both): the newest rung of each line, the list the suggested set picks
- * from, with the rung after it and when.
- */
-function LineListPane(): JSX.Element {
-  const data = useLevelUnlocks()
-  const { picked, classes, level, mine, cap } = usePanePicks()
-  const { linesOnly } = useSpellSetsView()
-  const setLinesOnly = (next: boolean): void => setSpellSetsView({ linesOnly: next })
-  const ref = useMemo(
-    () => spellLineReference(data.spells, classes, level, { cap, linesOnly }),
-    [data.spells, classes, level, cap, linesOnly]
-  )
-  return (
-    <Stack data-testid="spell-lines-ref-pane">
-      <LoadoutClasses state={picked} />
-      <LevelPicker level={level} mine={mine} cap={cap} />
-      {classes.length === 0 ? (
-        <NoClasses />
-      ) : (
-        <>
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-            <Typography variant="h6" data-testid="spell-lines-heading">
-              Newest version of each spell line
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {String(ref.count)} spells at level {String(level)}
-            </Typography>
+    <Box sx={{ mb: 1 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+        {lead}
+        <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="spell-lines-who">
+          {`${classes.length === 0 ? 'No classes picked' : classes.join(' / ')} · level ${String(level)}`}
+        </Typography>
+        <Button size="small" sx={{ minWidth: 0, px: 0.5, py: 0 }} aria-expanded={open} aria-label={open ? 'Close classes and level' : 'Change classes and level'} onClick={() => setOpened(!open)} data-testid="spell-lines-change">
+          {open ? 'Done' : 'Change'}
+        </Button>
+        {!open && <ClassOffer state={picked} />}
+        {!open && level !== mine && <MyLevelChip mine={mine} />}
+        {classes.length > 0 && (
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', ml: 'auto' }}>
+            <OptionsOn {...options} />
+            <FoldToggle strong label="Options" open={optionsOpen} onToggle={() => setOptionsOpen(!optionsOpen)} testId="spell-suggest-options" />
           </Stack>
-          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
-            What the suggested set picks from: the newest spell of each line at this level, by job,
-            and the next one in its line.
-          </Typography>
-          <Box sx={{ mb: 1 }}>
-            <FilterChip
-              label="Only spells in a line"
-              on={linesOnly}
-              onChange={setLinesOnly}
-              title="Hide spells that are not part of any spell line the app knows (one-off spells)."
-              testId="spell-lines-only-lines"
-            />
-          </Box>
-          {ref.count === 0 ? (
-            <Alert severity="info" data-testid="spell-lines-empty">
-              No spell for these classes at this level yet.
-            </Alert>
-          ) : (
-            ref.groups.map((g) => (
-              <Box key={g.role} sx={{ mb: 1 }}>
-                <Typography variant="overline" sx={{ color: 'text.secondary' }} data-testid="spell-lines-group">
-                  {g.label} ({String(g.picks.length)})
-                </Typography>
-                <Stack>
-                  {g.picks.map((p) => (
-                    <LineRow key={p.name} p={p} casters={ref.casters} />
-                  ))}
-                </Stack>
-              </Box>
-            ))
-          )}
-        </>
+        )}
+      </Stack>
+      {open && (
+        <Paper variant="outlined" sx={{ px: 1.5, pt: 1.5, mt: 1 }}>
+          <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+            <LoadoutClasses state={state} />
+            <LevelPicker level={level} mine={mine} cap={cap} />
+          </Stack>
+        </Paper>
       )}
-    </Stack>
+      <HideMissingWaits exported={exported} />
+      {optionsOpen && classes.length > 0 && <OptionsPanel {...options} />}
+    </Box>
   )
 }
 
-/**
- * Three panes: the suggested set, the sets the game has saved, and the newest rung of each line.
- * MUI `Tabs` directly, as the Loadout tab did: these are one view's own state, not app views. The
- * pane ids and test ids keep their first names (`lines`, `sets`, `ref`) so a stored pane and the
- * tests still work; the open one is remembered (spellSetsViewPicks.ts). The words are the owner's
- * (2026-12-01): "name the tabs Suggested | Saved Set Workbench | Spell Lines".
- */
-export default function SpellLinesView(): JSX.Element {
-  // The open pane outlives the tab (owner, 2026-12-01; spellSetsViewPicks.ts).
-  const { pane } = useSpellSetsView()
-  // A pane opened from a button far down another one (Edit, in the sticky bar) starts at its top, not half under it.
-  const tabs = useRef<HTMLDivElement>(null)
+/** A suggestion saved as a new set, then undone: back to the suggestion it was. A send takes the set's key away too, and says so. */
+function useBackAfterUndo(file: string, key: string | null, found: SpellSetDraft | undefined): void {
+  const { open } = useSpellSetsView()
+  const { saved, said } = useStageState()
+  const marked = useRef<string | null>(null)
+  const isMarked = found?.key === key && (saved[file] ?? []).some((m) => m.key === key)
+  const gone = open === 'saved' && found === undefined && !(file in said)
+  useEffect(() => {
+    if (gone && marked.current !== null && marked.current === key) setSpellSetsView({ open: 'suggested' })
+    marked.current = isMarked ? key : null
+  }, [gone, isMarked, key])
+}
+
+const NO_SETS: readonly SpellSetDraft[] = []
+
+/** The saved set that is open: by its key, by its name after a send or a restart, else the first one. */
+function useOpenSaved(saved: SavedFiles | null): SpellSetDraft | undefined {
+  const view = useSpellSetsView()
+  const { picks } = useStageState()
+  const file = saved?.file.file ?? ''
+  const key = picks[file]?.key ?? null
+  const sets = saved?.editor.sets ?? NO_SETS
+  const found = openedSet(sets, key, view.set)
+  const name = found?.name
+  useEffect(() => {
+    if (view.open === 'saved' && name !== undefined) setSpellSetsView({ set: name })
+  }, [view.open, name])
+  useBackAfterUndo(file, key, found)
+  return found ?? sets.at(0)
+}
+
+interface ScreenProps {
+  sets: SuggestedSets
+  reply: SpellSetFiles | null
+  saved: SavedFiles | null
+  picked: LoadoutClassesState
+}
+
+/** The middle and the right: the open set, and the spells to pick from. */
+function OpenSet({ sets, saved, reply, set, standing }: Pick<ScreenProps, 'sets' | 'saved' | 'reply'> & { set: SpellSetDraft | undefined; standing: SuggestedSet | undefined }): JSX.Element {
+  const group = useLoadoutGroup()
+  const [showRanks] = useSpellSetShowRanks()
+  // With no character file there is nothing saved to open.
+  const wantsSaved = useSpellSetsView().open === 'saved' && (reply === null || saved !== null)
+  const bar = saved !== null && <SpellSetSendBar key={saved.file.file} editor={saved.editor} hideWhenClean={!wantsSaved} />
+  if (wantsSaved && saved !== null && set !== undefined) {
+    return <SavedSide key={`${saved.file.file}|${set.key}`} sets={sets} file={saved.file} editor={saved.editor} staged={saved.staged} set={set} showRanks={showRanks} bar={bar} />
+  }
+  if (!wantsSaved && standing !== undefined) {
+    return <SuggestedSide key={`${standing.kind}|${sets.classes.join('/')}`} sets={sets} standing={standing} group={group} showRanks={showRanks} bar={bar} />
+  }
+  const words = !wantsSaved ? (
+    <Alert severity="info" data-testid="spell-lines-no-classes">
+      Pick your classes above, or this fills in once the log has named your loadout.
+    </Alert>
+  ) : reply === null ? (
+    <Typography variant="body2">Reading the game folder…</Typography>
+  ) : (
+    <Alert severity="info">No set yet. + New makes one, or save a suggested one.</Alert>
+  )
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      {bar}
+      {words}
+    </Box>
+  )
+}
+
+/** The left list behind a button, where three columns do not fit. */
+function SetsButton({ name, children }: { name: string; children: (close: () => void) => ReactNode }): JSX.Element {
+  const [at, setAt] = useState<HTMLElement | null>(null)
+  return (
+    <>
+      <Button size="small" variant="outlined" aria-expanded={at !== null} onClick={(e) => setAt(e.currentTarget)} data-testid="spell-sets-open-list">
+        {`Sets: ${name} ▾`}
+      </Button>
+      <Popover anchorEl={at} open={at !== null} onClose={() => setAt(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }} slotProps={{ paper: { sx: { width: 300, p: 0.5 } } }}>
+        {children(() => setAt(null))}
+      </Popover>
+    </>
+  )
+}
+
+const columnsFor = (width: number): string => {
+  if (width === 0 || width >= THREE_COLUMNS) return `${String(LEFT)}px minmax(0, 1fr) ${String(RIGHT)}px`
+  return width >= TWO_COLUMNS ? 'minmax(0, 1fr) clamp(236px, 34%, 300px)' : 'minmax(0, 1fr)'
+}
+
+/** What the left list marks as open, and its button's word in a narrow window. */
+function openNow(saved: boolean, set: SpellSetDraft | undefined, standing: SuggestedSet | undefined): { key: string | null; kind: SuggestPaneKind | null; name: string } {
+  if (saved) return { key: set?.key ?? null, kind: null, name: set?.name ?? 'none' }
+  return { key: null, kind: standing?.kind ?? null, name: standing?.label ?? 'none' }
+}
+
+function Screen({ sets, reply, saved, picked }: ScreenProps): JSX.Element {
+  const view = useSpellSetsView()
+  const showRanks = useSpellSetShowRanks()
+  const box = useRef<HTMLDivElement>(null)
+  const width = useElementWidth(box)
+  const set = useOpenSaved(saved)
+  const standing = sets.sets.find((s) => s.kind === view.kind) ?? sets.sets.at(0)
+  const open = openNow(view.open === 'saved' && saved !== null, set, standing)
+  const wide = width === 0 || width >= THREE_COLUMNS
+  // A set opened from far down another one starts at its top.
   useLayoutEffect(() => {
     // In braces: Chromium answers a promise here, and React would call it as the effect's cleanup.
-    tabs.current?.scrollIntoView({ block: 'nearest' })
-  }, [pane])
+    box.current?.scrollIntoView({ block: 'nearest' })
+  }, [open.key, open.kind])
+  const list = (close: () => void): JSX.Element => <SetsPanel sets={sets} kind={open.kind} reply={reply} saved={saved} picked={open.key} onOpened={close} />
   return (
-    <Stack sx={{ maxWidth: pane === 'sets' ? 1500 : pane === 'lines' ? 1100 : 900, pb: 4 }} data-testid="spell-lines-view">
-      <SectionTabs ref={tabs} value={pane} onChange={(_e, v: SpellSetsPane) => setSpellSetsView({ pane: v })} data-testid="spell-lines-panes" sx={{ mb: 1.5 }}>
-        <Tab value="lines" label="Suggested" data-testid="spell-lines-pane-lines" />
-        <Tab value="sets" label="Saved Set Workbench" data-testid="spell-lines-pane-sets" />
-        <Tab value="ref" label="Spell Lines" data-testid="spell-lines-pane-ref" />
-      </SectionTabs>
-      {pane === 'lines' ? <LinesPane /> : pane === 'sets' ? <SavedSpellSets /> : <LineListPane />}
+    <Box ref={box} sx={{ scrollMarginTop: '24px' }}>
+      <TopLine picked={picked} sets={sets} showRanks={showRanks} lead={wide ? null : <SetsButton name={open.name}>{list}</SetsButton>} />
+      <Box sx={{ display: 'grid', gap: 1.5, alignItems: 'start', gridTemplateColumns: columnsFor(width) }}>
+        {wide && list(() => undefined)}
+        <OpenSet sets={sets} saved={saved} reply={reply} set={set} standing={standing} />
+      </Box>
+    </Box>
+  )
+}
+
+/** The screen over one character file's staged sets. */
+function ScreenWithFile({ file, files, reply, ...rest }: Omit<ScreenProps, 'saved' | 'reply'> & { file: SpellSetFile; files: readonly SpellSetFile[]; reply: SpellSetFiles }): JSX.Element {
+  const editor = useSpellSetEditor(file, reply.names)
+  const staged = useStagedFile(file) ?? stageOf(file)
+  return <Screen {...rest} reply={reply} saved={{ file, files, editor, staged, names: reply.names }} />
+}
+
+export default function SpellLinesView(): JSX.Element {
+  const picked = useLoadoutClasses()
+  const classes: readonly ClassAbbr[] = picked.combo.resolved
+  const sets = useSuggestedSets(classes)
+  const { reply, files, file } = useWorkbenchFile()
+  useFilesReadAgain(useSpellSetsView().open)
+  // The overlay's feed reads the stored classes again when they change here (spellLinesPicks.ts).
+  const classesKey = classes.join('/')
+  useEffect(() => {
+    bumpLinesClasses()
+  }, [classesKey])
+  return (
+    <Stack sx={{ maxWidth: 1500, pb: 4 }} data-testid="spell-lines-view">
+      {reply === null || file === undefined ? <Screen sets={sets} reply={reply} saved={null} picked={picked} /> : <ScreenWithFile sets={sets} reply={reply} file={file} files={files} picked={picked} />}
     </Stack>
   )
 }

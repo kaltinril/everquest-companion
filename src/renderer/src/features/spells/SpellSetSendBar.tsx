@@ -1,19 +1,20 @@
 // spells/SpellSetSendBar.tsx - THE UNSENT BAR (fork #13, design B; owner 2026-12-01).
 //
-// "N unsent changes  Undo · Undo all · Send to game", or "All sets match the game file." One bar for
-// the staged sets of one character file, sticky at the top of the Saved Set Workbench and shown on
-// the Suggested pane once something is staged there. Send opens the existing confirm
-// (SpellSetSendDialog.tsx) and goes through main's write path unchanged. A good send drops the staged
-// state and reads the files again; a refusal stays on the bar, the changes still staged. The Suggested
-// pane puts its "Saved as" line in the same bar (`lead`, fork #64), so a save and its Send are one place
-// with one Send button.
+// "N unsent changes  Undo · Undo all · Send to game", or "All sets match the game file." One bar for the staged sets of
+// one character file, sticky over the open set; over a suggestion only while something is unsent. Send opens the
+// existing confirm (SpellSetSendDialog.tsx) and goes through main's write path unchanged. A good send keeps the sets'
+// classes (useSetClasses.ts), drops the staged state and reads the files again; a refusal stays on the bar, the changes
+// still staged. Another character file with unsent changes is named, with the way to it.
 
-import { type JSX, type ReactNode, useState } from 'react'
+import { type JSX, useState } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { problemText, writeResultText, type SpellSetWriteResult } from '@shared/spellSetsEdit'
+import { otherUnsent } from '@shared/spellSetStage'
 import SpellSetSendDialog from './SpellSetSendDialog'
 import { reloadSpellSetFiles } from './spellSetFilesStore'
 import { dropStaged, sayStaged, useStageState } from './spellSetStageStore'
+import { setSpellSetsView } from './spellSetsViewPicks'
+import { keepClassesAsSent } from './useSetClasses'
 import type { SpellSetEditor } from './useSpellSetEditor'
 
 /** What the last send or restore said for this file. */
@@ -60,7 +61,26 @@ function statusText(editor: SpellSetEditor): string {
   return n === 0 ? 'All sets match the game file.' : `${String(n)} unsent change${n === 1 ? '' : 's'}`
 }
 
-export default function SpellSetSendBar({ editor, hideWhenClean = false, lead }: { editor: SpellSetEditor; hideWhenClean?: boolean; lead?: ReactNode }): JSX.Element | null {
+/** Unsent changes wait in another character file too: Send is for the one that is shown. */
+function OtherFiles({ shown }: { shown: string }): JSX.Element | null {
+  const { files } = useStageState()
+  const others = otherUnsent(files, shown)
+  if (others.length === 0) return null
+  return (
+    <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid="spell-sets-other-files">
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        Also unsent, in another file:
+      </Typography>
+      {others.map((base) => (
+        <Button key={base.file} size="small" sx={{ minWidth: 0, py: 0 }} onClick={() => setSpellSetsView({ file: base.file })}>
+          {`${base.character}, loadout ${String(base.loadout)}`}
+        </Button>
+      ))}
+    </Stack>
+  )
+}
+
+export default function SpellSetSendBar({ editor, hideWhenClean = false }: { editor: SpellSetEditor; hideWhenClean?: boolean }): JSX.Element | null {
   const [refused, setRefused] = useState<SpellSetWriteResult | null>(null)
   const fileName = editor.file.file
   const said = useStageState().said[fileName]
@@ -74,6 +94,7 @@ export default function SpellSetSendBar({ editor, hideWhenClean = false, lead }:
       return
     }
     setRefused(null)
+    keepClassesAsSent(editor.file, editor.sets)
     dropStaged(fileName)
     sayStaged(fileName, writeResultText(r))
     reloadSpellSetFiles()
@@ -90,7 +111,6 @@ export default function SpellSetSendBar({ editor, hideWhenClean = false, lead }:
       data-changes={n}
       sx={{ position: 'sticky', top: 0, zIndex: 2, bgcolor: 'background.paper', border: 1, borderColor: n > 0 ? 'warning.main' : 'divider', borderRadius: 1, px: 1.25, py: 0.75, mb: 1 }}
     >
-      {lead}
       <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', '& .MuiButton-text': { minWidth: 0, px: 0.75 } }}>
         {n > 0 && <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'warning.main' }} />}
         <Typography variant="body2" sx={{ color: n > 0 ? 'text.primary' : 'text.secondary', fontWeight: n > 0 ? 600 : 400 }} data-testid="spell-sets-status">
@@ -105,6 +125,7 @@ export default function SpellSetSendBar({ editor, hideWhenClean = false, lead }:
         </Button>
         <SpellSetSendDialog editor={editor} onDone={done} />
       </Stack>
+      <OtherFiles shown={fileName} />
       <Warnings editor={editor} refused={refused} onDismiss={() => setRefused(null)} />
       <Written fileName={fileName} />
     </Box>
