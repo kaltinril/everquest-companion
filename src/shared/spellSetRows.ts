@@ -15,6 +15,7 @@ import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 import { fightJob } from './spellCombatRoles'
 import { foldName } from './spellKey'
+import { noGemReason } from './procBuffs'
 import { grantsOf } from './spellLoadout'
 import { lowestGain, spellLevelWords } from './spellRankLevel'
 import type { ObservedSpellRanksSnap } from './spellRanks'
@@ -28,7 +29,7 @@ import { UPGRADE_CATEGORY_LABEL } from './spellUpgrade'
 
 /** One gem of a set as its row reads it. */
 export interface SetRow extends SuggestedGem {
-  /** why these classes cannot cast it at this level, in a few words */
+  /** why these classes cannot cast it at this level, or that it takes no gem, in a few words */
   cannot?: string
   /** the app has no page for it: the name is all it knows */
   unknown?: true
@@ -67,6 +68,8 @@ export function castersText(at: UnlockSpell['at']): string {
 }
 
 function cannotCast(s: UnlockSpell, q: SetRowsQuery): string | undefined {
+  const never = noGemReason(s.name)
+  if (never !== undefined) return never
   const why = notCastable(s, q.classes, q.level)
   if (why === undefined) return undefined
   return s.at.some((p) => q.classes.includes(p.cls)) ? why : `cast by ${castersText(s.at)}`

@@ -7,7 +7,7 @@
 //
 // Click a spell to put it in the picked gem (the pick then moves to the next empty gem), or drag it onto a gem. The job
 // of the gem being filled comes first, its older spells too on a chip: that is what Swap's list offered until fork #64.
-// Spells the set holds are faded. A click places, so a small button opens the spell's own page.
+// A Rogue's poison is listed and says it takes no gem (fork #64). Spells the set holds are faded. A click places, so a small button opens the spell's own page.
 //
 // NOTHING HERE FILTERS OR SORTS (ruling 4): src/shared/spellPanel.ts and spellLineReference, both node-tested.
 
@@ -18,6 +18,7 @@ import { CLASS_ABBRS, MAX_COMBO_SLOTS, type ClassAbbr } from '@shared/classCombo
 import type { SpellIdRow } from '@shared/macros/spellIds'
 import { foldName } from '@shared/spellKey'
 import { classDisplayName } from '@shared/spellLevels'
+import { noGemReason } from '@shared/procBuffs'
 import { lineRoleOf, spellLineReference, type LineRole } from '@shared/spellLineRef'
 import { everyClassPanel, linesPanel, PANEL_SEARCH_MIN, panelKey, panelNames, suggestedPanel, type PanelList, type PanelRow } from '@shared/spellPanel'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
@@ -118,10 +119,10 @@ const ROW_SX = {
   '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: '-2px' }
 } as const
 
-/** The line under a spell's name: who casts it, its line, and the next spell of it. */
-function RowWords({ p }: { p: PanelRow }): JSX.Element | null {
+/** The line under a spell's name: who casts it, its line, the next spell of it, and why it goes in no gem. */
+function RowWords({ p, never }: { p: PanelRow; never: string | undefined }): JSX.Element | null {
   const said = [p.casters, p.line].filter((w) => w !== undefined).join(' · ')
-  if (said === '' && p.next === undefined) return null
+  if (said === '' && p.next === undefined && never === undefined) return null
   return (
     <Typography variant="caption" component="span" sx={{ color: 'text.secondary', lineHeight: 1.3 }}>
       <span data-testid="spell-lines-line">{said}</span>
@@ -129,6 +130,11 @@ function RowWords({ p }: { p: PanelRow }): JSX.Element | null {
         <Box component="span" sx={{ color: 'info.main' }} data-testid="spell-lines-next">
           {`${said === '' ? '' : ' · '}next: ${p.next.name} at `}
           <ClassLevelText pair={p.next} />
+        </Box>
+      )}
+      {never !== undefined && (
+        <Box component="span" sx={{ display: 'block' }} data-testid="spell-panel-never">
+          {never}
         </Box>
       )}
     </Typography>
@@ -157,9 +163,10 @@ function rowNote({ id, has }: RowProps, usable: boolean): string | undefined {
 const Row = memo(function Row(props: RowProps): JSX.Element {
   const { p, id, needsId, has, onPick } = props
   const openPage = useSpellLink()
-  const usable = !needsId || typeof id === 'number'
+  const never = noGemReason(p.name)
+  const usable = never === undefined && (!needsId || typeof id === 'number')
   const spell = typeof id === 'number' ? { name: p.name, id } : { name: p.name }
-  const note = rowNote(props, usable)
+  const note = never === undefined ? rowNote(props, usable) : undefined
   return (
     <Stack direction="row" sx={{ alignItems: 'center', '&:hover': { bgcolor: 'action.hover' } }}>
       <SpellTooltip name={p.name} placement="left" link={false} note={note}>
@@ -177,14 +184,14 @@ const Row = memo(function Row(props: RowProps): JSX.Element {
             data-testid="spell-panel-spell"
             data-spell={p.name}
             data-has={has ? '1' : '0'}
-            sx={{ ...ROW_SX, cursor: usable ? 'grab' : 'default', pointerEvents: usable ? 'auto' : 'none', opacity: !usable ? 0.35 : has ? 0.45 : 1 }}
+            sx={{ ...ROW_SX, cursor: usable ? 'grab' : 'default', pointerEvents: usable ? 'auto' : 'none', opacity: never !== undefined ? 1 : !usable ? 0.35 : has ? 0.45 : 1 }}
           >
             <SpellIcon iconId={p.iconId} />
             <Box component="span" sx={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
               <Typography variant="body2" component="span" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
                 {p.name}
               </Typography>
-              <RowWords p={p} />
+              <RowWords p={p} never={never} />
             </Box>
             {p.gainedAt !== undefined && <RowLevel gainedAt={p.gainedAt} loweredAt={p.loweredAt} />}
           </Box>

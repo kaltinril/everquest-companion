@@ -56,7 +56,8 @@ export interface RowEdit {
 export interface GemRowProps {
   /** null: an empty gem */
   gem: SetRow | null
-  n: number
+  /** the gem's number; absent: it is no gem (a poison) */
+  n?: number
   at: AdviceAt
   showRanks: boolean
   paint: (caster: string) => string
@@ -64,6 +65,8 @@ export interface GemRowProps {
   testId?: string
   /** absent on a group-mate's gem: it is theirs to change */
   edit?: RowEdit
+  /** buttons of a row that is no gem to edit */
+  actions?: ReactNode
 }
 
 /**
@@ -195,7 +198,8 @@ function Details({ gem, at, page }: { gem: SetRow; at: AdviceAt; page: boolean }
 }
 
 /** The gem's number: the grip a drag starts from, and the row's keyboard. */
-function Grip({ n, name, edit }: { n: number; name: string | undefined; edit?: RowEdit }): JSX.Element {
+function Grip({ n, name, edit }: { n: number | undefined; name: string | undefined; edit?: RowEdit }): JSX.Element {
+  if (n === undefined) return <span />
   const number = (
     <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'right', minWidth: 16 }}>
       {n}
@@ -336,7 +340,7 @@ function Empty({ n, edit }: { n: number; edit: RowEdit }): JSX.Element {
   )
 }
 
-export function GemRow({ gem, n, at, showRanks, paint, testId = 'spell-suggest-gem', edit }: GemRowProps): JSX.Element {
+export function GemRow({ gem, n, at, showRanks, paint, testId = 'spell-suggest-gem', edit, actions }: GemRowProps): JSX.Element {
   const [open, setOpen] = useState(false)
   const { zone, props } = useRowEdit(edit, gem !== null)
   const where = edit === undefined ? {} : { 'data-gem': edit.i, 'data-selected': edit.selected ? '1' : '0' }
@@ -364,8 +368,8 @@ export function GemRow({ gem, n, at, showRanks, paint, testId = 'spell-suggest-g
       <Level gem={gem} />
       <What gem={gem} exported={at.exported} />
       <Stack direction="row" sx={{ justifyContent: 'flex-end', alignItems: 'center', [SLIM]: { gridRow: 1, gridColumn: -2 } }}>
-        {edit?.actions}
-        {edit !== undefined && <Empty n={n} edit={edit} />}
+        {edit?.actions ?? actions}
+        {edit !== undefined && n !== undefined && <Empty n={n} edit={edit} />}
       </Stack>
       <Notes gem={gem} at={at} paint={paint} own={edit?.notes} />
       {open && <Details gem={gem} at={at} page={edit !== undefined} />}

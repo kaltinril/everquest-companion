@@ -72,12 +72,12 @@ export function OwnNotes({ gem, onAlways }: { gem: OwnGem; onAlways: () => void 
 }
 
 /** At the right of a row: Exclude, or Undo on the player's own gem. `onUndo` takes back one of this set alone. */
-export function OwnButtons({ gem, onUndo }: { gem: OwnGem; onUndo: () => void }): JSX.Element | null {
+export function OwnButtons({ gem, onUndo }: { gem: OwnGem; onUndo?: () => void }): JSX.Element | null {
   const picks = useSpellPicks()
   const { kind, name, over, always } = gem
   if (over !== undefined) {
     return (
-      <Button size="small" sx={ROW_BUTTON} aria-label={`Undo: back to ${over}`} data-testid="spell-suggest-undo" onClick={() => (always ? picks.undo(kind, over) : onUndo())}>
+      <Button size="small" sx={ROW_BUTTON} aria-label={`Undo: back to ${over}`} data-testid="spell-suggest-undo" onClick={() => (always ? picks.undo(kind, over) : onUndo?.())}>
         Undo
       </Button>
     )

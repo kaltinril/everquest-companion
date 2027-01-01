@@ -17,6 +17,7 @@
 import { type JSX, type ReactNode, useMemo, useState } from 'react'
 import { Box, Button, Chip, Stack, TextField, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
+import { noGemReason } from '@shared/procBuffs'
 import { deleteSets, moveGem, renameSet, setGem, type SpellSetDraft } from '@shared/spellSetsEdit'
 import type { SpellSetFile } from '@shared/spellSetsFile'
 import { duplicateSet, likenessTags, placeSpell, stagedStatus, swapGems, type StagedSets } from '@shared/spellSetStage'
@@ -82,7 +83,7 @@ function gemEdits(p: SavedSideProps, onPick: (gem: number | null) => void): GemE
     },
     empty: (gem) => editor.edit((s) => setGem(s, set.key, gem, null)),
     put: (gem, { name, id }) => {
-      if (id === undefined) return
+      if (id === undefined || noGemReason(name) !== undefined) return
       editor.learn({ [String(id)]: name })
       const { sets, next } = placeSpell(editor.sets, set.key, gem, id)
       editor.edit(() => sets)

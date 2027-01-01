@@ -330,11 +330,14 @@ parts: `SpellSetList` (left), `SuggestedSide` or `SavedSide` (middle, both on `G
 - 11 pages state no class and say `Instant`. The class and level are rows in `spellCorrectionsColumns.ts` (`from: null`), so a wiki delta
   keeps them and reports one the wiki has since filled in. `lastsUntilDeath` (`spellUpgradeCategory.ts`) makes all 20 permanent.
 - Stunning Venom is level 14 in the client file and the patch notes. The wiki's Rogue page, and so `classes.json`, says 15.
-- **Can one sit in a spell gem? Very likely not, not proven (2027-01-01).** For "no": the game grants them as disciplines, learned without
-  scribing; in the logs all 20 are only ever activated, never cast or memorized, against some 26,600 memorize lines; no saved spell set
-  holds one; column 99 of `spells_us.txt` is 2 for them and 0 for spells that were memorized. Not usable as proof: the
-  spellbook export does list them. To settle it: `/memspellslot 8 Weakening Poison` on a Rogue, out of combat. "You cannot memorize this
-  spell." means no; then Permanent should list them apart from the gems.
+- **A poison never takes a spell gem** (player, fork #64, 2027-01-01: "They are abilities, not spells. They have hotkeys and do go on spell
+  effects, but not spell gems."; the owner: "it's a poison applied to the weapon"). `noGemReason` (`procBuffs.ts`) is the rule and its words.
+  Anything new that fills a gem asks it. The spellbook export lists poisons, so an export is no proof that one fits a gem.
+  - They are solved apart from the buffs (they stack with all of them) and come back as `SuggestedSet.onWeapon`, Permanent only. So gems,
+    saves, Copy as text, missing spells, next motes, the stacking tally and the totals count spells only.
+  - They stay in the Spellbook and in the spells to pick from, where the row says why it goes in no gem. Exclude still works on one.
+  - A standing pick of a poison, or in place of one, is kept and not used ("picks that cannot stand"). A saved set that holds one is not
+    changed; its row says it takes no gem.
 
 ## Weapon proc buffs (`shared/procBuffs.ts`)
 
