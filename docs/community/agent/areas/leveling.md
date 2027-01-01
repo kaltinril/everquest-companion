@@ -46,6 +46,13 @@ node --max-old-space-size=8192 --import tsx scripts/community/dev-route.mts --pa
     are read again for them, and the run says so. Counted rows stay.
   - With no `route.json` the script stops and asks for `--full`. On a new PC copy the folder over instead.
   - A run that dies halfway loses nothing: each file is renamed into place, the total before the committed file.
+- **TRAP: the kept count belongs to one clock.** `countedTo` is an instant, and the log's stamps are wall time read in the PC's own zone. The engine
+  takes the zone from Windows and ignores `TZ`, so `TZ=UTC` does not help. The laptop is on UTC and the main PC on Alaska time: on 2027-01-01 a
+  run on the main PC against the laptop's count counted the evening of Dec 28 twice (0.7 hours) and raised no error, since rows only grew. Run on the PC that made the
+  count, or try it first with `--cache` and `--out` on scratch copies and compare the hours with a `--full` into another scratch folder.
+  - The main PC's live log changes clock once: Alaska time up to Dec 18 23:27, UTC from `Sun Dec 20 18:05:46` on (the laptop's log was appended).
+  - Not in the count: Dec 18 22:17 to 23:27 (0.33 level hours, 0.58 gold hours), which only the main PC's log holds. Adding it takes a `--full`, the owner's word.
+- **Every run deletes the files in `pieces/` that its new cursor does not name.** They are only folds, made again from the logs.
 - Time on the owner's logs (6 files, 9 pieces, 2026-12-28): `--full` 54 s; no new log 13 s; each ding or `/who` in the new log adds about half a second.
 - **Check before committing:** the span in `about` ends at the last ding or `/who`, the pending hours are small, and the script warned of no
   dropped lines. Tests: `tests/devRouteCount.test.mts` (forward only, the refusal), `tests/devRouteLib.test.mts` (the joined pieces).
