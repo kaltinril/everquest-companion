@@ -3,11 +3,14 @@
 What players should read about work merged after 0.1.93. The release skill (step 1.4) uses these lines, then empties the list.
 Rewrite them for players then. Keep the thanks.
 
+- Spells > **Spell sets** is one screen now, in place of Suggested, Saved Set Workbench and Spell Lines. Start from a suggested or a saved set on the left, change it in the middle, and pick spells from the list on the right. Drag a spell to another gem, or between two gems to move it there; Alt and the arrow keys do the same. Your saved choices carry over (thanks to LeBigNasty, #64).
+- Spell sets: a spell you put in a suggested set counts for that set only. "Always suggest it" makes it a standing pick, as Swap did. A saved set can be compared with the suggested ones too, one change at a time (thanks to LeBigNasty, #64).
+- Spell sets: choose whose spells the list shows: your classes, up to three classes kept with that saved set, or every class with its levels (thanks to typical-usual-chaos, #44).
 - Spell sets: classes you pick yourself now last only while your loadout stays the same. When you swap classes, the page goes back to the classes the app detects. A pick also no longer shows up on your other characters (thanks to LeBigNasty, #64).
-- Spells: all 20 rogue poisons are in the Spellbook, Spell Lines and the Permanent set (11 were missing). Permanent suggests one utility poison, not two (thanks to LeBigNasty, #64).
+- Spells: all 20 rogue poisons are in the Spellbook and the spell lines on Spell sets (11 were missing). They go on your weapon, so no suggested set gives one a spell gem any more. Permanent lists the ones to have on under its gems: one utility poison, and one of each venom (thanks to LeBigNasty, #64).
 - Spell sets: a buff with a weapon proc says what the proc does, like "Weapon proc (lifetap)" for Scream of Death. Combat's "left out" list says such a buff is in the Permanent set (thanks to LeBigNasty, #64).
 - Achievements: "Where to go" lists two mobs it was missing: Jetsam in Dagnor's Cauldron for the rat achievements, and the spectral knight in Karnor's Castle for the ghost ones.
-- Spells > Spell sets > Saved Set Workbench: **Clear all sets…** (beta) removes every saved spell set of the characters you tick, or of all of them. It asks twice, and the second time you type the character's name, or a short phrase for more than one. EverQuest must be closed. The app keeps a copy of each file first: Copies, then Restore this copy, puts it back. Thanks to LeBigNasty (#64).
+- Spells > Spell sets, in the list on the left: **Clear all sets…** (beta) removes every saved spell set of the characters you tick, or of all of them. It asks twice, and the second time you type the character's name, or a short phrase for more than one. EverQuest must be closed. The app keeps a copy of each file first: Copies, then Restore this copy, puts it back. Thanks to LeBigNasty (#64).
 - Wiki Gaps: a faction the mob's page already lists under another name (Residents of Karanas for Karana Residents, Temple Of Sol Ro for Temple of Solusek Ro) is no longer shown as missing.
 - Tradeskills, Faction goal: a faction the quest pages spell two ways is one entry with your standing on it, not two with one missing.
 - Cleanup: "Rare, only ..." is no longer said of a common mob written with capitals (a Sarnak legionnaire, a rabid wolf).

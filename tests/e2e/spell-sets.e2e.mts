@@ -1,34 +1,39 @@
 /**
- * SPELL SETS ON SCREEN (fork #13): Spells > Spell sets, the Suggested pane, the Saved Set Workbench with
- * the app's copies, the workbench's staged edits and "Send to game" (beta), "Restore this copy", and the
- * Spell set (beta) overlay — one launch against a staged install that holds a character file with
+ * SPELL SETS ON SCREEN (fork #13, fork #64): Spells > Spell sets, one screen with what to start from, the open set
+ * and the spells to pick from; the saved sets' copies, their staged edits and "Send to game" (beta), "Restore this
+ * copy", and the Spell set (beta) overlay — one launch against a staged install that holds a character file with
  * a `[SpellLoadouts]` section and an invented `spells_us.txt` (spellSetsFixture.mts).
  *
- *   1. Spells > Spell sets mounts with its three panes; the reference is on its own Spell lines pane.
- *   2. The Suggested set: a cleric's chips are Buffs / Permanent / Heals / Combat in that order, no Pet;
+ *   1. Spells > Spell sets mounts as one screen, no tabs in it, the spell lines beside the suggested Buffs.
+ *   2. The suggested sets: a cleric has Buffs / Permanent / Heals / Combat in that order, no Pet;
  *      Buffs, Heals and Combat each reach a list; the Undead box changes
  *      Cleric 50's combat list, a chip saying so while Options is shut; Show ranks stores the shared
  *      setting; the name (prefilled, typed), Save as new set, Overwrite, and the closest saved set's difference
  *      (Gamma Heals against the Heals list: what would go, come in, or be upgraded);
- *      what the Loadout tab had (folded in 2026-11-30): the totals panel and stacking line beside
+ *      what the Loadout tab had (folded in 2026-11-30): the totals and stacking line with
  *      Buffs, the group strip, Simulate upgrade, a Combat gem's figures.
- *      Your own spell in a gem (fork #57): Swap, the pick kept and shared with the palette, Undo;
- *      Exclude, the next best in its place, Put back; the
+ *      Your own spell in a gem (fork #57, fork #64): for this set only, or "Always suggest it"; Undo; moved by keyboard and
+ *      drag, emptied, Back to suggested; Exclude, the next best in its place, Put back; the
  *      "Next motes" fold, its table and its link to Upgrades; the missing spells.
- *   3. Saved Set Workbench: the file's sets listed, the first set's gems with names, the bar, the
- *      palette; a palette spell (usable and greyed) opens the spell card, no native title; a click on
+ *   3. The saved sets: the file's sets listed, the first set's gems with names, the bar, the spells to pick
+ *      from: one (usable and greyed) opens the spell card, no native title; a click on
  *      a filled gem's name picks the gem; the Save Set line; Copies: Back up sets lists a copy.
- *   4. The workbench (no Edit sets step): rename, click a gem then a palette spell (it lands, the pick
- *      moves on, Undo takes it back), delete a set in the middle, New set from it on Suggested Heals,
+ *      Whose spells (fork #44), the search, the keyboard, several sets ticked, a spell's page and back (spellSetsPanelSteps.mts).
+ *   4. A saved set: rename, click a gem then a spell (it lands, the pick
+ *      moves on, Undo takes it back), delete a set in the middle, Save as new set on the suggested Heals,
  *      Send to game and confirm; the file on disk read back by this spec (slots 1..n, names, CRLF,
  *      the long game-written name kept, the other sections unchanged).
  *   5. Copies > Restore this copy on the first copy: the file is the original again.
- *      Then from Suggested (fork #64): Edit this set opens the suggestion on the workbench beside the edits staged there, twice
- *      is one set; the "Saved as" line through a rename, an Undo, an Overwrite and a send (spellSetsEditSteps.mts).
- *   6. The Spell set overlay opens and its footer's Rank button is the tab's Show ranks setting.
- *   7. The Buffs tab's pointer chip (header row) opens Spells > Spell sets on the Suggested pane with Buffs picked.
- *   8. Warrior / Shaman / Monk 55: the pet summon is under Combat's "left out" and first in the Pet set; a Shaman at 32
+ *      Then from a suggested set (fork #64): rearranged and saved, it opens beside the edits staged elsewhere; its name, its
+ *      classes, Undo, an Overwrite and a send; a saved set against a suggested one, line by line (spellSetsEditSteps.mts).
+ *   6. The Spell set overlay opens and its footer's Rank button is the tab's Show ranks setting; a change for
+ *      one set only is not told to it, a standing pick is.
+ *   7. The Buffs tab's pointer chip (header row) opens Spells > Spell sets on the suggested Buffs.
+ *   8. Picks stored by the three tabs (until 0.1.93) still open; the next motes of a Warrior / Shaman / Monk at 55.
+ *   9. Warrior / Shaman / Monk 55: the pet summon is under Combat's "left out" and first in the Pet set; a Shaman at 32
  *      has a Pet set of the summon alone.
+ *  10. A picked trio ends when the log names another loadout.
+ *  11. A Rogue's poisons are named under the Permanent gems and can be put in none, in a suggested or a saved set.
  *
  * THE GAME CHECK IS REAL: the send and the restore ask main's own process scan (macros/gameRunning.ts)
  * whether EverQuest runs; there is no test seam. With the game open on this PC they refuse, and
@@ -41,12 +46,14 @@
  */
 import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, note, reportRun } from './appHarness.mjs'
-import { mainWindow } from './appWindow.mjs'
+import { mainWindow, resizeMainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { writeCharacterFile, writeSpellTable } from './spellSetsFixture.mjs'
-import { shots, stepBuffsPointer, stepLinesTab, stepSavedSets, stepSuggested } from './spellSetsSteps.mjs'
-import { stepMotesOrder, stepPetSummon, stepPickEnds, stepPicksAndAdvice } from './spellSetsPickSteps.mjs'
+import { shots, stepBuffsPointer, stepLinesTab, stepSavedSets, stepSuggested, WIDE } from './spellSetsSteps.mjs'
+import { stepMotesOrder, stepPetSummon, stepOverlayTold, stepPickEnds, stepPicksAndAdvice } from './spellSetsPickSteps.mjs'
 import { stepEditSuggested } from './spellSetsEditSteps.mjs'
+import { stepPoisons } from './spellSetsPoisonSteps.mjs'
+import { stepPanel } from './spellSetsPanelSteps.mjs'
 import { guardFolder, stepEditAndSend, stepOverlay, stepRestore } from './spellSetsWriteSteps.mjs'
 
 /** The picked classes the Spell sets tab reads (LoadoutClasses.tsx), by the fixture's character. */
@@ -70,24 +77,25 @@ async function main(): Promise<void> {
     await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
     const pin = (classes: readonly string[]): Promise<void> => (page as Page).evaluate(([k, v]) => localStorage.setItem(k, v), [CLASS_PIN_KEY, JSON.stringify({ Primitive: { classes, on: [], full: false } })] as const)
     await pin(['CLR'])
-    await app.evaluate(({ BrowserWindow }) => {
-      for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().includes('index.html')) w.setContentSize(1280, 1000)
-    })
+    await resizeMainWindow(app, page, WIDE)
 
     if (await stepLinesTab(app, page)) {
       const heals = await stepSuggested(app, page)
       await stepPicksAndAdvice(app, page)
-      // The Heals names into the spell table, so Fill can turn them into ids.
+      // The Heals names into the spell table, so a save can turn them into ids.
       writeSpellTable(staged.installDir, heals)
       const listed = await stepSavedSets(app, page)
+      if (listed) await stepPanel(app, page)
       const safe = listed && (await guardFolder(app, page, staged.installDir))
       if (!safe) note('steps 4 and 5 skipped: the sets did not list, or the folder is not the staged one')
       const sent = safe && (await stepEditAndSend(app, page, { installDir: staged.installDir, path: charFile.path }, heals))
       if (sent) await stepRestore(app, page, charFile.path, charFile.bytes)
       if (sent) await stepEditSuggested(app, page, charFile.path)
       await stepOverlay(app, page)
+      await stepOverlayTold(page)
       await stepBuffsPointer(page)
       await stepMotesOrder(app, page, { pin, log: staged })
+      await stepPoisons(app, page, pin)
       await stepPetSummon(app, page, pin)
       await stepPickEnds(page, staged)
     }

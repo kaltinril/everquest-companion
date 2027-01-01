@@ -1,15 +1,17 @@
-// spells/spellSetsViewPicks.ts - WHAT THE SPELL SETS TAB REMEMBERS ACROSS PANES AND TABS (fork #13).
+// spells/spellSetsViewPicks.ts - WHAT THE SPELL SETS SCREEN REMEMBERS ACROSS TABS AND RESTARTS (fork #13).
 //
-// Owner, 2026-12-01: "also when i swtch tabs i'm losing my selections on the Suggested set". The
-// tab unmounts a pane when another is picked, and the app unmounts the view when another tab is
-// opened (AGENTS.md: a view unmounts on every tab switch, so `useState` in one is a promise you
-// cannot keep). So the picks live here, one value for the window, read from localStorage on first
-// use and written on every change, the way the group is (spellSetParty.ts): which pane is open, the
-// suggested kind, Simulate upgrade, the "Mote up higher spells" box (owner, 2026-12-08), "Hide missing" (owner, 2026-12-27), the saved set being compared, whether "Left out, and why" is
-// open, which of the three folds over the list are open (changes, missing, next motes), whether the diff's "spells already match" line is open, the reference list's "Only spells
-// in a line" chip, the character file the Saved Set Workbench shows (and the Suggested pane saves
-// into), and the workbench palette's source chip. The staged edits themselves are in memory (spellSetStageStore.ts). The typed level and the Undead box stay where they were (spellLinesPicks.ts, in
-// memory, shared with the overlay).
+// Owner, 2026-12-01: "also when i swtch tabs i'm losing my selections on the Suggested set". The app unmounts the
+// view when another tab is opened (AGENTS.md: a view unmounts on every tab switch, so `useState` in one is a promise
+// you cannot keep). So the picks live here, one value for the window, read from localStorage on first use and written
+// on every change, the way the group is (spellSetParty.ts): what is open (a suggested kind, or a saved set by name),
+// the options (Simulate upgrade; "Mote up higher spells", owner 2026-12-08; "Hide missing", owner 2026-12-27), what
+// each side is compared with, which folds are open, the character file, and what the spell panel lists: its source,
+// whose spells (fork #44), and its two chips. The staged edits and a changed suggestion are in memory
+// (spellSetStageStore.ts, suggestedDraftStore.ts), as are the typed level and the Undead box (spellLinesPicks.ts).
+//
+// THE THREE TABS' PICKS STILL LOAD. Until 2026-12-31 the tab had three panes (`pane`: lines, sets, ref) and the
+// workbench a `palette`. A stored `sets` opens the saved set, the other two the suggested one, and a palette the
+// player had moved off its first value is the panel's source.
 //
 // A stored value degrades, never errors (JOS-105): anything unreadable reads as the default.
 // Relative imports and no MUI: node-tested in tests/spellSetsViewPicks.test.mts.
@@ -21,19 +23,25 @@ import { readKey, writeKey } from './spellSetParty'
 
 export const SPELL_SETS_VIEW_KEY = 'eq.spells.setsView'
 
-/** The tab's panes; ids keep their first names (`lines` is the Suggested set, `ref` Spell lines). */
-export const SPELL_SETS_PANES = ['lines', 'sets', 'ref'] as const
-export type SpellSetsPane = (typeof SPELL_SETS_PANES)[number]
+/** What the middle shows: a suggested kind, or a saved set. */
+const OPEN = ['suggested', 'saved'] as const
+export type OpenSide = (typeof OPEN)[number]
 
 const KINDS = ['buff', 'permanent', 'heal', 'damage', 'pet'] as const satisfies readonly SuggestPaneKind[]
 
-/** The workbench palette's sources: a suggested kind, or every spell the classes cast. */
-export const PALETTE_SOURCES = [...KINDS, 'all'] as const
-export type PaletteSource = (typeof PALETTE_SOURCES)[number]
+/** What the spell panel lists: every spell line, or a suggested kind. */
+const SOURCES = [...KINDS, 'all'] as const
+export type PanelSource = (typeof SOURCES)[number]
+
+/** Whose spells it lists (fork #44): yours, the saved set's own classes where it has any, or every class's. */
+const SCOPES = ['set', 'mine', 'all'] as const
+export type PanelScope = (typeof SCOPES)[number]
 
 export interface SpellSetsViewPicks {
-  pane: SpellSetsPane
-  /** the suggested kind chip; null shows none */
+  open: OpenSide
+  /** the saved set open last, by name: its key is not the same after a send or a restart */
+  set: string
+  /** the suggested kind open last; null before the first pick (Buffs is shown) */
   kind: SuggestPaneKind | null
   /** Simulate upgrade, 0 = the ranks the log saw */
   tier: number
@@ -45,37 +53,48 @@ export interface SpellSetsViewPicks {
   compare: string
   /** "Left out, and why" open */
   leftOut: boolean
-  /** the changes against the closest saved set open */
+  /** a saved set's comparison: the suggested kind it is laid against, null for the closest */
+  against: SuggestPaneKind | null
+  /** the comparison open */
   changes: boolean
   /** the missing spells open */
   missing: boolean
   /** "Next motes" open (stored as `advice` since it was the "To do" line, fork #57) */
   advice: boolean
-  /** the Suggested diff's "K spells already match" line open */
+  /** a buff set's totals open */
+  totals: boolean
+  /** the comparison's "K spells already match" line open */
   sameOpen: boolean
-  /** the Saved Set Workbench's character file; null = the player's own */
+  /** the character file shown and saved into; null = the player's own */
   file: string | null
-  /** the reference list's "Only spells in a line" chip */
+  /** the spell panel's "Only spells in a line" chip */
   linesOnly: boolean
-  /** the workbench palette's source chip */
-  palette: PaletteSource
+  /** its "Older spells too" chip */
+  older: boolean
+  source: PanelSource
+  scope: PanelScope
 }
 
 export const DEFAULT_SPELL_SETS_VIEW: SpellSetsViewPicks = {
-  pane: 'lines',
+  open: 'suggested',
+  set: '',
   kind: null,
   tier: 0,
   moteDown: false,
   hideMissing: false,
   compare: '',
   leftOut: false,
+  against: null,
   changes: false,
   missing: false,
   advice: false,
+  totals: true,
   sameOpen: false,
   file: null,
   linesOnly: false,
-  palette: 'buff'
+  older: false,
+  source: 'all',
+  scope: 'set'
 }
 
 function oneOf<T extends string>(list: readonly T[], v: unknown): v is T {
@@ -100,6 +119,21 @@ function readObject(raw: string | null): Record<string, unknown> | null {
   }
 }
 
+/** What was open: the field, else what the old three panes' `pane` comes to. */
+function readOpen(r: Record<string, unknown>): OpenSide {
+  if (oneOf(OPEN, r.open)) return r.open
+  return r.pane === 'sets' ? 'saved' : 'suggested'
+}
+
+/**
+ * The panel's source: the field, else the old workbench's `palette` unless it is the value that was stored with every
+ * other pick ('buff'). Whoever left on the Spell Lines pane gets the lines.
+ */
+function readSource(r: Record<string, unknown>): PanelSource {
+  if (oneOf(SOURCES, r.source)) return r.source
+  return r.pane !== 'ref' && oneOf(SOURCES, r.palette) && r.palette !== 'buff' ? r.palette : DEFAULT_SPELL_SETS_VIEW.source
+}
+
 const flag = (v: unknown, d: boolean): boolean => (typeof v === 'boolean' ? v : d)
 
 /** The stored text read back; any field that is missing or wrong is the default. */
@@ -108,20 +142,25 @@ export function parseSpellSetsView(raw: string | null): SpellSetsViewPicks {
   if (r === null) return DEFAULT_SPELL_SETS_VIEW
   const d = DEFAULT_SPELL_SETS_VIEW
   return {
-    pane: oneOf(SPELL_SETS_PANES, r.pane) ? r.pane : d.pane,
+    open: readOpen(r),
+    set: typeof r.set === 'string' ? r.set : d.set,
     kind: oneOf(KINDS, r.kind) ? r.kind : d.kind,
     tier: isTier(r.tier) ? r.tier : d.tier,
     moteDown: flag(r.moteDown, d.moteDown),
     hideMissing: flag(r.hideMissing, d.hideMissing),
     compare: typeof r.compare === 'string' ? r.compare : d.compare,
     leftOut: flag(r.leftOut, d.leftOut),
+    against: oneOf(KINDS, r.against) ? r.against : d.against,
     changes: flag(r.changes, d.changes),
     missing: flag(r.missing, d.missing),
     advice: flag(r.advice, d.advice),
+    totals: flag(r.totals, d.totals),
     sameOpen: flag(r.sameOpen, d.sameOpen),
     file: isFile(r.file) ? r.file : d.file,
     linesOnly: flag(r.linesOnly, d.linesOnly),
-    palette: oneOf(PALETTE_SOURCES, r.palette) ? r.palette : d.palette
+    older: flag(r.older, d.older),
+    source: readSource(r),
+    scope: oneOf(SCOPES, r.scope) ? r.scope : d.scope
   }
 }
 
@@ -160,7 +199,7 @@ export function resetSpellSetsViewForTest(): void {
   stored = null
 }
 
-/** The tab's remembered picks: the same value in every pane of this window. */
+/** The screen's remembered picks: the same value wherever they are read in this window. */
 export function useSpellSetsView(): SpellSetsViewPicks {
   return useSyncExternalStore(subscribe, picksNow)
 }

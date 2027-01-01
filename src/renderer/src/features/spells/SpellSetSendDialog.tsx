@@ -1,7 +1,7 @@
 // spells/SpellSetSendDialog.tsx - "SEND TO GAME" FOR THE STAGED SPELL SETS (fork #13, P2, beta).
 //
-// The button on the unsent bar (SpellSetSendBar.tsx), on the Saved Set Workbench and the Suggested
-// pane alike. One confirm over the review of what changes (sets added, deleted, renamed, gems
+// The button on the unsent bar (SpellSetSendBar.tsx), over the open set, saved or suggested
+// alike. One confirm over the review of what changes (sets added, deleted, renamed, gems
 // changed), then main/spellSetSend.ts does the write and every guard (game closed, a copy kept first,
 // the file unchanged since it was loaded, the read back). The answer goes back to the bar: after a
 // good write, that the game must be fully quit and started again (it reads the file only at a start).

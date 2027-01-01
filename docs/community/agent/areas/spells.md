@@ -1,6 +1,6 @@
 # Spells
 
-Read this before you change the Spells tab (spellbook, lines, suggested sets, workbench), spell names and ranks, spell
+Read this before you change the Spells tab (spellbook, lines, suggested sets, saved sets), spell names and ranks, spell
 sources, "Spells to share", how the app works out the player's classes, buff lengths, or the resist words.
 Asks: [spell-sets.md](../../requirements/spell-sets.md), [spell-upgrades.md](../../requirements/spell-upgrades.md),
 [spell-copytext.md](../../requirements/spell-copytext.md), [class-detection.md](../../requirements/class-detection.md),
@@ -10,7 +10,8 @@ Asks: [spell-sets.md](../../requirements/spell-sets.md), [spell-upgrades.md](../
 - [Names and ranks](#names-and-ranks)
 - [Spell data](#spell-data)
 - [Lines and suggested sets](#lines-and-suggested-sets)
-- [Saved sets: the workbench and the game's file](#saved-sets-the-workbench-and-the-games-file)
+- [The Spell sets screen](#the-spell-sets-screen)
+- [Saved sets and the game's file](#saved-sets-and-the-games-file)
 - [Where a spell comes from](#where-a-spell-comes-from)
 - [Spells to share](#spells-to-share)
 - [Spellbook](#spellbook)
@@ -134,21 +135,39 @@ Asks: [spell-sets.md](../../requirements/spell-sets.md), [spell-upgrades.md](../
   not in the Pet set, does not show the Pet chip, and has a Combat gem only after the pet. After a patch or a wiki delta that adds summons, check
   the new ones: effect 152 in `spells_us.txt`, or "until it or the target dies" in `dbstr_us.txt`.
 
-The screen:
+## The Spell sets screen
+
+One screen since 2027-01-01 (fork #64; [the plan](../../plans/2027-01-01-spells-combine.md) says where every old function went). `SpellLinesView` lays out three
+parts: `SpellSetList` (left), `SuggestedSide` or `SavedSide` (middle, both on `GemRow`), `SpellPanel` (right).
 
 - **The spells come first** (owner: "Seems all messy and overwhelming"). Nothing new goes above the list: a setting goes under
   Options, advice becomes a fold. One line of help per area at most.
 - Words: "newer spell" is another spell of the line, "rank" is the mote rank, "missing" (the owner's word) needs an exported
   spellbook, "not seen" means only that the log is silent.
 - A choice on this tab is kept in `spellSetsViewPicks.ts`, not in component state (owner: "when i swtch tabs i'm losing my
-  selections"). To link into a pane, write the pick there, then switch the view.
+  selections"). To link to a set, write the pick there, then switch the view. The three old tabs' stored picks (`pane`, `palette`) are
+  still read there: keep that.
+- **A changed suggestion is a draft** (`shared/spellSetDraft.ts`, `suggestedDraftStore.ts`), in memory, per character, classes and kind but not level. It
+  is laid over the suggestion again whenever that changes. The set builder still does the sums (`query.hand`); the overlay never reads it.
+  "Always suggest it" must also take the spell out of the draft (`madeStanding`), or Undo of the standing pick leaves it changed.
+- **Whose spells the panel lists** (fork #44): yours, the set's own, or all classes. A set's classes are kept by file and set name
+  (`shared/spellSetClasses.ts`, `eq.spells.setClasses`), never guessed. Until Send they sit with the staged edits, so a rename carries them
+  and an Undo drops them. Main and the game's file know nothing of them.
+- The panel drops doubles by `panelKey` (`shared/spellPanel.ts`), which keeps a name's own numeral. By the rank-folded key a search hid Yaulp
+  while Yaulp III was listed.
+- A saved set's comparison picks the closest suggestion by spells in common and job first. By spells apart alone every small set was like Pet.
+- Widths are of the content, not the window: three columns from 1040 px, two from 560 with the left list behind "Sets: X". Below 940 the
+  spells go under the set while the Next motes table is open (`data-fold="advice"` and `:has`), or the table is cut off.
+- After a set opens, the panel waits until the pointer moves (`usePointerMoved`): the second half of a double click placed a spell.
+- E2E traps: a resize needs time to settle (`sized`); the panel's source and scope outlive a step, so set them; no named functions inside
+  `page.evaluate`.
 - A set compared with the suggestion is shown as swaps, one row a spell. Rank words are kept in that comparison: the spell key
   would fold Clarity II onto Clarity.
 - Trap: what spans under a row of the list needs `contain: inline-size`, or a long note squeezes every row.
 - The Combat pane reads the page's lengths and the overlay the client's. A spell whose two lengths fall on either side of 20
   minutes could differ; none is known.
 
-## Saved sets: the workbench and the game's file
+## Saved sets and the game's file
 
 - **The game reads `[SpellLoadouts]` only when it starts.** A camp does not read it again. A send needs the game fully closed,
   and nothing can change a set live.
@@ -163,7 +182,7 @@ The screen:
 - `SPELL_SET_NAME_MAX` (15) is the owner's longest name, not a known game limit. A name the file already holds is never
   refused.
 - **No class label on a loadout file** (owner): the game writes no class in it, and the guess was wrong. It is "loadout N".
-- Spell ids not found must not be cached: the palette stayed grey after the spell file gained the names.
+- Spell ids not found must not be cached: the spell list stayed grey after the spell file gained the names.
 - **Clear all sets…** (fork #64; `ClearSpellSets.tsx`, `shared/spellSetsClear.ts`, `main/spellSetClear.ts`) empties the sets of the character
   files ticked. It has no write of its own: it uses the send's guards, forced copy and checked write (`keepCopy`, `writeKept`).
   - The order: the typed words, every name, the game closed, every file as it was shown; then a copy of every file; then every file read
@@ -174,12 +193,10 @@ The screen:
   - Cancel takes the focus at each step, and nothing is a form: Enter never goes on. It is one dialog with changing steps, because a second
     dialog loses the focus to the first one closing.
   - It ships before the in-game tests (owner, 2027-01-01). Not known: what the game shows for a file with all 60 slots unused.
-- **From Suggested to the workbench** (fork #64). A save leaves a mark beside the staged sets (`SavedMark`, `spellSetStage.ts`), and the
-  "Saved as <name>, not in the game yet" line in the unsent bar reads the last one. `liveMarks` checks the marks at every change of the
-  staged sets, because draft keys are given out again: `new:1` after an Undo, `slot:3` after a send. Anything else that remembers a draft key needs the same check.
-- "Edit this set" opens the set the suggestion already went to, or one with the very same gems, before it makes a new one
-  (`setForSuggestion`). A typed name always makes a new set.
-- One Send button a pane: the line sits in the bar (`SpellSetSendBar` `lead`) and has no send of its own.
+- **Anything that remembers a staged set's key must check it at every change** (`liveMarks`, `spellSetStage.ts`), because keys are given out
+  again: `new:1` after an Undo, `slot:3` after a send. Save as new set and Overwrite leave such a mark (`SavedMark`); Undo of that
+  save goes back to the suggestion by it.
+- One Send button on the screen, in the unsent bar (`SpellSetSendBar`). It sends one game file; the bar names another file with unsent changes.
 - E2E `spell-sets` runs against a fake game folder, but the "is the game running" check has no seam: with EverQuest open, its
   send and restore steps fail as refused.
 
@@ -238,9 +255,8 @@ The screen:
 - The group's classes come from the player's own `/who` (`roster_who.rs`). A row never adds anybody to the group.
 - The level the log states is the loadout's lowest class, not the class that casts (MEASURED.md).
 
-- In Spell Sets an empty class pick is stored as "follow detection". The picker stays empty on screen until the next pick
-  (`shown` in `LoadoutClasses.tsx`); drawn from the detected classes it filled itself again as it was cleared (fork #44). Asked for in the
-  same issue and not built: choosing what the palette lists (this build, or all spells) and saving the picked classes with the set file.
+- In Spell sets an empty class pick is stored as "follow detection". The picker stays empty on screen until the next pick
+  (`shown` in `LoadoutClasses.tsx`); drawn from the detected classes it filled itself again as it was cleared (fork #44).
 
 ## Messages learned from the log
 
@@ -314,11 +330,14 @@ The screen:
 - 11 pages state no class and say `Instant`. The class and level are rows in `spellCorrectionsColumns.ts` (`from: null`), so a wiki delta
   keeps them and reports one the wiki has since filled in. `lastsUntilDeath` (`spellUpgradeCategory.ts`) makes all 20 permanent.
 - Stunning Venom is level 14 in the client file and the patch notes. The wiki's Rogue page, and so `classes.json`, says 15.
-- **Can one sit in a spell gem? Very likely not, not proven (2027-01-01).** For "no": the game grants them as disciplines, learned without
-  scribing; in the logs all 20 are only ever activated, never cast or memorized, against some 26,600 memorize lines; no saved spell set
-  holds one; column 99 of `spells_us.txt` is 2 for them and 0 for spells that were memorized. Not usable as proof: the
-  spellbook export does list them. To settle it: `/memspellslot 8 Weakening Poison` on a Rogue, out of combat. "You cannot memorize this
-  spell." means no; then Permanent should list them apart from the gems.
+- **A poison never takes a spell gem** (player, fork #64, 2027-01-01: "They are abilities, not spells. They have hotkeys and do go on spell
+  effects, but not spell gems."; the owner: "it's a poison applied to the weapon"). `noGemReason` (`procBuffs.ts`) is the rule and its words.
+  Anything new that fills a gem asks it. The spellbook export lists poisons, so an export is no proof that one fits a gem.
+  - They are solved apart from the buffs (they stack with all of them) and come back as `SuggestedSet.onWeapon`, Permanent only. So gems,
+    saves, Copy as text, missing spells, next motes, the stacking tally and the totals count spells only.
+  - They stay in the Spellbook and in the spells to pick from, where the row says why it goes in no gem. Exclude still works on one.
+  - A standing pick of a poison, or in place of one, is kept and not used ("picks that cannot stand"). A saved set that holds one is not
+    changed; its row says it takes no gem.
 
 ## Weapon proc buffs (`shared/procBuffs.ts`)
 

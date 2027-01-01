@@ -1,13 +1,13 @@
 /**
- * spellSetsSteps.mts — the Spells > Spell sets steps of spell-sets.e2e.mts (fork #13): the tab and
- * its three panes, the Suggested set's chips and boxes, a saved set beside it, and the Saved Set
- * Workbench with its copies.
- * The workbench's edits and send, the restore and the overlay are in spellSetsWriteSteps.mts.
+ * spellSetsSteps.mts — the Spells > Spell sets steps of spell-sets.e2e.mts (fork #13, fork #64): the one screen
+ * with what to start from, the open set and the spells to pick from; the suggested sets' kinds and boxes, a saved
+ * set beside one, and the character file's saved sets with their copies.
+ * The edits and send, the restore and the overlay are in spellSetsWriteSteps.mts.
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): which spells a suggestion picks, how a name
  * sorts, which slots a write uses are pinned by tests/spellSetSuggest.test.mts,
  * tests/spellSetsWrite.test.mts and tests/spellSetsEdit.test.mts. Here: the controls reach the
- * lists, the file in the game folder reaches the pane, and the pane's buttons reach main.
+ * lists, the file in the game folder reaches the screen, and its buttons reach main.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -74,7 +74,7 @@ export function attrs(page: Page, sel: string, attr: string): Promise<string[]> 
 
 const GEM = '[data-testid="spell-suggest-gem"]'
 
-/** Open or shut one of the pane's folds, and wait for what it holds. */
+/** Open or shut one of the screen's folds, and wait for what it holds. */
 export async function setFold(page: Page, toggle: string, holds: string, open: boolean): Promise<boolean> {
   const now = (await countOf(page, holds)) > 0
   if (now !== open) await page.click(`[data-testid="${toggle}"]`)
@@ -83,10 +83,57 @@ export async function setFold(page: Page, toggle: string, holds: string, open: b
 
 const OPTIONS = '[data-testid="spell-suggest-options-panel"]'
 
+export const VIEW = '[data-testid="spell-lines-view"]'
+export const PANEL_SPELL = '[data-testid="spell-panel-spell"]'
+/** Room for the three columns. */
+export const WIDE = { width: 1440, height: 1000 }
+
+/** The window resized, and the columns with it: they follow the width a moment later. */
+export async function sized(app: ElectronApplication, page: Page, size: { width: number; height: number }): Promise<boolean> {
+  const ok = await resizeMainWindow(app, page, size)
+  const narrow = size.width < WIDE.width ? 1 : 0
+  await settle(() => countOf(page, '[data-testid="spell-sets-open-list"]'), (n) => n === narrow, { timeoutMs: 5_000 })
+  return ok
+}
+
+/** The left list on screen: beside the set, or opened from its button where three columns do not fit. */
+export async function openList(page: Page): Promise<void> {
+  const list = '[data-testid="spell-sets-panel"]'
+  await settle(async () => (await countOf(page, list)) + (await countOf(page, '[data-testid="spell-sets-open-list"]')), (n) => n > 0, { timeoutMs: 15_000 })
+  if ((await countOf(page, list)) === 0) await page.click('[data-testid="spell-sets-open-list"]')
+  await settle(() => countOf(page, list), (n) => n === 1, { timeoutMs: 5_000 })
+}
+
+/** Open one suggested set and wait for its list. */
+export async function openKind(page: Page, kind: string): Promise<void> {
+  await openList(page)
+  await settle(() => countOf(page, `[data-testid="spell-suggest-${kind}"]`), (n) => n === 1, { timeoutMs: 15_000 })
+  await page.click(`[data-testid="spell-suggest-${kind}"]`)
+  await settle(() => attrs(page, '[data-testid="spell-suggest-list"]', 'data-kind'), (k) => k[0] === kind, { timeoutMs: 15_000 })
+  await page.mouse.move(2, 2)
+}
+
+/** Open one saved set by its name and wait for its gems. */
+export async function openSaved(page: Page, name: string): Promise<void> {
+  await openList(page)
+  const row = `[data-testid="spell-sets-set"][data-set="${name}"]`
+  await settle(() => countOf(page, row), (n) => n === 1, { timeoutMs: 20_000 })
+  await page.click(`${row} [data-testid="spell-sets-set-open"]`)
+  await settle(() => page.$eval('[data-testid="spell-sets-name"]', (el) => (el as HTMLInputElement).value).catch(() => ''), (v) => v === name, { timeoutMs: 10_000 })
+  // What opens under a resting pointer takes no click until the pointer moves, as a player's does on its way.
+  await page.mouse.move(2, 2)
+}
+
+/** Pick an option of one of the panel's two lists ("Spells of", "From"), by the words it starts with. */
+export async function choose(page: Page, testid: string, words: string): Promise<void> {
+  await page.locator(`.MuiInputBase-root:has([data-testid="${testid}"]) [role="combobox"]`).click()
+  await page.locator('[role="option"]').filter({ hasText: words }).first().click()
+  await settle(() => countOf(page, '[role="listbox"]'), (n) => n === 0, { timeoutMs: 5_000 })
+}
+
 /**
- * STEP 1: Spells > Spell sets mounts with its three panes: the suggested set first, the reference
- * ("Newest version of each spell line") on its own "Spell lines" pane (owner, 2026-12-01: "way too
- * much information on 1 tab"), one level for both.
+ * STEP 1: Spells > Spell sets mounts as one screen (owner, 2027-01-01, in place of the tabs Suggested, Saved Set
+ * Workbench and Spell Lines): what to start from, the open set, and the spell lines beside it, at one level.
  */
 export async function stepLinesTab(app: ElectronApplication, page: Page): Promise<boolean> {
   await page.click('[data-testid="nav-spells"]')
@@ -96,59 +143,52 @@ export async function stepLinesTab(app: ElectronApplication, page: Page): Promis
   const word = await page.$eval('[data-testid="tab-spellLines"]', (el) => el.textContent ?? '').catch(() => '')
   check('1. …labelled "Spell sets" (owner, 2026-11-30)', word.trim() === 'Spell sets', word)
   await page.click('[data-testid="tab-spellLines"]')
-  const view = await settle(() => countOf(page, '[data-testid="spell-lines-view"]'), (n) => n === 1, { timeoutMs: 15_000 })
+  const view = await settle(() => countOf(page, VIEW), (n) => n === 1, { timeoutMs: 15_000 })
   check('1. the Spell sets view mounts', view === 1)
-  const panes = await page.$$eval('[data-testid="spell-lines-panes"] [role="tab"]', (els) => els.map((e) => e.textContent ?? '')).catch(() => [])
-  check(
-    '1. …with the three panes "Suggested", "Saved Set Workbench" and "Spell Lines" (owner, 2026-12-01)',
-    panes.join('|') === 'Suggested|Saved Set Workbench|Spell Lines',
-    panes.join('|')
-  )
-  // Level 50, typed: the log names none, and the suggested set is shared with Fill and the overlay.
+  check('1. …with no tabs inside it', (await countOf(page, `${VIEW} [role="tab"]`)) === 0)
+  // Level 50, typed: the log names none, and the suggested set is shared with the panel and the overlay.
   // The classes and level are one line; Change opens their boxes (owner, 2026-12-27).
   await settle(() => countOf(page, '[data-testid="spell-lines-change"]'), (n) => n === 1, { timeoutMs: 20_000 })
   check('1. the classes and level are one line, their boxes shut', await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', false))
   await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', true)
+  await page.fill('[data-testid="spell-lines-level"]', '20')
+  const early = await settle(() => attrs(page, PANEL_SPELL, 'data-spell'), (n) => n.length > 0, { timeoutMs: 20_000 })
   await page.fill('[data-testid="spell-lines-level"]', '50')
   await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', false)
   const who = await page.$eval('[data-testid="spell-lines-who"]', (el) => el.textContent ?? '').catch(() => '')
   check('1. Change sets the level, and the line says it', who === 'CLR · level 50', who)
-  const suggest = await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 20_000 })
-  check('1. the Suggested set pane holds the suggested set', suggest === 1)
-  check('1. …and no longer the reference list under it', (await countOf(page, '[data-testid="spell-lines-heading"]')) === 0)
-  await page.click('[data-testid="spell-lines-pane-ref"]')
-  const picks = await settle(() => countOf(page, '[data-testid="spell-lines-pick"]'), (n) => n > 0, { timeoutMs: 20_000 })
-  check('1. the shipped spell lines reach the Spell lines pane for the pinned class (Cleric 50)', picks > 0, `${String(picks)} rows`)
-  const heading = await page.$eval('[data-testid="spell-lines-heading"]', (el) => el.textContent ?? '').catch(() => '')
-  check('1. …under "Newest version of each spell line"', heading === 'Newest version of each spell line', heading)
-  const level = await page.$eval('[data-testid="spell-lines-level"]', (el) => (el as HTMLInputElement).value).catch(() => '')
-  check('1. …at the level typed on the Suggested set pane (one level for both)', level === '50', level)
-  await shoot(app, page, '1-spell-lines-pane')
-  await page.click('[data-testid="spell-lines-pane-lines"]')
-  await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
-  return picks > 0
+  const parts = await settle(() => Promise.all(['spell-sets-panel', 'spell-suggest', 'spell-panel'].map((t) => countOf(page, `[data-testid="${t}"]`))), (n) => n.every((x) => x === 1), { timeoutMs: 20_000 })
+  check('1. what to start from, the suggested set and the spells to pick from are on screen together', parts.every((x) => x === 1), parts.join(','))
+  check('1. the first visit opens Buffs', (await attrs(page, '[data-testid="spell-suggest-list"]', 'data-kind'))[0] === 'buff')
+  const picks = await settle(() => attrs(page, PANEL_SPELL, 'data-spell'), (n) => n.length > 0 && n.join('|') !== early.join('|'), { timeoutMs: 20_000 })
+  check('1. the shipped spell lines are beside it for the pinned class, at the level typed', picks.length > 0 && picks.join('|') !== early.join('|'), `${String(early.length)} at 20, ${String(picks.length)} at 50`)
+  const next = await page.$$eval('[data-testid="spell-lines-next"]', (els) => els.map((e) => e.textContent ?? '')).catch(() => [])
+  check('1. …each with the next spell of its line and its level', next.length > 0 && next.every((t) => /next: .+ at \D*\d/.test(t)), next.slice(0, 2).join(' | '))
+  await shoot(app, page, '1-one-screen')
+  return picks.length > 0
 }
 
-/** Pick one Suggested set and wait for its list; the gem names, best first. */
+/** Open one suggested set; the gem names, best first. */
 async function suggested(page: Page, kind: 'buff' | 'heal' | 'damage'): Promise<string[]> {
-  if ((await chipOn(page, `[data-testid="spell-suggest-${kind}"]`)) !== true) await page.click(`[data-testid="spell-suggest-${kind}"]`)
-  await settle(() => attrs(page, '[data-testid="spell-suggest-list"]', 'data-kind'), (k) => k[0] === kind, { timeoutMs: 15_000 })
+  await openKind(page, kind)
   return attrs(page, GEM, 'data-spell')
 }
 
 /** STEP 2a: the sets, in order, and three of them each reach a list. Returns the Heals list (Fill puts the same in). */
 async function stepChips(page: Page): Promise<string[]> {
-  const chips = await page.$$eval('[aria-label="Suggested set"] button', (els) =>
-    els.map((el) => `${el.getAttribute('data-testid') ?? ''}=${(el.textContent ?? '').trim()}`)
+  const chips = await page.$$eval('[data-testid="spell-suggest-kinds"] button', (els) =>
+    els.map((el) => `${el.getAttribute('data-testid') ?? ''}=${(el.querySelector('p')?.textContent ?? '').trim()}`)
   )
   // Fork #15 (2026-12-02): Permanent sits after Buffs when the classes have a permanent buff of
   // their own; a cleric at 50 has Yaulp, so it shows. A cleric has no lasting pet summon and no
-  // pet buff, so no Pet chip (it shows for classes that have either). The `damage` kind is the Combat set (owner, 2026-11-30):
+  // pet buff, so no Pet row (it shows for classes that have either). The `damage` kind is the Combat set (owner, 2026-11-30):
   // its id stays, its word is Combat.
   const want = ['spell-suggest-buff=Buffs', 'spell-suggest-permanent=Permanent', 'spell-suggest-heal=Heals', 'spell-suggest-damage=Combat']
   check('2. a cleric\'s Suggested set has exactly Buffs / Permanent / Heals / Combat, in that order', chips.join('|') === want.join('|'), chips.join(', '))
-  check('2. …and no Pet chip for a cleric', (await countOf(page, '[data-testid="spell-suggest-pet"]')) === 0)
+  check('2. …and no Pet for a cleric', (await countOf(page, '[data-testid="spell-suggest-pet"]')) === 0)
+  const counts = await page.$$eval('[data-testid="spell-suggest-kinds"] button', (els) => els.map((el) => Number(/\d+$/.exec(el.textContent ?? '')?.[0])))
   const buffs = await suggested(page, 'buff')
+  check('2. …each with how many spells it holds', counts.length === want.length && counts[0] === buffs.length, `${counts.join(',')}; ${String(buffs.length)} buffs`)
   check('2. Buffs reaches a list of gems', buffs.length > 0, buffs.slice(0, 3).join(', '))
   const heals = await suggested(page, 'heal')
   check('2. Heals reaches a list of gems', heals.length > 0, heals.slice(0, 3).join(', '))
@@ -235,7 +275,7 @@ function swapsSeen(page: Page): Promise<SwapSeen[]> {
 async function stepCompare(app: ElectronApplication, page: Page): Promise<void> {
   await suggested(page, 'heal')
   const box = await settle(() => countOf(page, '[data-testid="spell-suggest-save-new"]'), (n) => n === 1, { timeoutMs: 15_000 })
-  check('2. the Suggested pane can save once the file\'s sets are read', box === 1)
+  check('2. a suggested set can be saved once the file\'s sets are read', box === 1)
   if (box !== 1) return
   const name = await page.$eval('[data-testid="spell-suggest-save-name"]', (el) => (el as HTMLInputElement).value).catch(() => '')
   check('2. …its name prefilled from the classes and kind', name === 'CL:Heal', name)
@@ -292,9 +332,10 @@ async function stepCompare(app: ElectronApplication, page: Page): Promise<void> 
 async function stepMerged(app: ElectronApplication, page: Page): Promise<void> {
   await suggested(page, 'buff')
   const panel = await settle(() => countOf(page, '[data-testid="buff-stats"]'), (n) => n === 1, { timeoutMs: 10_000 })
-  check('2. Buffs: the "From your buffs" totals sit beside the list', panel === 1, `${String(panel)} panels`)
+  check('2. Buffs: the "From your buffs" totals are open under the list', panel === 1, `${String(panel)} panels`)
   const rows = await countOf(page, '[data-testid="buff-stat-row"]')
   check('2. …and add up at least one stat', rows > 0, `${String(rows)} rows`)
+  check('2. …on a fold that shuts and opens', (await setFold(page, 'spell-suggest-totals', '[data-testid="buff-stats"]', false)) && (await setFold(page, 'spell-suggest-totals', '[data-testid="buff-stats"]', true)))
   check('2. Buffs: the stacking line says how sure it is', (await countOf(page, '[data-testid="spell-suggest-certainty"]')) === 1)
   await setFold(page, 'spell-suggest-options', OPTIONS, true)
   check('2. Buffs: Simulate upgrade is there', (await countOf(page, '[data-testid="spell-suggest-tier"]')) === 1)
@@ -317,14 +358,16 @@ async function stepMerged(app: ElectronApplication, page: Page): Promise<void> {
   const detail = await settle(() => page.$eval('[data-testid="spell-suggest-details"]', (el) => el.textContent ?? '').catch(() => ''), (s) => s !== '', { timeoutMs: 5_000 })
   check('2. a row opens on its spell line, next rank and where to get it', ['Spell line', 'Next rank', 'Where to get it'].every((w) => detail.includes(w)), detail)
   await page.locator('[data-testid="spell-suggest-details-toggle"]').first().click()
-  check('2. Combat: no totals panel beside a cast set', (await countOf(page, '[data-testid="buff-stats"]')) === 0)
+  check('2. Combat: no totals under a cast set', (await countOf(page, '[data-testid="buff-stats"]')) === 0)
   await reveal(page, '[data-testid="spell-suggest"]')
   await shoot(app, page, 'merged-combat')
-  for (const width of [900, 1280]) {
-    await resizeMainWindow(app, page, { width, height: 1000 })
-    await expectNoBrokenWords(page, '[data-testid="spell-suggest"]', `the suggested set at ${String(width)} px`)
-    await expectNoSidewaysScroll(page, ['[data-testid="spell-suggest"]'], `the suggested set at ${String(width)} px`)
+  for (const width of [900, 1100, 1280]) {
+    await sized(app, page, { width, height: 1000 })
+    await expectNoBrokenWords(page, VIEW, `the suggested set at ${String(width)} px`)
+    await expectNoSidewaysScroll(page, [VIEW, '[data-testid="spell-suggest"]', '[data-testid="spell-panel"]'], `the suggested set at ${String(width)} px`)
+    await shoot(app, page, `2-suggested-${String(width)}`)
   }
+  await sized(app, page, WIDE)
 }
 
 /** STEP 2: the Suggested set. Returns the Heals names for the spell table Fill will read. */
@@ -342,7 +385,7 @@ export async function stepSuggested(app: ElectronApplication, page: Page): Promi
   return heals
 }
 
-const PALETTE_CELL = '[data-testid="spell-sets-palette-cell"]'
+const CELL = '[data-testid="spell-panel-cell"]'
 
 /** The open spell card for one name: '' when none is open, else its note line ('-' with no note). */
 function cardNote(page: Page, name: string): Promise<string> {
@@ -355,82 +398,87 @@ function cardNote(page: Page, name: string): Promise<string> {
     .catch(() => '')
 }
 
-/** Hover the palette cell at `at`; the card's note for its spell once it opens. */
+/** Hover the panel's cell at `at`; the card's note for its spell once it opens. */
 async function hoverCell(page: Page, at: number, name: string): Promise<string> {
   await page.mouse.move(1, 1)
   await settle(() => countOf(page, '[data-testid="spell-hover-card"]'), (n) => n === 0, { timeoutMs: 3_000 })
-  await page.locator(PALETTE_CELL).nth(at).hover()
+  await page.locator(CELL).nth(at).hover()
   return settle(() => cardNote(page, name), (t) => t !== '', { timeoutMs: 5_000 })
 }
 
-/** The palette's spells: names in order, and which buttons are greyed (disabled). */
-async function paletteNow(page: Page): Promise<{ names: string[]; off: boolean[] }> {
-  const names = await attrs(page, PALETTE_CELL, 'data-spell')
-  const off = await page.$$eval('[data-testid="spell-sets-palette-spell"]', (els) => els.map((e) => (e as HTMLButtonElement).disabled)).catch(() => [])
+/** The panel's spells: names in order, and which buttons are greyed (disabled). */
+async function panelNow(page: Page): Promise<{ names: string[]; off: boolean[] }> {
+  const names = await attrs(page, CELL, 'data-spell')
+  const off = await page.$$eval(PANEL_SPELL, (els) => els.map((e) => (e as HTMLButtonElement).disabled)).catch(() => [])
   return { names, off }
 }
 
 /**
- * STEP 3, the palette's spell card (fork #13, 2026-12-05: the reporter asked for the gems' hover on the
- * palette too): a greyed spell (Buffs: not in the fixture's spell file; a disabled button, so the card
+ * STEP 3, the panel's spell card (fork #13, 2026-12-05: the reporter asked for the gems' hover on the spells to
+ * pick from too): a greyed spell (Buffs: not in the fixture's spell file; a disabled button, so the card
  * hangs on its wrapper) and a usable one (Heals, whose names the spec wrote into the file) each open the
- * app's spell card, no palette button keeps a native `title`, and a click on a filled gem's name picks
- * the gem rather than opening the spell page (`link={false}`). The palette is left on Buffs.
+ * app's spell card, no button keeps a native `title`, and a click on a filled gem's name picks
+ * the gem rather than opening the spell page (`link={false}`). The panel is left on the spell lines.
  */
-async function stepPaletteCard(page: Page): Promise<void> {
-  const buffs = await paletteNow(page)
-  const titles = await countOf(page, '[data-testid="spell-sets-palette-spell"][title]')
-  check('3. no palette spell keeps a native title (the card is the one tip)', titles === 0, `${String(titles)} with a title`)
+async function stepPanelCard(page: Page): Promise<void> {
+  const buffs = await settle(() => panelNow(page), (p) => p.off.includes(true), { timeoutMs: 10_000 })
+  const titles = await countOf(page, `${PANEL_SPELL}[title]`)
+  check('3. no spell to pick keeps a native title (the card is the one tip)', titles === 0, `${String(titles)} with a title`)
   const grey = buffs.off.indexOf(true)
   if (grey >= 0) {
     const said = await hoverCell(page, grey, buffs.names[grey] ?? '')
-    check('3. hovering a greyed palette spell opens the spell card, saying why', said === 'Not in your EverQuest spell file', `${buffs.names[grey] ?? ''}: ${said}`)
-  } else note('3. no greyed palette spell to hover')
+    check('3. hovering a greyed spell opens the spell card, saying why', said === 'Not in your EverQuest spell file', `${buffs.names[grey] ?? ''}: ${said}`)
+  } else note('3. no greyed spell to hover')
   await page.mouse.move(1, 1)
-  await page.click('[data-testid="spell-sets-palette-heal"]')
-  const heals = await settle(() => paletteNow(page), (p) => p.off.includes(false), { timeoutMs: 10_000 })
+  await choose(page, 'spell-panel-source', 'Suggested Heals')
+  const heals = await settle(() => panelNow(page), (p) => p.off.includes(false), { timeoutMs: 10_000 })
   const on = heals.off.indexOf(false)
   if (on >= 0) {
     const said = await hoverCell(page, on, heals.names[on] ?? '')
     check('3. …and a usable one (Heals) opens it too, with no note', said === '-', `${heals.names[on] ?? ''}: ${said}`)
-  } else check('3. the Heals palette has a usable spell to hover', false, heals.names.join(', '))
+  } else check('3. the suggested Heals have a usable spell to hover', false, heals.names.join(', '))
   await page.mouse.move(1, 1)
-  await page.click('[data-testid="spell-sets-palette-buff"]')
+  await choose(page, 'spell-panel-source', 'Spell lines')
   await page.locator('[data-testid="spell-sets-slot"][data-gem="1"]').getByText('Center', { exact: true }).click()
   const picked = await settle(() => attrs(page, '[data-testid="spell-sets-slot"][data-selected="1"]', 'data-gem'), (g) => g[0] === '1', { timeoutMs: 5_000 })
   const spellPages = await countOf(page, '[data-testid="spell-page"]')
   check('3. a click on a filled gem\'s name picks that gem, no spell page', picked[0] === '1' && spellPages === 0, `picked ${picked.join(',')}, spell page ${String(spellPages)}`)
 }
 
-/** STEP 3: the Saved Set Workbench: the file's sets listed, the first one's gems, the Save Set line, Copies with Back up sets. */
 /** A narrow window with the side menu open: the set's name is readable and its buttons are there. */
-async function stepWorkbenchWidths(app: ElectronApplication, page: Page): Promise<void> {
-  for (const width of [900, 1000, 1280]) {
-    const sized = await resizeMainWindow(app, page, { width, height: 1000 })
+async function stepSavedWidths(app: ElectronApplication, page: Page): Promise<void> {
+  for (const width of [900, 1000, 1100, 1280]) {
+    const fitted = await sized(app, page, { width, height: 1000 })
     const room = await page.$eval('[data-testid="spell-sets-name"]', (el) => el.clientWidth)
-    check(`3. at ${String(width)} px the set name box has room for a full name`, sized && room >= 120, `${String(room)} px`)
-    await expectShownWhole(page, '[data-testid="spell-sets-name"], [data-testid="spell-sets-duplicate"], [data-testid="spell-sets-delete"]', `the workbench at ${String(width)} px`)
-    await shoot(app, page, `3-workbench-${String(width)}`)
+    check(`3. at ${String(width)} px the set name box has room for a full name`, fitted && room >= 120, `${String(room)} px`)
+    await expectShownWhole(page, '[data-testid="spell-sets-name"], [data-testid="spell-sets-duplicate"], [data-testid="spell-sets-delete"]', `a saved set at ${String(width)} px`)
+    await expectNoBrokenWords(page, VIEW, `a saved set at ${String(width)} px`)
+    await expectNoSidewaysScroll(page, [VIEW, '[data-testid="spell-sets-slots-panel"]', '[data-testid="spell-panel"]'], `a saved set at ${String(width)} px`)
+    await shoot(app, page, `3-saved-${String(width)}`)
   }
+  await sized(app, page, WIDE)
 }
 
+/** STEP 3: the character file's saved sets: listed, the first one's gems, the Save Set line, Copies with Back up sets. */
 export async function stepSavedSets(app: ElectronApplication, page: Page): Promise<boolean> {
-  await page.click('[data-testid="spell-lines-pane-sets"]')
+  // What the sets hold is read again when a saved set is opened from a suggested one: the spec changed the spell file.
+  await openSaved(page, FIXTURE_SETS[0].name)
   const want = FIXTURE_SETS.map((s) => s.name)
   const listed = await settle(() => attrs(page, '[data-testid="spell-sets-set"]', 'data-set'), (n) => n.length === want.length, { timeoutMs: 20_000 })
   check('3. the character file\'s sets are listed, in the file\'s order', listed.join('|') === want.join('|'), listed.join('|'))
-  const gems = await attrs(page, '[data-testid="spell-sets-slot"]', 'data-spell')
-  check('3. …the first set is picked, its 14 gems with names from the player\'s spells_us.txt', gems.length === 14 && gems.includes('Courage'), gems.join(', '))
+  const gems = await settle(() => attrs(page, '[data-testid="spell-sets-slot"]', 'data-spell'), (g) => g.includes('Courage'), { timeoutMs: 10_000 })
+  check('3. …the first set is open, its 14 gems with names from the player\'s spells_us.txt', gems.length === 14 && gems.includes('Courage'), gems.join(', '))
   check('3. there is no Edit sets step any more (owner, 2026-12-01)', (await countOf(page, '[data-testid="spell-sets-edit"]')) === 0)
   const status = await page.$eval('[data-testid="spell-sets-status"]', (el) => el.textContent ?? '').catch(() => '')
   check('3. the bar says the sets match the game file', status === 'All sets match the game file.', status)
-  const palette = await settle(() => countOf(page, '[data-testid="spell-sets-palette-spell"]'), (n) => n > 0, { timeoutMs: 20_000 })
-  check('3. the palette holds the suggested Buffs for Cleric 50', palette > 0, `${String(palette)} spells`)
-  if (palette > 0) await stepPaletteCard(page)
-  const line =await page.$eval('[data-testid="spell-sets-save-confirm"]', (el) => el.textContent ?? '').catch(() => '')
+  await choose(page, 'spell-panel-source', 'Suggested Buffs')
+  const offered = await settle(() => countOf(page, PANEL_SPELL), (n) => n > 0, { timeoutMs: 20_000 })
+  check('3. the panel offers the suggested Buffs for Cleric 50', offered > 0, `${String(offered)} spells`)
+  if (offered > 0) await stepPanelCard(page)
+  const line = await page.$eval('[data-testid="spell-sets-save-confirm"]', (el) => el.textContent ?? '').catch(() => '')
   check('3. the grey line names Options > Automations > "Save Set"', line.includes('Options > Automations > "Save Set"'), line)
-  await shoot(app, page, '3-workbench')
-  await stepWorkbenchWidths(app, page)
+  await shoot(app, page, '3-saved')
+  await stepSavedWidths(app, page)
   await page.click('[data-testid="spell-sets-copies"]')
   await settle(() => countOf(page, '[data-testid="spell-sets-copies-dialog"]'), (n) => n === 1, { timeoutMs: 5_000 })
   await page.click('[data-testid="spell-sets-backup-now"]')
@@ -447,16 +495,14 @@ export async function stepSavedSets(app: ElectronApplication, page: Page): Promi
 /**
  * STEP 7: the Buffs tab's pointer (fork #19; owner, 2026-12-04: "yes put that pointer on there to
  * redirect them"), a chip in the header row since 2026-12-05 (owner: "more obvious, maybe put it as a
- * chip"). The tab is left on another pane and another chip first, so the chip has to set both.
+ * chip"). The screen is left on a saved set, and on another kind before it, so the chip has to set both.
  */
 export async function stepBuffsPointer(page: Page): Promise<void> {
   await page.click('[data-testid="nav-spells"]')
   await page.click('[data-testid="tab-spellLines"]')
   await settle(() => countOf(page, '[data-testid="spell-lines-view"]'), (n) => n === 1, { timeoutMs: 15_000 })
-  await page.click('[data-testid="spell-lines-pane-lines"]')
   await suggested(page, 'heal')
-  await page.click('[data-testid="spell-lines-pane-ref"]')
-  await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 0, { timeoutMs: 15_000 })
+  await openSaved(page, FIXTURE_SETS[0].name)
   await page.click('[data-testid="nav-buffs"]')
   const chip = await settle(
     () =>
@@ -474,8 +520,9 @@ export async function stepBuffsPointer(page: Page): Promise<void> {
   check('7. the Buffs tab points to the buff stacking set with a chip in its header row', chip.text === 'Best buffs for your class and level' && chip.chip && chip.header, JSON.stringify(chip))
   await page.click('[data-testid="buffs-spellsets-link"]')
   const view = await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
-  check('7. …the chip opens Spells > Spell sets on the Suggested pane', view === 1 && (await countOf(page, '[data-testid="spell-lines-view"]')) === 1)
-  const on = await chipOn(page, '[data-testid="spell-suggest-buff"]')
+  check('7. …the chip opens Spells > Spell sets on a suggested set', view === 1 && (await countOf(page, '[data-testid="spell-lines-view"]')) === 1)
+  await openList(page)
+  const on = (await page.getAttribute('[data-testid="spell-suggest-buff"]', 'aria-pressed')) === 'true'
   const kinds = await settle(() => attrs(page, '[data-testid="spell-suggest-list"]', 'data-kind'), (k) => k[0] === 'buff', { timeoutMs: 15_000 })
   check('7. …with Buffs picked and its list drawn', on === true && kinds[0] === 'buff', `Buffs pressed: ${String(on)}, list: ${kinds.join(',')}`)
 }

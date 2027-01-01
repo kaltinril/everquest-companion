@@ -1,7 +1,7 @@
-// spells/useSpellSetEditor.ts - one character file's staged sets, as the workbench, the Suggested
-// pane's save and the send read them (fork #13, P2, beta). Every edit is a pure function of
+// spells/useSpellSetEditor.ts - one character file's staged sets, as the open set, a suggested
+// set's save and the send read them (fork #13, P2, beta). Every edit is a pure function of
 // src/shared/spellSetsEdit.ts or spellSetStage.ts; the staged state itself is spellSetStageStore.ts,
-// so it outlives a pane or tab switch and both panes share it (owner, 2026-12-01). Nothing reaches
+// so it outlives a tab switch and every part of the screen shares it (owner, 2026-12-01). Nothing reaches
 // the game until the send (SpellSetSendDialog.tsx).
 
 import { useCallback, useMemo } from 'react'

@@ -1,10 +1,10 @@
 # Spell sets in one screen (fork #64)
 
-**Status:** design and mockup only, waiting for the owner. Nothing is built.
+**Status:** built 2027-01-01, merged, seen in the e2e harness only. What was kept, and how it was checked: [No-loss check](#no-loss-check).
 Mockup: [spells-combine-mockup.html](2027-01-01-spells-combine/spells-combine-mockup.html).
 
 LeBigNasty asked on fork #64 for the three tabs to become one or two: start from saved or suggested, then drag to reorder, and default to the
-current loadout. The owner kept the three tabs on 2027-01-01 when **Edit this set** shipped (0.1.93), and is now open to combining them.
+current loadout. The owner kept the three tabs on 2027-01-01 when **Edit this set** shipped (0.1.93), and then agreed to combine them the same day (his answers are at the end).
 
 ## Recommendation
 
@@ -14,7 +14,7 @@ itself, always editable. Right: the spells to pick from, which is today's Spell 
 - It extends Spells > Spell sets. It reads what the three panes read now: `suggestSpellSet`, `spellLineReference`, the staged sets.
 - Links stay: the Buffs tab's chip opens it on Buffs, and the Spell set overlay keeps its feed.
 
-## The tabs today
+## The tabs before
 
 Spells > **Spell sets** has three: **Suggested**, **Saved Set Workbench**, **Spell Lines** (`SpellLinesView.tsx`; stored ids `lines`, `sets`, `ref`).
 The player's "spell lines" is the third, as their screenshot shows.
@@ -92,16 +92,16 @@ typical-usual-chaos asked for three scopes. The layout covers all three, in one 
 - The game file has no room for classes, so the app keeps them, by character file and set name. They follow a rename made in the app; a rename in game loses them. This is the
   player's own pick or the classes a set was made from, never a guess, so it does not go against "no class label on a loadout file".
 - `searchSpells` already searches every class when given none, and returns class and level. It stops at 30 hits. The full list for all classes is
-  long, so the app would ask for a search first.
+  long, so the app asks for a search first.
 
-## Decisions this would change
+## Decisions this changed
 
 1. 2026-12-01, tab names "Suggested \| Saved Set Workbench \| Spell Lines": the names go.
 2. 2026-12-01, "way too much information on 1 tab ... side/by/side or a different tab": the line list comes back beside the set, in its own
    scroll box, about 11 rows at a time.
 3. 2027-01-01, the three tabs stay.
-4. 2026-11-19 and 2026-12-01, picked classes are kept per character and across restarts: a pick would end when the loadout changes.
-5. 2026-12-27, Swap is a standing pick: a replaced gem would count for this set only, until "Always suggest it".
+4. 2026-11-19 and 2026-12-01, picked classes are kept per character and across restarts: a pick ends when the loadout changes.
+5. 2026-12-27, Swap is a standing pick: a replaced gem counts for this set only, until "Always suggest it".
 
 Kept: spells come first, one Send button, the name editable before saving, newer spell wins, staged until Send.
 
@@ -115,35 +115,34 @@ Two ways it can reach a character nobody picked for: a pick made while no charac
 pick of its own reads it (`ownClassPin`, `spellParty.ts`); so does the single pick from before picks were per character. Which one the reporter hit
 cannot be told from the screenshot.
 
-**Proposed:** store the loadout that was detected when the pick was made. When a full detected loadout differs from it, follow detection again. An
-unclear detection ends nothing. While a pick holds, the line says "planning", with "Use my loadout" one click away. This can ship before the screen.
+**Fixed 2027-01-01** (branch `spells-small-fixes`, merged): a pick ends when another loadout is detected, and no longer reaches another character
+(`shared/loadoutPins.ts`).
 
 The save target has a like weakness: until a file is picked, `shownFile` takes the character's lowest-numbered loadout file, and nothing read so far
 says which loadout is on. The file must stay visible and be the player's pick.
 
 ## The other asks in #64
 
-**Rogue poisons.** Partly in the lists, and wrongly in the sets.
+**Rogue poisons.** Fixed 2027-01-01 (`spells-small-fixes`): all 20 are in the lists, and Permanent names one utility poison. What was found:
 
 - The client file has 20. `spells.json` has a page for each, but only 9 state a class, so Spell Lines and the suggestions know 9. The other 11, all the
   venoms among them, are found only by typing their name in the palette.
 - They are disciplines: `classes.json` lists them so, and column 99 of `spells_us.txt` is 2 for these 20 and no other player ability, 0 for every
-  spell. So they very likely cannot go in a gem. One look in game settles it.
-- Two faults today: Permanent gives gems to poisons, and it offers Clumsiness with Paralytic, though both are utility poisons and only one can be on
-  (`poisons.ts`).
-- Fix: take them out of the gems; show "Poisons to coat" under Permanent from `poisons.ts`: one utility, up to three combat. About 4 files and tests.
+  spell. So they very likely cannot go in a gem.
+- **Settled 2027-01-01** by the player: "They are abilities, not spells. They have hotkeys and do go on spell effects, but not spell gems." Branch
+  `poison-no-gem`: no set gives one a gem, and Permanent names them under its gems (areas/spells.md, "Rogue poisons").
 
-**Lifetap proc for SHD / DRU / WIZ.** It is suggested, but not where or how the player looks.
+**Lifetap proc for SHD / DRU / WIZ.** It was suggested, but not where or how the player looks. Fixed 2027-01-01 (`spells-small-fixes`): the row says
+"Weapon proc (lifetap)", and Combat's "left out" names it. What was found:
 
 - Permanent holds Scream of Death at 43 and Vampiric Embrace at 30 (run with the real spell file). They are learned at 37 and 15. The row says only
   "Weapon proc".
 - The game's text for both: "a vampiric property, allowing a chance to steal life from your target".
 - Combat does not name it. Shroud of Death (55) is marked Velious, so it is out of era.
-- Fix: say "Weapon proc, lifetap", and name it under Combat's "left out" as "lasting: cast it from Permanent". About 3 files and tests. A Combat gem
-  for it would go against the split between lasting and timed buffs.
+- A Combat gem for it would go against the split between lasting and timed buffs, so it has none.
 
 **Clear all sets on all characters.** Built 2027-01-01 on the owner's word, without waiting for the in-game tests: areas/spells.md, "Clear all
-sets…". It is one button, `<ClearSpellSets files={files} />`, so the new screen can mount it where it likes. What was weighed before:
+sets…". It is one button, `<ClearSpellSets files={files} />`, and the new screen has it under the saved sets in the left list. What was weighed before:
 
 - The write code accepts an empty list of sets by reading; no test covers it. Needed: a window that lists every file with its set count and a tick, two
   warnings, and a loop in main. About 6 files and tests.
@@ -170,12 +169,61 @@ One pass, one release, with a What's new line (RULES.md, rule 23.2). Sizes are e
 5. A stored `pane` of `sets` opens the last saved set, `ref` the first view.
 6. STYLE_GUIDE checks: the app's own controls, `SpellTooltip` and icons, 900 x 600, keyboard.
 
-Risks: a changed suggestion is a new kind of state (in memory, per classes, level and kind), and what a class change does to it must be decided on
-purpose. Saved sets carry no figures today, so the shared row needs each spell looked up at the player's level.
+A changed suggestion is a new kind of state: in memory, per character, classes and kind, not per level (`spellSetDraft.ts`). Another class pick has its own. Saved sets carry no figures today, so the shared row needs each spell looked up at the player's level.
 
-## Questions for the owner
+## The owner's answers, 2027-01-01
 
-1. One screen as in the mockup, replacing the three tabs? *Recommended: yes.*
-2. Should picked classes go back to your loadout when the loadout changes? *Recommended: yes.*
-3. When you replace a spell in a suggested set, only this set, or every time? *Recommended: only this set, with "Always suggest it".*
-4. Clear all sets on all characters: wait for the in-game tests? *Answered 2027-01-01: no. Two questions and something to type; the player can test it.*
+1. One screen as in the mockup, replacing the three tabs? "as long as we don't lose functionliaty or give a worse UI/UX experience".
+2. Picked classes go back to your loadout when it changes? "sure".
+3. A spell replaced in a suggested set counts for this set only, with "Always suggest it"? "sure".
+4. Clear all sets on all characters: no waiting for the in-game tests. Two questions and something to type; the player can test it.
+
+## No-loss check
+
+How each row was checked: **E** a step of the app test (`spell-sets`, `spell-sets-clear`), **U** a unit test, **P** a picture looked at, **C** read in the
+code only.
+
+**Different from before, or a click more:**
+
+- A suggested gem's spell page is opened from the row's details: 2 clicks, was 1. The spell list has a page button on each row.
+- Clicking the open suggested kind no longer closes it. Buffs is open on the first visit, where the lines list was.
+- Three columns need about 1,290 px of window with the app menu open. Below that the left list is behind a "Sets: X" button.
+- In a small window the spell list goes under the set while the Next motes table is open.
+- Swap's own list is gone. Its older castable spells are in the spell list under "Older spells too", and its standing pick is "Always suggest it".
+- "Hide missing" now counts in the spell list's suggested sets too; the old palette did not follow it.
+
+| Function | Checked |
+| --- | --- |
+| Suggested kinds with counts; Pet only for a class that has one | E, P |
+| Classes and level, Change, use my level; detected chip, pick that ends with the loadout | E |
+| Undead, Hide missing, Simulate upgrade, Show ranks and their chips | E |
+| Mote up higher spells; Group | U for the rules, group strip present in E |
+| Gem row: number, level, figures, tags, details. Icons | E, P. Icons C: the test has no game client |
+| Name box, Save as new set, Overwrite, Undo of each | E |
+| Copy as text, for a suggestion, a saved set and a file | U for a suggestion's text, E for the button; not pressed, it would write the owner's clipboard. The other two C |
+| Edit this set (now: every set is edited where it is) | E |
+| Swap (now: gem, then spell), "Always suggest it", Undo | E, U |
+| Picks that cannot stand, with Remove | E, U |
+| Exclude, Put back, Put all back | E |
+| Compare, its picker, matching spells, older rungs; a saved set against a suggestion | E, U, P |
+| Missing; Next motes with its table, column widths, ranks, link to Upgrades | E, P |
+| Totals, stacking line and stacking notes | E |
+| Left out, and why | E, P |
+| Spells left out of a save | U |
+| Unsent bar: count, Undo, Undo all, Send, warnings, answers, another file's changes | E, U |
+| Character file, "K of 60", Find a set, + New, Copy in, Duplicate, look-alikes | E |
+| Copies, Back up sets, Restore this copy | E, byte for byte |
+| Clear all sets… | E, byte for byte |
+| Rename, Delete, Delete several, Tick all | E |
+| Gems: click, empty, drag to swap; new: drop between two, Alt and the arrows, Delete, Enter to the search | E |
+| The old palette: kinds, all, search, faded spells with why, hover cards, page link | E, P |
+| Spell lines: jobs, level, line, next, Only spells in a line | E |
+| Whose spells: yours, this set's, all classes (fork #44) | E, U, P |
+| The "Save Set" tip; no character file | E |
+| No class, and no spell file, messages | C |
+| Buffs tab's chip opens Buffs; Back returns to the same set and search | E |
+| Stored picks of the three tabs, standing picks, exclusions | E, U |
+| Spell set overlay: suggestion, ranks, not moved by a change for one set | E, P |
+| Send: refusals, copy first, only the sets change in the file | E, U; the write code was not touched |
+
+Not checked: the real game, the owner's own files and a screen reader.

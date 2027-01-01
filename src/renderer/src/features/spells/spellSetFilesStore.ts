@@ -1,10 +1,11 @@
 // spells/spellSetFilesStore.ts - THE GAME FOLDER'S SAVED SPELL SETS, ONE READ FOR THE WINDOW (fork #13).
 //
-// The Saved Set Workbench, the Suggested pane's save and compare, Fill and the overlay feed all read
-// the character files (`spells:setFiles`, read only). Each pane read them itself until 2026-12-01; a
-// send from one pane then left the other drawing the file as it was before. Now one reply is held for
-// the window: a reader that mounts asks for a fresh read (the file is read each time a pane opens, as
-// before), and a write asks again so every reader sees the file as sent.
+// The Spell sets screen's saved half, its save and compare, and the overlay feed all read the character files
+// (`spells:setFiles`, read only). Each tab read them itself until 2026-12-01; a send from one then left the other
+// drawing the file as it was before. Now one reply is held for the window: a reader that mounts asks for a fresh read,
+// a write asks again so every reader sees the file as sent, and the screen asks again when it turns from a suggested
+// set to a saved one and when the player comes back to the app, perhaps from saving a set in the game (fork #64: with
+// one screen there is no tab to open again).
 
 import { useEffect, useSyncExternalStore } from 'react'
 import type { SpellSetFiles } from '../../../../shared/spellSetsFile'
@@ -56,4 +57,15 @@ export function useSpellSetFileList(): SpellSetFiles | null {
     refreshSpellSetFiles()
   }, [])
   return useSyncExternalStore(subscribe, () => reply)
+}
+
+/** Read again when `turn` changes and when the window gets the focus. */
+export function useFilesReadAgain(turn: string): void {
+  useEffect(() => {
+    refreshSpellSetFiles()
+  }, [turn])
+  useEffect(() => {
+    window.addEventListener('focus', refreshSpellSetFiles)
+    return () => window.removeEventListener('focus', refreshSpellSetFiles)
+  }, [])
 }

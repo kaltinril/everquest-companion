@@ -46,6 +46,18 @@ are. The manager goes on showing the version it first added. Preferences in the 
 - **Black boxes instead of see-through overlays** mean the desktop's effects (its compositor) are off. Turn
   them on, or switch on "Give floating overlays a solid background" in Preferences and open the
   overlay again.
+- **Overlays ignore clicks while the game is in front, and answer after Alt-Tab:** Wine is holding the mouse
+  for the game. It does that for a full-screen game on a single screen, and when the game asks for it. Alt-Tab to the
+  app first, or turn it off for the game:
+  1. Close the game and its launcher.
+  2. Open the registry editor of the Wine prefix the game is in. Lutris: the menu beside the Wine button, "Wine registry".
+     Bottles: "Registry Editor". Plain Wine: `WINEPREFIX=<the prefix> wine regedit`.
+  3. Go to `HKEY_CURRENT_USER\Software\Wine`. Make the keys `AppDefaults`, in it `eqgame.exe`, in that `X11 Driver`,
+     where they are missing.
+  4. In `X11 Driver` make a new String Value named `GrabPointer` and set it to `N`.
+  5. Start the game again.
+
+  The mouse can then leave the game's window, which matters with more than one screen. To undo it, delete `GrabPointer`.
 
 ## Not the same as on Windows yet
 

@@ -109,6 +109,8 @@ export interface LineRef {
 export interface LineRefQuery {
   /** Keep only spells a shipped ladder places, dropping one-offs. Default false: show everything. */
   linesOnly?: boolean
+  /** Keep the older spells of a line beside its newest (fork #64: what Swap's list offered). Default false. */
+  older?: boolean
   /** A `next` rung above this level is not offered (the server's cap, `levelCapNow()`). */
   cap?: number
 }
@@ -126,6 +128,13 @@ interface RefContext {
   superseded: ReadonlySet<string>
   /** `forwardLadder`: the catalog states each edge on the LATER rung, a row's `next` is the earlier side. */
   forward: ReadonlyMap<string, readonly ForwardRung[]>
+}
+
+/** The heading a spell stands under: what "the same job" means when a gem's spell is replaced. */
+export function lineRoleOf(s: Pick<UnlockSpell, 'name' | 'line' | 'upgradeCategory'>): LineRole {
+  const category = s.upgradeCategory ?? 'other'
+  if (category === 'buff' && isUtilityBuff(s)) return 'utility'
+  return LINE_ROLES.find((r) => r.categories.includes(category))?.role ?? 'other'
 }
 
 /** The nearest rung above `level` that replaces this one for a class you play, at or under `cap`. */
@@ -178,7 +187,7 @@ export function spellLineReference(
     classes,
     level,
     cap: query.cap ?? Number.POSITIVE_INFINITY,
-    superseded: supersededKeys(inEra, classes, level),
+    superseded: query.older === true ? new Set() : supersededKeys(inEra, classes, level),
     forward: forwardLadder(spells)
   }
   const picks: LineRefPick[] = []

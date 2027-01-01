@@ -3,7 +3,7 @@
 // "often I save over important spell sets by accident" (fork #13). The app keeps dated copies of
 // the file in its own folder (never the game folder): one each time the pane reads a file whose
 // sets changed, and one on "Back up sets". This lists the picked file's copies and opens one; the
-// Copies dialog of the Saved Set Workbench (SpellSetCopies.tsx) then draws that copy's sets against
+// Copies dialog of the saved sets (SpellSetCopies.tsx) then draws that copy's sets against
 // the file. "Restore this copy" (SpellSetRestore.tsx, beta) puts a copy's sets back into the game file.
 //
 // The rules are src/shared/spellSetBackups.ts (node-tested); main is main/spellSetBackups.ts.

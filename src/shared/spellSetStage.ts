@@ -1,4 +1,4 @@
-// spellSetStage.ts - THE SAVED SET WORKBENCH'S STAGED CHANGES, AND WHAT ITS CLICKS DO (fork #13).
+// spellSetStage.ts - THE SAVED SETS' STAGED CHANGES, AND WHAT ITS CLICKS DO (fork #13).
 //
 // Owner, 2026-12-01: "there are just way to many steps to go through"; "workflow on the Spell saved
 // sets needs to be beter, you havve to click edit sets, then click gems, then change". He picked the
@@ -14,8 +14,7 @@
 // Pure: no React, no Electron. Tests: tests/spellSetStage.test.mts.
 
 import { spellCanonKey, spellUpgrade } from './spellKey'
-import type { LineRef } from './spellLineRef'
-import { addSet, diffWorkingCopy, draftsAsSets, draftsOf, freeSetName, type SpellSetChange, type SpellSetDraft } from './spellSetsEdit'
+import { addSet, diffWorkingCopy, draftsAsSets, draftsOf, freeSetName, setGem, type SpellSetChange, type SpellSetDraft } from './spellSetsEdit'
 import { similarSets, type SpellSetFile } from './spellSetsFile'
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
@@ -57,6 +56,11 @@ function sameSets(a: readonly SpellSetDraft[], b: readonly SpellSetDraft[]): boo
 /** What a send would change; empty when the staged sets are the file's. */
 export function stagedChanges(st: StagedSets): SpellSetChange[] {
   return diffWorkingCopy(st.base.sets, st.sets)
+}
+
+/** The other character files with unsent changes: a send is for the one that is shown. */
+export function otherUnsent(files: Readonly<Record<string, StagedSets>>, shown: string): SpellSetFile[] {
+  return Object.values(files).flatMap((f) => (f.base.file !== shown && stagedChanges(f).length > 0 ? [f.base] : []))
 }
 
 /**
@@ -113,31 +117,26 @@ export function stagedStatus(st: StagedSets): Record<string, 'new' | 'edited'> {
   return out
 }
 
-/** What the Suggested pane did with one set of a file, held beside the staged sets (fork #64). */
+/** A suggestion saved into one set of a file, held beside the staged sets (fork #64). */
 export interface SavedMark {
   /** The set's draft key. */
   key: string
   /** The suggestion's gems as they went in. The set itself may have been changed since. */
-  ids: number[]
+  ids: (number | null)[]
   /** Suggested spells the player's spell file lacks, left out of the set. */
   missing: string[]
-  /** "Edit this set" found a set with these very gems and opened it: nothing was saved. */
-  opened?: true
+  /** The classes the suggestion was made for: what the set is for from now on (spellSetClasses.ts). */
+  classes?: readonly ClassAbbr[]
 }
 
 /** The set holds these gems, in this order, and nothing else. */
-export function holdsGems(set: SpellSetDraft, ids: readonly number[]): boolean {
+export function holdsGems(set: SpellSetDraft, ids: readonly (number | null)[]): boolean {
   return set.gems.every((g, i) => g === (ids[i] ?? null))
 }
 
 /** The marks with this one last, in place of an older one of the same set. */
 export function withMark(marks: readonly SavedMark[], mark: SavedMark): SavedMark[] {
   return [...marks.filter((m) => m.key !== mark.key), mark]
-}
-
-/** The last set saved, for the "Saved as" line; one only opened was not saved. */
-export function lastSaved(marks: readonly SavedMark[] | undefined): SavedMark | undefined {
-  return marks?.filter((m) => m.opened !== true).at(-1)
 }
 
 /**
@@ -150,7 +149,7 @@ export function liveMarks(marks: readonly SavedMark[], was: StagedSets | undefin
   if (was !== undefined && was.base !== now.base && was.sets !== now.sets) return []
   const status = stagedStatus(now)
   const keys = new Set(now.sets.map((s) => s.key))
-  const kept = marks.filter((m) => keys.has(m.key) && (m.opened === true || status[m.key] !== undefined))
+  const kept = marks.filter((m) => keys.has(m.key) && status[m.key] !== undefined)
   return kept.length === marks.length ? marks : kept
 }
 
@@ -161,13 +160,20 @@ export function marksAfterUndo(marks: readonly SavedMark[], was: StagedSets, now
 }
 
 /**
- * The set "Edit this set" opens instead of adding a twin: the one this suggestion was saved to, even after the
- * player changed it there, else one that holds these very gems. Undefined: a new set is to be made.
+ * One line of a comparison used: `out` gives its gem to `id`. With no `out` the spell goes in the next empty gem,
+ * with no `id` the gem is emptied. A spell the set already holds moves there. The same sets when nothing can be done.
  */
-export function setForSuggestion(sets: readonly SpellSetDraft[], marks: readonly SavedMark[], ids: readonly number[]): string | undefined {
-  const same = (m: SavedMark): boolean => m.ids.length === ids.length && m.ids.every((id, i) => id === ids[i])
-  const marked = marks.filter((m) => same(m) && sets.some((s) => s.key === m.key)).at(-1)
-  return marked?.key ?? sets.find((s) => holdsGems(s, ids))?.key
+export function takeSwap(sets: readonly SpellSetDraft[], key: string, out: number | undefined, id: number | undefined): SpellSetDraft[] {
+  const set = sets.find((s) => s.key === key)
+  const at = set === undefined ? -1 : set.gems.indexOf(out ?? null)
+  if (at === -1) return [...sets]
+  return id === undefined ? setGem(sets, key, at, null) : placeSpell(sets, key, at, id).sets
+}
+
+/** The set that is open: by its key, else by its name (a send gives a new set another key), else none. */
+export function openedSet(sets: readonly SpellSetDraft[], key: string | null, name: string): SpellSetDraft | undefined {
+  const fold = name.trim().toLowerCase()
+  return sets.find((s) => s.key === key) ?? (fold === '' ? undefined : sets.find((s) => s.name.trim().toLowerCase() === fold))
 }
 
 /** The gem the pick moves to: the next empty one after `from`, else the first empty one, else the next. */
@@ -291,7 +297,7 @@ export function olderRungs(
   return new Map(compareSavedSet([...new Set(saved)], spells, at).older.map((o) => [spellUpgrade(o.have).key, o.newest]))
 }
 
-/** One set the Suggested pane's compare can lay against the suggestion. */
+/** One set a suggestion's compare can lay against the suggestion. */
 export interface CompareChoice {
   /** `<file>|<draft key>` for a set of the file saved into, `<file>|<slot>` for another file's. */
   key: string
@@ -304,7 +310,7 @@ export interface CompareChoice {
 }
 
 /**
- * The compare picker's sets: the staged sets of the file the Suggested pane saves into, closest to the
+ * The compare picker's sets: the staged sets of the file a suggestion is saved into, closest to the
  * suggestion first (each "N of M same"), then the other character files' saved sets as before
  * (`savedSetChoices`, the player's own first), so a set on another loadout can still be compared.
  */
@@ -329,34 +335,6 @@ export function compareChoices(
 /** The choices that are sets of the file saved into: what "Overwrite" offers, closest first. */
 export function overwriteChoices(choices: readonly CompareChoice[]): CompareChoice[] {
   return choices.filter((c) => c.draftKey !== undefined)
-}
-
-/** One spell in the palette: a name to place, and its icon. */
-export interface PaletteSpell {
-  name: string
-  iconId?: number
-}
-
-/**
- * "All spells" in the palette: the newest spell of every line the classes cast at the level (the
- * Spell Lines pane's list, by job), narrowed to names holding the text.
- */
-export function paletteFromReference(ref: LineRef, text: string): PaletteSpell[] {
-  const picks = ref.groups.flatMap((g) => g.picks.map((p) => (p.iconId === undefined ? { name: p.name } : { name: p.name, iconId: p.iconId })))
-  return findSets(picks, text)
-}
-
-/** Spell file rows added after the reference's own, without the names already listed. */
-export function paletteWithMore(listed: readonly PaletteSpell[], more: readonly PaletteSpell[]): PaletteSpell[] {
-  const seen = new Set(listed.map((p) => spellCanonKey(p.name)))
-  const out = [...listed]
-  for (const p of more) {
-    const k = spellCanonKey(p.name)
-    if (seen.has(k)) continue
-    seen.add(k)
-    out.push(p)
-  }
-  return out
 }
 
 /** Spell names (rank word folded) to their icon, for gems that hold only an id and a name. */

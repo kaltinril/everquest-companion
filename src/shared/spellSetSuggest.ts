@@ -79,6 +79,7 @@ import { NO_POOL, lastingProcs, placeLast, stillLeft, type CombatLeftOut, type C
 import { DEFAULT_STAT_WEIGHTS, buffWeights, loadoutCandidates } from './spellLoadout'
 import { partyCandidates, type PartyMember } from './spellParty'
 import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide } from './spellSetBuffSide'
+import { isPoison } from './procBuffs'
 import { listedSummons } from './spellPetSummon'
 import { UPGRADE_CATEGORY_LABEL } from './spellUpgrade'
 import { SPELL_SET_GEMS } from './spellSetsFile'
@@ -102,7 +103,7 @@ import {
 } from './spellSetRankHints'
 import { withFigures, type GemFigures } from './spellSetFigures'
 import { isKnown, type KnownSpells } from './spellSetKnown'
-import { excludedNow, lessExcluded, outOfSolve, placePicks, type IgnoredPick, type PickContest, type SpellSetOverrides } from './spellSetOverrides'
+import { excludedNow, lessExcluded, outOfSolve, placePicks, withHandPicks, type HandChanges, type IgnoredPick, type PickContest, type SpellSetOverrides } from './spellSetOverrides'
 import { moteDownFor, moteDownText, withNeeds, type MoteDownNeed } from './spellMoteDown'
 
 export { gemFiguresText, gemJobText, gemPlace, type GemFigures } from './spellSetFigures'
@@ -190,6 +191,8 @@ export interface SuggestedGem {
   alsoBy?: string[]
   /** The player's own pick (`spellSetOverrides.ts`): the suggested spell it stands in place of. */
   pickedOver?: string
+  /** The player put it in an empty gem of this one set (`spellSetDraft.ts`). */
+  added?: true
   /** A picked buff: the buffs of the set it does not stack with, or that the app cannot tell. */
   contests?: PickContest[]
   stackUnknown?: true
@@ -207,6 +210,8 @@ export interface SuggestedSet extends CombatLeftOut {
   unseen?: number
   /** The buff and pet sets: stacking tally, the group's share, the left-out list, the totals. */
   buffs?: SuggestedBuffSide
+  /** Permanent, a Rogue's: the poisons to have on the weapon. Never gems, so no save, copy or count holds them (`noGemReason`). */
+  onWeapon?: SuggestedGem[]
   /** The player's picks that do not stand now, each with why; absent when there are none. */
   ignored?: IgnoredPick[]
   /** The spells the player keeps out of this set and could cast now; absent when there are none. */
@@ -237,6 +242,8 @@ export interface SuggestQuery {
   moteDown?: boolean
   /** The player's own picks and exclusions, per kind (`spellSetOverrides.ts`). Absent or empty: the suggestion as it is. */
   overrides?: SpellSetOverrides
+  /** What the player changed in this one set (`spellSetDraft.ts`): figures, stacking and totals read the set with it. */
+  hand?: HandChanges
   /** "Hide missing": only spells among `known` are yours to cast (`outOfSolve`, spellSetOverrides.ts). */
   ownedOnly?: boolean
 }
@@ -262,7 +269,7 @@ function admitOnly(undead: boolean): (onlyHits: string | undefined) => boolean {
 }
 
 /** `bestSpellsAt` for the classes, every row read at the rank the log saw (base without one). */
-function rankedTables(
+export function rankedTables(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
@@ -416,7 +423,7 @@ function pickAll(
     const all = kind === 'pet' ? [...summonGem(own, ctx), ...side.gems] : side.gems
     return { side, all, figured: (gems) => gems, pool: NO_POOL }
   }
-  const casts = suggestCasts(own, classes, level, {
+  const casts = suggestCasts(own.filter((s) => !isPoison(s.name)), classes, level, {
     ...ctx,
     which: kind === 'heal' ? COMBAT_TABLES.heals : COMBAT_TABLES.combat,
     undead: query.undead === true,
@@ -431,6 +438,18 @@ function pickAll(
   const theirs = out === undefined && excluded === undefined ? ctx.rows : pickContext(lessExcluded(spells, out), classes, level, { cap: query.cap, ranks: query.ranks }).rows
   const lasting = lastingProcs(spells, theirs)
   return { side: null, ...casts, pool: { ...casts.pool, lasting } }
+}
+
+/** Whether the player is known to have each; as they are when the app knows none of their spells. */
+function withSeen(gems: SuggestedGem[], known: KnownSpells | null | undefined): SuggestedGem[] {
+  return known === undefined || known === null ? gems : gems.map((g) => ({ ...g, seen: isKnown(g.name, known) }))
+}
+
+/** What a buff kind adds beside its gems: the stacking, the left-out list, the totals, and a Rogue's poisons as `read` has them. */
+function besideBuffs(side: BuffSideResult | null, names: readonly string[], blocked: ReadonlySet<string>, read: (poisons: SuggestedGem[]) => SuggestedGem[]): Pick<SuggestedSet, 'buffs' | 'onWeapon'> {
+  if (side === null) return {}
+  const buffs = { ...side.side, left: side.side.left.filter((r) => !names.includes(r.name)), totals: side.totalsFor(names, blocked) }
+  return side.onWeapon.length === 0 ? { buffs } : { buffs, onWeapon: read(side.onWeapon) }
 }
 
 /**
@@ -450,19 +469,19 @@ export function suggestSpellSet(
   const moted = moteDownFor(data, classes, level, query)
   const picked = pickAll(moted.data.spells, classes, level, { ...query, gems: gemCount, ranks: moted.ranks })
   const { side, pool } = picked
-  const at = { kind, overrides: query.overrides ?? {}, spells: moted.data.spells, classes, level, ranks: moted.ranks, gemCount, side }
+  const at = { kind, overrides: withHandPicks(query.overrides ?? {}, kind, query.hand), spells: moted.data.spells, classes, level, ranks: moted.ranks, gemCount, side }
   const last: CombatPool = { ...pool, procs: withNeeds(pool.procs, moted.needs), pet: withNeeds(pool.pet, moted.needs) }
   const { all, left } = placeLast(withNeeds(picked.all, moted.needs), last, { ...at, party: query.party, picked: (gems) => placePicks(gems, at).gems })
   // What is named under "left out" is not counted again.
   const more = all.slice(gemCount).filter((g) => !left.some((r) => r.name === g.name)).length
-  const placed = placePicks(all.slice(0, gemCount), at)
-  const shown = placed.gems.some((g) => g.pickedOver !== undefined) ? withNeeds(picked.figured(placed.gems), moted.needs) : placed.gems
+  const placed = placePicks(all.slice(0, gemCount), query.hand === undefined ? at : { ...at, hand: query.hand })
+  const shown = placed.gems.some((g) => g.pickedOver !== undefined || g.added === true) ? withNeeds(picked.figured(placed.gems), moted.needs) : placed.gems
   const names = shown.map((g) => g.name)
-  const buffs = side === null ? {} : { buffs: { ...side.side, left: side.side.left.filter((r) => !names.includes(r.name)), totals: side.totalsFor(names, placed.blocked) } }
+  const buffs = besideBuffs(side, names, placed.blocked, (poisons) => withSeen(withNeeds(poisons, moted.needs), known))
   const kept = excludedNow(query.overrides, kind, at)
   const rest = { ...buffs, ...stillLeft(left, names), ...(placed.ignored.length === 0 ? {} : { ignored: placed.ignored }), ...(kept.length === 0 ? {} : { excluded: kept }) }
   if (known === undefined || known === null) return { kind, label, gems: shown, gemCount, more, ...rest }
-  const gems = shown.map((g) => ({ ...g, seen: isKnown(g.name, known) }))
+  const gems = withSeen(shown, known)
   return { kind, label, gems, gemCount, more, unseen: gems.filter((g) => !g.seen).length, ...rest }
 }
 
@@ -477,9 +496,10 @@ export function gemLabel(g: { name: string; rank?: number }, showRank = true): s
  * exported spellbook proves it (`exported`), else "not seen" (owner, 2026-11-30: "give them a setting or toggle
  * to hide it"; the setting is shared with the overlay, spellSetOverlay.ts). `say.motes` says a needed upgrade in motes.
  */
-export function suggestedSetText(set: SuggestedSet, classes: readonly ClassAbbr[], level: number, say: { showRanks?: boolean; exported?: boolean; motes?: (need: MoteDownNeed) => string } = {}): string {
+export function suggestedSetText(set: SuggestedSet, classes: readonly ClassAbbr[], level: number, say: { showRanks?: boolean; exported?: boolean; motes?: (need: MoteDownNeed) => string; changed?: boolean } = {}): string {
   const { showRanks = true, exported = false } = say
-  const head = `Suggested ${set.label.toLowerCase()} set, ${classes.join(' / ')} level ${String(level)}`
+  const which = say.changed === true ? `${set.label} set, changed by you` : `Suggested ${set.label.toLowerCase()} set`
+  const head = `${which}, ${classes.join(' / ')} level ${String(level)}`
   const lines = set.gems.map(
     (g, i) =>
       `${String(i + 1)}. ${gemLabel(g, showRanks)} (L${gainWords(g.level, g.loweredAt)})${g.line === undefined ? '' : ` - ${g.line}`}` +

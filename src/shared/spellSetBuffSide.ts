@@ -55,6 +55,10 @@
 // Buffs spends its 14 gems on the timed buffs. Each set's left-out list is its own buffs; each set's
 // totals are its own gems (the group's share sits with Buffs).
 //
+// A ROGUE'S POISONS TAKE NO GEM (fork #64, `noGemReason` in procBuffs.ts). They stack with every buff, so they are solved
+// apart, by `poisonSlot` alone, and come back as `onWeapon`: the Permanent set names them beside its gems. They count in
+// neither the gems nor the stacking tally, and they have no stats to total.
+//
 // Pure: no React, no Electron. Tests: tests/spellSetBuffSide.test.mts.
 
 import type { ClassAbbr } from './classCombo'
@@ -73,6 +77,7 @@ import {
   type StatWeights
 } from './spellLoadout'
 import { SELF_CASTER, keepByCaster, partyCandidates, type PartyMember } from './spellParty'
+import { isPoison } from './procBuffs'
 import { isUtilityBuff } from './spellLineRef'
 import { durationMsAt } from './spellMetrics'
 import { lowestGain } from './spellRankLevel'
@@ -129,6 +134,8 @@ export interface BuffSideQuery extends PickContext {
 /** The buff side's gems (best first, untrimmed) and the rest, with totals once the gems are trimmed. */
 export interface BuffSideResult {
   gems: SuggestedGem[]
+  /** The poisons to have on the weapon: Permanent's, and no gem. Empty on the other sides. */
+  onWeapon: SuggestedGem[]
   /** The totals of these gems and the group's buffs, less any in `blocked` (a player's pick does not stack with them). */
   totalsFor: (shown: readonly string[], blocked?: ReadonlySet<string>) => BuffTotals
   side: Omit<SuggestedBuffSide, 'totals'>
@@ -167,9 +174,10 @@ function minutesText(ms: number): string {
 /**
  * Whether a buff lasts until death or a zone when cast at `level`: the client's duration formula
  * where a spell file answered (50 and 51 are permanent; a finite formula is not), else the page's
- * `Permanent`.
+ * `Permanent`. A Rogue's poison always does.
  */
 export function isPermanentBuff(c: LoadoutCandidate, s: UnlockSpell | undefined, level: number): boolean {
+  if (isPoison(c.name)) return true
   const client = c.view === undefined ? undefined : { formula: c.view.buffDurationFormula, value: c.view.buffDuration }
   const ms = durationMsAt(client, s?.durationMs, level)
   if (ms !== undefined) return ms === Number.POSITIVE_INFINITY
@@ -287,13 +295,15 @@ export function suggestBuffSide(
   // A rank is named only where it moved the value: a percent stat (haste) has no measured rate.
   const base = q.ranks === null ? null : new Map(pool(at, q).cands.map((c) => [c.name, c.score] as const))
   const hints = hintsByNewer(buffBeats(all, q))
-  const kept = keptUp(all.filter((c) => admits(c, q, casters)), { spells, level, side: q.side })
+  const admitted = all.filter((c) => admits(c, q, casters))
+  const kept = keptUp(admitted.filter((c) => !isPoison(c.name)), { spells, level, side: q.side })
   const standing = kept.standing
   const dropped = [...kept.dropped, ...noUse(at, q, all)]
   const rules: LoadoutRules = { worn: level, cast: level, seen: q.seen }
   const set = buildLoadout(standing, rules)
+  const poisons = buildLoadout(admitted.filter((c) => isPoison(c.name)), rules)
   const party = q.side === 'pet' ? [] : (q.party ?? [])
-  const groups = keepByCaster(set.keep, casters, party)
+  const groups = keepByCaster([...set.keep, ...poisons.keep], casters, party)
   // Buffs and Permanent are one solve, split here (see the header); the Pet set is not split.
   const byName = new Map(spells.map((s) => [s.name, s] as const))
   const permanent = (name: string, c?: LoadoutCandidate): boolean => {
@@ -308,7 +318,7 @@ export function suggestBuffSide(
     return gemOf(c, q, { rank, upgrade: hints.get(c.name), also })
   }
   const own = groups.find((g) => g.caster === SELF_CASTER)?.rows ?? []
-  const mine = own.filter((c) => ours(c.name, c))
+  const mine = own.filter((c) => ours(c.name, c) && !isPoison(c.name))
   // A group-mate's buffs on you sit with Buffs: a permanent buff is Self, so no one else casts it.
   const others = q.side === 'permanent' ? [] : groups.filter((g) => g.caster !== SELF_CASTER)
   // Simulate upgrade moves the totals only: the picks stay what the ranks the log saw give.
@@ -319,6 +329,7 @@ export function suggestBuffSide(
   const groupRows = others.flatMap((g) => g.rows)
   return {
     gems: mine.map((c) => toGem(c, SELF_CASTER)),
+    onWeapon: own.filter((c) => ours(c.name, c) && isPoison(c.name)).map((c) => toGem(c, SELF_CASTER)),
     totalsFor: (shown, blocked) => {
       const keep = new Set(shown)
       // The solve's gems, then any the player picked over one (a name the solve did not keep).
@@ -327,14 +338,14 @@ export function suggestBuffSide(
       return buffTotals([...rows, ...groupRows].filter((c) => blocked?.has(c.name) !== true).map(read))
     },
     pool: new Map(all.map((c) => [c.name, c] as const)),
-    otherHalf: own.filter((c) => !ours(c.name, c)).map((c) => toGem(c, SELF_CASTER)),
+    otherHalf: own.filter((c) => !ours(c.name, c) && !isPoison(c.name)).map((c) => toGem(c, SELF_CASTER)),
     rules,
     side: {
       certainty: set.certainty,
       read: set.read,
       provenOptimal: set.provenOptimal,
       group: others.map((g) => ({ caster: g.caster, gems: g.rows.map((c) => toGem(c, g.caster)) })),
-      left: [...set.rejected, ...dropped].filter((r) => ours(r.name)).map((r) => (party.length === 0 ? r : { ...r, casters: [...(casters.get(r.name) ?? [])] }))
+      left: [...set.rejected, ...poisons.rejected, ...dropped].filter((r) => ours(r.name)).map((r) => (party.length === 0 ? r : { ...r, casters: [...(casters.get(r.name) ?? [])] }))
     }
   }
 }

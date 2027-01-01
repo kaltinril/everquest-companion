@@ -14,13 +14,11 @@ import {
   duplicateSet,
   findSets,
   iconsByName,
-  lastSaved,
   likenessTags,
   nextGemSlot,
-  paletteFromReference,
-  paletteWithMore,
+  openedSet,
+  otherUnsent,
   placeSpell,
-  setForSuggestion,
   stageEdit,
   stageOf,
   stageRebase,
@@ -29,9 +27,9 @@ import {
   stagedChanges,
   stagedStatus,
   swapGems,
+  takeSwap,
   STAGE_UNDO_MAX
 } from '../src/shared/spellSetStage'
-import type { LineRef } from '../src/shared/spellLineRef'
 
 const E = null
 function fileOf(stamp: string, sets: { slot: number; name: string; gems: (number | null)[] }[]): SpellSetFile {
@@ -190,21 +188,9 @@ test('the closest saved set to a suggestion: fewest spells apart first, what wou
   assert.equal(r[1].apart, 3)
 })
 
-test('All spells in the palette: the reference list by job, narrowed by name, the spell file\'s rows after it once each', () => {
-  const ref = {
-    count: 3,
-    casters: 1,
-    groups: [
-      { role: 'buff', label: 'Buffs', picks: [{ name: 'Stamina', iconId: 4 }, { name: 'Strength' }] },
-      { role: 'heal', label: 'Heals', picks: [{ name: 'Greater Healing', iconId: 9 }] }
-    ]
-  } as unknown as LineRef
-  assert.deepEqual(paletteFromReference(ref, ''), [{ name: 'Stamina', iconId: 4 }, { name: 'Strength' }, { name: 'Greater Healing', iconId: 9 }])
-  assert.deepEqual(paletteFromReference(ref, 'st'), [{ name: 'Stamina', iconId: 4 }, { name: 'Strength' }])
-  const listed = paletteFromReference(ref, 'heal')
-  assert.deepEqual(paletteWithMore(listed, [{ name: 'Greater Healing' }, { name: 'Healing' }, { name: 'Healing' }]).map((p) => p.name), ['Greater Healing', 'Healing'])
+test('an icon by name: a rank word folds onto the first icon', () => {
   const icons = iconsByName([{ name: 'Frost Shock', iconId: 3 }, { name: 'Frost Shock II', iconId: 8 }, { name: 'Nope' }])
-  assert.equal(icons.get('frost shock'), 3, 'a rank word folds onto the first icon')
+  assert.equal(icons.get('frost shock'), 3)
   assert.equal(icons.size, 1)
 })
 
@@ -236,19 +222,30 @@ test('closestSets folds a numbered spell by its spell-aware key: Cannibalize II 
   assert.equal(r[0].apart, 1)
 })
 
-test('Edit this set goes back to the set the suggestion went to, and never adds a twin (fork #64)', () => {
-  const ids = [30, 31]
-  let sets = stageOf(FILE).sets
-  assert.equal(setForSuggestion(sets, [], ids), undefined, 'nothing holds it yet: a new set')
-  sets = addSet(sets, 'SH:Heal', ids)
-  const key = sets.at(-1)?.key ?? ''
-  assert.equal(setForSuggestion(sets, [], ids), key, 'a set with these very gems, however it was made')
-  const mark = { key, ids, missing: [] }
-  sets = setGem(sets, key, 0, 99)
-  assert.equal(setForSuggestion(sets, [], ids), undefined)
-  assert.equal(setForSuggestion(sets, [mark], ids), key, 'changed by the player since: the same set, their changes in it')
-  assert.equal(lastSaved([mark, { ...mark, key: 'slot:1', opened: true }]), mark, 'a set only opened is never "Saved as"')
-  assert.equal(setForSuggestion(sets, [mark], [30, 31, 32]), undefined, 'another suggestion (a new level): a set of its own')
-  assert.equal(setForSuggestion(sets, [mark], [31, 30]), undefined, 'the order of the gems counts')
-  assert.equal(setForSuggestion(sets.filter((s) => s.key !== key), [mark], ids), undefined, 'the set was deleted')
+test('the open set is found again: by its key, by its name once a send gave it another key, never by an empty name', () => {
+  const sets = stageOf(FILE).sets
+  assert.equal(openedSet(sets, 'slot:2', 'Buffs')?.name, 'Combat', 'the key first')
+  assert.equal(openedSet(sets, 'new:1', ' combat ')?.key, 'slot:2', 'sent: the new set has a slot now')
+  assert.equal(openedSet(sets, null, ''), undefined)
+  assert.equal(openedSet(sets, 'new:1', 'Gone'), undefined)
+})
+
+test('one line of a comparison used: the spell that goes gives its gem; an added one takes an empty gem', () => {
+  const sets = stageOf(FILE).sets
+  assert.deepEqual(takeSwap(sets, 'slot:2', 21, 77)[1].gems.slice(0, 4), [20, 77, E, 23])
+  assert.deepEqual(takeSwap(sets, 'slot:2', undefined, 77)[1].gems.slice(0, 4), [20, 21, 77, 23])
+  assert.deepEqual(takeSwap(sets, 'slot:2', 20, undefined)[1].gems.slice(0, 4), [E, 21, E, 23])
+  assert.deepEqual(takeSwap(sets, 'slot:2', 999, 77), sets, 'the spell is not in the set')
+  assert.deepEqual(takeSwap(sets, 'nope', 20, 77), sets)
+})
+
+test('changes that wait in another character file are listed, the shown file is not', () => {
+  const other = { ...fileOf('o', [{ slot: 1, name: 'X', gems: [1] }]), file: 'Kim_oggok_LO2.ini' }
+  const files = {
+    [FILE.file]: stageEdit(stageOf(FILE), (s) => setGem(s, 'slot:1', 0, 7)),
+    [other.file]: stageEdit(stageOf(other), (s) => setGem(s, 'slot:1', 0, 7)),
+    'Clean_x_LO1.ini': stageOf({ ...other, file: 'Clean_x_LO1.ini' })
+  }
+  assert.deepEqual(otherUnsent(files, FILE.file).map((f) => f.file), ['Kim_oggok_LO2.ini'])
+  assert.deepEqual(otherUnsent(files, other.file).map((f) => f.file), [FILE.file])
 })
