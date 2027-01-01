@@ -344,8 +344,7 @@ This is the only rule for notes; other files point here.
 - **The npm suite does not run the Rust tests**, so a yes from that script always means a cargo run, in that tree's own
   `engine/target`.
 - **Known engine flake:** `engined` `tests/combat.rs` live-meter tests fail beside the unit suite and pass alone
-  (`cargo test -p engined --test combat`); `live_surfaces` "a melee round leaves the modules ... silent" can fail inside the full
-  `cargo test --workspace` and pass alone. Both are rarer since the optimised test profile.
+  (`cargo test -p engined --test combat`). Rarer since the optimised test profile.
 - **Engine binary reuse** (`scripts/engineStamp.mts`, `buildEngineIfStale` in `tests/e2e/build.mts`). A tree keeps its release
   `engined.exe` when its stamp (`engine/target/release/.e2e-engine-stamp`) proves the same inputs, else copies a donor's that
   proves them, else runs cargo. Copying saves about 40 s and 300 MB per tree.

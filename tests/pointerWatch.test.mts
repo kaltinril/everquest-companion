@@ -164,6 +164,12 @@ test('the cadence is 200 ms — generous for a human, and never tighter than 150
 
 // ------------------------------------------------------------------ the registry, on real timers
 
+/** Wait for the watch's own timer to have done something; the assertion after it names what never came. */
+async function until(done: () => boolean): Promise<void> {
+  const end = Date.now() + 10_000
+  while (!done() && Date.now() < end) await new Promise((r) => setTimeout(r, 20))
+}
+
 test('ONE interval per kind, and it stops itself the moment it fires', async () => {
   assert.deepEqual(pointerWatchKeys(), [], 'nothing is watched before anything captures')
   const port = fakePort({ x: 150, y: 150 })
@@ -172,7 +178,8 @@ test('ONE interval per kind, and it stops itself the moment it fires', async () 
   startPointerWatch('fight', port)
   assert.deepEqual(pointerWatchKeys(), ['fight'])
 
-  await new Promise((r) => setTimeout(r, POINTER_WATCH_MS * 2 + 60))
+  // Waited for, not timed: a loop held up by a busy machine runs a late interval once, not twice.
+  await until(() => port.reads >= 2)
   assert.ok(port.reads >= 2, `the watch is running (${port.reads} reads)`)
   assert.equal(port.exits, 0, 'the pointer is inside — nothing is sent')
   assert.equal(port.confirms, 0, 'and the window is never asked while it is inside')
@@ -183,6 +190,7 @@ test('ONE interval per kind, and it stops itself the moment it fires', async () 
     port.reads++
     return { x: 900, y: 900 }
   }
+  await until(() => port.exits >= 1)
   await new Promise((r) => setTimeout(r, POINTER_WATCH_MS * 2 + 60))
   assert.equal(port.exits, 1, 'exactly one exit, however many ticks have passed since')
   assert.deepEqual(pointerWatchKeys(), [], 'and the timer is gone with it')

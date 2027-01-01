@@ -262,6 +262,18 @@ impl Conn {
             self.pump();
         }
     }
+
+    /// Take the whole landing beat off the wire and drop it.
+    ///
+    /// The beat is one frame per module, so the first frame is not the beat: on a busy machine the
+    /// rest are still on their way, and a list cleared then fills again with cursors no live line
+    /// moved. The world sends the beat under one lock and answers `session.health` under the same
+    /// one, into the same outbox, so an answer asked for after the first frame comes after the last.
+    fn drain_landing_beat(&mut self) {
+        self.wait_until("the first beat", |c| !c.changed.is_empty());
+        self.status(9_000);
+        self.changed.clear();
+    }
 }
 
 #[test]
@@ -686,8 +698,7 @@ fn a_timer_subscription_serves_the_rows_the_two_windows_draw() {
 
     // The landing beat announces every module, so it must be drained before the dirty bit means
     // anything in particular: waiting on an un-cleared list would match that first beat instantly.
-    conn.wait_until("the first beat", |c| !c.changed.is_empty());
-    conn.changed.clear();
+    conn.drain_landing_beat();
 
     // Two mezzes: one row proves a cell and two prove the order, which is what this view exists to
     // have already decided. Appended live, the only way a running timer exists at all.
@@ -810,8 +821,7 @@ fn a_live_append_makes_the_modules_say_they_moved() {
 
     // Everything the landing announced is the fold's whole state — every module's first cursor. Drop
     // it: this test is about what one live line does.
-    conn.wait_until("the first beat", |c| !c.changed.is_empty());
-    conn.changed.clear();
+    conn.drain_landing_beat();
 
     staged.append(A_LIVE_LOOT);
     conn.wait_until("the loot module's dirty bit", |c| {
@@ -885,8 +895,7 @@ fn a_melee_round_leaves_the_modules_it_has_nothing_to_do_with_silent() {
     conn.wait_for_live(3);
     // The landing beat announces every module's first cursor — that is the hydration edge, not this
     // test's subject.
-    conn.wait_until("the first beat", |c| !c.changed.is_empty());
-    conn.changed.clear();
+    conn.drain_landing_beat();
 
     // A pure melee exchange — swings, a miss and a hit taken: the busiest thing an EQ log does.
     for seconds_ago in (10..16).rev() {
@@ -942,8 +951,7 @@ fn the_combat_cursor_moves_on_a_fight_and_not_on_loot() {
     conn.reply(1);
     conn.client.send(&attach(2, &staged.path()));
     conn.wait_for_live(3);
-    conn.wait_until("the first beat", |c| !c.changed.is_empty());
-    conn.changed.clear();
+    conn.drain_landing_beat();
 
     staged.append(A_LIVE_LOOT);
     conn.wait_until("the loot module's dirty bit", |c| {
