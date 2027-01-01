@@ -32,6 +32,7 @@
 // A Start card say line (QuestStartCard.tsx) is the same talk: its NPC, its words, its own quote.
 
 import { damerauLevenshtein } from '../fuzzy'
+import { memoFold } from '../gapMemo'
 import type { HailRow } from '../hails'
 import type { NpcTalkRow } from '../npcTalk'
 import { zoneIdentity } from './questHere'
@@ -118,8 +119,9 @@ export function questSaidMatches(say: string, said: string): boolean {
   })
 }
 
-/** The NPC key a talk and a row are matched by. */
-export const questTalkNpcKey = (name: string): string => questNpcFold(name.replace(/\s*\([^)]*\)\s*$/, ''))
+/** The NPC key a talk and a row, and a hand-in and its step, are matched by. Remembered per spelling: a graph asks it
+ *  for every logged hand-in at every hand step. */
+export const questTalkNpcKey = memoFold((name: string): string => questNpcFold(name.replace(/\s*\([^)]*\)\s*$/, '')))
 
 const BY_NPC = new WeakMap<readonly NpcTalkRow[], Map<string, NpcTalkRow[]>>()
 
