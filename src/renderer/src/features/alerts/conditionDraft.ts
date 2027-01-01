@@ -3,7 +3,7 @@
 //
 // Extracted verbatim from AlertsView.tsx (Wave D factoring); behavior unchanged.
 
-import { engineCannotRun } from '../../../../shared/enginePattern'
+import { enginePatternProblem, patternOfField } from '../../../../shared/enginePattern'
 import type { AlertTrigger, AlertTriggerPrimitive, AppSignal, LogEventKind } from '@shared/types'
 
 /** Compact badge for ONE primitive condition: `event:uncharm`, `raw:/regex/i`, `app:bossDefeat`. */
@@ -79,7 +79,7 @@ export function regexError(src: string): string | null {
   try {
     // eslint-disable-next-line no-new
     new RegExp(src, 'i')
-    return engineCannotRun(src) ? 'Look-ahead, look-behind and back-references do not work here' : null
+    return enginePatternProblem(src)
   } catch (e) {
     return e instanceof Error ? e.message : 'Invalid regex'
   }
@@ -185,8 +185,30 @@ export function conditionFieldKeyErr(d: ConditionDraft): string | null {
 /** The /regex/ validation error for a condition draft's field value, or null. */
 export function conditionFieldValErr(d: ConditionDraft): string | null {
   if (d.ttype !== 'event') return null
-  const v = d.fieldVal.trim()
-  return v.startsWith('/') && v.endsWith('/') ? regexError(v.slice(1, -1)) : null
+  const pattern = patternOfField(d.fieldVal.trim())
+  return pattern === null ? null : regexError(pattern)
+}
+
+/**
+ * Why a stored alert can never fire, or null: one saved before the editor refused its pattern. In an
+ * `any` the other conditions still fire, so only the broken ones all together make it silent.
+ */
+export function triggerProblem(t: AlertTrigger): string | null {
+  if ('conditions' in t) {
+    const each = t.conditions.map(primitiveProblem)
+    const silent = t.type === 'all' ? each.some((p) => p !== null) : each.length > 0 && each.every((p) => p !== null)
+    return silent ? (each.find((p) => p !== null) ?? null) : null
+  }
+  return primitiveProblem(t)
+}
+
+function primitiveProblem(t: AlertTriggerPrimitive): string | null {
+  if (t.type === 'raw') return enginePatternProblem(t.regex)
+  if (t.type !== 'event') return null
+  return Object.values(t.where ?? {}).reduce<string | null>((found, v) => {
+    const pattern = patternOfField(v)
+    return found ?? (pattern === null ? null : enginePatternProblem(pattern))
+  }, null)
 }
 
 /** An app signal is never a log event, so an 'all' holding one can never fire. */

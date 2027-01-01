@@ -30,7 +30,7 @@ export interface ZoneLootItemFacts {
 
 export interface ZoneLootSources {
   item: (name: string) => ZoneLootItemFacts | null
-  respawn: (name: string) => { seconds?: number; text: string } | null
+  respawn: (name: string, zone: string) => { seconds?: number; text: string } | null
   /** The raid roster's names, `mobKey`-folded (`raidFactsOf(targets).mobs`). */
   raidMobs: ReadonlySet<string>
   groups: DropGroups
@@ -221,7 +221,7 @@ export function buildZoneLootPack(zoneRaw: string, zoneMobs: readonly MobEntry[]
   const byItem = groupIndex(src.groups)
   const base = mobs.map((m) => {
     const key = mobKey(m.name.split(' / ')[0])
-    const r = src.respawn(m.name)
+    const r = src.respawn(m.name, zoneRaw)
     const respawnSec = r?.seconds !== undefined && r.seconds > 0 ? r.seconds : undefined
     const rare = sectionOf({ key, name: m.name, respawnSec }, src, false) !== 'trash'
     return { m, key, name: m.name, r, respawnSec, rare, locs: m.loc ?? [] }

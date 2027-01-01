@@ -38,7 +38,7 @@ impl RespawnModule {
     /// One history entry as the row this watch would give it.
     pub(super) fn row_with(&self, h: &MobHistory, watch: &RespawnWatchPref) -> RespawnRow {
         let custom_ms = watch.custom_sec.map(|s| s * 1000);
-        let wiki_row = wiki_row(&h.key);
+        let wiki_row = wiki_row(&h.key, &h.zone);
         let wiki_ms = wiki_row.and_then(|w| w.seconds).map(|s| s * 1000);
         // A shared name's short gaps are two spawns mixed (owner, 2026-11-09): only the gaps of ten
         // minutes or more count, and the lowest of those is the estimate.

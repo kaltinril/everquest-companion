@@ -167,6 +167,9 @@ saved engine state, and before keying anything to a character. The architecture 
 - The archive's wait needs the first write beat to write at least one file. The message overlay's first record always
   lands; keep that.
 - The files are not written at quit. A file that could not be read at attach is not written for that whole session.
+- A missing ledger is written afresh with the played character alone. So the app's salvage of a torn one copies it aside
+  (`.corrupt`, with its journal) and puts the whole buckets back at the path; it never leaves the path empty when
+  something was salvaged.
 - An older build reads the file alone and misses what is in the journal; it learns it again from its own log.
 - Do not change the line format without the app's reader and `tests/fixtures/engine-state-journal/`. The fixture is
   written by `EQC_WRITE_JOURNAL_FIXTURE=1 cargo test -p engined --bin engined the_shared_journal_fixture`.

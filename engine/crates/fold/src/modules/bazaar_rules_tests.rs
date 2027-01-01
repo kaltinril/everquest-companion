@@ -5,7 +5,7 @@
 use super::super::bazaar_words::ITEM_TIER_CAP;
 use super::{parse_trade, ItemIndex, Offer};
 
-const NAMES: &[&str] = &[
+pub(super) const NAMES: &[&str] = &[
     "Cloak of Flames",
     "Bone-Clasped Girdle",
     "McVaxius` Horn of War",
@@ -33,7 +33,7 @@ const NAMES: &[&str] = &[
     "Phosphorous Powder",
 ];
 
-fn short(o: &Offer) -> String {
+pub(super) fn short(o: &Offer) -> String {
     let mut s = format!("{} {}", o.dir.as_str(), o.item);
     if o.tier > 0 {
         s += &format!(" +{}", o.tier);

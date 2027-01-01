@@ -14,3 +14,7 @@ Rewrite them for players then. Keep the thanks.
 - Inventory: a scroll whose quote mark the wiki leaves out (Spell: Nature Walker`s Behest) is known as a spell scroll.
 - Quests: a hand-in in your log now ticks its step when the page writes the NPC with another quote mark or a place in brackets (Draxiz N'Ryt, Astral Projection (Overthere)).
 - Best in slot: a raise of a skill it does not read (Fishing, Baking) no longer works the whole sheet out again in the background, a pause of about a third of a second each time.
+- Alerts: patterns such as `{C}`, `[^]` or `[\w-.]` looked fine in the editor and never fired. They work now. An alert saved with a pattern that can never fire says so on its row.
+- A resist file damaged by a crash or a full disk no longer costs your other characters' learned resists at the next start.
+- Respawn timers: a wiki time written for one zone is no longer used for the same-named mob elsewhere (a skeleton in Befallen ran on Najena's 10 minutes).
+- Bazaar prices from chat: "500p per stack of 20" counts as 25 each, "500p a stack" is listed but no longer counted as the price of one, and "1,5k" is no longer read as 5k. Archived logs are read again once for this.

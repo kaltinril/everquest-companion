@@ -37,7 +37,7 @@ import { alertShowsOnScreen } from '@shared/alertBanner'
 import { formatTime } from '../../lib/formatDate'
 import AudioPicker from './AudioPicker'
 import type { VoiceSetupNotice } from './VoiceSetupLink'
-import { hasFireHistory, playerTriggerLine, triggerBadge } from './conditionDraft'
+import { hasFireHistory, playerTriggerLine, triggerBadge, triggerProblem } from './conditionDraft'
 
 /** The expandable "recent fires" panel for one alert. */
 function RecentFires({ fires }: { fires: AlertFireRecord[] }): JSX.Element {
@@ -143,6 +143,7 @@ const ALERT_ROW_PAPER_SX = {
  */
 function AlertRowIdentity({ def, badge }: { def: AlertDef; badge: string | null }): JSX.Element {
   const full = triggerBadge(def.trigger)
+  const problem = triggerProblem(def.trigger)
   return (
     <Box sx={{ gridArea: 'identity', minWidth: 0, opacity: def.enabled ? 1 : 0.55 }}>
       <Typography variant="body2" noWrap title={def.name} sx={{ fontWeight: 600 }}>
@@ -158,6 +159,11 @@ function AlertRowIdentity({ def, badge }: { def: AlertDef; badge: string | null 
           sx={{ color: 'text.secondary', fontFamily: 'monospace' }}
         >
           {badge}
+        </Typography>
+      )}
+      {problem !== null && (
+        <Typography component="div" variant="caption" noWrap title={problem} sx={{ color: 'warning.main' }} data-testid="alert-never-fires">
+          Never fires. Edit its pattern: {problem}
         </Typography>
       )}
     </Box>

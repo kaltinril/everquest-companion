@@ -333,8 +333,8 @@ function joinGaps(later: Learned, earlier: Learned): Learned {
   return out
 }
 
-/** What a mob's page says of its respawn today, by key: `data/respawns.json`, the file the engine embeds. */
-export type RespawnWikiNow = (key: string) => { text: string; seconds?: number; page: string } | undefined
+/** What a mob's page says of its respawn in a zone today: `data/respawns.json`, the file the engine embeds. */
+export type RespawnWikiNow = (key: string, zone: string) => { text: string; seconds?: number; page: string } | undefined
 
 /**
  * An archived state's learned evidence with what each page says TODAY. The archive's copy is what
@@ -349,7 +349,7 @@ export function withCurrentWiki(archived: unknown, wikiNow: RespawnWikiNow): unk
     ...archived,
     learned: learned.map((l): Learned => {
       const bare = { id: l.id, key: l.key, display: l.display, zone: l.zone, gapsMs: l.gapsMs }
-      const says = wikiNow(l.key)
+      const says = wikiNow(l.key, l.zone)
       if (says === undefined) return bare
       return { ...bare, wikiText: says.text, ...(says.seconds === undefined ? {} : { wikiMs: says.seconds * 1000 }), wikiPage: says.page }
     })

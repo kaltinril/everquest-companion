@@ -43,10 +43,12 @@
 //                  `pet_sentence`, rekey.rs): an archive folded before lacks that damage or credits it to the mate.
 //  11  2026-12-30  your damage over time ticks while you are charmed or feared, which the log prints with no caster
 //                  (combat/feardots.rs): an archive folded before lacks that damage.
+//  12  2026-12-31  a trade-chat price for a stack is divided by the stack's stated size, or not counted (bazaar_stacks.rs), and
+//                  `1,5k` is no 5k: an archive folded before counts a stack's price as the price of one.
 
 import type { Segment } from './segment'
 
-export const ARCHIVE_REREAD_EPOCH = 11
+export const ARCHIVE_REREAD_EPOCH = 12
 
 /** The epoch an archive was folded at: 0 for one written before the epoch existed. */
 export function segmentEpoch(s: Pick<Segment, 'producedBy'>): number {

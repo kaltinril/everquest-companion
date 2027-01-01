@@ -17,6 +17,18 @@ pub struct WikiRespawn {
     pub text: String,
     #[serde(default)]
     pub seconds: Option<i64>,
+    /// The zone the page is titled for, in every spelling the app's zone table has (`A Skeleton
+    /// (Najena)`). Such a page speaks for that zone alone; empty is a page for the mob anywhere.
+    #[serde(default)]
+    pub zones: Vec<String>,
+}
+
+impl WikiRespawn {
+    fn is_of(&self, zone: &str) -> bool {
+        let bare = |z: &str| z.strip_prefix("the ").unwrap_or(z).to_owned();
+        let at = bare(&super::respawn::places::zone_base(zone));
+        self.zones.iter().any(|z| bare(&z.to_lowercase()) == at)
+    }
 }
 
 #[derive(Deserialize)]
@@ -28,24 +40,37 @@ struct WikiRespawnData {
 /// reaches both readers at once.
 const RESPAWNS_JSON: &str = include_str!("../../../../../src/main/data/respawns.json");
 
-pub fn wiki() -> &'static std::collections::HashMap<String, WikiRespawn> {
-    static WIKI: std::sync::OnceLock<std::collections::HashMap<String, WikiRespawn>> =
-        std::sync::OnceLock::new();
+type Rows = std::collections::HashMap<String, Vec<WikiRespawn>>;
+
+/// The rows by key. A key has one row for the mob anywhere at most, and one a zone.
+pub fn wiki() -> &'static Rows {
+    static WIKI: std::sync::OnceLock<Rows> = std::sync::OnceLock::new();
     WIKI.get_or_init(|| {
         let data: WikiRespawnData =
             serde_json::from_str(RESPAWNS_JSON).expect("respawns.json is not readable");
-        data.rows.into_iter().map(|r| (r.key.clone(), r)).collect()
+        let mut rows = Rows::new();
+        for row in data.rows {
+            rows.entry(row.key.clone()).or_default().push(row);
+        }
+        rows
     })
 }
 
-/// The wiki row for a clock's key (the mob key since 2026-12-17, so `*Deep`'s clock is `deep`).
+/// The wiki row for a mob in `zone`: the page titled for that zone, else the page for the mob
+/// anywhere, never another zone's page. `src/shared/respawnWiki.ts respawnLookup` is the app's copy.
+/// `key` is a clock's key (the mob key since 2026-12-17, so `*Deep`'s clock is `deep`).
 /// Tried as it is, then through [`mob_key`](crate::modules::consider::mob_key), the join key the
 /// catalog's rows were written in, for a caller holding a key an older fold wrote (`*deep`), which
 /// has no row of its own but is the page `Deep`.
-pub fn wiki_row(key: &str) -> Option<&'static WikiRespawn> {
+pub fn wiki_row(key: &str, zone: &str) -> Option<&'static WikiRespawn> {
     let rows = wiki();
-    rows.get(key)
-        .or_else(|| rows.get(mob_key_ref(key).as_ref()))
+    let pages = rows
+        .get(key)
+        .or_else(|| rows.get(mob_key_ref(key).as_ref()))?;
+    pages
+        .iter()
+        .find(|p| p.is_of(zone))
+        .or_else(|| pages.iter().find(|p| p.zones.is_empty()))
 }
 
 /// The floor under rung 2: the wiki time, lowered to the gap the player's kills agree on when that

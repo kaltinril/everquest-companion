@@ -14,7 +14,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseWikiRespawn, type WikiRespawnData } from '../src/shared/respawnWiki'
+import { parseWikiRespawn, respawnLookup, type WikiRespawnData } from '../src/shared/respawnWiki'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. THE WIKI GRAMMAR — every accepted shape below was OBSERVED in the sweep
@@ -140,8 +140,9 @@ test('the committed wiki floor is well formed', () => {
   for (const row of FLOOR.rows) {
     assert.equal(row.key, row.key.toLowerCase(), `${row.key} must be canonical`)
     assert.ok(row.text.trim().length > 0, `${row.key} must keep its verbatim text`)
-    assert.ok(!keys.has(row.key), `${row.key} appears twice`)
-    keys.add(row.key)
+    const slot = `${row.key}|${row.zones?.[0] ?? ''}`
+    assert.ok(!keys.has(slot), `${slot} appears twice`)
+    keys.add(slot)
     if (row.seconds !== undefined) {
       assert.ok(row.seconds >= 1 && row.seconds <= 30 * 24 * 3600, `${row.key} = ${String(row.seconds)}s`)
     }
@@ -191,3 +192,18 @@ test('the four dungeons the report named still resolve to the values the wiki st
   }
 })
 
+
+test('a page titled for one zone is never used in another', () => {
+  const page = respawnLookup(FLOOR.rows)
+  assert.equal(page('a skeleton', 'Najena')?.seconds, 600)
+  assert.equal(page('a skeleton', 'Najena 4 (Refined)')?.seconds, 600)
+  assert.equal(page('a skeleton', 'Befallen'), undefined)
+  assert.equal(page('a skeleton', undefined), undefined)
+  assert.equal(page('an undead knight', 'Qeynos Catacombs')?.seconds, 72)
+  // A note that is no zone, and a page with none, speak for the mob anywhere.
+  assert.equal(page('innoruuk', 'The Plane of Hate')?.seconds, 604800)
+  assert.equal(page('gynok moltor', 'Befallen')?.seconds, 960)
+  const two = respawnLookup([{ key: 'a bat', page: 'A bat', text: '1m', seconds: 60 }, { key: 'a bat', page: 'A bat (Najena)', text: '2m', seconds: 120, zones: ['Najena'] }])
+  assert.equal(two('a bat', 'Najena')?.seconds, 120)
+  assert.equal(two('a bat', 'Befallen')?.seconds, 60)
+})

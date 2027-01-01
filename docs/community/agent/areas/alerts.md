@@ -17,3 +17,6 @@ Moving the banner: [overlays.md](overlays.md).
   the player (`main/pageDied.ts`). Never add an automatic reload there: a page that dies as it loads would loop for ever.
 - An empty list of Windows voices means "not yet", never "none": it can arrive later than any wait. Only an utterance that failed with no
   voice there says "no voices" (`lib/systemVoices.ts`). A GitHub runner has no voices, so there the list stays empty.
+- A pattern is checked with JavaScript's `RegExp` and run by the engine's Rust matcher. `alerts_js_pattern.rs` puts it in Rust's spelling;
+  `shared/enginePattern.ts` refuses what has none (lookaround, back-references). `tests/fixtures/alert-patterns.json` holds both sides to the
+  same answers: a new rule needs a line there. Known difference: `\b` beside an accented letter.

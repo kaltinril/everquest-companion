@@ -12,6 +12,7 @@ import { eraVersion } from '../shared/metInLog'
 import { raidFactsOf } from '../shared/planner/itemSupply'
 import type { RaidTarget } from '../shared/types'
 import type { ZoneLootPack } from '../shared/zoneLoot'
+import { respawnLookup } from '../shared/respawnWiki'
 import { buildZoneLootPack, zoneCatalogMobs, type ZoneLootItemFacts, type ZoneLootSources } from '../shared/zoneLootBuild'
 // The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
 import { readCorpus } from './data/corpusFiles'
@@ -32,10 +33,10 @@ function itemFacts(name: string): ZoneLootItemFacts | null {
 
 function sources(): ZoneLootSources {
   if (SOURCES) return SOURCES
-  const respawns = new Map((respawnsJson as { rows: { key: string; text: string; seconds?: number }[] }).rows.map((r) => [r.key, r]))
+  const respawns = respawnLookup((respawnsJson).rows)
   SOURCES = {
     item: itemFacts,
-    respawn: (name) => respawns.get(name.trim().toLowerCase()) ?? null,
+    respawn: (name, zone) => respawns(name.trim().toLowerCase(), zone) ?? null,
     raidMobs: raidFactsOf((bossesJson as unknown as { targets: RaidTarget[] }).targets).mobs,
     groups: (dropGroupsJson as unknown as { groups: DropGroups }).groups,
     outOfEra: mobOutOfEra,

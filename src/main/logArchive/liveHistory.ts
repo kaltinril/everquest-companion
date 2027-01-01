@@ -13,9 +13,10 @@ import { createHistoryMerge, readHeadBytes } from './history'
 import { prewarmSegments } from './segmentStore'
 import respawnsJson from '../data/respawns.json'
 import { mobKey } from '../../shared/mobKey'
+import { respawnLookup } from '../../shared/respawnWiki'
 
 /** The pages' respawn statements by mob key: the same committed file the engine embeds. */
-const RESPAWN_WIKI = new Map(respawnsJson.rows.map((r) => [r.key, r]))
+const respawnPage = respawnLookup((respawnsJson).rows)
 
 /**
  * Where segments and archives live: a subfolder of the game's Logs folder (ruling 0.2, owner
@@ -40,7 +41,7 @@ export const liveHistory = createHistoryMerge({
   readHead: (path, n) => readHeadBytes(path, n),
   comboCorrections: () => getComboCorrections(activeCharId()),
   // As the engine's `respawn_wiki::wiki_row`: the key as it is, then through `mobKey` (a starred named mob's `*deep`).
-  respawnWiki: (key) => RESPAWN_WIKI.get(key) ?? RESPAWN_WIKI.get(mobKey(key)),
+  respawnWiki: (key, zone) => respawnPage(key, zone) ?? respawnPage(mobKey(key), zone),
   prewarm: () => {
     if (logArchiveOn()) void prewarmSegments(logArchiveDir())
   },

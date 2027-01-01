@@ -40,6 +40,8 @@
 // an estimate must come from something explicit or be labelled as absent. There is no fuzzy
 // fallback here and there should never be one.
 
+import { zoneKey } from './zones'
+
 /** Upper sanity bound. The longest duration the sweep produced is 10 days (`864000s`). */
 const MAX_RESPAWN_SEC = 30 * 24 * 3600
 
@@ -191,6 +193,32 @@ export interface WikiRespawn {
   text: string
   /** Seconds, present only when `text` parsed. Absent = the wiki said something that is not a duration. */
   seconds?: number
+  /** The zone the page is titled for, in every spelling the zone table has ("A Skeleton (Najena)").
+   *  Such a page speaks for that zone alone; absent = a page for the mob anywhere. */
+  zones?: string[]
+}
+
+/** Today's page for a mob killed in a zone. */
+export type RespawnLookup = (key: string, zone: string | undefined) => WikiRespawn | undefined
+
+/**
+ * The page for a mob in a zone: the one titled for that zone, else the one for the mob anywhere,
+ * never another zone's ("a skeleton" in Befallen was given Najena's ten minutes). The engine's copy
+ * is `respawn_wiki.rs wiki_row`. `keyOf` is the key the caller asks by, when it is not the row's own.
+ */
+export function respawnLookup(rows: readonly WikiRespawn[], keyOf: (key: string) => string = (k) => k): RespawnLookup {
+  const byKey = new Map<string, WikiRespawn[]>()
+  for (const r of rows) {
+    const key = keyOf(r.key)
+    const pages = byKey.get(key)
+    if (pages) pages.push(r)
+    else byKey.set(key, [r])
+  }
+  return (key, zone) => {
+    const pages = byKey.get(key)
+    const at = zoneKey(zone)
+    return pages?.find((p) => p.zones?.some((z) => zoneKey(z) === at)) ?? pages?.find((p) => p.zones === undefined)
+  }
 }
 
 /** The committed file's shape (`src/main/data/respawns.json`). */
