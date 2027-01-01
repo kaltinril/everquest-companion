@@ -223,7 +223,10 @@ overlays below. The general window rules (click-through, the minimum size, hidin
 - A run cut at the engine's 20,000 loot times loses its active time and every rate, not its mote counts.
 - The Total column (`xpTotalRow.tsx`) holds totals only, never a rate, and rows without one stay above its heading: the AA row's
   right-hand figure is points per hour. A total is never withheld, only a rate. In a narrow window the unit goes first, then the
-  name is cut, then the figures move under the name, last the total under the rate. The owner chose the column over a per hour / total switch: do not add one.
+  name is cut, then the figures move under the name, last the total under the rate.
+- Both | Hourly | Total, the row under the title bar, changes those rows only (owner, 2027-01-01; it replaces the 2026-12-30 ruling
+  for the column alone). Saved per window as `xpFigures`; absent means Both. It is drawn while unlocked and while the motes or coin
+  row is on. In a short window it gives way first, then the footer's buttons, never the slider and A- / A+.
 
 ## Stat line
 

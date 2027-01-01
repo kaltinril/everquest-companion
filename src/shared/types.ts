@@ -24,7 +24,7 @@ import type { TimerGrouping } from './buffTimers'
 // Same posture again for the XP overlay's two knobs (JOS-195): TYPE-ONLY, so the cycles they
 // close (both files import from here) are erased at compile time, and each union lives beside the
 // code that gives it meaning rather than in this file, which is at its factoring ceiling.
-import type { XpRowId } from './xpOverlay'
+import type { XpFigures, XpRowId } from './xpOverlay'
 import type { SliceId } from './timeslice'
 import type { StatLineId } from './statLine'
 import type { ZoneLootConfig } from './zoneLoot'
@@ -269,6 +269,8 @@ export interface OverlayConfig {
    * normalizes it (closed union, deduped, this-file's order) on the way in.
    */
   xpRows?: XpRowId[]
+  /** The XP overlay's Both | Hourly | Total switch (fork issue #63; shared/xpOverlay.ts). Absent means both. */
+  xpFigures?: XpFigures
   /**
    * WHICH STRETCH THAT WINDOW MEASURES (JOS-195) — one id from the app-wide slice vocabulary
    * (shared/timeslice.ts, JOS-130), which is also where JOS-71's duration rungs live now.
