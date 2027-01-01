@@ -245,7 +245,7 @@ export function overlayHotZonesBesideLock(kind: OverlayKind, bounds: ZoneRect, p
  *   - `open`/`alive` — a window that is not there has no pixels to hover.
  *   - `locked` — an INTERACTIVE overlay owns the mouse outright and its renderer gets every real
  *     event the window manager delivers. There is nothing for main to hand it.
- *   - `visible` — hidden by the replay gate or by a session teardown: not on screen, not hoverable.
+ *   - `visible` — a hidden window (an opaque strip with nothing queued): not on screen, not hoverable.
  *   - `parked` — on screen at opacity 0 (JOS-427). This is the one that would be a BUG rather than
  *     an inefficiency: capture handed to an invisible rectangle is a click-eater over whatever the
  *     user just alt-tabbed to, which is exactly the hard gate `setOverlayIgnoreMouse` already keeps.

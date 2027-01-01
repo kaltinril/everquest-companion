@@ -117,7 +117,7 @@ overlays below. The general window rules (click-through, the minimum size, hidin
 - So on KDE with XWayland we delete that counter from every window the desktop resizes, the main window and an overlay opened unlocked
   (`resizeSync.ts`). KWin reads it only when it starts to manage a window, at the map: later is too late, and Electron never puts it
   back. KWin does not look at WM_PROTOCOLS for it, so that stays whole.
-  - Any new call that can be a window's first `show` goes through `beforeFirstShow` (`showOverlay` in windows.ts). It runs at once
+  - Any new call that can be a window's first `show` goes through `beforeFirstShow` (`resizeSync.ts`). It runs at once
     everywhere else, waits at most 300 ms there, and then shows the window as before. Guard: `tests/resizeSync.test.mts`.
   - The price: during a fast drag the picture trails the window (black strips), and is right again after letting go.
   - `EQ_KEEP_RESIZE_SYNC=1` turns it off. The console output says `fast resize: on (XWayland)` when it worked. `KWIN_X11_NO_SYNC_REQUEST=1` is

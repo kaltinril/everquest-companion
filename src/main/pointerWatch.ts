@@ -132,8 +132,7 @@ export function pointerWatchTick(port: PointerWatchPort): PointerTick {
  *     timer running for every window a user is dragging.
  *   - `captured` — the state this bug lives in, and the only one. Locked and idle means main is
  *     ignoring the mouse: there is no capture to release, so there is nothing to watch for.
- *   - `alive` — hidden or destroyed windows are nobody's hover target (`setOverlaysHidden`
- *     re-applies the locked mode on the way down, which is what stops the watch there).
+ *   - `alive` — hidden or destroyed windows are nobody's hover target.
  */
 export function overlayShouldWatch(o: {
   locked: boolean

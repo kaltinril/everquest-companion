@@ -59,8 +59,8 @@ test('A WINDOW THAT STILL HOLDS TOPMOST IS NOT TOUCHED — the whole point', () 
 })
 
 test('A WINDOW THAT LOST TOPMOST IS RE-ASSERTED — the case auto-hide depends on', () => {
-  // A HIDDEN window can genuinely lose WS_EX_TOPMOST on Windows, which is why the re-assert in
-  // `setOverlaysHidden` exists at all. The guard must not be a way of losing it.
+  // A HIDDEN window can genuinely lose WS_EX_TOPMOST on Windows, which is why a window shown
+  // again is re-asserted at all. The guard must not be a way of losing it.
   resetTopmostStatsForTests()
   const w = fakeWindow(false)
   assertTopmost(w)
@@ -106,8 +106,7 @@ test('THE OVERLAY SHOW PATHS ARE GUARDED, and the ring paths are not', () => {
     // alert banner, whose empty window has the same problem opaque); the guard it must go through
     // is unchanged, which is the whole of what this test is about.
     'function applyOpaqueStripVisibility(',
-    'export function createOverlayWindow(',
-    'export function setOverlaysHidden('
+    'export function createOverlayWindow('
   ]) {
     const fn = body(decl)
     assert.match(fn, /assertTopmost\(w\)/, `${decl} re-asserts through the guard`)
