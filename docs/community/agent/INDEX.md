@@ -130,6 +130,7 @@ tried and failed, open items.
 | [../plans/2026-12-18-succor-wiki-edits.md](../plans/2026-12-18-succor-wiki-edits.md) | When the owner is back to fix succor points on the wiki, or has /loc findings to enter. |
 | [../plans/2026-12-22-accuracy-procs.md](../plans/2026-12-22-accuracy-procs.md) | (deferred by the owner) Before adding Accuracy or proc value to a weapon or Best in slot score. |
 | [../plans/2026-12-22-linux-mac.md](../plans/2026-12-22-linux-mac.md) | Before any native Linux or Mac build work, or a Wine, Proton or CrossOver player's question. |
+| [../plans/2027-01-01-spells-combine.md](../plans/2027-01-01-spells-combine.md) | Before combining the Spell sets tabs, or work on fork #64 or the palette scope of #44: the design, the mockup, what each function becomes, the owner's open questions. |
 | [../plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md](../plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md) | (basically done) Before changing screenshot to wiki. |
 | [../plans/BASICALLY_DONE/2026-11-19-own-project.md](../plans/BASICALLY_DONE/2026-11-19-own-project.md) | (basically done) Before changing the README, the build's name or version, or the installer or updater identity. |
 | [../plans/BASICALLY_DONE/2026-11-20-macro-editor.md](../plans/BASICALLY_DONE/2026-11-20-macro-editor.md) | (basically done) Before any Macros tab work (fork #11, #12). |
