@@ -1,7 +1,7 @@
 # Add the EXPERIMENTAL MAC files to a community release. IT STARTS BY ITSELF when a community-release.yml run (the
 # Windows release) ends in success, for that run's tag, and publishes. RELEASING.md, "The experimental Mac build".
-# Both chips built and started green on 2026-12-29. Adding files to a release and the retry have NEVER RUN YET: take
-# each out of this line after its first green run.
+# Both chips first built and started green on 2026-12-29. Releases 0.1.91 to 0.1.93 carry the files of both, and the
+# retry has worked (0.1.93: Apple Silicon on ask 3, Intel on ask 11).
 #
 # By hand, to retry a release (chip: apple-silicon, intel or both):
 #   gh workflow run community-mac.yml --repo kaltinril/everquest-companion --ref main_community \

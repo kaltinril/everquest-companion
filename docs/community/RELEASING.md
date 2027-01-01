@@ -293,10 +293,6 @@ account to download; files on a release do not.
 **There is no Mac update feed, on purpose:** the app cannot update itself unsigned. The Windows and Linux updaters ask only for `test.yml` and
 `test-linux.yml` and the file named there, so Mac files on a release mean nothing to them.
 
-**The Experimental banner ends by version.** `LAST_VERSION_WITH_MAC_BANNER` in `src/shared/macBanner.ts` is `0.1.91`: that release shows it, every
-later one does not (owner: "tonight's release [...] will have the banner. But tomorrow nights release will not"). 0.1.92 went out without it, so its code is due
-to be deleted (the plan, "What is left").
-
 ## Code signing
 
 **Wanted since 2026-12-05** (owner: "i dont' care about putting it on the store, i just want it

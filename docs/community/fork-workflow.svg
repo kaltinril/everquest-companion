@@ -41,8 +41,8 @@
   <rect x="50" y="314" width="1100" height="40" rx="9" class="pill" stroke="#2563eb" stroke-width="2"/>
   <text x="68" y="340" class="m" font-size="16" font-weight="700">main_community</text>
   <text x="230" y="340" class="s">the default branch: the dev app runs it, every build comes from it</text>
-  <text x="50" y="388" class="b">Gate on the work branch and again after the merge:</text>
-  <text x="50" y="408" class="s">typecheck, lint, npm test on Node 24; cargo test for engine changes; only the known reds may fail</text>
+  <text x="50" y="388" class="b">Gate, once, on the work branch before the merge:</text>
+  <text x="50" y="408" class="s">typecheck, lint, the unit tests and app specs of what changed, cargo tests for engine changes. The full suite: once after the last merge of the night, and before a release</text>
 
   <!-- work branches -->
   <rect x="30" y="528" width="1140" height="150" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
@@ -76,6 +76,6 @@
   <text x="1240" y="644" class="s">kept for history, never merged again</text>
 
   <!-- footer -->
-  <text x="800" y="730" text-anchor="middle" class="b">One fix, start to finish: worktree and branch off main_community → change → gate → merge → gate again → owner tests → push main_community to origin → remove worktree and branch</text>
+  <text x="800" y="730" text-anchor="middle" class="b">One fix, start to finish: worktree and branch off main_community → change → gate → merge → owner tests → push main_community to origin → remove worktree and branch</text>
   <text x="800" y="760" text-anchor="middle" class="s">docs/community/README.md explains each step; RULES.md binds them</text>
 </svg>

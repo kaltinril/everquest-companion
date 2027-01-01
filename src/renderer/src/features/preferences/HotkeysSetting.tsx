@@ -1,8 +1,9 @@
 // HotkeysSetting — Preferences → Hotkeys: every app hotkey in one place (owner, 2026-11-27: "add a
-// toggle button to turn the mouse overlay features on/off ... Should go in a hotkeys area"). Two
-// rows: "Bring overlays back" (also still in Overlays, the same control and state) and "Cursor
-// overlay on/off", which flips the Cursor overlay tab's master switch from anywhere, the game
-// included. Both are off until the player sets one (shared/overlayHotkey.ts, main/hotkeys.ts).
+// toggle button to turn the mouse overlay features on/off ... Should go in a hotkeys area"). Four
+// rows: "Bring overlays back" (also still in Overlays, the same control and state), "Cursor overlay
+// on/off", which flips the Cursor overlay tab's master switch from anywhere, the game included,
+// "Zone & loot overlay: interact" and "Hide / show all overlays". The last is Shift+F10 by default;
+// the others are off until the player sets one (shared/overlayHotkey.ts, main/hotkeys.ts).
 //
 // The descriptor lives beside its card, as PerfSetting's does: PreferencesView.tsx is at its ceiling.
 

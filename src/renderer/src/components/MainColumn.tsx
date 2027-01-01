@@ -34,7 +34,6 @@ import { Box } from '@mui/material'
 import AreaTabs from './AreaTabs'
 import SpellsTypography from '../features/spells/SpellsTypography'
 import { EngineLaunchBanner } from './EngineLaunchBanner'
-import { MacExperimentalBanner } from './MacExperimentalBanner'
 import {
   GEAR_AREA_VIEWS,
   SPELL_AREA_VIEWS,
@@ -60,7 +59,6 @@ export default function MainColumn({
       component="main"
       sx={{ flexGrow: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
     >
-      <MacExperimentalBanner />
       <EngineLaunchBanner />
       {/* AT MOST ONE BAR IS EVER UP: the areas are disjoint sets of views and exactly one view is
           mounted, so these two tests cannot both pass. Written as two independent lines rather than
