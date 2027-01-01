@@ -9,11 +9,12 @@ import { draftKey, draftsNow, editDraft, keepLines, pickDraftGem, resetDraftsFor
 
 const GEMS = [{ name: 'Aura' }, { name: 'Bark' }]
 
-test('a changed suggestion outlives the view, per classes and kind; the order of the classes does not matter', () => {
+test('a changed suggestion outlives the view, per character, classes and kind; the order of the classes does not matter', () => {
   resetDraftsForTest()
-  const key = draftKey(['SHM', 'WAR'], 'heal')
-  assert.equal(key, draftKey(['WAR', 'SHM'], 'heal'))
-  assert.notEqual(key, draftKey(['WAR', 'SHM'], 'buff'))
+  const key = draftKey('Ann@one', ['SHM', 'WAR'], 'heal')
+  assert.equal(key, draftKey('Ann@one', ['WAR', 'SHM'], 'heal'))
+  assert.notEqual(key, draftKey('Ann@one', ['WAR', 'SHM'], 'buff'))
+  assert.notEqual(key, draftKey('Bob@one', ['WAR', 'SHM'], 'heal'), 'another character with the same classes')
   const view = mountHook(() => useSuggestedDrafts())
   view.act(() => editDraft(key, (d) => withSlots(d, putSpell(slotsNow(d, GEMS), 0, 'Zeal', GEMS), GEMS)))
   view.act(() => pickDraftGem(key, 2))

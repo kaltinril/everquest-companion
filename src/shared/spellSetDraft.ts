@@ -5,7 +5,7 @@
 // (spellSetOverrides.ts). So a suggestion has a DRAFT: its 14 gems as the player arranged them, held in the app
 // until they are saved as a set. The suggestion itself, and the overlay that shows it, do not move.
 //
-// THE DRAFT FOLLOWS THE SUGGESTION. It is kept per classes and kind, not per level, so a level gained while
+// THE DRAFT FOLLOWS THE SUGGESTION. It is kept per character, classes and kind, not per level, so a level gained while
 // planning does not throw the work away. When what is suggested changes under it (a level, an exclusion, an option,
 // a spell made standing), `slotsNow` lays the old arrangement over the new suggestion: the player's own spells and
 // the order stay, a spell that is no longer suggested gives its gem to one that now is. That is worked out on

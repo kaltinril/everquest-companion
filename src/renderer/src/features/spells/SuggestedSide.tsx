@@ -66,7 +66,7 @@ interface OpenSuggestion {
 function useOpenSuggestion(sets: SuggestedSets, standing: SuggestedSet): OpenSuggestion {
   const { tier, moteDown } = useSpellSetsView()
   const { data, classes, level, query, withHand } = sets
-  const key = draftKey(classes, standing.kind)
+  const key = draftKey(sets.who, classes, standing.kind)
   const store = useSuggestedDrafts()
   const draft = store.drafts[key] ?? NO_DRAFT
   const base = standing.gems

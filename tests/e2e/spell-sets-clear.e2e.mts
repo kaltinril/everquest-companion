@@ -165,6 +165,8 @@ async function stepUnsentAndNarrow(app: ElectronApplication, page: Page): Promis
   check('5. …and a click there goes back to it', (await settle(() => page.$eval('[data-testid="spell-sets-name"]', (el) => (el as HTMLInputElement).value).catch(() => ''), (v) => v === 'Mine', { timeoutMs: 10_000 })) === 'Mine')
   await page.click('[data-testid="spell-sets-undo-all"]')
   check('5. the window goes to 900 px', await resizeMainWindow(app, page, { width: 900, height: 600 }))
+  // The list folds behind its button a frame later; a click before that lands on a list that is going.
+  await settle(() => countOf(page, '[data-testid="spell-sets-open-list"]'), (n) => n === 1, { timeoutMs: 5_000 })
   await shoot(app, page, 'clear-6-button-900')
   await open(page)
   await expectNoBrokenWords(page, id('dialog'), 'the picker at 900 px')

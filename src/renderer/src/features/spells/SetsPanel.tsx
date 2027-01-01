@@ -74,7 +74,7 @@ function KindRow({ set, on, changed, onOpen }: { set: SuggestedSet; on: boolean;
 function Kinds({ sets, kind, onOpened }: Pick<SetsPanelProps, 'sets' | 'kind' | 'onOpened'>): JSX.Element {
   const { drafts } = useSuggestedDrafts()
   const changed = (s: SuggestedSet): boolean => {
-    const key = draftKey(sets.classes, s.kind)
+    const key = draftKey(sets.who, sets.classes, s.kind)
     return key in drafts && isChanged(slotsNow(drafts[key], s.gems), s.gems)
   }
   return (

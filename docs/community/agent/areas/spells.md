@@ -147,7 +147,7 @@ parts: `SpellSetList` (left), `SuggestedSide` or `SavedSide` (middle, both on `G
 - A choice on this tab is kept in `spellSetsViewPicks.ts`, not in component state (owner: "when i swtch tabs i'm losing my
   selections"). To link to a set, write the pick there, then switch the view. The three old tabs' stored picks (`pane`, `palette`) are
   still read there: keep that.
-- **A changed suggestion is a draft** (`shared/spellSetDraft.ts`, `suggestedDraftStore.ts`), in memory, per classes and kind but not level. It
+- **A changed suggestion is a draft** (`shared/spellSetDraft.ts`, `suggestedDraftStore.ts`), in memory, per character, classes and kind but not level. It
   is laid over the suggestion again whenever that changes. The set builder still does the sums (`query.hand`); the overlay never reads it.
   "Always suggest it" must also take the spell out of the draft (`madeStanding`), or Undo of the standing pick leaves it changed.
 - **Whose spells the panel lists** (fork #44): yours, the set's own, or all classes. A set's classes are kept by file and set name

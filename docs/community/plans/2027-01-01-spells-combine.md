@@ -1,6 +1,6 @@
 # Spell sets in one screen (fork #64)
 
-**Status:** built 2027-01-01 on branch `spells-one-screen`, seen in the e2e harness only. What was kept, and how it was checked: [No-loss check](#no-loss-check).
+**Status:** built 2027-01-01, merged, seen in the e2e harness only. What was kept, and how it was checked: [No-loss check](#no-loss-check).
 Mockup: [spells-combine-mockup.html](2027-01-01-spells-combine/spells-combine-mockup.html).
 
 LeBigNasty asked on fork #64 for the three tabs to become one or two: start from saved or suggested, then drag to reorder, and default to the
@@ -168,7 +168,7 @@ One pass, one release, with a What's new line (RULES.md, rule 23.2). Sizes are e
 5. A stored `pane` of `sets` opens the last saved set, `ref` the first view.
 6. STYLE_GUIDE checks: the app's own controls, `SpellTooltip` and icons, 900 x 600, keyboard.
 
-A changed suggestion is a new kind of state: in memory, per classes and kind, not per level (`spellSetDraft.ts`). Another class pick has its own. Saved sets carry no figures today, so the shared row needs each spell looked up at the player's level.
+A changed suggestion is a new kind of state: in memory, per character, classes and kind, not per level (`spellSetDraft.ts`). Another class pick has its own. Saved sets carry no figures today, so the shared row needs each spell looked up at the player's level.
 
 ## The owner's answers, 2027-01-01
 

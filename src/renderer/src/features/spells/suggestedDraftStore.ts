@@ -1,6 +1,6 @@
 // spells/suggestedDraftStore.ts - THE SUGGESTED SETS THE PLAYER CHANGED, ONE VALUE FOR THE WINDOW (fork #64).
 //
-// A changed suggestion is not a saved set yet: it is held here, in memory, per classes and kind, so it outlives a
+// A changed suggestion is not a saved set yet: it is held here, in memory, per character, classes and kind, so it outlives a
 // look at another set and an app tab switch (a view unmounts on every one, AGENTS.md). A restart drops it, as it
 // drops unsent edits. Beside it: the gem picked in that set, and the lines of a saved set's comparison the player
 // keeps as they are ("Keep mine"). The rules are src/shared/spellSetDraft.ts. Never read by the overlay's feed.
@@ -36,9 +36,9 @@ function subscribe(l: () => void): () => void {
   }
 }
 
-/** One draft's key: the same classes in another order are the same set. */
-export function draftKey(classes: readonly ClassAbbr[], kind: SuggestPaneKind): string {
-  return `${[...classes].sort().join('/')}|${kind}`
+/** One draft's key: the same classes in another order are the same set; another character's are not (`who`). */
+export function draftKey(who: string, classes: readonly ClassAbbr[], kind: SuggestPaneKind): string {
+  return `${who}|${[...classes].sort().join('/')}|${kind}`
 }
 
 export function editDraft(key: string, change: (d: SetDraft) => SetDraft): void {
