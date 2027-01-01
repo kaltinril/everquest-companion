@@ -62,7 +62,7 @@ export const SOURCE_CREDITS: readonly SourceCredit[] = [
     id: 'patch-notes',
     name: 'EverQuest Legends patch notes (everquestlegends.com)',
     by: 'Daybreak',
-    what: "rules and changes the app applies from the official notes where the wiki has not caught up: AA corrections on the AAs tab, the weekly raid lockout reset (Tuesday 8 AM Pacific), the Void Fragment of the Beyond's line on Void motes, renamed spells and a removed voidling"
+    what: "rules and changes the app applies from the official notes where the wiki has not caught up: AA corrections on the Alt. Adv. tab, the weekly raid lockout reset (Tuesday 8 AM Pacific), the Void Fragment of the Beyond's line on Void motes, renamed spells and a removed voidling"
   },
   {
     id: 'kokoro',
