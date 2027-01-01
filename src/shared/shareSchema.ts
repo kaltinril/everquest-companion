@@ -21,7 +21,7 @@ import type {
   OverlayKind,
   SpeechMode
 } from './types'
-import { engineCannotRun } from './enginePattern'
+import { engineCannotRun, patternOfField } from './enginePattern'
 import { ALERT_AUDIO_ACTIONS, MAX_SPEECH_CHARS, SPEECH_MODES } from './speechText'
 import { normalizeEarlyWarnSec } from './earlyWarning'
 import { MAX_BANNER_CHARS, normalizeBannerColor } from './alertBanner'
@@ -282,6 +282,8 @@ function sanitizeEventTrigger(r: Record<string, unknown>): AlertTrigger | null {
   const kind = clampStr(r.kind, 64)
   if (!kind) return null
   const where = sanitizeWhere(r.where)
+  // As in `sanitizeRawTrigger`: a field pattern the engine cannot run would never match.
+  if (Object.values(where ?? {}).some((v) => engineCannotRun(patternOfField(v) ?? ''))) return null
   return { type: 'event', kind: kind as never, ...(where ? { where } : {}) }
 }
 

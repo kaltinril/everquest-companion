@@ -4,3 +4,4 @@ What players should read about work merged after 0.1.93. The release skill (step
 Rewrite them for players then. Keep the thanks.
 
 - Achievements: "Where to go" lists two mobs it was missing: Jetsam in Dagnor's Cauldron for the rat achievements, and the spectral knight in Karnor's Castle for the ghost ones.
+- Alerts: patterns such as `{C}`, `[^]` or `[\w-.]` looked fine in the editor and never fired. They work now. An alert saved with a pattern that can never fire says so on its row.
