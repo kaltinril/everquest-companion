@@ -33,6 +33,7 @@ import { reloadSpellSetFiles } from './spellSetFilesStore'
 import { setSpellSetsView } from './spellSetsViewPicks'
 import { pickStaged, sayStaged, useStageState, useStagedFile } from './spellSetStageStore'
 import { useSpellSetEditor, type SpellSetEditor } from './useSpellSetEditor'
+import { LeftOutNote } from './SuggestedSave'
 import { useWorkbenchFile } from './useWorkbenchFile'
 
 /** The character file, how many sets of 60, and Copies. */
@@ -92,9 +93,11 @@ function Workbench({ file, files, staged, names }: WorkbenchProps): JSX.Element 
   const editor = useSpellSetEditor(file, names)
   const classes = useLoadoutClasses().combo.resolved
   const iconOf = useIconOf()
-  const pick = useStageState().picks[file.file]
+  const { picks, saved } = useStageState()
+  const pick = picks[file.file]
   const set = editor.sets.find((s) => s.key === pick?.key) ?? editor.sets.at(0)
   const gem = pick !== undefined && set?.key === pick.key ? pick.gem : 0
+  const missing = saved[file.file]?.find((m) => m.key === set?.key)?.missing ?? []
   const tags = useMemo(() => likenessTags(editor.sets), [editor.sets])
   const text = useMemo(() => spellSetRows(file, names).map((r) => `${r.name}: ${r.spells.join(', ')}`).join('\n'), [file, names])
   const pickSet = (key: string): void => pickStaged(file.file, { key, gem: 0 })
@@ -112,6 +115,7 @@ function Workbench({ file, files, staged, names }: WorkbenchProps): JSX.Element 
         <SpellSetList editor={editor} staged={staged} files={files} picked={set?.key ?? null} onPick={pickSet} />
         <Box sx={{ minWidth: 0 }}>
           <SpellSetSendBar editor={editor} />
+          <LeftOutNote missing={missing} />
           {set === undefined ? (
             <Alert severity="info">No set yet. + New makes one, or New set from it in the palette.</Alert>
           ) : (

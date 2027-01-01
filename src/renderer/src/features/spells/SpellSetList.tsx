@@ -7,7 +7,7 @@
 // page did before 2026-12-01 (`copySources`).
 // Every change is staged (spellSetStageStore.ts) until Send.
 
-import { type JSX, useMemo, useState } from 'react'
+import { type JSX, type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box, Button, Checkbox, Chip, Menu, MenuItem, Stack, Typography } from '@mui/material'
 import { addSet, copySources, deleteSets } from '@shared/spellSetsEdit'
 import { SPELL_SET_SLOTS, type SpellSetFile } from '@shared/spellSetsFile'
@@ -72,10 +72,26 @@ function CheckedBar({ count, onDelete, onClear }: { count: number; onDelete: () 
   )
 }
 
+/** The picked set's row in view when it was picked from elsewhere (+ New, Edit this set): a new set is at the end of up to 60. */
+function useShowPicked(picked: string | null): RefObject<HTMLDivElement | null> {
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const row = box.current?.querySelector('[data-selected="1"]')
+    if (box.current === null || !row) return
+    // The list's own scroll only: `scrollIntoView` would move the page too.
+    const list = box.current.getBoundingClientRect()
+    const at = row.getBoundingClientRect()
+    if (at.top < list.top) box.current.scrollTop -= list.top - at.top
+    else if (at.bottom > list.bottom) box.current.scrollTop += at.bottom - list.bottom
+  }, [picked])
+  return box
+}
+
 export default function SpellSetList({ editor, staged, files, picked, onPick }: ListProps): JSX.Element {
   // the search rides the history entry a link leaves (lib/viewHistory.ts)
   const [find, setFind] = useFilterState('spellLines', 'find', '')
   const [checked, setChecked] = useState<string[]>([])
+  const box = useShowPicked(picked)
   const shown = useMemo(() => findSets(editor.sets, find), [editor.sets, find])
   const tags = useMemo(() => likenessTags(editor.sets), [editor.sets])
   const status = useMemo(() => stagedStatus(staged), [staged])
@@ -116,7 +132,7 @@ export default function SpellSetList({ editor, staged, files, picked, onPick }: 
         }}
         onClear={() => setChecked([])}
       />
-      <Box sx={{ mt: 0.75, maxHeight: 560, overflow: 'auto' }}>
+      <Box ref={box} sx={{ mt: 0.75, maxHeight: 560, overflow: 'auto' }}>
         {shown.map((s) => {
           const count = s.gems.reduce<number>((n, g) => (g === null ? n : n + 1), 0)
           const tag = tags[s.key]
@@ -145,7 +161,7 @@ export default function SpellSetList({ editor, staged, files, picked, onPick }: 
                 {s.name.trim() === '' ? '(no name)' : s.name}
               </Typography>
               {status[s.key] !== undefined && (
-                <Box title={status[s.key] === 'new' ? 'New, unsent' : 'Edited, unsent'} sx={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, bgcolor: status[s.key] === 'new' ? 'success.main' : 'warning.main' }} />
+                <Box title={status[s.key] === 'new' ? 'New, not in the game yet' : 'Changed, not in the game yet'} sx={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, bgcolor: status[s.key] === 'new' ? 'success.main' : 'warning.main' }} />
               )}
               {tag !== undefined && (
                 <Chip size="small" variant="outlined" color="info" label={tag.tag} title={tag.apart === 0 ? `Same spells as ${tag.other}` : `${String(tag.apart)} apart from ${tag.other}`} sx={TINY_CHIP} />

@@ -58,6 +58,20 @@ function useFileSearch(text: string, classes: readonly string[], iconOf: (name: 
   return useMemo(() => rows.map((r) => ({ name: r.name, iconId: iconOf(r.name) })), [rows, iconOf])
 }
 
+/**
+ * False until the pointer first moves. The workbench can open under a resting pointer (Edit this set, fork #64):
+ * a spell that lands there would show its card over the set, and take the second half of a double click.
+ */
+function usePointerMoved(): boolean {
+  const [moved, setMoved] = useState(false)
+  useEffect(() => {
+    const on = (): void => setMoved(true)
+    window.addEventListener('pointermove', on, { once: true })
+    return () => window.removeEventListener('pointermove', on)
+  }, [])
+  return moved
+}
+
 interface PaletteProps {
   editor: SpellSetEditor
   set: SpellSetDraft | undefined
@@ -205,6 +219,7 @@ function SuggestedActions(p: PaletteProps & { kind: SuggestPaneKind; names: read
 
 export default function SpellSetPalette(p: PaletteProps): JSX.Element {
   const source = useSpellSetsView().palette
+  const moved = usePointerMoved()
   const [search, setSearch] = useState('')
   const { kind, hasPet, hasPermanent, level, spells } = usePaletteSpells(source, p.classes, search, p.iconOf)
   const names = useMemo(() => spells.map((s) => s.name), [spells])
@@ -242,7 +257,10 @@ export default function SpellSetPalette(p: PaletteProps): JSX.Element {
       ) : (
         <SuggestedActions {...p} kind={kind} names={names} idOf={idOf} />
       )}
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 0.5, mt: 0.75, maxHeight: 470, overflow: 'auto' }}>
+      <Box
+        data-testid="spell-sets-palette-list"
+        sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 0.5, mt: 0.75, maxHeight: 470, overflow: 'auto', ...(moved ? {} : { '&, & *': { pointerEvents: 'none !important' } }) }}
+      >
         {spells.map((s) => (
           <PaletteChip
             key={s.name}

@@ -14,11 +14,13 @@ import {
   duplicateSet,
   findSets,
   iconsByName,
+  lastSaved,
   likenessTags,
   nextGemSlot,
   paletteFromReference,
   paletteWithMore,
   placeSpell,
+  setForSuggestion,
   stageEdit,
   stageOf,
   stageRebase,
@@ -232,4 +234,21 @@ test("the Suggested pane's compare: the file saved into, closest first and overw
 test('closestSets folds a numbered spell by its spell-aware key: Cannibalize II vs IV is one apart', () => {
   const r = closestSets([{ key: 'a', name: 'x', spells: ['Cannibalize II'] }], ['Cannibalize IV'])
   assert.equal(r[0].apart, 1)
+})
+
+test('Edit this set goes back to the set the suggestion went to, and never adds a twin (fork #64)', () => {
+  const ids = [30, 31]
+  let sets = stageOf(FILE).sets
+  assert.equal(setForSuggestion(sets, [], ids), undefined, 'nothing holds it yet: a new set')
+  sets = addSet(sets, 'SH:Heal', ids)
+  const key = sets.at(-1)?.key ?? ''
+  assert.equal(setForSuggestion(sets, [], ids), key, 'a set with these very gems, however it was made')
+  const mark = { key, ids, missing: [] }
+  sets = setGem(sets, key, 0, 99)
+  assert.equal(setForSuggestion(sets, [], ids), undefined)
+  assert.equal(setForSuggestion(sets, [mark], ids), key, 'changed by the player since: the same set, their changes in it')
+  assert.equal(lastSaved([mark, { ...mark, key: 'slot:1', opened: true }]), mark, 'a set only opened is never "Saved as"')
+  assert.equal(setForSuggestion(sets, [mark], [30, 31, 32]), undefined, 'another suggestion (a new level): a set of its own')
+  assert.equal(setForSuggestion(sets, [mark], [31, 30]), undefined, 'the order of the gems counts')
+  assert.equal(setForSuggestion(sets.filter((s) => s.key !== key), [mark], ids), undefined, 'the set was deleted')
 })
