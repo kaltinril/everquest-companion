@@ -100,10 +100,20 @@ const FIELD_OPEN_RE = /^\|\s*([a-zA-Z_][\w ]*?)\s*=/gm
 /** The same opening where a value ended, which may be mid-line (`| level = 22 | respawn_time =`). */
 const FIELD_OPEN_AT_RE = /\|+\s*([a-zA-Z_][\w ]*?)\s*=/y
 
+/** Is `at` inside a template within the page's own, a comment or nowiki? A `|name =` there is not the page's field. */
+function isNested(text: string, at: number): boolean {
+  const before = text.slice(0, at)
+  const inside = (open: string, close: string): boolean => before.lastIndexOf(open) > before.lastIndexOf(close)
+  if (inside('<!--', '-->') || inside('<nowiki>', '</nowiki>')) return true
+  const depth = { tpl: 0, link: 0 }
+  for (let i = 0; i < at; i++) i += bracketStep(before.slice(i, i + 2), depth)
+  return depth.tpl > 1
+}
+
 /**
  * Every `| field =` of the page's template, in order, each with its raw value span. A line start
- * opens a field; so does the `|name =` that ended the value before it, which `fieldValueEnd` takes
- * mid-line only outside links and nested templates.
+ * opens a field; so does the `|name =` that ended the value before it mid-line, outside links,
+ * nested templates and comments.
  */
 export function templateFieldSpans(text: string): FieldSpan[] {
   const spans: FieldSpan[] = []
@@ -117,7 +127,7 @@ export function templateFieldSpans(text: string): FieldSpan[] {
       if (end === null) break
       spans.push({ field: open[1].trim(), start, end })
       FIELD_OPEN_AT_RE.lastIndex = end
-      open = FIELD_OPEN_AT_RE.exec(text)
+      open = isNested(text, end) ? null : FIELD_OPEN_AT_RE.exec(text)
     }
   }
   return spans
