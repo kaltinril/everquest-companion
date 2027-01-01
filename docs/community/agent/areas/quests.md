@@ -63,6 +63,8 @@ keeping quest items.
   the logged copies in page order.
 - Names match past a leading a / an / the for hand-ins only: the page's `A Broom` is the game's `Broom +4`. Held counts keep
   the full name, because `A Ruby` and `Ruby` are different items.
+- The NPC matches by `questTalkNpcKey`, as a talk does: any quote mark, and a page's `(God)` or `(Overthere)` left off. A kill step keeps the
+  bracket and so needs a tick: the log prints one name for both shadowknights, and a kill of the other must not tick it.
 - A quest reward prints no loot line. A sub-quest is therefore done by its last hand-in, its own tick, or by holding its
   item.
 - The game prints a hand-in's faction lines before "You complete the trade with X.", in the same second. The engine ties

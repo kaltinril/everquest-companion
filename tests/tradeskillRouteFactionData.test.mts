@@ -13,7 +13,8 @@ import questsJson from '../src/renderer/src/data/eqlegends/quests.json' with { t
 import { buildItemDbIndex, type ItemDbFile } from '../src/main/itemsDb'
 import { buildTradeskillBook } from '../src/main/tradeskillBook'
 import { inEraQuests } from '../src/shared/questEra'
-import { buildQuestFactionIndex, questFactionKey, type FactionItemRecord } from '../src/shared/questFactions'
+import { buildQuestFactionIndex, type FactionItemRecord } from '../src/shared/questFactions'
+import { factionSquash } from '../src/shared/quests/questFactionNames'
 import { indexBook } from '../src/shared/tradeskillBook'
 import { NO_GUIDES } from '../src/shared/tradeskillGuide'
 import { indexCrafting } from '../src/shared/tradeskillHistory'
@@ -66,7 +67,7 @@ function dataFacts(eraOnly: boolean): FactionFacts {
 const IN_ERA = dataFacts(true)
 
 const dataRoute = (tradeskill: Tradeskill, faction: string, level: number | null = null): FactionRoute =>
-  buildFactionRoute(IN_ERA, { tradeskill, level, faction: questFactionKey(faction), eraOnly: true })
+  buildFactionRoute(IN_ERA, { tradeskill, level, faction: factionSquash(faction), eraOnly: true })
 
 test('Muffin (Baking 135): King Tearis Thex through Muffin for Pandos, +5, with the loss beside the raises', () => {
   const r = dataRoute('Baking', 'King Tearis Thex', 150)

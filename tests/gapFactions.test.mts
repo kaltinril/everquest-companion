@@ -2,7 +2,7 @@
 // (owner asks, 2026-10-18).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { factionFix, factionGaps, factionKey, withFactionRows } from '../src/shared/gapFactions'
+import { factionFix, factionGaps, factionKey, withFactionRows, type KillFaction } from '../src/shared/gapFactions'
 import { gapActions, logSaysText, pageSaysText, uncertainGap, type GapRow, type GapsSnap } from '../src/shared/gaps'
 import { groupGaps } from '../src/shared/gapGroups'
 import { merchantPage, wikiPageText } from '../src/shared/wikiPage'
@@ -31,6 +31,27 @@ test('a kill faction no page of the mob lists is a row; spelling folds; a mob th
   ])
   const snap: GapsSnap = { rows: [], totals: { item: 0, mob: 0, spell: 0, merchant: 0, faction: 0 }, seen: { item: 0, mob: 0, spell: 0, merchant: 0, faction: 0 }, killFactions: [{ mob: 'a zol ghoul knight', faction: 'Venril Sathir', n: 2, zone: 'Lower Guk' }] }
   assert.equal(withFactionRows(snap, catalog).totals.faction, 1)
+})
+
+test('a faction the page lists under another name of it is no gap (the log names it as the game does)', () => {
+  const pages = [
+    { page: 'Guard Alias', name: 'Guard Alias', factions: ['Residents of Karanas', 'Coalition of TradeFolk Ill'], factionAmounts: ['-5', '-1'] },
+    { page: 'Priest Alias', name: 'Priest Alias', factions: ['Temple Of Sol Ro', 'Hall of the Ebon Mask'] }
+  ]
+  const seen = (mob: string, faction: string, adjust?: number): KillFaction => ({ mob, faction, n: 3, zone: '', ...(adjust === undefined ? {} : { adjust }) })
+  assert.deepEqual(
+    factionGaps(
+      [
+        seen('Guard Alias', 'Karana Residents', -5),
+        seen('Priest Alias', 'Temple of Solusek Ro'),
+        seen('Priest Alias', 'Ebon Mask'),
+        // Listed under its alias, and still a row when the log contradicts the amount the page states.
+        seen('Guard Alias', 'Coalition of Tradefolk Underground', -30)
+      ],
+      pages
+    ).map((r) => [r.name, r.fix]),
+    [['Coalition of Tradefolk Underground (Guard Alias)', 'amount']]
+  )
 })
 
 test('a faction row copies the bullet for its mob page and points at that page; it groups under its mob', () => {

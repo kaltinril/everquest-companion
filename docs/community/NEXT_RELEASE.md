@@ -5,3 +5,9 @@ Rewrite them for players then. Keep the thanks.
 
 - Achievements: "Where to go" lists two mobs it was missing: Jetsam in Dagnor's Cauldron for the rat achievements, and the spectral knight in Karnor's Castle for the ghost ones.
 - Spells > Spell sets > Saved Set Workbench: **Clear all sets…** (beta) removes every saved spell set of the characters you tick, or of all of them. It asks twice, and the second time you type the character's name, or a short phrase for more than one. EverQuest must be closed. The app keeps a copy of each file first: Copies, then Restore this copy, puts it back. Thanks to LeBigNasty (#64).
+- Wiki Gaps: a faction the mob's page already lists under another name (Residents of Karanas for Karana Residents, Temple Of Sol Ro for Temple of Solusek Ro) is no longer shown as missing.
+- Tradeskills, Faction goal: a faction the quest pages spell two ways is one entry with your standing on it, not two with one missing.
+- Cleanup: "Rare, only ..." is no longer said of a common mob written with capitals (a Sarnak legionnaire, a rabid wolf).
+- Inventory: a scroll whose quote mark the wiki leaves out (Spell: Nature Walker`s Behest) is known as a spell scroll.
+- Quests: a hand-in in your log now ticks its step when the page writes the NPC with another quote mark or a place in brackets (Draxiz N'Ryt, Astral Projection (Overthere)).
+- Best in slot: a raise of a skill it does not read (Fishing, Baking) no longer works the whole sheet out again in the background, a pause of about a third of a second each time.

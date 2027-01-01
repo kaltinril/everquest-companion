@@ -24,6 +24,7 @@
 
 import { fmtCount } from '../fmtCount'
 import { squashFactionName, questFactionName } from './questFactionNames'
+import { questTalkNpcKey } from './questTalk'
 import type { QuestHandInEvidence, QuestItemNeed, QuestLogFaction, QuestSayLine, QuestStep } from './types'
 import { QUEST_FACTION_FLOOR, questYoursRowFor, questYoursState, type QuestYoursRow } from './questFactionYours'
 
@@ -172,7 +173,7 @@ export function questLoggedHits(
   step: { npc?: string; gives?: readonly QuestItemNeed[] },
   countKey: (name: string) => string
 ): ToMaxInput['logged'] | undefined {
-  const who = step.npc?.trim().toLowerCase() ?? ''
+  const who = questTalkNpcKey(step.npc ?? '')
   const needs = stepNeeds(step.gives, countKey)
   if (who === '' || needs.size === 0) return undefined
   const trades = tradesTo(handIns, who, needs, countKey)
@@ -226,7 +227,7 @@ function tradesTo(
   const trades = new Map<number, LoggedTrade>()
   for (const h of handIns) {
     const k = handKey(countKey(h.item))
-    if (h.npc.toLowerCase() !== who || !needs.has(k)) continue
+    if (questTalkNpcKey(h.npc) !== who || !needs.has(k)) continue
     const t = trades.get(h.ts) ?? { took: new Map<string, number>() }
     t.took.set(k, (t.took.get(k) ?? 0) + h.count)
     if (h.factions !== undefined && h.factions.length > 0) t.factions = h.factions
