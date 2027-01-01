@@ -1,5 +1,5 @@
 // levelingAdvisor.ts — WHERE NEXT, FROM YOUR OWN LOG (queue item 9 of
-// plans/2026-12-22-competitor-features.md; owner, 2026-12-22: "Queue it all and do it all"). Pure.
+// plans/BASICALLY_DONE/2026-12-22-competitor-features.md; owner, 2026-12-22: "Queue it all and do it all"). Pure.
 //
 // For a level, every zone the player has leveled in near it, with what the log measured there: levels
 // per hour, kills per hour and XP per kill, beside the player's own usual at those levels. Then "where

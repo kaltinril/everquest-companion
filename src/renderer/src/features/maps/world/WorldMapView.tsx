@@ -1,4 +1,4 @@
-// maps/world/WorldMapView.tsx — the Maps tab's World view (plan docs/community/plans/2026-12-03-quest-map.md;
+// maps/world/WorldMapView.tsx — the Maps tab's World view (plan docs/community/plans/BASICALLY_DONE/2026-12-03-quest-map.md;
 // owner 2026-12-04: "the map would be the main page they go to"). Every zone at its spot on the classic
 // poster's layout (approximate, not to scale), the zone lines the map packs state, where you stand, a side
 // panel, four styles (Painted by default). The optional layers are off by default (owner 2026-12-04: "the

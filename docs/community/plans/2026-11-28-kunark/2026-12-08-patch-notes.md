@@ -1,6 +1,6 @@
 # EQ Legends patch notes, 2026-12-08 (Rulers of Kunark launch): word for word
 
-Stored for [../2026-12-08-patch-check.md](../2026-12-08-patch-check.md), linked from
+Stored for [../BASICALLY_DONE/2026-12-08-patch-check.md](../BASICALLY_DONE/2026-12-08-patch-check.md), linked from
 [sources.md](sources.md).
 
 **Pasted by the owner from the official Discord, 2026-12-07, word for word.** The earlier version of

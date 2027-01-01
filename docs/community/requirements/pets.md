@@ -2,7 +2,7 @@
 
 The Pets tab (menu "Pets", page header "Pet Den"): gear the player's pet from their own storage.
 Fork issue #18. Newest at the bottom. Nothing listed here is removed or narrowed without the
-owner's word (RULES.md, rule 19). Plan: `plans/2026-12-04-pets-tab.md`.
+owner's word (RULES.md, rule 19). Plan: `plans/BASICALLY_DONE/2026-12-04-pets-tab.md`.
 
 | Date | Asked by | The ask | Status |
 | --- | --- | --- | --- |

@@ -8,7 +8,7 @@
 // plan's "Open tests", not on the player's screen (owner, 2026-12-05).
 // The pet's own sockets come from a bag readout or a note by hand (owner, 2026-12-05;
 // PetSocketsRead.tsx, PetSocketNote.tsx). Derivations: shared/pets/petExalt*.ts, petSockets.ts.
-// Plan: plans/2026-12-04-pets-tab.md. The wanted focus effects on the pet's gear (2026-12-17):
+// Plan: plans/BASICALLY_DONE/2026-12-04-pets-tab.md. The wanted focus effects on the pet's gear (2026-12-17):
 // PetExaltationsWanted.tsx, the Character tab's picker over the pet's open Focus sockets.
 
 import { useMemo, type JSX } from 'react'

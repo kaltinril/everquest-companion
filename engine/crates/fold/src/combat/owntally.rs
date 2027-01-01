@@ -1,5 +1,5 @@
 //! YOUR OWN SWINGS AND CASTS in one segment: the counts the Combat tab's Fight tips read (W5,
-//! `docs/community/plans/2026-12-22-competitor-features.md`), and the per-fight record the deferred
+//! `docs/community/plans/BASICALLY_DONE/2026-12-22-competitor-features.md`), and the per-fight record the deferred
 //! Accuracy plan will compare weapons with (`2026-12-22-accuracy-procs.md`).
 //!
 //! Nothing here is a new reading of the log. The swing counts are re-read off your own row

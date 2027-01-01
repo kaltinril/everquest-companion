@@ -1,4 +1,4 @@
-// collections/CollectionsView.tsx — THE COLLECTIONS TAB (plans/2026-12-02-collections.md, mockup
+// collections/CollectionsView.tsx — THE COLLECTIONS TAB (plans/BASICALLY_DONE/2026-12-02-collections.md, mockup
 // v5): the game's Collections book from the client's own files, every item marked with where the
 // character in play holds it, as display cases or a simple list (a remembered choice), compact or
 // not (remembered, for all and per case), with one search over items, pages and chapter rewards.

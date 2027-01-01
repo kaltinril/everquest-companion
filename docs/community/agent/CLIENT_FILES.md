@@ -58,7 +58,7 @@ before the release after a patch.
    to `<new snapshot>\diff-from-<old>.md`. Run it from the repo root (it imports the app's reader).
 3. **Spells layout**: the summary's first line gives fields a row and the shift both readers detect
    (`src/main/resist/spellsUsLayout.ts`, engine `engine/crates/fold/src/spells_us/layout.rs`). A new
-   field count or shift means reading the layout section of `plans/2026-12-01-patch-check.md`.
+   field count or shift means reading the layout section of `plans/BASICALLY_DONE/2026-12-01-patch-check.md`.
 4. **Spells data**: read the changed fields. Removed keys are often the APP's key changing (a new
    rank word in `src/shared/spellKey.ts`), not the game. Fields that drive behaviour: `durationFormula`
    (buff timers, `engine/crates/fold/src/client_duration.rs`; code 50 is permanent), `targetType`

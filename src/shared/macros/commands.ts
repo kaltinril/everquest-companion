@@ -4,7 +4,7 @@
 // Every row says where its form comes from:
 // - 'game': the game's own text files name the command and its form (eqstr_us.txt, the Help pages;
 //   read on the owner's install, 2026-11-28). Not a promise the command does more than it says.
-// - 'guide': public guides for the older EverQuest (plans/2026-11-20-macro-editor.md, "What public
+// - 'guide': public guides for the older EverQuest (plans/BASICALLY_DONE/2026-11-20-macro-editor.md, "What public
 //   guides say"). Not checked in EQL.
 // The game lists every command it knows with `/help normal` (eqstr_us.txt 13125), so the reference
 // says so rather than claiming to be complete.

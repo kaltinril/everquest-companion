@@ -340,7 +340,7 @@ export const SPELL_REMOVALS: readonly SpellRemoval[] = [
   // game itself rather than one person's look, and it is the absence claim exactly: no player can go and learn
   // either spell. The game still HAS both rows (spells_us.txt), so this withdraws the offer (New at this level,
   // the Spellbook tab's "I don't have", the alert wizard), never a description. "Currently": a patch that
-  // makes them available again retires these two entries (plans/2026-12-15-patch-check.md).
+  // makes them available again retires these two entries (plans/BASICALLY_DONE/2026-12-15-patch-check.md).
   //
   // WHAT THE REMOVALS DO NOT TAKE WITH THEM (bar rule 4): Nature's Recovery's `You begin to regenerate.` and
   // `You have stopped regenerating.` are carried verbatim by Chloroplast and the Elixirs of Replenishment, so no

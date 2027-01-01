@@ -1,5 +1,5 @@
 /**
- * Headless Electron spec for RESEARCH > COLLECTIONS (plans/2026-12-02-collections.md; owner,
+ * Headless Electron spec for RESEARCH > COLLECTIONS (plans/BASICALLY_DONE/2026-12-02-collections.md; owner,
  * 2026-12-02: "ok have it built").
  *
  * The values are pinned without a window in tests/collectionsCatalogue.test.mts: the five-table

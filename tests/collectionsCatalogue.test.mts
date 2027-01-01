@@ -1,6 +1,6 @@
 // ============================================================================
 // THE COLLECTIONS TAB'S DATA LAYER — the client's Collection*.txt tables, the one display-case
-// layout, and where the character in play holds each item (plans/2026-12-02-collections.md).
+// layout, and where the character in play holds each item (plans/BASICALLY_DONE/2026-12-02-collections.md).
 // ============================================================================
 //
 // The fixture is SYNTHETIC (invented names, the real files' shapes: caret tables with a `#` header

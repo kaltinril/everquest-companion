@@ -1,6 +1,6 @@
 //! `/pet inventory check`: what the player's own pet has equipped, read from the chat block the
 //! command prints (eqstr 10029 header, 10028 `%1: %2` rows, 10032 the empty reply). The Pets tab
-//! draws it (plans/2026-12-04-pets-tab.md). The pet's gear is in no `/outputfile`, so this block
+//! draws it (plans/BASICALLY_DONE/2026-12-04-pets-tab.md). The pet's gear is in no `/outputfile`, so this block
 //! is the only source.
 //!
 //! The block is the header line, then rows stamped the same second or, when the clock ticked while

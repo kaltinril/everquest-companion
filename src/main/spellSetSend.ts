@@ -4,7 +4,7 @@
 //   * send: the player's working copy of the sets;
 //   * restore: the sets of one of the app's own copies of the file (main/spellSetBackups.ts).
 // The owner's go: "get issue 13 done" (2026-11-30). The macro editor's rules carry over
-// (docs/community/plans/2026-11-20-macro-editor.md, P2), in this order, stopping at the first that
+// (docs/community/plans/BASICALLY_DONE/2026-11-20-macro-editor.md, P2), in this order, stopping at the first that
 // fails: the name is a character file of the folder's own listing; the sets can be written (60 at
 // most, names the file can carry); the game is not running (the macro editor's scan); the file is
 // what the editor loaded (sha256); a forced copy of the whole file is kept in the app's folder and

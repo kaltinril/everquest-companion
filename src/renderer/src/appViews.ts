@@ -28,7 +28,7 @@ export type View =
   // TRADESKILLS (fork #6, 2026-11-20): one tile per tradeskill and a workbench with its wiki recipe
   // book. One view: Home or a workbench is the tab's own remembered state.
   | 'tradeskills'
-  // COLLECTIONS (plans/2026-12-02-collections.md): the game's Collections book from the client's
+  // COLLECTIONS (plans/BASICALLY_DONE/2026-12-02-collections.md): the game's Collections book from the client's
   // files, each item marked with where the character holds it.
   | 'collections'
   // PETS (fork #18, 2026-12-04): the Pet Den. Your pets and what they wear (`/pet inventory check`),

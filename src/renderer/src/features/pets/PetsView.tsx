@@ -1,7 +1,7 @@
 // pets/PetsView.tsx: the Pets tab, headed "Pet Den" (owner, 2026-12-04): your pets and what they
 // wear, the best gear for them from your own storage, everything in storage they can wear, and
 // the pet wishlist. A Best in slot section ranks every item in the game for them. One search box and slot filter serve the storage table and the wishlist.
-// Plan: docs/community/plans/2026-12-04-pets-tab.md. Fork issue #18.
+// Plan: docs/community/plans/BASICALLY_DONE/2026-12-04-pets-tab.md. Fork issue #18.
 
 import { memo, useCallback, useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, CircularProgress, Link, MenuItem, Stack, Tab, TextField } from '@mui/material'

@@ -8,8 +8,8 @@ owner's answers. Item numbers are the old ones, because code and the asks cite t
 - Sources, word for word: [sources.md](2026-11-28-kunark/sources.md) (announcements, FAQ, Artes),
   [client-files.md](2026-11-28-kunark/client-files.md) (the game client's own text),
   [the 2026-12-08 patch notes](2026-11-28-kunark/2026-12-08-patch-notes.md).
-- What each patch changed: [2026-12-08 and 2026-12-10](2026-12-08-patch-check.md),
-  [2026-12-15](2026-12-15-patch-check.md).
+- What each patch changed: [2026-12-08 and 2026-12-10](BASICALLY_DONE/2026-12-08-patch-check.md),
+  [2026-12-15](BASICALLY_DONE/2026-12-15-patch-check.md).
 - How the app treats eras: [areas/eras.md](../agent/areas/eras.md). Stats at +11 and the Amplification:
   [MEASURED.md](../agent/MEASURED.md), "Items and upgrades".
 

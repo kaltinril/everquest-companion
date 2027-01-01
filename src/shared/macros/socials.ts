@@ -1,6 +1,6 @@
 // macros/socials.ts — the game's `[Socials]` section, read and written as text, and which names
 // in the game folder are character files. Pure: the caller does the disk work. The format is in
-// docs/community/plans/2026-11-20-macro-editor.md, "What the game stores".
+// docs/community/plans/BASICALLY_DONE/2026-11-20-macro-editor.md, "What the game stores".
 
 import { characterStem } from '../characterFileName'
 import type { CharacterFile, GameMacro, MacroBody } from './types'

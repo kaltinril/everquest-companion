@@ -113,7 +113,7 @@ export interface CrawlNeed {
 /**
  * Crawls whose needed count the Rulers of Kunark patch changed (zones as `crawlPlace` names them, every
  * tier). The 2026-12-08 notes: "Plane of Hate's Dungeon Crawl completes at a lower percentage of required
- * creature kills" (plans/2026-12-08-patch-check.md). The new count is not stated, so it is learned again:
+ * creature kills" (plans/BASICALLY_DONE/2026-12-08-patch-check.md). The new count is not stated, so it is learned again:
  * from launch a run there rests only on runs finished from launch on, never the older measured ones.
  * Each zone now sets its own percentage; any other zone whose count is seen to move joins this list.
  */

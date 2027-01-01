@@ -2,11 +2,11 @@
 
 Each line gives what the patch notes say and what to change. Where the notes give no number, read it in game first. The next wiki delta
 brings an edit into the app. Page names are guesses from the notes: if a link is empty, search the wiki. Done: Keeper of Souls drops the Pegasus
-Feather Cloak (both pages have it). The others have not been compared with the wiki since.
+Feather Cloak (both pages have it), and Spellblade. Of the others, only Whirl Till You Hurl was compared again (2027-01-01: no change).
 
 - [ ] [Anlut Heavenfall](https://eqlwiki.com/Anlut_Heavenfall): the quest no longer sends players to an out-of-era zone, no longer needs Wizard as the primary class,
   and has new dialogue. Copy the dialogue in game.
-- [ ] [Spellblade](https://eqlwiki.com/Spellblade): "A spell that costs 1/7 of your mana or more gets no bonus. A spell that costs 1/18 of your mana or less gets a +110%
+- [x] [Spellblade](https://eqlwiki.com/Spellblade): "A spell that costs 1/7 of your mana or more gets no bonus. A spell that costs 1/18 of your mana or less gets a +110%
   bonus." How it scales between the two is not stated.
 - [ ] [Drain Touch](https://eqlwiki.com/Drain_Touch) (Shadow Knight reincarnation ability): now a lifetap.
 - [ ] Iksar Reincarnation AA: the AC bonus was corrected. Read the number in the AA window.

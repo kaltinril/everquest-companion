@@ -1,4 +1,4 @@
-// shared/worldMap/data.ts — the World map's hand-made tables (plan docs/community/plans/2026-12-03-quest-map.md).
+// shared/worldMap/data.ts — the World map's hand-made tables (plan docs/community/plans/BASICALLY_DONE/2026-12-03-quest-map.md).
 //
 // EVERY NUMBER HERE IS IN POSTER SPACE: the pixel grid of the classic "World of Norrath" poster
 // (EverQuest / The Ruins of Kunark, 2000), 1476 x 1188, its layout and continent arrangement, which is

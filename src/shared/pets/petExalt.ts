@@ -20,7 +20,7 @@
 // - Procs need the pet's level. Pet stats count except CHA (petScore.ts). NOT VERIFIED: whether worn,
 //   focus or click exaltations on pet gear help the pet. Shown (owner's ruling): worn stat effects as
 //   helping, focus as "likely helps you, not the pet (unverified)", click as no use on a pet unless
-//   proven. The in-game checks that settle each are in plans/2026-12-04-pets-tab.md "Open tests".
+//   proven. The in-game checks that settle each are in plans/BASICALLY_DONE/2026-12-04-pets-tab.md "Open tests".
 
 import type { CarryRow } from '../carryAll'
 import { EXALTATION_SLOT_TYPES, itemBaseName } from '../itemStats'

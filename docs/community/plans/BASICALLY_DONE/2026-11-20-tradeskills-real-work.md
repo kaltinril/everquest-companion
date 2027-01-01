@@ -1,8 +1,8 @@
 # Tradeskills
 
 Built: the Skills tab and the Tradeskills section ([fork #6](https://github.com/kaltinril/everquest-companion/issues/6)). The rules in force are in
-[areas/tradeskills.md](../agent/areas/tradeskills.md), the asks in [skills-tab.md](../requirements/skills-tab.md), the log's lines in
-[MEASURED.md](../agent/MEASURED.md), "Combines in detail". This file keeps what is left and why the section is what it is.
+[areas/tradeskills.md](../../agent/areas/tradeskills.md), the asks in [skills-tab.md](../../requirements/skills-tab.md), the log's lines in
+[MEASURED.md](../../agent/MEASURED.md), "Combines in detail". This file keeps what is left and why the section is what it is.
 
 ## Left
 

@@ -1,4 +1,4 @@
-// FIGHT TIPS (W5, docs/community/plans/2026-12-22-competitor-features.md): your own swings and
+// FIGHT TIPS (W5, docs/community/plans/BASICALLY_DONE/2026-12-22-competitor-features.md): your own swings and
 // casts in one segment, and a few short tips, each with its number.
 //
 // ONE SHORT LINE A TIP (owner, 2026-12-22: "it's very wordy"): `text` is the number and your usual,

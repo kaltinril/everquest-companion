@@ -766,7 +766,7 @@ export const IPC = {
   // new dump, and a keystroke that re-renders the table gets the cached fold.
   gearOwnership: 'gear:ownership',
 
-  // renderer -> main: THE COLLECTIONS BOOK (plans/2026-12-02-collections.md), the five
+  // renderer -> main: THE COLLECTIONS BOOK (plans/BASICALLY_DONE/2026-12-02-collections.md), the five
   // `Resources/Collection*.txt` tables of the player's own install, parsed. Returns
   // CollectionsPayload; `dir: null` with `missing` set when the files are not there (an install
   // from before the 2026-11-30 patch, or no install found). Kept by the files' mtimes.

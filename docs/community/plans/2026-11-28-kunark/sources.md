@@ -174,4 +174,4 @@ URLs to read:
   achievements; the +11 "amplification exaltation" with heroic stats; spell level lowered 1 per 2
   ranks; lower rank no longer overwrites a higher one; only gem casts twincast; Plane of Hate's crawl
   needs a lower share of kills; the item window's "one point low" fix. Checked against the app in
-  [../2026-12-08-patch-check.md](../2026-12-08-patch-check.md).
+  [../BASICALLY_DONE/2026-12-08-patch-check.md](../BASICALLY_DONE/2026-12-08-patch-check.md).

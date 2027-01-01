@@ -1,5 +1,5 @@
 // shared/collections/catalogue.ts — THE GAME'S COLLECTIONS BOOK, read from the client's own files,
-// and the one display-case layout every page is drawn with (plans/2026-12-02-collections.md).
+// and the one display-case layout every page is drawn with (plans/BASICALLY_DONE/2026-12-02-collections.md).
 //
 // THE SOURCE. The Rulers of Kunark patch of 2026-11-30 wrote five caret-separated tables into the
 // install's `Resources` folder (`CollectionBooks/Chapters/Pages/ItemPages/Items.txt`, header row

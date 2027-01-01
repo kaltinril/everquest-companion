@@ -42,7 +42,7 @@
 // a Source column"). If the dump grows a column after the name, it is ignored rather than read into the
 // name: `5 <TAB> Gate <TAB> Granted` is Gate. Before this, everything after the first tab was the name, so
 // a third column would have left every row unjoined and every spell "missing". Whatever a new column holds
-// is not read until a real dump shows it (plans/2026-12-15-patch-check.md).
+// is not read until a real dump shows it (plans/BASICALLY_DONE/2026-12-15-patch-check.md).
 
 /** The level the dump writes for a spell no class of the current loadout casts. */
 export const OTHER_LOADOUT_LEVEL = 255
