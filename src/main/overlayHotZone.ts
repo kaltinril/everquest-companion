@@ -199,6 +199,14 @@ export function overlayLockZone(kind: OverlayKind, bounds: ZoneRect, page: HotZo
   return right > left && bottom > top ? { x: left, y: top, width: right - left, height: bottom - top } : null
 }
 
+/**
+ * What a LOCKED overlay takes the mouse in by itself on Linux under X11: its lock, or for the alert banner the column of its
+ * move button and ×, which is all a hover would give it.
+ */
+export function overlayOwnZone(kind: OverlayKind, bounds: ZoneRect, page: HotZonePage = {}): ZoneRect | null {
+  return hotZoneStyle(kind) === 'close' ? overlayHotZones(kind, bounds, page)[0] : overlayLockZone(kind, bounds, page)
+}
+
 /** `rect` without `hole`: up to four rectangles, the full rows above and below it and what is left beside it. */
 export function without(rect: ZoneRect, hole: ZoneRect): ZoneRect[] {
   const [right, bottom] = [rect.x + rect.width, rect.y + rect.height]
@@ -217,11 +225,13 @@ export function without(rect: ZoneRect, hole: ZoneRect): ZoneRect[] {
 
 /**
  * The hot zones of an overlay whose lock takes the mouse by itself (Linux under X11): without the lock, so a pointer that
- * the X server still sees there after it left never opens the window. The stat line is a lock and nothing beside it.
+ * the X server still sees there after it left never opens the window. The stat line is a lock and nothing beside it, and the
+ * alert banner its two buttons.
  */
 export function overlayHotZonesBesideLock(kind: OverlayKind, bounds: ZoneRect, page: HotZonePage = {}): ZoneRect[] {
   const lock = overlayLockZone(kind, bounds, page)
-  if (hotZoneStyle(kind) === 'tail') return []
+  const style = hotZoneStyle(kind)
+  if (style === 'tail' || style === 'close') return []
   const zones = overlayHotZones(kind, bounds, page)
   return lock === null ? zones : zones.flatMap((z) => without(z, lock))
 }

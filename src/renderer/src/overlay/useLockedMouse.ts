@@ -18,6 +18,7 @@ function listen(mouse: LockedMouse): () => void {
   // Capture: a control that keeps an event to itself must not hide the mouse from this.
   const how = { signal: stop.signal, capture: true, passive: true }
   document.addEventListener('mousemove', (ev) => mouse.moved(at(ev)), how)
+  document.addEventListener('mouseover', () => mouse.crossed(), how)
   document.addEventListener('mouseout', (ev) => {
     if (ev.relatedTarget === null) mouse.left()
   }, how)

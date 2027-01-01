@@ -95,8 +95,8 @@ async function preview(page: Page, banner: Page, expect: number): Promise<string
     (sel) => (document.querySelector(sel) as HTMLElement | null)?.click(),
     `${ROW} [data-testid="alert-test"]`
   )
-  await settle(() => lineTexts(banner), (l) => l.length >= expect, { timeoutMs: 15_000 })
-  return lineTexts(banner)
+  // The lines as they were seen: a line stays 2 s, so a second look on a busy PC can come after it left.
+  return settle(() => lineTexts(banner), (l) => l.length >= expect, { timeoutMs: 15_000 })
 }
 
 /**
@@ -276,7 +276,8 @@ async function stepMutedStillShows(page: Page, banner: Page, name: string): Prom
     // The player keeps a live copy and re-reads it on focus — the same nudge an alt-tab gives it.
     window.dispatchEvent(new Event('focus'))
   })
-  const before = (await lineTexts(banner)).length
+  // A line from before that leaves while this one comes would hide it in the count, so the banner is empty first.
+  const before = (await settle(() => lineTexts(banner), (l) => l.length === 0, { timeoutMs: 15_000 })).length
   const lines = await preview(page, banner, before + 1)
   check(
     'a MUTED app still shows the line (mute is about sound; this is the Discord report)',

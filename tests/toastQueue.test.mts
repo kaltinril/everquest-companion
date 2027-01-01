@@ -21,8 +21,25 @@ import {
   toastReduce,
   type ToastCardState
 } from '../src/renderer/src/overlay/toastQueue'
-import { nextCardDeadlineMs } from '../src/renderer/src/overlay/cardQueue'
+import { cardWakeMs, nextCardDeadlineMs } from '../src/renderer/src/overlay/cardQueue'
 import type { ToastPayload } from '../src/shared/toast'
+
+test('a timer that fires a hair early cannot leave a card up for good (issue #62)', () => {
+  // Chromium drops a timeout's fraction of a millisecond, and its clock moves in steps of 0.1 ms.
+  let cards: ToastCardState[] = toastReduce([], { type: 'show', payload: payload('early', 2000) })
+  let now = 0
+  let fired = 0
+  for (let wait = nextCardDeadlineMs(cards); wait !== null && fired < 20; wait = nextCardDeadlineMs(cards)) {
+    const slept = Math.trunc(cardWakeMs(wait, 0))
+    const woke = Math.round((now + slept - (slept > 100 ? 0.2 : 0)) * 10) / 10
+    const dtMs = woke - now
+    assert.ok(dtMs > 0, `no time passed with ${String(wait)} ms left: nothing would wake the card again`)
+    cards = toastReduce(cards, { type: 'tick', dtMs })
+    now = woke
+    fired++
+  }
+  assert.deepEqual(cards, [])
+})
 
 function payload(id: string, durationMs = 6000): ToastPayload {
   return { id, kind: 'bossKill', title: `${id} defeated`, durationMs }

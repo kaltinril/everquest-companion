@@ -23,9 +23,11 @@ interface Desk {
   parked: boolean
   scale: number
   broken: boolean
+  /** The alert banner has no line on screen. */
+  idle: boolean
   connect: () => Promise<X11Client | null>
 }
-const desk: Desk = { kind: 'fight', window: null, locked: true, has: false, parked: false, scale: 1, broken: false, connect: () => Promise.resolve(null) }
+const desk: Desk = { kind: 'fight', window: null, locked: true, has: false, parked: false, scale: 1, broken: false, idle: false, connect: () => Promise.resolve(null) }
 ;(globalThis as { __eqcDesk?: Desk }).__eqcDesk = desk
 
 const D = 'const desk = globalThis.__eqcDesk;'
@@ -38,7 +40,7 @@ const STUBS: Record<string, string> = {
   './storeOverlayTextSize': 'module.exports = { getOverlayTextSize: () => ({ shared: 1, independent: false }) }',
   './windows': `${D} module.exports = {
     getOverlayWindow: (k) => (k === desk.kind ? desk.window : null), overlayHasMouse: () => desk.has, overlaysParked: () => desk.parked,
-    overlayStripIdle: () => false, setOverlayIgnoreMouse: () => {} }`
+    overlayStripIdle: () => desk.idle, setOverlayIgnoreMouse: () => {} }`
 }
 registerHooks({
   resolve: (spec, ctx, next) => (spec in STUBS ? { url: `eqc-stub:${spec}`, format: 'commonjs', shortCircuit: true } : next(spec, ctx)),
@@ -284,12 +286,14 @@ test('the page and main mean the same box', () => {
   }
 })
 
-test('only on Linux, only on X11, and never for the toast, the banner or the con card', () => {
+test('only on Linux, only on X11, the alert banner too, and never for the toast or the con card', () => {
   assert.equal(lockTakesMouse('fight', 'linux', true), true)
   assert.equal(lockTakesMouse('fight', 'linux', false), false)
   assert.equal(lockTakesMouse('fight', 'win32', true), false)
   assert.equal(lockTakesMouse('fight', 'darwin', true), false)
-  for (const kind of ['toast', 'alertBanner', 'conCard'] as const) assert.equal(lockTakesMouse(kind, 'linux', true), false, kind)
+  assert.equal(lockTakesMouse('alertBanner', 'linux', true), true)
+  assert.equal(lockTakesMouse('alertBanner', 'win32', true), false)
+  for (const kind of ['toast', 'conCard'] as const) assert.equal(lockTakesMouse(kind, 'linux', true), false, kind)
 })
 
 let nextId = 100
@@ -314,7 +318,7 @@ const wanted: { id: number; part: Shape }[] = []
 const last = (): Shape => wanted[wanted.length - 1].part
 beforeEach(() => {
   wanted.length = 0
-  Object.assign(desk, { kind: 'fight', locked: true, has: false, parked: false, scale: 1, broken: false })
+  Object.assign(desk, { kind: 'fight', locked: true, has: false, parked: false, scale: 1, broken: false, idle: false })
   mock.method(overlayInput, 'set', (id: number, part: Shape) => void wanted.push({ id, part }))
 })
 afterEach(() => mock.restoreAll())
@@ -328,6 +332,22 @@ test('a locked overlay takes the mouse over its lock, in physical pixels of its 
   desk.scale = 1.5
   refreshOverlayInput()
   assert.deepEqual(last(), { x: 521, y: 6, width: 42, height: 42 })
+})
+
+test('the alert banner takes it over the column of its two buttons while a line is up, and nowhere when it is empty', () => {
+  overlay()
+  desk.kind = 'alertBanner'
+  refreshOverlayInput('alertBanner')
+  const [column] = overlayHotZones('alertBanner', { ...WINDOW, x: 0, y: 0 })
+  assert.deepEqual(last(), column)
+  assert.ok(column.width < 80 && column.x + column.width === WINDOW.width)
+  desk.idle = true
+  refreshOverlayInput('alertBanner')
+  assert.equal(last(), 'nowhere')
+  desk.idle = false
+  desk.parked = true
+  refreshOverlayInput('alertBanner')
+  assert.equal(last(), 'nowhere')
 })
 
 test('parked, hidden, or drawing nothing on purpose, it takes none', () => {

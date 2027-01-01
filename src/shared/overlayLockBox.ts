@@ -27,6 +27,9 @@ const SLACK_PX = 4
 /** The kinds that show the camera at the right of the lock while locked (an action with `whileLocked`). */
 const TWO_CONTROLS: readonly OverlayKind[] = ['events', 'gaps']
 
+/** The alert banner has no lock: it takes the mouse over its move button and × (overlayHotZone.ts `overlayOwnZone`). */
+export const overlayHasLock = (kind: OverlayKind): boolean => kind !== 'alertBanner'
+
 /** The lock's box for a kind with a title bar, or the stat line, whose one row can be any height. */
 export function overlayLockBox(kind: OverlayKind): LockBox {
   if (kind === 'statLine') return { right: 1, top: 0, width: LOCK_PX + 2 * SLACK_PX, height: Infinity }
