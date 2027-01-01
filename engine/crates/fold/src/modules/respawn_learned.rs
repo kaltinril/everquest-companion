@@ -222,13 +222,13 @@ impl LearnedStore {
     }
 
     /// Every mob with a gap, most recently learned first, each with what its wiki page says.
-    pub fn published(&self, wiki: impl Fn(&str) -> Option<WikiSays>) -> Vec<RespawnLearned> {
+    pub fn published(&self, wiki: impl Fn(&str, &str) -> Option<WikiSays>) -> Vec<RespawnLearned> {
         let mut entries: Vec<(&str, &LearnedGaps)> = self.map.iter().collect();
         entries.sort_by_key(|(_, e)| std::cmp::Reverse(e.last_ts));
         entries
             .into_iter()
             .map(|(id, e)| {
-                let says = wiki(&e.key);
+                let says = wiki(&e.key, &e.zone);
                 RespawnLearned {
                     id: id.to_string(),
                     key: e.key.clone(),

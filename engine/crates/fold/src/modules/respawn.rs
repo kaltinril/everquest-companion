@@ -49,7 +49,7 @@ use serde_json::{json, Value};
 /// The places of a zone (owner, 2026-11-03): a private instance's stay, the estimate pooled across
 /// the zone's tiers and instances. A child module, for the fields.
 #[path = "respawn_places.rs"]
-mod places;
+pub(super) mod places;
 
 /// `respawn.history` and the row builder the watch list shares with it. A child module, for the fields.
 #[path = "respawn_history.rs"]
@@ -667,7 +667,7 @@ impl RespawnModule {
             "recent": recent,
             "prefs": self.prefs,
             // Every mob's gaps, watched or not, with what its wiki page says (respawn_learned.rs).
-            "learned": self.learned.published(|key| wiki_row(key).map(|w| WikiSays {
+            "learned": self.learned.published(|key, zone| wiki_row(key, zone).map(|w| WikiSays {
                 text: w.text.clone(),
                 ms: w.seconds.map(|s| s * 1000),
                 page: w.page.clone(),
@@ -723,7 +723,7 @@ impl RespawnModule {
                 }
             }
             if recent.len() < RESPAWN_MAX_RECENT {
-                let wiki_row = wiki_row(&h.key);
+                let wiki_row = wiki_row(&h.key, &h.zone);
                 recent.push(RespawnCandidate {
                     key: h.key.clone(),
                     display: h.display.clone(),

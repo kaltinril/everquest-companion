@@ -6,7 +6,7 @@
 
 import { sourceItemKey, type ItemSource, type SourceIndex } from '../itemSources'
 import type { MobEntry } from '../mobTypes'
-import type { WikiRespawn } from '../respawnWiki'
+import { respawnLookup, type WikiRespawn } from '../respawnWiki'
 import type { PoskyQuest, QuestEntry, RaidTarget } from '../types'
 import { isEpicQuest } from '../quests/questBrowse'
 import { mobKey, raidFactsOf, type CampFacts, type RewardPart, type RewardRoad, type SupplyContext } from './itemSupply'
@@ -63,16 +63,18 @@ function rewardIndex(data: SupplyData, sources: SourceIndex): Map<string, Reward
 /** The lookups over one set of files. A camp is found by its page, then by its name. */
 export function supplyContextOf(data: SupplyData, sources: SourceIndex): SupplyContext {
   const respawnByPage = new Map<string, number>()
-  const respawnByName = new Map<string, number>()
   for (const r of data.respawns) {
     if (r.seconds === undefined) continue
     respawnByPage.set(r.page, r.seconds)
-    respawnByName.set(mobKey(r.key), r.seconds)
   }
+  // By name, a page titled for one zone is taken only for a mob of that zone.
+  const named = respawnLookup(data.respawns.filter((r) => r.seconds !== undefined), mobKey)
+  const respawnOf = (mob: MobEntry): number | undefined =>
+    respawnByPage.get(mob.page) ?? (mob.zones ?? ['']).map((z) => named(mobKey(mob.name), z)?.seconds).find((s) => s !== undefined)
   const byPage = new Map<string, CampFacts>()
   const byName = new Map<string, CampFacts>()
   for (const mob of data.mobs) {
-    const facts = campFacts(mob, respawnByPage.get(mob.page) ?? respawnByName.get(mobKey(mob.name)), data.groups)
+    const facts = campFacts(mob, respawnOf(mob), data.groups)
     byPage.set(mob.page, facts)
     if (!byName.has(mobKey(mob.name))) byName.set(mobKey(mob.name), facts)
   }

@@ -34,8 +34,10 @@ test('a trailing parenthetical on the in-game name is dropped from the key, and 
   const built = rowsFromBatch([page('The Ghoul Lord', '9 min'), page('A kobold (Warrens)', '5 min'), page('A kobold', '?')], byTitle, stripped)
   assert.deepEqual(built.map((r) => r.key), ['the ghoul lord', 'a kobold', 'a kobold'])
   const { rows, conflicts } = dedupe(built, stripped)
-  assert.deepEqual(rows.map((r) => [r.key, r.page, r.seconds]), [['a kobold', 'A kobold', undefined], ['the ghoul lord', 'The Ghoul Lord', 540]])
-  assert.deepEqual(conflicts, ["a kobold: 'A kobold' kept over 'A kobold (Warrens)' (key from a stripped parenthetical)"])
+  assert.deepEqual(rows.map((r) => [r.key, r.page, r.seconds]), [['a kobold', 'A kobold (Warrens)', 300], ['a kobold', 'A kobold', undefined], ['the ghoul lord', 'The Ghoul Lord', 540]])
+  assert.deepEqual(conflicts, [], 'a page for one zone and a page for the mob anywhere are both kept')
+  const noZone = rowsFromBatch([page('Lithiniath (Black Version)', '5 min'), page('Lithiniath', '?')], new Map([['Lithiniath (Black Version)', 'Lithiniath (Black Version)']]), stripped)
+  assert.deepEqual(dedupe(noZone.map((r) => ({ ...r, key: 'lithiniath' })), new Set()).rows.length, 1)
 })
 
 // The 2026-12-22 scan of other apps, bug 6 (MEASURED.md, "A respawn estimate is death-to-death"): Hoptor Thaggelum's

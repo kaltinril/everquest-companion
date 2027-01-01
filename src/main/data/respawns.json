@@ -6,7 +6,12 @@
    "key": "a bandit",
    "page": "A bandit (Eastern Karana)",
    "text": "6:40",
-   "seconds": 400
+   "seconds": 400,
+   "zones": [
+    "The Eastern Plains of Karana",
+    "East Karana",
+    "Eastern Karana"
+   ]
   },
   {
    "key": "a black reaver",
@@ -303,7 +308,11 @@
    "key": "a kobold",
    "page": "A kobold (Rathe Mountains)",
    "text": "4:06",
-   "seconds": 246
+   "seconds": 246,
+   "zones": [
+    "The Rathe Mountains",
+    "Mountains of Rathe"
+   ]
   },
   {
    "key": "a large fruit bat",
@@ -359,7 +368,11 @@
    "key": "a reanimated hand",
    "page": "A reanimated hand (Unrest)",
    "text": "7:30",
-   "seconds": 450
+   "seconds": 450,
+   "zones": [
+    "The Estate of Unrest",
+    "Unrest"
+   ]
   },
   {
    "key": "a reflective soul",
@@ -408,7 +421,10 @@
    "key": "a shadowed man",
    "page": "A shadowed man (Lavastorm Mountains)",
    "text": "6 minutes",
-   "seconds": 360
+   "seconds": 360,
+   "zones": [
+    "The Lavastorm Mountains"
+   ]
   },
   {
    "key": "a shady goblin",
@@ -448,7 +464,10 @@
    "key": "a skeleton",
    "page": "A Skeleton (Najena)",
    "text": "10 minutes",
-   "seconds": 600
+   "seconds": 600,
+   "zones": [
+    "Najena"
+   ]
   },
   {
    "key": "a skulking brute",
@@ -759,7 +778,12 @@
    "key": "an ice goblin alchemist",
    "page": "A goblin alchemist (Permafrost)",
    "text": "22 minutes",
-   "seconds": 1320
+   "seconds": 1320,
+   "zones": [
+    "Permafrost Keep",
+    "The Permafrost Caverns",
+    "Permafrost"
+   ]
   },
   {
    "key": "an icy goblin",
@@ -823,7 +847,11 @@
    "key": "an undead knight",
    "page": "An undead knight (Qeynos Aqueducts)",
    "text": "1m 12s",
-   "seconds": 72
+   "seconds": 72,
+   "zones": [
+    "Qeynos Catacombs",
+    "Qeynos Aqueducts"
+   ]
   },
   {
    "key": "an undead knight of unrest",
@@ -2493,7 +2521,10 @@
   {
    "key": "otumar",
    "page": "Otumar (Paineel)",
-   "text": "?"
+   "text": "?",
+   "zones": [
+    "Paineel"
+   ]
   },
   {
    "key": "overking bathezid",
@@ -2592,7 +2623,10 @@
    "key": "recfek shralok",
    "page": "Recfek Shralok (Highpass Hold)",
    "text": "6.5 minutes - 11.9 minutes",
-   "seconds": 390
+   "seconds": 390,
+   "zones": [
+    "Highpass Hold"
+   ]
   },
   {
    "key": "refugee splitpaw",
@@ -2659,7 +2693,10 @@
   {
    "key": "seneschal aldikar",
    "page": "Seneschal Aldikar (Icewell Keep)",
-   "text": "?"
+   "text": "?",
+   "zones": [
+    "Icewell Keep"
+   ]
   },
   {
    "key": "sentry badain",

@@ -118,7 +118,10 @@ fn agreeing_kills_number_the_clock_under_a_longer_wiki_time() {
     // Any page stating more than ten minutes, picked at run time: never a named page.
     let page = wiki()
         .values()
-        .filter(|w| w.seconds.is_some_and(|s| s > 600) && id_key(&w.key) == w.key)
+        .flatten()
+        .filter(|w| {
+            w.zones.is_empty() && w.seconds.is_some_and(|s| s > 600) && id_key(&w.key) == w.key
+        })
         .min_by(|a, b| a.key.cmp(&b.key))
         .expect("a page with a stated respawn");
     let wiki_ms = page.seconds.unwrap_or_default() * 1000;
@@ -126,7 +129,8 @@ fn agreeing_kills_number_the_clock_under_a_longer_wiki_time() {
         key: page.key.clone(),
         display: page.key.clone(),
         custom_sec: None,
-        shared_name: false, since: None,
+        shared_name: false,
+        since: None,
     };
     let mut m = RespawnModule::new(
         NOW,
@@ -170,7 +174,10 @@ fn a_shared_names_short_gaps_never_lower_the_wiki_floor() {
     // Any page stating more than fifteen minutes, picked at run time: never a named page.
     let page = wiki()
         .values()
-        .filter(|w| w.seconds.is_some_and(|s| s > 900) && id_key(&w.key) == w.key)
+        .flatten()
+        .filter(|w| {
+            w.zones.is_empty() && w.seconds.is_some_and(|s| s > 900) && id_key(&w.key) == w.key
+        })
         .min_by(|a, b| a.key.cmp(&b.key))
         .expect("a page with a stated respawn over fifteen minutes");
     let wiki_ms = page.seconds.unwrap_or_default() * 1000;
@@ -178,7 +185,8 @@ fn a_shared_names_short_gaps_never_lower_the_wiki_floor() {
         key: page.key.clone(),
         display: page.key.clone(),
         custom_sec: None,
-        shared_name: true, since: None,
+        shared_name: true,
+        since: None,
     };
     let mut m = RespawnModule::new(
         NOW,
