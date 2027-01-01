@@ -68,6 +68,25 @@ async function stepPick(app: ElectronApplication, page: Page): Promise<void> {
   await page.click('[data-testid="spell-suggest-undo"]')
   const gone = await settle(() => names(page), (n) => n.join('|') === was.join('|'), { timeoutMs: 10_000 })
   check('2. Undo takes the standing pick away', gone.join('|') === was.join('|'))
+
+  // A standing pick above the level typed: kept, said, and removable from that line.
+  await pickFirst(page, was)
+  await page.click('[data-testid="spell-suggest-always"]')
+  await settle(() => countOf(page, '[data-testid="spell-suggest-always-on"]'), (n) => n === 1, { timeoutMs: 10_000 })
+  await setLevel(page, '40')
+  const said = await settle(() => textOf(page, '[data-testid="spell-suggest-ignored"]'), (t) => t !== '', { timeoutMs: 10_000 })
+  check('2. a pick that cannot stand at this level is named with why', said.includes(`Your pick ${now[0] ?? '-'} (for ${was[0] ?? '-'}) is not used`), said)
+  await page.click('[data-testid="spell-suggest-ignored-remove"]')
+  check('2. …and Remove takes it away', (await settle(() => countOf(page, '[data-testid="spell-suggest-ignored"]'), (n) => n === 0, { timeoutMs: 10_000 })) === 0)
+  await setLevel(page, '50')
+  const back = await settle(() => names(page), (n) => n.join('|') === was.join('|'), { timeoutMs: 10_000 })
+  check('2. …for good: the old level shows the suggested spell', back.join('|') === was.join('|'))
+}
+
+async function setLevel(page: Page, level: string): Promise<void> {
+  await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', true)
+  await page.fill('[data-testid="spell-lines-level"]', level)
+  await setFold(page, 'spell-lines-change', '[data-testid="spell-lines-level"]', false)
 }
 
 /** STEP 6, with the overlay open: what it is told. A change for one set only is not told; a standing pick is. */
