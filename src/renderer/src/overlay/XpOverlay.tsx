@@ -88,7 +88,7 @@ import {
 } from '@shared/timeslice'
 import { attributeSales } from '@shared/coinAttribution'
 import { LOG_CLOCK_MODULE, NO_LOG_CLOCK, sameButLastTs, withLogClock, type LogClockSnap } from '@shared/progressionSettle'
-import { toggleXpRow, XP_ROW_IDS, xpRowVisible, type XpFigures, type XpRowId } from '@shared/xpOverlay'
+import { normalizeXpFigures, toggleXpRow, XP_ROW_IDS, xpRowVisible, type XpFigures, type XpRowId } from '@shared/xpOverlay'
 import { toggleRateBasis, type RateBasis } from '@shared/rateBasis'
 import { ZONE_SCOPE_LABEL, toggleZoneScope, type ZoneScope } from '@shared/zoneScope'
 import { EMPTY_PROGRESSION } from '../features/leveling/progressionDelta'
@@ -519,7 +519,8 @@ export default function XpOverlay(): JSX.Element {
   const { locked, bgAlpha, textScale, hovering, config, patch, toggleLock, capture, dragRegion, noDrag } =
     useOverlayChrome()
   const visible = config?.xpRows
-  const figures = config?.xpFigures ?? 'both'
+  // Read through the normalizer too: a word the store holds but this build does not know shows, and presses, Both.
+  const figures = normalizeXpFigures(config?.xpFigures) ?? 'both'
   const now = useSlowClock()
   // TWO MODULES, and both of them the ones the app itself reads — `progression` for the pace and
   // the projection, `loot` for the mote rates and the coin row, read only while one of those rows
