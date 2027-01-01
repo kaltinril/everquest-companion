@@ -22,6 +22,11 @@
 // pet summon, and the best cure of each kind that has no gem (owner, 2026-12-30: "it's ok to not match mine but it should
 // at least give you a suggestion"). A second damage spell is not: "N more did not fit" counts it.
 //
+// A LASTING PROC BUFF IS THE PERMANENT SET'S, AND COMBAT SAYS SO (fork #64). LeBigNasty, on SHD/DRU/WIZ: "it doesn't put a
+// lifetap proc in there". Permanent held two, and Combat named neither. So Combat names each one the classes have, what its
+// proc does and where it is. It is no gem here: it is cast once and stays on. A Rogue's poisons are not named, they have no
+// place in a fight's set.
+//
 // THE PLAYER'S CHOICES WIN. A gem the player put their own spell in is not taken, a proc buff they
 // placed themselves is not placed again, and an excluded one was never a candidate (spellSetOverrides.ts).
 //
@@ -35,10 +40,13 @@
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 import { CLASS_FACTS, isPureCaster } from './planner/roleWeights'
+import { isPoison, procDoes } from './procBuffs'
+import type { LineRefPick } from './spellLineRef'
 import { SHORT_SUMMONS } from './spellPetSummon'
 import { landsOnOthers, type PartyMember } from './spellParty'
 import type { SuggestedLeftOut } from './spellSetBuffSide'
 import type { SuggestedGem } from './spellSetSuggest'
+import { procText } from './spellStats'
 
 /** What Combat's ranking hands over beside its order, spells by name. */
 export interface CombatPool {
@@ -52,6 +60,8 @@ export interface CombatPool {
   cures: readonly SuggestedGem[]
   /** the pet summon if any, then the short summons */
   pet: SuggestedGem[]
+  /** the weapon proc buffs that last until death, by name, newest first: the Permanent set's */
+  lasting?: readonly string[]
 }
 
 /** Every other kind of set. */
@@ -83,6 +93,12 @@ function hasFighter(name: string, at: ProcAt): boolean {
   if (fightsInMelee(at.classes)) return true
   const spell = at.spells.find((s) => s.name === name)
   return spell !== undefined && landsOnOthers(spell) && at.party?.some((m) => fightsInMelee(m.classes)) === true
+}
+
+/** The weapon proc buffs that last until death, the newest of each line, newest first: what the Permanent set has to offer. */
+export function lastingProcs(spells: readonly UnlockSpell[], rows: ReadonlyMap<string, LineRefPick>): string[] {
+  const picks = spells.filter((s) => s.proc === true && s.permanent === true && !isPoison(s.name)).flatMap((s) => rows.get(s.name) ?? [])
+  return picks.sort((a, b) => b.gainedAt - a.gainedAt || a.name.localeCompare(b.name)).map((p) => p.name)
 }
 
 /** The ranked gems with the newest useful proc buff in one of them, and what has no gem, each with why. */
@@ -117,7 +133,10 @@ export function placeLast(ranked: SuggestedGem[], pool: CombatPool, at: Omit<Pro
   const pet = out.filter((g) => !SHORT_SUMMONS.has(g.name)).map((g) => leftOut(g.name, 'summon it before the fight'))
   const short = out.filter((g) => SHORT_SUMMONS.has(g.name)).map((g) => leftOut(g.name, 'short summon, no free gem'))
   const cures = pool.cures.filter((g) => past.has(g.name)).map((g) => leftOut(g.name, `${g.why.toLowerCase()}: no free gem, swap it in when you need it`))
-  return { all, left: [...pet, ...cures, ...short, ...proc.left] }
+  const lasting = (pool.lasting ?? [])
+    .filter((name) => hasFighter(name, { ...at, ...pool }))
+    .map((name) => leftOut(name, `${procText(procDoes(name)).toLowerCase()}: cast it from the Permanent set`))
+  return { all, left: [...pet, ...cures, ...short, ...lasting, ...proc.left] }
 }
 
 /** The left-out list less what the finished set holds, the player's own picks laid over it; absent when empty. */

@@ -310,6 +310,13 @@ The screen:
   spellbook export does list them. To settle it: `/memspellslot 8 Weakening Poison` on a Rogue, out of combat. "You cannot memorize this
   spell." means no; then Permanent should list them apart from the gems.
 
+## Weapon proc buffs (`shared/procBuffs.ts`)
+
+- What a proc does is a hand-read table there (poisons: from `poisons.ts`), because the pages often leave the proc's name out. To add
+  one, read effect 85 of the buff in `spells_us.txt`, then the slots of the spell it names. A buff with no entry reads "Weapon proc".
+- A proc buff that lasts until death is a Permanent gem, never a Combat one. Combat names it under "left out" (`lastingProcs`,
+  `spellCombatProc.ts`).
+
 ## The picked classes on Spell sets (`shared/loadoutPins.ts`, `LoadoutClasses.tsx`)
 
 - A pick is stored with the loadout detected when it was made, under its own character only. It ends when the log shows another loadout

@@ -49,7 +49,7 @@ import type { SpellClassLevel, UnlockSpell } from './levelUnlocks'
 import type { ClassAbbr } from './classCombo'
 import { compareStatKeys, grantsShareASlot, rampAt, type SpellStatGrant, type SpellStatKey } from './spellStats'
 import { conflictsAsSeen, stacksAsSeen } from './spellStackSeen'
-import { poisonSlot } from './procBuffs'
+import { poisonSlot, procDoes } from './procBuffs'
 import type { SeenConflicts } from './buffConflictsSeen'
 import { parseHpLine, parseManaLine, type HpLine } from './spellMetrics'
 import { statAtRank } from './spellScale'
@@ -451,9 +451,10 @@ export function grantsOf(s: UnlockSpell, level: number, tier: number): SpellStat
     return { ...g, amount: g.percent ? amount : statAtRank(amount, tier) }
   })
   if (s.recourse !== undefined) return read
-  const proc: SpellStatGrant[] =
-    s.proc === true ? [{ key: 'MELEE_PROC', amount: 1, percent: false, line: 'Add Melee Proc' }] : []
-  return [...read, ...regenGrants(s, level), ...proc]
+  if (s.proc !== true) return [...read, ...regenGrants(s, level)]
+  const does = procDoes(s.name)
+  const proc: SpellStatGrant = { key: 'MELEE_PROC', amount: 1, percent: false, line: 'Add Melee Proc', ...(does === undefined ? {} : { does }) }
+  return [...read, ...regenGrants(s, level), proc]
 }
 
 /** The newest level a class in the trio gains it at: the tie-break between two equal scores. The
