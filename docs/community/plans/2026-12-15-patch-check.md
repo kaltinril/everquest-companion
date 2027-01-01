@@ -37,8 +37,8 @@ export readers and the `/alt list` reader needed no change. What the app had to 
 - The voidling of The Field of Bone is gone (`VOIDLINGS_REMOVED`): a sighting from before the patch is not shown, a later one is.
 - Eradicate Disease and Eradicate Poison target you when cast on an enemy. Regrowth of the Grove, Spiritual Radiance and Spiritual Purity also restore endurance
   over time (SPA 189).
-- Spell names join without apostrophes, but messages do not: `spellCorrectionsHealing.ts` pins `You being to feel healed by the snail.`, the game's own
-  misspelling. A patch that fixes it stops that landing from being seen.
+- Spell names join without apostrophes, but messages do not: `spellCorrectionsHealing.ts` pinned `You being to feel healed by the snail.`, the game's own
+  misspelling. This patch fixed it for the snail, tortoise and sloth; the corrections follow since 2027-01-01 (fork issue #66).
 
 ## Wiki edits for the owner
 

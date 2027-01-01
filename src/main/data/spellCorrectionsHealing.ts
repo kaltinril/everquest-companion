@@ -39,18 +39,21 @@
 // with the line the game really prints wins, rather than being blanked out from under itself and
 // reported stale (spellDb.ts's load-order comment says so). These are the first entries to use it.
 //
-// SLOTHS HEALING IS NOT CORRECTED, and that is a decision rather than an oversight. It carries the
-// same two stubs, and the obvious extrapolation — `You being to feel healed by the sloth.` — is
-// exactly the invented content word rule 3 forbids: the whole log holds ZERO lines mentioning a
-// sloth, no reporter slice has ever carried one, and `Sloths Healing` appears in it exactly once, in
-// an NPC merchant's sales pitch. It waits for a sample. What covers it in the meantime is the
-// `healsOverTime` alert template (JOS-318), which rests on the healing engine's own tick line and on
-// no message table at all — tests/suggestedAlertsFire.test.mts H4 is that claim.
+// SLOTHS HEALING IS CORRECTED ON A PLAYER'S REPORT (fork issue #66, 2026-12-31). It carries the same
+// two stubs, and until then it waited for a sample. The report says it never shows in the buff list
+// while Slug's Healing does, which is what two stubs do. NO LOG HERE HOLDS ITS LINES: the words are
+// the client's own (`spells_us_str.txt` id 74068). That file has matched the log on all three
+// sentences of each of the other three rungs, so its words are read and not extrapolated.
 //
-// TWO TAILS ARE MINTED HERE, and they are held to the same rule the subject sweep states: a restored
+// THE GAME FIXED ITS TYPO IN TWO STEPS. `You being to feel healed by the ...` became `begin` for the
+// slug first (logged 2026-11-20), and for the snail, the sloth and the tortoise in the client files
+// of 2026-12-14 (they still said `being` in those of 2026-12-09). One spell has one sentence here, so
+// a log from before that date no longer lands a snail or a tortoise on you, as with the slug.
+//
+// THREE TAILS ARE MINTED HERE, and they are held to the same rule the subject sweep states: a restored
 // suffix must be ABSENT from the cast-on-other table or byte-identical to one already in it, never a
-// partial overlap. ` is healed by the spirit of the {slug,snail}.` are new, nothing in the table is a
-// suffix of either and neither has one as a suffix, and the lines they claim classify as `unknown`
+// partial overlap. ` is healed by the spirit of the {slug,snail,sloth}.` are new, nothing in the table is a
+// suffix of any and none has one as a suffix, and the lines they claim classify as `unknown`
 // today — so nothing is taken from another classifier. `Tortoises Healing`'s own version of the same
 // sentence lost only its SUBJECT and is corrected in `spellCorrectionsSubjects.ts`, where that class
 // lives.
@@ -68,8 +71,7 @@ export const HEALING_LADDER_CORRECTIONS: readonly SpellCorrection[] = [
     spells: ["Slug's Healing"],
     field: 'msgCastOnYou',
     from: 'You .',
-    // The game said `being` until a patch between 2026-08-14 and 2026-11-20 fixed the typo for this
-    // rung alone; Snails, Tortoises and Sloths still print `being`.
+    // The game said `being` until a patch between 2026-08-14 and 2026-11-20 fixed the typo.
     to: 'You begin to feel healed by the slug.',
     attribution: 'cast',
     evidence:
@@ -97,10 +99,10 @@ export const HEALING_LADDER_CORRECTIONS: readonly SpellCorrection[] = [
     spells: ["Snail's Healing"],
     field: 'msgCastOnYou',
     from: 'You .',
-    to: 'You being to feel healed by the snail.',
+    to: 'You begin to feel healed by the snail.',
     attribution: 'cast',
     evidence:
-      'The strongest row of the family, because the owner casts this one himself: 68 of his 69 `You begin casting Snails Healing.` casts are followed within 12 s by `You being to feel healed by the snail.` (64 such lines whole-log, 0 of the wiki stub — the count is below the cast count because one landing can only answer to one cast and two casts inside a tick share theirs).'
+      '`begin` is the client`s own text since 2026-12-14 (spells_us_str.txt id 74066; `being` in every copy up to 2026-12-09), not yet seen in a log. The sentence before that patch: The strongest row of the family, because the owner casts this one himself: 68 of his 69 `You begin casting Snails Healing.` casts are followed within 12 s by `You being to feel healed by the snail.` (64 such lines whole-log, 0 of the wiki stub — the count is below the cast count because one landing can only answer to one cast and two casts inside a tick share theirs).'
   },
   {
     spells: ["Snail's Healing"],
@@ -119,5 +121,40 @@ export const HEALING_LADDER_CORRECTIONS: readonly SpellCorrection[] = [
     attribution: 'cast',
     evidence:
       'Owner log: 8 lines of `<T> is healed by the spirit of the snail.`, 0 of the wiki stub. Same minted-tail argument as the slug row above, and the same sibling shape.'
+  },
+  {
+    spells: ["Tortoise's Healing"],
+    field: 'msgCastOnYou',
+    from: 'You being to feel healed by the tortoise.',
+    to: 'You begin to feel healed by the tortoise.',
+    attribution: 'cast',
+    evidence:
+      'The client`s own text since 2026-12-14 (spells_us_str.txt id 74069; `being` in every copy up to 2026-12-09), not yet seen in a log. The wiki has the sentence from before that patch, and so does the owner`s log: 7 lines in November 2026, none later.'
+  },
+  {
+    spells: ["Sloth's Healing"],
+    field: 'msgCastOnYou',
+    from: 'You .',
+    to: 'You begin to feel healed by the sloth.',
+    attribution: 'sole',
+    evidence:
+      'Fork issue #66: a shaman whose Sloth`s Healing never shows in the buff list while Slug`s Healing does. The words are the client`s (spells_us_str.txt id 74068, 2026-12-14 on); no log here has the line. No other spell of the client or the DB mentions being healed by a sloth.'
+  },
+  {
+    spells: ["Sloth's Healing"],
+    field: 'msgWearsOff',
+    from: null,
+    to: 'You feel the sloth spirit depart.',
+    attribution: 'sole',
+    evidence: 'Fork issue #66, the client`s words as above (id 74068). No log here has the line.'
+  },
+  {
+    spells: ["Sloth's Healing"],
+    field: 'msgCastOnOther',
+    from: 'Someone .',
+    to: 'Someone is healed by the spirit of the sloth.',
+    attribution: 'sole',
+    evidence:
+      'Fork issue #66, the client`s words as above (id 74068). No log here has the line. Same minted-tail argument as the slug row.'
   }
 ]
