@@ -2,13 +2,17 @@
 // Cleanup, fork #59; requirements/inventory.md): the shape main answers per item beside its other facts
 // (`ItemRowFacts.cleanup`, main/itemCleanupFacts.ts), and the two rules read from a drop. Pure.
 
+import { isNamed } from '../planner/itemSupply'
+
 /** Zones where every drop counts as raid loot, whoever drops it (owner's rule: "raid targets and the three planes"). */
 const RAID_ZONE = /^(?:the )?(?:plane of (?:fear|hate|sky)|veeshan's peak|temple of veeshan)/i
 
 export const isRaidZone = (zone: string): boolean => RAID_ZONE.test(zone)
 
-/** A mob with a name of its own ("Noble Dojorn"), not one of many ("a large spider"). */
-export const isNamedMob = (mob: string): boolean => /^[A-Z]/.test(mob) && !/^(?:An?|The) [a-z]/.test(mob)
+/** An item's one known dropper is a mob with a name of its own ("Noble Dojorn"), not one of many ("a large spider",
+ *  "A Sarnak legionnaire"): the app's one named rule (`isNamed`), a leading The set aside because a mob that alone drops
+ *  an item is named with it ("The Spiroc Lord"). */
+export const isNamedMob = (mob: string): boolean => isNamed(mob.replace(/^The /, ''))
 
 export interface CleanupItemFacts {
   /** every zone a mob that drops it is in */

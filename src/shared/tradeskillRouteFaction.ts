@@ -44,7 +44,8 @@
 import { eraLimited, type EraAsk } from './eraView'
 import { FAIL_CHANCE_UNKNOWN } from './tradeskillChance'
 import { questOutOfEra } from './questEra'
-import { factionHitName, questFactionKey, type FactionItemRecord, type ItemFactionQuest, type QuestFactionIndex } from './questFactions'
+import { factionSquash } from './quests/questFactionNames'
+import { factionHitName, type FactionItemRecord, type ItemFactionQuest, type QuestFactionIndex } from './questFactions'
 import { NO_TRIVIAL_TEXT, recipeOrder, skillRecipes, type BookIndex, type BookRecipe } from './tradeskillBook'
 import { combinesHeld } from './tradeskillHeld'
 import { recipeStep, type RouteFacts, type RouteStep } from './tradeskillRouteStep'
@@ -71,7 +72,7 @@ export interface StandingWords {
 export interface FactionFacts extends RouteFacts {
   /** `buildQuestFactionIndex` over the quests the era setting keeps and `bookFactionItems`. */
   turnIns: QuestFactionIndex
-  /** The standings by `questFactionKey`; null when no faction dump is loaded. */
+  /** The standings by `factionSquash`; null when no faction dump is loaded. */
   standings: ReadonlyMap<string, StandingWords> | null
 }
 
@@ -227,7 +228,7 @@ interface Feed {
 function fileFeeds(out: Map<string, Feed[]>, recipe: BookRecipe, quest: ItemFactionQuest): void {
   for (const hit of quest.factions) {
     if (!hit.up) continue
-    const key = questFactionKey(factionHitName(hit))
+    const key = factionSquash(factionHitName(hit))
     const list = out.get(key) ?? []
     // Two spellings of one faction on a page are one raise of it: the first line stands.
     if (!list.some((feed) => feed.recipe === recipe && feed.quest.page === quest.page)) list.push({ recipe, quest, hit })
@@ -284,7 +285,9 @@ function choicesOf(facts: FactionFacts, feeds: ReadonlyMap<string, Feed[]>): Fac
  * quest-page-only rows is never the default while another has a row the item's own page backs.
  */
 function pickChoice(choices: readonly FactionChoice[], asked: string | null): FactionChoice | null {
-  return choices.find((choice) => choice.key === asked) ?? choices.at(0) ?? null
+  // A pick saved before a name joined the alias table is an old key: folding it again gives today's.
+  const key = asked === null ? null : factionSquash(asked)
+  return choices.find((choice) => choice.key === key) ?? choices.at(0) ?? null
 }
 
 // ---- a row --------------------------------------------------------------------------------------
@@ -297,7 +300,7 @@ function changeText(hit: QuestFactionHit): string {
 
 function changeOf(facts: FactionFacts, hit: QuestFactionHit, pickedKey: string): FactionChange {
   const name = factionHitName(hit)
-  const key = questFactionKey(name)
+  const key = factionSquash(name)
   return { key, name, up: hit.up, text: changeText(hit), picked: key === pickedKey, openAs: facts.standings?.get(key)?.name ?? name }
 }
 

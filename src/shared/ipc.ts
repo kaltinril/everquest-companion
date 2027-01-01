@@ -214,6 +214,9 @@ export const IPC = {
   // one of the app's copies back (file name, copy name, stamp). SpellSetWriteResult; never rejects.
   spellSetSend: 'spells:setSend',
   spellSetRestore: 'spells:setRestore',
+  // renderer -> main: clear the spell sets of several character files (fork #64, main/spellSetClear.ts): the files
+  // (SpellSetClearAsk[]) and the words typed in the second question. SpellSetClearResult; never rejects.
+  spellSetClear: 'spells:setClear',
   // renderer -> main: where the client's spell table stands (read, missing, unreadable, or another
   // language's file), for the Spells tab's notice (shared/spellTableNotice.ts). No argument.
   spellsTableReport: 'spells:tableReport',

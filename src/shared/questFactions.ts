@@ -17,7 +17,7 @@
 
 import { renameItemName } from './itemRenames'
 import { itemBaseName } from './itemStats'
-import { factionNameKey } from './outputs/factions'
+import { factionSquash, questFactionName } from './quests/questFactionNames'
 import type { ItemCraftRecipe, ItemQuestUse, QuestEntry, QuestFactionHit } from './types'
 
 /** What the join reads of an items.json record. */
@@ -82,18 +82,6 @@ export interface QuestFactionIndex {
   craftedTurnInsRaising: (faction: string) => CraftedTurnIn[]
   /** Every faction a crafted turn-in raises, by name. */
   raisedByCrafting: () => RaisedFaction[]
-}
-
-/**
- * The join key for a faction name from any side: the dump's spelling, a wiki title (`King Tormax
- * (Faction)`), a piped label, or the log's run-together `LegionofCabilis`. `factionNameKey`'s
- * aliases apply; a leading `The`, the wiki's `(Faction)` suffix, spaces and punctuation do not count.
- */
-export function questFactionKey(name: string): string {
-  const bare = name.replace(/\s*\(faction\)\s*$/i, '')
-  return factionNameKey(bare)
-    .replace(/^the\s+/, '')
-    .replace(/[^a-z0-9]+/g, '')
 }
 
 /**
@@ -210,12 +198,12 @@ interface Raised {
 function fileRaises(raised: Map<string, Raised>, turnIn: Omit<CraftedTurnIn, 'hit'>): void {
   for (const hit of turnIn.quest.factions) {
     if (!hit.up) continue
-    const name = factionHitName(hit)
+    const name = questFactionName(factionHitName(hit))
     const rank = spellingRank(hit)
-    const entry = raised.get(questFactionKey(name)) ?? { name, rank, turnIns: [] }
+    const entry = raised.get(factionSquash(name)) ?? { name, rank, turnIns: [] }
     if (rank < entry.rank) Object.assign(entry, { name, rank })
     entry.turnIns.push({ ...turnIn, hit })
-    raised.set(questFactionKey(name), entry)
+    raised.set(factionSquash(name), entry)
   }
 }
 
@@ -246,7 +234,7 @@ export function buildQuestFactionIndex(quests: readonly QuestEntry[], items: Ite
   return {
     questsTaking: (item) =>
       [...(takings.get(idOf(item))?.values() ?? [])].map(toItemQuest).sort((a, b) => a.page.localeCompare(b.page)),
-    craftedTurnInsRaising: (faction) => raised.get(questFactionKey(faction))?.turnIns ?? [],
+    craftedTurnInsRaising: (faction) => raised.get(factionSquash(faction))?.turnIns ?? [],
     raisedByCrafting: () =>
       [...raised]
         .map(([key, r]) => ({

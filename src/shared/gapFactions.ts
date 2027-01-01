@@ -19,6 +19,7 @@ import { gapMobKey as mobKey, memoFold, perObject } from './gapMemo'
 import type { MobEntry } from './mobTypes'
 import type { ZoneFaction } from './zoneTallies'
 import { decodeFactionAmount } from './mobFactionAmounts'
+import { factionSquash } from './quests/questFactionNames'
 
 /** A catalog record as this reads it; `otherNames` and `factions` are absent on a branch without them. */
 type CatalogMob = Pick<MobEntry, 'name' | 'page' | 'zones'> & { otherNames?: string[]; factions?: string[]; factionAmounts?: string[] }
@@ -51,18 +52,11 @@ export interface KillFaction {
 
 /**
  * The log and the wiki spell some factions apart: `Solusek Mining Co.` / `Solusek Mining Co`, `the
- * Ebon Mask`, `Opal Darkbriar` / `Opal Dark Briar`, `King Ak'Anon (Faction)`. Case, a leading
- * "the", a trailing "(Faction)" and everything but letters and digits are folded away. Remembered
- * per spelling (perf audit, 2026-10-20: gapMemo.ts), since every page's every faction is folded.
+ * Ebon Mask`, `King Ak'Anon (Faction)`, and by alias `Residents of Karanas` / `Karana Residents`:
+ * the app's one key (`factionSquash`). Remembered per spelling (perf audit, 2026-10-20:
+ * gapMemo.ts), since every page's every faction is folded.
  */
-export const factionKey = memoFold((name: string): string =>
-  name
-    .trim()
-    .toLowerCase()
-    .replace(/\s*\(faction\)\s*$/, '')
-    .replace(/^the /, '')
-    .replace(/[^a-z0-9]/g, '')
-)
+export const factionKey = memoFold(factionSquash)
 
 /**
  * Every catalog name (its `|name`, page title and wiki redirects) → each faction its pages list → what

@@ -6,7 +6,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { OwnershipIndex } from '../src/shared/planner/ownership'
-import { buildQuestFactionIndex, questFactionKey } from '../src/shared/questFactions'
+import { buildQuestFactionIndex } from '../src/shared/questFactions'
+import { factionSquash } from '../src/shared/quests/questFactionNames'
 import { TRADESKILL_BOOK_VERSION, indexBook, type BookIndex } from '../src/shared/tradeskillBook'
 import { NO_GUIDES } from '../src/shared/tradeskillGuide'
 import { indexCrafting } from '../src/shared/tradeskillHistory'
@@ -161,7 +162,7 @@ test('the list: every faction a turn-in of the tradeskill raises, with how many 
   assert.deepEqual(r.choices.map((c) => [c.name, c.recipes, c.quests, c.own]), [['Town Guards', 5, 6, 2], ['Bakers Guild', 1, 1, 0]])
   // Nothing remembered: the list's first. A remembered one stands while the list holds it.
   assert.equal(r.picked?.name, 'Town Guards')
-  assert.equal(buildFactionRoute(fixtureFacts(), ask({ faction: questFactionKey('Bakers Guild') })).picked?.name, 'Bakers Guild')
+  assert.equal(buildFactionRoute(fixtureFacts(), ask({ faction: factionSquash('Bakers Guild') })).picked?.name, 'Bakers Guild')
   assert.equal(buildFactionRoute(fixtureFacts(), ask({ faction: 'a faction of another tradeskill' })).picked?.name, 'Town Guards')
   assert.deepEqual(factionCounts(fixtureFacts()), [{ tradeskill: 'Baking', factions: 2 }, { tradeskill: 'Pottery', factions: 1 }])
 })
@@ -224,11 +225,11 @@ test('the default faction is the one with the most rows the item\'s own page bac
   assert.deepEqual(none.choices.map((c) => [c.name, c.recipes, c.own]), [['Dockworkers', 3, 0], ['Town Guards', 3, 0], ['Bakers Guild', 1, 0]])
   assert.equal(none.picked?.name, 'Dockworkers')
   // A remembered pick stands whatever its rows are.
-  assert.equal(buildFactionRoute(fixtureFacts({ quests }), ask({ faction: questFactionKey('Dockworkers') })).picked?.name, 'Dockworkers')
+  assert.equal(buildFactionRoute(fixtureFacts({ quests }), ask({ faction: factionSquash('Dockworkers') })).picked?.name, 'Dockworkers')
 })
 
 /** A change as a row holds it. */
-const change = (name: string, up: boolean, picked = false): FactionChange => ({ key: questFactionKey(name), name, up, text: up ? '+1' : '-1', picked, openAs: name })
+const change = (name: string, up: boolean, picked = false): FactionChange => ({ key: factionSquash(name), name, up, text: up ? '+1' : '-1', picked, openAs: name })
 
 test('a long list of changes: the picked faction first, eight more, then "and N more" that opens the whole list', () => {
   const raises = [change('Aa', true), change('Bb', true), change('Picked', true, true), ...['Cc', 'Dd', 'Ee', 'Ff', 'Gg'].map((n) => change(n, true))]
@@ -309,7 +310,7 @@ test('a row whose page hosts several turn-ins is marked, by what the data gives,
 })
 
 test('the standing is the Factions tab\'s words when a dump is loaded, and nothing when none is', () => {
-  const key = questFactionKey('Town Guards')
+  const key = factionSquash('Town Guards')
   const none = buildFactionRoute(fixtureFacts(), ask())
   assert.equal(none.picked?.standing, null)
   assert.equal(choiceFacts(none.choices[0], false), '5 recipes')
@@ -322,6 +323,19 @@ test('the standing is the Factions tab\'s words when a dump is loaded, and nothi
   assert.equal(choiceFacts(r.choices[1], true), '1 recipe · not in your faction dump')
   // The link to the Factions tab asks for the dump's own spelling.
   assert.equal(r.steps[0]?.turnIn.raise.openAs, 'The Town Guards')
+})
+
+test('a faction the quest pages spell two ways is one choice, with its standing, and a pick saved under the old spelling stands', () => {
+  const quests: QuestEntry[] = [
+    { name: 'Pie', page: 'Pie', requiredItems: ['Mud Pie'], factions: [{ name: 'Temple Of Sol Ro', up: true, amount: 5 }] },
+    { name: 'Bread', page: 'Bread', requiredItems: ['Loaf'], factions: [{ name: 'Temple of Solusek Ro', up: true, amount: 2 }] },
+    { name: 'Tart', page: 'Tart', requiredItems: ['Berry Tart'], factions: [{ name: 'Bakers Guild', up: true, amount: 2 }] }
+  ]
+  const sol: StandingWords = { name: 'Temple of Solusek Ro', label: 'amiably', value: 320 }
+  const r = buildFactionRoute(fixtureFacts({ quests, standings: new Map([[factionSquash(sol.name), sol]]) }), ask({ faction: 'templeofsolro' }))
+  assert.deepEqual(r.choices.map((c) => [c.name, c.recipes, c.standing?.value]), [['Temple of Solusek Ro', 2, 320], ['Bakers Guild', 1, undefined]])
+  assert.equal(r.picked?.name, 'Temple of Solusek Ro')
+  assert.equal(r.steps.length, 2)
 })
 
 test('"Only use materials I have": only recipes the held materials cover, each judged alone, and it says when none is', () => {
@@ -357,7 +371,7 @@ test('no turn-in of the tradeskill raises a faction: one line says so, with the 
 
 test('NOTHING FORECAST: no row states a chance, a count of turn-ins or a standing to reach', () => {
   const forecast = /%|percent|chance|odds|expect|estimat|\best\b|about \d|roughly|approx|probabl|likely|on average|in total|altogether|to reach|turn-ins? (?:needed|to)|more turn-ins/i
-  const r = buildFactionRoute(fixtureFacts({ held: ownerHeld({ Fish: 3 }), standings: new Map([[questFactionKey('Town Guards'), TOWN_GUARDS]]) }), ask())
+  const r = buildFactionRoute(fixtureFacts({ held: ownerHeld({ Fish: 3 }), standings: new Map([[factionSquash('Town Guards'), TOWN_GUARDS]]) }), ask())
   assert.ok(r.steps.length > 0)
   for (const step of r.steps) {
     assert.doesNotMatch(words(step), forecast)

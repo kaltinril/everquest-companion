@@ -16,6 +16,7 @@ import { SearchField } from '../../lib/SearchField'
 import { TINY_CHIP } from './LoadoutRows'
 import { useFilterState } from '../../lib/useViewHistory'
 import { ClearFilters } from '../../lib/ClearFilters'
+import ClearSpellSets from './ClearSpellSets'
 import { classesInFile, setClassesFor } from './useSetClasses'
 import type { SpellSetEditor } from './useSpellSetEditor'
 
@@ -194,6 +195,7 @@ export default function SpellSetList({ editor, staged, files, picked, onPick }: 
       {/* What is done to the list as a whole. */}
       <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', mt: 0.5, columnGap: 0.5, '& .MuiButton-root': { minWidth: 0 } }} data-testid="spell-sets-menu">
         <CopyIn editor={editor} files={files} onPick={onPick} disabled={full} />
+        <ClearSpellSets files={files} />
       </Stack>
       <TickAll shown={shown.map((s) => s.key)} ticks={ticks} onTicks={setChecked} />
       <CheckedBar

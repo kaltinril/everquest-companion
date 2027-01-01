@@ -15,6 +15,7 @@
 import type { QuestGraphNode } from './questGraphTypes'
 import { nodeTickOf } from './questProgressStore'
 import { handInKey, questOtherWayKeys, sinceOf, type StateCtx } from './questState'
+import { questTalkNpcKey } from './questTalk'
 import type { QuestStep } from './types'
 
 export interface HandShareInput {
@@ -115,7 +116,7 @@ function wholeTradesFirst(hands: readonly Hand[], given: readonly Given[]): Hand
 /** What the log shows given to the page's NPC since its last Start over, one row per trade and item. */
 function givenTo({ page, npc }: PageNpc, back: ReadonlySet<string>, sc: StateCtx): Given[] {
   const after = sinceOf([page], sc)
-  const rows = sc.evidence.handIns.filter((h) => h.ts > after && h.npc.toLowerCase() === npc)
+  const rows = sc.evidence.handIns.filter((h) => h.ts > after && questTalkNpcKey(h.npc) === npc)
   return rows.map((h) => ({ key: handInKey(h.item, sc), count: h.count })).filter((g) => !back.has(g.key))
 }
 
@@ -149,7 +150,7 @@ export function questHandsShort(nodes: readonly QuestGraphNode[], byKey: Readonl
   const groups = new Map<string, PageNpc>()
   for (const n of nodes) {
     if (n.kind !== 'hand' || !n.npc || !n.gives?.length || otherWays.has(n.key)) continue
-    const npc = n.npc.toLowerCase()
+    const npc = questTalkNpcKey(n.npc)
     for (const page of n.own.filter((p) => !x.options.has(p))) {
       const key = `${page}|${npc}`
       const g = groups.get(key)

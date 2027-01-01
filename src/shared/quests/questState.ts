@@ -18,7 +18,7 @@ import { rewardProvesQuest } from './questItemTags'
 import { questGateEvidence, questGateNpcs, questGateReading, type QuestGateReading } from './questFactionCon'
 import { questSameNpc } from './questSpawn'
 import { questNodeReads } from './questStepRole'
-import { talkVerdict } from './questTalk'
+import { questTalkNpcKey, talkVerdict } from './questTalk'
 import { nodeTickOf, questTickKey } from './questProgressStore'
 import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed, QuestSayLine } from './types'
 
@@ -117,13 +117,13 @@ export const handInKey = (item: string, ctx: Pick<StateCtx, 'countKey'>): string
 export function handInVerdict(n: Pick<QuestGraphNode, 'npc' | 'own' | 'need'>, gives: readonly QuestItemNeed[] | undefined, ctx: StateCtx): Verdict | undefined {
   const npc = n.npc
   if (!npc || !gives?.length) return undefined
-  const who = npc.toLowerCase()
+  const who = questTalkNpcKey(npc)
   const after = sinceOf(n.own, ctx)
   let ts = 0
   let factions: QuestHandInEvidence['factions']
   for (const g of gives) {
     const key = handInKey(g.item, ctx)
-    const hits = ctx.evidence.handIns.filter((h) => h.ts > after && h.npc.toLowerCase() === who && handInKey(h.item, ctx) === key)
+    const hits = ctx.evidence.handIns.filter((h) => h.ts > after && questTalkNpcKey(h.npc) === who && handInKey(h.item, ctx) === key)
     if (hits.reduce((s, h) => s + h.count, 0) < (g.count ?? 1) * Math.max(1, n.need)) return undefined
     // the newest trade's faction lines (questLogHits.ts): what this hand-in moved
     for (const h of hits) if (h.ts > ts || (h.ts === ts && factions === undefined)) [ts, factions] = [h.ts, h.factions]

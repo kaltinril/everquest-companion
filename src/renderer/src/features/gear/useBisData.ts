@@ -25,10 +25,10 @@ import { zoneLevelKey } from '@shared/planner/zoneLevels'
 import { reincarnations } from '@shared/reincarnationClimbs'
 import type { CharacterSnap, LevelingSnap } from '@shared/types'
 import { sourceItemKey, sourcesFor } from '../../lib/itemSources'
-import { kept, type Kept } from '../../lib/kept'
+import { kept, sameEntries, type Kept } from '../../lib/kept'
 import { useModule } from '../../lib/useModule'
 import { aaRankOf } from '@shared/aaRanks'
-import type { Ambidexterity, LoggedSkills } from '@shared/planner/meleeModel'
+import { meleeSkillsOf, type Ambidexterity, type LoggedSkills } from '@shared/planner/meleeModel'
 import { SKILLS_MODULE, loggedSkillsOf, type SkillsSnap } from '@shared/skills'
 import { useAaRanks } from '../aa/useAaRanks'
 import { poskyItemDrops, questSourcesOf, zoneProfiles } from '../plan/planData'
@@ -64,18 +64,20 @@ export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAb
 }
 
 const TIER_MODEL: Kept<TierModel> = { last: null }
-const LOGGED_SKILLS: Kept<LoggedSkills | undefined> = { last: null }
+const LOGGED_SKILLS: Kept<Record<string, number>> = { last: null }
 
 /**
  * THE CHARACTER'S LOGGED SKILLS (owner, 2026-12-12: use the player's real skills, the largest the log
  * ever stated, never re-read for it): the engine `skills` module's `best` per skill, for the melee
  * model's Dual Wield, Double Attack, Triple Attack and the weapon-skill warning. Undefined before the
- * module is served; a skill the log never raised is simply absent.
+ * module is served; a skill the log never raised is simply absent. Only the skills the model reads, and the last answer
+ * while they say the same: a Fishing raise is a new snapshot, and it must not run the sheet's search again.
  */
 export function useLoggedSkills(): LoggedSkills | undefined {
   const snap = useModule<SkillsSnap>(SKILLS_MODULE)
   // One answer per snapshot, kept across remounts so the model above keeps its identity too.
-  return kept(LOGGED_SKILLS, [snap], () => (snap === null ? undefined : loggedSkillsOf(snap.rows)))
+  if (snap === null) return undefined
+  return kept(LOGGED_SKILLS, [snap], () => sameEntries(LOGGED_SKILLS, meleeSkillsOf(loggedSkillsOf(snap.rows))))
 }
 
 /** The AA's name in the wiki's AA table and the game's `/alt list`. */

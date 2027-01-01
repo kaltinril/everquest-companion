@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseInventoryDump } from '../src/main/outputs/inventoryParse'
 import { itemRowFacts } from '../src/main/itemRowFacts'
+import { isNamedMob } from '../src/shared/cleanup/itemFacts'
 import { carryAll, type CarryRow } from '../src/shared/carryAll'
 import { noteSaysSomething, usesOf, type ItemRowFacts, type UseContext } from '../src/shared/itemUse'
 import type { EpicOwnersIndex } from '../src/shared/quests/questEpicKeep'
@@ -78,6 +79,19 @@ test('no page reads Not on the wiki; a scroll goes by its spell', () => {
   assert.deepEqual(uses('An Item Nobody Wrote Down'), ['nopage'])
   assert.deepEqual(uses('Spell: Torpor'), [])
   assert.equal(facts('Spell: Torpor').other, 'Spell scroll')
+  // The game's scroll has a quote mark its spell's page leaves out (Nature Walkers Behest): the same spell.
+  assert.equal(facts('Spell: Nature Walker`s Behest').other, 'Spell scroll')
+})
+
+test('a lone dropper is a named mob by the app\'s one named rule, never a common mob written with capitals', () => {
+  assert.equal(isNamedMob('A Sarnak legionnaire'), false)
+  assert.equal(isNamedMob('A Rabid Wolf'), false)
+  assert.equal(isNamedMob('Solusek mage'), false)
+  assert.equal(isNamedMob('a large spider'), false)
+  assert.equal(isNamedMob('Noble Dojorn'), true)
+  // A mob that alone drops an item is named whatever its leading The (owner, 2026-11-28; planner/itemSupply.ts).
+  assert.equal(isNamedMob('The Spiroc Lord'), true)
+  assert.equal(isNamedMob('The Muglwump'), true)
 })
 
 test('the stats are read at the name’s +N, and junk input answers nothing', () => {
