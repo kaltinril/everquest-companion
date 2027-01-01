@@ -1,6 +1,6 @@
 # item-page: what was asked for
 
-The Loot tab's page for one item (and the same page as a dialog on the Mobs tab and in Loot > Currencies). Newest at the
+The Loot tab's page for one item (and the same page as a dialog on the Mobs tab). Newest at the
 bottom. Nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19). The hover card is
 `item-hover-cards.md`; the place chips are `loot-place.md`; the recipe icon and the tradeskill links are `skills-tab.md`.
 

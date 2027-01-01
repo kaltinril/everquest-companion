@@ -41,7 +41,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | catch_all.md | Early mixed asks (installer prompt, scraper fixes, lag sweeps) | - |
 | class-detection.md | The character's classes (loadout) the app works out from the log: /who rows, casts, stances, skill-ups; what is not evidence | - (engine `combo` module) |
 | coin-and-deaths.md | Leveling range stats: coin and deaths | `leveling` |
-| collections.md | Collections tab (built from the client's files; in-collection marks wait on 2026-12-08) | `collections` |
+| collections.md | Collections tab (built from the client's files; what is in the book comes from the log and the achievements export) | `collections` |
 | code-signing.md | Signing the installer and what it ships (Azure Artifact Signing; the release workflow signs once the owner's secrets exist) | - (build, `.github/workflows/community-release.yml`) |
 | colorblind-mode.md | Colorblind-friendly colours: the Preferences > Appearance switch, the good / bad palette swap | `preferences`, - (`theme`, `shared/goodBad.ts`) |
 | owned-items.md | What counts as owned on every screen and where it is ("In collection" on Gear, BiS, Plan, Pets, Gaps, Quests, Sky) | - (`shared/planner/ownership.ts`, several tabs) |
@@ -71,16 +71,16 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | gear-tab-improvements.md | Gear tab columns, filters and sockets | `gear` |
 | healing-meter.md | Healing on the meter | `combat` |
 | installer-size.md | Installer and download size | - (build) |
-| inventory.md | What the character holds and what each item is for (asked in fork #34; today "Everything you carry" on the Character tab) | `character`, `loot` |
+| inventory.md | What the character holds and what each item is for (asked in fork #34; today the Inventory tab with its List and Cleanup views, and "Everything you carry" on the Character tab) | `inventory`, `character` |
 | install-help.md | Player guide to the browser and Windows warnings at install (`docs/INSTALL.md`, the README step, the release body) | - (documentation) |
 | item-hover-cards.md | Item hover cards | `loot` (shared item card) |
-| item-page.md | The Loot tab's page for one item, and the same page as a dialog (Mobs tab, Loot > Currencies) | `loot` (`itemPage/`, ItemDetailDialog, ItemDetailPane) |
+| item-page.md | The Loot tab's page for one item, and the same page as a dialog (Mobs tab) | `loot` (`itemPage/`, ItemDetailDialog, ItemDetailPane) |
 | item-icons-pack.md | Item icons pack | - (shared, main) |
 | leveling-zones.md | Leveling guide and zones | `leveling` |
 | licensing.md | Licence questions | - |
 | log-archive.md | Log archive | `preferences` |
 | log-parsing.md | How the engine reads a log line (the parser and the fold) | - (engine) |
-| loot-currencies.md | Loot tab Currencies section: the currency window, tokens, void motes; no log guess for motes | `loot` |
+| loot-currencies.md | Inventory > Currencies (the Loot tab's section until 2026-12-17): the currency window, tokens, void motes; no log guess for motes | `inventory`, `loot` |
 | loot-epic-items.md | Loot tab epic chip (which epic takes a looted item) and the Only epic items switch | `loot` |
 | loot-era-filter.md | Loot tab era filter and era chip (Kunark items apart from classic ones) | `loot` |
 | loot-place.md | Where an item drops: Open world, Dungeon Crawl, Instance or Raid chips on source lines and "You looted it" lines (every item hover, Best in slot, Gear Source card, Loot drill-down, wish list) | `gear`, `loot`, `wishlist`, `lib` (lootedByYou, mobPlaces, PlaceChips) |
@@ -105,8 +105,8 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | quests.md | Quests area (Quests tab, epics, steps, quest overlay) | `quests` |
 | raid-targets.md | Raid Targets tab | `bosses` |
 | reincarnation-leveling.md | Reincarnation stats in Leveling | `leveling` |
-| respawn-alert.md | Alert before respawn | `alerts` |
-| respawn-first-sight.md | Respawn timing from first sight | `alerts`, `mobs` |
+| respawn-alert.md | Alert before respawn | `timers`, `alerts` |
+| respawn-first-sight.md | Respawn timing from first sight (the Timers tab) | `timers`, `mobs` |
 | roster-who-classes.md | Group roster classes from /who | `combat` |
 | scrape-delta-tool.md | Wiki delta scrape tool | - (scripts) |
 | screenshot-to-wiki.md | Screenshots turned into wiki pages | `gaps` |
@@ -141,7 +141,6 @@ table above are not repeated. The mappings above are by topic, not a full audit 
 
 - `achievements`: no recorded asks of its own; the achievements dump is mentioned in slayer-tab.md, faction-tab.md and skills-tab.md.
 - `favorites`: no recorded asks of its own; the starred Sky quests are in sky-quest-overlay.md.
-- `inventory`: no recorded asks of its own; inventory-dump rows are in gaps-tab.md, gear-tab-improvements.md and sky-rune-count.md.
 - `plan`: no recorded asks of its own (the Plan view); see leveling-zones.md for the guide it sits beside.
 - `planner`: no recorded asks of its own; see gear-tab-improvements.md and exaltation-clarity.md.
 - `profiles`: no recorded asks.
