@@ -56,8 +56,9 @@ cut. The rest is in `Logs\companion-archive\` beside it: raw `eqlog_<Name>_<serv
 
 ## Known log gaps
 
-- `spells_us_str.txt` holds each spell's landing and wear-off text by id, and no part of the app reads it. About 36,000
-  unknown lines are landings it names, all of them Legends-only spells (ids 74xxx). Reading it touches the original design's rule
+- `spells_us_str.txt` holds each spell's landing and wear-off text by id. Only the Gaps tab reads it, for a spell page's
+  messages (`src/main/gapSpellFacts.ts`); the log parser does not. About 36,000 unknown lines are landings it names, all of
+  them Legends-only spells (ids 74xxx). Reading it in the parser touches the original design's rule
   that the parser stays pure, so the owner decides. Related: issue #56 on the original repo.
 - Not read as events: `Your <item> (Exaltation) flickers with a pale light.`, `<mob> tries to cast a spell on you, but you are
   protected.`, and a mob absorbing your damage shield (owner's rule, 2026-10-25: no damage passed, so nothing is counted).
@@ -154,7 +155,7 @@ cycles at two ranks well apart, on mobs nobody wakes. No usable cycle exists for
 - **AC is the client value / 4, floored** (three windows, 2026-12-14). Guardian IV (id 389, base 35, formula base + level, cap 80) at 55 reads
   "Increases Armor Class by 20 (22)"; Heart Flutter (-30) reads 7; Golem Plating's worn effect (48) reads 12.
 - The wiki writes most AC lines as value x 0.3 (Guardian 23 to 24) and a few as value / 4: of 148 lines with a client row 94 fit x 0.3 and 20
-  fit / 4. The app rewrites 110 lines from the client's formulas (`scripts/community/gen-spell-ac-units.mts`, `data/spellAcUnits.json`).
+  fit / 4. The app rewrites 109 lines from the client's formulas (`scripts/community/gen-spell-ac-units.mts`, `data/spellAcUnits.json`).
 - **Open: a caster's window.** All three windows are a melee or hybrid viewer's, and the emulator divides a caster's spell AC by 3. One window
   of a Magician's Shield of the Magi or Greater Shielding settles it.
 
@@ -1019,7 +1020,7 @@ Both players, Aug to Dec 6. Coin and the currency tab (motes, fragments, Wind Ru
 ### Slayer counters
 
 - They count by the model's race: a Ghost Dwarf counts as a Dwarf. `I'm a People Person!` counts only the true race. The Clockwork counter counts kills whose name says clockwork.
-- `races.Dragon` in mobRaces.json holds An emerald drake, Hoshkar, Nexona, Silverwing, Trakanon, Trakanon (triggered) and Xygoz. Lord Nagafen and Lady Vox are `Lava Dragon`.
+- `races.Dragon` in mobRaces.json holds An emerald drake, Hoshkar, Nexona, Severilous, Silverwing, Trakanon and Trakanon (triggered) (wiki data of 2027-01-01). Xygoz is `Dragon (Dead)`. Lord Nagafen and Lady Vox are `Lava Dragon`.
 - Export lines: Dragonbane `True Dragons`; You Call That a Dragon? `Dinosaurs, Dracoliches, Lesser Dragons, Drakes, Drixies, Raptors, Witherans, Wurms, and Wyverns.`; You Keep Dragon Me Into This `Drakes, Drixies, and Fay Drakes.`; Here Be Dragons! is the first two added (19 + 90 = 109). Sample: `tests/fixtures/slayer-open-Achievements.txt`.
 - Not measured: whether An Emerald Drake moves a drake counter. The app reads it as a drake by its name.
 

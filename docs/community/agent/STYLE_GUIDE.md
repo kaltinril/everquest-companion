@@ -173,7 +173,7 @@ sentence"; "we just hit them with so much text to read").
 | An item, a spell, a mob | [KnownItemTooltip](../../../src/renderer/src/lib/KnownItemTooltip.tsx), `SpellTooltip` ([SpellCard](../../../src/renderer/src/lib/SpellCard.tsx)), `MobCard` ([hoverCards](../../../src/renderer/src/lib/hoverCards.tsx)) |
 | Where a mob or item is found | [PlaceChips](../../../src/renderer/src/lib/PlaceChips.tsx) |
 | A name in a row that opens a page | [CellLink](../../../src/renderer/src/lib/CellLink.tsx): dotted underline, works from the keyboard |
-| A link to a spell, zone, faction, quest, pet or setting | The openers in [appLinks](../../../src/renderer/src/lib/appLinks.tsx) (`useSpellLink`, `useMapZoneOpener`, `FactionLink`, ...), never a tab set by hand. Guard for zones: `tests/zoneLinkOpener.test.mts` |
+| A link to a spell, zone, faction, quest, pet or setting | The openers in `src/renderer/src/lib/` (`useSpellLink`, `useMapZoneOpener`, `FactionLink`, ...; most are wired by [appLinks](../../../src/renderer/src/lib/appLinks.tsx)), never a tab set by hand. Guard for zones: `tests/zoneLinkOpener.test.mts` |
 | A game command in a sentence | [GameCommand](../../../src/renderer/src/lib/GameCommand.tsx): a click copies it. Plain words inside a hover, on an overlay, and when only naming a source ("from your last /outputfile inventory") |
 
 - The Loot and Plane of Sky toolbars use the native `title` only, never a tooltip component. Guards:
