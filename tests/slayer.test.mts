@@ -214,6 +214,22 @@ test('a stated race decides, and the name is not read over it', () => {
   assert.equal(matchMob(dwarves, mob), null)
 })
 
+test('a bracket in a race is looked at one by one: a plague rat is a rat, a dead dragon is no target', () => {
+  assert.equal(matchMob(labelMatcher('Rats'), mobFacts('Jetsam', 'Giant Rat (Plague)')), 'race')
+  assert.equal(matchMob(labelMatcher('Spectres'), mobFacts('Spectral Legionnaire', 'Spectre (Undead)')), 'race')
+  // Xygoz is dead in EQL (his page: respawn Never), so Dragonbane must not send a player to him.
+  const xygoz = mobFacts('Xygoz', 'Dragon (Dead)')
+  assert.equal(matchMob(labelMatcher('True Dragons'), xygoz), null)
+  assert.equal(matchMob(labelMatcher('Dragons'), xygoz), null)
+})
+
+test('a page that cannot say which of two ghosts it is still says ghost', () => {
+  const knight = mobFacts('spectral knight', 'Spectral Sarnak or Iksar')
+  assert.equal(matchMob(labelMatcher('Ghosts'), knight), 'race')
+  assert.equal(matchMob(labelMatcher('Sarnaks'), knight), null)
+  assert.equal(matchMob(labelMatcher('Iksars'), knight), null)
+})
+
 test('a mob with no usable race is read off its name, and says so', () => {
   const darkElves = labelMatcher('Dark Elves')
   assert.equal(matchMob(darkElves, mobFacts('a teir`dal rogue', undefined)), 'name')

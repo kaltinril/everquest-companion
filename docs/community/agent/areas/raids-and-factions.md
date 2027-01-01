@@ -116,6 +116,8 @@ Asks: [raid-targets.md](../../requirements/raid-targets.md), [faction-tab.md](..
   term alone, and each term it yields to must have `names` (`tests/slayerYield.test.mts`). `drakeling` and `wyrm` are left out
   on purpose. Refused: the raid roster as the list (every expansion dragon by hand), a level floor (no basis in the game), and learning
   from exports (the game counts at most 10 dragon kills a day, so real ones would read as not counting).
+- A bracket in a race is never stripped by rule; `slayerKinds.ts` claims each such value or leaves it. Xygoz (`Dragon (Dead)`) is left
+  on purpose: he is dead in EQL, and Where to go must not list him.
 - Pages whose race looks like a slip and nobody checked in game: A werebat (Kobold), A minor scarab (Giant Spider), A glyphed ghoul (Dark
   Elf), Skeleton private (Zombie), Monstrous zombie and Ghoul boss (Skeleton).
 - The unlocks provider wraps the app at its root, so it is there on every tab.
