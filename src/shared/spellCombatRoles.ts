@@ -276,6 +276,14 @@ function roleOf(s: UnlockSpell, pick: LineRefPick, tables: Tables, at: CombatRol
   return helpRole(s) ?? shieldRole(s, pick, at) ?? procRole(s, pick, at)
 }
 
+/** What a spell does in a fight, in the words its gem would wear ("Slow", "Cure poison"); undefined for a spell with no such job. */
+export function fightJob(s: UnlockSpell): string | undefined {
+  const cat = s.upgradeCategory ?? 'other'
+  if (/cancel magic|dispel/i.test(s.line ?? '') && cat !== 'nuke' && cat !== 'dot') return ROLE_WORD.dispel
+  const hit: RoleHit | undefined = cat === 'debuff' ? debuffRole(s) : cat === 'other' ? helpRole(s) : undefined
+  return hit === undefined ? undefined : (hit.why ?? ROLE_WORD[hit.role])
+}
+
 function gemOf(pick: LineRefPick, r: RoleHit): RoleGem {
   return {
     name: pick.name,
