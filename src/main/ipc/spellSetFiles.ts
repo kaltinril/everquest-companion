@@ -11,7 +11,8 @@
 // one's sets, and makes one on request.
 //
 // THE SPELL SET EDITOR'S WRITES (P2, beta): send a working copy into the file's `[SpellLoadouts]`, or
-// put one of the app's copies back (main/spellSetSend.ts holds every guard). Queued with the macro
+// put one of the app's copies back (main/spellSetSend.ts holds every guard), or clear the sets of several files
+// (main/spellSetClear.ts, fork #64). Queued with the macro
 // editor's writes (gameWriteQueue.ts) and logged, never with set names.
 
 import { app, ipcMain } from 'electron'
@@ -27,6 +28,7 @@ import {
   type SpellSetBackupResult,
   type SpellSetBackupView
 } from '../../shared/spellSetBackups'
+import { clearedFiles, type SpellSetClearResult } from '../../shared/spellSetsClear'
 import type { SpellSetWriteResult } from '../../shared/spellSetsEdit'
 import { parseSpellSets, type SpellSetFile, type SpellSetFiles } from '../../shared/spellSetsFile'
 import { logInfo, logWarn } from '../errorLog'
@@ -35,6 +37,7 @@ import { backUpSpellSets, listSpellSetBackups, listsSetFile, readSpellSetBackup 
 import { gameWriteSerial } from '../gameWriteQueue'
 import { stampOf } from '../macros/gameFileSend'
 import { isGameRunningNow } from '../macros/gameRunning'
+import { clearSpellSets, readClearAsk } from '../spellSetClear'
 import { readSentSets, restoreSpellSetCopy, sendSpellSets, type SpellSetWriteDeps } from '../spellSetSend'
 import { spellIdLookup } from '../spellIds'
 
@@ -189,6 +192,24 @@ function restoreInGame(file: unknown, copy: unknown, expect: unknown): Promise<S
   })
 }
 
+/** Clear the sets of every file asked for: in both queues, like the writes above, and logged. */
+async function clearInGame(files: unknown, typed: unknown): Promise<SpellSetClearResult> {
+  const asked = readClearAsk(files)
+  if (asked === null || typeof typed !== 'string') return { reason: 'bad-request', files: [] }
+  const result = await gameWriteSerial(() =>
+    serialBackup(async (): Promise<SpellSetClearResult> => {
+      const folder = gameFolder()
+      if (folder === null) return { reason: 'no-folder', files: asked.map((f) => ({ file: f.file, state: 'not-cleared' })) }
+      return clearSpellSets({ folder, files: asked, typed }, writeDeps(folder))
+    })
+  )
+  const each = result.files.map((f) => `${f.file} ${f.state}${f.backup === undefined ? '' : ` (copy ${f.backup})`}`).join('; ')
+  const done = `[spell sets] cleared ${String(clearedFiles(result).length)} of ${String(result.files.length)} files: ${each}`
+  if (result.reason === null) logInfo(done)
+  else logWarn(`${done}; stopped: ${result.reason}${result.at === undefined ? '' : ` at ${result.at}`}`)
+  return result
+}
+
 export function registerSpellSetFilesIpc(): void {
   ipcMain.handle(IPC.spellSetFiles, (): Promise<SpellSetFiles> => spellSetFiles())
   ipcMain.handle(IPC.spellSetBackupNow, (_e, file: unknown): Promise<SpellSetBackupResult> => backUpNow(file))
@@ -202,4 +223,5 @@ export function registerSpellSetFilesIpc(): void {
   ipcMain.handle(IPC.spellSetRestore, (_e, file: unknown, copy: unknown, expect: unknown): Promise<SpellSetWriteResult> =>
     restoreInGame(file, copy, expect)
   )
+  ipcMain.handle(IPC.spellSetClear, (_e, files: unknown, typed: unknown): Promise<SpellSetClearResult> => clearInGame(files, typed))
 }

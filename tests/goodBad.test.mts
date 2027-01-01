@@ -282,6 +282,7 @@ const PLAIN = new Map([
       'features/macros/GameFileSend.tsx: Discard',
       'features/macros/GameFileSend.tsx: Restore',
       'features/quests/QuestStartOver.tsx: Start over',
+      'features/spells/ClearSpellSets.tsx: Clear all sets…',
       'features/spells/SpellSetRestore.tsx: Restore this copy',
       'features/timers/ClearAllClocks.tsx: Clear all'
     ]

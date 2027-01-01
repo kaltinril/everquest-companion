@@ -26,9 +26,9 @@ const FILLED_NAME = 'CL:Heal'
 
 /**
  * THE SAFETY GATE before any write: main's userData is a temp folder, and the game folder main
- * lists holds exactly the staged character file. A real game folder would list the owner's own.
+ * lists holds exactly the staged character files. A real game folder would list the owner's own.
  */
-export async function guardFolder(app: ElectronApplication, page: Page, installDir: string): Promise<boolean> {
+export async function guardFolder(app: ElectronApplication, page: Page, installDir: string, staged: readonly string[] = [CHAR_FILE]): Promise<boolean> {
   const userData = await app.evaluate(({ app: a }) => a.getPath('userData'))
   const temp = tmpdir().toLowerCase()
   check('safety: the app runs on a temp userData', userData.toLowerCase().startsWith(temp), userData)
@@ -37,8 +37,8 @@ export async function guardFolder(app: ElectronApplication, page: Page, installD
     const eq = (window as unknown as { eq: { spellSetFiles: () => Promise<{ files: { file: string }[] }> } }).eq
     return (await eq.spellSetFiles()).files.map((f) => f.file)
   })
-  check('safety: main lists only the staged character file', files.join('|') === CHAR_FILE, files.join('|'))
-  return userData.toLowerCase().startsWith(temp) && installDir.toLowerCase().startsWith(temp) && files.join('|') === CHAR_FILE
+  check('safety: main lists only the staged character files', files.join('|') === staged.join('|'), files.join('|'))
+  return userData.toLowerCase().startsWith(temp) && installDir.toLowerCase().startsWith(temp) && files.join('|') === staged.join('|')
 }
 
 /** The picked gem's index on the workbench, and what each gem holds. */

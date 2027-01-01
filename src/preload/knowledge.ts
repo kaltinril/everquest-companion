@@ -83,6 +83,11 @@ export const knowledgeBridge = {
   /** Put one of the app's copies' sets back into the file. Never rejects. */
   spellSetRestore: (file: string, copy: string, expect: string): Promise<import('../shared/spellSetsEdit').SpellSetWriteResult> =>
     ipcRenderer.invoke(IPC.spellSetRestore, file, copy, expect),
+  /** Clear the spell sets of several character files, with the words the player typed (fork #64). Never rejects. */
+  spellSetClear: (
+    files: readonly import('../shared/spellSetsClear').SpellSetClearAsk[],
+    typed: string
+  ): Promise<import('../shared/spellSetsClear').SpellSetClearResult> => ipcRenderer.invoke(IPC.spellSetClear, files, typed),
   /**
    * "What's new at this level" (docs/plans/levelup-whats-new.md): every (class, level) unlock the
    * committed DBs state — spells from spells.json, skills/discs/innates from classes.json.

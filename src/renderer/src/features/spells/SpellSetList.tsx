@@ -16,6 +16,7 @@ import { SearchField } from '../../lib/SearchField'
 import { TINY_CHIP } from './LoadoutRows'
 import { useFilterState } from '../../lib/useViewHistory'
 import { ClearFilters } from '../../lib/ClearFilters'
+import ClearSpellSets from './ClearSpellSets'
 import type { SpellSetEditor } from './useSpellSetEditor'
 
 interface ListProps {
@@ -33,7 +34,7 @@ function CopyIn({ editor, files, onPick, disabled }: { editor: SpellSetEditor; f
   const sources = useMemo(() => copySources(files, editor.file.file), [files, editor.file.file])
   return (
     <>
-      <Button size="small" disabled={disabled || sources.length === 0} onClick={(e) => setAt(e.currentTarget)} data-testid="spell-sets-copy-in" sx={{ mt: 0.5 }}>
+      <Button size="small" disabled={disabled || sources.length === 0} onClick={(e) => setAt(e.currentTarget)} data-testid="spell-sets-copy-in">
         Copy in ▾
       </Button>
       <Menu anchorEl={at} open={at !== null} onClose={() => setAt(null)} slotProps={{ paper: { sx: { maxHeight: 420 } } }}>
@@ -123,7 +124,10 @@ export default function SpellSetList({ editor, staged, files, picked, onPick }: 
           + New
         </Button>
       </Stack>
-      <CopyIn editor={editor} files={files} onPick={onPick} disabled={full} />
+      <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', mt: 0.5 }}>
+        <CopyIn editor={editor} files={files} onPick={onPick} disabled={full} />
+        <ClearSpellSets files={files} />
+      </Stack>
       <CheckedBar
         count={ticks.length}
         onDelete={() => {
