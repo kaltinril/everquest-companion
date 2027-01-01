@@ -15,7 +15,9 @@ test('summon and utility lines whose members are different things are sets, not 
     ['DRU', 'food-line'],
     ['SHM', 'summon-sustenance'],
     ['NEC', 'nec-travel'],
-    ['WIZ', 'wiz-shadowstep']
+    ['WIZ', 'wiz-shadowstep'],
+    ['ROG', 'utility-poison-single'],
+    ['ROG', 'utility-poison-combination']
   ]) assert.equal(line(cls, id)?.ladder, false, `${cls} ${id}`)
 })
 
@@ -23,6 +25,9 @@ test('real upgrade ladders in the same categories stay ladders', () => {
   for (const [cls, id] of [
     ['CLR', 'summon-drink-line'],
     ['CLR', 'hammer-line'],
+    // The wiki: Cobra Venom replaces Asp Venom, Blood Draw Venom replaces Blood Siphon Venom.
+    ['ROG', 'combat-venom-asp'],
+    ['ROG', 'combat-venom-blood'],
     ['MAG', 'mag-summon-phantom-armor-sets'],
     ['SHM', 'cannibalize']
   ]) assert.equal(line(cls, id)?.ladder, true, `${cls} ${id}`)

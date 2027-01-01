@@ -22,8 +22,17 @@
 import type { SpellEntry } from '../../shared/types'
 import type { SpellMetrics } from '../../shared/spellMetrics'
 import { classifyUpgrade, type UpgradeCategory } from '../../shared/spellUpgrade'
+import { isPoison } from '../../shared/procBuffs'
 import { spellNature } from './spellDb'
 import { spellHasEffect } from './spellEffectClass'
+
+/**
+ * Whether the buff lasts until death: the page says `Permanent`, or it is a Rogue's poison. All 20 are permanent in the
+ * client file (duration formula 50), but 11 of their pages say `Instant` (fork #64), which filed those as no buff at all.
+ */
+export function lastsUntilDeath(s: Pick<SpellEntry, 'name' | 'durationText'>): boolean {
+  return /permanent/i.test(s.durationText ?? '') || isPoison(s.name)
+}
 
 /** The `classifyUpgrade` facts for one DB row, with the metrics already computed for it. */
 export function upgradeCategoryFor(
@@ -34,7 +43,7 @@ export function upgradeCategoryFor(
   return classifyUpgrade({
     beneficial: spellNature(s.spellType) === 'beneficial',
     hasDuration: (s.durationMs ?? 0) > 0,
-    permanent: /permanent/i.test(s.durationText ?? ''),
+    permanent: lastsUntilDeath(s),
     damage: (metrics?.damage ?? 0) > 0,
     heal: (metrics?.heal ?? 0) > 0,
     charm: effects.some((e) => /^(Charm|Mesmeriz)/i.test(e)),

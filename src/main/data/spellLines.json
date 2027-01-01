@@ -8017,6 +8017,50 @@
   ],
   "ROG": [
    {
+    "id": "combat-venom-asp",
+    "name": "Asp / Cobra Venom line (combat, direct damage)",
+    "category": "poison-combat",
+    "members": [
+     {
+      "name": "Asp Venom",
+      "level": 2
+     },
+     {
+      "name": "Cobra Venom",
+      "level": 46
+     }
+    ],
+    "ladder": true
+   },
+   {
+    "id": "combat-venom-blood",
+    "name": "Blood Siphon / Blood Draw Venom line (combat, DoT + lifetap)",
+    "category": "poison-combat",
+    "members": [
+     {
+      "name": "Blood Siphon Venom",
+      "level": 1
+     },
+     {
+      "name": "Blood Draw Venom",
+      "level": 46
+     }
+    ],
+    "ladder": true
+   },
+   {
+    "id": "combat-venom-stunning",
+    "name": "Stunning Venom (combat, stun) - single-member line",
+    "category": "poison-combat",
+    "members": [
+     {
+      "name": "Stunning Venom",
+      "level": 14
+     }
+    ],
+    "ladder": false
+   },
+   {
     "id": "utility-poison-combination",
     "name": "Utility poisons, combination (dual-Strike) tier (L23-42)",
     "category": "poison-utility",
@@ -8032,6 +8076,10 @@
      {
       "name": "Neurotoxic Poison",
       "level": 28
+     },
+     {
+      "name": "Mind Wrack Poison",
+      "level": 30
      },
      {
       "name": "Thought Drain Poison",
@@ -8058,12 +8106,32 @@
     "category": "poison-utility",
     "members": [
      {
+      "name": "Weakening Poison",
+      "level": 4
+     },
+     {
+      "name": "Hobbling Poison",
+      "level": 5
+     },
+     {
       "name": "Concussive Poison",
       "level": 7
      },
      {
+      "name": "Befuddling Poison",
+      "level": 9
+     },
+     {
+      "name": "Grounding Poison",
+      "level": 11
+     },
+     {
       "name": "Clumsiness Poison",
       "level": 18
+     },
+     {
+      "name": "Banishing Poison",
+      "level": 20
      }
     ],
     "ladder": false

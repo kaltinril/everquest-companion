@@ -11,6 +11,7 @@
 // No Electron, no fixtures, no live log — the security.test.mts precedent. This suite
 // NEVER skips.
 
+import { POISONS } from '../src/shared/poisons'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import classes from '../src/main/data/classes.json'
@@ -203,7 +204,9 @@ test("ROG's spells are all ROG-exclusive, and no rank variant folds them", () =>
   // exclusive to rogues and keeps its own canon key.
   assertCorpusFloor(RAW.get('ROG')?.total, 9, 'ROG spells')
   assert.equal(RAW.get('ROG')?.excl, RAW.get('ROG')?.total)
-  assert.equal(CANON.get('ROG')?.total, RAW.get('ROG')?.total)
+  // The pages of 11 poisons state no class; the corrections do (fork #64), so the index holds the whole roster.
+  assert.equal(CANON.get('ROG')?.total, POISONS.length)
+  assert.equal(CANON.get('ROG')?.excl, POISONS.length)
 })
 
 test("the per-class counts hold the design measurement's shape, per spell entry", () => {

@@ -18,6 +18,10 @@
 
 import type { SpellCorrection } from './spellCorrections'
 
+/** Why each poison row below has the class and level it has; the eleven pages are alike. */
+const POISON_LEVEL_EVIDENCE =
+  'The page states no class, so the catalog had no one who could cast it: 11 of the 20 poisons. Two sources give the class and the level, read 2027-01-01. The client file`s row (spells_us.txt, ids 74028 to 74065) has a level in the Rogue column and 255 in every other. The wiki`s Rogue class page lists it in its level table, which classes.json already carries (`discUnlocks.ROG`; two names there are misspelled, `Hobbling Posion` and `Mind Break Poison`). They agree on every poison but Stunning Venom. Blast radius: the poison is in the Spellbook, Spell Lines and the suggested sets for a Rogue, and is Rogue-only evidence for the class detection, as the other nine are. No message moves.'
+
 export const COLUMN_CORRECTIONS: readonly SpellCorrection[] = [
   // The wiki has two pages for this spell — pageid 46874, titled `Leech`, `{{Classic Era}}`,
   // `* [[Necromancer]] - Level 9`, and pageid 50162, titled `Leach`, `{{Paineel Era}}`,
@@ -77,5 +81,86 @@ export const COLUMN_CORRECTIONS: readonly SpellCorrection[] = [
     attribution: 'db',
     evidence:
       'The wiki`s slot line (pageid 50172) is its template`s failed formula output. The owner`s client file gives the slot as absorb damage, base 27, formula 111, max 55, and the page`s own description says the spell `absorbs 55 damage`. Formula 111 is base + 6 x (level - 16) in the emulator source, which reaches the 55 cap at level 21; the cap is the client`s and the page`s, the ramp under it is the emulator`s and unmeasured here. Blast radius: the stat reader yields a rune of 55 for every caster at 21 or above; no message moves.'
+  },
+  // The poisons whose page states no class (fork #64: "rogue poisons aren't in spell lists").
+  {
+    spells: ['Blood Siphon Venom'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 1',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
+  },
+  {
+    spells: ['Asp Venom'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 2',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
+  },
+  {
+    spells: ['Weakening Poison'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 4',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
+  },
+  {
+    spells: ['Hobbling Poison'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 5',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
+  },
+  {
+    spells: ['Befuddling Poison'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 9',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
+  },
+  {
+    spells: ['Grounding Poison'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 11',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
+  },
+  {
+    spells: ['Stunning Venom'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 14',
+    attribution: 'db',
+    evidence: `${POISON_LEVEL_EVIDENCE} Here they differ: the wiki's Rogue page says 15, the client file 14, and the patch notes (pageid 57054) say it was "adjusted down to level 14".`
+  },
+  {
+    spells: ['Banishing Poison'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 20',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
+  },
+  {
+    spells: ['Mind Wrack Poison'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 30',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
+  },
+  {
+    spells: ['Cobra Venom', 'Blood Draw Venom'],
+    field: 'classes',
+    from: null,
+    to: '* Rogue - Level 46',
+    attribution: 'db',
+    evidence: POISON_LEVEL_EVIDENCE
   }
 ]

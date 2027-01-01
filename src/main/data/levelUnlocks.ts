@@ -75,7 +75,7 @@ import { spellStatGrants } from '../../shared/spellStats'
 // The category reader, imported rather than assembled here from `classifyUpgrade`'s facts: the
 // spell page files the same spell through the same function, and a second opinion here filed Blast
 // of Frost as a nuke on its row and a debuff on its page (2026-09-25).
-import { upgradeCategoryFor } from './spellUpgradeCategory'
+import { lastsUntilDeath, upgradeCategoryFor } from './spellUpgradeCategory'
 import { clientSpellRow, type SpellResistInfo, type SpellResistTable } from '../../shared/resistTypes'
 import type { SpellDbFile } from '../../shared/types'
 
@@ -518,7 +518,7 @@ function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
     // prints are what a player searching for a spell types.
     spell.searchText = searchTextFor(s, undefined)
     if (s.illusion) spell.illusion = true
-    if (/permanent/i.test(s.durationText ?? '')) spell.permanent = true
+    if (lastsUntilDeath(s)) spell.permanent = true
     writeFigures(spell, s, at, client)
     writeLineage(spell, at)
     writeBuffExtras(spell, s, recourses.get(s.name))

@@ -297,6 +297,19 @@ The screen:
   wrong answer lasts the whole session.
 - The group (`eq.spells.party`) is one per machine, by decision.
 
+## Rogue poisons (`shared/poisons.ts`, `shared/procBuffs.ts`)
+
+- 20 poisons: 15 utility, of which one is on at a time, and 5 combat venoms in three lines, one of each line on at a time.
+  `poisonSlot` is that rule. The suggested sets read it, not the spell line: the utility poisons fill two spell lines.
+- 11 pages state no class and say `Instant`. The class and level are rows in `spellCorrectionsColumns.ts` (`from: null`), so a wiki delta
+  keeps them and reports one the wiki has since filled in. `lastsUntilDeath` (`spellUpgradeCategory.ts`) makes all 20 permanent.
+- Stunning Venom is level 14 in the client file and the patch notes. The wiki's Rogue page, and so `classes.json`, says 15.
+- **Can one sit in a spell gem? Very likely not, not proven (2027-01-01).** For "no": the game grants them as disciplines, learned without
+  scribing; in the logs all 20 are only ever activated, never cast or memorized, against some 26,600 memorize lines; no saved spell set
+  holds one; column 99 of `spells_us.txt` is 2 for them and 0 for spells that were memorized. Not usable as proof: the
+  spellbook export does list them. To settle it: `/memspellslot 8 Weakening Poison` on a Rogue, out of combat. "You cannot memorize this
+  spell." means no; then Permanent should list them apart from the gems.
+
 ## The picked classes on Spell sets (`shared/loadoutPins.ts`, `LoadoutClasses.tsx`)
 
 - A pick is stored with the loadout detected when it was made, under its own character only. It ends when the log shows another loadout
