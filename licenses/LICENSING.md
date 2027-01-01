@@ -24,9 +24,10 @@ MIT. [LICENSE](../LICENSE) must travel with every copy of the code or a build; F
 
 ## Bundled fonts
 
-The World map (Maps tab) bundles two fonts, each under the SIL Open Font License 1.1, which allows
-bundling them with software: IM Fell English (Igino Marini) and Patrick Hand SC (Patrick Wagesreiter),
-latin subsets from Google Fonts via the fontsource packages. Their licence texts sit beside the font
+The app bundles three fonts, each under the SIL Open Font License 1.1, which allows bundling them with
+software. The World map (Maps tab) uses IM Fell English (Igino Marini) and Patrick Hand SC (Patrick
+Wagesreiter), latin subsets from Google Fonts via the fontsource packages. The app's own text uses
+Selawik (Microsoft Corporation) where Windows' Segoe UI is not there, as on Linux and a Mac. Their licence texts sit beside the font
 files (`src/renderer/src/assets/fonts/OFL-*.txt`) and are emitted into every build with them.
 
 ## Bundled wiki text

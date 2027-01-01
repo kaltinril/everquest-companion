@@ -127,7 +127,8 @@ Every phase ends in a state that can stop: nothing reaches players before Phase 
   and the original author credited.
 - Screenshots of the main tabs.
 - A privacy policy page: the app reads the game's local files and stores everything on the player's
-  machine. It sends nothing except Loot to the wiki, which is off until the player turns it on. It can
+  machine. It sends nothing except Loot to the wiki, which is off until the player turns it on, and a
+  wiki page the player reviews and publishes from Wiki Gaps. It can
   be a page in this repository.
 - Age rating questionnaire; category Utilities or Games companion.
 - The `runFullTrust` justification (and `unvirtualizedResources`, if ruled): short, it gets cut off.

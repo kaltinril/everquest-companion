@@ -35,6 +35,6 @@ macOS will probably block it again: repeat step 4. Your settings stay.
 ## Not the same as on Windows
 
 - Overlays do not hide when you leave the game, and the cursor ring does not show.
-- The app does not write to the game's files, because it cannot tell whether the game is running.
+- Macros and spell sets cannot be sent to the game's files, because the app cannot tell whether the game is running.
 - Reading numbers from a screenshot can get digits wrong (11 read as 1). Check what it filled in.
 - The natural voice is not available. Spoken alerts use the system voice.
