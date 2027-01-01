@@ -29,6 +29,8 @@
 //! * a tier after a priced tier starts that item's next offer ("+7 20k, +6 11k").
 //! * `+4` and `4+` are the upgrade tier; `x2`, `2x` and a bare count before the name are the
 //!   quantity, as is a count before "for" (`Bone Chips 1000 for 10k`).
+//! * a price for a stack is divided by the stack's stated size, and not counted without one
+//!   (`bazaar_stacks.rs`).
 //! * a trade (WTT) is a barter: its numbers count the other thing, so it never carries a price.
 
 pub use super::bazaar_index::ItemIndex;
@@ -36,6 +38,7 @@ use super::bazaar_words::{
     bare_at, mark_guesses, no_word, price_at, re, tokens, unglued, Tok, AFTER_BARE_PRICE,
 };
 use regex::Regex;
+use stacks::{lot_after, Stated};
 use std::sync::OnceLock;
 
 #[derive(
@@ -119,6 +122,8 @@ struct Parser<'a> {
     anywhere: bool,
     /// The price on `last` was stated after it, so a tier that follows starts the next tier's offer.
     priced_here: bool,
+    /// Offers sold by the stack before their price was stated, and whether the size was.
+    stacks: Vec<(usize, bool)>,
     /// The offer in `out` a price was last stated on, and the token just past that price.
     price_end: Option<(usize, usize)>,
 }
@@ -292,7 +297,7 @@ impl<'a> Parser<'a> {
         if dir != Dir::Trade {
             self.apply_price(pp, i, dir);
         }
-        Some(i + used)
+        Some(i + used + lot_after(&self.t, i + used).map_or(0, |lot| lot.used))
     }
 
     /// A number with no `k`, `pp` or coin: `Some` when it is no price here (the inner value is
@@ -372,39 +377,37 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// Does the price that ends at `end` price what follows it? Before "for" and an item it prices
+    /// that item, wherever it stands: "paying 15k for A", "400 plat for black sapphires and 250 for
+    /// diamonds"; "3k for both" stays with the item before it. Before any item, "3k each: A | B".
+    fn leads(&mut self, pp: f64, bare: bool, each: bool, end: usize) -> bool {
+        let once = self.t.get(end).is_some_and(|x| x.n == "for") && self.item_at(end + 1).is_some();
+        if !once && (self.last.is_some() || !each) {
+            return false;
+        }
+        self.lead_price = Some(pp);
+        self.lead_once = once;
+        self.lead_bare = bare;
+        true
+    }
+
     /// The price starting at `at`: for the item before it, or with `each` after it or `paying`
     /// before it, for every unpriced item before it ("A +5/B +5 paying 4k").
     fn apply_price(&mut self, pp: f64, at: usize, dir: Dir) {
-        let (_, used) = price_at(&self.t, at).unwrap_or((pp, 1));
-        let bare = bare_at(&self.t, at, used);
-        let each = self
-            .t
-            .get(at + used)
-            .is_some_and(|x| matches!(x.n.as_str(), "each" | "ea" | "per"))
-            || (at > 0 && matches!(self.t[at - 1].n.as_str(), "paying" | "offering"));
-        // A price before "for" and an item prices that item, wherever it stands: "paying 15k for
-        // A", "400 plat for black sapphires and 250 for diamonds". "3k for both" stays with the
-        // item before it.
-        let for_item = self.t.get(at + used).is_some_and(|x| x.n == "for")
-            && self.item_at(at + used + 1).is_some();
-        if for_item {
-            self.lead_price = Some(pp);
-            self.lead_once = true;
-            self.lead_bare = bare;
+        let Stated {
+            pp,
+            bare,
+            each,
+            lot,
+            end,
+        } = self.stated(pp, at);
+        if self.leads(pp, bare, each || lot, end) {
             return;
         }
-        let Some(last) = self.last else {
-            // A price before any item: "3k each: A | B".
-            if each {
-                self.lead_price = Some(pp);
-                self.lead_once = false;
-                self.lead_bare = bare;
-            }
-            return;
-        };
+        let Some(last) = self.last else { return };
         if self.out[last].price_pp.is_some() {
             self.own_after_lead(last, pp, at);
-            self.second_price(last, pp, at, at + used);
+            self.second_price(last, pp, at, end);
             return;
         }
         for (k, o) in self.out.iter_mut().enumerate() {
@@ -412,11 +415,14 @@ impl<'a> Parser<'a> {
             if k == last || backfill {
                 self.priced_here |= k == last;
                 o.price_pp = Some(pp);
-                o.each |= each;
+                o.each |= each || lot;
                 o.sure &= !bare;
             }
         }
-        self.price_end = Some((last, at + used));
+        if lot && !bare {
+            self.stacks.retain(|(k, _)| *k != last);
+        }
+        self.price_end = Some((last, end));
     }
 
     /// "WTS 3k each: A | B | C 10k", "paying 15k for A 20k": an item a price BEFORE it priced (a
@@ -469,6 +475,7 @@ impl<'a> Parser<'a> {
         let next = self
             .try_skip(i)
             .or_else(|| self.try_item(i, dir))
+            .or_else(|| self.try_stack(i))
             .or_else(|| self.try_modifier(i))
             .or_else(|| self.try_price(i, dir));
         Some(next.unwrap_or_else(|| {
@@ -519,6 +526,7 @@ fn parse_tokens(t: Vec<Tok>, ix: &ItemIndex, dir: Option<Dir>) -> Vec<Offer> {
         fresh: true,
         anywhere: dir.is_some(),
         priced_here: false,
+        stacks: Vec::new(),
         price_end: None,
     };
     let mut i = 0;
@@ -529,8 +537,12 @@ fn parse_tokens(t: Vec<Tok>, ix: &ItemIndex, dir: Option<Dir>) -> Vec<Offer> {
         }
     }
     mark_guesses(&p.t, &mut p.out, &p.starts);
+    p.mark_stacks();
     p.out
 }
+
+#[path = "bazaar_stacks.rs"]
+mod stacks;
 
 #[cfg(test)]
 #[path = "bazaar_rules_tests.rs"]

@@ -429,7 +429,7 @@ mod tests {
             }]));
             m
         };
-        let raw = |pattern: &str| json!({"type":"raw","pattern":pattern,"flags":""});
+        let raw = |pattern: &str| json!({"type":"raw","regex":pattern});
         for (trigger, line) in [
             (
                 json!({"type":"event","kind":"castBegin"}),

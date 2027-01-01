@@ -95,6 +95,19 @@ fn join_thousands(s: &str) -> String {
         .into_owned()
 }
 
+/// Stands for the comma of `1,5k` inside a token.
+const DECIMAL_COMMA: char = '\u{201A}';
+
+/// `1,5k` kept in one piece: 1.5k where a comma is the decimal point, or 1 and 5k run together. A
+/// guess either way ([`bare_at`]), where parting it at the comma counted 5k. "4, 1k" has a space,
+/// and is a count and a price.
+fn join_decimal_comma(s: &str) -> String {
+    static DECIMAL: OnceLock<Regex> = OnceLock::new();
+    re(&DECIMAL, r"(?i)(^|[^\w+.,])(\d{1,3}),(\d{1,2}k)\b")
+        .replace_all(s, format!("${{1}}${{2}}{DECIMAL_COMMA}${{3}}"))
+        .into_owned()
+}
+
 /// The highest item tier before Rulers of Kunark.
 pub const ITEM_TIER_CAP: u32 = 10;
 /// The highest item tier from Rulers of Kunark on (+10 to +11 takes the Kunark raid item).
@@ -140,7 +153,7 @@ pub fn tokens(msg: &str, split_glued: bool, tier_cap: u32) -> Vec<Tok> {
     let s = re(&GLUED_PRICE, r"(?i)([a-z])(\d+(?:\.\d+)?k)\b").replace_all(&s, "$1 $2");
     let s = re(&PRICE_WORD, r"(?i)(\d(?:k|pp))([a-z]{2,})").replace_all(&s, "$1 $2");
     let s = re(&GLUED_QTY, r"(?i)([a-z]{3,})(x\d+)\b").replace_all(&s, "$1 $2");
-    let s = join_thousands(&s);
+    let s = join_decimal_comma(&join_thousands(&s));
     let s = re(&SEP, r"([|/,;:!?()]|\s-\s)").replace_all(&s, " $1 ");
     s.split_whitespace()
         .map(|raw| Tok {
@@ -172,8 +185,8 @@ pub fn price_at(t: &[Tok], i: usize) -> Option<(f64, usize)> {
         .find_map(|span| {
             let joined: Vec<&str> = t[i..i + span].iter().map(|x| x.raw.as_str()).collect();
             let s = joined.join(" ");
-            let s = s.trim_end_matches(['.', '!']);
-            let m = rx.captures(s)?;
+            let s = s.trim_end_matches(['.', '!']).replace(DECIMAL_COMMA, ".");
+            let m = rx.captures(&s)?;
             // Two bare numbers side by side are a count and a price, unless they are `10 000`.
             let lettered = s.chars().any(|c| c.is_ascii_alphabetic());
             let thousands = s.split(' ').skip(1).all(|g| g.len() == 3);
@@ -210,11 +223,13 @@ pub const AFTER_BARE_PRICE: &[&str] = &[
 ];
 
 /// A price with no `k`, `pp` or coin, over all the tokens it spans: `40`, `100`, and `10 000` too,
-/// which is 10,000 or ten for a thousand (review, 2026-10-13).
+/// which is 10,000 or ten for a thousand (review, 2026-10-13). `1,5k` is as much of a guess.
 pub fn bare_at(t: &[Tok], i: usize, used: usize) -> bool {
-    !t[i..i + used]
-        .iter()
-        .any(|x| x.raw.bytes().any(|b| b.is_ascii_alphabetic()))
+    let span = &t[i..i + used];
+    span.iter().any(|x| x.raw.contains(DECIMAL_COMMA))
+        || !span
+            .iter()
+            .any(|x| x.raw.bytes().any(|b| b.is_ascii_alphabetic()))
 }
 
 /// A token with no word in it: a separator, a number, a tier (`+5`, `5+`) or a count (`x2`, `2x`).
