@@ -1,8 +1,9 @@
 /**
- * THE XP OVERLAY'S TOTAL COLUMN (LeBigNasty, fork issue #63), over 40 minutes of made-up farming played into the live log.
+ * THE XP OVERLAY'S TOTAL COLUMN and its Both | Hourly | Total switch (LeBigNasty, fork issue #63), over 40 minutes of made-up farming played into the live log.
  * What a row states is unit-tested (tests/xpOverlay.test.mts); here is what needs a real window: one heading over the
  * totals and lined up with them, no rate under it, and at every size and text size the rate and the total whole, with
- * the unit drawn whole or not at all.
+ * the unit drawn whole or not at all. The same for the switch's other two choices, each picked with a real click, saved,
+ * and kept while locked; and in a small window the switch gives way before the footer's buttons, and they before A- / A+.
  *
  * Run: `npm run test:e2e -- xp-total-column`. `EQ_E2E_SHOTS=<folder>` keeps a picture of each size.
  */
@@ -15,6 +16,7 @@ import { shootWindow } from './windowShot.mjs'
 const MIN = 60_000
 const SIZES = [{ width: 380, height: 320 }, { width: 220, height: 260 }, { width: 140, height: 260 }, { width: 140, height: 90 }] as const
 const TEXT = [0.8, 1, 2] as const
+type Figures = 'both' | 'hourly' | 'total'
 
 const setConfig = (o: Page, patch: Record<string, unknown>): Promise<unknown> =>
   o.evaluate((p) => (window as unknown as { eqOverlay: { setConfig: (x: unknown) => Promise<unknown> } }).eqOverlay.setConfig(p), patch)
@@ -35,6 +37,11 @@ interface Look {
   above: string[]
   below: string[]
   headings: number
+  /** the ids of the mote, fragment, Potency and coin rows that draw a rate, and those that draw a total */
+  rates: string[]
+  totals: string[]
+  /** the totals' own font sizes, before the window's text size */
+  totalPx: string[]
   /** what is wrong: a figure cut or off the pane, a unit drawn in part, a total out of line with the heading */
   bad: string[]
   /** how many units are drawn */
@@ -43,12 +50,19 @@ interface Look {
 }
 
 type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>
-/** Row by row: the words' own boxes, and the box that hides a unit with no room (`clip`). A row with no total has none. */
+interface RateBoxes {
+  value: Box
+  unit: Box
+  /** the box that hides a unit with no room */
+  clip: Box
+}
+/** Row by row, the words' own boxes. `rate` and `total` only on a mote, fragment, Potency or coin row, and only when drawn. */
 interface RowBoxes {
   id: string
   top: number
   words: string[]
-  figures: { value: Box; total: Box; unit: Box; clip: Box } | null
+  rate: RateBoxes | null
+  total: (Box & { px: string }) | null
 }
 
 const measure = (o: Page): Promise<{ edge: number; heads: Box[]; rows: RowBoxes[] }> =>
@@ -69,29 +83,42 @@ const measure = (o: Page): Promise<{ edge: number; heads: Box[]; rows: RowBoxes[
       edge: pane.getBoundingClientRect().left + pane.clientWidth,
       heads: [...document.querySelectorAll('[data-testid="xp-total-heading"]')].map((el) => box.words(el)),
       rows: [...document.querySelectorAll('[data-testid^="xp-row-"]')].map((r) => {
+        const id = (r.getAttribute('data-testid') ?? '').replace('xp-row-', '')
         const total = r.querySelector('[data-testid="xp-total"]')
-        const value = r.querySelector('[data-testid="xp-value"]') as HTMLElement
+        const value = /^(mote-|fragment-|coin$)/.test(id) ? r.querySelector('[data-testid="xp-value"]') : null
         return {
-          id: (r.getAttribute('data-testid') ?? '').replace('xp-row-', ''),
+          id,
           top: r.getBoundingClientRect().top,
           words: [...r.querySelectorAll('span')].map((s) => [...s.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join('')).filter((t) => t !== ''),
-          figures: total && { value: box.words(value), total: box.words(total), unit: box.words(value.nextElementSibling as Element), clip: box.plain((value.parentElement as Element).getBoundingClientRect()) }
+          rate: value && { value: box.words(value), unit: box.words(value.nextElementSibling as Element), clip: box.plain((value.parentElement as Element).getBoundingClientRect()) },
+          total: total && { ...box.words(total), px: getComputedStyle(total).fontSize }
         }
       })
     }
   })
 
-const unitDrawn = (f: NonNullable<RowBoxes['figures']>): boolean => f.unit.top < f.clip.bottom - 1
+const unitDrawn = (r: RateBoxes): boolean => r.unit.top < r.clip.bottom - 1
 
-/** What is wrong with one row's figures. */
-function faultsOf(f: NonNullable<RowBoxes['figures']>, edge: number, headRight: number): string[] {
-  const off = (b: Box): boolean => b.right - b.left < 2 || b.left < 0 || b.right > edge + 0.5
+const offPane = (b: Box, edge: number): boolean => b.right - b.left < 2 || b.left < 0 || b.right > edge + 0.5
+
+function rateFaults(rate: RateBoxes, edge: number): string[] {
   return [
-    ...(off(f.value) || off(f.total) ? ['a figure is past the edge'] : []),
-    ...(f.value.right > f.total.left && f.total.top < f.value.bottom - 6 ? ['the rate runs into the total'] : []),
-    ...(Math.abs(f.total.right - headRight) > 2 ? ['the total is not in line with the heading'] : []),
-    ...(unitDrawn(f) && f.unit.right > f.clip.right + 0.5 ? ['the unit is cut'] : [])
+    ...(offPane(rate.value, edge) ? ['the rate is past the edge'] : []),
+    ...(unitDrawn(rate) && rate.unit.right > rate.clip.right + 0.5 ? ['the unit is cut'] : [])
   ]
+}
+
+function totalFaults(total: Box, edge: number, headRight: number): string[] {
+  return [
+    ...(offPane(total, edge) ? ['the total is past the edge'] : []),
+    ...(Math.abs(total.right - headRight) > 2 ? ['the total is not in line with the heading'] : [])
+  ]
+}
+
+/** What is wrong with the figures one row draws. */
+function faultsOf({ rate, total }: RowBoxes, edge: number, headRight: number): string[] {
+  const meet = rate !== null && total !== null && rate.value.right > total.left && total.top < rate.value.bottom - 6
+  return [...(rate ? rateFaults(rate, edge) : []), ...(total ? totalFaults(total, edge, headRight) : []), ...(meet ? ['the rate runs into the total'] : [])]
 }
 
 async function look(o: Page): Promise<Look> {
@@ -101,28 +128,116 @@ async function look(o: Page): Promise<Look> {
     above: rows.filter((r) => r.top < head.top).map((r) => r.id),
     below: rows.filter((r) => r.top >= head.top).map((r) => r.id),
     headings: heads.length,
-    bad: rows.flatMap((r) => (r.figures ? faultsOf(r.figures, edge, head.right).map((f) => `${r.id}: ${f}`) : [])),
-    units: rows.filter((r) => r.figures && unitDrawn(r.figures)).length,
+    rates: rows.filter((r) => r.rate).map((r) => r.id),
+    totals: rows.filter((r) => r.total).map((r) => r.id),
+    totalPx: [...new Set(rows.flatMap((r) => (r.total ? [r.total.px] : [])))],
+    bad: rows.flatMap((r) => faultsOf(r, edge, head.right).map((f) => `${r.id}: ${f}`)),
+    units: rows.filter((r) => r.rate && unitDrawn(r.rate)).length,
     text: rows.map((r) => r.words.join(' '))
   }
 }
 
-async function stepSizes(app: ElectronApplication, o: Page): Promise<void> {
+async function stepSizes(app: ElectronApplication, o: Page, figures: Figures): Promise<void> {
+  const heads = figures === 'hourly' ? 0 : 1
   for (const size of SIZES) {
     await resizeMainWindow(app, o, size)
     for (const textScale of TEXT) {
       await setConfig(o, { textScale })
       await o.waitForTimeout(250)
-      const what = `${String(size.width)}x${String(size.height)} at ${String(textScale * 100)}%`
+      const what = `${figures}, ${String(size.width)}x${String(size.height)} at ${String(textScale * 100)}%`
       const seen = await settle(() => look(o), (l) => l.bad.length === 0, { timeoutMs: 3_000 })
-      check(`${what}: every rate and total is whole and in line, and no unit is cut`, seen.bad.length === 0 && seen.headings === 1, seen.bad.join('; '))
-      if (size.width === 380 && textScale === 1) check('at the usual size every unit is drawn', seen.units === seen.below.length, `${String(seen.units)} of ${String(seen.below.length)}`)
-      if (process.env.EQ_E2E_SHOTS && size.width < 380) await o.evaluate((h) => document.querySelector(h === 90 ? '[data-testid^="xp-row-mote-"]' : '[data-testid="xp-total-heading"]')?.scrollIntoView({ block: 'start' }), size.height)
-      await shootWindow(app, o, `total-${String(size.width)}x${String(size.height)}-${String(textScale * 100)}`)
+      check(`${what}: every figure is whole and in line, and no unit is cut`, seen.bad.length === 0 && seen.headings === heads, seen.bad.join('; '))
+      if (size.width === 380 && textScale === 1 && figures !== 'total') check(`${figures}: at the usual size every unit is drawn with its rate`, seen.units === seen.rates.length, `${String(seen.units)} of ${String(seen.rates.length)}`)
+      if (process.env.EQ_E2E_SHOTS && size.width < 380) await o.evaluate((h) => document.querySelector(h === 90 || document.querySelector('[data-testid="xp-total-heading"]') === null ? '[data-testid^="xp-row-mote-"]' : '[data-testid="xp-total-heading"]')?.scrollIntoView({ block: 'start' }), size.height)
+      await shootWindow(app, o, `${figures}-${String(size.width)}x${String(size.height)}-${String(textScale * 100)}`)
     }
   }
   await setConfig(o, { textScale: 1 })
   await resizeMainWindow(app, o, SIZES[0])
+}
+
+const pressed = (o: Page): Promise<string> =>
+  o.evaluate(() => [...document.querySelectorAll('[data-testid^="xp-figures-"][aria-pressed="true"]')].map((b) => b.textContent ?? '').join())
+const savedFigures = (o: Page): Promise<unknown> =>
+  o.evaluate(async () => (await (window as unknown as { eqOverlay: { getConfig: () => Promise<{ xpFigures?: string }> } }).eqOverlay.getConfig()).xpFigures)
+
+/** One choice picked with a click: what the rows draw, that it is saved, and that it holds while locked, with no switch. */
+async function stepFigures(app: ElectronApplication, o: Page, figures: Figures, both: Look): Promise<void> {
+  await o.click(`[data-testid="xp-figures-${figures}"]`, { timeout: 5_000 })
+  const want = { rates: figures === 'total' ? [] : both.below, totals: figures === 'hourly' ? [] : both.below }
+  const right = (l: Look): boolean => l.rates.join() === want.rates.join() && l.totals.join() === want.totals.join() && l.headings === (figures === 'hourly' ? 0 : 1)
+  const seen = await settle(() => look(o), right, { timeoutMs: 5_000 })
+  check(`${figures}: the rows draw the figures picked, and the heading only over totals`, right(seen), JSON.stringify(seen))
+  check(`${figures}: XP, AA and what is next are still drawn first`, [...seen.above, ...seen.below].slice(0, 3).join() === both.above.join() && seen.text[0].includes('lvl/hr'), seen.text.slice(0, 3).join(' | '))
+  check(`${figures}: the switch shows it and it is saved`, (await pressed(o)).toLowerCase() === figures && ((await savedFigures(o)) ?? 'both') === figures)
+  if (figures === 'total') check('a total on its own is as large as a rate', seen.totalPx.join() === '15px', seen.totalPx.join())
+  await shootWindow(app, o, `switch-${figures}`)
+  await setConfig(o, { locked: true })
+  const gone = await settle(() => o.locator('[data-testid="xp-figures"]').count(), (n) => n === 0, { timeoutMs: 5_000 })
+  const locked = await look(o)
+  check(`${figures}: locked, the switch is gone and the choice holds`, gone === 0 && right(locked), JSON.stringify(locked))
+  await shootWindow(app, o, `switch-${figures}-locked`)
+  await setConfig(o, { locked: false })
+  await o.waitForSelector('[data-testid="xp-figures"]', { timeout: 5_000 })
+}
+
+interface Fit {
+  height: number
+  tools: boolean
+  footer: boolean
+  /** a control drawn past the window's edge */
+  cut: string[]
+}
+
+/** From the smallest window up: what is drawn at each height, on a slice with a zone, whose footer has the most buttons. */
+async function stepRoom(app: ElectronApplication, o: Page): Promise<void> {
+  await setConfig(o, { xpSlice: 'zone' })
+  await o.waitForSelector('[data-testid="xp-tier"]', { timeout: 10_000 })
+  for (const width of [140, 380]) await stepRoomAt(app, o, width)
+  await resizeMainWindow(app, o, SIZES[0])
+  await setConfig(o, { xpRows: ['xp', 'eta'] })
+  const off = await settle(() => o.locator('[data-testid="xp-figures"]').count(), (n) => n === 0, { timeoutMs: 5_000 })
+  check('with the motes and coin rows off there is no switch', off === 0)
+}
+
+async function stepRoomAt(app: ElectronApplication, o: Page, width: number): Promise<void> {
+  const fits: Fit[] = []
+  for (let height = 210; height >= 90; height -= 5) {
+    await resizeMainWindow(app, o, { width, height })
+    await o.waitForTimeout(150)
+    fits.push(await o.evaluate((h) => {
+      const controls = [...document.querySelectorAll('button, input')]
+      return {
+        height: h,
+        tools: document.querySelector('[data-testid="xp-figures"]') !== null,
+        footer: document.querySelector('[data-testid="xp-basis"]') !== null,
+        cut: controls.filter((c) => { const r = c.getBoundingClientRect(); return r.left < 0 || r.right > window.innerWidth || r.bottom > window.innerHeight }).map((c) => c.getAttribute('aria-label') ?? '')
+      }
+    }, height))
+  }
+  const said = `${String(width)} wide: ` + fits.map((f) => `${String(f.height)}:${f.tools ? 'switch ' : ''}${f.footer ? 'buttons' : ''}`).join(', ')
+  console.log(said)
+  check(`${String(width)} wide: no control is cut at any height down to the smallest`, fits.every((f) => f.cut.length === 0), JSON.stringify(fits.filter((f) => f.cut.length > 0)))
+  check(`${String(width)} wide: a tall window draws the switch and the footer buttons`, fits[0].tools && fits[0].footer, said)
+  check(`${String(width)} wide: the switch gives way before the footer buttons`, fits.every((f) => f.footer || !f.tools) && fits.some((f) => f.footer && !f.tools), said)
+  await resizeMainWindow(app, o, { width, height: 210 })
+  const back = await settle(() => o.locator('[data-testid="xp-figures"]').count(), (n) => n === 1, { timeoutMs: 5_000 })
+  check(`${String(width)} wide: the switch is back when the window is taller`, back === 1)
+}
+
+/** The choice is the window's own: closed and opened again, it still stands. */
+async function stepReopen(app: ElectronApplication, page: Page, o: Page): Promise<void> {
+  const toggle = (): Promise<unknown> => page.evaluate(() => (window as unknown as { eq: { toggleOverlay: (k: string) => Promise<boolean> } }).eq.toggleOverlay('xp'))
+  await setConfig(o, { xpRows: ['xp', 'eta', 'motes', 'coin'], xpSlice: 'all', xpFigures: 'total' })
+  const closed = o.waitForEvent('close', { timeout: 10_000 })
+  await toggle()
+  await closed
+  await toggle()
+  const again = await overlayWindow(app, 'xp')
+  if (!check('the XP overlay opens again', again !== null) || again === null) return
+  await again.waitForSelector('[data-testid="xp-rows"]', { state: 'attached', timeout: 20_000 })
+  const seen = await settle(() => look(again), (l) => l.totals.length >= 7, { timeoutMs: 20_000 })
+  check('closed and opened again, and on another slice, it still shows totals only', seen.totals.length >= 7 && seen.rates.length === 0 && (await pressed(again)) === 'Total', JSON.stringify(seen))
 }
 
 async function main(): Promise<void> {
@@ -141,11 +256,21 @@ async function main(): Promise<void> {
     console.log(seen.text.join('\n'))
     check('the motes, fragments, Potency and coin stand under one Total heading', seen.headings === 1 && seen.below.length === 7 && seen.below.every((id) => /^(mote|fragment|coin)/.test(id)), JSON.stringify(seen))
     check('…and XP, AA and what is next stand above it', seen.above.join() === 'xp,aa,eta', seen.above.join())
-    await stepSizes(app, o)
+    check('the switch stands on Both with nothing saved', (await pressed(o)) === 'Both' && (await savedFigures(o)) === undefined)
+    await stepSizes(app, o, 'both')
     await setConfig(o, { locked: true })
     const locked = await settle(() => look(o), (l) => l.bad.length === 0, { timeoutMs: 5_000 })
     check('a locked overlay shows the same', locked.headings === 1 && locked.text.join() === seen.text.join() && locked.bad.length === 0, locked.bad.join('; '))
-    await shootWindow(app, o, 'total-locked')
+    await shootWindow(app, o, 'both-locked')
+    await setConfig(o, { locked: false })
+    await o.waitForSelector('[data-testid="xp-figures"]', { timeout: 5_000 })
+    for (const figures of ['hourly', 'total'] as const) {
+      await stepFigures(app, o, figures, seen)
+      await stepSizes(app, o, figures)
+    }
+    await stepFigures(app, o, 'both', seen)
+    await stepRoom(app, o)
+    await stepReopen(app, page, o)
   } catch (err) {
     check('the spec ran to completion', false, String(err))
   } finally {

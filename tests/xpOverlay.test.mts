@@ -21,12 +21,14 @@ import type { LootEvent } from '../src/shared/types'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import { availableSlices, resolveSlice, resolveSliceId, type SliceId } from '../src/shared/timeslice'
 import {
+  XP_FIGURES,
   XP_ROW_IDS,
   fragmentTier,
   isFragment,
   isMote,
   moteRates,
   moteTier,
+  normalizeXpFigures,
   normalizeXpRows,
   toggleXpRow,
   xpRowVisible
@@ -34,6 +36,8 @@ import {
 import { dataBounds } from '../src/renderer/src/features/leveling/zoneBands'
 // The em-dash rule's one spelling (rangeStatsRows rule 1): an unknown prints as this, never a 0.
 import { NONE } from '../src/renderer/src/features/leveling/rangeStatsRows'
+import { applyXpOverlayKnobs } from '../src/main/storeXpKnobs'
+import type { OverlayConfig } from '../src/shared/types'
 import { xpOverlayView } from '../src/renderer/src/overlay/xpRows'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -137,6 +141,25 @@ test('a stored row list is rebuilt: unknown ids dropped, duplicates collapsed, o
   // union is closed at all.
   assert.deepEqual(normalizeXpRows(['money']), [])
   assert.equal(normalizeXpRows('xp'), undefined, 'a non-array is not a list, it is nothing stored')
+})
+
+test('the figures switch: a choice away from Both is kept, and Both or an unknown word is nothing stored', () => {
+  for (const f of XP_FIGURES) assert.equal(normalizeXpFigures(f) ?? 'both', f, 'what is stored reads back as what was picked')
+  assert.equal(normalizeXpFigures('both'), undefined)
+  for (const raw of [undefined, null, 'perHour', 1, ['total']]) assert.equal(normalizeXpFigures(raw), undefined)
+})
+
+test('the store keeps the figures choice on the XP window only, beside its other choices', () => {
+  const after = (kind: 'xp' | 'fight', xpFigures: unknown): OverlayConfig => {
+    const next = { open: true, locked: false, bgAlpha: 0.7, drill: null, xpRows: ['motes'], xpSlice: 'zone', xpFigures } as OverlayConfig
+    applyXpOverlayKnobs(kind, next)
+    return next
+  }
+  const kept = after('xp', 'total')
+  assert.deepEqual([kept.xpFigures, kept.xpRows, kept.xpSlice], ['total', ['motes'], 'zone'])
+  assert.ok(!('xpFigures' in after('xp', 'both')), 'picking Both again leaves nothing stored')
+  assert.ok(!('xpFigures' in after('xp', 'sometimes')), 'an unknown word is dropped, so the window shows both')
+  assert.ok(!('xpFigures' in after('fight', 'total')), 'no other window grows the choice')
 })
 
 test('toggling a row off then on returns exactly the full set, in order', () => {
