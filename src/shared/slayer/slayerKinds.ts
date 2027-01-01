@@ -34,6 +34,10 @@
 // WHAT IS ASSUMED, on the plain reading and nothing more: that a city's citizens and guards
 // (`Qeynos Citizen`, `Freeport Guards`, `Felguard`, `Fayguard`) count as the race they are drawn
 // as, and that the ghosts above also count as `Ghosts`.
+//
+// A BRACKET IN A RACE IS READ HERE, NEVER STRIPPED. It can name a look (`Giant Rat (Plague)`, which
+// is claimed below) or say the mob is not there to kill: `Dragon (Dead)` is Xygoz, whom EQL's story
+// killed before the player arrives (respawn `Never` on his page), so no term claims it.
 
 /** One term of a requirement line. See the header for what each field claims. */
 export interface SlayerTerm {
@@ -210,7 +214,8 @@ const CLAIMS: Record<string, SlayerTerm> = {
       'spectral sarnak',
       'ghost',
       'iksar ghost',
-      'sarnak ghost'
+      'sarnak ghost',
+      'spectral sarnak or iksar'
     ],
     names: ['ghost']
   },
@@ -229,7 +234,7 @@ const CLAIMS: Record<string, SlayerTerm> = {
   },
 
   // ---- vermin and bugs
-  rats: { races: ['giant rats', 'giant rat', 'rat'], names: ['rat'] },
+  rats: { races: ['giant rats', 'giant rat', 'rat', 'giant rat (plague)'], names: ['rat'] },
   rabbits: { races: ['snow bunny'], names: ['rabbit', 'bunny'] },
   bats: { races: ['giant bat', 'bat'], names: ['bat'] },
   werebats: { races: ['werebat'], names: ['werebat'] },
