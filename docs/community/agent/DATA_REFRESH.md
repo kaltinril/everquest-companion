@@ -137,7 +137,7 @@ By hand:
 5. Commit every changed file on the work branch: data files, committed caches, images and the run's line in
    `docs/community/wiki-usage/ledger.jsonl`. The message gives the request counts and the data-diff.
 6. Gate the branch, compare its `^✖` lines with those of `main_community`, and clear the census reds there ("Expect new reds"). Then
-   merge from the main clone and gate again (RULES.md rule 11).
+   merge from the main clone. The gate runs once: a merge whose tree equals the gated tree is not gated again (RULES.md rule 11).
 7. Remove the worktree and branch in the order WORKFLOW.md gives, Branch work, "Remove the `node_modules` junction BEFORE removing the
    worktree" (RULES.md rule 18). The four cache junctions are unlinked with it.
 
