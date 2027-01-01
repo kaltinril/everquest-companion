@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import { invokeForShown } from './shownCharacter'
 import { push, signal } from './subscribe'
 import { IPC } from '../shared/ipc'
 import { windowsApi } from './windows'
@@ -299,14 +300,14 @@ const api = {
    * instants this quest must not re-assert (upstream issue #72); omitted, they are left alone.
    */
   setQuestTurnIns: (questKey: string, instants: number[], rejected?: number[]): Promise<ProgressState> =>
-    ipcRenderer.invoke(IPC.setQuestTurnIns, questKey, instants, rejected),
+    invokeForShown(IPC.setQuestTurnIns, questKey, instants, rejected),
   /**
    * State ONE item's held count by hand, or take the statement back with `count: null` (JOS-186).
    * `key` is the normalized counting key; `name` is only ever a spelling. Main dates the statement
    * and sanitizes it (shared/itemOverrides.ts owns both rules).
    */
   setItemOverride: (key: string, name: string, count: number | null): Promise<ProgressState> =>
-    ipcRenderer.invoke(IPC.setItemOverride, key, name, count),
+    invokeForShown(IPC.setItemOverride, key, name, count),
   getCombatSnapshot: (opts: SnapshotOpts): Promise<CombatSnapshot> =>
     ipcRenderer.invoke(IPC.getCombatSnapshot, opts),
   /** Fuzzy-search the whole fight history + the live fight by name/zone (Task #61). An

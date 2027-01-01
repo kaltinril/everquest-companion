@@ -1,0 +1,129 @@
+// An edit made while main is switching character stays with the character the page shows. The switch
+// is synchronous in main (session.ts `tailCharacter`), so an edit the page sent before the switch's
+// `onCharacter` push reached it is handled with the NEW character active. Driven through the real
+// preload bridge, handlers, session and store; only Electron's two ends are stubbed, and the push is
+// delivered by hand so the window between the two can be stood in.
+
+import { after, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { registerHooks } from 'node:module'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import type { CharacterRef } from '../src/shared/types'
+
+const base = mkdtempSync(join(tmpdir(), 'eqc-switchwrites-'))
+const root = join(base, 'EverQuest Legends')
+const userData = join(base, 'user')
+mkdirSync(join(root, 'Logs'), { recursive: true })
+mkdirSync(userData)
+// Two characters, on two servers: two names on one server are one character (shared/characterAliases.ts).
+const SERVER: Record<string, string> = { Aaa: 'oggok', Aab: 'oggok', Bbb: 'tunare' }
+const log = (name: string): string => join(root, 'Logs', `eqlog_${name}_${SERVER[name]}.txt`)
+for (const name of Object.keys(SERVER)) writeFileSync(log(name), '[Wed Dec 23 19:00:00 2026] Welcome to EverQuest Legends!\r\n')
+const saved = { EQ_INSTALL_DIR: process.env.EQ_INSTALL_DIR, EQ_LOG_PATH: process.env.EQ_LOG_PATH }
+process.env.EQ_INSTALL_DIR = root
+delete process.env.EQ_LOG_PATH
+after(() => {
+  for (const [k, v] of Object.entries(saved)) {
+    if (v === undefined) Reflect.deleteProperty(process.env, k)
+    else process.env[k] = v
+  }
+  rmSync(base, { recursive: true, force: true })
+})
+
+interface Wire {
+  handlers: Map<string, (...args: unknown[]) => unknown>
+  listeners: Map<string, ((...args: unknown[]) => void)[]>
+  window: Record<string, unknown>
+}
+const wire: Wire = { handlers: new Map(), listeners: new Map(), window: {} }
+;(globalThis as { eqcWire?: Wire }).eqcWire = wire
+const STUBS: Record<string, string> = {
+  electron: `const w = globalThis.eqcWire
+    const fixed = { getPath: () => ${JSON.stringify(userData)}, getAppPath: () => ${JSON.stringify(base)}, isPackaged: false, getVersion: () => '0.0.0', getName: () => 'eqc-test' }
+    module.exports = {
+      app: new Proxy(fixed, { get: (t, k) => (k in t ? t[k] : () => undefined) }),
+      BrowserWindow: { getAllWindows: () => [] },
+      ipcMain: { handle: (ch, fn) => void w.handlers.set(ch, fn), on() {} },
+      ipcRenderer: {
+        // A structured clone each way, as the real bridge makes.
+        invoke: async (ch, ...args) => structuredClone(await w.handlers.get(ch)({}, ...structuredClone(args))),
+        on: (ch, fn) => void w.listeners.set(ch, [...(w.listeners.get(ch) ?? []), fn]),
+        removeListener() {}, send() {}
+      },
+      contextBridge: { exposeInMainWorld: (name, api) => { w.window[name] = api } },
+      webUtils: {}, webFrame: {}
+    }`,
+  chokidar: `module.exports = { watch: () => { const w = { on: () => w, close: () => Promise.resolve() }; return w } }`,
+  asset: `module.exports = ''`
+}
+const stubOf = (spec: string): string | null => (spec.endsWith('?asset') ? 'asset' : spec === 'electron' || spec === 'chokidar' ? spec : null)
+registerHooks({
+  resolve: (spec, ctx, next) => {
+    const stub = stubOf(spec)
+    return stub === null ? next(spec, ctx) : { url: `eqc-stub:${stub}`, format: 'commonjs', shortCircuit: true }
+  },
+  load: (url, ctx, next) => (url.startsWith('eqc-stub:') ? { format: 'commonjs', shortCircuit: true, source: STUBS[url.slice('eqc-stub:'.length)] } : next(url, ctx))
+})
+
+const { IPC } = await import('../src/shared/ipc')
+const { addWish, EMPTY_WISHLIST, wishKeysOf } = await import('../src/shared/planner/wishlist')
+const { activeCharId, tailCharacter, getActiveCharacter } = await import('../src/main/session')
+const { getProgress } = await import('../src/main/store')
+const { getWishlist } = await import('../src/main/storePlans')
+const { getQuestProgress } = await import('../src/main/questProgress')
+;(await import('../src/main/ipc/planner')).registerPlannerIpc()
+;(await import('../src/main/ipc/character')).registerCharacterIpc()
+;(await import('../src/main/ipc/questProgress')).registerQuestProgressIpc()
+
+const ref = (name: string): CharacterRef => ({ name, server: SERVER[name], logPath: log(name) })
+/** What `sendToMain(IPC.onCharacter, …)` delivers, when the page gets to it. */
+const pushArrives = (): void => {
+  for (const fn of wire.listeners.get(IPC.onCharacter) ?? []) fn({}, getActiveCharacter())
+}
+const wish = (key: string): Parameters<typeof addWish>[1] => ({ itemKey: key, name: key, kind: 'gear', addedAt: 1, source: 'user' })
+
+await tailCharacter(ref('Aaa'))
+await import('../src/preload/index')
+const eq = wire.window.eq as typeof window.eq
+pushArrives()
+
+test('an edit sent before the page hears of the switch never lands on the new character', async () => {
+  const listA = addWish(EMPTY_WISHLIST, wish('a sword'))
+  await eq.setWishlist(listA)
+  await tailCharacter(ref('Bbb'))
+  pushArrives()
+  await eq.setWishlist(addWish(EMPTY_WISHLIST, wish('b shield')))
+  await tailCharacter(ref('Aaa'))
+  pushArrives()
+
+  await tailCharacter(ref('Bbb'))
+  // Main has Bbb; the page still shows Aaa.
+  await eq.setWishlist(addWish(listA, wish('a ring')))
+  await eq.setQuestTurnIns('Cleric::Test of Faith', [1_700_000_000_000])
+  await eq.setItemOverride('sphinx claw', 'Sphinx Claw', 3)
+  await eq.setQuestTick('a step', true)
+  await eq.addQuestToPlan('A Quest')
+  const progress = getProgress('bbb_tunare')
+  const quests = getQuestProgress('bbb_tunare')
+  assert.deepEqual(wishKeysOf(getWishlist('bbb_tunare')), ['b shield'])
+  assert.deepEqual(progress.questTurnIns ?? {}, {})
+  assert.deepEqual(progress.itemOverrides ?? [], [])
+  assert.deepEqual(quests, getQuestProgress('nobody_oggok'), 'no tick and no plan')
+  assert.deepEqual(wishKeysOf(getWishlist('aaa_oggok')), ['a sword'], 'and the old character keeps its list')
+
+  pushArrives()
+  await eq.setWishlist(addWish(getWishlist('bbb_tunare'), wish('b ring')))
+  await eq.setQuestTick('b step', true)
+  assert.deepEqual(wishKeysOf(getWishlist('bbb_tunare')).sort(), ['b ring', 'b shield'], 'once the page shows the new character its edits save')
+  assert.notDeepEqual(getQuestProgress('bbb_tunare'), getQuestProgress('nobody_oggok'))
+})
+
+test('a switch to another name of the same character keeps the edit', async () => {
+  await tailCharacter(ref('Aaa'))
+  pushArrives()
+  await tailCharacter(ref('Aab'))
+  await eq.setWishlist(addWish(EMPTY_WISHLIST, wish('a helm')))
+  assert.deepEqual(wishKeysOf(getWishlist(activeCharId())), ['a helm'])
+})

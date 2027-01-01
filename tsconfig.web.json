@@ -40,6 +40,8 @@
     "src/preload/windows.ts",
     // …and `subscribe.ts` (the plain push / signal subscribe every slice shares), likewise.
     "src/preload/subscribe.ts",
+    // …and `shownCharacter.ts` (the character a write belongs to), likewise.
+    "src/preload/shownCharacter.ts",
     // …and `roster.ts` (the group roster's user edits), likewise.
     "src/preload/roster.ts",
     // …and `maps.ts` (the map viewer's five calls, split out at the 400-line ceiling), likewise.

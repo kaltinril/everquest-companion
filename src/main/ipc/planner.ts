@@ -27,6 +27,7 @@ import { sanitizeExaltPlans, sanitizeGearSets, sanitizeWishlist } from '../plann
 import { loadInventoryDump, outputStatus } from '../outputs'
 import { activeCharId, getActiveCharacter } from '../session'
 import { sendToOverlay } from '../windows'
+import { handleShownWrite } from './shownCharacter'
 // The two planner documents' store accessors live in their own module since JOS-286 — store.ts
 // was at its 400-code-line ceiling, and this repo splits rather than ratchets.
 import { getExaltPlans, getGearSets, getWishlist, setExaltPlans, setGearSets, setWishlist } from '../storePlans'
@@ -179,28 +180,28 @@ export function registerPlannerIpc(): void {
   // below, over a different document and its own additive store key: validated at the handler and
   // again in the store, which is also the read path's normalizer.
   ipcMain.handle(IPC.gearGetSets, () => getGearSets(activeCharId()))
-  ipcMain.handle(IPC.gearSetSets, (_e, sets: unknown) => {
+  handleShownWrite(IPC.gearSetSets, (sets: unknown) => {
     setGearSets(activeCharId(), sanitizeGearSets(sets))
-  })
+  }, () => undefined)
 
   // The active character's FLAT WISH LIST (JOS-326). Same shape of promise again, over the third
   // planner document and its own additive store key. Whole-document both ways: the entries and the
   // two facts that hang off them (the done strip's dismissals, the one-time seed flag) are one
   // thing, and a partial write would leave them disagreeing.
   ipcMain.handle(IPC.wishlistGet, () => getWishlist(activeCharId()))
-  ipcMain.handle(IPC.wishlistSet, (_e, list: unknown) => {
+  handleShownWrite(IPC.wishlistSet, (list: unknown) => {
     setWishlist(activeCharId(), sanitizeWishlist(list))
     tellZoneLootOverlay()
-  })
+  }, () => undefined)
 
   // The active character's sets. Both directions run through the same validator (see store.ts).
   ipcMain.handle(IPC.plannerGetPlans, () => getExaltPlans(activeCharId()))
   // Validated AT THE HANDLER (and again in the store, where it is also the READ path's
   // normalizer — sanitizing is a fixed point, so the second pass costs nothing and the store can
   // never be reached by an unvalidated route).
-  ipcMain.handle(IPC.plannerSetPlans, (_e, plans: unknown) => {
+  handleShownWrite(IPC.plannerSetPlans, (plans: unknown) => {
     setExaltPlans(activeCharId(), sanitizeExaltPlans(plans))
-  })
+  }, () => undefined)
 }
 
 /** The Zone & loot overlay's hearts read the same list (ipc/zoneLoot.ts): tell it the main window changed it. */

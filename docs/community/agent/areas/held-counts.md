@@ -110,6 +110,6 @@ Asks and rulings: [owned-items.md](../../requirements/owned-items.md).
 - Main replaces a quest's whole list of turn-ins, so each click adds the clicks still in flight (`turnInActions.ts`). A take-back is held
   only until its own reply; held longer, a trade could never be taken back again.
 - The undo hover reads `undoTakesLogTurnIn`. Never work it out from the two counts: a hand turn-in older than a log one makes that lie.
-- Not checked: whether a stamp still in flight at a character switch could be written for the new character.
+- A turn-in, held count, tick or wish sent while main is switching character is refused, not written for the new one: the page sends the character it shows (`main/ipc/shownCharacter.ts`).
 - Every count source waits for both the loot and the turn-ins modules, the export too. Until then the overlay says so
   (`countsPending`). At launch it first draws the last session's rows.

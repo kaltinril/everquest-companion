@@ -26,6 +26,7 @@ import {
 import { getProgress, setEqInstallDir, setInventory, setQuestTurnIns } from '../store'
 import { setItemOverride } from '../storeItemOverrides'
 import { getMainWindow, sendToMain } from '../windows'
+import { handleShownWrite } from './shownCharacter'
 
 export function registerCharacterIpc(): void {
   ipcMain.handle(IPC.getCharacter, () => getActiveCharacter())
@@ -146,21 +147,22 @@ export function registerCharacterIpc(): void {
     sendToMain(IPC.onProgress, progress)
     return { ok: true as const, path: res.path, loadedAt: res.loadedAt, progress }
   })
-  ipcMain.handle(IPC.setQuestTurnIns, (_e, questKey: string, instants: number[], rejected?: number[]) => {
+  handleShownWrite(IPC.setQuestTurnIns, (questKey: string, instants: number[], rejected?: number[]) => {
     const progress = setQuestTurnIns(activeCharId(), questKey, instants, rejected)
     // Push so a turn-in recorded in one view (or detected from the log) reaches every other
     // view without a refetch race.
     sendToMain(IPC.onProgress, progress)
     return progress
-  })
+  }, () => getProgress(activeCharId()))
   // ONE item's held count, stated (or taken back) by hand — JOS-186. Pushed like every other
   // progress write, because the Loot ledger and the Sky tab read the same corrected number.
-  ipcMain.handle(
+  handleShownWrite(
     IPC.setItemOverride,
-    (_e, key: string, name: string, count: number | null) => {
+    (key: string, name: string, count: number | null) => {
       const progress = setItemOverride(activeCharId(), key, name, count)
       sendToMain(IPC.onProgress, progress)
       return progress
-    }
+    },
+    () => getProgress(activeCharId())
   )
 }
