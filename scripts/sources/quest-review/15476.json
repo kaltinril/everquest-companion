@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Written by an agent on 2026-12-25; the owner has not read it. The game names all six coins \"Ancient Coin\" (the page: \"all called Ancient Coin, although they can be identified\"; the item page lists the same six sources), so the steps take Ancient Coin and keep each coin's identified name in their words. The AI reading it replaces used the identified names as items, which no log line carries, so no coin was counted or kept from sale. Step ids are those of the reading before it, for the ticks. The page does not say what the combined box is called.",
+  "note": "Written by an agent on 2026-12-25; the owner has not read it. The game names all six coins \"Ancient Coin\" (the page: \"all called Ancient Coin, although they can be identified\"; the item page lists the same six sources), so the steps take Ancient Coin and keep each coin's identified name in their words. The AI reading it replaces used the identified names as items, which no log line carries, so no coin was counted or kept from sale. Step ids are those of the reading before it, for the ticks. The page does not say what the combined box is called. 2027-01-01, by an agent: the page now names the wry, shy and sly kly imprecators where it named A Kly Imprecator.",
   "override": {
     "handIns": [
       {
@@ -66,13 +66,13 @@
       {
         "id": "ab117b91",
         "kind": "kill",
-        "npc": "A Kly Imprecator",
+        "npc": "a wry kly imprecator",
         "order": 4,
         "part": "Walkthrough",
         "receives": [
           "Ancient Coin"
         ],
-        "text": "Kill A Kly Imprecator for the Ancient Coin \"Royal Crown of Dalnir\"",
+        "text": "Kill a wry, shy or sly kly imprecator for the Ancient Coin \"Royal Crown of Dalnir\"",
         "zone": "Dalnir"
       },
       {
@@ -180,11 +180,11 @@
     ]
   },
   "page": "Rare Coins",
-  "pageRev": 31001,
+  "pageRev": 227144,
   "pageid": 15476,
   "reason": "contradiction",
-  "reviewedAt": "2026-12-25",
-  "rulesHash": "fb9de9065914",
+  "reviewedAt": "2027-01-01",
+  "rulesHash": "30bf28a6c174",
   "validation": {
     "ok": true,
     "unmatched": [],

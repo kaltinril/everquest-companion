@@ -618,11 +618,11 @@
     ]
   },
   "page": "Shaman Skull Quests",
-  "pageRev": 225434,
+  "pageRev": 225616,
   "pageid": 15147,
   "reason": "prose",
-  "reviewedAt": "2026-12-30",
-  "rulesHash": "3d9391be2818",
+  "reviewedAt": "2027-01-01",
+  "rulesHash": "dfc2009d9ea5",
   "validation": {
     "ok": true,
     "unmatched": [],

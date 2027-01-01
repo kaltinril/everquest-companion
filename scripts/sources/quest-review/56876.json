@@ -506,11 +506,11 @@
     ]
   },
   "page": "Berserker Epic Quest",
-  "pageRev": 224476,
+  "pageRev": 225647,
   "pageid": 56876,
   "reason": "format",
-  "reviewedAt": "2026-12-27",
-  "rulesHash": "22f1a5e7fcbd",
+  "reviewedAt": "2027-01-01",
+  "rulesHash": "a3221f011ece",
   "validation": {
     "ok": true,
     "unmatched": [],
