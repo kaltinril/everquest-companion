@@ -13,6 +13,7 @@ import type { QuestProgressState } from '../../shared/quests/types'
 import { getQuestProgress, updateQuestProgress } from '../questProgress'
 import { activeCharId } from '../session'
 import { sendToMain } from '../windows'
+import { handleShownWrite } from './shownCharacter'
 
 function write(edit: (s: QuestProgressState) => QuestProgressState): QuestProgressState {
   const next = updateQuestProgress(activeCharId(), edit)
@@ -26,31 +27,36 @@ const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !=
 const isKeyMap = (v: unknown): v is Record<string, string> =>
   typeof v === 'object' && v !== null && !Array.isArray(v) && Object.keys(v).length <= 6000 && Object.entries(v).every(([k, t]) => isText(k) && isText(t))
 
+/** A write from the page; one for another character than the active one changes nothing. */
+function onWrite(channel: string, run: (...args: never[]) => QuestProgressState, own?: () => boolean): void {
+  handleShownWrite(channel, run, () => getQuestProgress(activeCharId()), own)
+}
+
 export function registerQuestProgressIpc(): void {
   ipcMain.handle(IPC.questProgressGet, () => getQuestProgress(activeCharId()))
-  ipcMain.handle(IPC.questProgressTick, (_e, key: unknown, value: unknown) => {
+  onWrite(IPC.questProgressTick, (key: unknown, value: unknown) => {
     if (!isText(key) || (value !== null && typeof value !== 'boolean')) return getQuestProgress(activeCharId())
     return write((s) => setTick(s, key, value))
   })
-  ipcMain.handle(IPC.questProgressTicks, (_e, keys: unknown, value: unknown) => {
+  onWrite(IPC.questProgressTicks, (keys: unknown, value: unknown) => {
     if (!Array.isArray(keys) || keys.length > 50 || !keys.every(isText)) return getQuestProgress(activeCharId())
     if (value !== null && typeof value !== 'boolean') return getQuestProgress(activeCharId())
     return write((s) => setTicks(s, keys, value))
   })
-  ipcMain.handle(IPC.questProgressPlan, (_e, page: unknown, mode: unknown) => {
+  onWrite(IPC.questProgressPlan, (page: unknown, mode: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())
     if (mode === 'add') return write((s) => addToPlan(s, page))
     return write((s) => (mode === 'remove' ? removeFromPlan(s, page) : togglePlan(s, page)))
   })
-  ipcMain.handle(IPC.questProgressStartOver, (_e, page: unknown) => {
+  onWrite(IPC.questProgressStartOver, (page: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())
     return write((s) => startQuestOver(s, page, Date.now()))
   })
-  ipcMain.handle(IPC.questProgressRekey, (_e, mapping: unknown) => {
+  onWrite(IPC.questProgressRekey, (mapping: unknown) => {
     if (!isKeyMap(mapping)) return getQuestProgress(activeCharId())
     return write((s) => rekeyQuestProgress(s, mapping))
-  })
-  ipcMain.handle(IPC.questProgressPin, (_e, page: unknown) => {
+  }, () => true)
+  onWrite(IPC.questProgressPin, (page: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())
     return write((s) => togglePin(s, page))
   })

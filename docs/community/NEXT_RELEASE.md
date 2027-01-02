@@ -29,3 +29,8 @@ Rewrite them for players then. Keep the thanks.
 - Runnyeye: the app knows the zone by the name the game gives it now, The Liberated Citadel of Runnyeye. Its map and "this zone" lists work there. The Qeynos Aqueduct System achievements find their map too.
 - Spells: Wind of Tashanian has the game's name, so a copy in your spellbook no longer reads as missing. Everlasting Breath and Levitation are listed for Shaman and Enchanter at 51.
 - The Tenderizer, a mace from Najena, is known as an item.
+- Switching character: a change you make in the moment the app is switching (a wish, a held count, a turn-in, a quest tick, a gear set, a class or group correction, a loadout) is no longer saved to the other character. The app says it was not saved, so you can make it again.
+- Alerts > My sounds: when the list of your sounds cannot be read for a moment, it says so instead of looking empty, and adding a sound no longer loses the earlier ones.
+- Your own sounds and the loot report settings are no longer lost when their file is busy or damaged at the wrong moment. A damaged file is kept aside.
+- Wiki Gaps: Copy and Publish on a mob's page fill an empty field that shares a line with another. They also no longer take the level, class or hit points of a pet's box on the page for the mob's own.
+- Wiki Gaps: Copy on a spell no longer makes the app pause while it reads the game's spell files, and copying the same spell again is instant.

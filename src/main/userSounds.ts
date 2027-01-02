@@ -25,11 +25,13 @@ import { dialog, type BrowserWindow } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { logError } from './errorLog'
+import { isMissingFile, keepAside } from './keepAside'
 import { isInsideDir } from './security'
 import { forgetManifest, userSoundsRoot } from './sounds'
 import {
   MAX_IMPORT_BYTES,
   MAX_IMPORT_MB,
+  SOUND_LIST_UNREAD,
   USER_SOUNDS_PACK_ID,
   USER_SOUNDS_PACK_NAME,
   USER_SOUND_EXTENSIONS,
@@ -41,28 +43,47 @@ import type {
   SoundPackManifest,
   UserSound,
   UserSoundImportResult,
+  UserSoundList,
   UserSoundRejection,
   UserSoundRemoveResult
 } from '../shared/types'
 
+/** A fresh manifest. The id and name are the app's own. */
+const emptyManifest = (): SoundPackManifest => ({ id: USER_SOUNDS_PACK_ID, name: USER_SOUNDS_PACK_NAME, sounds: {} })
+
 /**
- * Read the reserved pack's manifest under `root`, or a fresh empty one. Never throws: a
- * corrupt file is logged and treated as empty rather than taking the alerts view down with
- * it (the audio is still on disk, and the next import rewrites the manifest).
+ * Read the reserved pack's manifest under `root`, or a fresh empty one. Never throws: a file that
+ * will not read shows as an empty pack rather than taking the alerts view down with it.
  */
 export function readUserManifest(root: string): SoundPackManifest {
+  return manifestToEdit(root) ?? emptyManifest()
+}
+
+/**
+ * The manifest an import or a removal may save back. Null when the file is there but could not be
+ * read (another program holds it): its sounds are still in it, so nothing may be saved over it. One
+ * that is not a manifest is kept aside first (keepAside.ts).
+ */
+function manifestToEdit(root: string): SoundPackManifest | null {
   // The id and name are OURS, not the file's — a hand-edited manifest must not be able to
   // re-title the reserved pack into something a picker would read as a registry pack.
-  const empty: SoundPackManifest = { id: USER_SOUNDS_PACK_ID, name: USER_SOUNDS_PACK_NAME, sounds: {} }
+  const empty = emptyManifest()
   const file = join(root, 'manifest.json')
-  if (!existsSync(file)) return empty
+  let raw: string
   try {
-    const parsed = JSON.parse(readFileSync(file, 'utf8')) as SoundPackManifest
-    if (!parsed || typeof parsed.sounds !== 'object') return empty
-    return { ...empty, sounds: parsed.sounds }
+    raw = readFileSync(file, 'utf8')
+  } catch (err) {
+    if (isMissingFile(err)) return empty
+    logError('main:userSounds', { message: `cannot read manifest at ${file}`, err })
+    return null
+  }
+  try {
+    const sounds = (JSON.parse(raw) as { sounds?: unknown } | null)?.sounds
+    if (typeof sounds !== 'object' || sounds === null || Array.isArray(sounds)) throw new Error('no sound list in it')
+    return { ...empty, sounds: sounds as SoundPackManifest['sounds'] }
   } catch (err) {
     logError('main:userSounds', { message: `bad manifest at ${file}`, err })
-    return empty
+    return keepAside(file) ? empty : null
   }
 }
 
@@ -79,10 +100,20 @@ function writeUserManifest(root: string, manifest: SoundPackManifest): void {
 
 /** The pack's sounds as the management list shows them (manifest order = import order). */
 export function listUserSounds(root: string): UserSound[] {
-  return Object.entries(readUserManifest(root).sounds).map(([soundId, s]) => ({
+  return soundsOf(readUserManifest(root))
+}
+
+function soundsOf(manifest: SoundPackManifest): UserSound[] {
+  return Object.entries(manifest.sounds).map(([soundId, s]) => ({
     soundId,
     label: s.label
   }))
+}
+
+/** The list as the dialog opens it: one that could not be read says so, rather than looking empty. */
+export function userSoundList(root: string): UserSoundList {
+  const manifest = manifestToEdit(root)
+  return manifest === null ? { sounds: [], unread: true } : { sounds: soundsOf(manifest) }
 }
 
 /** The extension (lowercase, no dot) if this file is one we accept, else null. */
@@ -142,7 +173,10 @@ function importOne(
  * the whole batch, so a failure part-way leaves the pack exactly as consistent as it was.
  */
 export function importUserSoundFiles(root: string, paths: readonly string[]): UserSoundImportResult {
-  const manifest = readUserManifest(root)
+  const manifest = manifestToEdit(root)
+  if (manifest === null) {
+    return { canceled: false, added: [], rejected: paths.map((p) => ({ file: baseName(p), reason: SOUND_LIST_UNREAD })), sounds: [], unread: true }
+  }
   const added: UserSound[] = []
   const rejected: UserSoundRejection[] = []
   for (const path of paths) {
@@ -193,7 +227,8 @@ export async function importUserSounds(parent: BrowserWindow | null): Promise<Us
  * of your time" line — see sounds.ts.
  */
 export function removeUserSoundFrom(root: string, soundId: string): UserSoundRemoveResult {
-  const manifest = readUserManifest(root)
+  const manifest = manifestToEdit(root)
+  if (manifest === null) return { removed: false, sounds: [], unread: true }
   const entry = manifest.sounds[soundId] as SoundPackManifest['sounds'][string] | undefined
   if (!entry) return { removed: false, sounds: listUserSounds(root) }
 
@@ -218,6 +253,6 @@ export function removeUserSound(soundId: string): UserSoundRemoveResult {
 }
 
 /** The `sounds:listUser` handler: the real pack's imported sounds. */
-export function listImportedSounds(): UserSound[] {
-  return listUserSounds(userSoundsRoot())
+export function listImportedSounds(): UserSoundList {
+  return userSoundList(userSoundsRoot())
 }

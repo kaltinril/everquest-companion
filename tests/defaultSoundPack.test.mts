@@ -37,6 +37,8 @@ import {
   migrateAlertSounds,
   packRawBase
 } from '../src/main/data/defaultPacks'
+import { assertPackContent, packContentSha256 } from '../src/main/packChecksum'
+import { packFilesOf, packTarballUrl } from '../src/main/packRegistry'
 import { provisionDefaultPacks } from '../src/main/provisionPacks'
 import type { AlertDef } from '../src/shared/types'
 
@@ -51,16 +53,26 @@ function installedSoundIds(): Set<string> {
   return new Set(Object.keys(cespToManifestSounds(cesp, (c, f) => deriveSoundId(c, f, taken))))
 }
 
-test('Alan Rickman is the one and only self-provisioned default, pinned to a tag', () => {
+test('Alan Rickman is the one and only self-provisioned default, pinned to a commit and a checksum', () => {
   assert.deepEqual(DEFAULT_PACK_IDS, ['alan-rickman'], 'exactly one shipped default pack')
   assert.equal(DEFAULT_ALERT_PACK_ID, 'alan-rickman')
   assert.equal(DEFAULT_PACKS.length, 1)
   assert.equal(DEFAULT_PACK.source_repo, 'utensils/openpeon-alan-rickman-soundpack')
-  // A pinned TAG (not a branch) is what makes the derived soundIds stable.
-  assert.match(DEFAULT_PACK.source_ref, /^v\d+\.\d+\.\d+$/, 'source_ref is an immutable tag')
+  // A commit (not a branch or a tag) is what makes the derived soundIds stable.
+  assert.match(DEFAULT_PACK.source_ref, /^[0-9a-f]{40}$/, 'source_ref is a full commit id')
+  assert.match(DEFAULT_PACK.content_sha256 ?? '', /^[0-9a-f]{64}$/, 'the files are pinned too')
+  assert.equal(
+    packTarballUrl(DEFAULT_PACK),
+    `https://github.com/utensils/openpeon-alan-rickman-soundpack/archive/${DEFAULT_PACK.source_ref}.tar.gz`
+  )
+  assert.equal(
+    packTarballUrl({ ...DEFAULT_PACK, source_ref: 'v1.1.2' }),
+    'https://github.com/utensils/openpeon-alan-rickman-soundpack/archive/refs/tags/v1.1.2.tar.gz',
+    'a registry pack is still fetched by its tag'
+  )
   assert.equal(
     packRawBase(DEFAULT_PACK),
-    'https://raw.githubusercontent.com/utensils/openpeon-alan-rickman-soundpack/v1.1.2'
+    'https://raw.githubusercontent.com/utensils/openpeon-alan-rickman-soundpack/b56a71f315c24d9845f8f150c50e75402188433a'
   )
   // The dropped defaults are no longer provisioned (peon/sc_marine stay installable from
   // the registry; the synthesized `default` pack no longer exists at all).
@@ -87,6 +99,24 @@ test('every sound the shipped alert defs reference exists in the pinned pack', (
   // The exact lines the user mapped by hand, kept as the shipped defaults.
   assert.equal(DEFAULT_ALERT_SOUNDS.charmBreak, 'input-required-input-required-02')
   assert.equal(DEFAULT_ALERT_SOUNDS.bossDefeat, 'task-complete-task-complete-07')
+})
+
+test('a pack with a checksum installs only the files it names', () => {
+  const entry = (name: string, text: string) => ({ name, type: '0', size: text.length, data: Buffer.from(text) })
+  const entries = [entry('top/README.md', 'x'), entry('top/sounds/b.mp3', 'b'), entry('top/openpeon.json', '{}'), entry('other/a.mp3', 'a')]
+  const files = packFilesOf(entries, 'top/')
+  assert.deepEqual(files.map((f) => f.path), ['sounds/b.mp3', 'openpeon.json'], 'only what an install writes counts')
+  const sum = packContentSha256(files)
+  assert.equal(packContentSha256([...files].reverse()), sum, 'the order of the files does not matter')
+  assertPackContent(sum, files)
+  assertPackContent(undefined, files) // a registry pack carries no checksum
+  const changed = [
+    packFilesOf([...entries.slice(0, 1), entry('top/sounds/b.mp3', 'c'), ...entries.slice(2)], 'top/'),
+    files.slice(1),
+    [...files, { path: 'sounds/extra.mp3', data: Buffer.from('x') }],
+    [{ ...files[0], path: 'sounds/renamed.mp3' }, files[1]]
+  ]
+  for (const other of changed) assert.throws(() => assertPackContent(sum, other), /do not match the expected checksum; nothing was installed/)
 })
 
 // ─── Retired-pack → Alan Rickman alert migration (Task #57) ────────────────────

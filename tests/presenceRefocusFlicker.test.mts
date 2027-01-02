@@ -27,7 +27,6 @@ import {
   TRANSITION_TITLE_MAX,
   describeFocusTransition,
   describeOverlayPark,
-  describeOverlayVisibility,
   focusCountsAsEq,
   overlaysShouldHide,
   type ForegroundSide
@@ -260,11 +259,9 @@ test('THE LINE IS ONE LINE, AND A WINDOW TITLE CANNOT FORGE A SECOND', () => {
   assert.ok(quoted.length <= TRANSITION_TITLE_MAX + 1, 'bounded (plus the ellipsis)')
 })
 
-test('THE PARK HAS ITS OWN WORD, so dev.log tells it from a real gate hide at a glance', () => {
+test('THE PARK HAS ITS OWN WORD, so dev.log never reads a park as a hide', () => {
   assert.equal(describeOverlayPark(true, AT), 'presence: overlays parked at 2026-08-19T18:30:00.000Z')
   assert.equal(describeOverlayPark(false, AT), 'presence: overlays unparked at 2026-08-19T18:30:00.000Z')
-  // The gate's copy is unchanged — a "hidden" line now always means the gate (or teardown).
-  assert.equal(describeOverlayVisibility(true, AT), 'presence: overlays hidden at 2026-08-19T18:30:00.000Z')
 })
 
 test('NOTHING BUT logInfo TOUCHES THE FLIP LINE — the telemetry bright line, at the sink', () => {
@@ -304,7 +301,7 @@ test('windowControls.ts: the raise is graced BEFORE the focus moves, and narrate
 test('presenceEffects.ts parks; windows.ts parkOverlays never hides', () => {
   const effects = readFileSync(new URL('../src/main/presenceEffects.ts', import.meta.url), 'utf8')
   assert.ok(effects.includes('parkOverlays(overlaysShouldHide('), 'presence drives the park')
-  assert.equal(effects.includes('setOverlaysHidden('), false, 'presence no longer hides windows')
+  assert.equal(effects.includes('setOverlaysUserHidden('), false, "presence never works the player's hide")
   const park = body('../src/main/windows.ts', 'export function parkOverlays')
   assert.ok(park.includes('setWindowSeen(w, '), 'the park changes how the window is drawn, never whether it is open')
   assert.equal(park.includes('.hide('), false, 'a parked window never stops compositing (JOS-120)')
@@ -323,6 +320,6 @@ test('NOTHING HIDES THE OVERLAYS FOR A FOLD ANY MORE — the gate is gone, not m
   // becomes an ABSENCE and is asserted as one — nothing in the session may hide a window, and
   // in particular nothing may hide one without an owner to un-hide it.
   const session = readFileSync(new URL('../src/main/session.ts', import.meta.url), 'utf8')
-  assert.doesNotMatch(session, /setOverlaysHidden\(/)
+  assert.doesNotMatch(session, /\.hide\(|setOverlaysUserHidden\(|parkOverlays\(/)
   assert.doesNotMatch(session, /suspendCursorStream\(/)
 })

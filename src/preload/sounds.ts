@@ -21,8 +21,8 @@ import type {
   RegistryListResult,
   SoundData,
   SoundPack,
-  UserSound,
   UserSoundImportResult,
+  UserSoundList,
   UserSoundRemoveResult
 } from '../shared/types'
 import type { SoundPackPrefs } from '../shared/soundPacks'
@@ -47,7 +47,7 @@ export const soundsBridge = {
 
   // ---- the user's own sounds (JOS-68) ----
   /** Every sound the user has imported into the reserved `my-sounds` pack. */
-  listUserSounds: (): Promise<UserSound[]> => ipcRenderer.invoke(IPC.listUserSounds),
+  listUserSounds: (): Promise<UserSoundList> => ipcRenderer.invoke(IPC.listUserSounds),
   /** Open the OS file picker in main and copy what was chosen into that pack. */
   importUserSounds: (): Promise<UserSoundImportResult> => ipcRenderer.invoke(IPC.importUserSounds),
   /** Remove one imported sound by its manifest key (alerts pointing at it are left alone). */

@@ -181,7 +181,7 @@ function claimOf(kind: OverlayKind, w: BrowserWindow | null): { bounds: ZoneRect
   const want = overlayWantsHoverZones({
     locked: getOverlayConfig(kind).locked,
     alive: true,
-    // A window the replay gate or a session teardown really hid is not on screen; a PARKED one is
+    // A window that was really hidden (an idle opaque strip) is not on screen; a PARKED one is
     // on screen at opacity 0, which is a different fact and its own term below.
     visible: w.isVisible() && !E2E,
     // …and the park is ALSO where the presence preferences land (presenceEffects.ts `onPresence`),
@@ -314,7 +314,7 @@ export function refreshOverlayInput(only?: OverlayKind): void {
  *
  * Called on every edge that can move the answer: an overlay's click-through state (which is
  * `windows.ts setOverlayIgnoreMouse`, the ONE place that changes — so the lock toggle, the park,
- * the replay gate and the renderer's own capture flips all arrive here), a window closing, a
+ * the renderer's own capture flips all arrive here), a window closing, a
  * display reconcile, and every presence change. It is idempotent and most calls publish nothing.
  *
  * PRESENCE STILL CALLS IT AND IT STILL READS NO PRESENCE FACT. A presence change can PARK the

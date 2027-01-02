@@ -147,7 +147,7 @@ async function readSaved(except: string | null): Promise<SavedGaps[]> {
 /**
  * The archive's segments, through `segmentStore`'s parse cache (one parse per file, mtime and
  * size, shared with the history merge): the prewarm reads only a file the cache does not hold,
- * off the main thread, and the listing then only stats. Reading them here ourselves re-parsed
+ * without blocking (the parse is still main's), and the listing then only stats. Reading them here ourselves re-parsed
  * ~32 MB on every miss (efficiency review, 2026-12-03).
  */
 const readSegments = async (): Promise<Segment[]> => {

@@ -658,8 +658,11 @@ export interface RegistryPack {
   display_name: string
   /** "Owner/Repo" the release tarball is fetched from. */
   source_repo: string
-  /** git tag of the release (e.g. "v1.0.1"). */
+  /** git tag of the release (e.g. "v1.0.1"), or a full commit id (the shipped default). */
   source_ref: string
+  /** SHA-256 of the pack's files (main/packChecksum.ts); an install that does not match is refused. Set on
+   *  the shipped default; the registry has no such field. */
+  content_sha256?: string
   /** subdir within the extracted archive that is the pack root ("." for repo root). */
   source_path: string
   categories: string[]
@@ -741,6 +744,13 @@ export interface UserSound {
   label: string
 }
 
+/** Reply of sounds:listUser. */
+export interface UserSoundList {
+  sounds: UserSound[]
+  /** the saved list could not be read, so `sounds` is not the list */
+  unread?: true
+}
+
 /** A file the import refused, and the one sentence saying why. */
 export interface UserSoundRejection {
   /** the file's basename — never an absolute path (no path ever crosses this channel). */
@@ -756,10 +766,14 @@ export interface UserSoundImportResult {
   rejected: UserSoundRejection[]
   /** every sound in the pack after the import (the management list re-renders off this). */
   sounds: UserSound[]
+  /** the saved list could not be read: nothing changed, and `sounds` is not the list */
+  unread?: true
 }
 
 /** Reply of sounds:removeUser — whether the entry went, plus the remaining list. */
 export interface UserSoundRemoveResult {
   removed: boolean
   sounds: UserSound[]
+  /** the saved list could not be read: nothing changed, and `sounds` is not the list */
+  unread?: true
 }

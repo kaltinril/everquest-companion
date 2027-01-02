@@ -16,15 +16,16 @@
 // task.acknowledge, …). Our manifest flattens them to stable soundId keys with a human
 // label prefixed by the category ("Complete · It is done."). Ids come from the SHARED
 // deriveSoundId — the same function the in-app registry installer and the runtime
-// self-provisioner use — and the pack is pinned to a release TAG, so every path produces
+// self-provisioner use — and the pack is pinned to a COMMIT and a checksum, so every path produces
 // byte-identical ids (the seeded alerts reference them; see defaultPacks.ts).
 //
 // ETIQUETTE (AGENTS.md LAW): sequential, delayed between requests, retried with
 // exponential backoff, and cache-skipping (a present non-empty file is never re-fetched).
 
-import { mkdirSync, writeFileSync, existsSync, statSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { assertPackContent, type PackFile } from '../src/main/packChecksum'
 // Reuse the shared CESP→our-manifest conversion so registry installs (packRegistry.ts),
 // the runtime provisioner and this CLI produce byte-identical manifests.
 import { cespToManifestSounds, deriveSoundId, packBasename, type CespManifest } from '../src/main/sounds'
@@ -66,10 +67,6 @@ async function fetchWithBackoff(url: string): Promise<Response> {
   }
 }
 
-async function fetchText(url: string): Promise<string> {
-  return (await fetchWithBackoff(url)).text()
-}
-
 async function fetchBytes(url: string): Promise<Buffer> {
   return Buffer.from(await (await fetchWithBackoff(url)).arrayBuffer())
 }
@@ -88,7 +85,8 @@ async function downloadSounds(
   cesp: CespManifest,
   base: string,
   soundsDir: string
-): Promise<{ downloaded: number; skipped: number }> {
+): Promise<{ downloaded: number; skipped: number; files: PackFile[] }> {
+  const files: PackFile[] = []
   let downloaded = 0
   let skipped = 0
   for (const group of Object.values(cesp.categories)) {
@@ -97,20 +95,24 @@ async function downloadSounds(
       if (!s || typeof s.file !== 'string') continue
       const dest = join(soundsDir, packBasename(s.file))
       if (existsSync(dest) && statSync(dest).size > 0) {
+        files.push({ path: s.file, data: readFileSync(dest) })
         skipped++
         continue
       }
-      writeFileSync(dest, await fetchBytes(`${base}/${s.file}`))
+      const data = await fetchBytes(`${base}/${s.file}`)
+      writeFileSync(dest, data)
+      files.push({ path: s.file, data })
       downloaded++
       await sleep(REQUEST_DELAY_MS)
     }
   }
-  return { downloaded, skipped }
+  return { downloaded, skipped, files }
 }
 
 async function fetchPack(pack: RegistryPack): Promise<void> {
   const base = packRawBase(pack)
-  const cesp = JSON.parse(await fetchText(`${base}/openpeon.json`)) as CespManifest
+  const cespData = await fetchBytes(`${base}/openpeon.json`)
+  const cesp = JSON.parse(cespData.toString('utf8')) as CespManifest
 
   const packDir = join(outRoot, pack.name)
   const soundsDir = join(packDir, 'sounds')
@@ -121,7 +123,13 @@ async function fetchPack(pack: RegistryPack): Promise<void> {
   const taken = new Set<string>()
   const manifestSounds = cespToManifestSounds(cesp, (category, file) => deriveSoundId(category, file, taken))
 
-  const { downloaded, skipped } = await downloadSounds(cesp, base, soundsDir)
+  const { downloaded, skipped, files } = await downloadSounds(cesp, base, soundsDir)
+  // No manifest.json is written for files that do not match, and a folder without one is no pack.
+  try {
+    assertPackContent(pack.content_sha256, [{ path: 'openpeon.json', data: cespData }, ...files])
+  } catch (err) {
+    throw new Error(`${pack.name}: delete ${packDir} and run this again`, { cause: err })
+  }
 
   const manifest = {
     id: pack.name,

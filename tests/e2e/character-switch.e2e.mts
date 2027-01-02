@@ -64,6 +64,7 @@ import {
 } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
+import { editRefusedSteps } from './editRefusedSteps.mjs'
 
 /** The second character staged beside `Primitive` — same fixture, so they start out identical. */
 const OTHER = 'Alterna'
@@ -417,6 +418,8 @@ async function main(): Promise<void> {
       since(last, live2)
     )
     check('…and it is one card, not a burst', live2.toasts - last.toasts === 1, since(last, live2))
+
+    await editRefusedSteps(app, page, otherPath as string)
 
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
     if (failures.length) await dumpArtifacts(page, 'character-switch-FAIL')

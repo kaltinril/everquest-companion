@@ -13,6 +13,7 @@ import { wornKey } from '../itemsDb'
 import { activeCharId } from '../session'
 import { getWishlist, setWishlist } from '../storePlans'
 import { sendToMain, sendToOverlay } from '../windows'
+import { handleShownWrite } from './shownCharacter'
 import { zoneLootPack } from '../zoneLootPack'
 import { savedDir } from '../gapsCharacters'
 import { savedRareCons } from '../rareSpawnCons'
@@ -45,8 +46,8 @@ export function registerZoneLootIpc(): void {
   // The pack is the committed data's; every character's saved "rare creature" cons mark its rare spawns (shared/zoneLootRare.ts).
   ipcMain.handle(IPC.zoneLootPack, async (_e, zone: unknown) => withRareSpawns(zoneLootPack(typeof zone === 'string' ? zone.slice(0, 200) : ''), await savedRareCons(savedDir())))
   ipcMain.handle(IPC.zoneLootWishKeys, () => wishKeysOf(getWishlist(activeCharId())))
-  ipcMain.handle(IPC.zoneLootWishToggle, (_e, name: unknown) => {
+  handleShownWrite(IPC.zoneLootWishToggle, (name: unknown) => {
     if (typeof name !== 'string' || name.trim() === '' || name.length > 200) return wishKeysOf(getWishlist(activeCharId()))
     return toggleWish(name)
-  })
+  }, () => wishKeysOf(getWishlist(activeCharId())))
 }

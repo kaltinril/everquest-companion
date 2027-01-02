@@ -9,16 +9,17 @@ export function useWriter(
 ): {
   busy: boolean
   error: string | null
-  run: (fn: () => Promise<{ ok: boolean; error?: string }>) => void
+  run: (fn: () => Promise<{ ok: boolean; error?: string; refused?: true }>) => void
 } {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const run = (fn: () => Promise<{ ok: boolean; error?: string }>): void => {
+  const run = (fn: () => Promise<{ ok: boolean; error?: string; refused?: true }>): void => {
     setBusy(true)
     void (async () => {
       try {
         const res = await fn()
-        if (res.ok) onDone()
+        // Refused: the range is the old character's, so the dialog closes; EditRefusedNotice says why.
+        if (res.ok || res.refused === true) onDone()
         else setError(res.error ?? failText)
       } finally {
         setBusy(false)

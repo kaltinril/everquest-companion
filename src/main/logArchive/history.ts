@@ -345,7 +345,7 @@ export function createHistoryMerge(deps: HistoryDeps): HistoryMerge {
       forgetMerges()
     },
     engineAttaching: () => {
-      // The context is rebuilt after this attach; the files it will list are read now, off main.
+      // The context is rebuilt after this attach; the files it will list are read now, without blocking.
       deps.prewarm?.()
       const before = [...sealedThisAttach]
       return () => {

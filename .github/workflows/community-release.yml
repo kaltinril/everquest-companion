@@ -10,12 +10,15 @@
 #   1. the tag must be exactly `community-<package.json version>` (a tag never ships another version);
 #   2. typecheck, lint, and the unit suite, where only the known reds may fail, by name
 #      (scripts/community/known-reds.sh);
-#   3. build the engine (release) and the installer, publishing nothing: signed with Azure Artifact
-#      Signing when the six AZURE_* secrets exist, unsigned until the owner adds them (RELEASING.md,
-#      "Code signing"); with the secrets, every signature in the installer is then checked;
-#   4. scripts/community/publish-release.sh --publish, which re-checks the installer, the update
-#      file, the blockmap and the identity every install depends on, that the tagged commit is on
-#      main_community and contains the version's notes commit, then creates the release with the
+#   3. job `build`: build the engine (release) and the app's bundles; job `package`, on a runner of its
+#      own: build the installer from them, publishing nothing: signed with Azure Artifact Signing when
+#      the six AZURE_* secrets exist, unsigned until the owner adds them (RELEASING.md, "Code
+#      signing"); with the secrets, every signature in the installer is then checked. Then
+#      publish-release.sh --check-build checks the identity every install depends on, the asar and the
+#      voice downloads, while the unpacked app is there to be read;
+#   4. job `release`: scripts/community/publish-release.sh --publish --build-checked, which re-checks the
+#      installer, the update file and the blockmap, that the tagged commit is on main_community and
+#      contains the version's notes commit, then creates the release with the
 #      installer, test.yml, the blockmap, the previous release's blockmap and SHA256SUMS.txt, NOT
 #      marked Latest. No install takes it until it is promoted (the community-release skill, step 4);
 #   5. scripts/community/verify-release.sh, in its own read-only job: downloads the release as GitHub
@@ -31,7 +34,10 @@
 # cargo keys and paths here and there must stay identical.
 #
 # Least privilege: the only token with write is the release job's, and it is used only by `gh` in step 4.
-# The signing secrets reach one step, the installer build. Actions are pinned to commit SHAs (a tag is
+# THE RELEASE JOB INSTALLS AND RUNS NO NPM PACKAGE: it takes the finished files from the package job as an
+# artifact, and its scripts need only bash, git, gh and Node itself. The jobs that run the dependency tree
+# have a read-only token. The signing secrets reach one step, the installer build, in a job that builds
+# nothing else. tests/enginePackaging.test.mts pins all of this. Actions are pinned to commit SHAs (a tag is
 # mutable; re-resolve with `gh api repos/<o>/<a>/git/ref/tags/<t> --jq .object.sha`). The tag
 # reaches scripts as the env var GITHUB_REF_NAME, never pasted into a `run:`
 # body.
@@ -52,17 +58,18 @@ jobs:
   # THE CHECKS RUN BESIDE THE BUILD, NOT BEFORE IT (2026-12-14, owner: "figure out how to be faster
   # without sacrificing things"). Run 49392581885 spent 7 of its 12 minutes on typecheck, lint and the
   # unit suite before the engine build started. Each check is now its own job on its own runner, and
-  # the release job builds meanwhile; its "Wait for the checks" step stops the release, before
-  # anything is published, unless both check jobs completed with success.
+  # the build and package jobs work meanwhile; the release job `needs` all of them, so it starts, and
+  # anything is published, only when every one completed with success.
   #
   # TYPECHECK RIDES WITH LINT (2026-12-15). On run 49520345325 the unit job was the critical path
   # (5m43s, the build done at 3m36s and waiting) and lint finished two minutes before it; typecheck
-  # (46 s) moved over, so the two check jobs end closer together. The job NAMES are what "Wait for the
-  # checks" matches: rename one only together with that step. Lint runs even when typecheck fails, so
+  # (46 s) moved over, so the two check jobs end closer together. Each has 40 minutes, as
+  # long as the release ever waited for them. Lint runs even when typecheck fails, so
   # one red run reports both.
   lint:
     name: Typecheck and lint
     runs-on: windows-latest
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
@@ -100,6 +107,7 @@ jobs:
   unit:
     name: Unit tests
     runs-on: windows-latest
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
@@ -107,6 +115,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # The runner checks text out as CRLF (git's Windows default), which the suite expects: some
+      # fixtures are real game files that ARE CRLF, and turning autocrlf off failed five tests. Only
+      # our bash scripts need LF, because bash cannot run a CRLF script; convert just those.
       - name: LF for the release scripts
         shell: bash
         run: sed -i 's/\r$//' scripts/community/*.sh
@@ -132,24 +143,18 @@ jobs:
         shell: bash
         run: bash scripts/community/known-reds.sh
 
-  release:
+  # THE BUILD, WITH NOTHING TO HOLD: a read-only token and no secret. It hands the engine and the app's
+  # bundles (out/) to the package job.
+  build:
+    name: Build the engine and the app
     runs-on: windows-latest
     permissions:
-      contents: write
-      actions: read
+      contents: read
     steps:
-      - name: Checkout (full history, for the notes and branch checks)
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (v7.0.1)
         with:
-          fetch-depth: 0
           persist-credentials: false
-
-      # The runner checks text out as CRLF (git's Windows default), which the suite expects: some
-      # fixtures are real game files that ARE CRLF, and turning autocrlf off failed five tests. Only
-      # our bash scripts need LF, because bash cannot run a CRLF script; convert just those.
-      - name: LF for the release scripts
-        shell: bash
-        run: sed -i 's/\r$//' scripts/community/*.sh
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7 (v7.1.0)
@@ -204,6 +209,76 @@ jobs:
           rustup show active-toolchain
           npm run build:engine
 
+      - name: Build the app (main, preload and renderer bundles)
+        run: npm run build
+
+      - name: Hand the engine and the bundles to the package job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7 (v7.0.2)
+        with:
+          name: app-files
+          path: |
+            out
+            engine/target/release/engined.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  # THE INSTALLER, ON ITS OWN RUNNER. electron-builder packs the files the build job made; the app, the
+  # engine and the tests are never built or run here, because this is the one job the signing secrets reach.
+  # Its token is read-only. It hands the release job the three files that get published, and no more.
+  package:
+    name: Package the installer
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (v7.0.1)
+        with:
+          persist-credentials: false
+
+      - name: LF for the release scripts
+        shell: bash
+        run: sed -i 's/\r$//' scripts/community/*.sh
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7 (v7.1.0)
+        with:
+          node-version: 24
+      # npm's cache by a PREFIX: every release bump changes package-lock.json (its version lines), so
+      # the exact key never matches what community-cache-seed.yml saved on main_community; restore-keys
+      # takes the newest seeded one and npm ci fetches only what changed. Same path and keys in both files.
+      - name: npm's cache folder (C:\npm\cache on the runner; asked, not assumed)
+        id: npmcache
+        shell: bash
+        run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
+      - name: Cache npm (restore)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
+        with:
+          path: ${{ steps.npmcache.outputs.dir }}
+          key: npm-release-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-release-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Electron binary
+        run: npm run deps:electron
+
+      - name: Take the engine and the bundles
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8 (v8.0.2)
+        with:
+          name: app-files
+          path: .
+
+      # electron-builder only warns when the engine is missing, and would ship an installer without it.
+      - name: The engine and the bundles are all here
+        shell: bash
+        run: |
+          for file in engine/target/release/engined.exe out/main/index.js out/preload/index.js out/renderer/index.html; do
+            [ -s "$file" ] || { echo "STOP: the build job handed over no $file" >&2; exit 1; }
+          done
+
       # SIGNING IS SWITCHED BY THE SECRETS. With none of the six AZURE_* repository secrets this step
       # builds exactly what it always did: GitHub passes an empty string for a secret that does not
       # exist, scripts/azure-sign.cjs returns without touching a file, and the installer is unsigned.
@@ -240,7 +315,6 @@ jobs:
             }
             Write-Host "Code signing: on (Azure Artifact Signing, module ArtifactSigning $($module.Version))."
           }
-          npm run build
           npx electron-builder --win --publish never
 
       # THE SIGNATURE CHECK. app-builder-lib counts every file the custom hook returns from as signed,
@@ -264,33 +338,63 @@ jobs:
           pwsh -NoProfile -File scripts/community/verify-signatures.ps1 -Installer "release/$version/everquest-companion-ce-Setup-$version.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Code signing: the signature check failed; nothing was published.' }
 
-      # Both check jobs must have COMPLETED with SUCCESS; failure, cancelled, skipped, or not
-      # finished in 40 minutes stops here, before anything is published.
-      - name: Wait for the checks
+      # What can only be read beside the unpacked app, or needs the dependencies: the updater settings and
+      # the exe name, the asar's contents, the voice downloads. Any fault stops the release here.
+      - name: Check the build
         shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          for i in $(seq 1 120); do
-            states=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
-              --jq '.jobs[] | select(.name == "Typecheck and lint" or .name == "Unit tests") | "\(.name)=\(.status)/\(.conclusion)"' | tr -d '\r')
-            echo "$states"
-            finished=$(printf '%s\n' "$states" | grep -c '=completed/' || true)
-            ok=$(printf '%s\n' "$states" | grep -c '=completed/success$' || true)
-            if [ "$finished" -gt "$ok" ]; then echo "STOP: a check job did not succeed; nothing was published" >&2; exit 1; fi
-            if [ "$ok" -eq 2 ]; then echo "checks: both green"; exit 0; fi
-            sleep 20
-          done
-          echo "STOP: the checks did not finish in 40 minutes; nothing was published" >&2
-          exit 1
+        run: bash scripts/community/publish-release.sh --check-build
+
+      # The three paths start with the same folder, so the artifact holds <version>/<file>.
+      - name: Hand the installer to the release job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7 (v7.0.2)
+        with:
+          name: windows-release-files
+          path: |
+            release/*/everquest-companion-ce-Setup-*.exe
+            release/*/everquest-companion-ce-Setup-*.exe.blockmap
+            release/*/test.yml
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  # THE ONE JOB THAT CAN WRITE. It runs no npm and never starts a file it was handed: bash, git, gh and
+  # plain Node (which runs check-release-identity.mts as it is). Never add an install or a build here.
+  # Windows, as the release always was: sha256sum writes SHA256SUMS.txt's `*` there and not on Linux.
+  release:
+    name: Publish the release
+    needs: [lint, unit, package]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout (full history, for the notes and branch checks)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (v7.0.1)
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: LF for the release scripts
+        shell: bash
+        run: sed -i 's/\r$//' scripts/community/*.sh
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7 (v7.1.0)
+        with:
+          node-version: 24
+
+      - name: Take the installer, its blockmap and the update file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8 (v8.0.2)
+        with:
+          name: windows-release-files
+          path: release
 
       - name: Publish the release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash scripts/community/publish-release.sh --publish --target "$GITHUB_SHA"
+        run: bash scripts/community/publish-release.sh --publish --build-checked --target "$GITHUB_SHA"
 
-  # THE RELEASE AS GITHUB SERVES IT. publish-release.sh checked the files on the build runner; this
+  # THE RELEASE AS GITHUB SERVES IT. publish-release.sh checked the files before they went up; this
   # job downloads what the release page now holds and checks it again, so nobody has to by hand
   # (scripts/community/verify-release.sh: the five assets by name, SHA256SUMS.txt, test.yml's
   # sha512 and size against the installer, not a draft or prerelease, and Latest still the previous

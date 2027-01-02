@@ -95,3 +95,10 @@ export function userSoundId(path: string, taken: ReadonlySet<string>): string {
   }
   return id
 }
+
+/** Why an import or a removal changed nothing: the saved list is there but could not be read. */
+export const SOUND_LIST_UNREAD = 'your sound list could not be read - try again in a moment'
+
+/** The dialog's line when it has no rows: none yet, or the list could not be read. */
+export const emptySoundsSaid = (unread: boolean): string =>
+  unread ? 'Your sound list could not be read. Try again in a moment.' : 'Nothing here yet. Add an audio file and it becomes a choice in every alert.'

@@ -4,7 +4,7 @@
 // install would then have seeded alerts pointing at missing sounds. At startup we check
 // listPacks() for each shipped default id and, for any that's missing, silently install
 // it into <userData>/soundpacks/<id>/ through the SAME installPack path the in-app
-// registry browser uses (release tarball at a pinned tag → CESP→manifest conversion), so
+// registry browser uses (tarball at a pinned commit, checked against a pinned SHA-256 → CESP→manifest conversion), so
 // the soundIds match a user-initiated install exactly and the seeded alerts resolve.
 //
 // ADDITIVE ONLY: packs already on disk are never touched, re-downloaded, or removed —
@@ -22,7 +22,7 @@
 //
 // ETIQUETTE (AGENTS.md "Scraper etiquette" LAW): idempotent (an installed pack skips the
 // network entirely), ONE request per missing pack (the release tarball — not 60 file
-// GETs), pinned to an immutable tag, spaced by a delay when more than one pack is
+// GETs), pinned to a commit, spaced by a delay when more than one pack is
 // missing, and retried with exponential backoff on failure. A run that fails entirely
 // just retries next startup.
 //
@@ -46,7 +46,7 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 
 /**
  * Post-install sanity check: the ids the shipped alert defs reference must exist in the
- * installed manifest. A mismatch means the upstream pack changed shape under its tag (or
+ * installed manifest. A mismatch means the pin moved to a pack of another shape (or
  * our derivation drifted) — log it to file so it's caught here rather than as a silently
  * mute alert. The pack is left in place either way; a partial mismatch still gives the
  * user a working pack in the picker.

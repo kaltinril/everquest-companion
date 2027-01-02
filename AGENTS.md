@@ -523,7 +523,7 @@ are the ones that surprise. The parser is `engine/crates/eqlog/src/parse/`.
   `eqimg://url/<encoded>` has a strict list of hosts (exact hostname, https only). Never widen the
   page's policy instead ("Electron trust boundary").
 - **Sound packs** come from the og-packs registry (peonping.github.io/registry). The one shipped default
-  (`alan-rickman`, pinned tag) is not in git; the app fetches it at start and honours a deletion
+  (`alan-rickman`, pinned to a commit and a SHA-256 of its files) is not in git; the app fetches it at start and honours a deletion
   ("Alerts"). `migrateAlertSounds` moves alerts off retired packs. Pickers start from the preference,
   never from `packs[0]`.
 - **The player's own sounds: `my-sounds` is a reserved pack with its own folder** (JOS-68),
@@ -596,7 +596,8 @@ What stays here is how the UI behaves.
   `ignore-scripts=true`, so no dependency's install hook runs (that is how npm attacks arrive), and
   Electron's download is a step of its own. `npm run <x>` is not affected.
 - **Least privilege in the workflow:** `permissions: {}` at the top; only the `release` job may write.
-  Never fold the checks into it. Every `uses:` is pinned to a commit SHA, because a tag can move; get
+  Never fold the checks or the build into it, and never run npm in it: it publishes files the `package` job
+  hands over. The signing secrets belong to `package` alone. Every `uses:` is pinned to a commit SHA, because a tag can move; get
   the new one with `gh api repos/<o>/<a>/git/ref/tags/<t> --jq .object.sha`. Releases also publish
   `SHA256SUMS.txt`.
 

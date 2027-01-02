@@ -5,7 +5,7 @@
 // spelled two ways, and the scalars are recomputed from the runs by `killTotals`. The display name
 // is the older side's: the first spelling seen.
 //
-// A DIFFERENT SHAPE VERSION IS NOT MERGED. Key 0 changed meaning at v5 (KILLS_SHAPE_VERSION), so
+// A DIFFERENT SHAPE VERSION IS NOT MERGED. Key 0 changed meaning at v5 (`KillsSnap.v`), so
 // adding a v4 archive's runs to a v5 log would put three worlds under one key. Null tells the
 // caller to leave that segment out of this module.
 

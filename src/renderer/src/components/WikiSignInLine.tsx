@@ -12,6 +12,8 @@ import { WIKI_FORGET_CONFIRM, WIKI_FORGET_TITLE, wikiSignInActions, wikiSignInSt
 export function WikiSignInLine(props: {
   /** A Bot user name and password are stored. */
   saved: boolean
+  /** Only a copy kept aside still holds a sign-in: Delete removes it. */
+  kept?: boolean
   /** The account a sign-in proved, or ''. */
   signedInAs: string
   /** Shown after the words in grey, e.g. the Bot user name. */
@@ -22,9 +24,9 @@ export function WikiSignInLine(props: {
   onSignOut: () => void
   onForget: () => void
 }): JSX.Element {
-  const { saved, signedInAs, detail, extra, busy = false, onSignOut, onForget } = props
+  const { saved, kept, signedInAs, detail, extra, busy = false, onSignOut, onForget } = props
   const [asking, setAsking] = useState(false)
-  const state = wikiSignInState(saved, signedInAs)
+  const state = wikiSignInState(saved, signedInAs, kept)
   const can = wikiSignInActions(state, saved)
   const words = wikiSignInWords(state)
   return (

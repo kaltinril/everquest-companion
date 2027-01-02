@@ -21,6 +21,7 @@ function st(over: Partial<DropObsStatus> = {}): DropObsStatus {
     sendingNow: false,
     username: 'Kal@Companion',
     hasPassword: true,
+    keptSignIn: false,
     encryptionAvailable: true,
     ready: 0,
     readyKills: 0,
