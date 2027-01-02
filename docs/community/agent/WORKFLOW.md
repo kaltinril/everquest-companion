@@ -477,9 +477,13 @@ This is the only rule for notes; other files point here.
 
 ## Pushing
 
-- Push to `origin` only. Finished, gated work is pushed once it is merged into `main_community` and the owner has tested it in
-  the app; then push `main_community` without asking. Before the owner has tested, do not push. Work branches are deleted after
-  the merge, not pushed (an outside PR's `pr-<N>-review` branch is the exception, RULES.md rule 4).
+- **A work branch may always be pushed to `origin`, without asking, as long as it holds no secret** (owner, 2027-01-01: "you can
+  always push branches up as long as they don't contain secrets"). Read the whole diff for one first
+  (`git diff main_community...<branch>`, and each commit's: a secret added and then removed is still pushed). The repo is public.
+  Once the branch is merged, delete its copy on `origin` with the local one. A contributor's code is not covered: it follows
+  the `outside-pr` skill (RULES.md rule 4).
+- `main_community`: push to `origin` only. Finished, gated work is pushed once it is merged into `main_community` and the owner has tested it in
+  the app; then push `main_community` without asking. Before the owner has tested, do not push it.
 - **`main_community` cannot be force-pushed** (a GitHub repository rule declines it), so pushed history is permanent. Read
   `git log origin/main_community..main_community` (subjects, bodies, no attribution trailers, no stray files) before every
   push. A mistake already pushed is fixed by a new commit.

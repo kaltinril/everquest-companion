@@ -3,9 +3,12 @@
 # only take it once it is promoted (the community-release skill, step 4: gh release edit community-<version> --latest).
 #
 #   scripts/community/publish-release.sh [--version <v>] [--target <commit>] [--publish]
+#   scripts/community/publish-release.sh --check-build
 #
 # Run from the clone that cut the build (main_community checked out). Without --publish it only
-# checks and prints what it would do. The procedure, and why each check is here, is
+# checks and prints what it would do. The release workflow runs it in two halves: --check-build where the
+# installer was packed (the checks that need the unpacked app or node_modules, then stop), and --publish
+# --build-checked in the job that can write, which has neither. The procedure, and why each check is here, is
 # docs/community/RELEASING.md.
 #
 # The tag is community-<version>, never v<version>: only community-* starts community-release.yml,
@@ -20,17 +23,22 @@ cd "$repo"
 version=$(node -p "require('./package.json').version")
 target=
 publish=0
+check_build=0
+build_checked=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --version) version=$2; shift ;;
     --target) target=$2; shift ;;
     --publish) publish=1 ;;
+    --check-build) check_build=1 ;;
+    --build-checked) build_checked=1 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
 done
 
 fail() { echo "STOP: $*" >&2; exit 1; }
+[ $check_build -eq 0 ] || [ $((publish + build_checked)) -eq 0 ] || fail "--check-build only checks; it takes neither --publish nor --build-checked"
 
 # Plain x.y.z only, from 0.1.55 on. A new 0.1.0-test.N would sort below the releases already out, and
 # the updater would never offer it.
@@ -48,38 +56,48 @@ blockmap="$dir/$exe.blockmap"
 
 # The hard stop: test.yml, the frozen exe name and the updater settings inside win-unpacked. A real
 # publish needs win-unpacked; a release that loses these strands every install that takes it.
+# Plain node, no tsx: the script is TypeScript Node 24 runs as it is, and the release workflow's release
+# job has no node_modules.
 identity_args=("$dir" "$version" "$exe")
-if [ $publish -eq 1 ]; then identity_args+=(--require-unpacked); fi
-node --import tsx scripts/community/check-release-identity.mts "${identity_args[@]}" || fail "this build's identity is wrong; nothing was published"
+if [ $check_build -eq 1 ] || { [ $publish -eq 1 ] && [ $build_checked -eq 0 ]; }; then identity_args+=(--require-unpacked); fi
+node scripts/community/check-release-identity.mts "${identity_args[@]}" || fail "this build's identity is wrong; nothing was published"
 
-# The installer must carry its whole dependency tree (test.13 shipped without `conf`).
-if [ -f "$dir/win-unpacked/resources/app.asar" ]; then
-  asar_list=$(node_modules/.bin/asar list "$dir/win-unpacked/resources/app.asar" | tr -d '\r')
-  modules=$(grep -c 'node_modules' <<<"$asar_list" || true)
-  grep -q '[\\/]node_modules[\\/]conf$' <<<"$asar_list" || fail "the asar has no node_modules/conf; this build is broken"
-  # Every runtime dependency the build's own package.json declares must be in it. A count was the
-  # check until test.22, when the renderer-only packages left the installer (installer-size) and a
-  # good build went from about 29,000 entries to under a thousand; naming the packages is exact.
-  slashed=$(tr '\\' '/' <<<"$asar_list")
-  for dep in $(node -p "Object.keys(require('./package.json').dependencies || {}).join(' ')"); do
-    grep -qF "node_modules/$dep/package.json" <<<"$slashed" || fail "the asar has no node_modules/$dep; this build is broken"
-  done
-  echo "asar: $modules node_modules entries, every runtime dependency present"
-else
-  [ $publish -eq 0 ] || fail "no $dir/win-unpacked/resources/app.asar; a build is not published without checking its asar"
-  echo "note: $dir/win-unpacked/resources/app.asar is gone, so the asar was not re-checked"
+# The checks that need the unpacked app or the dependencies. By hand they run with the rest; in the release
+# workflow the package job runs them (--check-build) and the release job does not repeat them (--build-checked).
+if [ $build_checked -eq 0 ]; then
+  # The installer must carry its whole dependency tree (test.13 shipped without `conf`).
+  if [ -f "$dir/win-unpacked/resources/app.asar" ]; then
+    asar_list=$(node_modules/.bin/asar list "$dir/win-unpacked/resources/app.asar" | tr -d '\r')
+    modules=$(grep -c 'node_modules' <<<"$asar_list" || true)
+    grep -q '[\\/]node_modules[\\/]conf$' <<<"$asar_list" || fail "the asar has no node_modules/conf; this build is broken"
+    # Every runtime dependency the build's own package.json declares must be in it. A count was the
+    # check until test.22, when the renderer-only packages left the installer (installer-size) and a
+    # good build went from about 29,000 entries to under a thousand; naming the packages is exact.
+    slashed=$(tr '\\' '/' <<<"$asar_list")
+    for dep in $(node -p "Object.keys(require('./package.json').dependencies || {}).join(' ')"); do
+      grep -qF "node_modules/$dep/package.json" <<<"$slashed" || fail "the asar has no node_modules/$dep; this build is broken"
+    done
+    echo "asar: $modules node_modules entries, every runtime dependency present"
+  else
+    [ $((publish + check_build)) -eq 0 ] || fail "no $dir/win-unpacked/resources/app.asar; a build is not published without checking its asar"
+    echo "note: $dir/win-unpacked/resources/app.asar is gone, so the asar was not re-checked"
+  fi
+
+  # The natural voice's downloads must already be published (docs/community/agent/VOICE_PACK.md). The
+  # installer does not carry onnxruntime or phonemizer since 2026-11-27: a build whose pinned voice
+  # runtime pack or Kokoro files answer 404 gives new players a failed download, and players who
+  # already have the model lose the natural voice. Every pinned URL must answer with its pinned size.
+  while read -r url bytes; do
+    [ -n "$url" ] || continue
+    got=$(curl -sIL --max-time 30 "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')
+    [ "$got" = "$bytes" ] || fail "voice download $url answers ${got:-nothing}, pinned size $bytes; publish the voice releases first (VOICE_PACK.md)"
+  done < <(node --import tsx -e "import('./src/main/speech/pinned.ts').then((m) => { for (const a of [...m.KOKORO_ASSETS, m.VOICE_RUNTIME_PACK]) console.log(a.url + ' ' + a.bytes) })" | tr -d '\r')
+  echo "voice downloads: every pinned URL answers with its pinned size"
 fi
-
-# The natural voice's downloads must already be published (docs/community/agent/VOICE_PACK.md). The
-# installer does not carry onnxruntime or phonemizer since 2026-11-27: a build whose pinned voice
-# runtime pack or Kokoro files answer 404 gives new players a failed download, and players who
-# already have the model lose the natural voice. Every pinned URL must answer with its pinned size.
-while read -r url bytes; do
-  [ -n "$url" ] || continue
-  got=$(curl -sIL --max-time 30 "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')
-  [ "$got" = "$bytes" ] || fail "voice download $url answers ${got:-nothing}, pinned size $bytes; publish the voice releases first (VOICE_PACK.md)"
-done < <(node --import tsx -e "import('./src/main/speech/pinned.ts').then((m) => { for (const a of [...m.KOKORO_ASSETS, m.VOICE_RUNTIME_PACK]) console.log(a.url + ' ' + a.bytes) })" | tr -d '\r')
-echo "voice downloads: every pinned URL answers with its pinned size"
+if [ $check_build -eq 1 ]; then
+  echo "build checks: OK for $version; nothing was published"
+  exit 0
+fi
 
 # The tester notes are the body of the version-bump commit on main_community (until 2026-10-26 it
 # was made on test-neutering, whose history main_community carries). A fresh CI checkout has

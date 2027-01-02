@@ -73,6 +73,15 @@ function releaseSteps(): string[] {
   return releaseWorkflow.split(/^ {6}- name: /m).slice(1)
 }
 
+/** One job of the release workflow: its text, from its `  <id>:` line to the next job's. Comment lines are
+ *  dropped, so a word in an explanation is never read as a command. */
+function releaseJob(id: string): string {
+  const jobs = releaseWorkflow.slice(releaseWorkflow.indexOf('\njobs:\n'))
+  const found = jobs.split(/^(?= {2}[\w-]+:$)/m).filter((job) => job.startsWith(`  ${id}:\n`))
+  assert.equal(found.length, 1, `community-release.yml needs exactly one job "${id}"`)
+  return found[0].split('\n').filter((line) => !/^\s*#/.test(line)).join('\n')
+}
+
 /** The version `release/<version>/` is named after. Read rather than hardcoded: CI stamps it from
  *  the tag, so a literal here would only ever be right on a dev machine. */
 function version(): string {
@@ -298,6 +307,55 @@ test('THE RELEASE WORKFLOW hands the secrets to the build alone, then checks wha
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'build, then check, then publish')
 })
 
+test('THE JOBS ARE KEPT APART: one can write and runs no npm, one holds the secrets and builds no app', () => {
+  assert.match(releaseWorkflow, /^permissions: \{\}$/m)
+  const ids = ['lint', 'unit', 'build', 'package', 'release', 'verify']
+  const all = [...releaseWorkflow.slice(releaseWorkflow.indexOf('\njobs:\n')).matchAll(/^ {2}([\w-]+):$/gm)].map((m) => m[1])
+  assert.deepEqual(all, ids, 'a new job is added here with what it may hold')
+  for (const id of ids) {
+    const write = id === 'release' ? 'write' : 'read'
+    assert.match(releaseJob(id), new RegExp(`^ {4}permissions:\\n {6}contents: ${write}\\n(?! {6})`, 'm'), `${id}: contents: ${write} and nothing else`)
+    if (id !== 'package') assert.equal(/secrets\.(?!GITHUB_TOKEN\b)/.test(releaseJob(id)), false, `${id} names no repository secret`)
+  }
+  for (const id of ['lint', 'unit', 'build', 'package']) assert.equal(/GITHUB_TOKEN|GH_TOKEN/.test(releaseJob(id)), false, id)
+
+  const release = releaseJob('release')
+  assert.equal(/\b(npm|npx|tsx|electron-builder|node_modules)\b|actions\/cache/.test(release), false, 'the release job runs no dependency code')
+  assert.match(release, /^ {4}needs: \[lint, unit, package\]$/m, 'nothing is published before the checks and the build are green')
+  assert.equal(/^ {4}if:/m.test(release), false, 'an `if:` could start it after a failed job')
+  assert.match(release, /publish-release\.sh --publish --build-checked --target "\$GITHUB_SHA"/)
+
+  const pack = releaseJob('package')
+  assert.match(pack, /^ {4}needs: build$/m)
+  assert.equal(/npm run (build|test|lint|typecheck)|cargo/.test(pack), false, 'the app and the engine are built in the build job')
+  // electron-builder only warns about a missing engine, so the handover is checked before it runs.
+  assert.ok(pack.indexOf('for file in engine/target/release/engined.exe') < pack.indexOf('npx electron-builder'))
+  assert.match(pack, /publish-release\.sh --check-build$/m, 'the checks the release job does not repeat run here')
+})
+
+test('each artifact is taken under the name it was handed over with', () => {
+  const names = (id: string, action: string): string[] =>
+    [...releaseJob(id).matchAll(new RegExp(`actions/${action}@[^\\n]*\\n {8}with:\\n {10}name: (\\S+)`, 'g'))].map((m) => m[1])
+  assert.deepEqual(names('build', 'upload-artifact'), ['app-files'])
+  assert.deepEqual(names('package', 'download-artifact'), ['app-files'])
+  assert.deepEqual(names('package', 'upload-artifact'), ['windows-release-files'])
+  assert.deepEqual(names('release', 'download-artifact'), ['windows-release-files'])
+})
+
+test('publish-release.sh: the half the release job runs needs no node_modules', () => {
+  const script = config('scripts', 'community', 'publish-release.sh')
+  const start = script.indexOf('\nif [ $build_checked -eq 0 ]; then\n')
+  const end = script.indexOf('\nfi\n', start)
+  assert.ok(start > 0 && end > start)
+  const needsNpm = /node_modules\/\.bin|--import tsx|npx |npm /
+  const code = (text: string): string => text.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n')
+  assert.match(code(script.slice(start, end)), needsNpm)
+  assert.equal(needsNpm.test(code(script.slice(0, start) + script.slice(end))), false)
+  // Plain node runs the identity check, so it may import only what Node itself has.
+  const imports = [...config('scripts', 'community', 'check-release-identity.mts').matchAll(/ from '([^']+)'/g)].map((m) => m[1])
+  assert.ok(imports.length > 0 && imports.every((name) => name.startsWith('node:')), imports.join(', '))
+})
+
 // =========================================================================================
 // 3. the binary exists by the time electron-builder looks for it
 // =========================================================================================
@@ -358,7 +416,7 @@ test('the release workflow builds the engine BEFORE it packages the installer', 
   assert.equal(
     steps.filter((step) => step.startsWith('Build the engine (release)\n')).length,
     1,
-    'the release job needs exactly one release engine build'
+    'the release workflow needs exactly one release engine build'
   )
   assert.match(steps[engine], /npm run build:engine/)
   assert.ok(installer >= 0, 'community-release.yml needs its "Build the installer" step')

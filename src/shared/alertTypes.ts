@@ -658,8 +658,11 @@ export interface RegistryPack {
   display_name: string
   /** "Owner/Repo" the release tarball is fetched from. */
   source_repo: string
-  /** git tag of the release (e.g. "v1.0.1"). */
+  /** git tag of the release (e.g. "v1.0.1"), or a full commit id (the shipped default). */
   source_ref: string
+  /** SHA-256 of the pack's files (main/packChecksum.ts); an install that does not match is refused. Set on
+   *  the shipped default; the registry has no such field. */
+  content_sha256?: string
   /** subdir within the extracted archive that is the pack root ("." for repo root). */
   source_path: string
   categories: string[]
