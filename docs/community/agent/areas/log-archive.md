@@ -6,8 +6,11 @@ Read this before changing the archive, Put back, Refresh, or how archived and li
 ## Rules
 
 - Never write to the game log. Never seed a fold with something it works out itself. Combat history loses nothing.
-- The switch is the only control: while it is on, a log over 100 MB is archived, one archive per app run, because the
+- While the switch is on, a log over the player's size is archived, one archive per app run, because the
   engine holds the archived lines until it is started again.
+- The size (fork #68) is 10 to 500 MB, 100 until chosen; why those bounds is in `shared/logArchive/prefs.ts`. Choosing one
+  only stores it: a log already past it waits for the next start or daily check, and the card says so. Turning the switch on
+  does archive at once, so the size is shown while it is off too.
 - Only emptying the log or moving the whole file is clean. The fold does not look at `PollStats.restarted`.
 - Logs are found by `/^eqlog_.+\.txt$/i`, not in subfolders. An archive's name must not match it.
 - The archive never pushes `respawn.define`. It reads learned respawns with the op `respawn.history`. The old way swapped

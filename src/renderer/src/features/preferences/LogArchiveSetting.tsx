@@ -1,8 +1,9 @@
 // LogArchiveSetting — Preferences → Game → "Summarize and archive log" (docs/plans/log-archive).
 //
 // OFF FOR EVERY PLAYER, and only the player turns it on, here. While it is off the card shows the
-// switch and what turning it on allows, and nothing else, and the app does nothing with the log.
-// While it is on, the log is archived automatically whenever it passes AUTO_ARCHIVE_BYTES
+// switch, what turning it on allows and the size, and the app does nothing with the log. The size is
+// there before the switch because turning it on archives a log that is already past it.
+// While it is on, the log is archived automatically whenever it passes that size
 // (main/logArchive/autoArchive.ts): turning the switch on is the consent, and the player should
 // never have to come back here (owner, 2026-10-06). The one button archives now, for a player who
 // does not want to wait. The archive makes its own verified backup, so the card offers no separate
@@ -12,8 +13,9 @@
 
 import { type JSX, useCallback, useEffect, useState } from 'react'
 import { Alert, Box, Button, FormControlLabel, Stack, Switch, Typography } from '@mui/material'
-import type { LogArchiveReply, LogArchiveStatus, SegmentRow } from '@shared/logArchive/panel'
-import { AUTO_ARCHIVE_BYTES } from '@shared/logArchive/preflight'
+import { pastLimitNote, switchCaption, type LogArchiveReply, type LogArchiveStatus, type SegmentRow } from '@shared/logArchive/panel'
+import { ARCHIVE_AT_MAX_MB, ARCHIVE_AT_MIN_MB, typedArchiveAtMb } from '@shared/logArchive/prefs'
+import DraftNumberField from '../../components/DraftNumberField'
 import { formatDate } from '../../lib/formatDate'
 
 function fmtBytes(n: number): string {
@@ -123,6 +125,7 @@ function SegmentLine(props: { s: SegmentRow; newest: boolean; run: (p: Promise<L
 
 function OnPanel(props: { st: LogArchiveStatus; run: (p: Promise<LogArchiveReply>) => void }): JSX.Element {
   const { st, run } = props
+  const past = pastLimitNote(st)
   return (
     <Stack spacing={1.5}>
       <Box sx={{ ...FILL, display: 'flex', gap: 3, flexWrap: 'wrap' }}>
@@ -143,6 +146,11 @@ function OnPanel(props: { st: LogArchiveStatus; run: (p: Promise<LogArchiveReply
       {st.rotateBlockers.length > 0 && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="log-archive-blockers">
           Archiving is not available right now: {st.rotateBlockers.join(' ')}
+        </Typography>
+      )}
+      {past !== null && (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="log-archive-past-limit">
+          {past}
         </Typography>
       )}
       {st.autoFailed !== null && (
@@ -175,12 +183,23 @@ function OnPanel(props: { st: LogArchiveStatus; run: (p: Promise<LogArchiveReply
   )
 }
 
-/** What the switch does right now. A log the player put back is left alone until Archive now. */
-function switchCaption(st: LogArchiveStatus): string {
-  const limit = fmtBytes(AUTO_ARCHIVE_BYTES)
-  if (!st.enabled) return `Off. Keeps your log small: past ${limit}, it is archived and a fresh one starts, and your kills, loot and levels keep showing.`
-  if (st.autoPaused) return 'On. You put this log back, so it stays whole until you press Archive now.'
-  return `On. Past ${limit}, your log is archived and a fresh one starts.`
+/** The size past which the log is archived. Handed on at Enter or blur, never at a half-typed number. */
+function LimitField(props: { mb: number; onCommit: (mb: number) => void }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <Typography variant="body2">Archive my log when it passes</Typography>
+      <DraftNumberField
+        size="small"
+        label={`MB (${String(ARCHIVE_AT_MIN_MB)}-${String(ARCHIVE_AT_MAX_MB)})`}
+        value={props.mb}
+        parse={typedArchiveAtMb}
+        onCommit={props.onCommit}
+        delayMs={null}
+        sx={{ width: 132 }}
+        slotProps={{ htmlInput: { min: ARCHIVE_AT_MIN_MB, max: ARCHIVE_AT_MAX_MB, 'data-testid': 'log-archive-limit' } }}
+      />
+    </Stack>
+  )
 }
 
 export function LogArchiveSetting(): JSX.Element {
@@ -220,6 +239,7 @@ export function LogArchiveSetting(): JSX.Element {
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {switchCaption(st)}
       </Typography>
+      <LimitField mb={st.archiveAtMb} onCommit={(mb) => void window.eq.setLogArchiveLimit(mb).then(setSt)} />
       {offAsking && (
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Typography variant="body2">Turn it off? Archived history stops showing; your archives stay on disk.</Typography>

@@ -4,7 +4,7 @@
 // log-archive step asks `logArchiveOn()` before it does anything.
 
 import { settingsStore } from './store'
-import { normalizeLogArchivePrefs, type LogArchivePrefs } from '../shared/logArchive/prefs'
+import { archiveAtMb, normalizeLogArchivePrefs, type LogArchivePrefs } from '../shared/logArchive/prefs'
 
 /** The stored blob, defaulted. Never throws. */
 export function getLogArchivePrefs(): LogArchivePrefs {
@@ -16,6 +16,11 @@ export function setLogArchivePrefs(patch: Partial<LogArchivePrefs>): LogArchiveP
   const next = normalizeLogArchivePrefs({ ...getLogArchivePrefs(), ...patch })
   settingsStore.set('logArchive', next)
   return next
+}
+
+/** The log size past which the automatic archive runs, in bytes. */
+export function logArchiveLimitBytes(): number {
+  return archiveAtMb(getLogArchivePrefs()) * 1024 ** 2
 }
 
 /** Is Summarize and archive log on? Off unless the player turned it on. */

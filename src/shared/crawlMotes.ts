@@ -13,10 +13,9 @@
 //
 // Pure, relative imports; tests/crawlGains.test.mts.
 
-import { gainedFragments, gainedMotes, gradeOf } from './crawlGains'
+import { gainedFragments, gainedMotes, gradeOf, gradeRank } from './crawlGains'
 import { crawlPlace, type CrawlRun } from './crawlKills'
 import { sortByColumn, type ColumnSort } from './tableSort'
-import { MOTE_GRADES } from './moteCalc'
 import { isMote } from './xpOverlay'
 
 /** The patch that brought Fragments of Potential and moved the reward chest to them. */
@@ -98,8 +97,6 @@ export interface CrawlPlacesAsk {
   /** only this grade's motes and fragments; null for all */
   grade?: string | null
 }
-
-const gradeRank = (grade: string): number => (MOTE_GRADES as readonly string[]).indexOf(grade === 'Potential' ? 'Plain' : grade)
 
 /** Your finished runs by zone and tier. */
 export function crawlPlaces(runs: readonly CrawlRun[], { withOlder = false, grade = null }: CrawlPlacesAsk = {}): CrawlPlaces {

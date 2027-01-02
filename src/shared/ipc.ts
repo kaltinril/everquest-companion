@@ -1261,6 +1261,9 @@ export const IPC = {
   logArchiveStatus: 'logArchive:status',
   // Arg: boolean. The switch; only ever flipped by the player in the panel.
   logArchiveSetEnabled: 'logArchive:setEnabled',
+  // Arg: number, MB. The size past which the log is archived automatically; stored, never an archive by
+  // itself, and allowed while the switch is off. Returns LogArchiveStatus.
+  logArchiveSetLimit: 'logArchive:setLimit',
   logArchiveBackup: 'logArchive:backup',
   // Arg: segment id. Seal a backed-up segment so its history may be shown.
   logArchiveKeep: 'logArchive:keep',

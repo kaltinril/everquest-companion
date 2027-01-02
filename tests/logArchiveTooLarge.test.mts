@@ -10,12 +10,13 @@ import { join } from 'node:path'
 import { createTooLargeMemory, readLogIdentity, type TooLargeDeps } from '../src/main/logArchive/tooLargeLog'
 import { TOO_LARGE_REASON } from '../src/main/logArchive/captureReads'
 import { normalizeLogArchivePrefs, type ArchiveRefusal } from '../src/shared/logArchive/prefs'
-import { AUTO_ARCHIVE_BYTES, autoArchiveDue, rotateBlockers, type PreflightInput } from '../src/shared/logArchive/preflight'
+import { autoArchiveDue, rotateBlockers, type PreflightInput } from '../src/shared/logArchive/preflight'
 import { refusalFor, refusalHolds, replyStopsCapture, TOO_LARGE_TO_ARCHIVE } from '../src/shared/logArchive/tooLarge'
 import { LOG_READ_TRY, LOG_READ_TRY_NO_ARCHIVE } from '../src/shared/logReadWords'
 import type { LogReadFacts } from '../src/shared/logReadReport'
 import { health, report, MB, NOW } from './logReadFactsHarness.mts'
 
+const LIMIT = 100 * 1024 ** 2
 const REFUSAL: ArchiveRefusal = { headSha256: 'aa', bytes: 1_000, appVersion: '1.0.0' }
 const LOG = { character: 'Name_server', logPath: 'C:/Logs/eqlog_Name_server.txt' }
 const LIVE: Partial<LogReadFacts> = { readiness: 'ok', health: health('live') }
@@ -62,7 +63,7 @@ test('the stored refusals survive the normalizer, and a damaged one is dropped',
 })
 
 test('THE AUTOMATIC CHECK AND THE BUTTON BOTH STOP AT A REFUSED LOG, with the reason', () => {
-  const due = { on: true, liveBytes: AUTO_ARCHIVE_BYTES, putBack: false }
+  const due = { on: true, liveBytes: LIMIT, limitBytes: LIMIT, putBack: false }
   assert.equal(autoArchiveDue(due), true)
   assert.equal(autoArchiveDue({ ...due, tooLarge: true }), false)
   const clear: PreflightInput = { on: true, hasLog: true, engineLive: true, sameDrive: true, freeBytes: null, logBytes: 1, interrupted: false, busy: false }
