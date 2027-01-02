@@ -596,7 +596,8 @@ What stays here is how the UI behaves.
   `ignore-scripts=true`, so no dependency's install hook runs (that is how npm attacks arrive), and
   Electron's download is a step of its own. `npm run <x>` is not affected.
 - **Least privilege in the workflow:** `permissions: {}` at the top; only the `release` job may write.
-  Never fold the checks into it. Every `uses:` is pinned to a commit SHA, because a tag can move; get
+  Never fold the checks or the build into it, and never run npm in it: it publishes files the `package` job
+  hands over. The signing secrets belong to `package` alone. Every `uses:` is pinned to a commit SHA, because a tag can move; get
   the new one with `gh api repos/<o>/<a>/git/ref/tags/<t> --jq .object.sha`. Releases also publish
   `SHA256SUMS.txt`.
 
