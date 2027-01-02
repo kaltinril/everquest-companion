@@ -76,8 +76,9 @@ export function toggleXpRow(id: XpRowId, rows: XpRowId[] | undefined): XpRowId[]
 }
 
 /**
- * WHICH FIGURES THE ROWS WITH A TOTAL PRINT (motes, fragments, Potency, coin): the rate and the total, the rate alone, or
- * the total alone (fork issue #63; owner, 2027-01-01). A row with no total is drawn the same in all three.
+ * WHICH FIGURES EVERY ROW PRINTS: the rate and the total, the rate alone, or the total alone (fork issue #63; owner,
+ * 2027-01-01: "total was meant to be just total, not hourly, and hourly is meant to be just hourly"). What is next is a
+ * forecast from the rate, so Total leaves it out. `overlay/xpRows.ts` `xpFigureRows` applies it.
  */
 export const XP_FIGURES = ['both', 'hourly', 'total'] as const
 export type XpFigures = (typeof XP_FIGURES)[number]
@@ -85,6 +86,11 @@ export type XpFigures = (typeof XP_FIGURES)[number]
 /** The choice to store. Undefined, nothing stored, IS 'both', so 'both' and a word this build does not know store nothing. */
 export function normalizeXpFigures(raw: unknown): XpFigures | undefined {
   return raw === 'hourly' || raw === 'total' ? raw : undefined
+}
+
+/** Is the switch offered? While any row is on: it changes every one of them. */
+export function xpFiguresOffered(rows: XpRowId[] | undefined): boolean {
+  return XP_ROW_IDS.some((id) => xpRowVisible(id, rows))
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────

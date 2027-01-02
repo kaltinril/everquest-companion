@@ -579,13 +579,12 @@ function moteView(events: LootEvent[], mins: number): ReturnType<typeof xpOverla
 }
 const totals = (v: ReturnType<typeof xpOverlayView>): [string, string][] => v.rows.flatMap((r) => (r.total === undefined ? [] : [[r.label, r.total] as [string, string]]))
 
-test('every mote, fragment, Potency and coin row states its total, and no row above them does', () => {
+test('every row but what is next states its total', () => {
   const v = moteView(LOOT_63, 60)
   const points = 1200 * MOTE_TABLE.m[2].item + MOTE_TABLE.m[4].item + 2 * MOTE_TABLE.f[4].item
-  assert.deepEqual(totals(v), [['Lesser', '1,200'], ['Major', '1'], ['Major frag', '2'], ['Potency', points.toLocaleString()], ['Coin', '0cp']])
-  const first = v.rows.findIndex((r) => r.total !== undefined)
-  assert.ok(first > 0 && v.rows.slice(first).every((r) => r.total !== undefined), 'the heading stands over totals only')
-  assert.equal(v.rows.find((r) => r.id === 'aa')?.total, undefined, 'the AA figure at the right is a rate')
+  assert.deepEqual(totals(v), [['XP', '0.59 lvl'], ['AA', '0 pts'], ['Lesser', '1,200'], ['Major', '1'], ['Major frag', '2'], ['Potency', points.toLocaleString()], ['Coin', '0cp']])
+  assert.deepEqual(v.rows.filter((r) => r.total === undefined).map((r) => r.id), ['eta'])
+  for (const r of v.rows) assert.doesNotMatch(r.total ?? '', /\/hr/, 'a rate is never in the Total column')
 })
 
 test('a type Potency cannot value is out of its total too, and the row says so', () => {
@@ -599,6 +598,8 @@ test('a stretch too short to rate withholds every rate and no total', () => {
   const long = moteView(LOOT_63, 60)
   const short = moteView(LOOT_63, 4)
   assert.equal(short.measurable, false)
-  assert.deepEqual(totals(short), totals(long))
+  // The loot is all in the last minutes, so its totals are the same; the experience is a sample a minute.
+  assert.deepEqual(totals(short).filter(([l]) => l !== 'XP'), totals(long).filter(([l]) => l !== 'XP'))
+  assert.equal(short.rows.find((r) => r.id === 'xp')?.total, '0.04 lvl')
   for (const r of short.rows.filter((x) => x.total !== undefined)) assert.equal(r.value, NONE, r.label)
 })

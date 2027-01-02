@@ -128,7 +128,7 @@ test('time, totals and rates stop at the cap ding, in both hours', () => {
   assert.equal(row(v, 'run-time').value, '2h 50m')
   assert.equal(row(v, 'run-time').unit, 'elapsed')
   assert.equal(row(v, 'xp').detail, 'level 2 to 55')
-  assert.equal(row(v, 'aa').detail, '3 pts', 'the gains before the start and after the cap are out')
+  assert.equal(row(v, 'aa').total, '3 pts', 'the gains before the start and after the cap are out')
   assert.equal(row(v, 'mote-mote of minor potential').total, '3', 'both zones, inside the run only')
   assert.ok(!v.rows.some((r) => r.id === 'eta'), 'nothing is next on a finished run')
   assert.equal(v.partial, false)
@@ -160,7 +160,9 @@ test('a run whose older history was trimmed says partial, with no time and no ra
   assert.equal(row(v, 'coin').total, 'partial')
   // The loot ledger, the dings and the AA gains are never trimmed: their totals are whole.
   assert.equal(row(v, 'mote-mote of minor potential').total, '3')
-  assert.equal(row(v, 'aa').detail, '3 pts')
+  assert.equal(row(v, 'aa').total, '3 pts')
+  assert.equal(row(v, 'aa').detail, '', 'and no rate beside it')
+  assert.equal(row(v, 'xp').detail, 'level 2 to 55')
 })
 
 test('a trim before the run, or of coin alone, marks no more than it cut', () => {
