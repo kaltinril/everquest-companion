@@ -87,7 +87,7 @@ reopens is checked in step 3.3; step 6 above records them either way.
 ### 3.5 The button
 
 Since 2026-10-06 the archive is automatic (owner: "the switch is the only thing a player touches"): `main/logArchive/autoArchive.ts`
-archives a log over 100 MB, one per app run, by the same steps. What follows is the button as first built.
+archives a log over 100 MB (since fork #68, over the player's own size), one per app run, by the same steps. What follows is the button as first built.
 
 - **Does**: adds "Archive this log and start fresh" to the panel. It is enabled only when the
   preflight passes. Each click asks for confirmation, naming the file, its size and where the

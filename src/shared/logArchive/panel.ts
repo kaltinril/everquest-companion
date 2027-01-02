@@ -32,6 +32,8 @@ export interface DumpAdvice {
 
 export interface LogArchiveStatus {
   enabled: boolean
+  /** The size, in MB, past which the log is archived automatically (prefs.ts `archiveAtMb`). */
+  archiveAtMb: number
   /** Where segments and archives are kept. */
   dir: string
   live: { path: string; bytes: number; modifiedMs: number } | null
@@ -62,6 +64,27 @@ export interface LogArchiveReply {
   /** What happened, or why not, in plain words. */
   message: string
   status: LogArchiveStatus
+}
+
+/** What the switch does right now. A log the player put back is left alone until Archive now. */
+export function switchCaption(st: Pick<LogArchiveStatus, 'enabled' | 'archiveAtMb' | 'autoPaused'>): string {
+  const limit = `${String(st.archiveAtMb)} MB`
+  if (!st.enabled) return `Off. Keeps your log small: past ${limit}, it is archived and a fresh one starts, and your kills, loot and levels keep showing.`
+  if (st.autoPaused) return 'On. You put this log back, so it stays whole until you press Archive now.'
+  return `On. Past ${limit}, your log is archived and a fresh one starts.`
+}
+
+/**
+ * The log is over the size and no check has run since: the player just chose a smaller one, or it grew past it while
+ * playing. Changing the size never archives by itself, so the card says when it will. Null when that is not so, or
+ * when another line of the card already says why the log waits.
+ */
+export function pastLimitNote(
+  st: Pick<LogArchiveStatus, 'enabled' | 'archiveAtMb' | 'autoPaused' | 'autoFailed' | 'rotateBlockers'> & { live: { bytes: number } | null }
+): string | null {
+  const waits = st.enabled && !st.autoPaused && st.autoFailed === null && st.rotateBlockers.length === 0
+  if (!waits || st.live === null || st.live.bytes < st.archiveAtMb * 1024 ** 2) return null
+  return `Your log is already past ${String(st.archiveAtMb)} MB. The app archives it at its next start or daily check.`
 }
 
 /** The held reasons in the player's words. */

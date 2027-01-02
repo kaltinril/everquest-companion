@@ -17,10 +17,12 @@ import { join } from 'node:path'
 import { logWasPutBack } from '../src/main/logArchive/history'
 import { writeSegment } from '../src/main/logArchive/segmentStore'
 import { putBackInLive, type LiveLog } from '../src/shared/logArchive/eligible'
-import { AUTO_ARCHIVE_BYTES, autoArchiveDue, autoArchiveFailure } from '../src/shared/logArchive/preflight'
+import { autoArchiveDue, autoArchiveFailure } from '../src/shared/logArchive/preflight'
 import { SEGMENT_VERSION, type Segment, type SegmentState } from '../src/shared/logArchive/segment'
 
 const sha = (b: Buffer | string): string => createHash('sha256').update(b).digest('hex')
+
+const LIMIT = 100 * 1024 ** 2
 
 const ARCHIVED = '[Sun Aug 02 15:12:05 2026] You have slain a gnoll!\r\n'
 const FRESH = '[Mon Aug 03 09:00:00 2026] after the archive\r\n'
@@ -46,11 +48,11 @@ function liveOf(text: string): LiveLog {
 }
 
 test('automatic archive: due only with the switch on, the log at the limit, and no put back', () => {
-  const over = { on: true, liveBytes: AUTO_ARCHIVE_BYTES, putBack: false }
+  const over = { on: true, liveBytes: LIMIT, limitBytes: LIMIT, putBack: false }
   assert.equal(autoArchiveDue(over), true)
   assert.equal(autoArchiveDue({ ...over, putBack: true }), false, 'a log the player put back waits for Archive now')
   assert.equal(autoArchiveDue({ ...over, on: false }), false)
-  assert.equal(autoArchiveDue({ ...over, liveBytes: AUTO_ARCHIVE_BYTES - 1 }), false)
+  assert.equal(autoArchiveDue({ ...over, liveBytes: LIMIT - 1 }), false)
 })
 
 test('put back: the live log begins with an archive of this character that is no longer kept', () => {

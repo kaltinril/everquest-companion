@@ -43,7 +43,8 @@ no UAC prompt at install, update, or uninstall time — the installer is built w
 
 **What it writes in the game folder**, each only after you ask for it:
 
-- **Summarize and archive log** (off by default) moves a log that passed 100 MB into
+- **Summarize and archive log** (off by default) moves a log that passed 100 MB (or the
+  size you choose there) into
   `Logs\companion-archive`, and an empty one takes its place.
 - **Macros** and **Spell sets** write into one character's game file when you press
   Send or put a copy back. A copy of the file is made first, and the write is refused
