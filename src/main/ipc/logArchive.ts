@@ -5,7 +5,7 @@
 
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
-import { backupNow, keepHistory, logArchiveStatus, refreshHistory, restoreNow, rotateNow, setLogArchiveEnabled } from '../logArchive/actions'
+import { backupNow, keepHistory, logArchiveStatus, refreshHistory, restoreNow, rotateNow, setLogArchiveEnabled, setLogArchiveLimit } from '../logArchive/actions'
 import { autoArchiveCheck } from '../logArchive/autoArchive'
 import { refoldTrial } from '../logArchive/refoldActions'
 import { chatArchive, chatArchives } from '../logArchive/chatArchive'
@@ -18,6 +18,7 @@ export function registerLogArchiveIpc(): void {
     const r = setLogArchiveEnabled(enabled === true)
     return enabled === true ? ((await autoArchiveCheck()) ?? r) : r
   })
+  ipcMain.handle(IPC.logArchiveSetLimit, (_e, mb: unknown) => setLogArchiveLimit(mb))
   ipcMain.handle(IPC.logArchiveBackup, () => backupNow())
   ipcMain.handle(IPC.logArchiveKeep, (_e, id: unknown) => keepHistory(typeof id === 'string' ? id : ''))
   ipcMain.handle(IPC.logArchiveRotate, () => rotateNow())

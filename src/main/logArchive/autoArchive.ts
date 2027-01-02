@@ -2,14 +2,15 @@
 //
 // Owner, 2026-10-06: once Summarize and archive log is on, the player should never have to come
 // back to the card. So the switch is the consent, and this archives the log whenever it passes
-// AUTO_ARCHIVE_BYTES. It does the same thing the card's button does (`rotateNow`), so every
+// the player's size (100 MB until they choose another, fork #68). It does the same thing the card's button does (`rotateNow`), so every
 // preflight rule still holds: it waits while the engine is still reading the log, and it archives
 // at most once per app run. One log it leaves alone: the log the player put back, which waits for
 // Archive now (`autoArchiveDue`).
 //
 // When: once at launch, as soon as the engine has caught up on the log, then once a day. A month
 // of play wrote ~300 MB (owner, 2026-10-06), so anything more often buys nothing. The check is a
-// stat of the live log; the folder is read only once the log is over the limit.
+// stat of the live log; the folder is read only once the log is over the limit. Choosing another size
+// runs no check: the log is next looked at when it would have been anyway.
 //
 // A CHARACTER WITH SEVERAL NAMES (Rulers of Kunark aliases, 2026-12-08; owner: "automatic archiving
 // needs to remain in effect somehow"): the same limit, per name's log. Each name's log past it is
@@ -21,9 +22,9 @@ import { engineServeReadiness } from '../dataServer/engineClientHost'
 import { logInfo } from '../errorLog'
 import { characterId } from '../log/config'
 import { getActiveCharacter } from '../session'
-import { logArchiveOn } from '../storeLogArchive'
+import { logArchiveLimitBytes, logArchiveOn } from '../storeLogArchive'
 import type { LogArchiveReply } from '../../shared/logArchive/panel'
-import { AUTO_ARCHIVE_BYTES, autoArchiveDue } from '../../shared/logArchive/preflight'
+import { autoArchiveDue } from '../../shared/logArchive/preflight'
 import { attachedGroupLogs, attachedLogPutBack, learnEngineModules, putBackLogs, refreshLackingHistories, rotateAutomatically } from './actions'
 import { nameOfLog, type GroupLog } from './aliasArchive'
 import { liveTooLarge } from './liveTooLarge'
@@ -58,13 +59,13 @@ async function runArchive(pick?: (log: GroupLog) => boolean): Promise<LogArchive
 const LINE = '[everquest-companion] log archive (automatic):'
 
 /** A character with several names: each name's log over the limit, on its own; one put back waits for Archive now. */
-async function eachLogCheck(group: readonly GroupLog[]): Promise<LogArchiveReply | null> {
-  const over = group.filter((l) => l.bytes >= AUTO_ARCHIVE_BYTES)
+async function eachLogCheck(group: readonly GroupLog[], limitBytes: number): Promise<LogArchiveReply | null> {
+  const over = group.filter((l) => l.bytes >= limitBytes)
   if (over.length === 0) return null
   // The folder is read only once a log is over the limit.
   const putBack = new Set(putBackLogs())
   for (const l of over) if (putBack.has(l.path)) logInfo(`${LINE} ${nameOfLog(l.path)}'s log was put back, so it is left until Archive now`)
-  const due = over.filter((l) => autoArchiveDue({ on: true, liveBytes: l.bytes, putBack: putBack.has(l.path) })).map((l) => l.path)
+  const due = over.filter((l) => autoArchiveDue({ on: true, liveBytes: l.bytes, limitBytes, putBack: putBack.has(l.path) })).map((l) => l.path)
   if (running || due.length === 0) return null
   logInfo(`${LINE} this character has several names, so each name's log over the limit is archived on its own (${due.map(nameOfLog).join(', ')})`)
   return runArchive((l) => due.includes(l.path))
@@ -73,17 +74,18 @@ async function eachLogCheck(group: readonly GroupLog[]): Promise<LogArchiveReply
 /** Archive now if the switch is on and the log is over the limit; null when there was nothing to do. */
 export async function autoArchiveCheck(): Promise<LogArchiveReply | null> {
   const on = logArchiveOn()
+  const limitBytes = logArchiveLimitBytes()
   const group = on ? attachedGroupLogs() : null
-  if (group !== null) return eachLogCheck(group)
+  if (group !== null) return eachLogCheck(group, limitBytes)
   const bytes = liveBytes()
   // The folder is read only once the log is over the limit.
-  const putBack = on && bytes >= AUTO_ARCHIVE_BYTES && attachedLogPutBack()
+  const putBack = on && bytes >= limitBytes && attachedLogPutBack()
   if (putBack) logInfo('[everquest-companion] log archive (automatic): this log was put back, so it is left until Archive now')
   const c = getActiveCharacter()
   // A log already refused as too large is not captured again: that read costs up to a minute.
   const tooLarge = c !== null && (await liveTooLarge.check({ character: characterId(c), logPath: c.logPath }))
   if (on && tooLarge) logInfo('[everquest-companion] log archive (automatic): this log was refused as too large, so it is left alone')
-  if (running || !autoArchiveDue({ on, liveBytes: bytes, putBack, tooLarge })) return null
+  if (running || !autoArchiveDue({ on, liveBytes: bytes, limitBytes, putBack, tooLarge })) return null
   return runArchive()
 }
 

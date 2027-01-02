@@ -14,6 +14,7 @@ import { aliasNamesOf, attachGroupOf, characterId } from '../log/config'
 import { parseLogName } from '../log/characterLogs'
 import { getActiveCharacter } from '../session'
 import { getLogArchivePrefs, logArchiveOn, setLogArchivePrefs } from '../storeLogArchive'
+import { archiveAtMb, typedArchiveAtMb } from '../../shared/logArchive/prefs'
 import { HELD_TEXT, type LogArchiveReply, type LogArchiveStatus, type SegmentRow } from '../../shared/logArchive/panel'
 import { MERGED_LOGS_NOT_ARCHIVED, autoArchiveFailure, driveOf, rotateBlockers } from '../../shared/logArchive/preflight'
 import type { Segment } from '../../shared/logArchive/segment'
@@ -235,10 +236,12 @@ function newestSealed(rows: SegmentRow[]): string | null {
 /** The card's whole state. Reads the folder only while the switch is on. */
 export function logArchiveStatus(): LogArchiveStatus {
   const dir = logArchiveDir()
-  const on = getLogArchivePrefs().enabled
+  const prefs = getLogArchivePrefs()
+  const on = prefs.enabled
   const a = attached()
   const base: LogArchiveStatus = {
     enabled: on,
+    archiveAtMb: archiveAtMb(prefs),
     dir,
     live: liveLog(a),
     segments: [],
@@ -330,6 +333,16 @@ export function setLogArchiveEnabled(enabled: boolean): LogArchiveReply {
   // Open screens fetch again now, and the celebration watches re-seed instead of firing for history.
   pushWorldChanged()
   return reply(true, enabled ? 'Summarize and archive log is on.' : 'Summarize and archive log is off. Your archives stay where they are.')
+}
+
+/**
+ * The size past which the log is archived automatically (fork #68). Stored and nothing else, with the switch on or
+ * off: it archives nothing, so a smaller number never moves the log under the player (autoArchive.ts says when).
+ */
+export function setLogArchiveLimit(mb: unknown): LogArchiveStatus {
+  const next = typeof mb === 'number' ? typedArchiveAtMb(String(mb)) : undefined
+  if (next !== undefined) setLogArchivePrefs({ archiveAtMb: next })
+  return logArchiveStatus()
 }
 
 /** Back up's capture for a character with several names: the attached log read on its own, no buckets. */

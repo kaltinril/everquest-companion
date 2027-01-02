@@ -5,17 +5,13 @@
 
 import { TOO_LARGE_TO_ARCHIVE } from './tooLarge'
 
-/** With the switch on, a log this size is archived automatically (autoArchive.ts). It folds in
- *  about 20 s at launch (measured ~5.4 MB/s). */
-export const AUTO_ARCHIVE_BYTES = 100 * 1024 ** 2
-
 /**
- * Does the automatic check archive now? Never a log the player put back (eligible.ts
+ * Does the automatic check archive now? `limitBytes` is the player's size (prefs.ts `archiveAtMb`). Never a log the player put back (eligible.ts
  * `putBackInLive`): it is over the limit by construction, and the put back restarts the app, so
  * the launch check would undo it within a minute. It waits for Archive now.
  */
-export function autoArchiveDue(p: { on: boolean; liveBytes: number; putBack: boolean; tooLarge?: boolean }): boolean {
-  return p.on && p.liveBytes >= AUTO_ARCHIVE_BYTES && !p.putBack && p.tooLarge !== true
+export function autoArchiveDue(p: { on: boolean; liveBytes: number; limitBytes: number; putBack: boolean; tooLarge?: boolean }): boolean {
+  return p.on && p.liveBytes >= p.limitBytes && !p.putBack && p.tooLarge !== true
 }
 
 /**
