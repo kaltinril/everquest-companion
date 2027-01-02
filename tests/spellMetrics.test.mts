@@ -503,7 +503,8 @@ test('R13 the client fold: a flat nuke, a heal, an unknown formula, and a rate w
 // GARRISON'S MIGHTY MANA SHOCK IS THE PIN the ticket named, and it is the interesting shape: a
 // 3.0s cast with a 1.5s recast, so the re-use timer is SHORTER than the cast and still lengthens
 // the cycle to 4.5s, because it starts when the cast completes. 333 damage at L35 therefore reads
-// 74 dps where the cast-only window read 111.
+// 74 dps where the cast-only window read 111. The recast is held at 1.5s here: the wiki moved it to 1s
+// on 2027-01-02, and the arithmetic is what this pins, not the wiki's number.
 
 /** The wizard nuke the ticket pins, verbatim from spells.json (schema 3). */
 const GARRISON = "Garrison's Mighty Mana Shock"
@@ -511,7 +512,7 @@ const GARRISON = "Garrison's Mighty Mana Shock"
 test('R14 THE TICKET: a sustained dps divides by the whole casting cycle', () => {
   // The ramp is `272 (L18) to 333 (L34)`, so L35 reads the clamped top of it: 333 damage, 105
   // mana, a 3.0s cast and a 1.5s recast. 333 / 4.5 = 74, and 333 / 105 = 3.17.
-  const g = metrics(entry(GARRISON), 35)
+  const g = metrics({ ...entry(GARRISON), recastMs: 1500 }, 35)
   assert.deepEqual(g, { damage: 333, damagePerMana: 3.2, dps: 74, recastMs: 1500 })
   // For the record, what the cast-only window used to answer here: 333 / 3.0 = 111.
   // 1.5s is the game's global cooldown, so the ROW prints no word about it — only the arithmetic

@@ -59,9 +59,9 @@ test('a gear row is read off its flags and its merged drop mobs', () => {
 })
 
 test('every no-trade and attunable spelling the scrape carries is read', () => {
-  for (const f of ['No Drop', 'No Trade', 'NODROP', 'NODROP NORENT', 'LNo Trade', 'Heirloom']) assert.ok(isNoTradeFlag(f), f)
+  for (const f of ['No Drop', 'No Trade', 'NODROP', 'NODROP NORENT', 'LNo Trade', 'Heirloom', 'Lore Equipped. No Trade. Quest.']) assert.ok(isNoTradeFlag(f), f)
   for (const f of ['Attunable', 'Attuneable', 'ATTUNEABLE', 'ATTUNABLEA']) assert.ok(isAttunableFlag(f), f)
-  for (const f of ['Magic Item', 'Lore Item', 'Lore Equipped', 'No Rent', 'NORENT', 'Quest', 'Placeable', 'No Destroy', 'This item can be used in tradeskills.']) {
+  for (const f of ['Magic Item', 'Lore Item', 'Lore Equipped', 'No Rent', 'NORENT', 'Quest', 'Placeable', 'No Destroy', 'This item can be used in tradeskills.', 'This item is used in tradeskills.']) {
     assert.ok(!isNoTradeFlag(f) && !isAttunableFlag(f), f)
   }
 })
@@ -71,7 +71,7 @@ test('every no-trade and attunable spelling the scrape carries is read', () => {
  * placed. A new spelling (a wiki edit, a new kind of flag) fails here until it is added to one of the lists above.
  */
 test('every trade-like flag in the item data is a known spelling', () => {
-  const known = new Set(['No Drop', 'No Trade', 'NODROP', 'NODROP NORENT', 'LNo Trade', 'Heirloom', 'Attunable', 'Attuneable', 'ATTUNEABLE', 'ATTUNABLEA', 'No Rent', 'NORENT', 'This item can be used in tradeskills', 'This item can be used in tradeskills.'])
+  const known = new Set(['No Drop', 'No Trade', 'NODROP', 'NODROP NORENT', 'LNo Trade', 'Heirloom', 'Attunable', 'Attuneable', 'ATTUNEABLE', 'ATTUNABLEA', 'No Rent', 'NORENT', 'This item can be used in tradeskills', 'This item can be used in tradeskills.', 'This item is used in tradeskills.', 'Lore Equipped. No Trade. Quest.'])
   const seen = new Set(items.flatMap((x) => (x.stats?.flags ?? []).filter((f) => /trade|drop|attun|heirloom|rent/i.test(f))))
   assert.deepEqual([...seen].filter((f) => !known.has(f)), [])
 })

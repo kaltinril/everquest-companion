@@ -117,7 +117,9 @@ function betterOutside(ask: { name: string; job: CastJob; need: MoteDownNeed }, 
     if (worth !== undefined && worth >= mine && worth > (best?.worth ?? -Infinity)) best = { name: other, worth }
   }
   if (best === undefined) return undefined
-  return { name: best.name, share: (q.worth(name, job, topRank, name) ?? 0) / (q.worth(best.name, job, topRank, name) || 1) }
+  const own = q.worth(name, job, topRank, name) ?? 0
+  const rival = q.worth(best.name, job, topRank, name) ?? 0
+  return { name: best.name, share: rival === 0 ? own : own / rival }
 }
 
 /**
