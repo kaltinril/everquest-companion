@@ -154,7 +154,7 @@ function rate(n: number | null, fmt: (v: number) => string): string {
  * no percentage for ANY of it — unknown is not zero. A genuine zero (no experience lines at
  * all) is a stated fact and prints as 0.00.
  */
-function levelsText(levelEquiv: number, expSamples: number, expUnstated: number): string {
+export function levelsText(levelEquiv: number, expSamples: number, expUnstated: number): string {
   return expSamples > 0 && expSamples === expUnstated ? NONE : levelEquiv.toFixed(2)
 }
 

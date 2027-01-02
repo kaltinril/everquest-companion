@@ -262,12 +262,18 @@ overlays below. The general window rules (click-through, the minimum size, hidin
   against the reincarnation. Known limit: reincarnate, swap back to an old loadout before any level, and the new run shows until
   class detection catches up.
 - A run cut at the engine's 20,000 loot times loses its active time and every rate, not its mote counts.
-- The Total column (`xpTotalRow.tsx`) holds totals only, never a rate, and rows without one stay above its heading: the AA row's
-  right-hand figure is points per hour. A total is never withheld, only a rate. In a narrow window the unit goes first, then the
-  name is cut, then the figures move under the name, last the total under the rate.
-- Both | Hourly | Total, the row under the title bar, changes those rows only (owner, 2027-01-01; it replaces the 2026-12-30 ruling
-  for the column alone). Saved per window as `xpFigures`; absent means Both. It is drawn while unlocked and while the motes or coin
-  row is on. In a short window it gives way first, then the footer's buttons, never the slider and A- / A+.
+- The Total column (`xpTotalRow.tsx`) holds totals only, never a rate: levels of progress, ability points, drops, item points,
+  coin. What is next has none, so under the heading its words stay beside its time; at the right edge they would read as a total.
+  In a narrow window the unit goes first, then the name is cut, then the figures move under the name, last the total under the rate.
+  Under 110 px high the heading goes, so the one line in view is a figure.
+- Both | Hourly | Total, the row under the title bar, changes every row (owner, 2027-01-01: "total was meant to be just total, not
+  hourly, and hourly is meant to be just hourly"). `xpFigureRows` is the one place that decides what a choice leaves out, details
+  included. Total has no what is next (a forecast from the rate) and no "too short to rate"; Hourly has no run time.
+- The choice is saved per window as `xpFigures`; absent means Both. The switch is drawn while unlocked and while any row is on, so
+  Total with only next on can be left. In a short window it gives way first, then the footer's buttons, never the slider and A- / A+.
+- A total is never withheld for a short stretch. It reads `partial` only when its own column was trimmed inside the stretch
+  (`cutsOf`, each column's own floor; a zone stretch also needs the zone visits). Motes never do. AA does only on a zone stretch, or
+  on a run whose dings the snapshot lacks.
 
 ## Stat line
 

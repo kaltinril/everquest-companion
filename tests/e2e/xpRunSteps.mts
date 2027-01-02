@@ -32,6 +32,7 @@ export async function stepRun({ app, page, overlay, log, span, rows, setConfig }
   const first = await rows(overlay)
   check('…with the time to the cap first, and no next level', first[0]?.label === 'To 50' && !first.some((r) => r.id === 'eta'), JSON.stringify(first))
   await shootWindow(app, overlay, 'xp-run-reached')
+  await stepRunFigures({ app, overlay, rows, setConfig })
   const size = await overlay.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }))
   await resizeMainWindow(app, overlay, { width: 200, height: 140 })
   await shootWindow(app, overlay, 'xp-run-reached-200')
@@ -67,6 +68,21 @@ export async function stepRun({ app, page, overlay, log, span, rows, setConfig }
   await stepReincarnated({ app, page, overlay, log, span })
   await setConfig(overlay, { xpSlice: 'all' })
   await settle(() => span(overlay), (t) => t.includes('the whole log'), { timeoutMs: 15_000 })
+}
+
+/** Hourly and Total on a run: its time is a total, so Hourly has none; Total has no rate. */
+async function stepRunFigures({ app, overlay, rows, setConfig }: Pick<RunStep, 'app' | 'overlay' | 'rows' | 'setConfig'>): Promise<void> {
+  const pane = (): Promise<string> => overlay.innerText('[data-testid="xp-rows"]')
+  await setConfig(overlay, { xpFigures: 'total' })
+  const total = await settle(pane, (t) => !t.includes('/hr'), { timeoutMs: 5_000 })
+  check('on a run, Total has the time and the levels gained and no rate', /\bTO 50\b/i.test(total) && /[\d.]+ lvl/.test(total) && !total.includes('/hr'), total)
+  await shootWindow(app, overlay, 'xp-run-total')
+  await setConfig(overlay, { xpFigures: 'hourly' })
+  const hourly = await settle(() => rows(overlay), (r) => r[0]?.id === 'xp', { timeoutMs: 5_000 })
+  check('…and Hourly leaves the time out', hourly[0]?.id === 'xp' && !hourly.some((r) => r.id === 'run-time'), JSON.stringify(hourly))
+  await shootWindow(app, overlay, 'xp-run-hourly')
+  await setConfig(overlay, { xpFigures: 'both' })
+  await settle(() => rows(overlay), (r) => r[0]?.id === 'run-time', { timeoutMs: 5_000 })
 }
 
 async function stepReincarnated({ app, page, overlay, log, span }: Pick<RunStep, 'app' | 'page' | 'overlay' | 'log' | 'span'>): Promise<void> {

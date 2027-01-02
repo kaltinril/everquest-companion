@@ -44,8 +44,9 @@ export function floorOf(snap: FloorSource, group: FloorGroup): number {
 }
 
 /** A side's floor for `group` as the merge reads it: stated, else inferred from the column against
- *  the engine's cap (a group short of its cap was never cut; one at it starts at its first stamp). */
-function sideFloor(snap: FloorSource, group: FloorGroup): number {
+ *  the engine's cap (a group short of its cap was never cut; one at it starts at its first stamp).
+ *  The XP overlay's totals ask it too: another group's cut must not withhold a total that is whole. */
+export function sideFloor(snap: FloorSource, group: FloorGroup): number {
   const stated = snap.floors?.[group]
   if (typeof stated === 'number') return stated
   if (snap.windowStart <= 0) return 0

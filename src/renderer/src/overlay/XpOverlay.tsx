@@ -88,7 +88,7 @@ import {
 } from '@shared/timeslice'
 import { attributeSales } from '@shared/coinAttribution'
 import { LOG_CLOCK_MODULE, NO_LOG_CLOCK, sameButLastTs, withLogClock, type LogClockSnap } from '@shared/progressionSettle'
-import { normalizeXpFigures, toggleXpRow, XP_ROW_IDS, xpRowVisible, type XpFigures, type XpRowId } from '@shared/xpOverlay'
+import { normalizeXpFigures, toggleXpRow, xpFiguresOffered, XP_ROW_IDS, xpRowVisible, type XpFigures, type XpRowId } from '@shared/xpOverlay'
 import { toggleRateBasis, type RateBasis } from '@shared/rateBasis'
 import { ZONE_SCOPE_LABEL, toggleZoneScope, type ZoneScope } from '@shared/zoneScope'
 import { EMPTY_PROGRESSION } from '../features/leveling/progressionDelta'
@@ -107,13 +107,14 @@ import { useToolsRowRoom } from './OverlaySegments'
 import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { TextScaleStepper } from './TextScaleStepper'
 import { useOverlayModule } from './useOverlayModule'
+import { useWindowSize } from './useWindowSize'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
-import { xpOverlayView, type XpOverlayRow, type XpOverlayView } from './xpRows'
+import { xpFigureRows, xpOverlayView, xpSpanNote, type XpOverlayRow, type XpOverlayView } from './xpRows'
 import { useMoteTable } from '../features/loot/motes/moteTableLoad'
 import { NoInstanceLine, useXpInstance, xpTitle } from './xpInstance'
 import { NoRunLine, useXpRun } from './xpRun'
 import { sliceRows, useXpSlice, type XpSliceScope } from './xpSlice'
-import { XP_LABEL, XpFiguresSwitch, XpTotalHeading, XpTotalRow } from './xpTotalRow'
+import { HEADING_MIN_HEIGHT, XP_LABEL, XpFiguresSwitch, XpTotalHeading, XpTotalRow } from './xpTotalRow'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 
 /** This window's accent — a cool blue, deliberately none of the three already in use (damage
@@ -164,14 +165,14 @@ export function useSlowClock(): number {
 
 /** One printed row with no total (those are `XpTotalRow`): label · number · unit, with the dim detail pushed to the right edge.
  *  NO HOVER (JOS-358) — see the file header: what a row can say, it says in the open.
- *  `wrap` (the Run filter, whose details are the run's totals): in a narrow window the detail takes a
- *  line of its own instead of being cut. */
-function XpRowLine({ row, wrap }: { row: XpOverlayRow; wrap: boolean }): JSX.Element {
+ *  In a narrow window the detail takes a line of its own; a time ("~1h 6m") is never split. `beside`: the row is under the Total heading, so its detail stays
+ *  next to the value; at the right edge it would read as a total. */
+function XpRowLine({ row, beside }: { row: XpOverlayRow; beside: boolean }): JSX.Element {
   return (
     <div
       data-testid={`xp-row-${row.id}`}
       data-row={row.row}
-      style={{ display: 'flex', alignItems: 'baseline', gap: 5, padding: '2px 2px', ...(wrap ? { flexWrap: 'wrap', whiteSpace: 'nowrap' } : {}) }}
+      style={{ display: 'flex', alignItems: 'baseline', gap: 5, padding: '2px 2px', flexWrap: 'wrap', whiteSpace: 'nowrap' }}
     >
       <span
         style={{ ...XP_LABEL, flexShrink: 0, minWidth: 54 }}
@@ -190,9 +191,9 @@ function XpRowLine({ row, wrap }: { row: XpOverlayRow; wrap: boolean }): JSX.Ele
         {row.value}
       </span>
       {row.unit !== '' && <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.5)' }}>{row.unit}</span>}
-      <span style={{ flexGrow: 1 }} />
+      {!beside && <span style={{ flexGrow: 1 }} />}
       {row.detail !== '' && (
-        <span style={{ marginLeft: 'auto', fontSize: 9.5, color: 'rgba(255,255,255,0.42)', whiteSpace: 'nowrap' }}>{row.detail}</span>
+        <span style={{ ...(beside ? {} : { marginLeft: 'auto' }), fontSize: 9.5, color: 'rgba(255,255,255,0.42)', whiteSpace: 'nowrap' }}>{row.detail}</span>
       )}
     </div>
   )
@@ -252,10 +253,13 @@ function RowToggle({
  */
 function BasisToggle({
   basis,
+  totals,
   onClick,
   noDrag
 }: {
   basis: RateBasis
+  /** only totals are drawn: the hour in force is then the time under the rows, and no rate is spoken of */
+  totals: boolean
   onClick: () => void
   noDrag: React.CSSProperties
 }): JSX.Element {
@@ -265,7 +269,7 @@ function BasisToggle({
       type="button"
       data-testid="xp-basis"
       data-basis={basis}
-      aria-label={`Rates are per hour of ${basis} time. Click for ${other} time. ${BASIS_TITLE[basis]}`}
+      aria-label={totals ? `Time shown is ${basis} time. Click for ${other} time.` : `Rates are per hour of ${basis} time. Click for ${other} time. ${BASIS_TITLE[basis]}`}
       onClick={onClick}
       style={{
         ...noDrag,
@@ -353,6 +357,7 @@ function XpFooter({
   bgAlpha,
   textScale,
   visible,
+  figures,
   basis,
   slice,
   patch,
@@ -364,6 +369,7 @@ function XpFooter({
   bgAlpha: number
   textScale: number
   visible: XpRowId[] | undefined
+  figures: XpFigures
   basis: RateBasis
   /** The resolved slice — read for its zone half only: whether the tier toggle applies, and what
    *  the camp is called on its hover. */
@@ -432,6 +438,7 @@ function XpFooter({
           {/* WHICH HOUR, beside WHICH ROWS — the same app-wide selection, the same one press. */}
           <BasisToggle
             basis={basis}
+            totals={figures === 'total'}
             onClick={() => {
               setBasis(toggleRateBasis(basis))
             }}
@@ -470,23 +477,26 @@ function useXpNewSession(id: SliceId, patch: (p: Partial<OverlayConfig>) => void
 
 /** The rows, and the ONE SPAN they are all measured over under them. */
 function XpBody({ view, slice, figures }: { view: XpOverlayView; slice: Timeslice; figures: XpFigures }): JSX.Element {
+  const rows = xpFigureRows(view.rows, figures)
+  const roomForHeading = useWindowSize().h >= HEADING_MIN_HEIGHT
   // Every row switched off is a STATE the user chose, and it says so rather than leaving a blank
-  // box that reads as a broken window.
-  if (view.rows.length === 0) {
+  // box that reads as a broken window. Total with only what is next on is the other way to get here.
+  if (rows.length === 0) {
     return (
-      <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.5)', padding: '8px 2px' }}>
-        No rows selected - unpin this window and pick some.
+      <div data-testid="xp-empty" style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.5)', padding: '8px 2px' }}>
+        {view.rows.length === 0 ? 'No rows selected - unpin this window and pick some.' : 'Only next is on, and it has no total. Unpin this window and pick Both, Hourly or another row.'}
       </div>
     )
   }
-  // One heading, over the first row with a total; the rows with none all come before it (xpRows.ts).
-  const firstTotal = view.rows.find((r) => r.total !== undefined)?.id
+  // One heading, over the first row with a total: XP, or AA at the cap. Only a run's time stands above it.
+  const firstTotal = figures === 'hourly' ? -1 : rows.findIndex((r) => r.total !== undefined)
+  const note = xpSpanNote(view, figures)
   return (
     <>
-      {view.rows.map((r) => (
+      {rows.map((r, i) => (
         <Fragment key={r.id}>
-          {r.id === firstTotal && figures !== 'hourly' && <XpTotalHeading />}
-          {r.total === undefined ? <XpRowLine row={r} wrap={slice.id === 'run'} /> : <XpTotalRow row={r} figures={figures} accent={ACCENT} />}
+          {i === firstTotal && roomForHeading && <XpTotalHeading />}
+          {r.total === undefined ? <XpRowLine row={r} beside={firstTotal >= 0 && i > firstTotal} /> : <XpTotalRow row={r} accent={ACCENT} />}
         </Fragment>
       ))}
       {/* ONE SPAN FOR THE WHOLE WINDOW, stated once rather than repeated on every row — a rate
@@ -497,8 +507,9 @@ function XpBody({ view, slice, figures }: { view: XpOverlayView; slice: Timeslic
       <div data-testid="xp-span" style={{ fontSize: 9, color: 'rgba(255,255,255,0.38)', padding: '3px 2px 0' }}>
         {slice.caption} · {view.span}
         {/* JUST ARRIVED, SAID ONCE, exactly where the span it is about is printed: four em-dashes with
-            no explanation on a window this small read as a broken window. */}
-        {!view.measurable && !view.partial && <span data-testid="xp-too-short"> · too short to rate</span>}
+            no explanation on a window this small read as a broken window. Not on Total, which has no rate. */}
+        {note === 'short' && <span data-testid="xp-too-short"> · too short to rate</span>}
+        {note === 'trimmed' && <span data-testid="xp-trimmed"> · partial: older history was trimmed</span>}
       </div>
     </>
   )
@@ -569,8 +580,7 @@ export default function XpOverlay(): JSX.Element {
   )
 
   const shell = useRef<HTMLDivElement>(null)
-  // The switch is offered only while a row it changes is on: motes or coin.
-  const room = useXpRoom(shell, { footer: !locked, tools: !locked && lootOn }, hasTiers(slice))
+  const room = useXpRoom(shell, { footer: !locked, tools: !locked && xpFiguresOffered(visible) }, hasTiers(slice))
 
   return (
     <div
@@ -621,6 +631,7 @@ export default function XpOverlay(): JSX.Element {
           bgAlpha={bgAlpha}
           textScale={textScale}
           visible={visible}
+          figures={figures}
           basis={basis}
           slice={slice}
           patch={patch}

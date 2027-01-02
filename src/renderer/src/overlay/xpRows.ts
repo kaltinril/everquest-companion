@@ -63,6 +63,7 @@ import type { RangeStats } from '@shared/progressionStats'
 import type { RunRead } from '@shared/runSlice'
 import type { Timeslice } from '@shared/timeslice'
 import { rangeStats } from '../../../shared/progressionStats'
+import { sideFloor, type FloorGroup } from '../../../shared/progressionFloors'
 import { climbPartial } from '../../../shared/reincarnationClimbs'
 import { runFinished, runLevels } from '../../../shared/runSlice'
 import { ETA_ABSURD_MS, atCap, levelEta } from '../../../shared/levelEta'
@@ -71,7 +72,7 @@ import { ETA_ABSURD_MS, atCap, levelEta } from '../../../shared/levelEta'
 // the number on a floating window is most likely to be wrong.
 import { currentLevelRead, type LevelStatement } from '../../../shared/currentLevel'
 import { aaEta } from '../../../shared/aaPace'
-import { potentialRates, xpRowVisible, type MoteRateRow, type XpRowId } from '../../../shared/xpOverlay'
+import { potentialRates, xpRowVisible, type MoteRateRow, type XpFigures, type XpRowId } from '../../../shared/xpOverlay'
 import { moteItemPoints, type MoteTable } from '../../../shared/moteCalc'
 // WHICH HOUR (JOS-288). The union, the default and the just-arrived gate live in
 // shared/rateBasis.ts; this file picks halves of pairs and chooses words. The REFUSAL SENTENCE that
@@ -85,7 +86,7 @@ import {
   type RateBasis
 } from '../../../shared/rateBasis'
 import { AA_EST, aaEtaValue } from '../features/leveling/aaPaceRows'
-import { NONE, basisSpanText, coinText } from '../features/leveling/rangeStatsRows'
+import { NONE, basisSpanText, coinText, levelsText } from '../features/leveling/rangeStatsRows'
 import { fmtDuration } from '../features/leveling/levelChartGeometry'
 import {
   formatAaRate,
@@ -123,9 +124,12 @@ export interface XpOverlayRow {
   unit: string
   /** dim trailing context — 'to 44', 'none here'. '' when there is none. */
   detail: string
-  /** What the slice holds in all, for the Total column (fork issue #63, xpTotalRow.tsx): '12', '5pp 1sp'. Absent on a
-   *  row that has none; a figure that is a RATE never goes here. */
+  /** What the slice holds in all, for the Total column (fork issue #63, xpTotalRow.tsx): '12', '5pp 1sp', '0.43 lvl'.
+   *  Absent on a row that has none; a figure that is a RATE never goes here. */
   total?: string
+  /** The Both | Hourly | Total choice that leaves this row out, and the one that leaves out its detail (`xpFigureRows`). */
+  offOn?: XpFigures
+  detailOffOn?: XpFigures
   /** true ⇒ the row wears `AA_EST`. Only ever the AA wait — see the header. */
   inferred: boolean
 }
@@ -189,7 +193,7 @@ function rate(n: number | null, fmt: (v: number) => string): string {
 
 /** The LEVELS pace. Drawn while the game is still stating a level-bar percentage; see the header
  *  for why it is absent at the cap rather than an em-dash. */
-function levelsRow(stats: RangeStats, read: BasisRead): XpOverlayRow {
+function levelsRow(stats: RangeStats, read: BasisRead, cut: boolean): XpOverlayRow {
   const r = split(rate(pickRate(read, stats.levelsPerHourActive, stats.levelsPerHourWall), formatLevelRate))
   return {
     id: 'xp',
@@ -198,6 +202,7 @@ function levelsRow(stats: RangeStats, read: BasisRead): XpOverlayRow {
     value: r.value,
     unit: r.unit || 'lvl/hr',
     detail: '',
+    total: cut ? PARTIAL : `${levelsText(stats.levelEquiv, stats.expSamples, stats.expUnstated)} lvl`,
     inferred: false
   }
 }
@@ -209,8 +214,9 @@ function levelsRow(stats: RangeStats, read: BasisRead): XpOverlayRow {
  * `aaRateText` prints in one chip), in the tab's own spellings. Nothing is divided here.
  * The detail is empty rather than an em-dash when the slice has no active time to divide by: a
  * dim trailing '-' beside a value that is already an em-dash says the same nothing twice.
+ * The TOTAL is the points, which is what a player spends; the detail is a rate, so Total drops it.
  */
-function aaRow(stats: RangeStats, read: BasisRead): XpOverlayRow {
+function aaRow(stats: RangeStats, read: BasisRead, cut: boolean): XpOverlayRow {
   const r = split(rate(pickRate(read, stats.aaPerHourActive, stats.aaPerHourWall), formatAaRate))
   const points = pickRate(read, stats.aaPointsPerHourActive, stats.aaPointsPerHourWall)
   return {
@@ -220,6 +226,8 @@ function aaRow(stats: RangeStats, read: BasisRead): XpOverlayRow {
     value: r.value,
     unit: r.unit || 'AA/hr',
     detail: points == null ? '' : formatPointRate(points),
+    detailOffOn: 'total',
+    total: cut ? PARTIAL : `${stats.aaGained.toLocaleString()} ${stats.aaGained === 1 ? 'pt' : 'pts'}`,
     inferred: false
   }
 }
@@ -229,24 +237,32 @@ function aaRow(stats: RangeStats, read: BasisRead): XpOverlayRow {
  * bar you are watching first, the bar you are also filling second, and at the cap only the second
  * one exists.
  */
-function paceRows(stats: RangeStats, capped: boolean, read: BasisRead): XpOverlayRow[] {
+function paceRows(stats: RangeStats, read: BasisRead, cut: Cuts): XpOverlayRow[] {
   const rows: XpOverlayRow[] = []
-  if (!capped) rows.push(levelsRow(stats, read))
+  if (!atCap(stats)) rows.push(levelsRow(stats, read, cut.levels))
   // UNCONDITIONAL (see the header): a slice holding no completion reads a measured 0.00, never a
   // missing row. Nothing about the cap enters this decision — and nothing about the JOS-288 gate
   // does either: the row is always DRAWN, and what changes is whether it has earned a number.
-  rows.push(aaRow(stats, read))
+  rows.push(aaRow(stats, read, cut.aa))
   return rows
 }
 
 /** `partial`, the Reincarnations panel's word for a stretch whose older history was trimmed. */
 const PARTIAL = 'partial'
 
+/** Which totals the slice cannot give, because part of their own history was trimmed. */
+interface Cuts {
+  levels: boolean
+  aa: boolean
+  coin: boolean
+}
+
 /**
  * THE RUN'S OWN TIME (rookie6256, fork issue #58: "the time it takes you to hit 55"): the hour in force
  * as the number, the other one beside it. `To 55` once the cap is reached; `Time` while it climbs.
  */
 function runTimeRow(run: RunRead, stats: RangeStats, o: { read: BasisRead; partial: boolean }): XpOverlayRow {
+  // A time is a total, not a rate: Hourly leaves the row out, and the span line still states the hours.
   const { read, partial } = o
   const other: RateBasis = read.basis === 'active' ? 'elapsed' : 'active'
   return {
@@ -256,33 +272,50 @@ function runTimeRow(run: RunRead, stats: RangeStats, o: { read: BasisRead; parti
     value: partial ? PARTIAL : fmtDuration(read.ms),
     unit: partial ? '' : read.word,
     detail: partial ? '' : `${fmtDuration(basisMs(other, stats))} ${other}`,
+    offOn: 'hourly',
     inferred: false
   }
 }
 
 /**
- * The pace rows on the Run filter: the same rates, with the run's totals as their details (the levels it
- * covers, the ability points it gained), and the run's time above them. The level and AA columns are
- * never trimmed, so those totals stand even when the time is partial. Any other slice: the pace rows alone.
+ * The pace rows on the Run filter: the same rows, with the levels the run covers as the XP row's detail, and
+ * the run's time above them. Those levels come from the dings, which are never trimmed, so they stand even
+ * when the time is partial. Any other slice: the pace rows alone.
  */
-function runPaceRows(run: RunRead | null | undefined, stats: RangeStats, o: { read: BasisRead; partial: boolean }): XpOverlayRow[] {
-  if (!run) return paceRows(stats, atCap(stats), o.read)
-  const total: Record<string, string> = { xp: runLevels(run), aa: `${stats.aaGained.toLocaleString()} pts` }
-  const paces = paceRows(stats, atCap(stats), o.read).map((r) => ({ ...r, detail: total[r.id] ?? r.detail }))
-  return [runTimeRow(run, stats, o), ...paces]
+function runPaceRows(run: RunRead | null | undefined, stats: RangeStats, o: { read: BasisRead; partial: boolean; cut: Cuts }): XpOverlayRow[] {
+  const paces = paceRows(stats, o.read, o.cut)
+  if (!run) return paces
+  const levels = { detail: runLevels(run), detailOffOn: 'hourly' as const }
+  return [runTimeRow(run, stats, o), ...paces.map((r) => (r.id === 'xp' ? { ...r, ...levels } : r))]
 }
 
 /**
  * The hour in force, and what a run is missing of its record. A run cut short states no time and no
  * rate (the Reincarnations panel's rule): `measurable` false is what every rate already refuses on.
- * The coin column has its own floor, so its total can be short alone. Both false on any other slice.
+ * `partial` is false on any other slice; `cut` says, on every slice, which totals are short.
  */
-function basisOf(args: XpRowsArgs, stats: RangeStats): { read: BasisRead; partial: boolean; coinPartial: boolean } {
+function basisOf(args: XpRowsArgs, stats: RangeStats): { read: BasisRead; partial: boolean; cut: Cuts } {
   const { run, snap } = args
   const read = basisRead(args.basis ?? RATE_BASIS_DEFAULT, stats)
-  if (!run) return { read, partial: false, coinPartial: false }
-  const partial = climbPartial(stats, { snap, ts: run.startTs, dings: run.dings })
-  return { read: partial ? { ...read, measurable: false } : read, partial, coinPartial: partial || stats.coinClipped }
+  const cut = cutsOf(args, stats)
+  if (!run) return { read, partial: false, cut }
+  const climb = { snap, ts: run.startTs, dings: run.dings }
+  const partial = climbPartial(stats, climb)
+  // Dings this snapshot does not hold: a stretch of log is missing from it whole, AA and XP with it.
+  const hole = climbPartial({ ...stats, clipped: false }, climb)
+  return {
+    read: partial ? { ...read, measurable: false } : read,
+    partial,
+    cut: { levels: cut.levels || hole, aa: cut.aa || hole, coin: partial || stats.coinClipped }
+  }
+}
+
+/** Each total against its OWN column's floor: a log that outgrew its kills has not lost its coin. A slice
+ *  with a zone also needs the zone visits. AA gains and the loot ledger are never trimmed. */
+function cutsOf({ snap, slice }: XpRowsArgs, stats: RangeStats): Cuts {
+  const before = (group: FloorGroup): boolean => stats.t0 < sideFloor(snap, group)
+  const zone = (slice.zoneKey !== null || slice.zoneExactKey !== null) && before('zone')
+  return { levels: zone || before('exp'), aa: zone, coin: zone || before('coin') }
 }
 
 /** The AA half of the projection row — inferred, and labelled so (see the header). */
@@ -517,13 +550,13 @@ export function xpOverlayView(args: XpRowsArgs): XpOverlayView {
   // ONE BASIS READ FOR THE WHOLE WINDOW, resolved beside the one `rangeStats` call and handed to
   // every row: the span line under the rows states the denominator, and a row measured over a
   // different one than the caption claims is the exact drift that line exists to prevent.
-  const { read: basis, partial, coinPartial } = basisOf(args, stats)
+  const { read: basis, partial, cut } = basisOf(args, stats)
   const rows: XpOverlayRow[] = []
-  if (xpRowVisible('xp', visible)) rows.push(...runPaceRows(run, stats, { read: basis, partial }))
+  if (xpRowVisible('xp', visible)) rows.push(...runPaceRows(run, stats, { read: basis, partial, cut }))
   // A finished run has nothing next: its time is the answer.
-  if (xpRowVisible('eta', visible) && !runFinished(run)) rows.push(etaRow(snap, stats, level, basis))
+  if (xpRowVisible('eta', visible) && !runFinished(run)) rows.push({ ...etaRow(snap, stats, level, basis), offOn: 'total' })
   if (xpRowVisible('motes', visible)) rows.push(...moteRows(loot, slice, { stats, read: basis, table: args.moteTable }))
-  if (xpRowVisible('coin', visible)) rows.push(coinRow(stats, basis, coinPartial))
+  if (xpRowVisible('coin', visible)) rows.push(coinRow(stats, basis, cut.coin))
   const read = currentLevelRead(level, snap)
   return {
     rows,
@@ -536,4 +569,25 @@ export function xpOverlayView(args: XpRowsArgs): XpOverlayView {
     atCap: capped,
     partial
   }
+}
+
+/**
+ * THE ROWS UNDER ONE CHOICE of Both | Hourly | Total, every row by the same rule (owner, 2027-01-01). Hourly empties each
+ * total and Total empties each rate and its unit; a row or a detail that is only the other kind goes with it.
+ */
+export function xpFigureRows(rows: readonly XpOverlayRow[], figures: XpFigures): XpOverlayRow[] {
+  return rows
+    .filter((r) => r.offOn !== figures)
+    .map((r) => {
+      const detail = r.detailOffOn === figures ? '' : r.detail
+      if (r.total === undefined || figures === 'both') return { ...r, detail }
+      return figures === 'hourly' ? { ...r, detail, total: '' } : { ...r, detail, value: '', unit: '' }
+    })
+}
+
+/** What the span line adds: why there is no rate, or why a total reads `partial`. Each only while such a figure is drawn. */
+export function xpSpanNote(view: XpOverlayView, figures: XpFigures): 'short' | 'trimmed' | null {
+  if (view.partial) return null // the span itself says it
+  if (!view.measurable && figures !== 'total') return 'short'
+  return xpFigureRows(view.rows, figures).some((r) => r.total === PARTIAL) ? 'trimmed' : null
 }
