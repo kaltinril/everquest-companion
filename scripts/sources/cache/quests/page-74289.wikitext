@@ -1,0 +1,19 @@
+{{Kunark Era}}
+<onlyinclude>{{Itempage
+|itemname = Official Seal of the Khati Sha
+|lucy_img_ID = 645
+|notes = Used in the [[Beastlord Epic Quest]]. 
+|statsblock = 
+No trade, Quest
+Size: Tiny WT: 0.1<br>
+Class: None<br>
+Race: None<br>
+
+|relatedquests = 
+
+* [[Beastlord Epic Quest]]
+}}</onlyinclude>
+
+[[Category:Quest Items]]
+[[Category:Beastlord Quests]]
+[[Category:Field of Bone]]

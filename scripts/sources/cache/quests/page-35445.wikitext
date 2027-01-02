@@ -1,0 +1,47 @@
+{{Classic Era}}
+
+<onlyinclude>{{Itempage
+|notes       = {{Item Lore|Code of the Whistling Fist}}
+|itemname    = Code of Zan Fi
+|lucy_img_ID = 789
+|statsblock  = 
+Lore Equipped. No Trade. Quest. Placeable  <br>
+Slot: Primary Secondary<br>
+STR: +2<br>
+WT: 1.0  Size: TINY<br>
+Class: ALL<br>
+Race: ALL<br>
+|dropsfrom = 
+
+[[Nagafen's Lair]]
+
+* [[Targin the Rock]]
+
+|relatedquests = 
+
+* [[Monks of The Whistling Fist]]
+
+}}</onlyinclude>
+
+[[Category:Bard Equipment]]
+[[Category:Beastlord Equipment]]
+[[Category:Berserker Equipment]]
+[[Category:Cleric Equipment]]
+[[Category:Druid Equipment]]
+[[Category:Enchanter Equipment]]
+[[Category:Magician Equipment]]
+[[Category:Monk Equipment]]
+[[Category:Necromancer Equipment]]
+[[Category:Paladin Equipment]]
+[[Category:Ranger Equipment]]
+[[Category:Rogue Equipment]]
+[[Category:Shaman Equipment]]
+[[Category:Shadow Knight Equipment]]
+[[Category:Warrior Equipment]]
+[[Category:Wizard Equipment]]
+[[Category:Primary]]
+[[Category:Secondary]]
+[[Category:Nagafen's Lair]]
+
+[[Category:Quest Items]]
+[[Category:Monk Quests]]

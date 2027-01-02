@@ -1911,8 +1911,8 @@
     "wikiFix": "Add the Illegible Note receipts and hand-ins to each checklist part (ask the Arcut 'What X?', hand the note to the next NPC), use one spelling for Streaven/Straeven, Grik the Exile/Exiled and Glox/Grand Master Glox, and name each reward in one form."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-25",
-  "rulesHash": "c6753e2404de",
+  "reviewedAt": "2027-01-02",
+  "rulesHash": "7d04dfba18b9",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",

@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2027-01-01T12:17:39.007Z",
+  "scrapedAt": "2027-01-02T09:09:08.678Z",
   "targets": [
     {
       "name": "Lord Nagafen",
@@ -664,6 +664,7 @@
         "Drolvarg Looters"
       ],
       "zone": "Veeshan's Peak",
+      "image": "https://eqlwiki.com/images/thumb/c/ce/Npc_drolvarg_scoundrel.png/900px-Npc_drolvarg_scoundrel.png",
       "era": "kunark",
       "onlyInZone": true,
       "slainAs": "Drolvarg Scoundrel"

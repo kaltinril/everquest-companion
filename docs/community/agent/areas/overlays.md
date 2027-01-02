@@ -199,7 +199,8 @@ overlays below. The general window rules (click-through, the minimum size, hidin
   - The player's own switch: `GrabPointer`=`N` under `HKCU\Software\Wine\AppDefaults\eqgame.exe\X11 Driver` (or `...\Wine\X11 Driver` for the whole
     prefix). Lock 20 of 20 with the game in front, 10 for each key, with no press to the game, switches included; with `ClipCursor` too. Read from source in Wine 8
     to 11, Proton 8 to 10 and GE. Not tried with EverQuest, Proton, Lutris or Bottles. Steps: `docs/INSTALL-LINUX.md`.
-  - Not known: whether EverQuest calls `ClipCursor`, and the reporter's launcher, window mode and number of screens.
+  - The reporter (#62) runs the game through Steam with Proton Experimental, two screens with one turned off (2027-01-02).
+  - Not known: whether EverQuest calls `ClipCursor`, and the reporter's window mode.
   - Taking a picture through KWin's screenshot call with a full-screen window up ended KWin in that container.
 - The way out on every system is a row's lock, or "Unlock all overlays", in the Overlay menu and on the Overlays page
   (`overlayLock.ts`): they ask nothing of the pointer. An overlay opened locked could be dragged after such an unlock over the

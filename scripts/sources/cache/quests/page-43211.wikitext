@@ -3,6 +3,7 @@
 |itemname    = Blue Slumber Fungus
 |lucy_img_ID = 854
 |statsblock  = 
+This item can be used in tradeskills.<br>
 WT: 1.0  Size: TINY<br>
 Class: ALL<br>
 Race: ALL<br>
@@ -30,7 +31,7 @@ Also is a ground spawn at the pixie camp in [[Lesser Faydark]] (#2 on the map).
 ** '''Yield: [[Black Extract]]''' x1
 :: {{SmIcon|585}} 1 x [[Empty Vial]] - Crafted, Bought, Returned on Failure
 :: {{SmIcon|584}} 1 x [[Water Flask]] - Foraged, Crafted, Summoned, Bought, Quested, Dropped
-:: {{SmIcon|733}} 1 x [[Charcoal]] - Dropped
+:: {{SmIcon|854}} 1 x [[Blue Slumber Fungus]] - Dropped
 
 }}</onlyinclude>
 

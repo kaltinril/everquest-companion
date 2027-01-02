@@ -85,7 +85,7 @@ When below 25% endurance, the chance to hit bonus is reduced based on the remain
 | {{Classic Short}}
 |-
 | Weapon Affinity
-| <section begin="WeaponAffinity" />Your weapon proc rate is doubled.<section end="WeaponAffinity" />
+| <section begin="WeaponAffinity" />Your weapon proc rate is doubled, including [[Spellblade]] procs.<section end="WeaponAffinity" />
 | BER&nbsp;BRD&nbsp;BST<br>MNK&nbsp;PAL&nbsp;RNG<br>ROG&nbsp;SHD&nbsp;WAR
 | {{Kunark Short}}
 |}
@@ -197,11 +197,11 @@ While out of combat, the regeneration modifier of this invocation is active even
 | {{Classic Short}}
 |-
 | Spellblade
-| <section begin="Spellblade" />Treats the first spell-gem slot as a proc that consumes both mana and endurance on activation.
+| <section begin="Spellblade" />Treats the first spell-gem slot as a proc that consumes endurance, but no mana, on activation.
 
-40% of the spell's mana cost is paid as mana and 20% as endurance.
+20% of the spell's mana cost is paid as endurance.
 
-The spell must have a reuse time less than or equal to its cast time.<section end="Spellblade" />
+The spell's reuse time can be no more than 2 seconds longer than its cast time. Spells that summon pets, warders or swarm pets do not proc.<section end="Spellblade" />
 | BST&nbsp;PAL&nbsp;RNG<br>SHD
 | {{Classic Short}}
 |-

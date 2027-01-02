@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T12:18:09.812Z",
+  "generatedAt": "2027-01-02T09:09:37.920Z",
   "note": "Images shipped with the app so it never fetches art at runtime. Every file states the exact upstream URL it came from. Item icons are taken from the GitHub data pack the wiki publishes when it holds them (the same wiki files), else fetched from that URL. Regenerate with `npm run fetch:images`.",
   "sources": [
     "https://eqlwiki.com/",
@@ -7,8 +7,8 @@
     "https://wiki.project1999.com/"
   ],
   "totals": {
-    "files": 853,
-    "bytes": 2560492
+    "files": 855,
+    "bytes": 2605954
   },
   "images": [
     {
@@ -3127,6 +3127,13 @@
       "sha256": "7bce394fb15a6f8ac50a9b9c2b8f57563ac2feab989ebda5d027725d5d7c0510"
     },
     {
+      "file": "item-6382.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_6382.png",
+      "kind": "item",
+      "bytes": 1756,
+      "sha256": "159396671755baf42bd254655877be17c32aa35bd691d17e4232158cf566d02d"
+    },
+    {
       "file": "item-6383.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_6383.png",
       "kind": "item",
@@ -5925,6 +5932,13 @@
       "kind": "boss",
       "bytes": 18453,
       "sha256": "d889e4c1d0fbbd27c7114fbaf3f9308d40effde2615504b977b12e991563b32e"
+    },
+    {
+      "file": "url-c758d020afc15d509661bbc7.jpg",
+      "url": "https://eqlwiki.com/images/thumb/c/ce/Npc_drolvarg_scoundrel.png/900px-Npc_drolvarg_scoundrel.png",
+      "kind": "boss",
+      "bytes": 43706,
+      "sha256": "6ea845b20162060a4a3cdbc9e34c1b4d6cb398ebba201830f65d35fc2d1ca6e9"
     },
     {
       "file": "url-cb2e3c046de1bd6151b07c73.jpg",

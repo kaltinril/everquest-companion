@@ -209,7 +209,7 @@ Take the coin back to [[Telin Darkforest]]. He gives it back changed.
 
 Teloa tells you to follow her. '''Don't.''' The [[Dark Elf Corruptor]] and two [[Dark Elf Reaver|Dark Elf Reavers]] appear at about {{Loc|Eastern Plains of Karana|-775, -1400}} and run south, fast. Wait near Sionae's farm and watch the hill to the north.
 
-You only need to kill the Corruptor. He is a level 45 necromancer with 3,500 hit points. The Reavers have over 22,000. Use [[Harmony]] to pull him away from them, then snare and root him.
+You only need to kill the Corruptor. He is a level 45 necromancer with 3,500 hit points. The Reavers have over 22,000. Use [[Harmony]] to pull him away from them, then snare and root him. Both the Corruptor and the Reavers lower your Indigo Brotherhood faction by 200 points when killed.
 
 Loot the [[Fleshbound Tome]] and give it to [[Althele]]. After that she is gone for an hour, so if several people are doing this, have everyone get a tome first.
 

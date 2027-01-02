@@ -1,0 +1,19 @@
+<onlyinclude>{{Itempage
+|notes       = 
+|itemname    = Jeb's Seal
+|lucy_img_ID = 644
+|statsblock  = 
+No Trade, Quest<br>
+WT: 0.1  Size: TINY<br>
+Class: ALL<br>
+Race: ALL<br>
+|relatedquests = 
+
+* [[Enchanter Epic Quest]]
+
+}}</onlyinclude>
+
+
+
+[[Category:Quest Items]]
+[[Category:Enchanter Quests]]

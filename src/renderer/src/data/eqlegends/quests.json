@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2027-01-01T12:15:48.072Z",
+  "scrapedAt": "2027-01-02T09:07:52.322Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -3326,7 +3326,7 @@
         "Black Extract",
         "Empty Vial",
         "Water Flask",
-        "Charcoal"
+        "Blue Slumber Fungus"
       ]
     },
     {
@@ -38387,6 +38387,12 @@
         "Monk",
         "Necromancer"
       ],
+      "relatedZones": [
+        "Cabilis"
+      ],
+      "relatedNpcs": [
+        "The Toilmaster"
+      ],
       "rewards": [
         {
           "name": "Drape of the Brood"
@@ -38410,6 +38416,9 @@
           "name": "Ragged Book"
         },
         {
+          "name": "Rites of Exoneration"
+        },
+        {
           "name": "Hammer of Exoneration"
         },
         {
@@ -38417,11 +38426,12 @@
         },
         {
           "name": "Grotesque Mortar and Pestle"
+        },
+        {
+          "name": "Bone Fragment"
         }
       ],
       "requiredItems": [
-        "Rites of Exoneration",
-        "Bone Fragment",
         "Powdered Bone",
         "Filled Penance Bag"
       ],

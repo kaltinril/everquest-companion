@@ -14,10 +14,10 @@
 | [[Monk]], [[Necromancer]], Shaman, Shadowknight, Warrior
 |-
 ! ''' Related Zones: '''
-| None
+| [[Cabilis]]
 |-
 ! ''' Related NPCs: '''
-| None
+| [[The Toilmaster]]
 |}
 
 == Reward ==
@@ -39,19 +39,19 @@
 ** Obtain [[Ragged Book]] from the class specific starter, using the unique dialogue for that NPC. (See below)
 ** Speak with the class specific starter in [[Cabilis]].
 ** Obtain [[Ragged Book]].
-** Turn in the [[Ragged Book]] to the Toilmaster and keep the book he returns to you
-** Obtain [[Hammer of Exoneration]] from Toilmaster (/say 'I need the Hammer of Exoneration' to him)
+** Turn in the [[Ragged Book]] to [[The Toilmaster]] and keep the [[Rites of Exoneration]] book he returns to you
+** Obtain [[Hammer of Exoneration]] from [[The Toilmaster]] (/say 'I need the Hammer of Exoneration' to him)
 *** TIP: (You can get multiple hammers and combine them up to +4 to move the proc to a better weapon)
-** Obtain [[Penance Bag]] from Toilmaster (/say 'I need the bag' to him)
+** Obtain [[Penance Bag]] from [[The Toilmaster]] (/say 'I need the bag' to him)
 ** Obtain [[Grotesque Mortar and Pestle]] from [[a mortician]] in a building next to the Necromancer guild (/say 'I need the mortar and pestle' to him)
-** Farm with the hammer proc until you have 8 Bones, combine them in the mortar and pestle.  Repeat 7 times.
-** Combine 7 Bone Dust and one {{:Flask of Bloodwater}} in the Penance Bag
-** Return Combined Bag and Book back to the Class quest giver
+** Farm with the [[Hammer of Exoneration]] proc until you have 8 [[Bone Fragment]], combine them in the mortar and pestle.  Repeat 7 times.
+** Combine 7 [[Bone Dust]] and one {{:Flask of Bloodwater}} in the [[Penance Bag]]
+** Return [[Combined Bag]] and Book back to the Class quest giver
 {{End}}
 
 == Walkthrough ==
 
-''This quest lets you get back your newbie robe/weapon in case you lost it so that you can do the quests that require it.  Hail your Guild Master to start the quest.  Each class starts a little different, but the phrases are pretty obvious ("I do not have my _____"). Once you get to the toilmaster, the path is the same.''
+''This quest lets you get back your newbie robe/weapon in case you lost it so that you can do the quests that require it.  Hail your Guild Master to start the quest.  Each class starts a little different, but the phrases are pretty obvious ("I do not have my _____"). Once you get to [[The Toilmaste]]r, the path is the same.''
 
 * [[Squire Gristle]] is for Shadow Knights (/say no)
 * [[Master Niska]] for Monks (/say no)
@@ -68,13 +68,13 @@ You say, 'Hail Nihilist Zeegarn'
 
 You say, 'No'
 
-: Nihilist Zeegarn says 'What is this?' the Nihilist barks in disbelief. 'You have lost your drape? This is unacceptable! Take this note and report to the Toilmaster at once. Read it on the way and praise Cazic-Thule for any mercy that you may be granted!'
+: Nihilist Zeegarn says 'What is this?' the Nihilist barks in disbelief. 'You have lost your drape? This is unacceptable! Take this note and report to [[The Toilmaster]] at once. Read it on the way and praise Cazic-Thule for any mercy that you may be granted!'
 
-===Toilmaster=== 
+===[[The Toilmaster]]=== 
 
 '''This part is the same for everyone.'''
 
-'''Then you get [[Ragged Book]]. Read it (it is quite interesting). Then go to [[the Toilmaster]]. Give him A Ragged Book and...'''
+'''Then you get [[Ragged Book]]. Read it (it is quite interesting). Then go to [[The Toilmaster]]. Give him A Ragged Book and...'''
 
 : The Toilmaster looks at the tome and speaks to you, scowling, 'Very well Broodling, I have a task for you. I should make you work at the feet of my Froglok Slaves, crushing granite, but the lore of the Brood has a specific rite for this situation. Take this book and learn the will of Cazic-Thule. Read it and ask me any questions that you may have before you start your penance. It would be a shame for you to fail at this task as well... though I wouldn't mind destroying you.'
 
