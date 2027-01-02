@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { gainRows, gainShortLines, gainedFragments, gainedMotes, gainedXp, keptNames, type CrawlGains } from '../src/shared/crawlGains'
+import { gainRows, gainShortLine, gainedFragments, gainedMotes, gainedXp, keptNames, potentialLines, type CrawlGains } from '../src/shared/crawlGains'
 import { crawlRunRows, lastCrawl, sortCrawlRunRows, type CrawlRun } from '../src/shared/crawlKills'
 import { CHEST_PATCH_MS, RANKED_RUNS, crawlPlaces, sortCrawlPlaces } from '../src/shared/crawlMotes'
 import { mergeCrawlKills } from '../src/shared/logArchive/mergeCrawlKills'
@@ -29,7 +29,26 @@ test('motes and fragments are told apart, and worded by grade', () => {
   assert.equal(gainedMotes(g), 3)
   assert.equal(gainedFragments(g), 4)
   assert.equal(gainRows(g, coin)[0].value, '3 (2 Major, 1 Lesser)')
-  assert.deepEqual(gainShortLines(g, coin), ['3 motes · 4 fragments · 12c', 'XP 0.84 levels · 2 AA · 14 loot · 1 death'])
+  assert.equal(gainShortLine(g, coin), '12c · XP 0.84 levels · 2 AA · 14 loot · 1 death')
+})
+
+test('the overlay says every kind beside its total', () => {
+  const g = gains(0, { potential: [{ n: MAJOR, c: 1 }, { n: 'Fragment of Major Potential', c: 4 }, { n: 'Mote of Potential', c: 2 }] })
+  assert.deepEqual(potentialLines(g), [
+    { id: 'motes', total: '3 motes', kinds: ['2 Potential', '1 Major'] },
+    { id: 'fragments', total: '4 fragments', kinds: ['4 Major'] }
+  ])
+})
+
+test('the overlay keeps its two lines and the order of the kinds while motes drop', () => {
+  const kindsOf = (minor: number, major: number): string[] =>
+    potentialLines(gains(0, { potential: [{ n: MAJOR, c: major }, { n: 'Mote of Minor Potential', c: minor }] }))[0].kinds.map((k) => k.split(' ')[1])
+  assert.deepEqual(kindsOf(1, 5), kindsOf(5, 1))
+  assert.deepEqual(potentialLines(gains(0)).map((l) => [l.total, l.kinds.length]), [['0 motes', 0], ['0 fragments', 0]])
+})
+
+test('a run the log does not settle says unknown on the overlay, never 0', () => {
+  assert.deepEqual(potentialLines(undefined).map((l) => l.total), ['Motes unknown', 'Fragments unknown'])
 })
 
 test('experience with no amount is never a zero', () => {
