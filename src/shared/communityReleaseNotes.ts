@@ -28,6 +28,126 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.94",
+    "date": "2027-01-02",
+    "title": "One Spell sets screen, XP overlay totals, and choose your log archive size",
+    "groups": [
+      {
+        "heading": "Spell sets",
+        "items": [
+          {
+            "text": "Spells > Spell sets is one screen now, in place of Suggested, Saved Set Workbench and Spell Lines. Start from a suggested or a saved set on the left, change it in the middle, and pick spells from the list on the right. Drag a spell to another gem, or between two gems to move it there; Alt and the arrow keys do the same. Your saved choices carry over (thanks to LeBigNasty, #64)."
+          },
+          {
+            "text": "A spell you put in a suggested set counts for that set only. \"Always suggest it\" makes it a standing pick. A saved set can be compared with the suggested ones too."
+          },
+          {
+            "text": "Choose whose spells the list shows: your classes, up to three classes kept with that saved set, or every class with its levels (thanks to typical-usual-chaos, #44)."
+          },
+          {
+            "text": "Classes you pick yourself last only while your loadout stays the same, and no longer show up on your other characters."
+          },
+          {
+            "text": "All 20 rogue poisons are listed (11 were missing). They go on your weapon, so no suggested set gives one a spell gem any more. Permanent lists the ones to have on."
+          },
+          {
+            "text": "A buff with a weapon proc says what the proc does, like \"Weapon proc (lifetap)\" for Scream of Death."
+          },
+          {
+            "text": "With \"Mote up higher spells\" on, a higher spell is suggested only when it beats the one you can cast now at the same rank. Talisman of the Raptor no longer asks for motes when Mortal Deftness gives the same DEX. What is skipped is under \"left out\", with why."
+          },
+          {
+            "text": "\"Clear all sets...\" (beta), in the list on the left, removes every saved spell set of the characters you tick. It asks twice, and EverQuest must be closed. The app keeps a copy of each file first: Copies, then \"Restore this copy\", puts it back."
+          }
+        ]
+      },
+      {
+        "heading": "Overlays",
+        "items": [
+          {
+            "text": "XP: Both, Hourly and Total now change every row. Total has no per-hour number left, Hourly shows only rates, and Both shows the two side by side (thanks to LeBigNasty, #63)."
+          },
+          {
+            "text": "Dungeon Crawl: motes and fragments show while the run goes, not only at the end, and say which kinds they are, like \"3 motes: 2 Lesser, 1 Major\" (thanks to eekwon, #67)."
+          }
+        ]
+      },
+      {
+        "heading": "Log archive",
+        "items": [
+          {
+            "text": "Preferences > Log archive: choose the log size that is archived automatically, from 10 to 500 MB. It stays at 100 MB unless you change it. Smaller can help if EverQuest freezes with a large log (thanks to nbsmith, #68)."
+          }
+        ]
+      },
+      {
+        "heading": "Mobs and raids",
+        "items": [
+          {
+            "text": "Mob resists now learn while you play. The /con card, the mob page and the mob card on Maps count a resist or a landed spell within a few seconds."
+          },
+          {
+            "text": "Raid Targets: Drolvarg Looters (Veeshan's Peak) counts every time Drolvarg Scoundrel dies there, the only one of the five you have to kill."
+          },
+          {
+            "text": "Respawn timers: a wiki time written for one zone is no longer used for the same-named mob elsewhere."
+          },
+          {
+            "text": "Maps > Cartographer: Other mobs, Unnamed mobs and Item ports stand with the other switches."
+          },
+          {
+            "text": "Runnyeye works under its new name, The Liberated Citadel of Runnyeye."
+          }
+        ]
+      },
+      {
+        "heading": "Coin and prices",
+        "items": [
+          {
+            "text": "Coin totals and platinum per hour no longer read low on a long log. After 20,000 coin lines the app forgot the oldest ones."
+          },
+          {
+            "text": "Bazaar prices from chat: \"500p per stack of 20\" counts as 25 each, and \"1,5k\" is no longer read as 5k."
+          }
+        ]
+      },
+      {
+        "heading": "Also fixed",
+        "items": [
+          {
+            "text": "Items on the Activated key ring (masks, illusions, mounts) count as owned."
+          },
+          {
+            "text": "Alerts: patterns such as {C}, [^] or [\\w-.] looked fine in the editor and never fired. They work now."
+          },
+          {
+            "text": "A change you make in the moment the app is switching character is no longer saved to the other character. The app says it was not saved."
+          },
+          {
+            "text": "Your sounds, the loot report settings and learned resists are safer when their file is damaged."
+          },
+          {
+            "text": "Quests: more hand-ins in your log tick their step. Achievements: more named mobs open their mob page, and \"Where to go\" lists Jetsam and the spectral knight."
+          },
+          {
+            "text": "Wiki Gaps: factions the page already lists under another name are no longer shown as missing, and Copy on a spell no longer makes the app pause."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "The first start after this update reads your log and archived logs again, so it takes longer once."
+          },
+          {
+            "text": "Linux: while the game is in front, overlays may not take your clicks. Alt-tab to the app first. We are still looking for a fix that works everywhere (#62)."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.93",
     "date": "2027-01-01",
     "title": "Best in slot names the best exaltation, edit a suggested spell set, and the wiki of January 1",
