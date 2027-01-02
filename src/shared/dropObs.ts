@@ -14,6 +14,8 @@ export interface DropObsStatus {
   /** The Bot password's user name (`Name@Label`), '' when none is saved. */
   username: string
   hasPassword: boolean
+  /** A copy of the settings file kept aside (it did not parse) still holds a sign-in; Delete removes it. */
+  keptSignIn: boolean
   /** False when this machine cannot encrypt a saved password; saving is refused then. */
   encryptionAvailable: boolean
   /** Reports (loot and kills) the wiki has not been sent yet; null when the log cannot be read right now. */

@@ -1257,6 +1257,7 @@ export type {
   PackPreviewSound,
   PackPreviewList,
   UserSound,
+  UserSoundList,
   UserSoundRejection,
   UserSoundImportResult,
   UserSoundRemoveResult

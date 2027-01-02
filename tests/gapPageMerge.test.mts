@@ -164,3 +164,28 @@ test('a leftover section pastes as the draft wrote it: one line for a value, a b
   assert.equal(fieldSection('level', '45'), '| level             = 45')
   assert.equal(fieldSection('known_loot', '<ul><li> {{:Festering Cloak}}\n</li></ul>'), '| known_loot = \n\n<ul><li> {{:Festering Cloak}}\n</li></ul>\n')
 })
+
+test('a second field on one line is found and filled; a `|` inside a link or a nested template opens none', () => {
+  const live = `{{Namedmobpage
+| level = 22 | respawn_time =
+| zone = [[Befallen|name = x]] {{Loc|area = 3}} | location = ? | special =
+}}
+`
+  assert.deepEqual(templateFieldSpans(live).map((s) => s.field), ['level', 'respawn_time', 'zone', 'location', 'special'])
+  const m = mergeMobPage(live, '{{Namedmobpage\n| respawn_time = 8:50\n| location = (1, 2)\n}}\n')
+  assert.deepEqual(m.filled, ['respawn_time', 'location'])
+  assert.deepEqual(m.leftover, [])
+  assert.match(m.text, /^\| level = 22 \| respawn_time = 8:50$/m)
+  assert.match(m.text, /\{\{Loc\|area = 3\}\} \| location = \(1, 2\)\s*\| special =/)
+})
+
+test('a second field on a line inside a nested template, a comment or nowiki is not the page\'s own', () => {
+  const draft = '{{Namedmobpage\n| zone = Befallen\n}}\n'
+  const nested = '{{Namedmobpage\n| zone =\n| special = {{Box\n|a = 1 | zone =\n}}\n}}\n'
+  assert.equal(mergeMobPage(nested, draft).text, nested.replace('| zone =\n| special', '| zone = Befallen\n| special'))
+  for (const live of ['{{Namedmobpage\n| level = 5 <!-- old | zone = | x = 1 -->\n}}\n', '{{Namedmobpage\n| level = <nowiki>5 | zone = | x = 1</nowiki>\n}}\n']) {
+    const m = mergeMobPage(live, draft)
+    assert.equal(m.text, live)
+    assert.deepEqual(m.leftover.map((l) => l.why), ['no field'])
+  }
+})

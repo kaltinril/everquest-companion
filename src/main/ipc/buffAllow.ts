@@ -35,6 +35,7 @@ import { applyBuffAllowPatch, type BuffAllowPrefs } from '../../shared/buffAllow
 import { getBuffAllowPrefs, getBuffCastOn, noteBuffCastOn, setBuffAllowPrefs } from '../storeBuffAllow'
 import { activeCharId } from '../session'
 import { sendToMain, sendToOverlay } from '../windows'
+import { handleShownWrite } from './shownCharacter'
 
 /** Tell the windows that draw the filter, and the one that sets it. */
 function broadcastBuffAllow(prefs: BuffAllowPrefs): void {
@@ -53,9 +54,9 @@ export function registerBuffAllowIpc(): void {
   // WHERE EACH CHECKED BUFF WAS LAST CAST (shared/buffCastOn.ts): the buffs overlay reads and notes
   // it; main files it under the character it is tailing, so the overlay never names one.
   ipcMain.handle(IPC.buffCastOnGet, () => getBuffCastOn(activeCharId()))
-  ipcMain.handle(IPC.buffCastOnNote, (_e, notes: unknown) => {
+  handleShownWrite(IPC.buffCastOnNote, (notes: unknown) => {
     const { map, moved } = noteBuffCastOn(activeCharId(), notes)
     if (moved) sendToOverlay('buffs', IPC.onBuffCastOn, map)
     return map
-  })
+  }, () => getBuffCastOn(activeCharId()), () => true)
 }

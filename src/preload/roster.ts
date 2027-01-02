@@ -17,15 +17,15 @@
 // requires: a name the parser could never produce is a key that could never match, and storing
 // one would be a permanent silent no-op.
 
-import { ipcRenderer } from 'electron'
+import { invokeForShown } from './shownCharacter'
 import { IPC } from '../shared/ipc'
 import type { ComboWriteResult } from './index'
 
 export const rosterApi = {
   /** "This person is with me" / "this person is not." Outranks the log until the epoch. */
   setRosterEdit: (edit: { name: string; action: 'add' | 'remove' }): Promise<ComboWriteResult> =>
-    ipcRenderer.invoke(IPC.rosterSetEdit, edit),
+    invokeForShown(IPC.rosterSetEdit, edit),
   /** "Let the log decide again" — forget the hand-made statement about this name. */
   clearRosterEdit: (name: string): Promise<ComboWriteResult> =>
-    ipcRenderer.invoke(IPC.rosterClearEdit, { name })
+    invokeForShown(IPC.rosterClearEdit, { name })
 }
