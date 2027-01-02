@@ -54,7 +54,7 @@
  *
  * Run: `npm run test:e2e -- con-card`.
  */
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import {
@@ -78,7 +78,7 @@ import { TEXT_SCALE_MAX } from '../../src/shared/overlayTextScale'
 // The RESIST-CHIP steps and the LINK steps live next door, because this spec is at the repo's
 // max-lines budget and the rule is SPLIT, never ratchet. Each carries its own argument in its
 // header: the chips' two creatures, and the click that made the card a lily pad (JOS-390).
-import { stepNotableChips, stepResistantChip } from './conCardChipSteps.mjs'
+import { stepNotableChips, stepOpenCardFollowsTheLog, stepResistantChip } from './conCardChipSteps.mjs'
 // …and the SIZE steps (JOS-406), for the same reason: the window scaling with the text, the chip
 // grid wrapping instead of squeezing, and a drag at 150% remembered as the 100% box.
 import {
@@ -676,7 +676,8 @@ async function main(): Promise<void> {
       // spec's wait for that, and since JOS-390 there are no drops to wait on. `stepResistantChip`
       // SETTLES on a chip appearing, so running it first is what proves the table has landed before
       // the lich's "nothing is worth a chip" is read as an answer rather than as an empty table.
-      await stepResistantChip(card, (line, expect) => conAndWait(log, card, line, expect))
+      await stepResistantChip(card, (line, expect) => conAndWait(log, card, line, expect), existsSync(join(log.installDir, 'spells_us.txt')))
+      await stepOpenCardFollowsTheLog(card, log.append)
       await stepBackToTheLich(log, card)
       await stepNotableChips(card)
       await stepWindowFitsCard(app, card)

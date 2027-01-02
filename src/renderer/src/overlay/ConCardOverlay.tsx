@@ -80,7 +80,8 @@ function useCardFeed(cfg: ConCardOverlayConfig, dispatch: (a: ConAction) => void
   cfgRef.current = cfg
   useEffect(() => {
     return window.eqOverlay.onConCard((payload: ConCardPayload) => {
-      dispatch({ type: 'show', payload, holdMs: conCardHoldMs(cfgRef.current), cap: CAP })
+      if (payload.update === true) dispatch({ type: 'update', payload })
+      else dispatch({ type: 'show', payload, holdMs: conCardHoldMs(cfgRef.current), cap: CAP })
     })
   }, [dispatch])
 }

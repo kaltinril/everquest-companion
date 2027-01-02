@@ -29,7 +29,8 @@
 //     has been on screen longest — never the one that just arrived.
 //   * Arrival order IS render order: index 0 draws first, newest last.
 //   * A repeat `id` REFRESHES the card already on screen (it is the dedupe key) rather than
-//     stacking a duplicate.
+//     stacking a duplicate. An `update` changes what that card says and nothing else: its clock runs
+//     on, and a card that is no longer there is not brought back.
 //
 // A card that has begun EXITING cannot be caught by the pointer: it is fading and its hit box is
 // going away, and "sometimes a hover re-opens it" is a worse contract than "the card left".
@@ -68,6 +69,7 @@ export interface CardState<P extends QueuedPayload> {
  */
 export type CardAction<P extends QueuedPayload> =
   | { type: 'show'; payload: P; holdMs: number; cap: number }
+  | { type: 'update'; payload: P }
   | { type: 'tick'; dtMs: number }
   | { type: 'hover'; id: string; over: boolean }
   | { type: 'dismiss'; id: string }
@@ -122,6 +124,8 @@ export function cardReduce<P extends QueuedPayload>(
   switch (action.type) {
     case 'show':
       return show(state, action.payload, action.holdMs, action.cap)
+    case 'update':
+      return state.map((c) => (c.payload.id === action.payload.id ? { ...c, payload: action.payload } : c))
     case 'tick': {
       const next = state.map((c) => tickCard(c, action.dtMs)).filter((c): c is CardState<P> => c !== null)
       // Identity is preserved when nothing moved, so a paused, fully-pinned queue does not

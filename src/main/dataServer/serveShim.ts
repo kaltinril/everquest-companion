@@ -71,6 +71,7 @@ import { withArchivedHits } from '../../shared/logArchive/searchFights'
 import { resolveMobIdentity } from '../mobAliases'
 import type { CombatSnapshot, FightSearchResult, SnapshotOpts } from '../../shared/combat'
 import type { MobLevelFact } from '../resist/world'
+import { isResistRow, type ResistPage } from '../resist/liveLedger'
 import type { MobSeenDrop } from '../../shared/mobTypes'
 import type {
   CombatSnapshotOpts,
@@ -443,6 +444,20 @@ export function serveMobLevel(
       () => ({ fact: own() })
     )
     .then((boxed) => boxed.fact)
+}
+
+/**
+ * THE RESIST ROWS THAT MOVED since the last page taken, for the app's copy of the ledger
+ * (`resist/live.ts`). Null when the engine cannot answer now: the copy stays as it is. A row this
+ * build cannot file is left out rather than costing the page.
+ */
+export function serveResistChanges(since: string | undefined): Promise<ResistPage | null> {
+  return readShim().serve<'resist.changes', ResistPage | null>(
+    'resist.changes',
+    since === undefined ? {} : { since },
+    (r) => ({ source: r.source, cursor: r.cursor, reset: r.reset, more: r.more, rows: (r.resistRows as unknown[]).filter(isResistRow) }),
+    () => null
+  )
 }
 
 // ── the fifth channel: what YOU have seen this creature drop (JOS-499, owner ruling 6a) ────────

@@ -18,8 +18,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
-use harness::{attach, attach_with_state, health, module_snapshot, Client, Engine};
-use protocol::generated::{EngineMessage, HealthResultStatus, ReplyResult};
+use harness::{attach, attach_with_state, health, module_snapshot, resist_changes, Client, Engine};
+use protocol::generated::{EngineMessage, HealthResultStatus, ReplyResult, ResistChangesResult};
 
 const FIXTURE: &str = "cw2-loadout-swap-aug2.log";
 
@@ -201,4 +201,100 @@ fn a_state_dir_that_does_not_exist_is_an_ordinary_attach() {
     id += 1;
     // It answers, which is the whole claim: nothing was seeded and nothing refused.
     resist_mobs(&mut client, id);
+}
+
+fn ask_changes(client: &mut Client, id: &mut i64, since: Option<&str>) -> ResistChangesResult {
+    *id += 1;
+    client.send(&resist_changes(*id, since));
+    loop {
+        match client.recv() {
+            EngineMessage::Reply(reply) if *reply.id == *id => {
+                let ReplyResult::ResistChangesResult(page) = reply.result else {
+                    panic!("resist.changes answers with a ResistChangesResult");
+                };
+                return page;
+            }
+            other => skip(&other),
+        }
+    }
+}
+
+/// The rows about one mob, as (resist, land).
+fn about(page: &ResistChangesResult, mob: &str) -> Vec<(i64, i64)> {
+    let int = |row: &protocol::generated::ResistLedgerRow, key: &str| {
+        row.get(key)
+            .and_then(serde_json::Value::as_i64)
+            .unwrap_or(0)
+    };
+    page.resist_rows
+        .iter()
+        .filter(|row| row.get("mobKey").and_then(serde_json::Value::as_str) == Some(mob))
+        .map(|row| (int(row, "resist"), int(row, "land")))
+        .collect()
+}
+
+#[test]
+fn a_resist_written_while_playing_is_handed_out_once_and_a_switch_starts_the_other_bucket() {
+    let scratch = Scratch::new("changes");
+    let log = scratch.0.join("eqlog_Primitive_freeport.txt");
+    let other = scratch.0.join("eqlog_Second_bertox.txt");
+    let line = |n: u32| {
+        format!("[Wed Aug 19 16:00:{n:02} 2026] A fire giant warrior resisted your Malosi!\n")
+    };
+    std::fs::write(&log, line(1) + &line(2)).expect("the log");
+    std::fs::write(&other, line(1)).expect("the other log");
+    let profile = scratch.stage_profile();
+    let profile = profile.to_str().expect("utf-8");
+    let mob = "a fire giant warrior";
+
+    let engine = Engine::start();
+    let mut client = engine.connected();
+    let mut id = 1;
+    client.send(&attach_with_state(
+        id,
+        log.to_str().expect("utf-8"),
+        Some(profile),
+    ));
+    settle_live(&mut client, &mut id);
+
+    let whole = ask_changes(&mut client, &mut id, None);
+    assert!(whole.reset && !whole.more);
+    assert_eq!(whole.source, "primitive_freeport");
+    assert_eq!(about(&whole, mob), [(2, 0)]);
+    assert!(
+        about(&whole, "a bat").is_empty(),
+        "another character's rows are the file's"
+    );
+
+    let mut tail = std::fs::OpenOptions::new()
+        .append(true)
+        .open(&log)
+        .expect("the log");
+    tail.write_all(line(3).as_bytes()).expect("a live line");
+    let deadline = Instant::now() + PATIENCE;
+    let moved = loop {
+        let page = ask_changes(&mut client, &mut id, Some(&whole.cursor));
+        if !page.resist_rows.is_empty() {
+            break page;
+        }
+        assert!(Instant::now() < deadline, "the live resist never arrived");
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    assert!(!moved.reset);
+    assert_eq!(about(&moved, mob), [(3, 0)], "the row's whole count");
+    let quiet = ask_changes(&mut client, &mut id, Some(&moved.cursor));
+    assert!(quiet.resist_rows.is_empty() && !quiet.reset);
+
+    // The switch: the old cursor is about another bucket, so the new one comes whole.
+    id += 1;
+    client.send(&attach_with_state(
+        id,
+        other.to_str().expect("utf-8"),
+        Some(profile),
+    ));
+    settle_live(&mut client, &mut id);
+    let switched = ask_changes(&mut client, &mut id, Some(&moved.cursor));
+    assert!(switched.reset);
+    assert_eq!(switched.source, "second_bertox");
+    assert_eq!(about(&switched, mob), [(1, 0)]);
 }

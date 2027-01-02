@@ -79,6 +79,9 @@ pub struct FoldSink {
     written: u64,
     /// The source this fold files under, with a `stateDir`: what a checkpoint is written for.
     own: Option<String>,
+    /// This fold's own number, so a resist cursor from another attach is never taken for one of its
+    /// own (`crate::resist_changes`).
+    run: u64,
 }
 
 impl FoldSink {
@@ -125,6 +128,7 @@ impl FoldSink {
             written: 0,
             knowledge: corpus(),
             own: state.as_ref().map(|_| source_key(inputs)),
+            run: crate::resist_changes::next_run(),
             state,
         }
     }
@@ -594,6 +598,18 @@ impl EventSink for FoldSink {
                 resist.level_of(&key, name).map(|fact| (name.clone(), fact))
             })
             .collect()
+    }
+
+    fn resist_changes(
+        &self,
+        since: Option<&str>,
+        limit: usize,
+    ) -> Option<crate::resist_changes::Page> {
+        let resist = self.fold.registry.resist()?;
+        // Without a `stateDir` the source is no character's (`own`), and before the tail the bucket
+        // is a prefix.
+        let own = self.own.as_deref().filter(|_| self.live)?;
+        crate::resist_changes::page(resist.ledger(), own, self.run, since, limit)
     }
 
     /// The learned respawn rows of these mob keys, read through the respawn module's pull seam with

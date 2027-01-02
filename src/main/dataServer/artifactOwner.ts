@@ -66,8 +66,8 @@
 //
 // ── NO IMPORTS, FOR `serveMirrors.ts`'s REASON ─────────────────────────────────────────────────
 //
-// The two writers this gates (`resist/store.ts`, `data/overlayPersistence.ts`) are leaves that
-// Electron-free fold code reaches; the caller that flips the latch owns a socket. A module both can
+// The writer this gates (`data/overlayPersistence.ts`) is a leaf that Electron-free fold code
+// reaches; the caller that flips the latch owns a socket. A module both can
 // import has to import neither, so the `userData` path and the log sink both arrive as arguments.
 // It also makes the whole state machine a `node:test` unit, which is the only way the ordering
 // claim above can be PROVEN rather than asserted in prose.
@@ -91,7 +91,8 @@ export function artifactOwner(): ArtifactOwner {
 /**
  * MAY THIS PROCESS WRITE THE FOLD'S PERSISTED ARTIFACTS?
  *
- * Asked by `persistResistLedger()` and by both of the overlay register's savers — INSIDE the
+ * Asked by both of the overlay register's savers (this app no longer writes the resist ledger at
+ * all; the engine is its one writer) — INSIDE the
  * writers rather than at their call sites, so a future call site cannot escape the latch by
  * forgetting about it. That is the same argument `windows.ts` makes for one `WEB_PREFERENCES()`.
  */

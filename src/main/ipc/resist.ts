@@ -27,10 +27,10 @@ import { serveMobLevel } from '../dataServer/serveShim'
 import type { MobLevelFact } from '../resist/world'
 import { mobResistCell, mobResistProfile, type ProfileDeps } from '../resist/profile'
 import type { CharacterSnap } from '../../shared/types'
-import { fullDamageRefs, unobservableSpells } from '../../shared/resistModel'
-import type { DamageRef } from '../../shared/resistDamage'
 import { spellTable, spellTableNow, spellTableStatus } from '../resist/spellTable'
-import { baselineFrozenAt, resistLedger } from '../resist/store'
+import { baselineFrozenAt, liveResistLedger } from '../resist/store'
+import { freshResists, onResistsMoved } from '../resist/live'
+import { sendToMain } from '../windows'
 import { getResistPrefs, setResistPrefs } from '../storeResists'
 
 /** A mob name is a display string off the renderer's own catalog; bound it anyway. */
@@ -45,38 +45,12 @@ const MAX_MOB_NAME = 96
  * enough data" while the ledger holds hundreds of observations under the other spelling.
  */
 function rowsForIdentity(display: string): ResistRow[] {
-  const ledger = resistLedger()
+  const ledger = liveResistLedger().store
   const id = resolveMobIdentity(display)
   if (!id.aliased) return ledger.rowsFor(mobKey(display), BASELINE_SOURCE_KEY)
   const out: ResistRow[] = []
   for (const key of id.keys) out.push(...ledger.rowsFor(key, BASELINE_SOURCE_KEY))
   return out
-}
-
-/**
- * The whole-ledger blindness verdict, computed once per app run. It only changes when the fold
- * files a landing for a spell that had none, which is a once-per-install event in practice; the
- * profile reads it on every draw, so a scan of every row on every draw would be the wasteful half.
- */
-let blindCache: ReadonlySet<string> | null = null
-function unobservable(): ReadonlySet<string> {
-  blindCache ??= unobservableSpells(allLedgerRows())
-  return blindCache
-}
-
-/**
- * The full-damage reference per (spell, caster level), computed once per app run for the same
- * reason and with the same lifetime as the blindness verdict above. It moves only when the fold
- * files damage at a value it has not seen before, and the profile reads it on every draw.
- */
-let modesCache: ReadonlyMap<string, DamageRef> | null = null
-function modes(): ReadonlyMap<string, DamageRef> {
-  modesCache ??= fullDamageRefs(allLedgerRows())
-  return modesCache
-}
-
-function allLedgerRows(): ResistRow[] {
-  return resistLedger().allRows()
 }
 
 /**
@@ -158,8 +132,8 @@ export function resistProfileDeps(level?: ServedMobLevel): ProfileDeps {
   return {
     lastWord,
     rowsFor: rowsForIdentity,
-    unobservable,
-    damageModes: modes,
+    unobservable: () => liveResistLedger().unobservable(),
+    damageModes: () => liveResistLedger().damageRefs(),
     spells: () => spellTableNow(),
     // THE READER JOS-496 NAMED IN PLACE, AND IT IS CLOSED (JOS-497 item 1).
     //
@@ -186,9 +160,8 @@ export function resistProfileDeps(level?: ServedMobLevel): ProfileDeps {
     includeNpcCasters: () => getResistPrefs().includeNpcCasters,
     spellStatus: () => spellTableStatus(),
     // NOT CACHED, and it does not need to be (JOS-397): the buckets maintain their own maximum as
-    // rows arrive, so this is a walk over a handful of sources rather than over the ledger. The two
-    // caches above exist because their answers cost a pass over every row; this one does not.
-    newestWeek: () => resistLedger().newestWeek(),
+    // rows arrive, so this is a walk over a handful of sources rather than over the ledger.
+    newestWeek: () => liveResistLedger().store.newestWeek(),
   }
 }
 
@@ -207,13 +180,17 @@ export function registerResistIpc(): void {
   // sub-millisecond cost `readShim.ts` prices for every other served read.
   ipcMain.handle(IPC.resistProfile, async (_e, mob: unknown) => {
     if (!validMob(mob)) return null
-    await spellTable()
+    await Promise.all([spellTable(), freshResists()])
     return mobResistProfile(mob, resistProfileDeps(await servedMobLevel(mob)))
   })
   ipcMain.handle(IPC.resistCell, async (_e, mob: unknown, axis: unknown) => {
     if (!validMob(mob) || !validAxis(axis)) return null
-    await spellTable()
+    await Promise.all([spellTable(), freshResists()])
     return mobResistCell(mob, axis, resistProfileDeps(await servedMobLevel(mob)))
+  })
+  // A card that is open asks again when its mob's numbers move (renderer `useResistsMoved`).
+  onResistsMoved((mobKeys) => {
+    sendToMain(IPC.onResistsMoved, mobKeys)
   })
   ipcMain.handle(IPC.resistPrefsGet, () => getResistPrefs())
   // The renderer supplies it, so the shared normalizer decides what it meant; a patch with nothing

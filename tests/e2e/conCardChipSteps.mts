@@ -124,21 +124,24 @@ export async function stepNotableChips(card: Page): Promise<void> {
  * AND SINCE JOS-390 IT IS ALSO THE SPEC'S WAIT FOR MAIN'S SECOND PASS. The client spell table is
  * read once per launch on a worker thread and the chips are re-sent when it lands, so this step
  * SETTLES on a chip appearing rather than reading once — which is both what makes its own three
- * assertions stable and what lets `stepNotableChips` read an empty card as an answer. The settle
- * ends early on the degraded branch: a machine with no EverQuest says so on the card, and waiting
- * for a chip that can never arrive there would burn a timeout to reach a `note`.
+ * assertions stable and what lets `stepNotableChips` read an empty card as an answer. The first
+ * pass says "needs your EverQuest install" on every machine, so that sentence ends the wait only when
+ * the launch was given no spell file (`hasSpells` false). It used to end it everywhere, and the chip
+ * was never looked at.
  */
 export async function stepResistantChip(
   card: Page,
-  con: (line: string, expect: string) => Promise<string>
+  con: (line: string, expect: string) => Promise<string>,
+  hasSpells: boolean
 ): Promise<void> {
   const name = await con(NOTABLE_CON, NOTABLE).catch(() => '')
   if (!check(`conning a resistant creature draws its card (${name})`, name === NOTABLE, name)) return
   const text = await settle(
     () => cardText(card),
-    (t) => /spells_us\.txt/.test(t) || /\bR \d+ \(\d+-\d+\)/.test(t),
+    (t) => (!hasSpells && /spells_us\.txt/.test(t)) || /\bR \d+ \(\d+-\d+\)/.test(t),
     { timeoutMs: 30_000 }
   ).catch(() => cardText(card))
+  if (hasSpells) check('the chips arrive once the spell file is read', !/spells_us\.txt/.test(text), text.slice(0, 200))
   if (/spells_us\.txt/.test(text)) {
     note('no client spell data on this machine - the chip’s three parts cannot be asserted here')
     return
@@ -160,3 +163,26 @@ export async function stepResistantChip(
   check('…and the number and its interval are still on the chip', /R \d+ \(\d+-\d+\)/.test(text), text.slice(0, 240))
 }
 
+
+/**
+ * THE CARD THAT IS ALREADY OPEN FOLLOWS THE FIGHT (owner, 2027-01-01). Runs straight after
+ * `stepResistantChip`, on the card it left up: the log says twice that the creature resisted a
+ * spell, nobody cons again, and the magic chip's count moves. How the count is worked out is
+ * tests/resistLive.test.mts's; this is that the engine's new rows reach an open card.
+ */
+export async function stepOpenCardFollowsTheLog(
+  card: Page,
+  play: (...lines: string[]) => unknown
+): Promise<void> {
+  const tag = '[data-testid="con-chip-tag-magic"]'
+  const before = await textOf(card, tag)
+  if (before === '') {
+    note('no magic chip on this machine - an open card following the log cannot be asserted here')
+    return
+  }
+  // The level first: a cast by a character of no known level is counted apart ("level unknown").
+  play('You have gained a level! Welcome to level 50!', `${NOTABLE} resisted your Malosi!`, `${NOTABLE} resisted your Malosi!`)
+  const after = await settle(() => textOf(card, tag), (t) => t !== '' && t !== before, { timeoutMs: 20_000 }).catch(() => before)
+  check('a resist in the log changes the card that is already open, with no new con', after !== before, `${before} -> ${after}`)
+  check('…and it is still one card', (await countOf(card, CARD)) === 1)
+}

@@ -32,6 +32,7 @@ import type { MobResistAxis, MobResistProfile, ResistAxis } from '@shared/resist
 import { RESIST_AXIS_WORDS } from '@shared/resistTypes'
 import { RESIST_AXIS_COLORS, RESIST_UNKNOWN_COLOR } from './resistColors'
 import { provisional } from '@shared/resistModel'
+import { useResistsMoved } from './useResistsMoved'
 import {
   AT_MOB_LEVEL_NOTE,
   DIFFERS_NOTE,
@@ -366,6 +367,10 @@ function ImmuneLine({ spells }: { spells: readonly string[] }): JSX.Element | nu
 export function ResistProfile({ mob }: { mob: string }): JSX.Element {
   const [profile, setProfile] = useState<MobResistProfile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [asked, setAsked] = useState(0)
+  useResistsMoved(mob, () => {
+    setAsked((n) => n + 1)
+  })
   useEffect(() => {
     let alive = true
     setLoading(true)
@@ -383,7 +388,7 @@ export function ResistProfile({ mob }: { mob: string }): JSX.Element {
     return () => {
       alive = false
     }
-  }, [mob])
+  }, [mob, asked])
 
   return (
     <Box data-testid="resist-card">

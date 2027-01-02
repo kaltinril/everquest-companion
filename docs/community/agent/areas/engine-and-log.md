@@ -176,6 +176,23 @@ saved engine state, and before keying anything to a character. The architecture 
 - The 4 MB limit is a read cost: replaying a journal costs an attach about 6 ms a MB and the resist card about 15 ms a
   MB.
 
+## Resists while playing: `resist.changes`
+
+- The owner, 2027-01-01: "con information should update if we get new information". The app reads `resist-ledger.json` once a
+  launch (`resist/store.ts`) and then takes the changed rows from the engine (`liveLedger.ts` what, `liveSync.ts` when,
+  `live.ts` the wiring). Never follow the file or its journal for this: they are up to a minute behind.
+- A row always arrives as its whole value and replaces the one under its key. Never send or add a difference: that is what
+  keeps a second read of a log from counting twice. A new attach has a new cursor, and its first answer is the whole bucket.
+- A page is about the played character's bucket only. The other characters' buckets and the baseline are the file's and the
+  app's.
+- The engine refuses the question until the log is read to its end, so a half-read bucket never replaces a whole one.
+- A new way to change a row in `ledger.rs` must stamp `moved_at` (`row_at` does), or the app never hears of it.
+- A log moved to the archive in this run keeps the bucket the app holds until the next launch. Its old lines get a bucket of
+  their own only then; that character's new resists wait for that launch too.
+- Asked before a card is drawn, then at most every 2 s while lines come in and once 4 s after the last. No timer when quiet.
+- Cost on the owner's ledger (75,000 rows): 5 changed rows 0.1 ms, the two verdicts over all rows 15 to 35 ms and only when a
+  card is drawn after a change, a whole bucket of 890 rows 7 ms and of 32,000 rows 225 ms, once an attach.
+
 ## Saved Gaps state: `gaps-characters/<id>.json`
 
 - It uses the same journal format. The first save after an attach is whole; later ones append. The owner turned down

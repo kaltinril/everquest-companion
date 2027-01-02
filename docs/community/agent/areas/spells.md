@@ -290,6 +290,7 @@ parts: `SpellSetList` (left), `SuggestedSide` or `SavedSide` (middle, both on `G
 - Under 8 casts the word is "likely". The count is shown beside it.
 - The word does not flicker: a mob becomes resistant below 50% and stops only above 70%. The memory lasts one launch and is
   shared by the mob page and the con card.
+- The numbers follow the fight: see "Resists while playing" in [engine-and-log.md](engine-and-log.md).
 - A mob whose only sign is lower damage can read "resistant, 0 of 12 resisted". That is part E, declined.
 - To check a change, replay logs through `mobResistProfile` and `notableChips`. A stream of damage lines alone makes every
   slow and mez look blind.

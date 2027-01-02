@@ -897,7 +897,7 @@ impl World {
     /// ways there is nobody to answer — nothing attached, an ingest that ended between the copy and
     /// the send, and a fold that did not answer inside [`SNAPSHOT_PATIENCE`] — each stated
     /// differently because they read differently in a bug report.
-    fn ask_fold<T>(&self, make: impl FnOnce(Sender<T>) -> ingest::Ask) -> Result<T, String> {
+    pub(crate) fn ask_fold<T>(&self, make: impl FnOnce(Sender<T>) -> ingest::Ask) -> Result<T, String> {
         let asks = {
             let state = self.lock();
             state.asks.clone()

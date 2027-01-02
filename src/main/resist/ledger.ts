@@ -1,6 +1,11 @@
 // The resist ledger: per-source buckets of pooled observations (JOS-382).
 //
-// Pure — no Electron, no node. `ledgerStore.ts` is the half that touches disk.
+// Pure — no Electron, no node. `store.ts` is the half that reads the disk, and `liveLedger.ts` the
+// half that takes what the engine has filed since.
+//
+// THE FOLD IS THE ENGINE'S, and so is the file. What is described below is the rule both sides keep:
+// the engine's `ledger.rs` is the same store, and what it hands this app replaces a bucket or a row,
+// never adds to one.
 //
 // A RE-FOLD REPLACES A SOURCE'S BUCKET, IT NEVER ADDS TO IT (JOS-231, learned the expensive way on
 // the message overlay: seeding a fold from its own persisted output doubled every count on every
@@ -78,6 +83,9 @@ export function rowTotal(row: ResistRow): number {
  */
 export class ResistBucket {
   private byKey = new Map<string, ResistRow>()
+  /** The same rows by creature: every reader asks about one mob, and a walk and sort of the whole
+   *  ledger for it was 20 to 30 ms a card on 75,000 rows. */
+  private byMob = new Map<string, Map<string, ResistRow>>()
 
   get size(): number {
     return this.byKey.size
@@ -85,6 +93,7 @@ export class ResistBucket {
 
   clear(): void {
     this.byKey = new Map()
+    this.byMob = new Map()
     this.newest = undefined
   }
 
@@ -107,7 +116,7 @@ export class ResistBucket {
     let row = this.byKey.get(key)
     if (!row) {
       row = blankRow(spec, ts)
-      this.byKey.set(key, row)
+      this.put(key, row)
     }
     if (ts < row.firstTs) row.firstTs = ts
     if (ts > row.lastTs) row.lastTs = ts
@@ -137,6 +146,38 @@ export class ResistBucket {
     row.dmg[key] = (row.dmg[key] ?? 0) + 1
   }
 
+  /** File a row under its key, in place of the one that was there. */
+  private put(key: string, row: ResistRow): void {
+    this.byKey.set(key, row)
+    let about = this.byMob.get(row.mobKey)
+    if (!about) this.byMob.set(row.mobKey, (about = new Map<string, ResistRow>()))
+    about.set(key, row)
+  }
+
+  /** The row held under a key. */
+  held(key: string): ResistRow | undefined {
+    return this.byKey.get(key)
+  }
+
+  /** Every row, in no promised order. */
+  values(): IterableIterator<ResistRow> {
+    return this.byKey.values()
+  }
+
+  /** One creature's rows, in the order `rows()` would have put them. */
+  rowsAbout(mobKey: string): ResistRow[] {
+    return [...(this.byMob.get(mobKey) ?? [])].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((e) => e[1])
+  }
+
+  /**
+   * Take a row AS IT IS NOW, in place of the one held: the engine hands out whole rows, so the same
+   * one taken twice counts once. `seed` is the other door, which sums.
+   */
+  take(row: ResistRow): void {
+    this.newest = laterWeek(this.newest, row.week)
+    this.put(rowKey(row), row)
+  }
+
   /** Sorted for a byte-stable serialization: a re-run on unchanged input must diff to nothing. */
   rows(): ResistRow[] {
     return [...this.byKey.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map((e) => e[1])
@@ -157,7 +198,7 @@ export class ResistBucket {
       const key = rowKey(row)
       const held = this.byKey.get(key)
       if (held) mergeRowInto(held, row)
-      else this.byKey.set(key, row)
+      else this.put(key, row)
       this.newest = laterWeek(this.newest, row.week)
     }
   }
@@ -250,10 +291,7 @@ export class ResistLedgerStore {
     const out: ResistRow[] = []
     for (const [key, bucket] of this.buckets) {
       const source: ResistSource = key === baselineKey ? 'baseline' : 'user'
-      for (const row of bucket.rows()) {
-        if (row.mobKey !== mobKey) continue
-        out.push({ ...row, source })
-      }
+      for (const row of bucket.rowsAbout(mobKey)) out.push({ ...row, source })
     }
     return out
   }
@@ -262,7 +300,7 @@ export class ResistLedgerStore {
    *  pass JavaScript's own argument limit (about 120,000), and with it went every con card and mob page. */
   allRows(): ResistRow[] {
     const out: ResistRow[] = []
-    for (const bucket of this.buckets.values()) for (const row of bucket.rows()) out.push(row)
+    for (const bucket of this.buckets.values()) for (const row of bucket.values()) out.push(row)
     return out
   }
 
@@ -277,7 +315,7 @@ export class ResistLedgerStore {
   mobKeys(): Set<string> {
     const out = new Set<string>()
     for (const bucket of this.buckets.values()) {
-      for (const row of bucket.rows()) out.add(row.mobKey)
+      for (const row of bucket.values()) out.add(row.mobKey)
     }
     return out
   }

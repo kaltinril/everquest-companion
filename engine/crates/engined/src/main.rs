@@ -43,6 +43,7 @@ mod ingest;
 /// one piece of this process that reads a log file's NAME rather than its bytes.
 mod logs;
 mod ops;
+mod resist_changes;
 mod search;
 mod spawn;
 /// Which spell files to read out of an install: `spells_us.txt`, or another language's table when

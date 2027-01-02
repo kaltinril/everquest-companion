@@ -52,6 +52,7 @@ failure closes a connection, never the process.
 | `respawn.confirmSighting`, `respawn.history` | The player's "start clock here", and the respawn gaps of the mobs named. |
 | `sessionMarks.add` | The session mark. The app stamps the clock and hands the number in, so everything splits at one instant. `accepted: false` unless the world is live: that is an answer, not an error, and it carries the status it was decided under. |
 | `resist.levels`, `resist.spell` | The resist ledger's levels for up to 32 mobs; the rows for one spell. |
+| `resist.changes` | The rows of the attached character's bucket that changed after a cursor, as whole values, 2,000 a page. With no cursor, or one from another attach, the whole bucket (`reset`). `unavailable` until the log is read to its end. |
 | `spells.search` | The client's spell table by type or name, 200 rows at most. |
 | `knowledge.item`, `.mob`, `.spell`, `.trade`, `.search`, `.define` | See "The knowledge surface". |
 | `logs.setDir`, `logs.list` | The app names the Logs folder; the engine lists the characters in it. |

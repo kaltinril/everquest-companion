@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:b348a32295111a81d8bf37aa51760cc8df4138ccf80f6d928bcc6918af37c3f5
+//! schema-digest: sha256:2fb1e06b36db4f6025a8022182402148447b0d452b89c54a4b4ec6cd29c8fcbf
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -420,6 +420,7 @@ pub enum ClientMessage {
     RespawnConfirmSightingRequest(RespawnConfirmSightingRequest),
     RespawnHistoryRequest(RespawnHistoryRequest),
     ResistLevelsRequest(ResistLevelsRequest),
+    ResistChangesRequest(ResistChangesRequest),
     ResistSpellRequest(ResistSpellRequest),
     SpellsSearchRequest(SpellsSearchRequest),
     LogsSetDirRequest(LogsSetDirRequest),
@@ -563,6 +564,11 @@ impl ::std::convert::From<RespawnHistoryRequest> for ClientMessage {
 impl ::std::convert::From<ResistLevelsRequest> for ClientMessage {
     fn from(value: ResistLevelsRequest) -> Self {
         Self::ResistLevelsRequest(value)
+    }
+}
+impl ::std::convert::From<ResistChangesRequest> for ClientMessage {
+    fn from(value: ResistChangesRequest) -> Self {
+        Self::ResistChangesRequest(value)
     }
 }
 impl ::std::convert::From<ResistSpellRequest> for ClientMessage {
@@ -3845,6 +3851,7 @@ pub enum ReplyResult {
     RespawnConfirmAck(RespawnConfirmAck),
     RespawnHistoryResult(RespawnHistoryResult),
     ResistLevelsResult(ResistLevelsResult),
+    ResistChangesResult(ResistChangesResult),
     ResistSpellResult(ResistSpellResult),
     SpellsSearchResult(SpellsSearchResult),
     LogsListResult(LogsListResult),
@@ -3937,6 +3944,11 @@ impl ::std::convert::From<RespawnHistoryResult> for ReplyResult {
 impl ::std::convert::From<ResistLevelsResult> for ReplyResult {
     fn from(value: ResistLevelsResult) -> Self {
         Self::ResistLevelsResult(value)
+    }
+}
+impl ::std::convert::From<ResistChangesResult> for ReplyResult {
+    fn from(value: ResistChangesResult) -> Self {
+        Self::ResistChangesResult(value)
     }
 }
 impl ::std::convert::From<ResistSpellResult> for ReplyResult {
@@ -4150,6 +4162,85 @@ pub struct ResistBenchmark {
     pub p_plain: f64,
     pub tag: ResistTag,
 }
+///Where the caller stands.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
+#[serde(deny_unknown_fields)]
+pub struct ResistChangesParams {
+    ///The `cursor` of the last reply taken. Absent, or one this fold did not give out (another attach, another engine), means the whole bucket from its start.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub since: ::std::option::Option<::std::string::String>,
+}
+///WHICH RESIST ROWS OF THE PLAYED CHARACTER MOVED since this caller last asked. The engine owns `resist-ledger.json` and writes it once a minute, and the app's cards read a copy of the ledger taken at launch, so without this a card learned nothing new until the next launch. Only the attached character's bucket is ever answered: the others never change while the engine runs, and the caller has them from the file. Unavailable until the log has been read to its end, so a half-read bucket is never handed out.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct ResistChangesRequest {
+    pub id: RequestId,
+    pub op: ResistChangesRequestOp,
+    pub params: ResistChangesParams,
+}
+///`ResistChangesRequestOp`
+#[derive(
+    ::serde::Deserialize,
+    ::serde::Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum ResistChangesRequestOp {
+    #[serde(rename = "resist.changes")]
+    ResistChanges,
+}
+impl ::std::fmt::Display for ResistChangesRequestOp {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::ResistChanges => f.write_str("resist.changes"),
+        }
+    }
+}
+impl ::std::str::FromStr for ResistChangesRequestOp {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "resist.changes" => Ok(Self::ResistChanges),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for ResistChangesRequestOp {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ResistChangesRequestOp {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+///One page of the rows that moved. Every row is its whole value, never an increment, so a row taken twice counts once.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct ResistChangesResult {
+    ///What to send as `since` next. Opaque.
+    pub cursor: ::std::string::String,
+    ///There is another page; ask again with `cursor`.
+    pub more: bool,
+    ///This page starts the bucket from nothing: what the caller holds under `source` is replaced once the last page is in. False on every later page.
+    pub reset: bool,
+    ///The rows, in no promised order.
+    #[serde(rename = "resistRows")]
+    pub resist_rows: ::std::vec::Vec<ResistLedgerRow>,
+    ///The bucket these rows belong to: the attached character's key in `resist-ledger.json`.
+    pub source: ::std::string::String,
+}
 ///What the informative observations said, with no model in the way: how many there were and how many of them resisted.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
@@ -4221,6 +4312,30 @@ impl ::std::convert::TryFrom<::std::string::String> for ResistGuidance {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         value.parse()
+    }
+}
+///One row exactly as `resist-ledger.json` spells it (`src/shared/resistTypes.ts ResistRow`, `ledger_file.rs ResistRowFile`). Open here because those two and the file already define it: a third copy could only lose a field.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(transparent)]
+pub struct ResistLedgerRow(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for ResistLedgerRow {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &::serde_json::Map<::std::string::String, ::serde_json::Value> {
+        &self.0
+    }
+}
+impl ::std::convert::From<ResistLedgerRow>
+    for ::serde_json::Map<::std::string::String, ::serde_json::Value>
+{
+    fn from(value: ResistLedgerRow) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>>
+    for ResistLedgerRow
+{
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
     }
 }
 ///WHO SAID SO, and the order is the fold's own precedence: a `/con` this session beats the committed catalog beats nothing. It reaches the card as prose (`level 52, from a con`), so it is a closed set rather than free text.

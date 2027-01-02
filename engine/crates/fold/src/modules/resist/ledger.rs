@@ -215,6 +215,23 @@ pub struct ResistBucket {
     /// bucket. It may move with nothing counted (a row is handed out and left alone); that costs
     /// one write declined by the fingerprint, never a write missed.
     edits: u64,
+    /// Per slot, the [`ResistBucket::revision`] at which that row last moved: what
+    /// [`ResistBucket::changed`] reads. Not in a checkpoint, so a restored bucket's rows have no
+    /// stamp until they move again; only a whole read, which every reader of a new fold starts with,
+    /// hands those out.
+    #[serde(skip)]
+    moved_at: Vec<u64>,
+}
+
+/// Where a reader of one bucket's changes stands: see [`ResistBucket::changed`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChangeScan {
+    /// Rows that moved after this revision. `None` is every row.
+    pub after: Option<u64>,
+    /// The bucket's revision when this scan began, which is where the next one starts from.
+    pub at: u64,
+    /// The slot this page starts at; 0 begins a scan.
+    pub slot: usize,
 }
 
 impl ResistBucket {
@@ -282,6 +299,35 @@ impl ResistBucket {
         self.minted + self.edits
     }
 
+    /// The next page of the rows that moved since a reader last looked, at most `limit`, and where
+    /// the scan stands after it: `slot` is 0 again once it is complete, and `at` is then the `after`
+    /// of the next scan. A row that moves between two pages is handed out again by the next scan.
+    /// Rows are whole values, so taking one twice changes nothing.
+    #[must_use]
+    pub fn changed(&self, scan: ChangeScan, limit: usize) -> (Vec<&ResistRow>, ChangeScan) {
+        let mut out = Vec::new();
+        // Nothing is ever removed from a bucket, so a row's place in the walk is its slot.
+        for (slot, row) in self.by_key.values().enumerate().skip(scan.slot) {
+            let moved = self.moved_at.get(slot).copied().unwrap_or(0);
+            if scan.after.is_some_and(|after| moved <= after) {
+                continue;
+            }
+            if out.len() == limit {
+                return (out, ChangeScan { slot, ..scan });
+            }
+            out.push(row);
+        }
+        (out, ChangeScan { slot: 0, ..scan })
+    }
+
+    /// Stamp a slot with the revision that is current now.
+    fn stamp(&mut self, slot: usize) {
+        if self.moved_at.len() <= slot {
+            self.moved_at.resize(slot + 1, 0);
+        }
+        self.moved_at[slot] = self.revision();
+    }
+
     /// Get or mint the row this spec pools into, widening its span.
     ///
     /// A minted row is a row even if nothing is then counted on it, and that is not a quirk to
@@ -320,6 +366,7 @@ impl ResistBucket {
     /// The row at a slot `slot_of` handed out, its span widened to `ts`.
     pub fn row_at(&mut self, slot: usize, ts: i64) -> &mut ResistRow {
         self.edits += 1;
+        self.stamp(slot);
         let row = self.by_key.value_at_mut(slot);
         if ts < row.first_ts {
             row.first_ts = ts;
@@ -434,6 +481,12 @@ impl ResistLedgerStore {
         best
     }
 
+    /// Moves when a bucket is replaced: a reader that kept one's rows starts over.
+    #[must_use]
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+
     /// Moves whenever the ledger's content may have: a bucket replaced, or a row in any bucket
     /// minted, seeded or handed out for writing. An equal reading is an unchanged ledger, which is
     /// what lets the state writer skip building and serializing the whole file once a minute when
@@ -469,119 +522,5 @@ impl ResistLedgerStore {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_iso_week_belongs_to_the_year_containing_its_thursday() {
-        // 2026-08-19 is a Wednesday in ISO week 34.
-        assert_eq!(iso_week_key(1_787_184_000_000), "2026-W34");
-        // 1970-01-01 was a Thursday, so epoch week zero is 1970-W01.
-        assert_eq!(iso_week_key(0), "1970-W01");
-        // The year-boundary rule: 2019-12-30 (a Monday) is already 2020-W01.
-        assert_eq!(iso_week_key(1_577_664_000_000), "2020-W01");
-        // …and 2021-01-01 (a Friday) is still 2020-W53.
-        assert_eq!(iso_week_key(1_609_459_200_000), "2020-W53");
-        // Zero-padded to two digits, because the string is compared lexicographically.
-        assert_eq!(iso_week_key(1_704_672_000_000), "2024-W02");
-    }
-
-    #[test]
-    fn the_later_week_is_a_string_compare_and_absent_loses() {
-        assert_eq!(
-            later_week(None, Some("2026-W01")).as_deref(),
-            Some("2026-W01")
-        );
-        assert_eq!(
-            later_week(Some("2026-W01"), None).as_deref(),
-            Some("2026-W01")
-        );
-        assert_eq!(later_week(None, None), None);
-        assert_eq!(
-            later_week(Some("2026-W52"), Some("2027-W01")).as_deref(),
-            Some("2027-W01")
-        );
-    }
-
-    #[test]
-    fn the_histogram_gives_up_past_the_cap_and_folds_what_it_had_into_lands() {
-        let mut row = ResistRow {
-            spec: RowSpec {
-                mob_key: "a rat".into(),
-                zone: None,
-                spell_key: "shock of frost".into(),
-                family: Family::Cast,
-                caster_kind: CasterKind::SelfCast,
-                caster_level: None,
-                mob_level: None,
-                mob_level_lo: None,
-                mob_level_hi: None,
-                debuffs: String::new(),
-                rank: 0,
-                overchannel: Some(false),
-                caster_classes: None,
-                week: Some("2026-W34".into()),
-            },
-            resist: 0,
-            land: 0,
-            immune: 0,
-            dmg: HashMap::new(),
-            variable: false,
-            first_ts: 0,
-            last_ts: 0,
-        };
-        for n in 0..MAX_DISTINCT_DAMAGE_VALUES as i64 {
-            add_damage(&mut row, n);
-        }
-        assert_eq!(row.dmg.len(), MAX_DISTINCT_DAMAGE_VALUES);
-        assert!(!row.variable);
-        add_damage(&mut row, 999);
-        assert!(row.variable);
-        assert!(row.dmg.is_empty());
-        // The 32 it had, plus the one that broke the cap.
-        assert_eq!(row.land, MAX_DISTINCT_DAMAGE_VALUES as i64 + 1);
-        add_damage(&mut row, 1);
-        assert_eq!(row.land, MAX_DISTINCT_DAMAGE_VALUES as i64 + 2);
-    }
-
-    #[test]
-    fn the_row_key_states_the_class_count_only_where_it_changes_rc() {
-        let base = RowSpec {
-            mob_key: "a rat".into(),
-            zone: Some("Innothule Swamp".into()),
-            spell_key: "malosi".into(),
-            family: Family::Cast,
-            caster_kind: CasterKind::SelfCast,
-            caster_level: Some(51),
-            mob_level: Some(20),
-            mob_level_lo: Some(18),
-            mob_level_hi: Some(22),
-            debuffs: String::new(),
-            rank: 0,
-            overchannel: Some(false),
-            caster_classes: Some(3),
-            week: Some("2026-W34".into()),
-        };
-        // The zone and the catalog range ride the row and are not in the key.
-        assert_eq!(
-            row_key(&base),
-            "a rat|malosi|cast|self|51|20||0|-||2026-W34"
-        );
-        let oc = RowSpec {
-            overchannel: Some(true),
-            ..base.clone()
-        };
-        assert_eq!(
-            row_key(&oc),
-            "a rat|malosi|cast|self|51|20||0|oc|3|2026-W34"
-        );
-        let unknown = RowSpec {
-            overchannel: None,
-            caster_level: None,
-            mob_level: None,
-            ..base
-        };
-        // Three empties in a row: the two unknown levels and the empty debuff list.
-        assert_eq!(row_key(&unknown), "a rat|malosi|cast|self||||0|?||2026-W34");
-    }
-}
+#[path = "ledger_tests.rs"]
+mod tests;

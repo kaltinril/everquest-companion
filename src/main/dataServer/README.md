@@ -136,6 +136,9 @@ tables.
 processes must never write them.** `artifactOwner.ts` decides, before the attach is built. Read them with
 `stateJournal.ts`, never the file alone.
 
+The app reads the ledger once a launch. What the engine learns after that comes over the socket
+(`resist.changes`), not from the file, which is up to a minute behind.
+
 ## The launch, as a window sees it
 
 One object on one channel (`engine:launch`), drawn by `EngineLaunchBanner.tsx`: the progress of a read, or

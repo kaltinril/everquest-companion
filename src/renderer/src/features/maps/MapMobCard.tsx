@@ -30,6 +30,7 @@ import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
 import { chipLabelParts, conCardTotalN, notableChips } from '../../overlay/conCardRows'
 import { countText } from '../resists/resistRow'
+import { useResistsMoved } from '../resists/useResistsMoved'
 import { DonorName } from '../planner/PlannerChips'
 import { mainMobLookup } from '../timers/mobLookup'
 import { rowNote } from './MapMobPaneRow'
@@ -66,7 +67,7 @@ export function whereNote(row: MobPaneRow): MobCardNote {
   return { label: 'Where:', text: rowNote(row) ?? 'one spawn point', lines }
 }
 
-/** One answer per mob for the window's life: the con card's profile read (main's ledger), asked on first open. */
+/** The last answer per mob, drawn at once while the card asks again: the con card's profile read (main's ledger). */
 const RESISTS = new Map<string, MobCardNote | null>()
 
 /** The con card's resist block as a card note: the notable axes in its words, or its empty sentence. */
@@ -85,11 +86,12 @@ export function resistNoteOf(profile: Parameters<typeof conCardChips>[0] | null)
 
 function useResistNote(mob: string): MobCardNote | null {
   const [note, setNote] = useState<MobCardNote | null>(() => RESISTS.get(mob) ?? null)
+  const [asked, setAsked] = useState(0)
+  useResistsMoved(mob, () => {
+    setAsked((n) => n + 1)
+  })
   useEffect(() => {
-    if (RESISTS.has(mob)) {
-      setNote(RESISTS.get(mob) ?? null)
-      return
-    }
+    setNote(RESISTS.get(mob) ?? null)
     let alive = true
     void window.eq.resistProfile(mob).then(
       (p) => {
@@ -102,7 +104,7 @@ function useResistNote(mob: string): MobCardNote | null {
     return () => {
       alive = false
     }
-  }, [mob])
+  }, [mob, asked])
   return note
 }
 
