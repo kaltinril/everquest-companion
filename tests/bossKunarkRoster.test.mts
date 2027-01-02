@@ -163,14 +163,14 @@ test("Venril Sathir: only a kill in Veeshan's Peak defeats the raid target, not 
   assert.equal(statusFor(nexona, lowerKillMap(nx)).killed, true)
 })
 
-test("Drolvarg Looters (owner 2026-12-13): the engine's one pack kill in Veeshan's Peak defeats it, locks this week's tier and makes the Peak 7/7", async () => {
+test("Drolvarg Looters (owner 2026-12-13): the engine's one kill of them in Veeshan's Peak defeats it, locks this week's tier and makes the Peak 7/7", async () => {
   const { allStatuses } = await import('../src/renderer/src/features/bosses/bossStatus.ts')
   const { zoneCount } = await import('../src/renderer/src/features/bosses/raidBoard.ts')
   const { lockoutWindow, tierLocks } = await import('../src/renderer/src/features/bosses/lockout.ts')
   const peak = kunark.filter((t) => t.category === "Veeshan's Peak")
   const looters = peak.find((t) => t.name === 'Drolvarg Looters')!
-  assert.deepEqual([looters.match, looters.onlyInZone], [['Drolvarg Looters'], true], 'the name kills_pack.rs files, in its zone only')
-  // Sun 2026-12-13 00:53:33 PST, the pack's last member down, in the Group 2 (Adaptive) instance
+  assert.deepEqual([looters.match, looters.onlyInZone], [['Drolvarg Looters'], true], 'the name kills_alias.rs files, in its zone only')
+  // Sun 2026-12-13 00:53:33 PST, the Scoundrel down, in the Group 2 (Adaptive) instance
   const at = Date.UTC(2026, 11, 13, 8, 53, 33)
   const run = { count: 1, firstTs: at, lastTs: at, credited: 1, lastCreditedTs: at }
   const rec = (display: string, zone: string) => ({ count: 1, bestTier: 2, firstTs: at, lastTs: at, credited: 1, display, tiers: { 2: run }, zones: { [zone]: 1 } })

@@ -26,11 +26,13 @@ Asks: [raid-targets.md](../../requirements/raid-targets.md), [faction-tab.md](..
 ## Raid Targets: how a kill is known
 
 - All three ways go through `file_kill` in the engine: a slain line; a parting shout (`kills_leaving.rs`, Venril Sathir); a
-  pack (`kills_pack.rs`, Drolvarg Looters). A new odd target is a row in one of those tables, never a new mechanism, and its
-  roster entry carries `onlyInZone`.
-- A pack is filed once, when the last of all its members has died in its zone within 10 minutes of the first. One member
-  proves nothing: three of the Looters are also Commander Grimsnarl's adds on every run (MEASURED.md, "Veeshan's Peak
-  Drolvarg Looters").
+  death that also counts for a target the log never names (`kills_alias.rs`, Drolvarg Looters). A new odd target is a row in one
+  of those tables, never a new mechanism, and its roster entry carries `onlyInZone`.
+- Drolvarg Scoundrel dying in Veeshan's Peak is one Drolvarg Looters kill, with its own tier and credit (owner, 2027-01-01). The
+  Mender, Brute and Shocktrooper prove nothing: they are also Commander Grimsnarl's adds on every run (MEASURED.md, "Veeshan's
+  Peak Drolvarg Looters"). The roster's `slainAs` names the Scoundrel, so the board shows that page's level and drops.
+- A change to these tables reaches old kills in the live log by itself (a changed engine reads it whole); archives need a raise of
+  `ARCHIVE_REREAD_EPOCH`. Do not raise `KILLS_SHAPE_VERSION` for it: an archive of another shape gives no kills until it is read again.
 - "You have completed achievement: Conqueror of ..." cannot file a weekly kill. It prints once per character ever and does not
   say which target fell.
 - The achievements export is a second witness on Overall only (owner: "sure, but it won't show what level so maybe not worth it

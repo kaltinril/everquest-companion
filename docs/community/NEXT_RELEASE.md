@@ -37,3 +37,4 @@ Rewrite them for players then. Keep the thanks.
 - Wiki Gaps: Copy on a spell no longer makes the app pause while it reads the game's spell files, and copying the same spell again is instant.
 - Maps > Cartographer: Other mobs, Unnamed mobs and Item ports stand with the other switches, no longer behind "More choices". Other mobs starts on, so a map could be full of mob names while the mobs looked turned off.
 - XP overlay: Both | Hourly | Total now changes every row, not only motes and coin. Total shows the levels and ability points you gained with no per-hour number left, Hourly shows only rates, and Both shows the two side by side (thanks to LeBigNasty, #63).
+- Raid Targets: Drolvarg Looters (Veeshan's Peak) counts every time Drolvarg Scoundrel dies there, the only one of the five you have to kill. Kills it missed before appear: the log and your archived logs are read again once. The Looters now show the Scoundrel's level and drops.

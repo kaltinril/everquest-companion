@@ -947,7 +947,10 @@ The achievements export names them as the 7th target of `Conqueror of Veeshan's 
 - Five named members, two with a pet: Drolvarg Mender, Brute, Tracker, Shocktrooper and Scoundrel, killed in 27 s. `You have completed achievement: Conqueror of Veeshan's Peak` came 13 s later.
 - **Mender, Brute and Shocktrooper are also Commander Grimsnarl's adds on every run.** Tracker and Scoundrel died only in the pack, so only they tell it apart.
 - `You will not evade me, <player>!` is said by every mob in the zone: no sign of the pack. The achievement comes once per character, so it cannot mark a weekly kill.
-- On two other evenings the group never met the pack. Not known: whether its makeup changes with group size or tier.
+- **Only the Scoundrel has to die** (owner, 2027-01-01: it "is the only mob you have to kill for the 'looters' in VP, the others
+  despawn and the chest appears once this one is dead"). So one Scoundrel death in the Peak is one Looters kill (`kills_alias.rs`).
+  The rule before it waited for all five and missed most kills.
+- Not known: whether the Scoundrel ever has a pet; the two pets logged are the Mender's and the Shocktrooper's.
 
 ## Motes, fragments and loot
 

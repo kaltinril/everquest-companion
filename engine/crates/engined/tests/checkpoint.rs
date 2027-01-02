@@ -23,12 +23,16 @@ const FIXTURE: &str = "cw2-loadout-swap-aug2.log";
 const PATIENCE: Duration = Duration::from_secs(120);
 
 fn fixture_lines() -> Vec<String> {
+    lines_of(FIXTURE)
+}
+
+fn lines_of(fixture: &str) -> Vec<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(3)
         .expect("repo root")
         .to_path_buf();
-    let text = std::fs::read_to_string(root.join("tests").join("fixtures").join(FIXTURE))
+    let text = std::fs::read_to_string(root.join("tests").join("fixtures").join(fixture))
         .expect("the fixture");
     text.split_inclusive('\n').map(str::to_owned).collect()
 }
@@ -347,6 +351,91 @@ fn every_guard_turns_a_resume_into_a_full_read() {
     append(&log, &lines[..10]);
     let mut again = launch(Some("Dranix"));
     assert!(again.ingest().resumed_at.is_some());
+}
+
+/// The checkpoint at `path` as a build with the five-drolvarg rule left it: one Drolvarg Looters kill,
+/// the visit where all five died. `engine` is the saved engine stamp; `None` keeps this engine's own.
+fn saved_by_the_old_looters_rule(path: &Path, engine: Option<&str>) {
+    let bytes = std::fs::read(path).expect("the checkpoint");
+    let end = bytes.iter().position(|&b| b == b'\n').expect("a header");
+    let mut header: Value = serde_json::from_slice(&bytes[..end]).expect("a header");
+    let text = std::str::from_utf8(&bytes[end + 1..]).expect("text");
+    let mut body = String::new();
+    for line in text.lines() {
+        match line.strip_prefix("kills ") {
+            Some(state) => {
+                let mut state: Value = serde_json::from_str(state).expect("the kills part");
+                // A saved map is its slots: `[head, [key, value], ...]` (`jsmap.rs`).
+                let looters = state["kills"]
+                    .as_array_mut()
+                    .expect("slots")
+                    .iter_mut()
+                    .find(|slot| slot[0] == "drolvarg looters")
+                    .map(|slot| &mut slot[1])
+                    .expect("the part names the Looters");
+                let first = looters["firstTs"].clone();
+                let run = json!({ "count": 1, "firstTs": first, "lastTs": first, "credited": 1, "lastCreditedTs": first });
+                looters["count"] = json!(1);
+                looters["credited"] = json!(1);
+                looters["lastTs"] = first;
+                looters["tiers"] = json!([0, ["2", run]]);
+                looters["zones"] = json!([0, ["Veeshan's Peak - Group 2 (Adaptive)", 1]]);
+                body.push_str(&format!("kills {state}\n"));
+            }
+            None => body.push_str(&format!("{line}\n")),
+        }
+    }
+    let digest = <sha2::Sha256 as sha2::Digest>::digest(body.as_bytes());
+    header["bodySha256"] = json!(digest
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>());
+    header["bodyLen"] = json!(body.len());
+    if let Some(engine) = engine {
+        header["key"]["engine"] = json!(engine);
+    }
+    std::fs::write(path, format!("{header}\n{body}")).expect("the old checkpoint");
+}
+
+/// Owner, 2027-01-01: each Drolvarg Scoundrel death in Veeshan's Peak is a Drolvarg Looters kill. A launch
+/// of the new engine over a state the old rule saved reads the log whole, so the missed kills are there and
+/// the one already filed is counted once.
+#[test]
+fn a_state_saved_by_the_old_looters_rule_gains_the_missed_kills_and_doubles_none() {
+    let s = Scratch::new("looters");
+    let log = s.log("Primitive");
+    append(&log, &lines_of("vp-scoundrel-kills.log"));
+    let file = s.checkpoint("Primitive");
+    let launch = || Session::launch(&log, &s.profile(), &[], None, &[]);
+    let looters = |session: &mut Session| {
+        session.served()["kills"]["state"]["mobs"]["drolvarg looters"]["count"].clone()
+    };
+
+    let first = launch();
+    assert!(first.checkpoint_said().contains("written,"));
+    drop(first);
+
+    // The control: under this engine's own stamp the old state is resumed, and the kills stay missing.
+    saved_by_the_old_looters_rule(&file, None);
+    let mut resumed = launch();
+    assert!(resumed.ingest().resumed_at.is_some());
+    assert_eq!(looters(&mut resumed), json!(1), "the old rule's one kill");
+    drop(resumed);
+
+    saved_by_the_old_looters_rule(&file, Some("the engine before"));
+    let mut updated = launch();
+    assert_eq!(
+        updated.ingest().full_read.as_deref(),
+        Some("the engine was updated")
+    );
+    assert_eq!(looters(&mut updated), json!(3), "two gained, none doubled");
+    assert!(updated.checkpoint_said().contains("written,"));
+    drop(updated);
+
+    // The launch after resumes from the new state, and it still holds.
+    let mut after = launch();
+    assert!(after.ingest().resumed_at.is_some());
+    assert_eq!(looters(&mut after), json!(3));
 }
 
 #[test]

@@ -1,0 +1,217 @@
+{
+  "mobs": {
+    "commander grimsnarl": {
+      "bestTier": 2,
+      "count": 1,
+      "credited": 0,
+      "display": "Commander Grimsnarl",
+      "firstTs": 1772597420000,
+      "lastTs": 1772597420000,
+      "tiers": {
+        "2": {
+          "count": 1,
+          "credited": 0,
+          "firstTs": 1772597420000,
+          "lastCreditedTs": 0,
+          "lastTs": 1772597420000
+        }
+      },
+      "zones": {
+        "Veeshan's Peak - Group 2 (Adaptive)": 1
+      }
+    },
+    "drolvarg brute": {
+      "bestTier": 2,
+      "count": 3,
+      "credited": 0,
+      "display": "Drolvarg Brute",
+      "firstTs": 1772597400000,
+      "lastTs": 1773980190000,
+      "tiers": {
+        "2": {
+          "count": 3,
+          "credited": 0,
+          "firstTs": 1772597400000,
+          "lastCreditedTs": 0,
+          "lastTs": 1773980190000
+        }
+      },
+      "zones": {
+        "Veeshan's Peak - Group 2 (Adaptive)": 3
+      }
+    },
+    "drolvarg looters": {
+      "bestTier": 2,
+      "count": 3,
+      "credited": 2,
+      "display": "Drolvarg Looters",
+      "firstTs": 1772598340000,
+      "lastTs": 1773980204000,
+      "tiers": {
+        "1": {
+          "count": 1,
+          "credited": 1,
+          "firstTs": 1773283272000,
+          "lastCreditedTs": 1773283272000,
+          "lastTs": 1773283272000
+        },
+        "2": {
+          "count": 2,
+          "credited": 1,
+          "firstTs": 1772598340000,
+          "lastCreditedTs": 1772598340000,
+          "lastTs": 1773980204000
+        }
+      },
+      "zones": {
+        "Veeshan's Peak - Group 1 (Awakened)": 1,
+        "Veeshan's Peak - Group 2 (Adaptive)": 2
+      }
+    },
+    "drolvarg mender": {
+      "bestTier": 2,
+      "count": 2,
+      "credited": 1,
+      "display": "Drolvarg Mender",
+      "firstTs": 1772597431000,
+      "lastTs": 1772598310000,
+      "tiers": {
+        "2": {
+          "count": 2,
+          "credited": 1,
+          "firstTs": 1772597431000,
+          "lastCreditedTs": 1772597431000,
+          "lastTs": 1772598310000
+        }
+      },
+      "zones": {
+        "Veeshan's Peak - Group 2 (Adaptive)": 2
+      }
+    },
+    "drolvarg mender pet": {
+      "bestTier": 2,
+      "count": 1,
+      "credited": 0,
+      "display": "Drolvarg Mender pet",
+      "firstTs": 1772598302000,
+      "lastTs": 1772598302000,
+      "tiers": {
+        "2": {
+          "count": 1,
+          "credited": 0,
+          "firstTs": 1772598302000,
+          "lastCreditedTs": 0,
+          "lastTs": 1772598302000
+        }
+      },
+      "zones": {
+        "Veeshan's Peak - Group 2 (Adaptive)": 1
+      }
+    },
+    "drolvarg scoundrel": {
+      "bestTier": 2,
+      "count": 4,
+      "credited": 3,
+      "display": "Drolvarg Scoundrel",
+      "firstTs": 1772598340000,
+      "lastTs": 1774055340000,
+      "tiers": {
+        "0": {
+          "count": 1,
+          "credited": 1,
+          "firstTs": 1774055340000,
+          "lastCreditedTs": 1774055340000,
+          "lastTs": 1774055340000
+        },
+        "1": {
+          "count": 1,
+          "credited": 1,
+          "firstTs": 1773283272000,
+          "lastCreditedTs": 1773283272000,
+          "lastTs": 1773283272000
+        },
+        "2": {
+          "count": 2,
+          "credited": 1,
+          "firstTs": 1772598340000,
+          "lastCreditedTs": 1772598340000,
+          "lastTs": 1773980204000
+        }
+      },
+      "zones": {
+        "Karnor's Castle - Group": 1,
+        "Veeshan's Peak - Group 1 (Awakened)": 1,
+        "Veeshan's Peak - Group 2 (Adaptive)": 2
+      }
+    },
+    "drolvarg scoundrel pet": {
+      "bestTier": 2,
+      "count": 2,
+      "credited": 0,
+      "display": "Drolvarg Scoundrel pet",
+      "firstTs": 1773283260000,
+      "lastTs": 1774143840000,
+      "tiers": {
+        "1": {
+          "count": 1,
+          "credited": 0,
+          "firstTs": 1773283260000,
+          "lastCreditedTs": 0,
+          "lastTs": 1773283260000
+        },
+        "2": {
+          "count": 1,
+          "credited": 0,
+          "firstTs": 1774143840000,
+          "lastCreditedTs": 0,
+          "lastTs": 1774143840000
+        }
+      },
+      "zones": {
+        "Veeshan's Peak - Group 1 (Awakened)": 1,
+        "Veeshan's Peak - Group 2 (Adaptive)": 1
+      }
+    },
+    "drolvarg shocktrooper": {
+      "bestTier": 2,
+      "count": 2,
+      "credited": 0,
+      "display": "Drolvarg Shocktrooper",
+      "firstTs": 1772597440000,
+      "lastTs": 1772598333000,
+      "tiers": {
+        "2": {
+          "count": 2,
+          "credited": 0,
+          "firstTs": 1772597440000,
+          "lastCreditedTs": 0,
+          "lastTs": 1772598333000
+        }
+      },
+      "zones": {
+        "Veeshan's Peak - Group 2 (Adaptive)": 2
+      }
+    },
+    "drolvarg tracker": {
+      "bestTier": 2,
+      "count": 1,
+      "credited": 0,
+      "display": "Drolvarg Tracker",
+      "firstTs": 1772598327000,
+      "lastTs": 1772598327000,
+      "tiers": {
+        "2": {
+          "count": 1,
+          "credited": 0,
+          "firstTs": 1772598327000,
+          "lastCreditedTs": 0,
+          "lastTs": 1772598327000
+        }
+      },
+      "zones": {
+        "Veeshan's Peak - Group 2 (Adaptive)": 1
+      }
+    }
+  },
+  "v": 5
+}

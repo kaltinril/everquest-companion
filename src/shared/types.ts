@@ -883,6 +883,12 @@ export interface RaidTarget {
    * for nothing here, since it cannot be told apart.
    */
   onlyInZone?: boolean
+  /**
+   * The mob that dies for this target when no log line names the target itself (`Drolvarg Scoundrel` for the
+   * Drolvarg Looters, owner 2027-01-01): the board shows its page. Never a `match` name, because the engine
+   * already files the target's kill (`kills_alias.rs`) and a match would count it twice.
+   */
+  slainAs?: string
   /** the expansion the target belongs to; absent is Classic (the Raid Targets tab's era tabs) */
   era?: RaidEra
   /** its level as the owner's log cons it, when the wiki's page states another fight's (Venril Sathir) */

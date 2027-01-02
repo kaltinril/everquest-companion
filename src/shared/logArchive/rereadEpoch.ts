@@ -47,10 +47,12 @@
 //                  `1,5k` is no 5k: an archive folded before counts a stack's price as the price of one.
 //  13  2027-01-01  progression's coin is merged past 20,000 lines, not cut (progression_coin.rs): an archive folded
 //                  before with more lines than that lacks its oldest coin, and its totals read low.
+//  14  2027-01-01  each Drolvarg Scoundrel death in Veeshan's Peak is a Drolvarg Looters kill (kills_alias.rs): an archive
+//                  folded before filed one only when all five drolvargs died, so its count reads low.
 
 import type { Segment } from './segment'
 
-export const ARCHIVE_REREAD_EPOCH = 13
+export const ARCHIVE_REREAD_EPOCH = 14
 
 /** The epoch an archive was folded at: 0 for one written before the epoch existed. */
 export function segmentEpoch(s: Pick<Segment, 'producedBy'>): number {

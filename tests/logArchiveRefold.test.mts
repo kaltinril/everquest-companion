@@ -22,7 +22,10 @@ import { listSegments, resolveArchivePath, segmentPath, writeSegment } from '../
 import type { EngineProcess } from '../src/main/logArchive/secondEngine'
 import { PROTOCOL_VERSION } from '../src/shared/dataServer/protocol.generated'
 import { compareModules, keepIdentity, stateDifference } from '../src/shared/logArchive/refoldCompare'
+import { mergeKills } from '../src/shared/logArchive/mergeKills'
+import { ARCHIVE_REREAD_EPOCH, needsReread } from '../src/shared/logArchive/rereadEpoch'
 import { SEGMENT_VERSION, type Segment } from '../src/shared/logArchive/segment'
+import type { KillsSnap } from '../src/shared/kills'
 
 const sha = (b: Buffer | string): string => createHash('sha256').update(b).digest('hex')
 
@@ -399,4 +402,35 @@ test('refold: a second engine that stopped reading is given up at once, not afte
   } as unknown as Parameters<typeof waitLive>[0]
   await assert.rejects(waitLive(client, { bytes: 10, timeoutMs: 600_000 }, Date.now()), /stopped reading the log/)
   assert.equal(asks, 2)
+})
+
+// Owner, 2027-01-01: each Drolvarg Scoundrel death in Veeshan's Peak is a Drolvarg Looters kill. What the engine makes of
+// `vp-scoundrel-kills.log` is pinned by engine/crates/fold/tests/drolvarg_looters_fixture.rs, in the file read here.
+test('refresh: an archive folded by the old Looters rule gains the missed kills and doubles none', async () => {
+  const state = JSON.parse(readFileSync(new URL('./fixtures/vp-scoundrel-kills.expected.json', import.meta.url), 'utf8')) as KillsSnap
+  const KEY = 'drolvarg looters'
+  // The old rule filed the one visit where all five died.
+  const at = state.mobs[KEY].tiers[2].firstTs
+  const one = { count: 1, firstTs: at, lastTs: at, credited: 1 }
+  const old: KillsSnap = { v: state.v, mobs: { ...state.mobs, [KEY]: { ...one, bestTier: 2, display: 'Drolvarg Looters', tiers: { 2: { ...one, lastCreditedTs: at } }, zones: { "Veeshan's Peak - Group 2 (Adaptive)": 1 } } } }
+  // One more in the live log, after the archive.
+  const later = at + 90 * 24 * 3_600_000
+  const liveOne = { ...one, firstTs: later, lastTs: later }
+  const live: KillsSnap = { v: state.v, mobs: { [KEY]: { ...liveOne, bestTier: 2, display: 'Drolvarg Looters', tiers: { 2: { ...liveOne, lastCreditedTs: later } } } } }
+  const shown = (s: Segment): number | undefined => mergeKills(s.modules.kills.state, live)?.mobs[KEY].count
+
+  const { root, archive } = archiveFixture()
+  const dir = join(root, 'archive')
+  // Folded at the epoch before the rule changed.
+  const segment = segmentWith(archive, { producedBy: { app: '0.1.93', engine: '0.1.93', rereadEpoch: 13 }, modules: { kills: { seq: 1, state: old } } })
+  writeSegment(dir, segment)
+  assert.equal(needsReread(segment), true, 'the launch reads it again')
+  assert.equal(shown(segment), 2, 'before: one archived, one live')
+
+  const producedBy = () => ({ app: '0.1.94', engine: '0.1.94', rereadEpoch: ARCHIVE_REREAD_EPOCH })
+  const r = await refreshSegment(dir, segment.id, { refold: refoldGiving({ kills: { seq: 2, state } }), producedBy })
+  assert.deepEqual(r.ok && r.changed, ['kills'])
+  const back = listSegments(dir).segments[0]
+  assert.equal(shown(back), 4, 'three archived, the one already filed counted once, and one live')
+  assert.equal(needsReread(back), false, 'once')
 })

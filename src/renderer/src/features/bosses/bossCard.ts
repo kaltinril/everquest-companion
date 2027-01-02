@@ -156,12 +156,12 @@ export const killCountText = (n: number): string => `${String(n)} kill${n === 1 
 export const entryLabel = (name: string): { 'data-boss': string } => ({ 'data-boss': name })
 
 /**
- * What an entry hands the app-wide mob page. A roster entry carries no consider, so the page
+ * What an entry hands the app-wide mob page (the mob slain for it, when the target is no mob: `slainAs`). A roster entry carries no consider, so the page
  * renders without the con block; the kill facts are the status the roster already computed.
  */
 export function mobTargetForStatus(t: TargetStatus): MobTarget {
   return {
-    mob: t.target.name,
+    mob: t.target.slainAs ?? t.target.name,
     kill: t.count > 0 ? { count: t.count, bestTier: t.bestTier, firstTs: t.firstTs, lastTs: t.lastTs } : undefined
   }
 }

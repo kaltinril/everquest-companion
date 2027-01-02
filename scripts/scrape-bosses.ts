@@ -52,6 +52,8 @@ interface Curated {
   level?: string
   /** only a kill in `zone` counts (RaidTarget.onlyInZone): another mob of its name lives elsewhere */
   onlyInZone?: boolean
+  /** the mob that dies for a target no log line names (RaidTarget.slainAs); its page's portrait is the target's */
+  slainAs?: string
   /** the game's raid list (achievements export) spells it otherwise than the log (RaidTarget.listName) */
   listName?: string
   /**
@@ -212,11 +214,10 @@ const TARGETS: Curated[] = [
   { name: 'Nexona', category: "Veeshan's Peak", era: 'kunark', match: ['Nexona'], zone: "Veeshan's Peak" },
   { name: 'Hoshkar', category: "Veeshan's Peak", era: 'kunark', match: ['Hoshkar'], zone: "Veeshan's Peak" },
   { name: 'Phara Dar', category: "Veeshan's Peak", era: 'kunark', match: ['Phara Dar'], zone: "Veeshan's Peak" },
-  // Only the game's list names them; the log names the five members (Drolvarg Mender, Brute, Tracker, Shocktrooper,
-  // Scoundrel), killed together 2026-12-13 00:53:06 to 00:53:33 before the list completed. The engine files one
-  // `Drolvarg Looters` kill when the last of the five falls in the zone (`kills_pack.rs`); three of the names also die
-  // beside Commander Grimsnarl, so a member alone is not the pack. No wiki page yet, so no level, loot or portrait.
-  { name: 'Drolvarg Looters', category: "Veeshan's Peak", era: 'kunark', match: ['Drolvarg Looters'], zone: "Veeshan's Peak", onlyInZone: true }
+  // Only the game's list names them; the log names five drolvargs. The Scoundrel is the only one to kill (owner,
+  // 2027-01-01): the others leave and the chest appears. The engine files one `Drolvarg Looters` kill at each
+  // Scoundrel death in the zone (`kills_alias.rs`), and the board shows the Scoundrel's page.
+  { name: 'Drolvarg Looters', category: "Veeshan's Peak", era: 'kunark', match: ['Drolvarg Looters'], zone: "Veeshan's Peak", onlyInZone: true, slainAs: 'Drolvarg Scoundrel' }
 ]
 
 /** A page's parsed HTML, or null on any failure but a refused key (the target then has no portrait). */
@@ -295,6 +296,11 @@ function keptImages(path: string): Map<string, string> {
   return new Map(data.targets.flatMap((t) => (t.image ? [[t.name, t.image] as const] : [])))
 }
 
+/** One roster entry as bosses.json holds it: a field the curated row does not set is absent. */
+function rosterEntry(t: Curated, image: string | undefined): RaidTarget {
+  return { name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.mini ? { mini: true } : {}), ...(t.level ? { level: t.level } : {}), ...(t.onlyInZone ? { onlyInZone: true } : {}), ...(t.slainAs ? { slainAs: t.slainAs } : {}), ...(t.listName ? { listName: t.listName } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) }
+}
+
 async function main(): Promise<void> {
   const here = dirname(fileURLToPath(import.meta.url))
   const outPath = resolve(here, '../src/renderer/src/data/eqlegends/bosses.json')
@@ -302,9 +308,9 @@ async function main(): Promise<void> {
   const targets: RaidTarget[] = []
   let withImg = 0
   for (const t of TARGETS) {
-    const image = t.image ?? kept.get(t.name) ?? (await eqlImage(t.page ?? t.name))
+    const image = t.image ?? kept.get(t.name) ?? (await eqlImage(t.page ?? t.slainAs ?? t.name))
     if (image) withImg++
-    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.mini ? { mini: true } : {}), ...(t.level ? { level: t.level } : {}), ...(t.onlyInZone ? { onlyInZone: true } : {}), ...(t.listName ? { listName: t.listName } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
+    targets.push(rosterEntry(t, image))
     console.log(`  ${image ? '🖼 ' : '·  '}${t.name}`)
   }
   const data: BossData = { scrapedAt: new Date().toISOString(), targets }

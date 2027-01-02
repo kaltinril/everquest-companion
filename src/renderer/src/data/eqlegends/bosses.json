@@ -665,7 +665,8 @@
       ],
       "zone": "Veeshan's Peak",
       "era": "kunark",
-      "onlyInZone": true
+      "onlyInZone": true,
+      "slainAs": "Drolvarg Scoundrel"
     }
   ]
 }
