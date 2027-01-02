@@ -21,6 +21,7 @@ import { join, resolve, sep } from 'node:path'
 import { app } from 'electron'
 import { logError } from './errorLog'
 import { writeFileDurable } from './telemetry/durableWrite'
+import { assertPackContent, type PackFile } from './packChecksum'
 import { cespToManifestSounds, deriveSoundId, listPacks, userPacksRoot, type CespManifest } from './sounds'
 import { USER_SOUNDS_PACK_ID } from '../shared/userSounds'
 import { packInstallHttpError } from '../shared/packInstall'
@@ -491,6 +492,16 @@ function isSafeEntryName(rel: string): boolean {
   return !rel.split('/').includes('..')
 }
 
+const AUDIO_FILE_RE = /\.(wav|mp3|ogg)$/i
+
+/** The archive's files an install keeps, by path under the pack root: what `stageEntries` writes. */
+export function packFilesOf(entries: readonly TarEntry[], rootPrefix: string): PackFile[] {
+  return entries
+    .filter((e) => e.name.startsWith(rootPrefix))
+    .map((e) => ({ path: e.name.slice(rootPrefix.length), data: e.data }))
+    .filter((f) => f.path === 'openpeon.json' || AUDIO_FILE_RE.test(f.path))
+}
+
 /**
  * Write the pack root's files out of the archive into `stageDir`: `openpeon.json` verbatim
  * (kept alongside for provenance) and every audio file flattened under `sounds/`. Throws —
@@ -519,7 +530,7 @@ export function stageEntries(entries: TarEntry[], rootPrefix: string, stageDir: 
       continue
     }
     // Only keep audio files, flattened under sounds/ (matches our manifest paths).
-    if (/\.(wav|mp3|ogg)$/i.test(base)) {
+    if (AUDIO_FILE_RE.test(base)) {
       writeFileSync(safeJoin(join(stageDir, 'sounds'), base) ?? unsafe(entry.name), entry.data)
       wrote++
     }
@@ -560,6 +571,12 @@ function writeConvertedManifest(pack: RegistryPack, stageDir: string, cespRaw: s
   writeFileSync(join(stageDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8')
 }
 
+/** The GitHub archive of a pack: a full commit id has its own address, anything else is a tag. */
+export function packTarballUrl(pack: RegistryPack): string {
+  const ref = /^[0-9a-f]{40}$/.test(pack.source_ref) ? pack.source_ref : `refs/tags/${pack.source_ref}`
+  return `https://github.com/${pack.source_repo}/archive/${ref}.tar.gz`
+}
+
 /**
  * Install a registry pack end-to-end. Streams progress via `onProgress`. Throws on
  * failure (the IPC layer converts that into a `packs:progress` error + a failed
@@ -586,8 +603,7 @@ export async function installPack(
 
   // 1. Download the release tarball.
   onProgress({ name, phase: 'downloading', percent: 0 })
-  const tarUrl = `https://github.com/${pack.source_repo}/archive/refs/tags/${pack.source_ref}.tar.gz`
-  const gz = await httpGetBuffer(tarUrl, (received, total) => {
+  const gz = await httpGetBuffer(packTarballUrl(pack), (received, total) => {
     if (total) onProgress({ name, phase: 'downloading', percent: Math.round((received / total) * 100) })
   })
 
@@ -605,6 +621,9 @@ export async function installPack(
 
   // Stage into a fresh dir (write to a temp sibling, then swap) so a mid-install
   // failure never leaves a half-written pack shadowing a good one.
+  // Before anything is written, so a mismatch leaves the disk as it was.
+  assertPackContent(pack.content_sha256, packFilesOf(entries, rootPrefix))
+
   const stageDir = `${packDir}.installing`
   if (existsSync(stageDir)) rmSync(stageDir, { recursive: true, force: true })
   mkdirSync(join(stageDir, 'sounds'), { recursive: true })

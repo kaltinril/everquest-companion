@@ -523,7 +523,7 @@ are the ones that surprise. The parser is `engine/crates/eqlog/src/parse/`.
   `eqimg://url/<encoded>` has a strict list of hosts (exact hostname, https only). Never widen the
   page's policy instead ("Electron trust boundary").
 - **Sound packs** come from the og-packs registry (peonping.github.io/registry). The one shipped default
-  (`alan-rickman`, pinned tag) is not in git; the app fetches it at start and honours a deletion
+  (`alan-rickman`, pinned to a commit and a SHA-256 of its files) is not in git; the app fetches it at start and honours a deletion
   ("Alerts"). `migrateAlertSounds` moves alerts off retired packs. Pickers start from the preference,
   never from `packs[0]`.
 - **The player's own sounds: `my-sounds` is a reserved pack with its own folder** (JOS-68),
