@@ -220,7 +220,8 @@ export async function spellFactsInFolder(folder: string, names: readonly string[
       // dbstr: the descriptions (phase 4 of screenshot to wiki), read at rest like the others.
       const [us, str, dbstr] = await Promise.all([readFile(files.table, 'latin1'), optional(files.str), optional(files.dbstr)])
       const found = await inTurns(factSteps(us, str, unread, dbstr))
-      for (const n of unread) facts.set(keyOf(n), Object.hasOwn(found, n) ? found[n] : null)
+      // A clone: a message cut out of a file's text would hold the whole file in memory as long as it is kept.
+      for (const n of unread) facts.set(keyOf(n), Object.hasOwn(found, n) ? structuredClone(found[n]) : null)
     }
     const out: Record<string, ClientSpellFacts> = {}
     for (const n of names) {
