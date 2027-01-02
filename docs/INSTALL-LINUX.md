@@ -51,7 +51,8 @@ are. The manager goes on showing the version it first added. Preferences in the 
   app first, or turn it off for the game:
   1. Close the game and its launcher.
   2. Open the registry editor of the Wine prefix the game is in. Lutris: the menu beside the Wine button, "Wine registry".
-     Bottles: "Registry Editor". Plain Wine: `WINEPREFIX=<the prefix> wine regedit`.
+     Bottles: "Registry Editor". Steam (Proton): open Protontricks, pick EverQuest Legends, "Select the default wineprefix",
+     then "Run regedit"; start the game once from Steam first, so its prefix exists. Plain Wine: `WINEPREFIX=<the prefix> wine regedit`.
   3. Go to `HKEY_CURRENT_USER\Software\Wine`. Make the keys `AppDefaults`, in it `eqgame.exe`, in that `X11 Driver`,
      where they are missing.
   4. In `X11 Driver` make a new String Value named `GrabPointer` and set it to `N`.
