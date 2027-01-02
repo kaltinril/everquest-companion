@@ -189,3 +189,24 @@ test('a second field on a line inside a nested template, a comment or nowiki is 
     assert.deepEqual(m.leftover.map((l) => l.why), ['no field'])
   }
 })
+
+test('a field of a box inside the template, or a table after it, never stands for the page\'s own', () => {
+  const live = `{{Namedmobpage
+| class =
+| level = 56
+| respawn_time = ?
+| special = [[Summon]]
+{{Petstatsbox
+| level = 29-33
+| zone =
+| respawn_time = 5
+}}
+}}
+{| class="eoTable2"
+|}
+`
+  const m = mergeMobPage(live, '{{Namedmobpage\n| class = Warrior\n| level = 56\n| zone = Befallen\n| respawn_time = 8:50\n}}\n')
+  assert.deepEqual(m.filled, ['class', 'respawn_time'])
+  assert.deepEqual(m.leftover.map((l) => [l.field, l.why]), [['zone', 'no field']])
+  assert.match(m.text, /\| level = 29-33\n\| zone =\n\| respawn_time = 5\n/, 'the box is as it was')
+})
