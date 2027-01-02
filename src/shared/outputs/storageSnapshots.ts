@@ -34,7 +34,7 @@ import { heldCountsFromDump, type InventoryDump, type InventoryEntry } from './i
 import type { HeldCounts } from '../types'
 import { itemTierFromName, itemTierKey } from '../itemStats'
 
-/** A storage a field export may leave out. `carried` (worn, bags) and `keyring` (the held key rings: Equipment) are in
+/** A storage a field export may leave out. `carried` (worn, bags) and `keyring` (the held key rings: Equipment, Activated) are in
  *  every dump. The key ring is STORAGE, not on you (owner, 2026-12-08: items must be moved out of the Equipment key ring
  *  by hand, and the collection window's Add All skips it too). Snapshots stored before 2026-12-08 have the key ring
  *  inside `carried`; the next export read writes both apart, and an archive never fills `keyring` beside a live
@@ -105,7 +105,7 @@ export const HELD_STORAGES: readonly HeldStorage[] = ['carried', 'keyring', 'ban
 
 export const HELD_STORAGE_LABEL: Record<HeldStorage, string> = {
   carried: 'Bags and worn',
-  keyring: 'Equipment key ring',
+  keyring: 'Key ring',
   bank: 'Bank',
   sharedBank: 'Shared Bank',
   personalDepot: 'Tradeskill Depot',

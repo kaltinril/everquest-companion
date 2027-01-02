@@ -100,8 +100,8 @@ test('held counts differ from the old flat parser by EXACTLY the held keyring ro
   }
   assert.equal(
     Object.values(expectedDelta).reduce((s, n) => s + n, 0),
-    36,
-    'the real dump carries 36 Equipment keyring rows'
+    37,
+    'the real dump carries 36 Equipment keyring rows and one Activated'
   )
 
   // Key-for-key, so a failure names the item rather than dumping two objects.
@@ -138,8 +138,8 @@ test('held counts: the derivation counts what the old one counted, and nothing e
   // row: `Boots of the Long Road` 177708 is listed base once and `+1` twice (JOS-66).
   assert.equal(counts['boots of the long road'], 1)
   assert.equal(counts['boots of the long road +1'], 2)
-  // …and the `Activated` category still does not count (awaiting a dump that says what it is).
-  assert.equal(counts['guise of the deceiver'], undefined)
+  // …and so does an `Activated` row.
+  assert.equal(counts['guise of the deceiver'], 1)
 })
 
 // ---------------------------------------------------------------------------
@@ -364,9 +364,26 @@ test('the KeyRing table parses into its own section, and only held categories co
     topLocations(dump).some((l) => l === 'Equipment' || l === 'Activated'),
     false
   )
-  // The held set is closed and stated (JOS-66): `Equipment` is in, everything else waits for
-  // a dump that says what it is.
-  assert.deepEqual(HELD_KEYRING_CATEGORIES, ['Equipment'])
+  // The held set is closed and stated: the two rings that hold items. Exaltations are not items held.
+  assert.deepEqual(HELD_KEYRING_CATEGORIES, ['Equipment', 'Activated'])
+})
+
+test('an item on the Activated key ring is held, each row its own copy (Drywrought, 2027-01-01)', () => {
+  const dump = parseInventoryDump(
+    [
+      'Location\tName\tID\tCount\tSlots',
+      'Bank6-Slot47\tRing of Stealthy Travel\t5733\t1\t11',
+      'KeyRing\tName\tID\t',
+      'Activated\tMask of Obtenebration +4\t2738',
+      'Activated\tRing of Stealthy Travel +4\t5733',
+      'Augmentation\tGuise of the Deceiver (Exaltation)\t2469'
+    ].join('\r\n')
+  )
+  assert.deepEqual(heldCountsFromDump(dump), {
+    'ring of stealthy travel': 1,
+    'mask of obtenebration +4': 1,
+    'ring of stealthy travel +4': 1
+  })
 })
 
 // ---------------------------------------------------------------------------

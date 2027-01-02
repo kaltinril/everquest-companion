@@ -172,18 +172,15 @@ test('DEPOT is the Personal Tradeskill Depot, whose base token carries a hyphen 
   assert.equal(depot[0].name, 'Griffenne Blood')
 })
 
-test('KEY RINGS lists every category, including the one held counts refuse', () => {
+test('KEY RINGS lists every category', () => {
   const keyring = inLane('keyring')
   assert.equal(keyring.length, 37)
   const categories = new Set(keyring.map((r) => r.location))
   assert.deepEqual([...categories].sort(), ['KeyRing / Activated', 'KeyRing / Equipment'])
 
-  // `Activated` is deliberately OUT of `HELD_KEYRING_CATEGORIES` (nobody has measured whether it
-  // holds a copy or a receipt) and deliberately IN here: this table lists what the file lists, which
-  // is a weaker claim than "you own this" and does not need that evidence.
   const activated = keyring.filter((r) => r.location.endsWith('Activated'))
   assert.deepEqual(activated.map((r) => r.name), ['Guise of the Deceiver'])
-  assert.equal(heldCountsFromDump(dump)['guise of the deceiver'], undefined)
+  assert.equal(heldCountsFromDump(dump)['guise of the deceiver'], 1)
 
   // A keyring row has no Count column at all, so a copy is one row — which is how the owner's dump
   // can list `Boots of the Long Road +1` twice without either row claiming a count of two.

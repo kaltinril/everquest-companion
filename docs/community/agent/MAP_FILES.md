@@ -118,7 +118,7 @@ player's log. The mark follows on the zone map and in the pack.
 **Add a new kind of mark.** One list decides everything: `PACK_STYLES` in `src/shared/mapMarkers.ts`.
 
 1. Add the name to `MarkerKind` and a row to `PACK_STYLES`: layer, colour, size, switch name, words. `off: true` starts
-   it switched off; `fine: true` puts it under "More choices". The switch, its count and its storage key come from the row;
+   it switched off; `fine: true` puts it under "More choices", only for a kind that is also `off`: nothing may be on out of sight. The switch, its count and its storage key come from the row;
    its one line of description is `DESC` in `PackKinds.tsx`. Decide which starting points hold it (`packPresetList.ts`).
    Which zones show it needs nothing more: All zones, Towns and one zone hold any kind of the list (`packLevels.ts`).
 2. Make its marks in `src/renderer/src/features/maps/packMarkers.ts` (`packSources`). A mark with no known position is not made.

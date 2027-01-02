@@ -405,7 +405,7 @@ function tierWords(tiers: ReadonlyMap<number, number>): string | undefined {
 
 const HELD_WORDS: Readonly<Record<HeldStorage | 'moved' | 'collection', string>> = {
   carried: 'in your bags or worn',
-  keyring: 'on your equipment key ring',
+  keyring: 'on your key ring',
   bank: 'in the bank',
   sharedBank: 'in the shared bank',
   personalDepot: 'in your tradeskill depot',

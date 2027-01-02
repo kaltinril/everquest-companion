@@ -170,7 +170,7 @@ test('an item only on the Equipment key ring is not in hand: yellow "On key ring
   assert.equal(questInHand(n), '2 of 3 in hand · 1 on key ring')
   const own = questFocus(must(g.byKey, 'i:block of permafrost'), ctxOf(g))
   assert.equal(own.status.tone, 'fetch')
-  assert.equal(own.status.text, 'On key ring: take it out of the Equipment key ring')
+  assert.equal(own.status.text, 'On key ring: take it out of the key ring')
   assert.equal(questFocus(n, ctxOf(g)).status.text, 'Take off key ring first: Block of Permafrost')
 })
 

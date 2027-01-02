@@ -70,7 +70,7 @@ export interface PackStyle {
   title?: string
   /** off until the player turns it on */
   off?: true
-  /** behind "More choices" */
+  /** behind "More choices": only a kind that starts off, so nothing is on out of sight (owner, 2027-01-01) */
   fine?: true
   /** what the app calls it when it says how many it wrote, one and many */
   words: readonly [string, string]
@@ -142,11 +142,11 @@ export const PACK_STYLES: Readonly<Record<MarkerKind, PackStyle>> = {
   succor: { layer: 1, rgb: [0, 105, 110], size: 3, shape: CROSS, name: 'Succor points', title: 'Where Pick Difficulty, Succor and Evacuate put you', words: ['succor point', 'succor points'] },
   druidPort: { ...PORT, shape: RING, name: 'Druid ports', title: 'Where a druid port puts you', words: ['druid port', 'druid ports'] },
   wizardPort: { ...PORT, shape: STAR, name: 'Wizard ports', title: 'Where a wizard port puts you', words: ['wizard port', 'wizard ports'] },
-  itemPort: { ...PORT, name: 'Item ports', title: 'Where an item that ports puts you', fine: true, words: ['item port', 'item ports'] },
+  itemPort: { ...PORT, name: 'Item ports', title: 'Where an item that ports puts you', words: ['item port', 'item ports'] },
   voidling: { layer: 1, rgb: [190, 0, 60], size: 3, shape: DIAMOND, name: 'Voidlings', title: 'Only where a /loc is known', words: ['voidling', 'voidlings'] },
   named: { ...MOB, name: 'Named mobs', title: 'A name of its own and loot, or a raid target', words: ['named mob spot', 'named mob spots'] },
-  other: { ...MOB, name: 'Other mobs', title: 'Loot, but a common name with no "a": orc hatchetman', fine: true, words: ['other mob spot', 'other mob spots'] },
-  unnamed: { layer: 2, rgb: [130, 85, 85], size: 1, name: 'Unnamed mobs', title: 'Names that start with "a" or "an", like a skeleton, and no shop, quest or raid known', fine: true, off: true, words: ['unnamed mob spot', 'unnamed mob spots'] },
+  other: { ...MOB, name: 'Other mobs', title: 'Loot, but a common name with no "a": orc hatchetman', words: ['other mob spot', 'other mob spots'] },
+  unnamed: { layer: 2, rgb: [130, 85, 85], size: 1, name: 'Unnamed mobs', title: 'Names that start with "a" or "an", like a skeleton, and no shop, quest or raid known', off: true, words: ['unnamed mob spot', 'unnamed mob spots'] },
   quest: { layer: 3, rgb: [110, 90, 0], size: 2, name: 'Quest NPCs', words: ['quest NPC spot', 'quest NPC spots'] },
   merchant: { layer: 3, rgb: [0, 110, 0], size: 1, name: 'Merchants', words: ['merchant spot', 'merchant spots'] },
   // THE SERVICES ARE ON BUTTON 1, away from the crowd: a town's merchants and trainers fill button 3 (owner, 2026-12-27: "i did get a

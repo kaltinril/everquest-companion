@@ -30,7 +30,7 @@ async function main(): Promise<void> {
     const rows = page.locator('[data-testid="spell-copytext-row"]')
     assert.equal(await settle(() => rows.count(), (n) => n === 3, { timeoutMs: 15_000 }), 3, 'three spells, the song left out')
     assert.match(await rows.first().innerText(), /Gate[\s\S]*2 carried/)
-    assert.match(await rows.last().innerText(), /Wind of Tashanian[\s\S]*ENC 60/, "classes from the player's own spell file")
+    assert.match(await rows.last().innerText(), /Wind of Tashanian[\s\S]*ENC 60/, 'its class and level')
     await rows.last().click()
     await settle(() => message(page), (m) => m[0]?.includes('Tashanian') === false)
     assert.deepEqual(await message(page), ['/guild Spells available: Gate, Minor Healing'])

@@ -378,7 +378,7 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'neriakd', name: 'Neriak Palace', city: true, era: 'classic' }, // brewall only
   { short: 'nexus', name: 'The Nexus' },
   { short: 'poknowledge', name: 'Plane of Knowledge' },
-  { short: 'qcat', name: 'Qeynos Catacombs', aliases: ['Qeynos Aqueducts'], era: 'classic' },
+  { short: 'qcat', name: 'Qeynos Catacombs', aliases: ['Qeynos Aqueducts', 'Qeynos Aqueduct System'], era: 'classic' },
   { short: 'qrg', name: 'Surefall Glade', city: true, era: 'classic' },
   { short: 'rivervale', name: 'Rivervale', city: true, era: 'classic' },
   // Catalog spells this place three ways: `RunnyEye Citadel` (36 rows) and `Runnyeye Citadel` (4)
@@ -387,7 +387,8 @@ export const ZONES: readonly ZoneEntry[] = [
   {
     short: 'runnyeye',
     name: 'Clan RunnyEye',
-    aliases: ['Runnyeye Citadel'],
+    // The game says 'You have entered The Liberated Citadel of Runnyeye.' and names its achievements that way.
+    aliases: ['Runnyeye Citadel', 'The Liberated Citadel of Runnyeye'],
     mobCatalogNames: ['Runnyeye'],
     era: 'classic'
   }, // brewall only
