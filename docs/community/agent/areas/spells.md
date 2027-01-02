@@ -83,6 +83,18 @@ Asks: [spell-sets.md](../../requirements/spell-sets.md), [spell-upgrades.md](../
 - A short sprint is not a version of a long buff: a line in `spellLines.json` that says so hides the long one everywhere (Spirit of
   Cheetah did it to a shaman's Spirit of Wolf; Summon Companion did it to a shaman's pet summon at 40). Fix it in `CORRECTIONS` of `scripts/gen-spell-lines.ts`, never by hand. A general
   "a short buff replaces no long one" rule was tried and is too broad: it moved Yaulp, Lich, Augmentation and Strengthen.
+- **No motes for no gain** (owner, 2027-01-01: "why would i waste time moting up a group spell that has the exact same stats as the
+  single target?"). "Mote up higher spells" reads a spell at the rank it needs, so at equal stats it beat the one you cast at your own
+  rank, and it hid the older spells of its line. A spell that needs motes now keeps its gem only when it beats what it displaces with
+  both read at the needed rank.
+  - Buffs: `spellMoteGain.ts`, whole solves compared by the solver's own score, so a buff that pushes out two must beat both. Heals and
+    Combat: `spellMoteCasts.ts`, by the figure the table or the role already ranks by, and only against a spell outside the set.
+  - A rival read at a higher own rank stays there. Of two that need motes the cheaper wins a tie. A group target or a longer time is no gain.
+  - A missing spell is a rival too (it needs no motes). "Hide missing" and "keep out" take it away, and then the higher spell is offered.
+  - Not judged, the newer one stays: a dispel, a weapon proc and a pet, which state no strength the app reads.
+  - What loses is under "left out" with why (`SuggestedLeftOut.noGain`), and Best in slot's hover says the same (`spellSetUsable.ts`).
+    The player can still put it in by hand.
+  - Trap: in the node tests the Kunark spells are out of era until `liftedUnlocks`, and ranks lower levels only through `rankedUnlocks`.
 - Buff weights go by class (`buffWeights`): Charisma counts only for a Bard or an Enchanter. A pet's buffs keep the default table.
 - A spell's cost in motes is always `spellMotes.ts` over the Mote calculator's `mixPlan`. What to get is never above Major
   (`SURE_DROP_TOP_TIER`).

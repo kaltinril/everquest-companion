@@ -58,7 +58,8 @@
 // mana, or heal, hps and mana). Simulate upgrade moves the figures and totals, never the picks.
 //
 // MOTE UP HIGHER SPELLS (owner, 2026-12-08): with `moteDown`, a spell above the level an upgrade makes
-// usable now competes as if upgraded (`spellMoteDown.ts`); its gem carries `needs`. Off, nothing changes.
+// usable now competes as if upgraded (`spellMoteDown.ts`); its gem carries `needs`. Off, nothing changes. One that gives no more than
+// what it would displace takes no gem (`spellMoteGain.ts`, `spellMoteCasts.ts`).
 //
 // Pure: no React, no Electron. Tests: tests/spellSetSuggest.test.mts, tests/spellSetBuffSide.test.mts.
 
@@ -78,7 +79,9 @@ import { combatGemOrder, combatRoles, dotKind, type RoleGem } from './spellComba
 import { NO_POOL, lastingProcs, placeLast, stillLeft, type CombatLeftOut, type CombatPool } from './spellCombatProc'
 import { DEFAULT_STAT_WEIGHTS, buffWeights, loadoutCandidates } from './spellLoadout'
 import { partyCandidates, type PartyMember } from './spellParty'
-import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide } from './spellSetBuffSide'
+import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide, type SuggestedLeftOut } from './spellSetBuffSide'
+import { castWorth, ROLE_JOB, tableJobs, wastedCast, type CastJob } from './spellMoteCasts'
+import { moteReach, type MoteReach } from './spellMoteGain'
 import { isPoison } from './procBuffs'
 import { listedSummons } from './spellPetSummon'
 import { UPGRADE_CATEGORY_LABEL } from './spellUpgrade'
@@ -320,22 +323,50 @@ function suggestCasts(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  ctx: CastContext & { simulate: number }
-): { all: SuggestedGem[]; figured: Figured; pool: CombatPool } {
-  const picked = pickCasts(spells, classes, level, ctx)
+  ctx: CastContext & { simulate: number; mote: MoteReach }
+): { all: SuggestedGem[]; figured: Figured; pool: CombatPool; noGain: SuggestedLeftOut[] } {
+  const { picked, noGain } = castsWorthMotes(spells, classes, level, ctx)
   // Simulate upgrade moves the figures only: the picks stay what the ranks the log saw give.
   const figureTabs = ctx.simulate > 0 ? rankedTables(spells, classes, level, ctx) : picked.tabs
   const figured: Figured = (gems) => withFigures(gems, figureTabs)
-  return { all: figured(picked.gems), figured, pool: picked.pool }
+  return { all: figured(picked.gems), figured, pool: picked.pool, noGain }
 }
 
-function pickCasts(
-  spells: readonly UnlockSpell[],
-  classes: readonly ClassAbbr[],
-  level: number,
-  ctx: CastContext
-): { gems: SuggestedGem[]; tabs: Readonly<Record<BestSpellTab, BestSpellsTable>>; pool: CombatPool } {
+type CastTables = Readonly<Record<BestSpellTab, BestSpellsTable>>
+
+/** The picks less each spell that needs motes and is no better than one left out of the set (`wastedCast`), and those with why. */
+function castsWorthMotes(spells: readonly UnlockSpell[], classes: readonly ClassAbbr[], level: number, ctx: CastContext & { mote: MoteReach }): { picked: CastPicks; noGain: SuggestedLeftOut[] } {
+  const { needs, less, back } = ctx.mote
   const tabs = rankedTables(spells, classes, level, { ranks: ctx.ranks, undead: ctx.undead })
+  let picked = pickCasts(spells, tabs, level, ctx)
+  const noGain: SuggestedLeftOut[] = []
+  if (needs.size === 0) return { picked, noGain }
+  const only = admitOnly(ctx.undead)
+  // No rank seen and every spell simulated at `rank`: all of them read at it.
+  const tablesAt = (rank: number): CastTables => rankedTables(spells, classes, level, { ranks: null, undead: ctx.undead, simulate: rank })
+  const worth = castWorth(spells, { own: tabs, at: tablesAt, only, level, ...(ctx.views === undefined ? {} : { views: ctx.views }) })
+  const gone = new Set<string>()
+  let now: CastContext = ctx
+  for (;;) {
+    const shown = new Map(picked.gems.slice(0, ctx.gems).map((g) => [g.name, picked.jobs.get(g.name) ?? ROLE_JOB] as const))
+    const one = wastedCast({ needs, shown, worth, rows: now.rows, back: (name) => back(name, gone) })
+    if (one === undefined) return { picked, noGain }
+    gone.add(one.name)
+    now = { ...ctx, ...less(gone) }
+    noGain.push({ name: one.name, score: 0, beatenBy: '', loses: [], certainty: 'exact', reason: one.reason, noGain: true })
+    picked = pickCasts(spells, tabs, level, now)
+  }
+}
+
+/** The ranked gems, each one's job (`castWorth`), the tables they came from and what the last gems may take. */
+interface CastPicks {
+  gems: SuggestedGem[]
+  jobs: ReadonlyMap<string, CastJob>
+  tabs: CastTables
+  pool: CombatPool
+}
+
+function pickCasts(spells: readonly UnlockSpell[], tabs: CastTables, level: number, ctx: CastContext): CastPicks {
   const only = admitOnly(ctx.undead)
   const hints = hintsByNewer(castBeats(tabs, ctx.which, ctx, only))
   const oneKind = new Set(TAB_ORDER.flatMap((t) => tabs[t].shown.filter((r) => r.onlyHits !== undefined).map((r) => r.name)))
@@ -358,7 +389,8 @@ function pickCasts(
       p.rank
     )
   }))
-  if (!ctx.roles) return { gems, tabs, pool: NO_POOL }
+  const tables = tableJobs(set.picks.map((p, i) => ({ name: p.name, tab: p.tab, ...(kinds[i] === undefined ? {} : { kind: kinds[i] }) })), ctx.roles)
+  if (!ctx.roles) return { gems, jobs: tables, tabs, pool: NO_POOL }
   // Combat: the other jobs a fight needs, after the first damage round (spellCombatRoles.ts).
   const names = (t: BestSpellTab): string[] => tabs[t].shown.map((r) => r.name)
   const at = { taken: new Set(gems.map((g) => g.name)), level, ...(ctx.views === undefined ? {} : { views: ctx.views }) }
@@ -375,7 +407,8 @@ function pickCasts(
     cures: [...roles.first.filter((g) => g.role === 'cure'), ...roles.later].map(strip),
     pet: roles.pet.map(strip)
   }
-  return { gems: combatGemOrder(placed, order, ctx.gems), tabs, pool }
+  const jobs = new Map<string, CastJob>([...[...roles.first, ...roles.low, ...roles.later].map((g) => [g.name, ROLE_JOB] as const), ...tables])
+  return { gems: combatGemOrder(placed, order, ctx.gems), jobs, tabs, pool }
 }
 
 /** Older rung (case folded) -> its hint against the newer listed rung, for each one the log saw beat it. */
@@ -410,18 +443,19 @@ function pickAll(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  query: SuggestQuery & { gems: number }
-): { side: BuffSideResult | null; all: SuggestedGem[]; figured: Figured; pool: CombatPool } {
+  query: SuggestQuery & { gems: number; needs: ReadonlyMap<string, MoteDownNeed> }
+): { side: BuffSideResult | null; all: SuggestedGem[]; figured: Figured; pool: CombatPool; noGain: readonly SuggestedLeftOut[] } {
   const { kind } = query
   // An excluded spell is no candidate: the lines, tables and roles below never see it. Nor is a missing one, with "Hide missing".
   const excluded = outOfSolve(query, kind)
   const own = lessExcluded(spells, excluded)
-  const ctx = pickContext(own, classes, level, { cap: query.cap, ranks: query.ranks })
+  const mote = moteReach(own, query.needs, (these) => pickContext(these, classes, level, { cap: query.cap, ranks: query.ranks }))
+  const ctx = mote.less(new Set())
   const simulate = query.simulate ?? 0
   if (isBuffKind(kind)) {
-    const side = suggestBuffSide(spells, classes, level, { ...ctx, side: kind === 'buff' ? 'self' : kind, views: query.views, party: query.party, simulate, seen: query.seen, excluded })
+    const side = suggestBuffSide(spells, classes, level, { ...ctx, side: kind === 'buff' ? 'self' : kind, views: query.views, party: query.party, simulate, seen: query.seen, excluded, mote })
     const all = kind === 'pet' ? [...summonGem(own, ctx), ...side.gems] : side.gems
-    return { side, all, figured: (gems) => gems, pool: NO_POOL }
+    return { side, all, figured: (gems) => gems, pool: NO_POOL, noGain: [] }
   }
   const casts = suggestCasts(own.filter((s) => !isPoison(s.name)), classes, level, {
     ...ctx,
@@ -430,7 +464,8 @@ function pickAll(
     roles: kind === 'damage',
     gems: query.gems,
     ...(query.views === undefined ? {} : { views: query.views }),
-    simulate
+    simulate,
+    mote
   })
   if (kind !== 'damage') return { side: null, ...casts }
   // Read as the Permanent set reads them: with its own exclusions, an older rung may be the one it holds.
@@ -467,11 +502,12 @@ export function suggestSpellSet(
   const label = SUGGEST_PANE_KINDS.find((k) => k.kind === kind)?.label ?? kind
   if (classes.length === 0) return { kind, label, gems: [], gemCount, more: 0 }
   const moted = moteDownFor(data, classes, level, query)
-  const picked = pickAll(moted.data.spells, classes, level, { ...query, gems: gemCount, ranks: moted.ranks })
+  const picked = pickAll(moted.data.spells, classes, level, { ...query, gems: gemCount, ranks: moted.ranks, needs: moted.needs })
   const { side, pool } = picked
   const at = { kind, overrides: withHandPicks(query.overrides ?? {}, kind, query.hand), spells: moted.data.spells, classes, level, ranks: moted.ranks, gemCount, side }
   const last: CombatPool = { ...pool, procs: withNeeds(pool.procs, moted.needs), pet: withNeeds(pool.pet, moted.needs) }
-  const { all, left } = placeLast(withNeeds(picked.all, moted.needs), last, { ...at, party: query.party, picked: (gems) => placePicks(gems, at).gems })
+  const { all, left: unplaced } = placeLast(withNeeds(picked.all, moted.needs), last, { ...at, party: query.party, picked: (gems) => placePicks(gems, at).gems })
+  const left = [...unplaced, ...picked.noGain]
   // What is named under "left out" is not counted again.
   const more = all.slice(gemCount).filter((g) => !left.some((r) => r.name === g.name)).length
   const placed = placePicks(all.slice(0, gemCount), query.hand === undefined ? at : { ...at, hand: query.hand })
