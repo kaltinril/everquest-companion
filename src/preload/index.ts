@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import { invokeForShown, shownCharacterBridge } from './shownCharacter'
 import { push, signal } from './subscribe'
 import { IPC } from '../shared/ipc'
 import { windowsApi } from './windows'
@@ -185,6 +186,8 @@ export interface ComboCorrectionInput extends ComboRange {
 export interface ComboWriteResult {
   ok: boolean
   error?: string
+  /** the character switched first; the page has been told (components/EditRefusedNotice.tsx) */
+  refused?: true
 }
 
 /** Payload the renderer sends over `error:report` (fire-and-forget). */
@@ -297,16 +300,17 @@ const api = {
    * An empty list means "never turned in" and clears a pre-JOS-131 completion too. Main
    * sanitizes the list before it is persisted. `rejected`, when given, restates the log-detected
    * instants this quest must not re-assert (upstream issue #72); omitted, they are left alone.
+   * `byLog`: the app is writing down what the log showed, not a click of the player's.
    */
-  setQuestTurnIns: (questKey: string, instants: number[], rejected?: number[]): Promise<ProgressState> =>
-    ipcRenderer.invoke(IPC.setQuestTurnIns, questKey, instants, rejected),
+  setQuestTurnIns: (questKey: string, instants: number[], rejected?: number[], byLog?: boolean): Promise<ProgressState> =>
+    invokeForShown(IPC.setQuestTurnIns, questKey, instants, rejected, byLog),
   /**
    * State ONE item's held count by hand, or take the statement back with `count: null` (JOS-186).
    * `key` is the normalized counting key; `name` is only ever a spelling. Main dates the statement
    * and sanitizes it (shared/itemOverrides.ts owns both rules).
    */
   setItemOverride: (key: string, name: string, count: number | null): Promise<ProgressState> =>
-    ipcRenderer.invoke(IPC.setItemOverride, key, name, count),
+    invokeForShown(IPC.setItemOverride, key, name, count),
   getCombatSnapshot: (opts: SnapshotOpts): Promise<CombatSnapshot> =>
     ipcRenderer.invoke(IPC.getCombatSnapshot, opts),
   /** Fuzzy-search the whole fight history + the live fight by name/zone (Task #61). An
@@ -463,10 +467,10 @@ const api = {
   // recompute-unstable: a correction has to survive the very recompute it triggers.
   /** "That span was these classes." 1–3 classes; every field re-validated in main. */
   setComboCorrection: (correction: ComboCorrectionInput): Promise<ComboWriteResult> =>
-    ipcRenderer.invoke(IPC.comboSetCorrection, correction),
+    invokeForShown(IPC.comboSetCorrection, correction),
   /** "Reset to detected" — drop every correction overlapping this span. */
   clearComboCorrection: (range: ComboRange): Promise<ComboWriteResult> =>
-    ipcRenderer.invoke(IPC.comboClearCorrection, range),
+    invokeForShown(IPC.comboClearCorrection, range),
 
   onProgress: push<ProgressState>(IPC.onProgress),
   onInventoryReload: push<InventoryReloadEvent>(IPC.onInventoryReload),
@@ -474,6 +478,7 @@ const api = {
   // offer (./logStream.ts). Spread rather than inlined for file size alone, exactly like the
   // bridges above; on `window.eq` they are indistinguishable from the methods written out here.
   ...logStreamBridge,
+  ...shownCharacterBridge,
   onCombatActivity: signal(IPC.onCombatActivity),
   /**
    * Deep link from another window (Task #64): an overlay row was clicked and main has already

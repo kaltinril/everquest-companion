@@ -535,17 +535,8 @@ export function describeFocusTransition(t: {
 }
 
 /**
- * The other half of the evidence: an EDGE of real window visibility (`windows.ts
- * setOverlaysHidden`) — since JOS-427 that is the replay gate and session teardown only, because
- * presence PARKS instead of hiding. A "hidden" line in dev.log therefore always means the gate.
- */
-export function describeOverlayVisibility(hidden: boolean, at: number): string {
-  return `presence: overlays ${hidden ? 'hidden' : 'shown'} at ${new Date(at).toISOString()}`
-}
-
-/**
- * An EDGE of the presence PARK (`windows.ts parkOverlays`, JOS-427) — its own word, so dev.log
- * tells a park (opacity, presence-driven) from a gate hide (real `hide()`) at a glance.
+ * The other half of the evidence: an EDGE of the presence PARK (`windows.ts parkOverlays`,
+ * JOS-427) — the park is an opacity change, so its word is "parked", never "hidden".
  */
 export function describeOverlayPark(parked: boolean, at: number): string {
   return `presence: overlays ${parked ? 'parked' : 'unparked'} at ${new Date(at).toISOString()}`

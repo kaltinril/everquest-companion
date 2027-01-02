@@ -12,8 +12,8 @@
 // also had: five system calls where zero are needed is five too many, whatever they cost.
 //
 // WHY IT WAS UNCONDITIONAL, AND WHY THAT PART IS KEPT. A HIDDEN window can genuinely lose topmost
-// on Windows, so the re-assert after auto-hide (`setOverlaysHidden`) is load-bearing and cannot
-// simply go. `isAlwaysOnTop()` reads back WS_EX_TOPMOST from the window itself — not a copy we
+// on Windows, so the re-assert when a hidden window is shown again (an opaque strip's next card,
+// `windows.ts applyOpaqueStripVisibility`) is load-bearing and cannot simply go. `isAlwaysOnTop()` reads back WS_EX_TOPMOST from the window itself — not a copy we
 // remember, which is the version of this that would drift — so a window that really lost the style
 // is still re-asserted, and a window that never lost it costs nothing. Same guarantee, one call
 // instead of one call per show.

@@ -37,9 +37,11 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import type { AlertDef, UserSound, UserSoundRejection } from '@shared/types'
 import {
   MAX_IMPORT_MB,
+  SOUND_LIST_UNREAD,
   USER_SOUNDS_PACK_ID,
   USER_SOUND_EXTENSIONS,
-  USER_SOUNDS_PACK_NAME
+  USER_SOUNDS_PACK_NAME,
+  emptySoundsSaid
 } from '@shared/userSounds'
 import { currentPrefs } from './player'
 import { invalidateSoundCaches, playSound } from './soundCache'
@@ -53,18 +55,24 @@ function alertsUsing(alerts: readonly AlertDef[], soundId: string): AlertDef[] {
 function useUserSounds(open: boolean, onChanged: () => void): {
   sounds: UserSound[]
   rejected: UserSoundRejection[]
+  /** the saved list could not be read */
+  unread: boolean
   busy: boolean
   addSounds: () => Promise<void>
-  removeSound: (soundId: string) => Promise<void>
+  removeSound: (sound: UserSound) => Promise<void>
 } {
   const [sounds, setSounds] = useState<UserSound[]>([])
   const [rejected, setRejected] = useState<UserSoundRejection[]>([])
+  const [unread, setUnread] = useState(false)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!open) return
     setRejected([])
-    void window.eq.listUserSounds().then(setSounds)
+    void window.eq.listUserSounds().then((res) => {
+      setSounds(res.sounds)
+      setUnread(res.unread === true)
+    })
   }, [open])
 
   const addSounds = useCallback(async () => {
@@ -72,7 +80,10 @@ function useUserSounds(open: boolean, onChanged: () => void): {
     try {
       const res = await window.eq.importUserSounds()
       if (res.canceled) return
-      setSounds(res.sounds)
+      if (res.unread !== true) {
+        setSounds(res.sounds)
+        setUnread(false)
+      }
       setRejected(res.rejected)
       if (res.added.length) {
         // A re-import can re-mint an id that was removed, so the cached Blob for that key
@@ -86,8 +97,14 @@ function useUserSounds(open: boolean, onChanged: () => void): {
   }, [onChanged])
 
   const removeSound = useCallback(
-    async (soundId: string) => {
+    async ({ soundId, label }: UserSound) => {
       const res = await window.eq.removeUserSound(soundId)
+      // Nothing was removed and the list is not known: the rows stay, and the player is told.
+      if (res.unread === true) {
+        setRejected([{ file: label, reason: SOUND_LIST_UNREAD }])
+        return
+      }
+      setRejected([])
       setSounds(res.sounds)
       if (res.removed) {
         invalidateSoundCaches()
@@ -97,7 +114,7 @@ function useUserSounds(open: boolean, onChanged: () => void): {
     [onChanged]
   )
 
-  return { sounds, rejected, busy, addSounds, removeSound }
+  return { sounds, rejected, unread, busy, addSounds, removeSound }
 }
 
 /** One imported sound: hear it, or remove it. */
@@ -176,7 +193,7 @@ export default function MySoundsDialog({
   /** Called after an import/removal so the parent re-lists packs for every picker. */
   onChanged: () => void
 }): JSX.Element {
-  const { sounds, rejected, busy, addSounds, removeSound } = useUserSounds(open, onChanged)
+  const { sounds, rejected, unread, busy, addSounds, removeSound } = useUserSounds(open, onChanged)
   const [confirm, setConfirm] = useState<UserSound | null>(null)
   const users = confirm ? alertsUsing(alerts, confirm.soundId) : []
 
@@ -190,7 +207,7 @@ export default function MySoundsDialog({
   // the file restores it, so there is nothing here to lose that a second dialog would save).
   const requestRemove = (sound: UserSound): void => {
     if (alertsUsing(alerts, sound.soundId).length) setConfirm(sound)
-    else void removeSound(sound.soundId)
+    else void removeSound(sound)
   }
 
   return (
@@ -232,7 +249,7 @@ export default function MySoundsDialog({
               ))}
               {sounds.length === 0 && (
                 <Typography variant="body2" sx={{ color: 'text.secondary', p: 1 }}>
-                  Nothing here yet. Add an audio file and it becomes a choice in every alert.
+                  {emptySoundsSaid(unread)}
                 </Typography>
               )}
             </Stack>
@@ -245,7 +262,7 @@ export default function MySoundsDialog({
         users={users}
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
-          if (confirm) void removeSound(confirm.soundId)
+          if (confirm) void removeSound(confirm)
           setConfirm(null)
         }}
       />

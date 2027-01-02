@@ -43,6 +43,13 @@ test('Sign out is offered only with a session, Delete only with something to del
   assert.deepEqual(wikiSignInActions(wikiSignInState(false, ''), false), { signOut: false, forget: false })
 })
 
+test('a sign-in left only in a copy kept aside is named, and Delete is offered', () => {
+  const state = wikiSignInState(false, '', true)
+  assert.equal(wikiSignInWords(state), 'An old sign-in is still stored')
+  assert.deepEqual(wikiSignInActions(state, false), { signOut: false, forget: true })
+  assert.deepEqual(wikiSignInState(true, '', true), { kind: 'saved' }, 'the one in use is what the line says')
+})
+
 test('SIGN OUT keeps the saved user name and password, drops the account and turns sending off', () => {
   const s = signedIn()
   signOutFields(s)

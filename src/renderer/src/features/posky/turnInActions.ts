@@ -15,6 +15,7 @@ import {
   type QuestTurnIns,
   type TurnInInstants
 } from '../../../../shared/questTurnIns'
+import { characterEpoch } from '../../lib/characterEpoch'
 
 export interface TurnInActions {
   /** Record one more turn-in of this quest, dated now (JOS-131). Multiple turn-ins are the norm. */
@@ -135,9 +136,12 @@ export function useTurnInActions(
     sent.current = {}
     cut.current = {}
     let last: ProgressState | null = null
+    // A switch part way through ends it: the rest would be this character's trades on the next one.
+    const asked = characterEpoch()
     for (const key of new Set([...Object.keys(turnIns.all), ...Object.keys(detected)])) {
       const s = rejectAllTurnIns(detected[key] ?? [], rejected[key] ?? [])
       last = await window.eq.setQuestTurnIns(key, s.instants, s.rejected)
+      if (characterEpoch() !== asked) return
     }
     if (last) setProgress(last)
   }, [turnIns, detected, rejected, setProgress])

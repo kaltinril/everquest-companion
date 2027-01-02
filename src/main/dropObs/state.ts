@@ -8,9 +8,11 @@
 // allowance may still count (drain.ts, PACING). Electron-free: the encryption is the caller's
 // (safeStorage), this file only holds its output as base64.
 //
-// Written atomically (temp file, flushed, then rename), so a crash mid-write leaves the last good file. A file
-// that cannot be read or parsed starts the default state: nothing is sent until the player turns the
-// switch on again, and a resend of what was delivered is a duplicate on the wiki's side.
+// Written atomically (temp file, flushed, then rename), so a crash mid-write leaves the last good file. No
+// file is the default state. A file that is there but could not be read is named in `unread`: the service
+// saves nothing until it reads. One that does not parse is named in `corrupt`: the service keeps it aside
+// and starts the default state, so nothing is sent until the player turns the switch on again, and a
+// resend of what was delivered is a duplicate on the wiki's side.
 //
 // THREE FILES SINCE 2026-12-05 (SSD wear; docs/community/audits/2026-12-05-perf-check.md). The drain
 // saves twice a batch, and the whole file (3.27 MB of delivered IDs on the owner's machine, growing
@@ -28,8 +30,10 @@
 // between them keeps the ID and resends the batch, which the wiki answers as a duplicate. A torn last
 // line (no newline) is not read.
 
-import { appendFileSync, closeSync, existsSync, fsyncSync, openSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
+import { appendFileSync, closeSync, existsSync, fsyncSync, openSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
 import { basename, dirname, join } from 'path'
+import { isMissingFile } from '../keepAside'
+import { quarantineSlots } from '../tornJson'
 import type { ObservationBatch } from './events'
 
 export interface KeptEvent {
@@ -174,34 +178,56 @@ function readJson(path: string): unknown {
   }
 }
 
-/** The appended IDs: every whole line (a torn last one is not read), blanks and spaces skipped. */
-function appendedIds(file: string): string[] {
-  let text: string
+/** The files of one load that did not give their content: there but not read, or not JSON. */
+interface BadReads {
+  unread: string[]
+  corrupt: string[]
+}
+
+/** A file's text, '' when it is not there or was not read (then noted in `bad`). */
+function readNoted(path: string, bad: BadReads): string {
   try {
-    text = readFileSync(appendFile(file), 'utf8')
-  } catch {
-    return []
+    return readFileSync(path, 'utf8')
+  } catch (err) {
+    if (!isMissingFile(err)) bad.unread.push(path)
+    return ''
   }
-  const lines = text.split('\n')
+}
+
+function readJsonNoted(path: string, bad: BadReads): unknown {
+  const text = readNoted(path, bad)
+  if (text === '') return null
+  try {
+    return JSON.parse(text)
+  } catch {
+    bad.corrupt.push(path)
+    return null
+  }
+}
+
+/** The appended IDs: every whole line (a torn last one is not read), blanks and spaces skipped. */
+function appendedIds(file: string, bad: BadReads): string[] {
+  const lines = readNoted(appendFile(file), bad).split('\n')
   lines.pop()
   return lines.filter((l) => l !== '' && !/\s/.test(l))
 }
 
 /** The state the files hold, and what they hold of it (see the header). */
-export function loadStateAndMark(file: string): { state: ObsState; mark: DiskMark } {
-  const raw = readJson(file)
+export function loadStateAndMark(file: string): { state: ObsState; mark: DiskMark } & BadReads {
+  const bad: BadReads = { unread: [], corrupt: [] }
+  const raw = readJsonNoted(file, bad)
   const base = isObj(raw) && typeof raw.base === 'string' ? raw.base : ''
   let state = asState(raw)
-  const step = readJson(stepFile(file))
+  const step = readJsonNoted(stepFile(file), bad)
   if (base !== '' && isObj(step) && step.base === base) state = asState({ ...step, version: 1, delivered: state.delivered })
-  const appended = appendedIds(file)
+  const appended = appendedIds(file, bad)
   const held = new Set(state.delivered)
   for (const id of appended) {
     if (held.has(id)) continue
     held.add(id)
     state.delivered.push(id)
   }
-  return { state, mark: { base, delivered: state.delivered, count: state.delivered.length, appended: appended.length } }
+  return { state, mark: { base, delivered: state.delivered, count: state.delivered.length, appended: appended.length }, ...bad }
 }
 
 export function loadState(file: string): ObsState {
@@ -306,6 +332,30 @@ function holdsSignIn(path: string): boolean {
   return isObj(raw) && (['username', 'passwordEnc', 'signedInAs'] as const).some((k) => typeof raw[k] === 'string' && raw[k] !== '')
 }
 
+/** Every name a copy of the whole or the step file may be kept aside under (keepAside.ts). */
+const asideFiles = (file: string): string[] => [...quarantineSlots(file), ...quarantineSlots(stepFile(file))]
+
+/** The copies read so far, by path: the card asks every few seconds, and a copy can be megabytes. */
+const asideRead = new Map<string, { stamp: string; holds: boolean }>()
+
+/** Does this kept-aside copy hold a sign-in field? It does not parse, so its text is asked. One that cannot be read may. */
+function copyHoldsSignIn(path: string): boolean {
+  try {
+    const { mtimeMs, size } = statSync(path)
+    const stamp = `${String(mtimeMs)}:${String(size)}`
+    const known = asideRead.get(path)
+    if (known?.stamp === stamp) return known.holds
+    const holds = /"(username|passwordEnc|signedInAs)"\s*:\s*"[^"]/.test(readFileSync(path, 'utf8'))
+    asideRead.set(path, { stamp, holds })
+    return holds
+  } catch (err) {
+    return !isMissingFile(err)
+  }
+}
+
+/** A copy kept aside still holds a sign-in, whatever the state in use says: Delete must stay on offer. */
+export const asideHoldsSignIn = (file: string): boolean => asideFiles(file).some(copyHoldsSignIn)
+
 /**
  * The state, its sign-in already cleared (`forgetSignInFields`), written whole and flushed; the step
  * file and any stray temp file removed; then checked. THROWS, naming the file (never a value), when
@@ -314,14 +364,16 @@ function holdsSignIn(path: string): boolean {
 export function saveSignInErased(file: string, state: ObsState): DiskMark {
   if (state.username !== '' || state.passwordEnc !== '' || state.signedInAs !== '') throw new Error('the sign-in was not cleared before the save')
   const mark = saveState(file, state)
-  for (const tmp of strayTemps(file)) removeQuietly(tmp)
+  // Copies kept aside because they did not parse (keepAside.ts) may hold it too.
+  const aside = asideFiles(file)
+  for (const old of [...strayTemps(file), ...aside]) removeQuietly(old)
   // A step file saveState could not remove still holds the old fields: overwrite it with the cleared
   // ones (its stamp '' is never a whole file's, so a load never reads it).
   if (existsSync(stepFile(file))) {
     const { delivered: _whole, ...rest } = state
     writeWhole(stepFile(file), JSON.stringify({ ...rest, base: '' }))
   }
-  const left = [...[file, stepFile(file)].filter(holdsSignIn), ...strayTemps(file)]
+  const left = [...[file, stepFile(file)].filter(holdsSignIn), ...strayTemps(file), ...aside.filter((p) => existsSync(p))]
   if (left.length > 0) throw new Error(`the saved sign-in is still in ${left.map((p) => basename(p)).join(', ')}`)
   return mark
 }
