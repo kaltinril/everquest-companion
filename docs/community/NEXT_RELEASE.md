@@ -34,3 +34,4 @@ Rewrite them for players then. Keep the thanks.
 - Your own sounds and the loot report settings are no longer lost when their file is busy or damaged at the wrong moment. A damaged file is kept aside.
 - Wiki Gaps: Copy and Publish on a mob's page fill an empty field that shares a line with another. They also no longer take the level, class or hit points of a pet's box on the page for the mob's own.
 - Wiki Gaps: Copy on a spell no longer makes the app pause while it reads the game's spell files, and copying the same spell again is instant.
+- Maps > Cartographer: Other mobs, Unnamed mobs and Item ports stand with the other switches, no longer behind "More choices". Other mobs starts on, so a map could be full of mob names while the mobs looked turned off.
