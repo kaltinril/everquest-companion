@@ -16,11 +16,12 @@ const { ComponentLine } = await import('../src/renderer/src/features/achievement
 aliases.deregister()
 import type { BookAchievement, BookComponent, BookGroup } from '../src/shared/outputs/achievementBook'
 import type { RowContext } from '../src/renderer/src/features/achievements/useAchievementsController'
+import { mobIndex } from '../src/shared/achievements/bookRows'
 
 const LINE: BookComponent = { line: 'Beetles, Cliknars, Corathus Beasts, Drachnids, Insects, Leeches, Mosquitoes, Spiders, Ursarachnids', done: false, have: 314, need: 5000 }
 const ACH: BookAchievement = { name: "Don't Bug Me", done: false, components: [LINE] }
 const GROUP: BookGroup = { category: 'Slayer: Conquest', family: 'Slayer', name: 'Conquest', achievements: [ACH] }
-const CTX = { index: new Map(), mobs: new Map(), picks: { rows: new Map() }, pickable: false, onOpenZone: () => undefined } as unknown as RowContext
+const CTX = { index: new Map(), mobs: mobIndex([]), picks: { rows: new Map() }, pickable: false, onOpenZone: () => undefined } as unknown as RowContext
 
 const draw = (bare: boolean): string => renderToStaticMarkup(createElement(ComponentLine, { group: GROUP, parent: ACH, component: LINE, ctx: CTX, depth: 0, bare }))
 
