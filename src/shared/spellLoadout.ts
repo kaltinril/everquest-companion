@@ -463,6 +463,11 @@ function newest(c: LoadoutCandidate): number {
   return Math.max(0, ...c.at.map((p) => baseLevelOf(p)))
 }
 
+/** Best score first, the newer of two equal scores before the older: the order `buildLoadout` relies on. */
+export function candidateOrder(a: LoadoutCandidate, b: LoadoutCandidate): number {
+  return b.score - a.score || newest(b) - newest(a) || a.name.localeCompare(b.name)
+}
+
 /** The catalog's `Pet` and `Summoned Pet` targets (owner, 2026-11-15, on Strengthen Death). */
 export function landsOnPet(s: UnlockSpell): boolean {
   const target = s.targetType?.trim().toLowerCase()
@@ -494,8 +499,7 @@ export function loadoutCandidates(
     if (score <= 0) continue
     out.push(candidate(s, { at, grants, score, view: views?.get(s.recourse?.name ?? s.name) }))
   }
-  out.sort((a, b) => b.score - a.score || newest(b) - newest(a) || a.name.localeCompare(b.name))
-  return out
+  return out.sort(candidateOrder)
 }
 
 // =================================================================================================
@@ -524,7 +528,7 @@ function conflicts(a: LoadoutCandidate, b: LoadoutCandidate, levels: LoadoutRule
  * solve's own rules, the weapon-proc one included: how the verdict was reached, or null when they stand together.
  */
 export function buffContest(a: LoadoutCandidate, b: LoadoutCandidate, rules: LoadoutRules): 'exact' | 'flagged' | null {
-  if (grantsProc(a) && grantsProc(b) && procSlot(a) === procSlot(b)) return 'exact'
+  if (sameProcSlot(a, b)) return 'exact'
   if (!conflicts(withoutProc(a), withoutProc(b), rules)) return null
   return seenBlocks(a, b, rules) || (a.view !== undefined && b.view !== undefined) ? 'exact' : 'flagged'
 }
@@ -535,10 +539,12 @@ function bestSubset(
   levels: LoadoutRules
 ): LoadoutCandidate[] {
   const n = members.length
+  // Each pair is judged once, not once per subset: for each member, the earlier ones it does not stand with, as bits.
+  const blockers = members.map((m, i) => members.slice(0, i).reduce((bits, earlier, j) => (conflicts(earlier, m, levels) ? bits | (1 << j) : bits), 0))
   let best: LoadoutCandidate[] = []
   let bestScore = -1
   for (let mask = 0; mask < 1 << n; mask++) {
-    const pick = pickForMask(members, mask, levels)
+    const pick = pickForMask(members, mask, blockers)
     if (pick === null) continue
     const score = pick.reduce((sum, c) => sum + c.score, 0)
     if (score > bestScore) {
@@ -559,12 +565,12 @@ function bestSubset(
 function pickForMask(
   members: readonly LoadoutCandidate[],
   mask: number,
-  levels: LoadoutRules
+  blockers: readonly number[]
 ): LoadoutCandidate[] | null {
   const pick: LoadoutCandidate[] = []
   for (let i = 0; i < members.length; i++) {
     if ((mask & (1 << i)) === 0) continue
-    if (pick.some((already) => conflicts(already, members[i], levels))) return null
+    if ((blockers[i] & mask) !== 0) return null
     pick.push(members[i])
   }
   return pick
@@ -655,6 +661,9 @@ const grantsProc = (c: LoadoutCandidate): boolean => c.grants.some((g) => g.key 
 
 /** What two proc buffs must share to replace each other: a poison's slot (one utility poison at a time), else the spell line. */
 const procSlot = (c: LoadoutCandidate): string => poisonSlot(c.name) ?? c.line ?? c.name
+
+/** Two weapon procs that replace each other: the score is the same for both, and the newer one stands (`procLadder`). */
+export const sameProcSlot = (a: LoadoutCandidate, b: LoadoutCandidate): boolean => grantsProc(a) && grantsProc(b) && procSlot(a) === procSlot(b)
 
 /** The candidate as the stacking search reads it: a proc buff without its proc effect (`procLadder`). */
 const withoutProc = (c: LoadoutCandidate): LoadoutCandidate =>

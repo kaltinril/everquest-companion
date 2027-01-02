@@ -172,13 +172,13 @@ function raised(grants: readonly SpellStatGrant[] | undefined, key: SpellStatKey
 }
 
 /** A debuff's role and worth, or undefined for one no role names (a root, a blind, a curse DoT). */
-function debuffRole(s: UnlockSpell): { role: CombatRole; worth: number } | undefined {
+function debuffRole(s: UnlockSpell): RoleHit | undefined {
   const slow = lowered(s.grants, (k) => k === 'HASTE')
-  if (slow > 0) return { role: 'slow', worth: slow }
+  if (slow > 0) return { role: 'slow', worth: slow, figure: slow }
   const malo = lowered(s.grants, (k) => k.startsWith('SV_'))
-  if (malo > 0) return { role: 'malo', worth: malo }
+  if (malo > 0) return { role: 'malo', worth: malo, figure: malo }
   const cripple = lowered(s.grants, (k) => CRIPPLE_KEYS.has(k))
-  if (cripple > 0 && !/blind/i.test(s.line ?? '')) return { role: 'cripple', worth: cripple }
+  if (cripple > 0 && !/blind/i.test(s.line ?? '')) return { role: 'cripple', worth: cripple, figure: cripple }
   return undefined
 }
 
@@ -191,6 +191,8 @@ function tableWorth(order: readonly string[], name: string, level: number): numb
 interface RoleHit {
   role: CombatRole
   worth: number
+  /** how strong it is, where a page or the client states it: `worth` without what only breaks a tie. Absent when nothing does. */
+  figure?: number
   cure?: number
   why?: string
 }
@@ -201,8 +203,11 @@ interface Tables {
   hot: readonly string[]
 }
 
+/** What a role reads of the Lines tab's row. */
+type RolePick = Pick<LineRefPick, 'category' | 'line' | 'gainedAt'>
+
 /** A heal or a regen by the classifier's category; undefined for any other category. */
-function castRole(s: UnlockSpell, pick: LineRefPick, tables: Tables): RoleHit | undefined {
+function castRole(s: UnlockSpell, pick: RolePick, tables: Tables): RoleHit | undefined {
   const cat = pick.category
   if (cat === 'heal') return { role: 'heal', worth: tableWorth(tables.heal, s.name, pick.gainedAt) }
   if (cat === 'hot' && regenLasts(ticksOf(s.durationMs))) return { role: 'regen', worth: tableWorth(tables.hot, s.name, pick.gainedAt) }
@@ -213,9 +218,12 @@ function castRole(s: UnlockSpell, pick: LineRefPick, tables: Tables): RoleHit | 
 function helpRole(s: UnlockSpell): RoleHit | undefined {
   if (s.spellType === 'Detrimental') return undefined
   const cure = CURES.findIndex((c) => lowered(s.grants, (k) => k === c.key) > 0)
-  if (cure >= 0) return { role: 'cure', worth: lowered(s.grants, (k) => k === CURES[cure].key), cure, why: CURES[cure].why }
+  if (cure >= 0) {
+    const counters = lowered(s.grants, (k) => k === CURES[cure].key)
+    return { role: 'cure', worth: counters, figure: counters, cure, why: CURES[cure].why }
+  }
   const haste = s.targetType === 'Pet' ? 0 : raised(s.grants, 'HASTE')
-  return haste > 0 ? { role: 'haste', worth: haste } : undefined
+  return haste > 0 ? { role: 'haste', worth: haste, figure: haste } : undefined
 }
 
 /** The client's damage-shield effect (SPA 59). */
@@ -252,29 +260,43 @@ export function isShortProcBuff(s: UnlockSpell, at: Pick<CombatRolesAt, 'level' 
 }
 
 /** A weapon proc buff the Buff set leaves out as short (Spirit of the Puma, fork #64), or undefined. */
-function procRole(s: UnlockSpell, pick: LineRefPick, at: CombatRolesAt): RoleHit | undefined {
+function procRole(s: UnlockSpell, pick: RolePick, at: CombatRolesAt): RoleHit | undefined {
   if (!isShortProcBuff(s, at)) return undefined
   return { role: 'proc', worth: pick.gainedAt, why: procText(procDoes(s.name)) }
 }
 
 /** A damage shield the Buff set leaves out as short (the block at the top), or undefined. */
-function shieldRole(s: UnlockSpell, pick: LineRefPick, at: CombatRolesAt): RoleHit | undefined {
+function shieldRole(s: UnlockSpell, pick: RolePick, at: CombatRolesAt): RoleHit | undefined {
   if (s.spellType === 'Detrimental' || s.targetType === 'Pet') return undefined
   const view = at.views?.get(s.name)
   const perHit = shieldPerHit(s, view, at.level)
   if (perHit === undefined || perHit <= 0) return undefined
   if (!lastsAFight(s, at)) return undefined
-  return { role: 'ds', worth: perHit * 1000 + pick.gainedAt, why: `Damage shield, ${String(Math.round(perHit))} per hit` }
+  return { role: 'ds', worth: perHit * 1000 + pick.gainedAt, figure: perHit, why: `Damage shield, ${String(Math.round(perHit))} per hit` }
 }
 
 /** The one role a listed row plays in a fight, with its worth, or undefined for none. */
-function roleOf(s: UnlockSpell, pick: LineRefPick, tables: Tables, at: CombatRolesAt): RoleHit | undefined {
+function roleOf(s: UnlockSpell, pick: RolePick, tables: Tables, at: CombatRolesAt): RoleHit | undefined {
   const cat = pick.category
   if (/cancel magic|dispel/i.test(pick.line ?? '') && cat !== 'nuke' && cat !== 'dot') return { role: 'dispel', worth: pick.gainedAt }
   if (cat === 'debuff') return debuffRole(s)
   if (cat === 'pet') return undefined
   if (cat === 'heal' || cat === 'hot') return castRole(s, pick, tables)
   return helpRole(s) ?? shieldRole(s, pick, at) ?? procRole(s, pick, at)
+}
+
+/**
+ * The job a spell does in a fight, as one comparable name ("slow", "cure 0"), and how strong it is where that is stated.
+ * A heal's and a regen's strength is their table's (`table`). Undefined for a spell with no role.
+ */
+export function roleFigure(s: UnlockSpell, at: Pick<CombatRolesAt, 'level' | 'views'>): { job: string; figure?: number; table?: 'heal' | 'hot' } | undefined {
+  const pick = { category: s.upgradeCategory ?? 'other', gainedAt: 0, ...(s.line === undefined ? {} : { line: s.line }) }
+  const hit = roleOf(s, pick, { heal: [], hot: [] }, { ...at, taken: new Set() })
+  if (hit === undefined) return undefined
+  const job = hit.cure === undefined ? hit.role : `${hit.role} ${String(hit.cure)}`
+  if (hit.role === 'heal') return { job, table: 'heal' }
+  if (hit.role === 'regen') return { job, table: 'hot' }
+  return { job, ...(hit.figure === undefined ? {} : { figure: hit.figure }) }
 }
 
 /** What a spell does in a fight, in the words its gem would wear ("Slow", "Cure poison"); undefined for a spell with no such job. */

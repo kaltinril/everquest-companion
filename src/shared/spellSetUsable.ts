@@ -21,6 +21,8 @@
 //     character's own level (the log's statement) NEEDS MOTES when an upgrade within today's cap brings it
 //     down (`moteDownInputs`, the Spell sets tab's "Mote up higher spells" arithmetic), else NEEDS A LEVEL.
 //     With no stated level the Level box is the character's.
+//   * NO GAIN: a spell that needs motes and would give no more than one the character casts now says that, not "needs motes"
+//     (owner, 2027-01-01; `spellMoteGain.ts`). It is the Spell sets tab's own answer, asked at the character's level.
 //
 // What counts is read at the rank the log saw, as before (Rage IX is AC 19, not Rage's 15).
 //
@@ -47,6 +49,8 @@ export type BuffSkipReason =
   | { why: 'needs-motes'; need: MoteDownNeed; level: number }
   /** above the character's level at the rank held, and no upgrade within today's cap brings it down */
   | { why: 'needs-level'; level: number }
+  /** it needs motes, and gives no more than a spell the character casts now (`SuggestedLeftOut.noGain`) */
+  | { why: 'no-gain'; text: string }
 
 /** What the app knows of the character's spells. */
 export interface UsableEvidence {
@@ -85,6 +89,7 @@ export const NO_TRIO_BUFFS: TrioBuffs = { totals: [], counted: [], skipped: [] }
 
 /** "not scribed", "needs motes: rank VI to use at 52 (48 mote points)": a skipped buff's reason in a few words. */
 export function skipReasonText(r: BuffSkipReason): string {
+  if (r.why === 'no-gain') return r.text
   if (r.why === 'not-scribed') return 'not scribed'
   if (r.why === 'not-seen') return 'not usable yet: not seen in your spellbook (type /outputfile spellbook)'
   if (r.why === 'needs-level') return `needs level ${String(r.level)}`
@@ -151,6 +156,13 @@ function suggested(data: LevelUnlockData, classes: readonly ClassAbbr[], level: 
   return { gems: sets.flatMap((s) => s.gems), totals: sets.flatMap((s) => (s.buffs === undefined ? [] : [s.buffs.totals])) }
 }
 
+/** Of the spells that need motes, the ones the Spell sets tab would not spend them on at `own` level, each with its words. */
+function noGainReasons(data: LevelUnlockData, at: { classes: readonly ClassAbbr[]; own: number }, query: Omit<SuggestQuery, 'kind'>, reasons: ReadonlyMap<string, BuffSkipReason>): Map<string, string> {
+  const held = { ...data, spells: data.spells.filter((s) => (reasons.get(s.name)?.why ?? 'needs-motes') === 'needs-motes') }
+  const left = KINDS.flatMap((kind) => suggestSpellSet(held, at.classes, at.own, { ...query, kind, moteDown: true }).buffs?.left ?? [])
+  return new Map(left.flatMap((r) => (r.noGain === true && r.reason !== undefined ? [[r.name, r.reason] as const] : [])))
+}
+
 /**
  * The suggested Buffs and Permanent sets of the spells the character can cast now (see the header), their
  * totals, and what the full suggestion would have added that is not counted, with why.
@@ -165,8 +177,12 @@ export function usableTrioBuffs(data: LevelUnlockData, at: TrioAt, query: Omit<S
   const counted = buffsOf(kept.gems, kept.totals, ranks)
   if (reasons.size === 0) return { totals: kept.totals, counted, skipped: [] }
   const full = suggested(data, classes, level, query)
-  const skipped = buffsOf(full.gems, full.totals, ranks).flatMap((b): SkippedBuff[] => {
-    const reason = reasons.get(b.name)
+  const missed = buffsOf(full.gems, full.totals, ranks).filter((b) => reasons.has(b.name))
+  const asksMotes = missed.some((b) => reasons.get(b.name)?.why === 'needs-motes')
+  const noGain = asksMotes ? noGainReasons(data, { classes, own: Math.min(level, ev.level ?? level) }, query, reasons) : new Map<string, string>()
+  const skipped = missed.flatMap((b): SkippedBuff[] => {
+    const text = noGain.get(b.name)
+    const reason = text === undefined ? reasons.get(b.name) : { why: 'no-gain' as const, text }
     return reason === undefined ? [] : [{ ...b, reason, because: skipReasonText(reason) }]
   })
   return { totals: kept.totals, counted, skipped }

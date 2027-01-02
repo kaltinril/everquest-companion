@@ -10,6 +10,7 @@ import { test } from 'node:test'
 import { buildLevelUnlocks } from '../src/main/data/levelUnlocks'
 import { outsideStats } from '../src/shared/planner/statOutside'
 import { normalizeObservedRanks, type ObservedSpellRanksSnap } from '../src/shared/spellRanks'
+import { liftedUnlocks } from '../src/shared/spellEra'
 import { rankedUnlocks } from '../src/shared/spellRankLevel'
 import { knownSpells } from '../src/shared/spellSetKnown'
 import { usableTrioBuffs, unusableSpells, type TrioBuffs, type UsableEvidence } from '../src/shared/spellSetUsable'
@@ -102,4 +103,15 @@ test('the column hover: counted buffs at their rank, the skipped ones with why, 
   const sta = outsideText('STA', o)
   assert.match(sta, /Not counted: Riotous Health \(STA \+\d+\), not scribed\.$/)
   assert.ok(!outsideText('STR', o).includes('Not counted'), 'a row names only the skipped buffs of its own stat')
+})
+
+test('a buff that needs motes and gives no more than one you cast says so, as the Spell sets tab does (owner, 2027-01-01)', () => {
+  // The owner at 55 with the Level box at 60: Talisman of the Raptor (L59) and Mortal Deftness VI (L58) are both DEX +60 at base.
+  const lifted = liftedUnlocks(REAL)
+  const { raw, ranks } = seen({ 'Mortal Deftness': 6 })
+  const book = lifted.spells.filter((s) => s.at.some((p) => p.cls === 'SHM' && p.level <= 60)).map((s) => s.name)
+  const t = usableTrioBuffs(rankedUnlocks(lifted, raw), { classes: TRIO, level: 60 }, { cap: 60, ranks }, { book, known: knownSpells({ ranks }), level: 55 })
+  assert.ok(t.counted.some((b) => b.label === 'Mortal Deftness VI'), t.counted.map((b) => b.label).join(', '))
+  assert.equal(t.skipped.find((b) => b.name === 'Talisman of the Raptor')?.because, 'same DEX as Mortal Deftness')
+  assert.ok(t.skipped.some((b) => b.reason.why === 'needs-motes'), 'a real gain still says what it needs')
 })

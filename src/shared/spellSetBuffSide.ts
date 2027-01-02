@@ -55,6 +55,10 @@
 // Buffs spends its 14 gems on the timed buffs. Each set's left-out list is its own buffs; each set's
 // totals are its own gems (the group's share sits with Buffs).
 //
+// MOTES ONLY FOR A GAIN (owner, 2027-01-01): with "Mote up higher spells", a buff that needs motes and gives no more than what
+// it displaces is taken out before the solve (`withoutGain`, spellMoteGain.ts) and listed under "left out" with why. It stays in
+// `pool`, so the player can still pick it by hand.
+//
 // A ROGUE'S POISONS TAKE NO GEM (fork #64, `noGemReason` in procBuffs.ts). They stack with every buff, so they are solved
 // apart, by `poisonSlot` alone, and come back as `onWeapon`: the Permanent set names them beside its gems. They count in
 // neither the gems nor the stacking tally, and they have no stats to total.
@@ -77,6 +81,7 @@ import {
   type StatWeights
 } from './spellLoadout'
 import { SELF_CASTER, keepByCaster, partyCandidates, type PartyMember } from './spellParty'
+import { withoutGain, type MoteReach } from './spellMoteGain'
 import { isPoison } from './procBuffs'
 import { isUtilityBuff } from './spellLineRef'
 import { durationMsAt } from './spellMetrics'
@@ -98,9 +103,11 @@ export interface SuggestedLeftOut extends LoadoutRejection {
   casters?: string[]
   /**
    * Why it is not a Buff gem though nothing beat it ("short: 11 min", "illusion, small: WIS +5, HP
-   * regen +1"); `beatenBy` is then empty. Absent on a buff that lost a stacking contest.
+   * regen +1", "same DEX as Mortal Deftness"); `beatenBy` is then empty. Absent on a buff that lost a stacking contest.
    */
   reason?: string
+  /** it needs motes and gives no more than what it would displace (`withoutGain`) */
+  noGain?: true
 }
 
 /** What the buff and pet sets carry beside their gems. */
@@ -129,6 +136,7 @@ export interface BuffSideQuery extends PickContext {
   seen?: SeenConflicts
   /** The spells the player keeps out of this set (`spellSetOverrides.ts excludedFor`): not yours to cast here; a group-mate may. */
   excluded?: (name: string) => boolean
+  mote?: MoteReach
 }
 
 /** The buff side's gems (best first, untrimmed) and the rest, with totals once the gems are trimmed. */
@@ -248,6 +256,36 @@ function pool(
   return { cands: p.candidates.filter((c) => (c.pet === true) === onPet), casters: p.casters }
 }
 
+/** The buffs that need motes and give no more than what they displace, each with why (`withoutGain`). */
+function notWorthMotes(
+  at: { spells: readonly UnlockSpell[]; classes: readonly ClassAbbr[]; level: number },
+  q: BuffSideQuery,
+  rules: LoadoutRules,
+  { cands, casters }: { cands: readonly LoadoutCandidate[]; casters: ReadonlyMap<string, readonly string[]> }
+): Map<string, string> {
+  const { mote } = q
+  if (mote === undefined) return new Map()
+  const atRank = new Map<number, ReadonlyMap<string, LoadoutCandidate>>()
+  const poolAt = (rank: number): ReadonlyMap<string, LoadoutCandidate> => {
+    const held = atRank.get(rank) ?? new Map(pool(at, q, () => rank).cands.map((c) => [c.name, c] as const))
+    atRank.set(rank, held)
+    return held
+  }
+  const standing = (these: readonly LoadoutCandidate[], rows: PickContext['rows']): LoadoutCandidate[] =>
+    keptUp(these.filter((c) => admits(c, { ...q, rows }, casters) && !isPoison(c.name)), { ...at, side: q.side }).standing
+  return withoutGain({
+    needs: mote.needs,
+    standing: (out) => standing(cands, out.size === 0 ? q.rows : mote.less(out).rows),
+    back: (name, out) => {
+      const rows = mote.back(name, out)
+      return standing(cands.filter((c) => rows.has(c.name)), rows)
+    },
+    rankOf: (name) => seenRank(q.ranks, name),
+    readAt: (c, rank) => poolAt(rank).get(c.name) ?? c,
+    rules
+  })
+}
+
 /** Whether a candidate may stand in the set: yours from the reference, a group-mate's if not situational. */
 function admits(c: LoadoutCandidate, q: BuffSideQuery, casters: ReadonlyMap<string, readonly string[]>): boolean {
   const mine = (casters.get(c.name)?.[0] ?? SELF_CASTER) === SELF_CASTER
@@ -287,19 +325,26 @@ export function suggestBuffSide(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  q: BuffSideQuery
+  asked: BuffSideQuery
 ): BuffSideResult {
-  const tierOf = (name: string): number => seenRank(q.ranks, name)
+  const tierOf = (name: string): number => seenRank(asked.ranks, name)
   const at = { spells, classes, level }
-  const { cands: all, casters } = pool(at, q, tierOf)
+  const { cands: all, casters } = pool(at, asked, tierOf)
+  const rules: LoadoutRules = { worn: level, cast: level, seen: asked.seen }
+  const wasted = notWorthMotes(at, asked, rules, { cands: all, casters })
+  // Read on without them: the older spells of their lines are listed again.
+  const q: BuffSideQuery = wasted.size === 0 ? asked : { ...asked, ...asked.mote?.less(new Set(wasted.keys())) }
   // A rank is named only where it moved the value: a percent stat (haste) has no measured rate.
   const base = q.ranks === null ? null : new Map(pool(at, q).cands.map((c) => [c.name, c.score] as const))
   const hints = hintsByNewer(buffBeats(all, q))
   const admitted = all.filter((c) => admits(c, q, casters))
   const kept = keptUp(admitted.filter((c) => !isPoison(c.name)), { spells, level, side: q.side })
   const standing = kept.standing
-  const dropped = [...kept.dropped, ...noUse(at, q, all)]
-  const rules: LoadoutRules = { worn: level, cast: level, seen: q.seen }
+  const noGain = all.flatMap((c): SuggestedLeftOut[] => {
+    const reason = wasted.get(c.name)
+    return reason === undefined ? [] : [{ name: c.name, score: c.score, beatenBy: '', loses: [], certainty: 'exact', reason, noGain: true }]
+  })
+  const dropped = [...noGain, ...kept.dropped, ...noUse(at, q, all)]
   const set = buildLoadout(standing, rules)
   const poisons = buildLoadout(admitted.filter((c) => isPoison(c.name)), rules)
   const party = q.side === 'pet' ? [] : (q.party ?? [])
