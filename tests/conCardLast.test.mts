@@ -79,7 +79,7 @@ test('a character with more resist rows than one call can take still gets every 
   // Rows straight into the bucket's map by distinct spells: what counts is how many there are.
   const rows = Array.from({ length: 200_000 }, (_, i) => ({ ...spec, spell: `s${String(i)}` }))
   assert.throws(() => { const out: unknown[] = []; out.push(...rows) }, RangeError)
-  ;(bucket as unknown as { rows: () => unknown[] }).rows = () => rows
+  ;(bucket as unknown as { values: () => unknown[] }).values = () => rows
   assert.equal(ledger.allRows().length, 200_000)
   assert.doesNotMatch(code('ipc/resist.ts'), /push\(\.\.\.src\.rows\)/)
 })

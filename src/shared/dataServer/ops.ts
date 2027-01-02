@@ -28,6 +28,7 @@ import type {
   PerfBudgetsResult,
   PerfSnapshotResult,
   PerfTimelineResult,
+  ResistChangesResult,
   ResistLevelsResult,
   ResistSpellResult,
   RespawnConfirmAck,
@@ -100,6 +101,8 @@ interface ResultRegistry {
   // list — so borrowing that shape would have made a fourth arm nothing could separate from three
   // others by value alone.
   'resist.levels': ResistLevelsResult
+  // The played character's resist rows that moved since the caller's cursor.
+  'resist.changes': ResistChangesResult
   // THE CLIENT'S OWN SPELL TABLE, PER SPELL (boundary verdict 7, JOS-497 item 3). A `resist.*` op
   // rather than an extension of `knowledge.spell` because the two answer about different SOURCES:
   // that one serves the committed wiki scrape with removals, corrections and derived durations
@@ -242,6 +245,8 @@ export const RESULT_GUARDS: Record<RequestOp, (result: ReplyResult) => boolean> 
   // states a level for any of these creatures" is a real answer here and must not read as a wrong
   // shape.
   'resist.levels': (r) => 'levels' in r,
+  // `resistRows`: this shape's own word, and required even when nothing moved.
+  'resist.changes': (r) => 'resistRows' in r,
   // `table` — the field that is on EVERY answer this op gives, which is the property a guard needs
   // and the one `spell` does not have: a miss and a missing file both carry no `spell`, and both
   // are real answers rather than wrong shapes. Same lesson as `knowledge.item`'s `record` over its

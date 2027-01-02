@@ -56,6 +56,7 @@ import type { ConsiderEvent } from '../shared/logEvents'
 import { readConCardNeeds, withConNeeds, type ConCardNeedsMsg } from '../shared/conNeeds'
 import { localMobEntry } from './mobLookup'
 import { resistProfileDeps, servedMobLevel, type ServedMobLevel } from './ipc/resist'
+import { freshResists, onResistsMoved } from './resist/live'
 import { mobResistProfile } from './resist/profile'
 import { spellTable } from './resist/spellTable'
 
@@ -76,6 +77,8 @@ export function looksLikePlayer(name: string): boolean {
 let showing: string | null = null
 /** The card last sent, so a late answer (the needs line, the spell table) re-sends it whole. */
 let shownPayload: ConCardPayload | null = null
+/** The level that card's chips were read at: a later read of the same card uses the same one. */
+let shownLevel: ServedMobLevel | undefined
 /** The app window's last "needed from this mob" answer (shared/conNeeds.ts), and when it came. */
 let lastNeeds: { msg: ConCardNeedsMsg; at: number } | undefined
 
@@ -198,6 +201,7 @@ function openCard(base: ConCardPayload, key: string, now: number, level?: Served
   showing = key
   const card = withConNeeds(base, lastNeeds, now)
   shownPayload = card
+  shownLevel = level
   sendToConCardOverlay(card)
   enrich(base, key, level)
   return true
@@ -269,7 +273,9 @@ export async function noteEngineConCard(card: ServedConCard, now = Date.now()): 
   // crossed a socket to get here, so the await costs one more loopback hop to a process that has
   // finished folding — microseconds — against a card whose whole promise is the two seconds before
   // you decide to fight. `conCardServe.ts` narrates the outcome when this settles.
-  const level = await servedMobLevel(card.name)
+  // …and the ledger is brought level with the engine on the same hop, so a card opens on every resist
+  // the log has printed, this fight's included.
+  const [level] = await Promise.all([servedMobLevel(card.name), freshResists()])
   const { chips, spellData } = chipsFor(card.name, level)
   const payload: ConCardPayload = {
     id: card.id,
@@ -326,6 +332,21 @@ function enrich(base: ConCardPayload, key: string, level?: ServedMobLevel): void
 }
 
 /**
+ * THE CARD ON SCREEN FOLLOWS THE FIGHT (owner, 2027-01-01: "con information should update if we get
+ * new information"). Its chips are read again when its mob's resist rows move (resist/live.ts, at
+ * most every 2 s), and sent as an `update`: the overlay changes the card it has and leaves its clock
+ * alone, so a long fight neither keeps a card up nor brings back one that has gone.
+ */
+export function refreshConCard(mobKeys: readonly string[]): void {
+  const shown = shownPayload
+  if (shown === null || !mobKeys.includes(shown.id)) return
+  const { chips, spellData } = chipsFor(shown.name, shownLevel)
+  if (spellData === shown.spellData && JSON.stringify(chips) === JSON.stringify(shown.chips)) return
+  shownPayload = { ...shown, chips, spellData }
+  sendToConCardOverlay({ ...shownPayload, update: true })
+}
+
+/**
  * The app window's "needed from this mob" answer for a con (shared/conNeeds.ts). Kept for the card that
  * opens after it, and put on the card on screen when it is that mob's. Renderer-supplied: checked first.
  */
@@ -374,6 +395,7 @@ export function noteConCardClosed(input: unknown, now = Date.now()): void {
  */
 export function registerConCardIpc(): void {
   ipcMain.handle(IPC.conCardLast, (_e, newest: unknown) => conCardLastFor(last, readNewestCon(newest), looksLikePlayer))
+  onResistsMoved(refreshConCard)
   // WHO DRAWS THE CARD, ASKED PER `/con` (JOS-496, boundary verdict 2).
   //
   // THE HOOK IS STILL INSTALLED, AND THE FIRST CUT OF THIS DID NOT INSTALL IT. That version read

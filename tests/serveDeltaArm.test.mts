@@ -424,7 +424,7 @@ test('the engine card takes the engine’s HEADER, and the chips are still joine
   // table) has not landed — so `engined/src/concard.rs` honestly sends the five EMPTY chips.
   // Carrying those through would make every card under serve read "nothing seen yet" forever while
   // the app holds a ledger that can answer: a regression wearing a cutover's clothes.
-  assert.match(card, /const level = await servedMobLevel\(card\.name\)\s+const \{ chips, spellData \} = chipsFor\(card\.name, level\)/)
+  assert.match(card, /const \[level\] = await Promise\.all\(\[servedMobLevel\(card\.name\), freshResists\(\)\]\)\s+const \{ chips, spellData \} = chipsFor\(card\.name, level\)/)
   const serve = code('../src/main/dataServer/conCardServe.ts')
   assert.doesNotMatch(serve, /chips/, 'the engine’s empty chips started being carried across')
   // …AND THE ONE INPUT THAT DID MOVE (JOS-497 item 1). The chips are still built here, off the

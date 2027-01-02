@@ -15,12 +15,12 @@ use protocol::generated::{
     KnowledgeSearchResult, KnowledgeSpellRequestOp, KnowledgeTradeRequestOp, KnowledgeTradeResult,
     ModuleSnapshotRequestOp, ModuleSnapshotResult, PerfBudgetsRequestOp, PerfSnapshotRequestOp,
     PerfTimelineRequestOp, ProtocolError, Reply, ReplyKind, ReplyResult, RequestId, ResetMessage,
-    ResetMessageKind, ResistLevelSource, ResistLevelsRequestOp, ResistLevelsResult, ResistMobLevel,
-    RespawnConfirmAck, RespawnConfirmSightingRequestOp, RespawnDefineRequestOp,
-    RespawnHistoryRequestOp, RespawnHistoryResult, RespawnHistoryRow, RosterDefineRequestOp,
-    SessionAttachRequestOp, SessionHealthRequestOp, SessionMarkAck, SessionMarkAckStatus,
-    SessionMarkAddRequestOp, SessionProgressRequestOp, SubscribeAck, ViewSubscribeRequestOp,
-    ViewUnsubscribeRequestOp,
+    ResetMessageKind, ResistChangesRequestOp, ResistLevelSource, ResistLevelsRequestOp,
+    ResistLevelsResult, ResistMobLevel, RespawnConfirmAck, RespawnConfirmSightingRequestOp,
+    RespawnDefineRequestOp, RespawnHistoryRequestOp, RespawnHistoryResult, RespawnHistoryRow,
+    RosterDefineRequestOp, SessionAttachRequestOp, SessionHealthRequestOp, SessionMarkAck,
+    SessionMarkAckStatus, SessionMarkAddRequestOp, SessionProgressRequestOp, SubscribeAck,
+    ViewSubscribeRequestOp, ViewUnsubscribeRequestOp,
 };
 use protocol::generated::{
     ClassAbbr, ClientSpell, ClientSpellDebuff, ClientSpellDebuffAxis, ClientSpellSlot, Epoch,
@@ -508,44 +508,12 @@ impl Session {
             // Two outcomes, no `notFound`: a creature nothing states a level for is a perfectly
             // good question that arrives back as a MISSING ROW. The one refusal is having nobody
             // to ask.
-            ClientMessage::ResistLevelsRequest(request) => {
-                let mobs = request.params.mobs;
-                if mobs.is_empty() || mobs.len() > MAX_MOB_LEVEL_ASKS {
-                    return error(
-                        request.id,
-                        ErrorCode::BadParams,
-                        format!(
-                            "resist.levels takes between 1 and {MAX_MOB_LEVEL_ASKS} names; this \
-                             request named {}",
-                            mobs.len()
-                        ),
-                    );
-                }
-                match world.resist_levels(&mobs) {
-                    Err(why) => error(request.id, ErrorCode::Unavailable, why),
-                    Ok(found) => reply(
-                        request.id,
-                        ReplyResult::ResistLevelsResult(ResistLevelsResult {
-                            levels: found
-                                .into_iter()
-                                .map(|(mob, fact)| ResistMobLevel {
-                                    mob,
-                                    level: fact.level,
-                                    lo: fact.lo,
-                                    hi: fact.hi,
-                                    // The fold's `&'static str` becomes the schema's closed set
-                                    // here rather than in the fold. The `_` arm is unreachable and
-                                    // answers `Catalog` rather than panicking: a wrong provenance
-                                    // on a right number beats a card that never draws.
-                                    from: match fact.from {
-                                        "con" => ResistLevelSource::Con,
-                                        _ => ResistLevelSource::Catalog,
-                                    },
-                                })
-                                .collect(),
-                        }),
-                    ),
-                }
+            ClientMessage::ResistLevelsRequest(request) => mob_levels(world, request),
+
+            // The played character's resist rows that moved since the cursor the caller holds. No
+            // `notFound`: nothing moved is an empty page.
+            ClientMessage::ResistChangesRequest(request) => {
+                crate::resist_changes::answer(world, request)
             }
 
             // One spell out of the client's own table, beside the install the attach named. It is
@@ -937,6 +905,47 @@ fn record_of(value: &serde_json::Value) -> KnowledgeRecord {
     KnowledgeRecord(value.as_object().cloned().unwrap_or_default())
 }
 
+/// Answer `resist.levels`: how old each creature named is.
+fn mob_levels(world: &World, request: protocol::generated::ResistLevelsRequest) -> Outcome {
+    let mobs = request.params.mobs;
+    if mobs.is_empty() || mobs.len() > MAX_MOB_LEVEL_ASKS {
+        return error(
+            request.id,
+            ErrorCode::BadParams,
+            format!(
+                "resist.levels takes between 1 and {MAX_MOB_LEVEL_ASKS} names; this \
+                 request named {}",
+                mobs.len()
+            ),
+        );
+    }
+    match world.resist_levels(&mobs) {
+        Err(why) => error(request.id, ErrorCode::Unavailable, why),
+        Ok(found) => reply(
+            request.id,
+            ReplyResult::ResistLevelsResult(ResistLevelsResult {
+                levels: found
+                    .into_iter()
+                    .map(|(mob, fact)| ResistMobLevel {
+                        mob,
+                        level: fact.level,
+                        lo: fact.lo,
+                        hi: fact.hi,
+                        // The fold's `&'static str` becomes the schema's closed set
+                        // here rather than in the fold. The `_` arm is unreachable and
+                        // answers `Catalog` rather than panicking: a wrong provenance
+                        // on a right number beats a card that never draws.
+                        from: match fact.from {
+                            "con" => ResistLevelSource::Con,
+                            _ => ResistLevelSource::Catalog,
+                        },
+                    })
+                    .collect(),
+            }),
+        ),
+    }
+}
+
 /// `knowledge.trade`: a corpus question, so it is always an answer.
 fn trade_reply(world: &World, id: RequestId, params: &KnowledgeTradeParams) -> Outcome {
     let offered = (world.knowledge()).offered_scrolls(&params.message, &params.spells);
@@ -1017,7 +1026,7 @@ fn define(
 }
 
 /// Wrap one result in the reply envelope.
-fn reply(id: RequestId, result: ReplyResult) -> Outcome {
+pub(crate) fn reply(id: RequestId, result: ReplyResult) -> Outcome {
     Outcome::Send(vec![EngineMessage::Reply(Reply {
         kind: ReplyKind::Reply,
         id,
@@ -1029,7 +1038,7 @@ fn reply(id: RequestId, result: ReplyResult) -> Outcome {
 }
 
 /// Refuse one request, by its id.
-fn error(id: RequestId, code: ErrorCode, message: String) -> Outcome {
+pub(crate) fn error(id: RequestId, code: ErrorCode, message: String) -> Outcome {
     Outcome::Send(vec![EngineMessage::ErrorReply(ErrorReply {
         kind: ErrorReplyKind::Error,
         id,
@@ -1153,6 +1162,7 @@ fn is_known_op(op: &str) -> bool {
         KnowledgeTradeRequestOp::KnowledgeTrade.to_string(),
         KnowledgeDefineRequestOp::KnowledgeDefine.to_string(),
         ResistLevelsRequestOp::ResistLevels.to_string(),
+        ResistChangesRequestOp::ResistChanges.to_string(),
         ResistSpellRequestOp::ResistSpell.to_string(),
         SpellsSearchRequestOp::SpellsSearch.to_string(),
         LogsSetDirRequestOp::LogsSetDir.to_string(),

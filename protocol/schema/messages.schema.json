@@ -94,6 +94,9 @@
           "$ref": "#/$defs/ResistLevelsRequest"
         },
         {
+          "$ref": "#/$defs/ResistChangesRequest"
+        },
+        {
           "$ref": "#/$defs/ResistSpellRequest"
         },
         {
@@ -404,6 +407,9 @@
         },
         {
           "$ref": "#/$defs/ResistLevelsResult"
+        },
+        {
+          "$ref": "#/$defs/ResistChangesResult"
         },
         {
           "$ref": "#/$defs/ResistSpellResult"
@@ -2505,6 +2511,87 @@
         "levels"
       ],
       "additionalProperties": false
+    },
+    "ResistChangesRequest": {
+      "title": "ResistChangesRequest",
+      "description": "WHICH RESIST ROWS OF THE PLAYED CHARACTER MOVED since this caller last asked. The engine owns `resist-ledger.json` and writes it once a minute, and the app's cards read a copy of the ledger taken at launch, so without this a card learned nothing new until the next launch. Only the attached character's bucket is ever answered: the others never change while the engine runs, and the caller has them from the file. Unavailable until the log has been read to its end, so a half-read bucket is never handed out.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "resist.changes"
+          ]
+        },
+        "params": {
+          "$ref": "#/$defs/ResistChangesParams"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "ResistChangesParams": {
+      "title": "ResistChangesParams",
+      "description": "Where the caller stands.",
+      "type": "object",
+      "properties": {
+        "since": {
+          "description": "The `cursor` of the last reply taken. Absent, or one this fold did not give out (another attach, another engine), means the whole bucket from its start.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResistChangesResult": {
+      "title": "ResistChangesResult",
+      "description": "One page of the rows that moved. Every row is its whole value, never an increment, so a row taken twice counts once.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "The bucket these rows belong to: the attached character's key in `resist-ledger.json`.",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "What to send as `since` next. Opaque.",
+          "type": "string"
+        },
+        "reset": {
+          "description": "This page starts the bucket from nothing: what the caller holds under `source` is replaced once the last page is in. False on every later page.",
+          "type": "boolean"
+        },
+        "more": {
+          "description": "There is another page; ask again with `cursor`.",
+          "type": "boolean"
+        },
+        "resistRows": {
+          "description": "The rows, in no promised order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResistLedgerRow"
+          }
+        }
+      },
+      "required": [
+        "source",
+        "cursor",
+        "reset",
+        "more",
+        "resistRows"
+      ],
+      "additionalProperties": false
+    },
+    "ResistLedgerRow": {
+      "title": "ResistLedgerRow",
+      "description": "One row exactly as `resist-ledger.json` spells it (`src/shared/resistTypes.ts ResistRow`, `ledger_file.rs ResistRowFile`). Open here because those two and the file already define it: a third copy could only lose a field.",
+      "type": "object",
+      "additionalProperties": true
     },
     "ResistMobLevel": {
       "title": "ResistMobLevel",

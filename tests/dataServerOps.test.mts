@@ -67,6 +67,7 @@ const EVERY_OP: RequestOp[] = [
   'knowledge.trade',
   'knowledge.define',
   'resist.levels',
+  'resist.changes',
   'resist.spell',
   'spells.search',
   'logs.setDir',
@@ -182,6 +183,8 @@ test('EVERY GUARD IS DISCRIMINATING — no two ops accept each other’s result'
     // fold this ticket exists to stop reading. Same trap as the refused mark and the un-confirmed
     // sighting above, sprung a third way.
     'resist.levels': { levels: [] },
+    // Nothing moved since the last look: the ordinary answer while the player is not fighting.
+    'resist.changes': { source: 'primitive_freeport', cursor: 'c', reset: false, more: false, resistRows: [] },
     // Empty for `resist.levels`'s reason: no remembered mob of the keys asked about is an answer.
     'respawn.history': { respawnHistory: [] },
     // THE MISSING-FILE ANSWER, which is the shape worth putting in the matrix for the same reason

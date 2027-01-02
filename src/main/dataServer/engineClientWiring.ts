@@ -32,6 +32,7 @@ import { noteEngineHeard, noteLogReadTouched, noteReplySize } from './logReadSta
 import { replySizes, sizedReply } from './replySizes'
 import { pushModuleChanged } from './serveDeltas'
 import { noteMirrorChanged } from './serveMirrors'
+import { noteResistCursor } from '../resist/live'
 
 /** What the listeners need from the file that owns the connection. */
 export interface WiringHost {
@@ -192,6 +193,8 @@ export function wireEngineClient(client: EngineClient, host: WiringHost): void {
     // renderers do: a mirror refreshed on anything but the engine's own publication edge would be a
     // cache with a timer, which is the thing ruling 5 forbids.
     noteMirrorChanged(changed.module, changed.seq)
+    // The resist cards follow the fight (resist/live.ts asks for the rows, at most every 2 s).
+    if (changed.module === 'resist') noteResistCursor()
   })
   // THE WIKI MISSES (JOS-499 item 1, boundary verdict 5) — the engine saying it could not answer a
   // name, answered by the app's own lookup and pushed back as `knowledge.define`.

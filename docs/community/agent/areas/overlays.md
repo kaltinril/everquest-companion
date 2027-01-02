@@ -238,6 +238,8 @@ overlays below. The general window rules (click-through, the minimum size, hidin
 - The move frame stands under the lines, so what is dragged is where the next alert lands. Clocks stop while it is open.
 - The banner opens where it was left, also over the taskbar or across two screens. The toast and the con card are still pushed into
   the work area.
+- A con card sent with `update: true` changes the card on screen in place. It leaves the hide clock alone and never brings back a
+  card that went or was closed.
 - Why a con showed no card: `conCardMiss` is the one order of the reasons, and Preferences' "Last con" line reads it. A con refused
   as a player never reaches main.
 - Known: a card sent in the instant between `did-finish-load` and `did-stop-loading` would wait for ever. Never seen.

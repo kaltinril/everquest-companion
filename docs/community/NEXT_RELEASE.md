@@ -23,3 +23,4 @@ Rewrite them for players then. Keep the thanks.
 - Bazaar prices from chat: "500p per stack of 20" counts as 25 each, "500p a stack" is listed but no longer counted as the price of one, and "1,5k" is no longer read as 5k. Archived logs are read again once for this.
 - Coin: totals and platinum per hour no longer read low on a long log. After 20,000 coin lines the app forgot the oldest ones, so the XP overlay on All and the Leveling Guide's Gold showed too little. The log and your archived logs are read again once for this.
 - Dungeon Crawl overlay: motes and fragments show while the run goes, not only at the end, and say which kinds they are, like "3 motes: 2 Lesser, 1 Major" (thanks to eekwon, #67).
+- Mob resists now learn while you play. The /con card, the mob page and the mob card on Maps count a resist or a landed spell within a few seconds, also when the card is already open. Until now they only knew what the app had read when it started.

@@ -307,6 +307,17 @@ pub trait EventSink {
         Vec::new()
     }
 
+    /// The attached character's resist rows that moved since `since`, at most `limit`
+    /// (`crate::resist_changes`). `None` until the scan has landed, and for a sink with no ledger:
+    /// a prefix of a bucket must never stand in for the bucket.
+    fn resist_changes(
+        &self,
+        _since: Option<&str>,
+        _limit: usize,
+    ) -> Option<crate::resist_changes::Page> {
+        None
+    }
+
     /// Every remembered (zone, mob) of these keys as the row a plain watch would give it, the watch
     /// list untouched (`RespawnModule::history_rows`). A sink with no respawn module answers with no
     /// rows, `mob_levels`'s choice for `mob_levels`'s reason.
@@ -545,6 +556,8 @@ pub enum Ask {
     Loot(LootAsk),
     /// How old some creatures are, as the resist fold knows it — see [`MobLevelAsk`].
     MobLevels(MobLevelAsk),
+    /// The resist rows that moved since the asker last looked.
+    ResistChanges(ResistChangesAsk),
     /// Some mobs' learned respawn rows, the watch list untouched — see [`RespawnHistoryAsk`].
     RespawnHistory(RespawnHistoryAsk),
     /// No question: the world handed the fold a write or a new subscription and is ending the tail's
@@ -567,6 +580,14 @@ pub struct MobLevelAsk {
     /// can state nothing about. A short list is the honest answer rather than a padded one — see
     /// the schema's `ResistLevelsResult`.
     pub answer: std::sync::mpsc::Sender<Vec<(String, fold::modules::resist::world::MobLevelFact)>>,
+}
+
+/// One `resist.changes` question. Same door as [`MobLevelAsk`]: the ledger is the fold's.
+pub struct ResistChangesAsk {
+    /// The cursor of the last page the asker took.
+    pub since: Option<String>,
+    /// Where the page goes. `None` is a fold that has none to give yet.
+    pub answer: std::sync::mpsc::Sender<Option<crate::resist_changes::Page>>,
 }
 
 /// One `respawn.history` question (app review 2026-12-13, architecture-4).
@@ -1404,6 +1425,12 @@ fn answer_asks(
                 let _dropped = ask.answer.send(sink.mob_levels(&ask.names));
                 AskName::Op("resist.levels")
             }
+            Ask::ResistChanges(ask) => {
+                let page =
+                    sink.resist_changes(ask.since.as_deref(), crate::resist_changes::PAGE_ROWS);
+                let _dropped = ask.answer.send(page);
+                AskName::Op("resist.changes")
+            }
             Ask::RespawnHistory(ask) => {
                 let _dropped = ask.answer.send(sink.respawn_history(&ask.keys));
                 AskName::Op("respawn.history")
@@ -1483,7 +1510,11 @@ pub fn wall_clock_ms() -> i64 {
 }
 
 /// Build this attach's sink (`run`'s argument for when and with what is above its call).
-fn build_sink(sinks: &SinkFactory, at: &resume::Attaching<'_>, clock: &Clock) -> Box<dyn EventSink> {
+fn build_sink(
+    sinks: &SinkFactory,
+    at: &resume::Attaching<'_>,
+    clock: &Clock,
+) -> Box<dyn EventSink> {
     let attach = at.attach;
     let mut sink = sinks(&SinkInputs {
         log: attach.log.as_path(),

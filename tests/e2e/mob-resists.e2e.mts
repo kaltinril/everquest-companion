@@ -329,6 +329,20 @@ async function stepSwitchOff(page: Page, before: string | null): Promise<void> {
   check(`the cold number is re-derived from the smaller evidence (${before} -> ${after})`, after !== before, `${before} vs ${after}`)
 }
 
+/**
+ * THE PAGE THAT IS ALREADY OPEN FOLLOWS THE LOG (owner, 2027-01-01): a resist is played, nobody
+ * leaves the page, and the magic row's count moves.
+ */
+async function stepPageFollowsTheLog(page: Page, play: (...lines: string[]) => unknown): Promise<void> {
+  const count = '[data-testid="resist-count-magic"]'
+  const line = `${MOB.replace(/^a/, 'A')} resisted your Malosi!`
+  const before = await textOf(page, count)
+  // The level first: a cast by a character of no known level is counted apart ("level unknown").
+  play('You have gained a level! Welcome to level 50!', line, line)
+  const after = await settle(() => textOf(page, count), (t) => t !== '' && t !== before, { timeoutMs: 20_000 }).catch(() => before)
+  check('a resist in the log changes the mob page that is already open', after !== before, `${before} -> ${after}`)
+}
+
 async function stepNoAcronyms(page: Page, populated: boolean): Promise<void> {
   const text = await textOf(page, CARD)
   // Owner ruling, 2026-08-16: the axis WORD, always, and never `MR` / `FR` / `CR` / `DR` / `PR`.
@@ -346,7 +360,7 @@ async function main(): Promise<void> {
   buildIfStale()
 
   console.log('launch: hidden Electron (EQ_E2E=1) against tests/fixtures/e2e-deep-link.log…')
-  const { app, close } = await launchOnFixture('e2e-deep-link.log', { spells: true })
+  const { app, log, close } = await launchOnFixture('e2e-deep-link.log', { spells: true })
 
   let page: Page | null = null
   try {
@@ -376,6 +390,7 @@ async function main(): Promise<void> {
       }
       await stepNoAcronyms(page, populated)
       if (populated) {
+        await stepPageFollowsTheLog(page, log.append)
         const coldBefore = await stepNpcEvidence(page)
         await stepSwitchOff(page, coldBefore)
       }

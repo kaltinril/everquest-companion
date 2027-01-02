@@ -1117,7 +1117,7 @@ export const IPC = {
   // time, on a page the user has to navigate to. Mirroring it into the renderer over
   // `module:delta` would ship the whole ledger to draw five rows. So the module (id `resist`)
   // pushes no increments, exactly as the combat engine does not, and these two channels answer
-  // the question the screen is actually asking.
+  // the question the screen is actually asking. `onResistsMoved` says when to ask it again.
   //
   // Both DERIVE on every call. Nothing about a resist stat is stored — not R, not the interval,
   // not "nearly immune" — because a stored verdict is a second opinion waiting to disagree with
@@ -1128,6 +1128,9 @@ export const IPC = {
   // renderer -> main: (mobDisplayName, axis) -> the evidence behind one row: the estimate, its
   // per-spell breakdown, and the rows themselves. Null when the client's spell data is missing.
   resistCell: 'resist:cell',
+  // main -> renderer: the mob keys whose resist rows moved while playing, every spelling of each. The rows
+  // stay in main: a card on one of these mobs asks `resist:profile` again (main/resist/live.ts).
+  onResistsMoved: 'resist:moved',
   // Which casters teach the profiles (JOS-385 — shared/resistPrefs.ts). Returns ResistPrefs.
   //
   // A PREFERENCE, NOT A RE-FOLD. `includeNpcCasters` is read when a card is DRAWN, so setting it

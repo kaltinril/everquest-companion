@@ -130,11 +130,12 @@ export const knowledgeBridge = {
    * player's EverQuest install has no `spells_us.txt` behind it. Never rejects.
    *
    * THE LEDGER ITSELF NEVER CROSSES. What comes back is the answer to the question the screen
-   * asked, never the ~700 kB register those answers are derived from — which is also why there is
-   * no subscription here: the resist module is read by pulling (shared/ipc.ts states why).
+   * asked, never the register those answers are derived from. `onResistsMoved` says when the answer
+   * may have changed, and for which mobs.
    */
   resistProfile: (mob: string): Promise<MobResistProfile | null> =>
     ipcRenderer.invoke(IPC.resistProfile, mob),
+  onResistsMoved: push<readonly string[]>(IPC.onResistsMoved),
   /** The evidence behind ONE axis row: the estimate, its per-spell lines, and the rows. */
   resistCell: (mob: string, axis: ResistAxis): Promise<MobResistCell | null> =>
     ipcRenderer.invoke(IPC.resistCell, mob, axis),

@@ -603,6 +603,18 @@ pub fn resist_levels(id: i64, mobs: &[&str]) -> ClientMessage {
     })
 }
 
+/// One `resist.changes` request: the played character's resist rows that moved since `since`.
+#[must_use]
+pub fn resist_changes(id: i64, since: Option<&str>) -> ClientMessage {
+    ClientMessage::ResistChangesRequest(protocol::generated::ResistChangesRequest {
+        id: RequestId(id),
+        op: protocol::generated::ResistChangesRequestOp::ResistChanges,
+        params: protocol::generated::ResistChangesParams {
+            since: since.map(str::to_owned),
+        },
+    })
+}
+
 /// One `resist.spell` request. The name is as the asker spells it; the engine folds the key, so a
 /// rank suffix and a case difference are one question.
 #[must_use]

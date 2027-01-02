@@ -296,6 +296,9 @@ export interface ConCardPayload {
   /** Its drops a plan of yours still needs (shared/conNeeds.ts, 2026-12-22): the app window's answer, joined by main.
    *  Absent when nothing is needed or the answer has not come. */
   needs?: ConCardNeed[]
+  /** New numbers for the card already on screen, not a new con: its clock is left alone, and a card that
+   *  has gone stays gone. */
+  update?: true
 }
 
 /** One faction a kill moves: `+10`, `-30..-10`, or `-`/`+` when the page states no amount. */

@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:b348a32295111a81d8bf37aa51760cc8df4138ccf80f6d928bcc6918af37c3f5
+// schema-digest: sha256:2fb1e06b36db4f6025a8022182402148447b0d452b89c54a4b4ec6cd29c8fcbf
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -46,6 +46,7 @@ export type ClientMessage =
   | RespawnConfirmSightingRequest
   | RespawnHistoryRequest
   | ResistLevelsRequest
+  | ResistChangesRequest
   | ResistSpellRequest
   | SpellsSearchRequest
   | LogsSetDirRequest
@@ -137,6 +138,7 @@ export type ReplyResult =
   | RespawnConfirmAck
   | RespawnHistoryResult
   | ResistLevelsResult
+  | ResistChangesResult
   | ResistSpellResult
   | SpellsSearchResult
   | LogsListResult
@@ -736,6 +738,23 @@ export interface ResistLevelsParams {
   mobs: [string, ...string[]]
 }
 /**
+ * WHICH RESIST ROWS OF THE PLAYED CHARACTER MOVED since this caller last asked. The engine owns `resist-ledger.json` and writes it once a minute, and the app's cards read a copy of the ledger taken at launch, so without this a card learned nothing new until the next launch. Only the attached character's bucket is ever answered: the others never change while the engine runs, and the caller has them from the file. Unavailable until the log has been read to its end, so a half-read bucket is never handed out.
+ */
+export interface ResistChangesRequest {
+  id: RequestId
+  op: 'resist.changes'
+  params: ResistChangesParams
+}
+/**
+ * Where the caller stands.
+ */
+export interface ResistChangesParams {
+  /**
+   * The `cursor` of the last reply taken. Absent, or one this fold did not give out (another attach, another engine), means the whole bucket from its start.
+   */
+  since?: string
+}
+/**
  * ONE SPELL OUT OF THE CLIENT'S OWN TABLE (boundary verdict 7, JOS-497 item 3). `<eqRoot>/spells_us.txt` is the only source that states how a spell is RESISTED - the wiki-scraped corpus this repo ships knows a spell's messages and neither its resist type nor its resist adjust - and the engine reads the player's own copy, derived from the attach's log path (`<eqRoot>/Logs/<log>` up two). THIS IS A PER-SPELL OP AND THERE WILL NEVER BE A BULK ONE, which is a RULING rather than a phase: the owner's own parsed table is 48,252 entries and 6.13 MiB of JSON against an 8 MiB frame ceiling, on one machine, against a table that grows with every client patch, so a single reply serving the whole table is a design with a date on it (measured 2026-08-25). It is a `resist.*` op rather than an extension of `knowledge.spell` because the two answer about different SOURCES: `knowledge.spell` serves the committed wiki scrape with removals, corrections and derived durations applied, and this serves Daybreak's file. A caller asking `how is this resisted` and a caller asking `what does the wiki say` must be able to tell which one answered, and merging them into one record would make that unanswerable from the value. NOTHING DERIVED FROM THE FILE IS EVER COMMITTED, which is why every test on either side is driven by hand-authored rows.
  */
 export interface ResistSpellRequest {
@@ -1299,6 +1318,37 @@ export interface ResistMobLevel {
   lo: number
   hi: number
   from: ResistLevelSource
+}
+/**
+ * One page of the rows that moved. Every row is its whole value, never an increment, so a row taken twice counts once.
+ */
+export interface ResistChangesResult {
+  /**
+   * The bucket these rows belong to: the attached character's key in `resist-ledger.json`.
+   */
+  source: string
+  /**
+   * What to send as `since` next. Opaque.
+   */
+  cursor: string
+  /**
+   * This page starts the bucket from nothing: what the caller holds under `source` is replaced once the last page is in. False on every later page.
+   */
+  reset: boolean
+  /**
+   * There is another page; ask again with `cursor`.
+   */
+  more: boolean
+  /**
+   * The rows, in no promised order.
+   */
+  resistRows: ResistLedgerRow[]
+}
+/**
+ * One row exactly as `resist-ledger.json` spells it (`src/shared/resistTypes.ts ResistRow`, `ledger_file.rs ResistRowFile`). Open here because those two and the file already define it: a third copy could only lose a field.
+ */
+export interface ResistLedgerRow {
+  [k: string]: unknown
 }
 /**
  * What the client's table says about one spell, or why it says nothing. `table` is ALWAYS present and `spell` is present only on a hit, which is the distinction the card needs: `table: missing` means the player has no EverQuest install behind the folder this app was pointed at, and the surface says exactly that and names the path; `table: ok` with no `spell` means the file was read and has no row under this name, which is a different sentence entirely. A client that branched on `spell` alone would tell a player to go and find a folder they are already in.
