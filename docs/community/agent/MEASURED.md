@@ -379,7 +379,8 @@ For a page that states none: the wiki's formula at the viewer's level and the dr
 
 - An item window can show "Converts to <item>". The converted form is a pet illusion for the Pet tab's list, and nobody wears it: its page says `Class: NONE`, `Race: NONE`, no
   stats, sometimes `Pet Illusion: <race>`. Known pairs: Amulet of Necropotence to Collar of Necropotence, Guise of the Deceiver to Guise of the Deceived.
-- One kept unconverted in Storage > Activated Items is not in the Pet Illusion list. Activated rows are not counted as held (`HELD_KEYRING_CATEGORIES`).
+- One kept unconverted in Storage > Activated Items is not in the Pet Illusion list. Activated rows are counted as held since 2027-01-01 (`HELD_KEYRING_CATEGORIES`):
+  the ring is a bin of real copies (a looted Mask of Obtenebration +4 was on it and nowhere else in the export), and the game says "Only Activated items may be placed in the Activated key ring."
 - Not known: whether it can be turned back. Open: the game shows Amulet of Necropotence +4 as `Class: ALL`, the wiki as `ENC MAG NEC WIZ`.
 
 ## Stats, combat, procs

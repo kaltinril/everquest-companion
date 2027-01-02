@@ -14,7 +14,7 @@ import { WikiSignInLine } from '../../components/WikiSignInLine'
 
 type Step =
   | { at: 'loading' }
-  | { at: 'signin'; hasSavedPassword: boolean; message?: string; note?: string }
+  | { at: 'signin'; hasSavedPassword: boolean; keptSignIn?: boolean; message?: string; note?: string }
   | { at: 'reviewing' }
   | { at: 'reviewed'; review: Extract<WikiReviewReply, { ok: true }>; draft: string; message?: string }
   | { at: 'publishing' }
@@ -49,7 +49,7 @@ interface SignInActs {
 function SignIn({ step, onSignIn, acts }: { step: Extract<Step, { at: 'signin' }>; onSignIn: () => void; acts: SignInActs }): JSX.Element {
   return (
     <Stack spacing={1}>
-      <WikiSignInLine saved={step.hasSavedPassword} signedInAs="" onSignOut={acts.signOut} onForget={acts.forget} />
+      <WikiSignInLine saved={step.hasSavedPassword} kept={step.keptSignIn} signedInAs="" onSignOut={acts.signOut} onForget={acts.forget} />
       {step.note !== undefined && <Alert severity="success">{step.note}</Alert>}
       <Typography variant="body2">
         Publishing signs in with the Bot password saved under Preferences, Loot to the wiki. It needs the grants &quot;{GRANT_EDIT}&quot; and &quot;{GRANT_CREATE}&quot; on{' '}
@@ -177,7 +177,8 @@ export function PublishDialog({ title, mode, draft, onPublished, onClose }: { ti
       go({ at: 'loading' })
       p.then((r) => {
         const hasSavedPassword = r.status.hasPassword && r.status.username !== ''
-        go(r.ok ? { at: 'signin', hasSavedPassword, note: r.message } : { at: 'signin', hasSavedPassword, message: r.message })
+        const { keptSignIn } = r.status
+        go(r.ok ? { at: 'signin', hasSavedPassword, keptSignIn, note: r.message } : { at: 'signin', hasSavedPassword, keptSignIn, message: r.message })
       }).catch(() => go({ at: 'failed', message: failed }))
     },
     [go]
@@ -191,7 +192,7 @@ export function PublishDialog({ title, mode, draft, onPublished, onClose }: { ti
   useEffect(() => {
     window.eq
       .wikiPublishStatus()
-      .then((s) => (s.signedInAs !== '' ? review() : go({ at: 'signin', hasSavedPassword: s.hasSavedPassword })))
+      .then((s) => (s.signedInAs !== '' ? review() : go({ at: 'signin', hasSavedPassword: s.hasSavedPassword, keptSignIn: s.keptSignIn })))
       .catch(() => go({ at: 'failed', message: 'Could not check the wiki sign-in.' }))
   }, [go, review])
 

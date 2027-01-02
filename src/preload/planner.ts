@@ -16,6 +16,7 @@
 // dump is a `null`/empty answer that the surfaces render as their instructions card.
 
 import { ipcRenderer } from 'electron'
+import { invokeForShown } from './shownCharacter'
 import { signal } from './subscribe'
 import { IPC } from '../shared/ipc'
 import type { ExaltPlan, PlannerDonor, PlannerItemHit } from '../shared/planner/types'
@@ -50,7 +51,7 @@ export const plannerApi = {
 
   /** Replace the whole set list for the active character. Main re-validates every field against
    *  the closed slot/socket/class allowlists and silently drops what does not fit. */
-  setExaltPlans: (plans: ExaltPlan[]): Promise<void> => ipcRenderer.invoke(IPC.plannerSetPlans, plans),
+  setExaltPlans: (plans: ExaltPlan[]): Promise<void> => invokeForShown(IPC.plannerSetPlans, plans),
 
   // ---- gear planner (JOS-283 phase 2, JOS-285 phase 4) ----
 
@@ -82,7 +83,7 @@ export const plannerApi = {
   /** Replace the whole gear-set list for the active character. Main re-validates every cell
    *  against the closed `PLAN_SLOTS` allowlist and clamps every plus-state to one the game's item
    *  window can actually be in, silently dropping what does not fit. */
-  setGearSets: (sets: GearSet[]): Promise<void> => ipcRenderer.invoke(IPC.gearSetSets, sets),
+  setGearSets: (sets: GearSet[]): Promise<void> => invokeForShown(IPC.gearSetSets, sets),
 
   // ---- the flat wish list (JOS-326) ----
 
@@ -94,7 +95,7 @@ export const plannerApi = {
   /** Replace the whole wish list for the active character. Main re-validates every entry — the
    *  item key, the two kinds, the closed socket allowlist — and silently drops what does not fit.
    *  Whole-document, because the list and the two facts about it must move together. */
-  setWishlist: (list: WishList): Promise<void> => ipcRenderer.invoke(IPC.wishlistSet, list),
+  setWishlist: (list: WishList): Promise<void> => invokeForShown(IPC.wishlistSet, list),
   /** The wish list changed in another window (the Zone & loot overlay's heart). */
   onWishlistChanged: signal(IPC.onWishlistChanged),
 

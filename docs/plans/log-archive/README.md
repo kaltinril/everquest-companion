@@ -36,7 +36,7 @@ computed from it, and show both together.
 | The engine stays the only thing that folds a log. | One reader of the log. The first build changed no engine file; the fork has since (`respawn.history`, the epoch order) |
 | A count is never stored twice. History from an archived stretch is shown only when the live log does not contain that stretch. | The creator's note on seeding a fold with what it is about to re-derive (JOS-231; `docs/community/agent/areas/engine-and-log.md`, "Testing a fold") |
 | The raw archive is always kept. Stored totals are a convenience; the archive is the record. | Parser fixes keep landing, and only raw lines can benefit from them |
-| The whole feature is off until the player turns it on, by hand, in Settings. Once on, a log over 100 MB is archived by itself. | Owner rulings, 2026-10-03 and 2026-10-06 ([the switch](#the-switch)) |
+| The whole feature is off until the player turns it on, by hand, in Settings. Once on, a log over 100 MB, or the size the player chose, is archived by itself. | Owner rulings, 2026-10-03 and 2026-10-06 ([the switch](#the-switch)) |
 
 ## The switch
 
@@ -50,9 +50,9 @@ While the switch is off:
   with one exception: the Factions tab still reads the faction ledgers an earlier archive left,
   because they correct today's standing rather than show history (step 4.16);
 - the Log archive section shows the switch, a plain statement of what turning it on allows, and
-  nothing else.
+  the size (fork #68, 2027-01-01: turning the switch on archives a log already past it, so it is chosen first).
 
-While it is on, a log over 100 MB is archived by itself, one per app run (owner, 2026-10-06: "the switch is the only thing a player
+While it is on, a log over the player's size (100 MB unless they change it) is archived by itself, one per app run (owner, 2026-10-06: "the switch is the only thing a player
 touches"). The first design asked for a click and a confirmation each time.
 
 Turning the switch off again stops the history from being shown. Segments and archives stay on

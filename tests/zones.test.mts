@@ -382,3 +382,8 @@ test('no mobCatalogName can hijack another zone’s own name — the two indexes
 test("the game's name for Old Sebilis, from its Kunark achievements, finds the zone (Drywrought's dump, 2026-12-08)", () => {
   for (const name of ['The Ruins of Sebilis', 'Ruins of Sebilis', 'Old Sebilis']) assert.equal(zoneShortName(name), 'sebilis', name)
 })
+
+test("the game's names for Runnyeye and the Qeynos Aqueducts find the zones (Drywrought's log and dump, 2027-01-01)", () => {
+  for (const name of ['The Liberated Citadel of Runnyeye', 'The Liberated Citadel of Runnyeye 1 (Awakened)', 'Runnyeye Citadel', 'Clan RunnyEye']) assert.equal(zoneShortName(name), 'runnyeye', name)
+  assert.equal(zoneShortName('The Qeynos Aqueduct System'), 'qcat')
+})

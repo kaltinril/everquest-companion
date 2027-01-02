@@ -19,7 +19,7 @@ Facts about the export and the currency window's lines: MEASURED.md, "/outputfil
 - An item sold in an earlier launch reads held until the next export. That is decided (owner: "If they sold it and quit, their
   own loss, we can only be so helpful"). Items traded to a player still read held: we have no line for them.
 - Owned is not "on you" (owner: "It's not in my hand it's in my bank!!!!"). `have` is every copy; `questAway.ts` splits off
-  what is in the bank, shared bank, depot, hoard, collection or on the Equipment key ring (owner: it must be moved out by hand).
+  what is in the bank, shared bank, depot, hoard, collection or on a key ring, Equipment or Activated (owner: it must be moved out by hand).
 - One fold of the export says where the copies are: `shared/outputs/heldWhere.ts`, read through `useHeldWhere` or `WhereTip`.
   Never fold the export a second time.
 - Quests evidence is filed under `questCountKey` (quotes dropped; `-`, `,` and `.` read as spaces), because the game writes
@@ -111,6 +111,8 @@ Asks and rulings: [owned-items.md](../../requirements/owned-items.md).
 - Main replaces a quest's whole list of turn-ins, so each click adds the clicks still in flight (`turnInActions.ts`). A take-back is held
   only until its own reply; held longer, a trade could never be taken back again.
 - The undo hover reads `undoTakesLogTurnIn`. Never work it out from the two counts: a hand turn-in older than a log one makes that lie.
-- Not checked: whether a stamp still in flight at a character switch could be written for the new character.
+- A turn-in, held count, tick or wish sent while main is switching character is refused, not written for the new one: the page sends the character it shows (`main/ipc/shownCharacter.ts`), and a
+  refused click is told (`EditRefusedNotice.tsx`). The Zone & loot overlay's heart is refused too, without a notice.
+- **Any new write to the active character's own state goes the same way:** `handleShownWrite` in main, `invokeForShown` in preload.
 - Every count source waits for both the loot and the turn-ins modules, the export too. Until then the overlay says so
   (`countsPending`). At launch it first draws the last session's rows.

@@ -314,8 +314,7 @@ export function* walkEntries(entries: readonly InventoryEntry[]): Generator<Inve
 }
 
 /**
- * The KeyRing categories whose rows are HELD ITEMS — a closed set, and today it holds one
- * member (JOS-66).
+ * The KeyRing categories whose rows are HELD ITEMS — a closed set (JOS-66).
  *
  * `Equipment` is a STORAGE LOCATION, not a claimed appearance. The evidence, all measured:
  *
@@ -335,23 +334,18 @@ export function* walkEntries(entries: readonly InventoryEntry[]): Generator<Inve
  *     base once, `+1` twice). A collection of distinct appearances cannot print a duplicate
  *     row; a bin holding real copies can, and does.
  *
- * `Activated` stays OUT (awaiting-sample law). Its single observed member whole-corpus is
- * `Guise of the Deceiver` — an illusion clicky, the classic shape of a consumed item traded
- * for a permanent claim — and one row is no evidence about whether that category holds a
- * copy or a receipt. It ships when a dump proves which.
+ * `Activated` is a BIN TOO, counted since the owner's dump of 2027-01-01. It used to wait for a dump
+ * that proves it holds copies and not receipts, and this one does:
  *
- * JOS-185 FOUND EVIDENCE POINTING THE OTHER WAY, and records it here rather than acting on it.
- * The category is the live client's Activated Items Key Ring, which the documentation describes
- * as a BIN: it "allows you to place up to 500 nonexpendable items with activatable effects that
- * are not already part of another key ring, freeing up bag space and keeping them always
- * available" (Fanra's EverQuest Wiki, Activated_Items_Key_Ring). NONEXPENDABLE and PLACE are the
- * two words the parking argument assumed the other way round. It still does not ship, because the
- * bar written above is a DUMP and a wiki sentence is not one — and because the same sentence is
- * about live EQ rather than Legends. What settles it is one dump in which `Guise of the Deceiver`
- * is on the keyring: if the `Location` table does not also name it (it does not, in the owner's
- * dump today), counting the category ADDS a copy instead of doubling one, and it graduates.
+ *   * None of its items is in the `Location` table as the same copy. `Mask of Obtenebration +4` was
+ *     looted on 2026-12-17 and is on `Activated` and nowhere else in the file.
+ *   * `Ring of Stealthy Travel +4` is on `Activated` while two plain copies sit in the bank, and it
+ *     was not on the ring in the export of 2026-12-18: a copy moved in. Rows carry their own `+N`.
+ *   * The game's own line: `Only Activated items may be placed in the Activated key ring.`
+ *
+ * `Augmentation` stays OUT: it holds exaltations, which are read on their own (characterSheet.ts).
  */
-export const HELD_KEYRING_CATEGORIES: readonly string[] = ['Equipment']
+export const HELD_KEYRING_CATEGORIES: readonly string[] = ['Equipment', 'Activated']
 
 const HELD_KEYRING_SET: ReadonlySet<string> = new Set(HELD_KEYRING_CATEGORIES)
 

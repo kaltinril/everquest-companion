@@ -110,6 +110,7 @@ test('OUR OWN REFUSALS are their own kind, and are asked FIRST', () => {
     'pack source fields are not valid',
     "'my-sounds' is reserved for your imported sounds",
     'archive contained no files',
+    'pack files do not match the expected checksum; nothing was installed (expected a, got b)',
     'unsafe archive path: repo-1.0.1/../evil.wav',
     'pack has no openpeon.json',
     'pack contained no audio files',
@@ -133,6 +134,7 @@ test('OUR OWN REFUSALS are their own kind, and are asked FIRST', () => {
   ]) {
     assert.ok(src.includes(text), `packRegistry.ts no longer throws: ${text}`)
   }
+  assert.ok(read('src/main/packChecksum.ts').includes('pack files do not match the expected checksum'))
 })
 
 test('a BROKEN DOWNLOAD is its own kind — zlib and the dead socket both', () => {

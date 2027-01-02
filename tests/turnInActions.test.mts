@@ -118,3 +118,23 @@ test('a take-back is remembered only until its reply: a turn-in that comes back 
   await a.undoTurnIn(KEY)
   assert.deepEqual(calls[1], { key: KEY, instants: [], rejected: [T1] })
 })
+
+test('a character switch part way through the reset ends it: the rest is the old character\'s', async () => {
+  const calls = stubBridge()
+  let switched: () => void = () => undefined
+  const eq = (globalThis as unknown as { window: { eq: Record<string, unknown> } }).window.eq
+  eq.onCharacter = (cb: () => void) => {
+    switched = cb
+    return () => undefined
+  }
+  const write = eq.setQuestTurnIns as (key: string, instants: number[], rejected?: number[]) => Promise<ProgressState>
+  eq.setQuestTurnIns = (key: string, instants: number[], rejected?: number[]) => {
+    switched()
+    return write(key, instants, rejected)
+  }
+  const set: ProgressState[] = []
+  const two = { [KEY]: [DETECTED_AT], 'Druid::Test of Nature': [DETECTED_AT] }
+  await mountHook(() => useTurnInActions(TURN_INS, two, {}, (p) => void set.push(p))).value.resetTurnIns()
+  assert.deepEqual(calls.map((c) => c.key), [KEY])
+  assert.deepEqual(set, [], 'and its answer is not drawn over the new character')
+})

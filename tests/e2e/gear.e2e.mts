@@ -42,8 +42,7 @@
  * The dump is the committed `Primitive_freeport-Inventory.txt`, and the two rows it is read for
  * were chosen because they are the join's two interesting cases in the OWNER'S OWN file:
  * Thelvorn is equipped at +5 (with its own exaltation socketed beside it, which must NOT read as
- * a second copy), and `Guise of the Deceiver` sits on the `Activated` key ring the fold does not
- * count — the exclusion the header of the Owned column has to admit to.
+ * a second copy), and `Guise of the Deceiver` sits on the `Activated` key ring, which counts.
  *
  * WHAT IT NO LONGER ASSERTS, TAKE TWO: THE SETS (JOS-325). JOS-286 added three steps and a whole
  * step module (`gearSetSteps.mts`) for a chain three transports deep — a `+` on a windowed search
@@ -170,7 +169,6 @@ const FRACTION_SLIDER = '[data-testid="gear-fraction-slider"] input[type="range"
 const UPGRADE_LABEL = '[data-testid="gear-upgrade-label"]'
 // ---- phase 4 (JOS-285) ----
 const OWNED_TOGGLE = '[data-testid="gear-owned-toggle"]'
-const OWNED_HEADER = '[data-testid="gear-owned-header"]'
 const OWNED_CELL = '[data-testid="gear-cell-owned"]'
 const DUMP_LINE = '[data-testid="gear-dump-line"]'
 /** The row key every index in this app joins on — and, from phase 4, the ownership join key. */
@@ -185,8 +183,8 @@ const THELVORN_KEY = 'thelvorn, blade of light'
  */
 const DUMP_FIXTURE = 'Primitive_freeport-Inventory.txt'
 const THELVORN_OWNED = 'Equipped +5'
-/** The one key ring the fold does not count, and the word its exclusion has to be stated in. */
-const UNCOUNTED_RING = 'Activated'
+/** On the dump's `Activated` key ring. */
+const GUISE_KEY = 'guise of the deceiver'
 
 /**
  * THE SECOND WITNESS: an item the corpus has, the dump does NOT name, and the LOG will. Secondary
@@ -343,12 +341,9 @@ async function stepOwnedCells(page: Page, log: FixtureLog): Promise<void> {
   // The same row has a `(Exaltation)` child in the dump. One copy, not two — rule 2 of the join.
   check('…and the item`s own (Exaltation) row did not become a second copy', !owned.includes(' · '), owned)
 
-  const hint = await page.getAttribute(OWNED_HEADER, 'title', { timeout: 15_000 })
-  check(
-    'the Owned header admits which key rings the fold does not count - "not counted" is not "not owned"',
-    (hint ?? '').includes(UNCOUNTED_RING),
-    (hint ?? '').slice(-160)
-  )
+  await typeAndSettle(page, GUISE_KEY)
+  const onRing = await cellText(page, GUISE_KEY, 'owned')
+  check('an item on the Activated key ring is owned', onRing === 'Keyring', onRing)
 
   // THE SECOND WITNESS, written into the very log the app is tailing.
   log.append(`--You have looted a ${LOOTED_ITEM} from a decaying skeleton corpse.--`)

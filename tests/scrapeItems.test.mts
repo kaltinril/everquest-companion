@@ -45,6 +45,13 @@ test('a disambiguated "(Item)" title is also reachable by its base name', () => 
   assert.equal(items.get('dimensional hole (item)')?.page, 'Dimensional Hole (Item)')
 })
 
+test('a "(Weapon)" title is reachable by its base name too, unless a page has that title', () => {
+  const e = entry('The Tenderizer (Weapon)', page('|statsblock = WT: 2.5'))
+  assert.equal(buildIndex([e], stats()).get('the tenderizer')?.page, 'The Tenderizer (Weapon)')
+  const plain = entry('The Tenderizer', page('|statsblock = WT: 1'))
+  assert.equal(buildIndex([e, plain], stats()).get('the tenderizer')?.page, 'The Tenderizer')
+})
+
 test('the committed count is the distinct pages a key reaches, not every parsed page', () => {
   const stub = entry('Cyclops skull', page('|statsblock = WT: 1'))
   const full = entry('Cyclops Skull', page('|statsblock = MAGIC ITEM<br>\nWT: 1.0\n|notes = Used in a quest.'))

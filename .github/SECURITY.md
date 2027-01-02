@@ -43,7 +43,8 @@ no UAC prompt at install, update, or uninstall time — the installer is built w
 
 **What it writes in the game folder**, each only after you ask for it:
 
-- **Summarize and archive log** (off by default) moves a log that passed 100 MB into
+- **Summarize and archive log** (off by default) moves a log that passed 100 MB (or the
+  size you choose there) into
   `Logs\companion-archive`, and an empty one takes its place.
 - **Macros** and **Spell sets** write into one character's game file when you press
   Send or put a copy back. A copy of the file is made first, and the write is refused
@@ -145,7 +146,8 @@ below; this fork does not use that certificate.)
 - **Release-pipeline hardening.** CI publishes only for a pushed `community-*` tag;
   only the jobs that put files on the release hold a token that can write to the
   repository's contents: one for Windows, and the ones that add the Linux and Mac files
-  after it. All third-party GitHub Actions are pinned to commit SHAs; dependency install
+  after it. Those jobs install and run no npm packages; they publish files that read-only
+  jobs built. All third-party GitHub Actions are pinned to commit SHAs; dependency install
   scripts are disabled (`.npmrc`, `ignore-scripts=true`) so a compromised npm
   package cannot run code just by being installed.
 

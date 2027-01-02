@@ -321,7 +321,7 @@ const persisting = new Map<string, string>()
 function persistTurnIns(key: string, instants: number[]): Promise<ProgressState> {
   const sent = instants.join(',')
   persisting.set(key, sent)
-  return window.eq.setQuestTurnIns(key, instants).finally(() => {
+  return window.eq.setQuestTurnIns(key, instants, undefined, true).finally(() => {
     if (persisting.get(key) === sent) persisting.delete(key)
   })
 }

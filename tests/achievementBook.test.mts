@@ -24,6 +24,7 @@ import {
   counterIds,
   familyHasCounter,
   mobIndex,
+  mobOpening,
   namedAchievement,
   namedMobs,
   namedZone,
@@ -333,6 +334,30 @@ test("a line that is a mob's whole name finds the catalog's mobs of that name", 
   assert.equal(namedMobs(line('Lord Nagafen the Second'), mobs).length, 0)
 })
 
+test("a named mob is found when the wiki's page has another quote mark, article or name for it (Drywrought's dump, 2027-01-01)", () => {
+  const mob = (name: string, page: string, otherNames?: string[]): MobEntry => ({ name, page, ...(otherNames ? { otherNames } : {}) })
+  const mobs = mobIndex([
+    mob('Venril`s Left Hand', 'Venril`s Left Hand'),
+    mob('NPC Name', 'A kobold noble'),
+    mob('guano harvester', 'Guano harvester'),
+    mob('the Hand of Veeshan', 'The Hand of Veeshan'),
+    mob('the ghoul arch magi', 'The ghoul arch magi', ['The ghoul arch magus']),
+    mob('the ghoul lord', 'A ghoul lord (guard)'),
+    mob('the ghoul lord (Hoptor Thaggelum)', 'The Ghoul Lord')
+  ])
+  const pages = (text: string): string[] => namedMobs(line(text), mobs).map((m) => m.page)
+  assert.deepEqual(pages("Venril's Left Hand"), ['Venril`s Left Hand'])
+  assert.deepEqual(pages('a kobold noble'), ['A kobold noble'])
+  assert.deepEqual(pages('a guano harvester'), ['Guano harvester'])
+  assert.deepEqual(pages('Hand of Veeshan'), ['The Hand of Veeshan'])
+  assert.deepEqual(pages('the ghoul arch magus'), ['The ghoul arch magi'])
+  assert.deepEqual(pages('the ghoul lord'), ['A ghoul lord (guard)'], "a mob's own name wins over a page title")
+  assert.deepEqual(pages('a kobold'), [])
+  // A page whose `|name` was never filled in opens by its title, never as "NPC Name".
+  const found = namedMobs(line('a kobold noble'), mobs)
+  assert.equal(mobOpening(line('a kobold noble'), [found[0]]).mob, 'A kobold noble')
+})
+
 test("an achievement's name points at a map when it names a zone the table knows", () => {
   assert.equal(namedZone('Hunter of Crushbone'), 'crushbone')
   assert.equal(namedZone('Crushbone Traveler'), 'crushbone')
@@ -356,6 +381,9 @@ test("every zone the Rulers of Kunark achievements name finds its map (Drywrough
   // files him under Conqueror of Timorous Deep). Either name finds its map; no table of ours lists Conqueror rows.
   assert.equal(namedZone('Conqueror of Lake of Ill Omen'), 'lakeofillomen')
   assert.equal(namedZone('Conqueror of Timorous Deep'), 'timorous')
+  // Drywrought's dump of 2027-01-01: the game's own names for two zones the table had under the wiki's.
+  assert.equal(namedZone('Hunter of The Qeynos Aqueduct System'), 'qcat')
+  assert.equal(namedZone('The Qeynos Aqueduct System Traveler'), 'qcat')
   // The expansion itself is not a zone.
   assert.equal(namedZone('Conqueror of The Rulers of Kunark'), null)
 })
@@ -413,7 +441,7 @@ test('a search reads names and requirement lines, in every group, and keeps the 
     ]
   )
   assert.equal(shownCount(visibleSections(FULL, INDEX, { ...SHOW_ALL, query: 'bats skill' })), 1)
-  const nowhere: ZoneHere = { zone: '', counters: new Set(), mobs: new Map(), outOfEra: false }
+  const nowhere: ZoneHere = { zone: '', counters: new Set(), mobs: mobIndex([]), outOfEra: false }
   assert.equal(shownCount(visibleSections(FULL, INDEX, { ...SHOW_ALL, here: nowhere })), 0, 'no zone keeps nothing')
   const crushbone = shownCount(visibleSections(FULL, INDEX, { ...SHOW_ALL, here: { ...nowhere, zone: 'crushbone' } }))
   assert.ok(crushbone >= 2, 'Hunter of Crushbone and Crushbone Traveler, by name')

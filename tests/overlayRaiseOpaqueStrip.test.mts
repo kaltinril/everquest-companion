@@ -52,6 +52,6 @@ test('the raise asks the rule before it shows a hidden window', () => {
 test('windows.ts answers from the window that exists, with the one rule', () => {
   const code = src('windows.ts')
   assert.match(code, /export function opaqueStripResting\(kind: OverlayKind\): boolean \{\s*return opaqueStripRests\(kind, opaqueStripWindow\[kind\], opaqueStripIdle\[kind\]\)/)
-  // The un-hide pass (setOverlaysHidden) holds the same door shut, through the same function.
+  // No second spelling of the rule anywhere in the file.
   assert.doesNotMatch(code, /opaqueStripIdle\[kind\] !== false/, 'no second spelling of the rule')
 })

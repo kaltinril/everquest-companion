@@ -72,22 +72,15 @@
 // module does not bake that guess in; it reports what the file states.
 //
 // ---------------------------------------------------------------------------
-// THE KEYRING, AND THE `Activated` EXCLUSION THIS MODULE INHERITS
+// THE KEYRING, AND WHICH OF ITS CATEGORIES COUNT
 // ---------------------------------------------------------------------------
 // Keyring rows are ownership — a reporter's Plane of Sky quest items lived on his `Equipment`
 // keyring and NOWHERE else — so they are indexed, with `where: 'keyring'` and a count of 1
 // per row (the table has no Count column; a copy is a row).
 //
 // WHICH categories count is NOT this module's decision. It reads `HELD_KEYRING_CATEGORIES`
-// (shared/outputs/inventory.ts), today a set of one, and inherits the exclusion documented at
-// inventory.ts:337-351 VERBATIM in its reasoning: `Activated` stays OUT under the
-// awaiting-sample law. Its single observed member whole-corpus is `Guise of the Deceiver`, an
-// illusion clicky, and one row is no evidence about whether that category holds a COPY or a
-// RECEIPT for a consumed item. JOS-185 recorded wiki evidence pointing the other way (the
-// live client's Activated Items Key Ring is described as a bin you PLACE NONEXPENDABLE items
-// in) and deliberately did not act on it, because the bar is a dump and a wiki sentence is
-// not one. THE DAY THAT CATEGORY GRADUATES, IT GRADUATES THERE AND THIS INDEX FOLLOWS FOR
-// FREE — do not add a second roster here, and do not guess.
+// (shared/outputs/inventory.ts): `Equipment` and `Activated`, each for the evidence stated there.
+// Do not add a second roster here.
 //
 // `Empty`/blank rows never become ownership: an `Empty` row is the client stating that a slot
 // was ENUMERATED, never that anything is in it.

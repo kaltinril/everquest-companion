@@ -123,7 +123,7 @@ function catalogMobs(): MobIndex {
 const NO_INDEX: BookIndex = new Map()
 
 /** No map is named '', so nothing is worked on here. */
-const NOWHERE: ZoneHere = { zone: '', counters: new Set(), mobs: new Map(), outOfEra: false }
+const NOWHERE: ZoneHere = { zone: '', counters: new Set(), mobs: mobIndex([]), outOfEra: false }
 
 /** The stored choices, each written back on change. */
 function useChoices(): Pick<

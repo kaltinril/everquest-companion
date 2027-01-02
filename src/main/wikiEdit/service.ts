@@ -8,7 +8,7 @@
 
 import { app } from 'electron'
 import { join } from 'node:path'
-import { loadState } from '../dropObs/state'
+import { asideHoldsSignIn, loadState } from '../dropObs/state'
 import { unlockBotPassword } from '../secretStore'
 import type { PublishMode, WikiPublishReply, WikiPublishStatus, WikiReviewReply, WikiSignInReply } from '../../shared/wikiPublish'
 import { createEditClient } from './client'
@@ -26,7 +26,7 @@ const publisher = createPublisher({ client: createEditClient({ fetch: (url, init
 
 export function wikiPublishStatus(): WikiPublishStatus {
   const s = loadState(savedFile())
-  return { hasSavedPassword: s.username !== '' && s.passwordEnc !== '', signedInAs: publisher.signedInAs() }
+  return { hasSavedPassword: s.username !== '' && s.passwordEnc !== '', keptSignIn: asideHoldsSignIn(savedFile()), signedInAs: publisher.signedInAs() }
 }
 
 export const wikiPublishSignIn = (): Promise<WikiSignInReply> => publisher.signIn()

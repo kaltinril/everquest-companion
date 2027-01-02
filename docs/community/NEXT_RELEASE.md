@@ -22,5 +22,17 @@ Rewrite them for players then. Keep the thanks.
 - Respawn timers: a wiki time written for one zone is no longer used for the same-named mob elsewhere (a skeleton in Befallen ran on Najena's 10 minutes).
 - Bazaar prices from chat: "500p per stack of 20" counts as 25 each, "500p a stack" is listed but no longer counted as the price of one, and "1,5k" is no longer read as 5k. Archived logs are read again once for this.
 - Coin: totals and platinum per hour no longer read low on a long log. After 20,000 coin lines the app forgot the oldest ones, so the XP overlay on All and the Leveling Guide's Gold showed too little. The log and your archived logs are read again once for this.
+- Preferences > Log archive: choose the log size that is archived automatically, from 10 to 500 MB. It stays at 100 MB unless you change it. Smaller can help if EverQuest freezes with a large log. Changing it archives nothing right away: a log already past the new size goes at the app's next start or daily check (thanks to nbsmith, #68).
 - Dungeon Crawl overlay: motes and fragments show while the run goes, not only at the end, and say which kinds they are, like "3 motes: 2 Lesser, 1 Major" (thanks to eekwon, #67).
 - Mob resists now learn while you play. The /con card, the mob page and the mob card on Maps count a resist or a landed spell within a few seconds, also when the card is already open. Until now they only knew what the app had read when it started.
+- Items you keep on the Activated key ring (masks, illusions, mounts, Petamorph Wands) count as owned now: Gear, Best in slot, Quests and held counts read them as not owned before.
+- Achievements: more named mobs open their mob page and count for "Zone I'm in": Venril's Left Hand, the Hand of Veeshan, a kobold noble, the ghoul arch magus and about fifteen others the wiki writes another way.
+- Runnyeye: the app knows the zone by the name the game gives it now, The Liberated Citadel of Runnyeye. Its map and "this zone" lists work there. The Qeynos Aqueduct System achievements find their map too.
+- Spells: Wind of Tashanian has the game's name, so a copy in your spellbook no longer reads as missing. Everlasting Breath and Levitation are listed for Shaman and Enchanter at 51.
+- The Tenderizer, a mace from Najena, is known as an item.
+- Switching character: a change you make in the moment the app is switching (a wish, a held count, a turn-in, a quest tick, a gear set, a class or group correction, a loadout) is no longer saved to the other character. The app says it was not saved, so you can make it again.
+- Alerts > My sounds: when the list of your sounds cannot be read for a moment, it says so instead of looking empty, and adding a sound no longer loses the earlier ones.
+- Your own sounds and the loot report settings are no longer lost when their file is busy or damaged at the wrong moment. A damaged file is kept aside.
+- Wiki Gaps: Copy and Publish on a mob's page fill an empty field that shares a line with another. They also no longer take the level, class or hit points of a pet's box on the page for the mob's own.
+- Wiki Gaps: Copy on a spell no longer makes the app pause while it reads the game's spell files, and copying the same spell again is instant.
+- Maps > Cartographer: Other mobs, Unnamed mobs and Item ports stand with the other switches, no longer behind "More choices". Other mobs starts on, so a map could be full of mob names while the mobs looked turned off.

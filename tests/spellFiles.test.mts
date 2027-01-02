@@ -93,12 +93,15 @@ test('only spells_<suffix>.txt names a table', () => {
 test('the Gaps tab reads its spell facts from the fallback table and its own message file', async () => {
   const { spellFactsInFolder } = await import('../src/main/gapSpellFacts')
   const row = ['4093', 'Odium', ...Array.from({ length: 90 }, () => '0')].join('^')
-  withFolder([], (dir) => {
-    assert.deepEqual(spellFactsInFolder(dir, ['Odium']), {})
+  const dir = folderWith()
+  try {
+    assert.deepEqual(await spellFactsInFolder(dir, ['Odium']), {})
     writeFileSync(join(dir, 'spells_de.txt'), row)
     writeFileSync(join(dir, 'spells_de_str.txt'), '4093^^^Ihr taumelt.^ taumelt.^Vorbei.^')
-    const facts = spellFactsInFolder(dir, ['Odium'])
+    const facts = await spellFactsInFolder(dir, ['Odium'])
     assert.equal(facts.Odium?.msgOnYou, 'Ihr taumelt.')
     assert.equal(facts.Odium?.msgWearsOff, 'Vorbei.')
-  })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

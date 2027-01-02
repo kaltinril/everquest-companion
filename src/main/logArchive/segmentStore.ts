@@ -36,8 +36,8 @@ export function segmentPath(dir: string, id: string): string {
 /**
  * PARSED ONCE PER (file, mtime, size) (audit item 14). Every attach rebuilt the history context by
  * reading and parsing every segment synchronously; a listing now stats each file and re-reads only
- * one that moved, and `prewarmSegments` fills the same cache off the main thread ahead of the
- * attach, so the synchronous listing finds the files already parsed. Entries for files no longer
+ * one that moved, and `prewarmSegments` fills the same cache ahead of the attach, reading without
+ * blocking, so the synchronous listing finds the files already parsed. Entries for files no longer
  * in the folder are dropped by the next listing.
  */
 interface ParsedFile {
@@ -94,7 +94,10 @@ function readOne(dir: string, file: string): Segment | SkippedFile {
   return one
 }
 
-/** Read and parse every segment in `dir` that the cache does not already hold, off the main thread. */
+/**
+ * Read and parse every segment in `dir` that the cache does not already hold. Only the read is off the
+ * main thread: each file's `JSON.parse` runs on it, one file per turn.
+ */
 export async function prewarmSegments(dir: string): Promise<void> {
   let files: string[]
   try {

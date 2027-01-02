@@ -1264,6 +1264,9 @@ export const IPC = {
   logArchiveStatus: 'logArchive:status',
   // Arg: boolean. The switch; only ever flipped by the player in the panel.
   logArchiveSetEnabled: 'logArchive:setEnabled',
+  // Arg: number, MB. The size past which the log is archived automatically; stored, never an archive by
+  // itself, and allowed while the switch is off. Returns LogArchiveStatus.
+  logArchiveSetLimit: 'logArchive:setLimit',
   logArchiveBackup: 'logArchive:backup',
   // Arg: segment id. Seal a backed-up segment so its history may be shown.
   logArchiveKeep: 'logArchive:keep',
@@ -1337,6 +1340,8 @@ export const IPC = {
 
   // ---- misc pushes ----
   onCharacter: 'log:character',
+  // main -> the page that sent it: an edit was refused, the character switched first (main/ipc/shownCharacter.ts). No payload.
+  onEditRefused: 'character:editRefused',
   // main -> renderer: the attached log has been silent for minutes while a SIBLING character log
   // is growing — offer a one-click switch (JOS-432). Payload: LogSwitchNudge. At most one per
   // candidate log per app session, by construction (src/main/log/quietSwitch.ts); there is no

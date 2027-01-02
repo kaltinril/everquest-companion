@@ -22,6 +22,10 @@ import type { SpellCorrection } from './spellCorrections'
 const POISON_LEVEL_EVIDENCE =
   'The page states no class, so the catalog had no one who could cast it: 11 of the 20 poisons. Two sources give the class and the level, read 2027-01-01. The client file`s row (spells_us.txt, ids 74028 to 74065) has a level in the Rogue column and 255 in every other. The wiki`s Rogue class page lists it in its level table, which classes.json already carries (`discUnlocks.ROG`; two names there are misspelled, `Hobbling Posion` and `Mind Break Poison`). They agree on every poison but Stunning Venom. Blast radius: the poison is in the Spellbook, Spell Lines and the suggested sets for a Rogue, and is Rogue-only evidence for the class detection, as the other nine are. No message moves.'
 
+/** Why the two travel spells below have two more classes than their pages. */
+const SHAMAN_TRAVEL_EVIDENCE =
+  'The page names the classes that get the spell at 50 and leaves out the two that get it at 51. The client file (spells_us.txt ids 2881 and 2894) has Shaman 51 and Enchanter 51 beside the page`s own classes and levels, and the spellbook export of a WAR/MNK/SHM loadout (2027-01-01) lists both spells at 51, which only the Shaman column can give. Blast radius: the spell is in the Spellbook, Spell sets and the level cards for a Shaman and an Enchanter at 51. No message moves.'
+
 export const COLUMN_CORRECTIONS: readonly SpellCorrection[] = [
   // The wiki has two pages for this spell — pageid 46874, titled `Leech`, `{{Classic Era}}`,
   // `* [[Necromancer]] - Level 9`, and pageid 50162, titled `Leach`, `{{Paineel Era}}`,
@@ -162,5 +166,22 @@ export const COLUMN_CORRECTIONS: readonly SpellCorrection[] = [
     to: '* Rogue - Level 46',
     attribution: 'db',
     evidence: POISON_LEVEL_EVIDENCE
+  },
+  // Two travel spells whose pages leave classes out. The list is the client's, each class at its level there.
+  {
+    spells: ['Everlasting Breath'],
+    field: 'classes',
+    from: '* Druid - Level 50',
+    to: '* Druid - Level 50 * Shaman - Level 51 * Enchanter - Level 51',
+    attribution: 'db',
+    evidence: SHAMAN_TRAVEL_EVIDENCE
+  },
+  {
+    spells: ['Levitation'],
+    field: 'classes',
+    from: '* Druid - Level 50 * Wizard - Level 50',
+    to: '* Druid - Level 50 * Wizard - Level 50 * Shaman - Level 51 * Enchanter - Level 51',
+    attribution: 'db',
+    evidence: SHAMAN_TRAVEL_EVIDENCE
   }
 ]

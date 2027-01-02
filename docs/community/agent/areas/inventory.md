@@ -62,6 +62,7 @@ The rules are in `src/shared/cleanup/`, one file a question, with every reason i
 - A loadout's stored classes always come from a `/who`. Classes worked out another way are used on the card and never stored.
 - An item's class list is used only when every word in it is a class code; the wiki has stray ones.
 - Stale days are per character (owner: "Each character is separate").
+- A move on the loadouts sent during a character switch is refused (held-counts.md), and the page drops the old character's list at once.
 - On screen, exaltations are never "gems" (owner: "they are not called gems"). The feature is marked beta.
 - Reads made while a character attaches run before the window hears of the switch, so they must not push. One did, and the last
   character's Sky turn-ins were saved into the new character.

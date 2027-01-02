@@ -37,13 +37,13 @@ function toEntry(title: string, wikitext: string): ItemDbEntry | null {
 
 // ------------------------------------------------------------------------------------------------
 
-/** A disambiguated title's base name, `Dimensional Hole (Item)` → `Dimensional Hole`, which the full
+/** A disambiguated title's base name, `Dimensional Hole (Item)` → `Dimensional Hole` (`(Weapon)` too), which the full
  *  scrape (scrape-items.ts `baseTitle`) files the page under too. */
 function baseTitle(page: string): string | undefined {
-  return /^(.+?)\s*\(Item\)$/i.exec(page)?.[1]
+  return /^(.+?)\s*\((?:Item|Weapon)\)$/i.exec(page)?.[1]
 }
 
-/** The keys a record registers: its page title, its `|itemname` and its `(Item)` base name. */
+/** The keys a record registers: its page title, its `|itemname` and its `(Item)` or `(Weapon)` base name. */
 function entryKeys(entry: ItemDbEntry): string[] {
   const base = baseTitle(entry.page)
   const keys = [itemKey(entry.page), entry.name ? itemKey(entry.name) : null, base ? itemKey(base) : null]

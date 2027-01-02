@@ -164,6 +164,7 @@ function SignInLine(props: { st: DropObsStatus; run: Run; extra?: ReactNode }): 
   return (
     <WikiSignInLine
       saved={saved}
+      kept={st.keptSignIn}
       signedInAs={st.signedInAs}
       detail={saved ? st.username : undefined}
       extra={extra}

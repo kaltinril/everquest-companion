@@ -220,9 +220,10 @@ function claimKey(items: Map<string, ItemDbEntry>, k: string, entry: ItemDbEntry
   if (!prev || JSON.stringify(entry).length > JSON.stringify(prev).length) items.set(k, entry)
 }
 
-/** A disambiguated title's base name: `Dimensional Hole (Item)` → `Dimensional Hole`. */
+/** A disambiguated title's base name: `Dimensional Hole (Item)` → `Dimensional Hole`, `The Tenderizer (Weapon)` →
+ *  `The Tenderizer` (the mob has the plain title; the game's export names the item plainly). */
 function baseTitle(page: string): string | undefined {
-  return /^(.+?)\s*\(Item\)$/i.exec(page)?.[1]
+  return /^(.+?)\s*\((?:Item|Weapon)\)$/i.exec(page)?.[1]
 }
 
 export function buildIndex(entries: ItemDbEntry[], stats: RunStats): Map<string, ItemDbEntry> {

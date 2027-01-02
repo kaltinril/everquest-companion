@@ -394,6 +394,14 @@
     },
     {
       "spells": [
+        "Wind of Tishanian"
+      ],
+      "field": "name",
+      "from": "Wind of Tishanian",
+      "to": "Wind of Tashanian"
+    },
+    {
+      "spells": [
         "Leach"
       ],
       "field": "classes",
@@ -488,6 +496,22 @@
       "field": "classes",
       "from": null,
       "to": "* Rogue - Level 46"
+    },
+    {
+      "spells": [
+        "Everlasting Breath"
+      ],
+      "field": "classes",
+      "from": "* Druid - Level 50",
+      "to": "* Druid - Level 50 * Shaman - Level 51 * Enchanter - Level 51"
+    },
+    {
+      "spells": [
+        "Levitation"
+      ],
+      "field": "classes",
+      "from": "* Druid - Level 50 * Wizard - Level 50",
+      "to": "* Druid - Level 50 * Wizard - Level 50 * Shaman - Level 51 * Enchanter - Level 51"
     },
     {
       "spells": [

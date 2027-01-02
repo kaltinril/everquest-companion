@@ -30,7 +30,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseInventoryDump } from '../src/main/outputs/inventoryParse'
 import {
-  HELD_KEYRING_CATEGORIES,
   heldCountsFromDump,
   parseItemName,
   walkEntries
@@ -297,8 +296,8 @@ test('counts follow heldCountsFromDump`s rule, and Empty is never ownership', ()
 
   assert.equal(index.has('empty'), false, 'an Empty row is an ENUMERATED slot, not an item')
   assert.equal(index.has(''), false)
-  assert.equal(index.size, 13, 'thirteen distinct items in the constructed dump')
-  assert.equal(allRows(index).length, 18, 'sixteen item rows plus two held keyring rows')
+  assert.equal(index.size, 14, 'fourteen distinct items in the constructed dump')
+  assert.equal(allRows(index).length, 19, 'sixteen item rows plus three held keyring rows')
 })
 
 test('the index holds exactly the copies heldCountsFromDump counts', () => {
@@ -319,34 +318,20 @@ test('the index holds exactly the copies heldCountsFromDump counts', () => {
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
-// THE KEYRING, AND THE INHERITED `Activated` EXCLUSION.
+// THE KEYRING.
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('the Activated keyring category stays out — inherited, not re-decided', () => {
-  assert.deepEqual(
-    HELD_KEYRING_CATEGORIES,
-    ['Equipment'],
-    'the roster lives in shared/outputs/inventory.ts and this index reads it'
-  )
-
+test('an item on the Activated key ring is owned, with its key ring named', () => {
   for (const [what, text] of [
     ['the constructed dump', SYNTHETIC],
     ['the real 295-line dump', REAL_DUMP]
   ] as const) {
-    const dump = parseInventoryDump(text)
-    const guise = dump.keyRing.filter((k) => k.name === 'Guise of the Deceiver')
-    assert.equal(guise.length, 1, `${what}: the dump DOES carry the Activated row`)
-    assert.equal(guise[0].category, 'Activated')
-
-    const index = ownershipIndex(dump)
-    assert.equal(
-      index.has('guise of the deceiver'),
-      false,
-      `${what}: and the index does not count it (awaiting-sample law)`
+    const rows = ownershipRowsFor(ownershipIndex(parseInventoryDump(text)), 'Guise of the Deceiver')
+    assert.deepEqual(
+      rows.map((r) => [r.place, r.keyRingCategory, r.count]),
+      [['keyring', 'Activated', 1]],
+      what
     )
-    for (const r of allRows(index)) {
-      if (r.place === 'keyring') assert.equal(r.keyRingCategory, 'Equipment')
-    }
   }
 })
 

@@ -6,7 +6,7 @@
 // name the game printed and nothing looser:
 //   - ANOTHER ACHIEVEMENT (`Complete the achievement "Pesticide"`, `Hunter of Crushbone`), which
 //     is what makes Megadeath a tree four deep;
-//   - A MOB of the catalog, by its whole name (`Lord Nagafen`). A name several pages share opens
+//   - A MOB of the catalog, by its whole name (`Lord Nagafen`; `namedMobs` has the order). A name several pages share opens
 //     by name and lets the mob page choose, as a consider does;
 //   - A ZONE, read off an achievement's own name: `Hunter of X`, `Conqueror of X`, `X Traveler`.
 // MEASURED on the owner's dump of 2026-09-29: 244 lines name an achievement, 211 name a mob, and
@@ -20,6 +20,7 @@
 // confirmation with a line still open).
 
 import type { ZoneShort } from '../maps'
+import { mobKey } from '../mobKey'
 import type { MobEntry } from '../mobTypes'
 import {
   componentSubject,
@@ -193,22 +194,50 @@ export function counterIds(group: BookGroup, a: BookAchievement): string[] {
 
 // ---- mobs and zones ------------------------------------------------------------------------------
 
-export type MobIndex = ReadonlyMap<string, readonly MobEntry[]>
-
-export function mobIndex(catalog: readonly MobEntry[]): MobIndex {
-  const index = new Map<string, MobEntry[]>()
-  for (const entry of catalog) {
-    const key = entry.name.toLowerCase()
-    const rows = index.get(key)
-    if (rows === undefined) index.set(key, [entry])
-    else rows.push(entry)
-  }
-  return index
+/** The catalog by name, by the page's other names, and by any of them without a leading article. */
+export interface MobIndex {
+  names: ReadonlyMap<string, readonly MobEntry[]>
+  others: ReadonlyMap<string, readonly MobEntry[]>
+  bare: ReadonlyMap<string, readonly MobEntry[]>
 }
 
-/** The catalog's mobs of exactly this name. */
+const bareKey = (name: string): string => mobKey(name).replace(/^(?:a|an|the) /, '')
+
+function file(index: Map<string, MobEntry[]>, key: string, entry: MobEntry): void {
+  const rows = index.get(key)
+  if (rows === undefined) index.set(key, [entry])
+  else if (!rows.includes(entry)) rows.push(entry)
+}
+
+export function mobIndex(catalog: readonly MobEntry[]): MobIndex {
+  const names = new Map<string, MobEntry[]>()
+  const others = new Map<string, MobEntry[]>()
+  const bare = new Map<string, MobEntry[]>()
+  for (const entry of catalog) {
+    file(names, mobKey(entry.name), entry)
+    for (const other of [entry.page, ...(entry.otherNames ?? [])]) file(others, mobKey(other), entry)
+    for (const any of [entry.name, entry.page, ...(entry.otherNames ?? [])]) file(bare, bareKey(any), entry)
+  }
+  return { names, others, bare }
+}
+
+/**
+ * The catalog's mobs of this name. The achievement file and the wiki differ in the quote mark, in the
+ * article (`a kobold noble`, `kobold noble`) and in which of a page's names they use, so a mob's own
+ * name wins, then the page's other names, then either without its article.
+ */
 export function namedMobs(component: BookComponent, mobs: MobIndex): readonly MobEntry[] {
-  return mobs.get(componentText(component).toLowerCase()) ?? []
+  const text = componentText(component)
+  const key = mobKey(text)
+  return mobs.names.get(key) ?? mobs.others.get(key) ?? mobs.bare.get(bareKey(text)) ?? []
+}
+
+/** What the mob page is opened with: a name several pages share opens by name, and the page chooses as a consider
+ *  does. A page found by another of its names opens by title, for its `|name` may be a template's blank ("NPC Name"). */
+export function mobOpening(component: BookComponent, found: readonly [MobEntry, ...MobEntry[]]): { mob: string; entry?: MobEntry } {
+  const [first] = found
+  const mob = mobKey(first.name) === mobKey(componentText(component)) ? first.name : first.page
+  return found.length === 1 ? { mob, entry: first } : { mob }
 }
 
 const ZONE_NAME_RES = [/^Hunter of (.+)$/, /^Conqueror of (.+)$/, /^(.+) Traveler$/]

@@ -10,7 +10,6 @@
 // and at/after the launch epoch (a pre-launch correction describes the wiped beta character and
 // the store migration drops it anyway — refusing it here means it never gets written).
 
-import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
 import { isClassAbbr, MAX_COMBO_SLOTS, type ClassAbbr, type ComboCorrection } from '../../shared/classCombo'
 /**
@@ -34,6 +33,7 @@ const LAUNCH_MS = new Date(2026, 6, 28, 0, 0, 0, 0).getTime()
 // push replaces the pull and every write says so. Additive: a launch with no engine finds a null.
 import { pushAppKnowledge } from '../dataServer/definePush'
 import { activeCharId } from '../session'
+import { handleShownWrite, REFUSED, type WriteReply } from './shownCharacter'
 import { clearComboCorrections, setComboCorrection } from '../store'
 
 /** A validated `[startTs, endTs]` span, or null. `endTs` null means "from startTs onward". */
@@ -80,7 +80,7 @@ export function registerComboIpc(): void {
   // Character-scoped, PULLED rather than pushed: `reset()` on a character switch marks the
   // module stale and the next recompute asks this provider again. See ComboModule.
 
-  ipcMain.handle(IPC.comboSetCorrection, (_e, payload: unknown) => {
+  handleShownWrite(IPC.comboSetCorrection, (payload: unknown): WriteReply => {
     const range = span(payload)
     const picked = classes((payload as { classes?: unknown } | null)?.classes)
     if (!range || !picked) return { ok: false as const, error: 'Invalid combo correction.' }
@@ -88,13 +88,13 @@ export function registerComboIpc(): void {
     setComboCorrection(activeCharId(), correction)
     republish()
     return { ok: true as const }
-  })
+  }, () => REFUSED)
 
-  ipcMain.handle(IPC.comboClearCorrection, (_e, payload: unknown) => {
+  handleShownWrite(IPC.comboClearCorrection, (payload: unknown): WriteReply => {
     const range = span(payload)
     if (!range) return { ok: false as const, error: 'Invalid combo range.' }
     clearComboCorrections(activeCharId(), range.startTs, range.endTs)
     republish()
     return { ok: true as const }
-  })
+  }, () => REFUSED)
 }

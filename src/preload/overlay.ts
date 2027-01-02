@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import { invokeForShown } from './shownCharacter'
 import { push, signal } from './subscribe'
 import { IPC } from '../shared/ipc'
 import type { CombatSnapshot, SnapshotOpts } from '../shared/combat'
@@ -281,7 +282,7 @@ const overlayApi = {
   /** The tailed character's memory. */
   getBuffCastOn: (): Promise<CastOnMap> => ipcRenderer.invoke(IPC.buffCastOnGet),
   /** Newer casts seen landing; returns the stored memory. */
-  noteBuffCastOn: (notes: CastOnMap): Promise<CastOnMap> => ipcRenderer.invoke(IPC.buffCastOnNote, notes),
+  noteBuffCastOn: (notes: CastOnMap): Promise<CastOnMap> => invokeForShown(IPC.buffCastOnNote, notes),
   /** The memory changed (a note from this window, after main stored it). */
   onBuffCastOn: push<CastOnMap>(IPC.onBuffCastOn),
 

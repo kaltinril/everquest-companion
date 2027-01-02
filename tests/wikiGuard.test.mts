@@ -85,6 +85,9 @@ const CLIENTS = ['scripts/sources/deltaApi.ts', 'scripts/sources/wikiApi.ts']
 /** The scripts that open a connection of their own, to somewhere that is not a wiki. */
 const OTHER_HOSTS = [
   'scripts/community/guides/source.ts', // Google Sheets
+  'scripts/community/linux-desktop/lib.mts', // the app under test, inside its container (127.0.0.1)
+  'scripts/community/linux-desktop/linux-desktop.ps1', // GitHub release files
+  'scripts/community/linux-desktop/view.mts', // its own page on this machine (127.0.0.1)
   'scripts/community/patch-notes-check.mjs', // the game's patch notes
   'scripts/community/publish-release.sh', // GitHub release files
   'scripts/community/release-complete.sh', // GitHub release files

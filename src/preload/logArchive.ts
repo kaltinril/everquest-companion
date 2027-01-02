@@ -11,6 +11,8 @@ export const logArchiveBridge = {
   /** Only the player flips this, from the card. */
   setLogArchiveEnabled: (enabled: boolean): Promise<LogArchiveReply> =>
     ipcRenderer.invoke(IPC.logArchiveSetEnabled, enabled),
+  /** The log size, in MB, past which it is archived automatically. Archives nothing by itself. */
+  setLogArchiveLimit: (mb: number): Promise<LogArchiveStatus> => ipcRenderer.invoke(IPC.logArchiveSetLimit, mb),
   logArchiveBackup: (): Promise<LogArchiveReply> => ipcRenderer.invoke(IPC.logArchiveBackup),
   logArchiveKeep: (id: string): Promise<LogArchiveReply> => ipcRenderer.invoke(IPC.logArchiveKeep, id),
   logArchiveRotate: (): Promise<LogArchiveReply> => ipcRenderer.invoke(IPC.logArchiveRotate),

@@ -92,7 +92,7 @@ import { raiseOnUnpark } from '../shared/overlayUnpark'
 import type { ScreenRect } from '../shared/presencePrefs'
 // The overlay-visibility EDGE line (JOS-424). Pure, and it lives beside the focus transition it is
 // read next to — presenceProtocol.ts imports nothing but types, so this cannot close a cycle.
-import { describeOverlayPark, describeOverlayVisibility } from './presenceProtocol'
+import { describeOverlayPark } from './presenceProtocol'
 
 let mainWindow: BrowserWindow | null = null
 // The floating overlays (Task #52; kinds in Task #54, more in Task #59): separate transparent,
@@ -130,7 +130,7 @@ const opaqueStripWindow: Partial<Record<OverlayKind, boolean>> = {}
 const opaqueStripIdle: Partial<Record<OverlayKind, boolean>> = {}
 
 /** Is this kind's live window an opaque strip with nothing to draw? Only its own queue may show
- *  it then; every other show (the un-hide pass, "Bring overlays to front") asks here first. */
+ *  it then; every other show ("Bring overlays to front") asks here first. */
 export function opaqueStripResting(kind: OverlayKind): boolean {
   return opaqueStripRests(kind, opaqueStripWindow[kind], opaqueStripIdle[kind])
 }
@@ -603,7 +603,7 @@ export function createMainWindow(): void {
  *
  * WHAT LEFT WITH IT: the replay gate's mouse half (JOS-62's forwarding decision). Its whole job
  * was to drop the hook for the seconds a historical fold owned the message loop, and there is no
- * hook left to drop. The gate's OVERLAY HIDE/SHOW half is untouched and still the law.
+ * hook left to drop.
  *
  * ...AND IT IS ALSO WHERE THE CURSOR WATCHDOG LIVES OR DIES (JOS-381). This function is the ONE
  * place an overlay's click-through state changes, so it is the only place that can know when a
@@ -693,19 +693,11 @@ function applyOpaqueStripVisibility(kind: OverlayKind, idle: boolean): void {
   // remembered capture state on the way back, which re-runs this with the same `idle` — so a card
   // still alive brings its strip up the moment the game is back.
   if (idle || E2E || overlaysInvisible() || w.isVisible()) return
-  showOverlay(w, () => {
+  beforeFirstShow(w, () => {
     if (opaqueStripResting(kind) || overlaysInvisible()) return
     w.showInactive()
     assertTopmost(w)
     raiseCursorRing()
-  })
-}
-
-/** Show an overlay, on XWayland a moment later the first time (resizeSync.ts). Overlays hidden in that moment stay hidden. */
-function showOverlay(w: BrowserWindow, show: () => void): void {
-  const hiddenBefore = overlaysHiddenNow
-  beforeFirstShow(w, () => {
-    if (overlaysHiddenNow !== true || hiddenBefore === true) show()
   })
 }
 
@@ -718,7 +710,7 @@ function showOverlay(w: BrowserWindow, show: () => void): void {
 // calls `SetForegroundWindow` on the first VISIBLE window below it. An overlay of ours is
 // always-on-top directly over the game, so the first window below it is EverQuest.
 //
-// That turned every auto-hide into a foreground grab, because `setOverlaysHidden` re-asserted the
+// That turned every auto-hide into a foreground grab, because the hide pass of the time re-asserted the
 // locked mode on the way DOWN as well as up, and the locked mode is `setFocusable(false)`:
 //
 //   "Alt tabbing from EQ will bring you back to EQ the first time but with hidden overlay… but if
@@ -754,8 +746,7 @@ function setOverlayFocusable(w: BrowserWindow, focusable: boolean): void {
 /**
  * Apply the locked/interactive mouse + focus behavior to a kind's overlay window.
  *
- * The MOUSE half is idempotent and re-stated freely (a hidden window must drop its WH_MOUSE_LL
- * hook, which is why the auto-hide path calls this at all). The FOCUS half is guarded, because on
+ * The MOUSE half is idempotent and re-stated freely. The FOCUS half is guarded, because on
  * Windows it is not idempotent at all — it moves the foreground window. See above.
  */
 export function applyOverlayLocked(kind: OverlayKind, locked: boolean): void {
@@ -823,7 +814,7 @@ export function reconcileOverlayDisplays(): void {
 export function createOverlayWindow(kind: OverlayKind): void {
   const existing = overlayWindows[kind]
   if (existing && !existing.isDestroyed()) {
-    if (!E2E) showOverlay(existing, () => existing.show())
+    if (!E2E) beforeFirstShow(existing, () => existing.show())
     return
   }
   // OPAQUE-OVERLAY COMPATIBILITY MODE (JOS-40; automatic under Wine since JOS-31). Read here, at
@@ -946,7 +937,7 @@ export function createOverlayWindow(kind: OverlayKind): void {
       replayMouseMode(kind)
       return
     }
-    showOverlay(w, () => {
+    beforeFirstShow(w, () => {
       // showInactive so opening the overlay never steals focus from the game.
       w.showInactive()
       // A window born while the overlays are PARKED (JOS-427) is born invisible the same way its
@@ -1030,23 +1021,7 @@ export function overlayStateMap(): Record<OverlayKind, boolean> {
 
 // ---- overlay AUTO-HIDE (presence-driven; src/main/presence.ts) ----
 //
-// HIDE, NEVER DESTROY. An auto-hidden overlay is the same window it was a moment ago: its
-// bounds, its lock state, its selected fight and its drill-down are all still there, and its
-// persisted `open:true` is untouched, so the TitleBar menu keeps telling the truth and a
-// re-show is instant. Closing and re-creating them would churn five windows on every alt-tab,
-// lose the mini drill-down, and (via the 'closed' handler) silently rewrite the user's
-// open-state on a transition they never asked about.
-//
-// Only OPEN overlays are affected — this is a visibility filter layered over the open-state,
-// never a second opinion about it.
-
-/**
- * The visibility this app last ASSERTED, so `setOverlaysHidden` narrates edges rather than every
- * idempotent re-statement (JOS-424). Null until the first call: a session that never auto-hides
- * says nothing at all. It is deliberately not a source of truth about any window — each window's
- * `isVisible()` remains that, and this is only ever compared against the argument.
- */
-let overlaysHiddenNow: boolean | null = null
+// Auto-hide never destroys an overlay and never changes its persisted `open`: it parks it (below).
 
 // ---- overlay PARK — presence's half of visibility, without hide() (JOS-427) --------------------
 //
@@ -1060,9 +1035,6 @@ let overlaysHiddenNow: boolean | null = null
 // PARKED means: on screen, opacity 0 (on Linux an empty shape, windowSeen.ts), capture forced off (see `setOverlayIgnoreMouse`), hover
 // watches off, forwarding off. The window never leaves the compositor, so un-parking is ONE
 // opacity flip — no stale frame, no SetWindowPos, no z-order churn, nothing for an eye to catch.
-// `setOverlaysHidden` below still exists and still really hides: the replay gate and session
-// teardown want windows GONE (the fold owns the message loop), and E2E never shows one at all.
-// Presence simply stopped being one of its callers.
 let overlaysParkedNow = false
 /** When the overlays were last parked: a long time away re-raises them on un-park (overlayUnpark.ts). */
 let parkedAt: number | null = null
@@ -1117,7 +1089,7 @@ export function overlayStripIdle(kind: OverlayKind): boolean {
  * Park or un-park every open overlay (presence's auto-hide, JOS-427 — see the block above).
  * Idempotent by edge: presence calls this on every state change, and only a real park-state change
  * does any work. Narrated like every other visibility edge, under its own word so dev.log can
- * tell a park from a replay-gate hide at a glance.
+ * tell a park from every other line.
  */
 export function parkOverlays(parked: boolean): void {
   if (overlaysParkedNow === parked) return
@@ -1145,77 +1117,6 @@ export function parkOverlays(parked: boolean): void {
     raiseCursorRing()
     logInfo('[everquest-companion]', 'presence: overlays re-raised after a long time away')
   }
-}
-
-/**
- * Show or hide every open overlay window.
- *
- * `showInactive`, not `show`: the same reason the first open uses it. An overlay must never
- * steal focus from the game, and coming back from auto-hide is exactly the moment it would —
- * the user just alt-tabbed INTO EverQuest, and a window that grabs focus on the way would undo
- * the thing that triggered it. Always-on-top and the click-through mode are re-asserted on the
- * way back, because a hidden window can lose both on Windows.
- *
- * ...AND THE ALWAYS-ON-TOP HALF IS NOW CONDITIONAL (JOS-368). `assertTopmost` re-asserts only when
- * the window itself says the style is gone, so the case that made this call necessary is still
- * covered while the ordinary alt-tab — five windows that never lost it — stops issuing five
- * SetWindowPos calls over a running game. `raiseCursorRing()` below is
- * deliberately NOT guarded; ./topmost.ts's header is why.
- *
- * AND NOTHING HERE TOUCHES FOCUSABILITY, in either direction (JOS-199). It is a window style that
- * survives hide/show, so there is nothing to re-assert — and re-asserting it anyway is what made
- * this function grab the foreground on every alt-tab. `applyOverlayLocked` still carries the whole
- * locked mode; its focus half is now a no-op unless the value really changed. See
- * `setOverlayFocusable`.
- *
- * E2E never shows a window (src/main/e2e.ts is the whole test mode), so a re-show is skipped
- * there; hiding stays live, since hiding an already-hidden window is a no-op. A historical replay
- * suppresses the re-show for the same seconds and by the same predicate — and
- * this function is ALSO the restore path afterwards, which is why the re-show re-asserts the
- * locked mode from the persisted config rather than remembering anything of its own.
- */
-export function setOverlaysHidden(hidden: boolean): void {
-  // THE EDGE IS NARRATED, THE RE-STATEMENTS ARE NOT (JOS-424). This function is called on every
-  // presence change and is idempotent by design, so only a genuine change of the visibility this
-  // app is asserting is worth a line — that is what makes dev.log readable as "the overlays went
-  // down here and came back here" rather than as a transcript of the watcher. Console only
-  // (`logInfo`), like every other narration in this app; it names no overlay's contents.
-  if (overlaysHiddenNow !== hidden) {
-    overlaysHiddenNow = hidden
-    logInfo('[everquest-companion]', describeOverlayVisibility(hidden, Date.now()))
-  }
-  for (const kind of OVERLAY_KINDS) {
-    const w = overlayWindows[kind]
-    if (!w || w.isDestroyed()) continue
-    if (hidden) {
-      // The mouse mode is re-applied on the way DOWN as well as on the way back up, from the same
-      // persisted flag — which is what makes this function the whole of the JOS-62 replay gate's
-      // overlay half (session.ts hides them for the fold). A locked overlay's click-through drops
-      // its WH_MOUSE_LL forwarding hook the moment the gate closes, rather than keeping a
-      // system-wide mouse hook alive for a window that is not even on screen. Idempotent
-      // otherwise: for an ordinary auto-hide this re-states what was already true.
-      applyOverlayLocked(kind, getOverlayConfig(kind).locked)
-      if (w.isVisible()) w.hide()
-      continue
-    }
-    if (E2E || w.isVisible()) continue
-    // An OPAQUE strip with nothing queued must not come back as a solid rectangle: its
-    // visibility belongs to its queue, and the next card brings it up (JOS-40).
-    if (opaqueStripResting(kind)) continue
-    showOverlay(w, () => {
-      w.showInactive()
-      // A gate restore can land while presence has the overlays PARKED (JOS-427) — the user may be
-      // alt-tabbed away while a character-switch fold ends. The show must come up at the park's
-      // opacity, or the restore itself would flash five windows over whatever they switched to.
-      setWindowSeen(w, !overlaysInvisible())
-      assertTopmost(w)
-      applyOverlayLocked(kind, getOverlayConfig(kind).locked)
-    })
-  }
-  // Overlays re-asserting always-on-top just raised them ABOVE the ring (same 'screen-saver'
-  // level; the most recent assertion wins). Put the ring back on top, or the circle slides
-  // BEHIND an overlay on mouseover — the flicker auto-hide users saw on every EQ refocus.
-  raiseCursorRing()
 }
 
 // ---- the CURSOR RING window ----

@@ -114,11 +114,15 @@ The outline, each step pointing at the skill:
    - It checks the tag names the `package.json` version, and runs typecheck, lint and the unit suite
      (`known-reds.sh`: only names in `scripts/community/known-reds.txt` may fail, and a failing test runs
      again alone once).
-   - It builds the engine and the installer on a clean Windows runner (signed, and every signature
-     checked, once the six `AZURE_*` secrets exist; "Code signing" below).
-   - `scripts/community/publish-release.sh --publish` checks the installer, its `test.yml` and
-     `.blockmap`, the identity above, the asar (every runtime dependency `package.json` declares, and
-     `node_modules/conf`), that the tagged commit is on `origin/main_community` and contains the
+   - Beside them the `build` job builds the engine and the app, and the `package` job, on a clean Windows
+     runner of its own, packs the installer from them (signed, and every signature checked, once the six
+     `AZURE_*` secrets exist; "Code signing" below). There `publish-release.sh --check-build` checks the
+     identity above, the asar (every runtime dependency `package.json` declares, and
+     `node_modules/conf`) and the voice downloads.
+   - The `release` job starts only when the checks and the package job are green. It takes the installer,
+     `test.yml` and the blockmap as an artifact; it is the only job that can write, and it installs and
+     runs no npm package. `scripts/community/publish-release.sh --publish --build-checked` checks those
+     three files again, that the tagged commit is on `origin/main_community` and contains the
      version's notes commit, and that the tag has no release yet. Then it creates the release, **not
      marked Latest**, with five assets: the installer, `test.yml`, the blockmap, the previous release's
      blockmap (under the `-ce-` name the updater asks for) and `SHA256SUMS.txt`.
@@ -382,7 +386,7 @@ charged in full whatever day it starts.
    `docs/INSTALL.md`'s "Why the warnings?") become "signed, and Windows may still warn while the
    new signature builds reputation"; this section's "not code-signed yet" goes too.
 2. **The first signed release**, on the owner's word to release (the Procedure above; the workflow
-   never marks a release Latest, so the checks in 3 come first). In its run log: the build step prints "Code signing: on",
+   never marks a release Latest, so the checks in 3 come first). In its run log, job "Package the installer": the installer step prints "Code signing: on",
    azure-sign prints one "signed" line per file, and "Check the signatures" prints every file Valid
    with one signer, the owner's subject from step 6.
 3. **The agent's checks on it, before promoting:** download the installer from the release page

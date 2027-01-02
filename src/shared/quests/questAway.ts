@@ -59,7 +59,7 @@ const PLACE_FETCH: Record<QuestAwayPlace, string> = {
 /** "take it out": what to do, after the place. */
 const PLACE_ACT: Record<QuestAwayPlace, string> = {
   // owner, 2026-12-08: a key ring item must be moved out by hand (Add All skips the key ring too)
-  keyring: 'take it out of the Equipment key ring',
+  keyring: 'take it out of the key ring',
   bank: 'take it out of the bank',
   sharedBank: 'take it out of the shared bank',
   personalDepot: 'take it out of the Tradeskill Depot',

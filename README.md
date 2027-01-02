@@ -135,7 +135,7 @@ overlay back to the front, turn the cursor overlay on and off, and click a locke
 **Your log file**
 
 - **Summarize and archive log** (in **Preferences**, off until you turn it on): once your log
-  passes 100 MB the app moves it into a `companion-archive` folder inside the game's Logs folder
+  passes 100 MB, or the size you choose there, the app moves it into a `companion-archive` folder inside the game's Logs folder
   and keeps your history showing, and the game carries on in a fresh, small log file.
 
 ## A look around

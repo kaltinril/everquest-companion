@@ -81,7 +81,7 @@ jobs:
           key: cargo-release-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock', 'engine/rust-toolchain.toml') }}
           restore-keys: cargo-release-${{ runner.os }}-
 
-      # The same build the release job runs, so engine/target holds what it would compile.
+      # The same build community-release.yml's build job runs, so engine/target holds what it would compile.
       - name: Build the engine (release)
         run: |
           rustup show active-toolchain
