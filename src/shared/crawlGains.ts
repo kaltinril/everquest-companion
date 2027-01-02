@@ -6,6 +6,7 @@
 //
 // Pure, relative imports; tests/crawlGains.test.mts.
 
+import { MOTE_GRADES } from './moteCalc'
 import { fragmentTier, isFragment, isMote, moteTier } from './xpOverlay'
 
 /** One item name and how many of it, stacks summed. */
@@ -35,6 +36,9 @@ export interface CrawlGains {
 
 /** The grade word of a mote or a fragment: `Major`; `Potential` for the plain one. */
 export const gradeOf = (item: string): string => (isMote(item) ? moteTier(item) : fragmentTier(item))
+
+/** Low to high; a grade the app does not know comes first. */
+export const gradeRank = (grade: string): number => (MOTE_GRADES as readonly string[]).indexOf(grade === 'Potential' ? 'Plain' : grade)
 
 const countOf = (g: CrawlGains, is: (item: string) => boolean, grade: string | null): number =>
   g.potential.reduce((n, p) => (is(p.n) && (grade === null || gradeOf(p.n) === grade) ? n + p.c : n), 0)
@@ -69,12 +73,30 @@ export function keptNames(g: CrawlGains, shown = 20): string {
 
 const counted = (n: number, one: string): string => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`
 
-/** The run in two short lines, for the overlay (no hover there). `coin` words the copper. */
-export function gainShortLines(g: CrawlGains, coin: (copper: number) => string): [string, string] {
-  return [
-    [counted(gainedMotes(g), 'mote'), counted(gainedFragments(g), 'fragment'), coin(g.copper)].join(' · '),
-    [`XP ${gainedXp(g)}`, `${String(g.aa)} AA`, `${(g.kept + g.sold).toLocaleString()} loot`, counted(g.deaths, 'death')].join(' · ')
-  ]
+/** One line of the overlay: `3 motes`, and its kinds `2 Lesser`, `1 Major`. */
+export interface PotentialLine {
+  id: 'motes' | 'fragments'
+  total: string
+  /** Empty for none, and when the log does not settle it. */
+  kinds: string[]
+}
+
+/**
+ * The motes and the fragments with their kinds, for the overlay, during a run and after it. Always the two lines, so a
+ * drop adds no row, and the kinds stand by grade, not by count, so they never change places as more drop.
+ */
+export function potentialLines(g: CrawlGains | undefined): PotentialLine[] {
+  const line = (id: PotentialLine['id'], one: string, is: (item: string) => boolean): PotentialLine => {
+    if (g === undefined) return { id, total: `${one}s unknown`, kinds: [] }
+    const rows = g.potential.filter((p) => is(p.n)).sort((a, b) => gradeRank(gradeOf(a.n)) - gradeRank(gradeOf(b.n)) || a.n.localeCompare(b.n))
+    return { id, total: counted(countOf(g, is, null), one.toLowerCase()), kinds: rows.map((p) => `${p.c.toLocaleString()} ${gradeOf(p.n)}`) }
+  }
+  return [line('motes', 'Mote', isMote), line('fragments', 'Fragment', isFragment)]
+}
+
+/** The rest of a finished run in one line, for the overlay (no hover there). `coin` words the copper. */
+export function gainShortLine(g: CrawlGains, coin: (copper: number) => string): string {
+  return [coin(g.copper), `XP ${gainedXp(g)}`, `${String(g.aa)} AA`, `${(g.kept + g.sold).toLocaleString()} loot`, counted(g.deaths, 'death')].join(' · ')
 }
 
 /** The run as labelled lines, for a hover. */

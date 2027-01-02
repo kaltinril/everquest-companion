@@ -53,7 +53,26 @@ async function stepOverlay(page: Page, app: Parameters<typeof overlayWindow>[0])
   return overlay
 }
 
-async function stepLive(page: Page, overlay: Page | null, log: ReturnType<typeof stageFixture>): Promise<void> {
+/** Motes show by kind while the run goes, and a drop moves nothing under them (fork #67). */
+async function stepLiveMotes(overlay: Page, app: Parameters<typeof overlayWindow>[0], log: ReturnType<typeof stageFixture>): Promise<void> {
+  const none = await textOf(overlay, '[data-testid="crawl-overlay-motes"]')
+  check('a run with no mote yet has its line already', none === '0 motes', none)
+  await shootWindow(app, overlay, 'crawl-overlay-no-motes')
+  const raresTop = (): Promise<number> => overlay.$eval('[data-testid="crawl-overlay-rares"]', (el) => el.getBoundingClientRect().top)
+  const before = await raresTop()
+  log.append(
+    "You looted a Mote of Major Potential from a spiderling's corpse and stored it in your currency",
+    "You looted a Mote of Lesser Potential from a spiderling's corpse and stored it in your currency"
+  )
+  const said = await settle(() => textOf(overlay, '[data-testid="crawl-overlay-motes"]'), (t) => t.startsWith('2 motes'), { timeoutMs: 30_000 })
+  check('a mote reaches the overlay during the run, by kind', said.includes('Lesser') && said.includes('Major'), said)
+  check('the run is still going', (await countOf(overlay, '[data-testid="crawl-overlay-gains"]')) === 0)
+  const after = await raresTop()
+  check('the rares under it stay where they were', after === before, `${String(before)} -> ${String(after)}`)
+  await shootWindow(app, overlay, 'crawl-overlay-live')
+}
+
+async function stepLive(page: Page, overlay: Page | null, app: Parameters<typeof overlayWindow>[0], log: ReturnType<typeof stageFixture>): Promise<void> {
   const wrote = log.append(
     'Player Primitive creating instance New Sebilis Expedition 9999.',
     'You have entered New Sebilis Expedition 4 (Refined).',
@@ -74,21 +93,31 @@ async function stepLive(page: Page, overlay: Page | null, log: ReturnType<typeof
     check('the overlay shows the running clock', /^In progress \d+:\d\d$/.test(where), where)
     const best = await textOf(overlay, '[data-testid="crawl-overlay-best"]')
     check("the overlay names this zone and tier's best", best === 'Best 7:14 (37 kills)', best)
+    await stepLiveMotes(overlay, app, log)
   }
 }
 
 /** The live crawl finishes: the overlay says what it gave, and the dialog leads with it. */
 async function stepGains(page: Page, overlay: Page | null, app: Parameters<typeof overlayWindow>[0], log: ReturnType<typeof stageFixture>): Promise<void> {
   log.append(
-    "You looted a Mote of Major Potential from a spiderling's corpse and stored it in your currency",
     'You have completed the Dungeon Crawl and earned reward loot!',
     'You have slain Abomination of Ro!',
     'You looted 4 Fragment of Major Potential from Reward Chest and stored it in your currency'
   )
   if (overlay) {
-    const said = await settle(() => textOf(overlay, '[data-testid="crawl-overlay-gains"]'), (t) => t.includes('4 fragments'), { timeoutMs: 30_000 })
-    check('the overlay says what the finished crawl gave', said.startsWith('1 mote · 4 fragments'), said)
+    const said = await settle(() => textOf(overlay, '[data-testid="crawl-overlay-fragments"]'), (t) => t.includes('4 Major'), { timeoutMs: 30_000 })
+    check("the finished crawl's fragments reach the overlay by kind", said.includes('4 Major'), said)
+    const motes = await textOf(overlay, '[data-testid="crawl-overlay-motes"]')
+    check('its motes are still there', motes.startsWith('2 motes'), motes)
+    check('the overlay says what else the finished crawl gave', (await textOf(overlay, '[data-testid="crawl-overlay-gains"]')).includes('XP'))
+    await expectNoBrokenWords(overlay, '[data-testid="crawl-overlay"]', 'the crawl overlay')
     await shootWindow(app, overlay, 'crawl-overlay')
+    // The smallest an overlay goes (OVERLAY_MIN_SIZE), made taller so the picture holds the lines.
+    const win = await app.browserWindow(overlay)
+    await win.evaluate((w) => w.setBounds({ ...w.getBounds(), width: 140, height: 300 }))
+    await settle(() => overlay.evaluate(() => window.innerWidth), (w) => w <= 140, { timeoutMs: 10_000 })
+    await expectNoBrokenWords(overlay, '[data-testid="crawl-overlay"]', 'the crawl overlay at 140 px')
+    await shootWindow(app, overlay, 'crawl-overlay-narrow')
   }
   await page.click('[data-testid="crawl-strip"]')
   const last = await settle(() => textOf(page, '[data-testid="crawl-last-fragments"]'), (t) => t.includes('4 Major'), { timeoutMs: 10_000 })
@@ -131,7 +160,7 @@ async function main(): Promise<void> {
     overlay?.on('console', (m) => {
       if (m.type() === 'error') consoleErrors.push(`crawl overlay: ${m.text()}`)
     })
-    await stepLive(page, overlay, log)
+    await stepLive(page, overlay, app, log)
     await stepGains(page, overlay, app, log)
     check('no renderer console errors in either window', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
   } catch (err) {
