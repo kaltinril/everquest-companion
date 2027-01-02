@@ -85,6 +85,7 @@ const { getComboCorrections, getProgress, getRosterEdits } = await import('../sr
 const { getBuffCastOn } = await import('../src/main/storeBuffAllow')
 const { getWishlist } = await import('../src/main/storePlans')
 const { getQuestProgress } = await import('../src/main/questProgress')
+const { getLoadoutGear, noteInventoryGear } = await import('../src/main/loadoutGear')
 ;(await import('../src/main/ipc/planner')).registerPlannerIpc()
 ;(await import('../src/main/ipc/character')).registerCharacterIpc()
 ;(await import('../src/main/ipc/questProgress')).registerQuestProgressIpc()
@@ -92,6 +93,7 @@ const { getQuestProgress } = await import('../src/main/questProgress')
 ;(await import('../src/main/ipc/combo')).registerComboIpc()
 ;(await import('../src/main/ipc/roster')).registerRosterIpc()
 ;(await import('../src/main/ipc/buffAllow')).registerBuffAllowIpc()
+;(await import('../src/main/ipc/loadoutGear')).registerLoadoutGearIpc()
 
 const ref = (name: string): CharacterRef => ({ name, server: SERVER[name], logPath: log(name) })
 /** What `sendToMain(IPC.onCharacter, …)` delivers, when the page gets to it. */
@@ -204,6 +206,25 @@ test('GROUP: a member added, removed or cleared for the old character does not c
   pushArrives()
   await eq.clearRosterEdit('Friend')
   assert.deepEqual(getRosterEdits('bbb_tunare'), [])
+})
+
+test('LOADOUTS: a loadout added, filed or forgotten for the old character does not change the new one', async () => {
+  const at = 1_790_000_000_000
+  const page = await behindTheSwitch(() => eq.editLoadoutGear({ add: true, name: 'Tank' }))
+  noteInventoryGear('bbb_tunare', { at, slots: [{ slot: 'Head', name: 'Cloth Cap' }] } as unknown as Parameters<typeof noteInventoryGear>[1])
+  const before = getLoadoutGear('bbb_tunare')
+  const [tank] = before.loadouts
+  assert.ok(tank)
+  assert.equal(before.pending.length, 1)
+  await eq.editLoadoutGear({ add: true, name: 'Healer' })
+  await eq.editLoadoutGear({ staleDays: 3 })
+  await eq.fileLoadoutGear(at, { name: 'Other' })
+  await eq.forgetLoadoutGear({ loadout: tank.id })
+  assert.deepEqual(getLoadoutGear('bbb_tunare'), before)
+  assert.equal(page.told(), 4)
+  pushArrives()
+  await eq.forgetLoadoutGear({ loadout: tank.id })
+  assert.deepEqual(getLoadoutGear('bbb_tunare').loadouts, [])
 })
 
 test('BUFFS: a cast the overlay noted for the old character is dropped without a word', async () => {

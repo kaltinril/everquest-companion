@@ -112,6 +112,7 @@ Asks and rulings: [owned-items.md](../../requirements/owned-items.md).
   only until its own reply; held longer, a trade could never be taken back again.
 - The undo hover reads `undoTakesLogTurnIn`. Never work it out from the two counts: a hand turn-in older than a log one makes that lie.
 - A turn-in, held count, tick or wish sent while main is switching character is refused, not written for the new one: the page sends the character it shows (`main/ipc/shownCharacter.ts`), and a
-  refused click is told (`EditRefusedNotice.tsx`). The Zone & loot overlay's heart goes the same way.
+  refused click is told (`EditRefusedNotice.tsx`). The Zone & loot overlay's heart is refused too, without a notice.
+- **Any new write to the active character's own state goes the same way:** `handleShownWrite` in main, `invokeForShown` in preload.
 - Every count source waits for both the loot and the turn-ins modules, the export too. Until then the overlay says so
   (`countsPending`). At launch it first draws the last session's rows.

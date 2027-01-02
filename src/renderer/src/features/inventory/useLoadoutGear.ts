@@ -32,7 +32,11 @@ export function useLoadoutGear(): LoadoutGearView {
     }
     ask()
     const offGear = window.eq.onLoadoutGear(setState)
-    const offCharacter = window.eq.onCharacter(ask)
+    const offCharacter = window.eq.onCharacter(() => {
+      // The last character's loadouts go at once: a click on one now would be filed for the new character.
+      setState(EMPTY_LOADOUT_GEAR)
+      ask()
+    })
     return () => {
       alive = false
       offGear()
