@@ -2,7 +2,11 @@
 
 = Spellblade =
 
-The Spellblade Invocation is available to Beastlord, Paladin, Ranger, and Shadow Knight.  When active, this Invocation uses the spell gem in the #1 (top) slot as a weapon proc, if that spell has a reuse time (cooldown) less than its cast time.  Since this functions as a weapon proc, it uses the smart targeting system for any applicable beneficial spell, meaning that if you combine Spellblade with a healing or buffing spell, when it procs it will automatically target your enemy's target (usually yourself or the tank).
+The Spellblade Invocation is available to Beastlord, Paladin, Ranger, and Shadow Knight.  When active, this Invocation uses the spell gem in the #1 (top) slot as a weapon proc, if that spell's reuse time (cooldown) is no more than 2 seconds longer than its cast time.  Since this functions as a weapon proc, it uses the smart targeting system for any applicable beneficial spell, meaning that if you combine Spellblade with a healing or buffing spell, when it procs it will automatically target your enemy's target (usually yourself or the tank).
+
+Spells that summon pets, warders or swarm pets do not proc. If one is in the #1 spell gem, no proc fires.
+
+Spellblade procs do not use mana. [[Stances & Invocations|Weapon Affinity Stance]] doubles the proc rate.
 
 '''Note:''' A shield worn in the off-hand (Secondary) slot alongside a weapon halves Spellblade's proc rate, as it does for [[Weapon Procs#Shields and proc rate|weapon procs]]. A shield in an Any Slot does not.
 

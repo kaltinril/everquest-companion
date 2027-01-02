@@ -133,6 +133,7 @@ These steps assume you already have the items from [[#Items You Can Get Any Time
 '''Stage 7: Celestial Fists'''
 <ul>
 <li data-eql-persist="step-give-the-celestial-fists-book-to-the-mad-kaiaren-in">Give the [[Celestial Fists (book)]] to the '''mad''' [[Kaiaren]] in [[Trakanon's Teeth]]. He hands it back and attacks</li>
+*WARNING - DO NOT TURN IN THE (FIRST) BOOK AND DEMON FANGS AT SAME TIME IN THE NEXT STEP TO THE SPAWNED SANE KAIAREN - HE WILL RETURN THE SECOND VERSION OF THE BOOK AND EAT YOUR DEMON FANGS!! TURN IN JUST THE BOOK FOR FIRST TRADE.
 <li data-eql-persist="step-go-to-the-sane-kaiaren-by-the-lake-and-give-him">Go to the '''sane''' [[Kaiaren]] by the lake and give him only the [[Celestial Fists (book)]]. Receive the [[Book of Celestial Fists]]</li>
 <li data-eql-persist="step-give-the-book-of-celestial-fists-and-demon-fangs-to">Give the [[Book of Celestial Fists]] and [[Demon Fangs]] to the '''sane''' [[Kaiaren]] and receive the '''[[Celestial Fists]]'''</li>
 </ul>
@@ -212,6 +213,7 @@ Loot the '''[[Demon Fangs]]'''.
 '''Check that you have the [[Demon Fangs]] and the [[Celestial Fists (book)]] with you before you begin.'''
 
 # '''Mad Kaiaren''' is in the undead ruins near [[Old Sebilis]], at {{Loc|Trakanon's Teeth|-1609, -2679}}. Give him the [[Celestial Fists (book)]]. He hands it back and attacks. Kill him or use [[Feign Death]].
+*WARNING - DO NOT TURN IN THE (FIRST) BOOK AND DEMON FANGS AT SAME TIME IN THE NEXT STEP TO THE SPAWNED SANE KAIAREN - HE WILL RETURN THE SECOND VERSION OF THE BOOK AND EAT YOUR DEMON FANGS!! TURN IN JUST THE BOOK FOR FIRST TRADE.
 # '''Sane Kaiaren''' now appears in the hut by the lake, at {{Loc|Trakanon's Teeth|305, 2470}}. Give him only the [[Celestial Fists (book)]]. He gives you a different one, the [[Book of Celestial Fists]].
 # Give '''sane Kaiaren''' the [[Book of Celestial Fists]] and the [[Demon Fangs]].
 

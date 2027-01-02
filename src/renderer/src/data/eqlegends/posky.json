@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2027-01-01T12:17:12.440Z",
+  "scrapedAt": "2027-01-02T09:08:48.136Z",
   "quests": [
     {
       "className": "Bard",
@@ -67,7 +67,7 @@
       "giver": "Cilin Spellsinger",
       "rune": "Wind Rune Azia",
       "reward": "Ervaj's Flute of Flight",
-      "rewardStats": "MAGIC ITEM, Lore Equipped, No Trade\nSlot: PRIMARY\nWind Resonance: 12\nSTR: +8 STA: +10 CHA: +10 INT: +5\nWT: 0.1 Size: TINY\nClass: BRD\nRace: ALL",
+      "rewardStats": "Lore Equipped, No Trade, Placeable\nSlot: Primary Secondary\nSTR: +8 STA: +10 CHA: +10 INT: +5\nWT: 0.1 Size: TINY\nClass: All\nRace: ALL\nFocus Effect: Wind Resonance: 12",
       "rewardPage": "Ervaj's Flute of Flight",
       "items": [
         {

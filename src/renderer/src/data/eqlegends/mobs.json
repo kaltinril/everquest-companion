@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2027-01-01T12:15:48.072Z",
+  "scrapedAt": "2027-01-02T09:07:52.322Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -1705,6 +1705,25 @@
       ],
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "A bloody terrorantuling",
+      "eraTag": "Classic",
+      "name": "a bloody terrorantuling",
+      "level": "21",
+      "zones": [
+        "Southern Desert of Ro"
+      ],
+      "drops": [
+        "Terrorantula Silk"
+      ],
+      "loc": [
+        {
+          "ns": 177,
+          "ew": 206
+        }
+      ],
+      "image": "npc_a_bloody_terrorantuling.png"
     },
     {
       "page": "A Boat",
@@ -12437,7 +12456,8 @@
         "Chardok"
       ],
       "drops": [
-        "Sarnak Arcane Fetish"
+        "Sarnak Arcane Fetish",
+        "Sarnak Bracer of Honor"
       ],
       "outOfEra": true,
       "factions": [
@@ -14304,7 +14324,8 @@
         "Singing Steel Boots",
         "Elder Spiritist's Vambraces",
         "Howling Harpoon",
-        "Ringed Mace of the Ykesha"
+        "Ringed Mace of the Ykesha",
+        "Flayed Skin Tunic"
       ],
       "loc": [
         {
@@ -14882,12 +14903,18 @@
       "factions": [
         "Clerics of Underfoot",
         "Kazon Stormhammer",
-        "Miners Guild 249"
+        "Miners Guild 249",
+        "Storm Guard",
+        "Merchants of Kaladim",
+        "Craknek Warriors"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "-30"
+        "-5",
+        "-5",
+        "-3",
+        "-5",
+        "-1",
+        "5"
       ],
       "image": "dwarfslaves.png",
       "relatedQuests": [
@@ -14925,24 +14952,23 @@
         }
       ],
       "factions": [
+        "Storm Guard",
         "Kazon Stormhammer",
         "Merchants of Kaladim",
         "Miners Guild 249",
-        "Storm Guard",
         "Craknek Warriors"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "-30",
-        "-30",
-        "10"
+        "-5",
+        "-1",
+        "-1",
+        "-1",
+        "5"
       ],
       "image": "adwarvensmith.png",
       "relatedQuests": [
         "Screaming Mace Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -30793,7 +30819,8 @@
       "level": "29-31",
       "zones": [
         "Temple of Droga",
-        "Mines of Nurga"
+        "Mines of Nurga",
+        "Frontier Mountains"
       ],
       "drops": [
         "Leather Whip",
@@ -43526,8 +43553,9 @@
       ],
       "loc": [
         {
-          "ns": 161,
-          "ew": 667
+          "ns": 153.7,
+          "ew": 650.6,
+          "z": 16.81
         }
       ],
       "outOfEra": true,
@@ -58126,7 +58154,8 @@
         "Crusader's Tests",
         "Rare Coins"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Wizard"
     },
     {
       "page": "A sifaye knight",
@@ -59828,7 +59857,8 @@
         "Long Iron Rod Quest",
         "Rare Coins"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Wizard"
     },
     {
       "page": "A small alligator",
@@ -69215,7 +69245,8 @@
         "Crusader's Tests",
         "Rare Coins"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Wizard"
     },
     {
       "page": "A wulfware lonewolf",
@@ -78624,25 +78655,16 @@
       ],
       "factions": [
         "Clerics of Tunare",
-        "Emerald Warriors",
-        "Kelethin Merchants",
-        "King Tearis Thex",
-        "Merchants of Felwithe",
-        "Indigo Brotherhood"
+        "King Tearis Thex"
       ],
       "factionAmounts": [
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "+"
+        "-10",
+        "-10"
       ],
       "image": "npc_an_elven_priest.png",
       "relatedQuests": [
         "Screaming Mace Quest"
-      ],
-      "noImage": true
+      ]
     },
     {
       "page": "An elven ranger",
@@ -78765,13 +78787,21 @@
         "Emerald Warriors",
         "Kelethin Merchants",
         "Merchants of Felwithe",
-        "Indigo Brotherhood"
+        "Keepers of the Art",
+        "King Tearis Thex",
+        "Faydarks Champions",
+        "Indigo Brotherhood",
+        "The Dead"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "-30",
-        "10"
+        "-5",
+        "-1",
+        "-1",
+        "-10",
+        "-2",
+        "-1",
+        "5",
+        "5"
       ],
       "image": "npc_an_elven_slave.png",
       "relatedQuests": [
@@ -125580,9 +125610,6 @@
           "pct": 20
         }
       ],
-      "placeholders": [
-        "a Veteran Drillmaster"
-      ],
       "outOfEra": true,
       "factions": [
         "Brood of Di`Zok",
@@ -125597,9 +125624,6 @@
       "image": "npc_drill_master_dih`roul.png",
       "commonDrops": [
         "Silver Swiftblade"
-      ],
-      "commonRarity": [
-        "Rare · 20%"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -125867,6 +125891,7 @@
       "drops": [
         "Eye of the Storm",
         "Katana of Endurance",
+        "Blood Orchid Katana",
         "Maelstrom",
         "Sarnak Summoners Staff",
         "Shissar Psyonicist Staff",
@@ -125899,9 +125924,8 @@
         "-3",
         "5"
       ],
-      "image": "npc_name.png",
+      "image": "npc_drolvarg_scoundrel.png",
       "raidTarget": true,
-      "noImage": true,
       "raidZones": [
         "Veeshan's Peak"
       ]
@@ -135931,7 +135955,6 @@
       "relatedQuests": [
         "Rogue Epic Quest"
       ],
-      "noImage": true,
       "class": "GM Rogue"
     },
     {
@@ -144401,8 +144424,9 @@
         "Swamp of No Hope"
       ],
       "drops": [
-        "Swamp Leather Wristbands",
-        "Swamp Leather Mask"
+        "Swamp Leather Boots",
+        "Swamp Leather Mask",
+        "Swamp Leather Wristbands"
       ],
       "loc": [
         {
@@ -147978,6 +148002,7 @@
         "Crypt Master`s Conjuring Stone",
         "Hardened Bone Spaulders",
         "Wild Lord's Sleeves",
+        "Tribal War Mask",
         "Spell: Form of the Howler",
         "Sarnak Earring of Station",
         "Spell: Reckoning",
@@ -147986,8 +148011,7 @@
         "Water Sprinkler of the Forgiven",
         "Spell: Acumen",
         "Spell: Augment",
-        "Spell: Evacuate",
-        "Tribal War Mask"
+        "Spell: Evacuate"
       ],
       "loc": [
         {
@@ -171688,7 +171712,6 @@
       "otherNames": [
         "Hosh"
       ],
-      "noImage": true,
       "class": "Shaman",
       "raidZones": [
         "Veeshan's Peak"
@@ -179223,20 +179246,16 @@
       "name": "Jaxxtz",
       "level": "30",
       "zones": [
-        "West Cabilis"
+        "Cabilis"
       ],
       "loc": [
         {
-          "ns": -41,
-          "ew": 513
+          "ns": 447,
+          "ew": 546
         }
       ],
       "outOfEra": true,
       "merchant": true,
-      "image": "npc_jaxxtz.png",
-      "relatedQuests": [
-        "Shaman Skull Quests"
-      ],
       "sells": [
         "Bladderwrack",
         "Clover",
@@ -179259,8 +179278,15 @@
         "Sandalwood",
         "Sumbul"
       ],
+      "image": "npc_jaxxtz.png",
+      "relatedQuests": [
+        "Shaman Skull Quests"
+      ],
       "noImage": true,
-      "class": "Merchant"
+      "class": "Merchant",
+      "categoryZones": [
+        "West Cabilis"
+      ]
     },
     {
       "page": "Jayla Nybright",
@@ -187837,7 +187863,7 @@
       "name": "Klok Foxmyr",
       "level": "30",
       "zones": [
-        "East Cabilis"
+        "Cabilis"
       ],
       "loc": [
         {
@@ -187847,7 +187873,6 @@
       ],
       "outOfEra": true,
       "merchant": true,
-      "image": "npc_klok_foxmyr.png",
       "sells": [
         "Fish Fillets",
         "Fish Head Soup",
@@ -187858,6 +187883,7 @@
         "Fishing Pole",
         "Fishing Spear"
       ],
+      "image": "npc_klok_foxmyr.png",
       "noImage": true,
       "class": "Merchant"
     },
@@ -188040,6 +188066,12 @@
       "zones": [
         "Cabilis"
       ],
+      "loc": [
+        {
+          "ns": 399,
+          "ew": 511
+        }
+      ],
       "outOfEra": true,
       "merchant": true,
       "sells": [
@@ -188049,7 +188081,6 @@
         "Star Reach Clover"
       ],
       "image": "npc_klok_greenscale.png",
-      "noImage": true,
       "class": "Merchant"
     },
     {
@@ -188091,17 +188122,16 @@
       "name": "Klok Gritchit",
       "level": "30",
       "zones": [
-        "East Cabilis"
+        "Cabilis"
       ],
       "loc": [
         {
-          "ns": 593,
-          "ew": 158
+          "ns": 559,
+          "ew": 162
         }
       ],
       "outOfEra": true,
       "merchant": true,
-      "image": "npc_klok_gritchit.png",
       "sells": [
         "Animal Cookie Mold",
         "Barbarian Cookie Mold",
@@ -188122,6 +188152,7 @@
         "Standing Legs Mold",
         "Troll Cookie Mold"
       ],
+      "image": "npc_klok_gritchit.png",
       "noImage": true,
       "class": "Merchant"
     },
@@ -188844,7 +188875,7 @@
       "name": "Klok Scaleroot",
       "level": "45",
       "zones": [
-        "West Cabilis"
+        "Cabilis"
       ],
       "loc": [
         {
@@ -188854,7 +188885,6 @@
       ],
       "outOfEra": true,
       "merchant": true,
-      "image": "npc_klok_scaleroot.png",
       "sells": [
         "Agrimony",
         "Allspice",
@@ -188876,8 +188906,12 @@
         "Wolf Blood",
         "Yarrow"
       ],
+      "image": "npc_klok_scaleroot.png",
       "noImage": true,
-      "class": "Merchant"
+      "class": "Merchant",
+      "categoryZones": [
+        "West Cabilis"
+      ]
     },
     {
       "page": "Klok Scaznar",
@@ -200744,8 +200778,8 @@
       ],
       "loc": [
         {
-          "ns": 1134,
-          "ew": -97
+          "ns": 966,
+          "ew": 251
         }
       ],
       "outOfEra": true,
@@ -221973,7 +222007,7 @@
       "page": "Overseer Dal`guur",
       "eraTag": "Kunark",
       "name": "Overseer Dal`guur",
-      "level": "57",
+      "level": "60",
       "zones": [
         "Chardok"
       ],
@@ -234097,6 +234131,7 @@
     },
     {
       "page": "Roghur Muleson",
+      "eraTag": "Velious",
       "name": "Roghur Muleson",
       "level": "45",
       "zones": [
@@ -234108,8 +234143,8 @@
           "ew": -492
         }
       ],
+      "outOfEra": true,
       "merchant": true,
-      "image": "npc_freeporteast_-_roghur_muleson.png",
       "sells": [
         "Animal Cookie Mold",
         "Barbarian Cookie Mold",
@@ -234129,6 +234164,7 @@
         "Standing Legs Mold",
         "Troll Cookie Mold"
       ],
+      "image": "npc_freeporteast_-_roghur_muleson.png",
       "noImage": true,
       "class": "Merchant"
     },
@@ -254557,7 +254593,8 @@
       "name": "spectral commander",
       "level": "44-48",
       "zones": [
-        "Trakanon's Teeth"
+        "Trakanon's Teeth",
+        "Old Sebilis"
       ],
       "drops": [
         "Jarsath Battle Sword",
@@ -255707,8 +255744,9 @@
       ],
       "loc": [
         {
-          "ns": 1000,
-          "ew": -105
+          "ns": 922,
+          "ew": 294,
+          "z": 32
         }
       ],
       "outOfEra": true,
@@ -255717,7 +255755,6 @@
       "relatedQuests": [
         "The Penance"
       ],
-      "noImage": true,
       "class": "Merchant"
     },
     {
@@ -277925,7 +277962,7 @@
       "page": "Underboss Myli`ki",
       "eraTag": "Kunark",
       "name": "Underboss Myli`ki",
-      "level": "57",
+      "level": "59",
       "zones": [
         "Chardok"
       ],
@@ -294211,18 +294248,22 @@
       ],
       "loc": [
         {
+          "ns": -1370,
+          "ew": -345
+        },
+        {
           "ns": -1434,
           "ew": -825
         }
       ],
       "outOfEra": true,
       "merchant": true,
+      "sells": [
+        "Oil of Fennin Ro"
+      ],
       "image": "npc_zordak_ragefire_(vendor).png",
       "relatedQuests": [
         "Cleric Epic Quest"
-      ],
-      "sells": [
-        "Oil of Fennin Ro"
       ],
       "noImage": true,
       "class": "Merchant"

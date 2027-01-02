@@ -3358,3 +3358,9 @@ Polished_Bone_Bracelet
 Wooly_Spider_Silk_Net
 Dented_Brass_Mask
 Coercion_Implant
+Ranger_Epic_Quest
+Grave_Master_Zo`lun
+Jarsath_Trident
+Golden_Bracer
+Spiced_Cinnamon_Powder
+Silver_Blue_Diamond_Ring

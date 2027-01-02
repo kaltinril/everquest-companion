@@ -107,3 +107,4 @@ Succor/Levant point: -633 -4286 (Right Next to LOIO)
 
 [[Category:Zones]]
 [[Category:Loc Mapped]]
+<noinclude>[[Category:EoZ]]</noinclude>

@@ -16,6 +16,7 @@ No eligible class
 <ul>
 <li>{{:Embroidered Black Sleeves}}</li>
 <li>{{:Robe of the Ishva}}</li>
+<li>{{:Di`zok Begirding}}</li>
 </ul>
 
 | slots = 

@@ -218,6 +218,8 @@ Unlike P99 and classic EverQuest, there are no 5-dose or 10-dose potions in Ever
 |- 
 | 83 || [[Potion of Power]] || Buff || Stat || Dexterity, Strength || [[Lucerne]] || [[Fenugreek]] || [[Blue Vervain Bulb]] ||  ||  
 |- 
+| 87 || [[Spirit Shift]] || Utility || Combat || Teleport || [[Mercury]] || [[Mystic Ash]] || [[Sumbul]]||  ||
+|- 
 | 88 || [[Distillate of Alacrity IV]] || Buff || Combat || Haste || [[White Hellebore]] || [[Snakes Head Iris]] || [[Arnworth]]|| [[Small Vial]] x5 ||
 |- 
 | 88 || [[Distillate of Celestial Healing IV]] || Buff || Regen || Health || [[White Hellebore]] || [[Snakes Head Iris]] || [[Gerti Blossom]]|| [[Small Vial]] x5 ||

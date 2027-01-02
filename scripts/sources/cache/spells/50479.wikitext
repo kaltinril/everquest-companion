@@ -2,7 +2,7 @@
 
 | spellname = Inferno Shock
 | spellicon = O
-| description = Surrounds your target in an inferno, causing between 430 and 600 damage.
+| description = Surrounds your target in an inferno, causing between 430 and 575 damage.
 
 | Table = {{{Table|0}}}
 | TableLevel = {{{TableLevel|}}}
@@ -17,7 +17,7 @@
 | range = 200
 | casting_time = 4.00
 | fizzle_time = 2.50
-| recast_time = 1.50
+| recast_time = 1.00
 | duration = Instant
 | target_type = Single
 | spell_type = Detrimental

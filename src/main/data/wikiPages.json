@@ -1,4 +1,4 @@
-{"scrapedAt":"2027-01-01T12:15:53.941Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1273,"pages":[
+{"scrapedAt":"2027-01-02T09:07:56.553Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1272,"pages":[
 {"title":"A froglok tuk warrior (Swamp of No Hope)","categories":[]},
 {"title":"A goblin aggressor","categories":["Lake of Ill Omen","EoZ"]},
 {"title":"A Kly Imprecator","categories":[]},
@@ -387,7 +387,7 @@
 {"title":"Froglok","categories":["Character Races"]},
 {"title":"Frogloks of Guk","categories":["Monster factions"]},
 {"title":"Frogloks of Kunark","categories":[]},
-{"title":"Frontier Mountains","categories":["Zones","Loc Mapped"]},
+{"title":"Frontier Mountains","categories":["Zones","Loc Mapped","EoZ"]},
 {"title":"Full Curskin Bag","categories":["Quest Items"]},
 {"title":"Fungus Man","categories":[]},
 {"title":"Game Mechanics","categories":["Game Mechanics","Mechanics Requiring Verification","Guides","Technical"]},
@@ -928,7 +928,6 @@
 {"title":"Shamen of War","categories":["Achievement Faction"]},
 {"title":"Shards of Broken Glass","categories":["Quest Items"]},
 {"title":"Shark Fillet","categories":["Player Crafted"]},
-{"title":"Shiny Tin Bowl","categories":["Quest Items"]},
 {"title":"Shissar","categories":["Lore"]},
 {"title":"Shiverback-Hide Armor","categories":["Armor Sets"]},
 {"title":"Shralock Orcs","categories":["Monster factions"]},
