@@ -1,6 +1,6 @@
 {
   "name": "everquest-companion-test",
-  "version": "0.1.93",
+  "version": "0.1.94",
   "license": "(MIT AND FSL-1.1-MIT)",
   "description": "EverQuest Legends companion — real-time log analysis and Plane of Sky quest tracking",
   "main": "./out/main/index.js",
