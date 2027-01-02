@@ -121,8 +121,8 @@ export type PackInstallFailureKind =
   | 'other'
 
 /**
- * OUR OWN REFUSALS, matched on the sentences `packRegistry.ts` itself throws. A list rather than a
- * pattern, and each entry is a literal from that file — if one is reworded this stops matching and
+ * OUR OWN REFUSALS, matched on the sentences `packRegistry.ts` (and its `packChecksum.ts`) throws. A list rather than a
+ * pattern, and each entry is a literal from those files — if one is reworded this stops matching and
  * the failure classes as 'other', which is reported and never retried. Failing that way round is
  * the point: the cost of a stale entry is a less precise word in a log line, never a swallowed
  * failure or a retry storm.
@@ -132,6 +132,7 @@ const REJECTION_MESSAGES = [
   'pack source fields are not valid',
   'is reserved for your imported sounds',
   'archive contained no files',
+  'pack files do not match the expected checksum',
   'unsafe archive path',
   'pack has no openpeon.json',
   'pack contained no audio files',

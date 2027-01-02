@@ -13,7 +13,8 @@
 // they're still in the openpeon registry and installable from the in-app Sound Packs
 // browser. Provisioning only ADDS what's missing and never removes a pack on disk.
 //
-// STABLE SOUND IDS: the pack is pinned to a release TAG, so its openpeon.json is
+// STABLE SOUND IDS: the pack is pinned to a COMMIT (release v1.1.2) and to a SHA-256 of its
+// files, checked before anything is written, so its openpeon.json is
 // immutable and the ids the shared CESP→manifest conversion derives (deriveSoundId:
 // "<category-slug>-<file-slug>") are deterministic and identical whether the pack
 // arrives via self-provisioning, `npm run fetch:packs`, or a user-initiated registry
@@ -32,15 +33,20 @@ export const DEFAULT_ALERT_PACK_ID = 'alan-rickman'
 
 /**
  * The registry entry we provision from, inlined so first run needs ZERO registry
- * requests (one tarball GET, at a pinned tag). Field-for-field the same shape the
+ * requests (one tarball GET, at a pinned commit). Field-for-field the same shape the
  * openpeon index serves, so provisioning reuses the tested installPack path and
  * produces a byte-identical install to clicking "Install" in the Sound Packs dialog.
+ *
+ * TO TAKE A NEWER RELEASE: set `source_ref` to its commit
+ * (`gh api repos/<source_repo>/commits/<tag> --jq .sha`), `version`, and `content_sha256` to the
+ * value `npm run fetch:packs` names when it stops, after listening to what changed.
  */
 export const DEFAULT_PACK: RegistryPack = {
   name: DEFAULT_ALERT_PACK_ID,
   display_name: 'Alan Rickman',
   source_repo: 'utensils/openpeon-alan-rickman-soundpack',
-  source_ref: 'v1.1.2',
+  source_ref: 'b56a71f315c24d9845f8f150c50e75402188433a', // v1.1.2
+  content_sha256: '621d30e03d8753091f5eb232a181c191c4b6ec95dc6adec3463c7cce031ae1c9',
   source_path: '.',
   categories: [
     'input.required',
