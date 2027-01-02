@@ -249,7 +249,7 @@ export function PackKinds(p: PackKindsProps): JSX.Element {
         <Group key={layer} layer={layer} fine={fine} mine={mine} {...p} />
       ))}
       <Box>
-        <FoldToggle label={fine ? 'Fewer choices' : `More choices: item ports, other mobs, unnamed mobs, guards, townsfolk (${String(on)} on)`} open={fine} onToggle={() => setFine(!fine)} testId="maps-pack-more" />
+        <FoldToggle label={fine ? 'Fewer choices' : `More choices: guards, townsfolk (${String(on)} on)`} open={fine} onToggle={() => setFine(!fine)} testId="maps-pack-more" />
       </Box>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', borderTop: 1, borderColor: 'divider', pt: 1, px: 0.75 }}>
         <Box sx={{ flex: 1 }}>

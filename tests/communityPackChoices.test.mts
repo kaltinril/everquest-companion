@@ -127,6 +127,8 @@ test('the default choices are the first pack, kind for kind, and the "a ..." NPC
   const common = NPCS.map(([m]) => m.name).filter((n) => /^an? /.test(n))
   assert.deepEqual(common.filter((n) => [...shown].some((l) => l.startsWith(n))), ['a gnome merchant', 'a lost soul', 'a dracoliche'], 'a skeleton stays off')
   assert.deepEqual(MARKER_KINDS.filter((k) => !DEFAULT_KINDS.includes(k)), ['unnamed', 'parcel', 'guard', 'townsfolk'])
+  // behind "More choices" stands nothing that starts on: Other mobs did, and filled a map whose mobs looked off
+  assert.deepEqual(MARKER_KINDS.filter((k) => PACK_STYLES[k].fine === true), ['guard', 'townsfolk'])
   // what the first pack wrote, before there were choices: named and other mobs in one look, bankers and guildmasters in one
   const look = (k: MarkerKind): unknown => [PACK_STYLES[k].layer, PACK_STYLES[k].rgb, PACK_STYLES[k].size]
   assert.deepEqual(look('other'), look('named'))
