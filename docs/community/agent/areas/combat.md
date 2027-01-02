@@ -170,6 +170,9 @@ owner's log (1.4 million lines), so nobody has to earn them again:
   completion, only while `PlaceTrack` says you stand in that instance. After it, only the Reward Chest and corpses of mobs slain
   before the end. Coin is corpse coin plus auto-sold loot, never a vendor's.
 - When the log cannot say whether a stretch was in the instance, the run has no `gains` and every screen says unknown. Never 0.
+- The overlay shows motes and fragments by kind from the start of a run (`potentialLines`), on the face because a locked overlay takes
+  no click. Both lines are always there and the kinds stand by grade, so a drop moves nothing below, unless a new kind needs a
+  second line in a narrow window.
 - Item names are kept for the newest finished run and the live one only. All other runs keep numbers.
 - Best for motes (`shared/crawlMotes.ts`) ranks places with 3 or more runs and leaves out runs from before the chest patch.
 - Open: the total of rares is not in the log, and a con-rare mob the catalog does not place in the zone is not listed.

@@ -9,14 +9,15 @@
 // (JOS-358, tests/overlayTooltipPolicy.test.mts), so the hover lives on the main window's line.
 // Under it, the zone's rares with this run's ticks (CrawlRaresList.tsx, owner 2026-12-08).
 // A run still going shows its clock, and every run the best time of its zone and tier, from the
-// finished runs (competitor plan W6, owner 2026-12-22; shared/crawlKills.ts crawlBest). A finished run says what it gave
-// (owner, 2026-12-29; shared/crawlGains.ts).
+// finished runs (competitor plan W6, owner 2026-12-22; shared/crawlKills.ts crawlBest). The motes and fragments stand there
+// by kind from the start of a run (fork #67): on the face, because a locked overlay takes no click. A finished run also
+// says what else it gave (owner, 2026-12-29; shared/crawlGains.ts).
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
-import { type JSX, useMemo } from 'react'
+import { Fragment, type JSX, useMemo } from 'react'
 import { CRAWL_KILLS_MODULE, EMPTY_CRAWL_KILLS, asCrawlKillsSnap, type CrawlKillsSnap, type CrawlRun, type CrawlStatus } from '@shared/crawlKills'
-import { gainShortLines } from '@shared/crawlGains'
+import { gainShortLine, potentialLines, type CrawlGains } from '@shared/crawlGains'
 import { coinText } from '../features/leveling/rangeStatsRows'
 import { useCrawlStatus } from '../lib/useCrawlStatus'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
@@ -38,6 +39,25 @@ function where(s: CrawlStatus): string {
   if (s.took !== null) return `Done in ${s.took}`
   if (s.elapsed !== null) return `In progress ${s.elapsed}`
   return s.inside ? 'In progress' : 'Away from the instance'
+}
+
+/** Motes and fragments by kind. A line breaks between two kinds, never inside one. */
+function PotentialLines({ gains }: { gains: CrawlGains | undefined }): JSX.Element {
+  return (
+    <>
+      {potentialLines(gains).map((l) => (
+        <div key={l.id} data-testid={`crawl-overlay-${l.id}`} style={{ fontSize: 10.5, color: l.kinds.length === 0 ? DIM : '#f2f2f2' }}>
+          {l.kinds.length === 0 ? l.total : `${l.total}: `}
+          {l.kinds.map((kind, i) => (
+            <Fragment key={kind}>
+              {i > 0 && ' '}
+              <span style={{ whiteSpace: 'nowrap' }}>{i < l.kinds.length - 1 ? `${kind},` : kind}</span>
+            </Fragment>
+          ))}
+        </div>
+      ))}
+    </>
+  )
 }
 
 function CrawlBody({ s, run }: { s: CrawlStatus; run: CrawlRun }): JSX.Element {
@@ -63,13 +83,12 @@ function CrawlBody({ s, run }: { s: CrawlStatus; run: CrawlRun }): JSX.Element {
           {s.bestLine}
         </div>
       )}
-      {s.done &&
-        run.gains !== undefined &&
-        gainShortLines(run.gains, coinText).map((line) => (
-          <div key={line} data-testid="crawl-overlay-gains" style={{ fontSize: 10.5, color: '#f2f2f2' }}>
-            {line}
-          </div>
-        ))}
+      <PotentialLines gains={run.gains} />
+      {s.done && run.gains !== undefined && (
+        <div data-testid="crawl-overlay-gains" style={{ fontSize: 10.5, color: '#f2f2f2' }}>
+          {gainShortLine(run.gains, coinText)}
+        </div>
+      )}
       {s.lines.map((line) => (
         <div key={line} data-testid="crawl-overlay-breakdown" style={{ fontSize: 10, color: DIM }}>
           {line}
