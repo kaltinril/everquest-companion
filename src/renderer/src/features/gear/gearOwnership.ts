@@ -30,12 +30,9 @@
 //    counted separately and reported as what they are. `heldCountsFromDump` counts them because
 //    its question is "how many rows name this"; this file's question is "can you wear one".
 //
-// 3. "NOT COUNTED" IS NOT "NOT OWNED". The fold inherits `HELD_KEYRING_CATEGORIES`, so an item
-//    sitting only on an `Activated` key ring reads as not-owned here — and the exclusion is stated
-//    where the join RENDERS, over the player's own file (`uncountedNote`), rather than being left
-//    in a module header the player will never see. The roster is not re-decided here and no second
-//    one is written: the day `Activated` graduates in `shared/outputs/inventory.ts`, this note
-//    stops appearing on its own.
+// 3. "NOT COUNTED" IS NOT "NOT OWNED". The fold inherits `HELD_KEYRING_CATEGORIES`, so a row of
+//    any other key ring reads as not-owned here, and that is stated where the join RENDERS, over
+//    the player's own file (`uncountedNote`). The roster is not re-decided here.
 //
 // 4. LOOTED-BUT-NOT-IN-THE-DUMP IS ITS OWN ANSWER, AND IT DOES NOT RESTATE THE DUMP'S AGE. The log
 //    is a second witness the dump cannot contradict: it says the item passed through your hands.
@@ -387,7 +384,7 @@ export function ownedCellTitle(o: GearOwnership): string {
 // ---- the exclusion (rule 3) -----------------------------------------------------------------
 
 /**
- * The Activated sentence, said over the PLAYER'S OWN FILE — `null` when their dump has no rows in
+ * The uncounted key rings, said over the PLAYER'S OWN FILE — `null` when their dump has no rows in
  * an uncounted category, which is the common case and deserves no chrome at all.
  *
  * It never names a category this app decided to exclude in the abstract: the list arrives from the

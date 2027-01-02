@@ -35,7 +35,7 @@ type Named = Omit<OfferedSpell, 'classes'>
 
 /**
  * The offered spells as the app spells them, once each, with their classes: the wiki's list first, then the player's own
- * spell file for one the wiki has no page or no class for (Wind of Tashanian, 2026-12-16). In neither: left out.
+ * spell file for one the wiki has no page or no class for (as Wind of Tashanian was, 2026-12-16). In neither: left out.
  */
 async function knownSpells(named: readonly Named[]): Promise<OfferedSpell[]> {
   const wiki = spellsByAnyName(appSpellDb().spells)

@@ -24,3 +24,8 @@ Rewrite them for players then. Keep the thanks.
 - Coin: totals and platinum per hour no longer read low on a long log. After 20,000 coin lines the app forgot the oldest ones, so the XP overlay on All and the Leveling Guide's Gold showed too little. The log and your archived logs are read again once for this.
 - Preferences > Log archive: choose the log size that is archived automatically, from 10 to 500 MB. It stays at 100 MB unless you change it. Smaller can help if EverQuest freezes with a large log. Changing it archives nothing right away: a log already past the new size goes at the app's next start or daily check (thanks to nbsmith, #68).
 - Dungeon Crawl overlay: motes and fragments show while the run goes, not only at the end, and say which kinds they are, like "3 motes: 2 Lesser, 1 Major" (thanks to eekwon, #67).
+- Items you keep on the Activated key ring (masks, illusions, mounts, Petamorph Wands) count as owned now: Gear, Best in slot, Quests and held counts read them as not owned before.
+- Achievements: more named mobs open their mob page and count for "Zone I'm in": Venril's Left Hand, the Hand of Veeshan, a kobold noble, the ghoul arch magus and about fifteen others the wiki writes another way.
+- Runnyeye: the app knows the zone by the name the game gives it now, The Liberated Citadel of Runnyeye. Its map and "this zone" lists work there. The Qeynos Aqueduct System achievements find their map too.
+- Spells: Wind of Tashanian has the game's name, so a copy in your spellbook no longer reads as missing. Everlasting Breath and Levitation are listed for Shaman and Enchanter at 51.
+- The Tenderizer, a mace from Najena, is known as an item.

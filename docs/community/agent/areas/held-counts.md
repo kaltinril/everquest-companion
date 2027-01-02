@@ -19,7 +19,7 @@ Facts about the export and the currency window's lines: MEASURED.md, "/outputfil
 - An item sold in an earlier launch reads held until the next export. That is decided (owner: "If they sold it and quit, their
   own loss, we can only be so helpful"). Items traded to a player still read held: we have no line for them.
 - Owned is not "on you" (owner: "It's not in my hand it's in my bank!!!!"). `have` is every copy; `questAway.ts` splits off
-  what is in the bank, shared bank, depot, hoard, collection or on the Equipment key ring (owner: it must be moved out by hand).
+  what is in the bank, shared bank, depot, hoard, collection or on a key ring, Equipment or Activated (owner: it must be moved out by hand).
 - One fold of the export says where the copies are: `shared/outputs/heldWhere.ts`, read through `useHeldWhere` or `WhereTip`.
   Never fold the export a second time.
 - Quests evidence is filed under `questCountKey` (quotes dropped; `-`, `,` and `.` read as spaces), because the game writes

@@ -742,6 +742,15 @@ const HAND_DERIVED_CORRECTIONS: readonly SpellCorrection[] = [
     attribution: 'cast',
     evidence:
       'The wiki page`s `spellname` became `Invisibility vs. Undead` in a 2026-08-18 retitle of pageid 49735; the game has never printed it. Owner log, whole file (2,235,271 lines): 83 lines naming `Invisibility Versus Undead` (28 `You begin casting`, 15 `You have finished memorizing`, 15 `You forget`, 15 `Beginning to memorize`, 7 fizzles, 1 `You have been granted the following spell`, 1 another player`s cast) and 0 naming `Invisibility vs. Undead`. The install`s own table says the same: spells_us.txt id 235 is `Invisibility Versus Undead`. An abbreviation, never a different spell — the two pages state the same five classes at the same five levels and the same three messages, and the surviving row`s own slot line already reads `Invisibility versus Undead`. Blast radius: one catalog entry instead of two; spellClassIndex 1413 -> 1412 with no per-class count moving; the unlock cards draw one row at NEC 1 / SHD 4 / CLR 11 / ENC 14 / PAL 17; `spellLineLookup` and `clientSpellHp` join by name and now reach the row.'
+  },
+  {
+    spells: ['Wind of Tishanian'],
+    field: 'name',
+    from: 'Wind of Tishanian',
+    to: 'Wind of Tashanian',
+    attribution: 'sole',
+    evidence:
+      'The wiki page is titled `Wind of Tishanian`; the game writes `Wind of Tashanian`. The client file`s row (spells_us.txt id 1704, Enchanter 60) says so, the owner`s spellbook export of 2027-01-01 lists it under that name, and the page`s own redirect (`otherNames`) has it. Without this a scribed copy read as not in the spellbook. Blast radius: one name; level, numbers and messages are untouched.'
   }
 ]
 

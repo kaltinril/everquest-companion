@@ -22,6 +22,7 @@ import {
 import {
   counterIdOf,
   namedAchievement,
+  mobOpening,
   namedMobs,
   progressText,
   type Located
@@ -108,7 +109,7 @@ function LineText({
       </Typography>
     )
   }
-  const [first] = mobs
+  const [first, ...rest] = mobs
   return (
     <Link
       component="button"
@@ -118,8 +119,7 @@ function LineText({
       sx={oneLine ? { ...ONE_LINE_SX, display: 'block', textAlign: 'left' } : undefined}
       data-testid="achievement-mob"
       onClick={() => {
-        // A name several pages share opens by name, and the mob page chooses as a consider does.
-        onOpenMob(mobs.length === 1 ? { mob: first.name, entry: first } : { mob: first.name })
+        onOpenMob(mobOpening(component, [first, ...rest]))
       }}
     >
       {text}

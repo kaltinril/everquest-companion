@@ -60,7 +60,7 @@ test('every key is canonical, and derived from the record it points at', () => {
     const fromTitle = itemKey(entry.page) === key
     const fromName = entry.name != null && itemKey(entry.name) === key
     // A disambiguated title is also keyed by its base name (scrape-items' baseTitle).
-    const base = /^(.+?)\s*\(Item\)$/i.exec(entry.page)?.[1]
+    const base = /^(.+?)\s*\((?:Item|Weapon)\)$/i.exec(entry.page)?.[1]
     const fromBase = base !== undefined && itemKey(base) === key
     // THE ONE STATED EXCEPTION (JOS-415): the rename overlay keeps a renamed item's OLD key
     // addressable, pointing at the record under its CURRENT name — a log line or a share bundle
