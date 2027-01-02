@@ -132,7 +132,7 @@ test('SOUNDS: the dialog opened while the list is locked says so, not that there
   assert.deepEqual(userSoundList(root), { sounds: [], unread: true })
   locked = null
   assert.equal(userSoundList(root).sounds.length, 1)
-  assert.equal(emptySoundsSaid(true), 'Your sound list could not be read - try again in a moment')
+  assert.equal(emptySoundsSaid(true), 'Your sound list could not be read. Try again in a moment.')
   assert.match(emptySoundsSaid(false), /^Nothing here yet/)
 })
 

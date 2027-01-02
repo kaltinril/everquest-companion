@@ -101,4 +101,4 @@ export const SOUND_LIST_UNREAD = 'your sound list could not be read - try again 
 
 /** The dialog's line when it has no rows: none yet, or the list could not be read. */
 export const emptySoundsSaid = (unread: boolean): string =>
-  unread ? SOUND_LIST_UNREAD.charAt(0).toUpperCase() + SOUND_LIST_UNREAD.slice(1) : 'Nothing here yet. Add an audio file and it becomes a choice in every alert.'
+  unread ? 'Your sound list could not be read. Try again in a moment.' : 'Nothing here yet. Add an audio file and it becomes a choice in every alert.'
