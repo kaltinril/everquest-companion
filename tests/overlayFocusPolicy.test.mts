@@ -22,7 +22,7 @@
 //    to the first VISIBLE window below it. Our overlays are always-on-top directly over the game,
 //    so that window is EverQuest.
 //
-//    `setOverlaysHidden(true)` re-asserted each overlay's locked mode on the way DOWN, and the
+//    The hide pass of the time re-asserted each overlay's locked mode on the way DOWN, and the
 //    locked mode IS `setFocusable(false)`. So: alt-tab away, the focus debounce commits ~300 ms
 //    later, the hide pass deactivates five still-visible topmost windows, and the user is standing
 //    back in EverQuest. The reporter's final clause is the confirmation — Chromium's deactivate
@@ -155,17 +155,13 @@ test('THE CALL IS SKIPPED WHEN THE VALUE DID NOT CHANGE — the alt-tab fix itse
 
 test('AUTO-HIDE TOUCHES FOCUSABILITY NOWHERE — not on the way down, not on the way back', () => {
   const windows = src('../src/main/windows.ts')
-  const hide = body(windows, 'export function setOverlaysHidden(')
-  assert.ok(!hide.includes('setFocusable'), 'setOverlaysHidden never calls it directly')
-  assert.ok(!hide.includes('setOverlayFocusable'), 'nor through the helper')
-  // It still re-applies the locked mode both ways — that is what drops a hidden window's
-  // WH_MOUSE_LL hook (JOS-62) — so the fix has to live inside `applyOverlayLocked`, not by
-  // deleting the call.
-  assert.equal(
-    (hide.match(/applyOverlayLocked\(kind, getOverlayConfig\(kind\)\.locked\)/g) ?? []).length,
-    2,
-    'the locked mode is still re-applied in both directions'
-  )
+  // The live hide paths: presence's park, the hide-all key, and the mouse mode both replay.
+  for (const decl of ['export function parkOverlays(', 'export function setOverlaysUserHidden(', 'function replayMouseMode(']) {
+    const fn = body(windows, decl)
+    assert.ok(!fn.includes('setFocusable'), `${decl} never calls it directly`)
+    assert.ok(!fn.includes('setOverlayFocusable'), `${decl} nor through the helper`)
+    assert.ok(!fn.includes('applyOverlayLocked'), `${decl} nor through the locked mode`)
+  }
   const locked = body(windows, 'export function applyOverlayLocked(')
   assert.match(locked, /setOverlayIgnoreMouse\(kind, locked\)/, 'the mouse half is unconditional')
   assert.match(locked, /setOverlayFocusable\(w, !locked\)/, 'the focus half is guarded')

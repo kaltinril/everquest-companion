@@ -176,9 +176,9 @@ test('only on KDE, by either of the variables its session sets', () => {
 test('every call that shows the main window or an overlay goes through the wait', () => {
   const src = (name: string): string => readFileSync(new URL(`../src/main/${name}`, import.meta.url), 'utf8').replace(/^\s*(\/\/|\*).*$/gm, '')
   const shows = (text: string): number => (text.match(/\.(show|showInactive)\(\)/g) ?? []).length
-  const waits = (text: string): number => (text.match(/(beforeFirstShow|showOverlay)\([\w]+, \(\) =>/g) ?? []).length
-  // windows.ts: the cursor ring's show does not wait, and the wait inside `showOverlay` shows nothing itself, so the two even out.
-  assert.equal(shows(src('windows.ts')), waits(src('windows.ts')))
+  const waits = (text: string): number => (text.match(/beforeFirstShow\([\w]+, \(\) =>/g) ?? []).length
+  // windows.ts: the cursor ring's show does not wait.
+  assert.equal(shows(src('windows.ts')), waits(src('windows.ts')) + 1)
   // tray.ts: the notice cannot be resized.
   assert.equal(shows(src('tray.ts')), waits(src('tray.ts')) + 1)
   for (const name of ['index.ts', 'ipc/windowControls.ts', 'overlayReset.ts']) assert.equal(shows(src(name)), waits(src(name)), name)

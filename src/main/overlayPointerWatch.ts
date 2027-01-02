@@ -9,7 +9,7 @@
 //
 // ONE ENTRY POINT, ON THE PATH THAT ALREADY EXISTS. `watchOverlayPointer` is called from
 // `setOverlayIgnoreMouse` (windows.ts), which is the ONE place this app changes an overlay's
-// click-through state — the lock toggle, the auto-hide pass, the replay gate and the renderer's
+// click-through state — the lock toggle, the auto-hide park and the renderer's
 // own hover sensor all funnel through it. So the watch starts exactly when a locked overlay takes
 // the mouse and stops on every path that gives it back, without a second opinion about what
 // "captured" means living anywhere.
