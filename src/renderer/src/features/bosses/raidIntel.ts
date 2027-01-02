@@ -55,11 +55,11 @@ export function questsByItem(quests: readonly Pick<QuestEntry, 'name' | 'require
 }
 
 /**
- * The catalog row a roster target is: its name, else one of its log `match` names. Two pages can answer
+ * The catalog row a roster target is: the mob slain for it (`slainAs`), else its name, else one of its log `match` names. Two pages can answer
  * to one name (`Trakanon` and `Trakanon (triggered)`); the page whose own title is the name wins.
  */
-export function catalogRowFor(target: Pick<RaidTarget, 'name' | 'match'>, catalog: readonly MobEntry[]): MobEntry | undefined {
-  for (const name of [target.name, ...target.match]) {
+export function catalogRowFor(target: Pick<RaidTarget, 'name' | 'match' | 'slainAs'>, catalog: readonly MobEntry[]): MobEntry | undefined {
+  for (const name of [...(target.slainAs === undefined ? [] : [target.slainAs]), target.name, ...target.match]) {
     const rows = mobRowsNamed(name, catalog)
     if (rows.length === 0) continue
     return rows.find((r) => mobKey(r.page) === mobKey(name)) ?? rows[0]
@@ -84,7 +84,7 @@ function factionHits(row: MobEntry): FactionHit[] {
 }
 
 /** Everything the board knows about one boss; an empty record when the catalog has no page for it. */
-export function bossIntel(target: Pick<RaidTarget, 'name' | 'match' | 'level'>, catalog: readonly MobEntry[]): BossIntel {
+export function bossIntel(target: Pick<RaidTarget, 'name' | 'match' | 'level' | 'slainAs'>, catalog: readonly MobEntry[]): BossIntel {
   const row = catalogRowFor(target, catalog)
   const level = target.level ?? row?.level
   if (!row) return { otherNames: [], factions: [], related: [], drops: [] }

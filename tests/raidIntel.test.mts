@@ -18,6 +18,7 @@ import {
   sortQuests,
   yoursToUse
 } from '../src/renderer/src/features/bosses/raidIntel.ts'
+import { mobTargetForStatus } from '../src/renderer/src/features/bosses/bossCard.ts'
 
 const read = <T,>(rel: string): T => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8')) as T
 const roster = read<BossData>('../src/renderer/src/data/eqlegends/bosses.json').targets
@@ -27,10 +28,20 @@ const byItem = questsByItem(quests)
 
 test('every roster target finds its catalog page (quote and case folded: Magi P`tasa is the page Magi P`Tasa)', () => {
   const missing = roster.filter((t) => catalogRowFor(t, catalog) === undefined).map((t) => t.name)
-  // Drolvarg Looters: a name of the game's own raid list with no wiki page yet (2026-12-12). It may get one: Praesidium
-  // Protector did on 2026-12-30.
-  assert.deepEqual(missing.filter((n) => n !== 'Drolvarg Looters'), [])
+  assert.deepEqual(missing, [])
   assert.equal(catalogRowFor({ name: 'Magi P`tasa', match: [] }, catalog)?.page, 'Magi P`Tasa')
+})
+
+test('Drolvarg Looters show the page of the Scoundrel, the one that has to die (owner, 2027-01-01)', () => {
+  const looters = roster.find((t) => t.name === 'Drolvarg Looters')!
+  const intel = bossIntel(looters, catalog)
+  assert.equal(intel.page, 'Drolvarg Scoundrel')
+  assert.equal(intel.level, '60')
+  assert.ok(intel.drops.includes('Eye of the Storm'))
+  const run = { count: 1, firstTs: 1, lastTs: 1, credited: 1, lastCreditedTs: 1 }
+  const status = { target: looters, killed: true, count: 1, bestTier: 2, firstTs: 1, lastTs: 1, credited: 1, tiers: { 2: run } }
+  assert.equal(mobTargetForStatus(status).mob, 'Drolvarg Scoundrel', 'Open mob page')
+  assert.ok(!looters.match.includes('Drolvarg Scoundrel'), 'the engine files the Looters kill: a match would count it twice')
 })
 
 test('two pages answer to one name: the page titled with the name wins over "(triggered)"', () => {

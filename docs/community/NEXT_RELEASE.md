@@ -36,3 +36,4 @@ Rewrite them for players then. Keep the thanks.
 - Wiki Gaps: Copy and Publish on a mob's page fill an empty field that shares a line with another. They also no longer take the level, class or hit points of a pet's box on the page for the mob's own.
 - Wiki Gaps: Copy on a spell no longer makes the app pause while it reads the game's spell files, and copying the same spell again is instant.
 - Maps > Cartographer: Other mobs, Unnamed mobs and Item ports stand with the other switches, no longer behind "More choices". Other mobs starts on, so a map could be full of mob names while the mobs looked turned off.
+- Raid Targets: Drolvarg Looters (Veeshan's Peak) counts every time Drolvarg Scoundrel dies there, the only one of the five you have to kill. Kills it missed before appear: the log and your archived logs are read again once. The Looters now show the Scoundrel's level and drops.
