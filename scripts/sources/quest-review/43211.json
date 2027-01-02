@@ -3,13 +3,30 @@
   "models": [
     "haiku"
   ],
-  "note": "The recipe names two containers, Medicine Bag and Reinforced Medicine Bag, with no word on which one a combine uses or whether either will do; the step lists the three ingredients only. The ingredient lines give sources (Crafted, Bought, Foraged, Dropped, Summoned, Quested) that are not written as steps; the page does not say which source the player should use. Drop sources (Old Sebilis, the myconid mobs, the ground spawn in Lesser Faydark) are listed as where the item comes from, not as steps; none is written as a quest step.",
+  "note": "Item page with no quest steps: it gives where the fungus drops and one Alchemy recipe, nothing that must be handed in. Dropsfrom names Old Sebilis and five myconid mobs as sources; no step tells the player to kill or visit them. Recipe names two containers, Medicine Bag and Reinforced Medicine Bag; the craft step names Medicine Bag, the other is not written in its needs. Water Flask and Empty Vial each list several sources in the recipe tags; the page gives no single route for them.",
   "override": {
     "steps": [
       {
-        "id": "d2d6da79",
+        "id": "e1b0bddb",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Blue Slumber Fungus"
+          }
+        ],
+        "note": "Also is a ground spawn at the pixie camp in Lesser Faydark (#2 on the map)",
+        "order": 0,
+        "part": "Blue Slumber Fungus",
+        "text": "Obtain Blue Slumber Fungus",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "b3470ff9",
         "kind": "craft",
         "needs": [
+          {
+            "item": "Medicine Bag"
+          },
           {
             "item": "Empty Vial"
           },
@@ -17,37 +34,53 @@
             "item": "Water Flask"
           },
           {
-            "item": "Charcoal"
+            "item": "Blue Slumber Fungus"
           }
         ],
-        "note": "Alchemy (Trivial: 36)",
-        "order": 0,
-        "part": "recipes",
+        "note": "Alchemy (Trivial: 36). Empty Vial: Crafted, Bought, Returned on Failure",
+        "order": 1,
+        "part": "Recipes",
         "receives": [
           "Black Extract"
         ],
-        "text": "Combine Empty Vial, Water Flask and Charcoal"
+        "text": "Combine Empty Vial, Water Flask and Blue Slumber Fungus in a Medicine Bag"
       }
     ]
   },
   "page": "Blue Slumber Fungus",
-  "pageRev": 225263,
+  "pageRev": 227297,
   "pageid": 43211,
   "reading": {
     "factionGates": [],
     "handIns": [],
     "page": "Blue Slumber Fungus",
-    "pageRev": 225263,
+    "pageRev": 227297,
     "prereqQuests": [],
     "problems": [
-      "The recipe names two containers, Medicine Bag and Reinforced Medicine Bag, with no word on which one a combine uses or whether either will do; the step lists the three ingredients only.",
-      "The ingredient lines give sources (Crafted, Bought, Foraged, Dropped, Summoned, Quested) that are not written as steps; the page does not say which source the player should use.",
-      "Drop sources (Old Sebilis, the myconid mobs, the ground spawn in Lesser Faydark) are listed as where the item comes from, not as steps; none is written as a quest step."
+      "Item page with no quest steps: it gives where the fungus drops and one Alchemy recipe, nothing that must be handed in.",
+      "Dropsfrom names Old Sebilis and five myconid mobs as sources; no step tells the player to kill or visit them.",
+      "Recipe names two containers, Medicine Bag and Reinforced Medicine Bag; the craft step names Medicine Bag, the other is not written in its needs.",
+      "Water Flask and Empty Vial each list several sources in the recipe tags; the page gives no single route for them."
     ],
     "steps": [
       {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Blue Slumber Fungus"
+          }
+        ],
+        "note": "Also is a ground spawn at the pixie camp in Lesser Faydark (#2 on the map)",
+        "part": "Blue Slumber Fungus",
+        "text": "Obtain Blue Slumber Fungus",
+        "zone": "Lesser Faydark"
+      },
+      {
         "kind": "craft",
         "needs": [
+          {
+            "item": "Medicine Bag"
+          },
           {
             "item": "Empty Vial"
           },
@@ -55,22 +88,21 @@
             "item": "Water Flask"
           },
           {
-            "item": "Charcoal"
+            "item": "Blue Slumber Fungus"
           }
         ],
-        "note": "Alchemy (Trivial: 36)",
-        "part": "recipes",
+        "note": "Alchemy (Trivial: 36). Empty Vial: Crafted, Bought, Returned on Failure",
+        "part": "Recipes",
         "receives": [
           "Black Extract"
         ],
-        "text": "Combine Empty Vial, Water Flask and Charcoal"
+        "text": "Combine Empty Vial, Water Flask and Blue Slumber Fungus in a Medicine Bag"
       }
-    ],
-    "wikiFix": "Add a Recipe section that names the container used (Medicine Bag or Reinforced Medicine Bag) as a needed item, and say which ingredient sources the player should use."
+    ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-30",
-  "rulesHash": "e12969f1024d",
+  "reason": "prose",
+  "reviewedAt": "2027-01-02",
+  "rulesHash": "0bef0d71fb74",
   "signals": [
     "unaccountedItems",
     "pageChanged"
@@ -81,5 +113,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Recipe section that names the container used (Medicine Bag or Reinforced Medicine Bag) as a needed item, and say which ingredient sources the player should use."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

@@ -10,5 +10,6 @@
   { "since": "community-0.1.85", "list": "epic keep list: Rogue Epic Quest", "items": ["trochilics skean", "ravenscale shoulderpads", "ravenscale mask"], "why": "Other loot of a mob, from a pasted log on the old page; the epic never took them." },
   { "since": "community-0.1.85", "list": "Wizard Epic Quest", "items": ["mistletoe powder", "cazics skin"], "why": "The old page's first way to the Staff of Gabstik (\"some may have the skin from before the patch\"); the rewritten page has only the Green Oil." },
   { "since": "community-0.1.85", "list": "epic keep list: Wizard Epic Quest", "items": ["mistletoe powder", "cazics skin", "ornate velium pendant"], "why": "The old page's first way to the Staff of Gabstik, and a shortcut with a Velious pendant; the rewritten page has neither." },
-  { "since": "community-0.1.87", "list": "Monk Shackle Quests", "items": ["a bronze key"], "why": "The 2026-12-26 page took the optional Bronze Key line out of the Steel shackle quest." }
+  { "since": "community-0.1.87", "list": "Monk Shackle Quests", "items": ["a bronze key"], "why": "The 2026-12-26 page took the optional Bronze Key line out of the Steel shackle quest." },
+  { "since": "community-0.1.93", "list": "Blue Slumber Fungus", "items": ["charcoal"], "why": "The 2027-01-02 page lists Blue Slumber Fungus in the Black Extract recipe where it listed Charcoal." }
 ]
